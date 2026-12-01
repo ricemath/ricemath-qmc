@@ -40,11 +40,11 @@ fn the_first_points_are_a_net() {
     let cases = [(2_usize, 0_u32), (3, 1), (4, 3)];
     for (s, t) in cases {
         for m in t..=10 {
-            let mut points = Vec::new();
+            let mut points = Vec::with_capacity(s << m);
             for n in 0..(1_u64 << m) {
-                let mut out = vec![0_u64; s];
-                sobol_point_u64(n, &mut out).unwrap();
-                points.extend(out);
+                let mut out = [0_u64; 4];
+                sobol_point_u64(n, &mut out[..s]).unwrap();
+                points.extend_from_slice(&out[..s]);
             }
             assert!(
                 common::is_net_base2(&points, s, m, t),
@@ -72,7 +72,7 @@ fn f32_matches_unit_from_u64() {
         sobol_point_u64(n, &mut bits).unwrap();
         let mut point = [0.0_f32; 7];
         sobol_point(n, &mut point).unwrap();
-        for (j, (&x, &y)) in bits.iter().zip(point).enumerate() {
+        for (j, (&x, &y)) in bits.iter().zip(&point).enumerate() {
             assert_eq!(y, unit_from_u64::<f32>(x), "n {n} j {j}");
         }
     }
