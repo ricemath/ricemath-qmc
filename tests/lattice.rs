@@ -131,7 +131,10 @@ fn a_failed_check_changes_nothing() {
     let mut out = [0.25_f64; 2];
     assert!(matches!(
         lattice_point(3, 0, &generator, &mut out),
-        Err(Error::InvalidInput { name: "n_points", .. })
+        Err(Error::InvalidInput {
+            name: "n_points",
+            ..
+        })
     ));
     assert_eq!(out, [0.25, 0.25]);
 
@@ -155,7 +158,10 @@ fn a_failed_check_changes_nothing() {
     let mut g = [7_u64; 2];
     assert!(matches!(
         korobov_generator(5, 0, &mut g),
-        Err(Error::InvalidInput { name: "n_points", .. })
+        Err(Error::InvalidInput {
+            name: "n_points",
+            ..
+        })
     ));
     assert_eq!(g, [7, 7]);
     assert!(korobov_generator(5, 1, &mut []).is_ok());
