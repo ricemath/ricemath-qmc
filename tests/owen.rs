@@ -1,5 +1,6 @@
 //! Owen scrambling fixture replays (routes O and X) and route P properties.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use std::collections::HashSet;
@@ -56,25 +57,26 @@ fn scrambling_is_nested() {
 }
 
 /// Route P: the first 2^m sequence values occupy each of the 2^m strata once.
+///
+/// `common::stratified` tolerates truncation at non-dyadic boundaries, so it is not
+/// the right check for base 2; integer bins and the net check are exact.
 #[test]
 fn scrambled_sequence_is_stratified() {
     for seed in [0, 1, 77] {
-        for m in [1, 4, 10] {
+        for m in [1_u32, 4, 10] {
             let count = 1_u64 << m;
-            let values: Vec<_> = (0..count)
-                .map(|n| owen_van_der_corput::<f64>(n, seed))
-                .collect();
-            let strata: HashSet<_> = values
-                .iter()
-                .map(|&value| (value * count as f64).floor() as u64)
-                .collect();
-            assert_eq!(strata.len() as u64, count, "seed {seed} m {m}");
-            // stratified() tolerates truncation at non-dyadic boundaries; base-2
-            // bins need no tolerance. Scaling these values by 2^64 is exact.
-            let bits: Vec<_> = values
-                .iter()
-                .map(|&value| (value * 2.0_f64.powi(64)) as u64)
-                .collect();
+            let mut bits = Vec::new();
+            let mut strata = HashSet::new();
+            for n in 0..count {
+                let b = owen_scramble_u64(n.reverse_bits(), seed);
+                assert_eq!(
+                    owen_van_der_corput::<f64>(n, seed).to_bits(),
+                    unit_from_u64::<f64>(b).to_bits()
+                );
+                strata.insert(b >> (64 - m));
+                bits.push(b);
+            }
+            assert_eq!(strata.len(), 1_usize << m, "seed {seed} m {m}");
             assert!(common::is_net_base2(&bits, 1, m, 0), "seed {seed} m {m}");
         }
     }
