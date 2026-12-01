@@ -138,7 +138,7 @@ fn generate_halton_and_hammersley_points_block_1() -> Result<(), Box<dyn core::e
     assert_eq!(points.get(2..4), Some(point.as_slice()));
     hammersley_point(1, 4, &mut point)?;
     assert!(hammersley_point(4, 4, &mut point).is_err());
-    halton_points(u64::MAX, dim, &mut [] as &mut [f64])?;
+    halton_points::<f64>(u64::MAX, dim, &mut [])?;
     let mut output = std::io::stdout().lock();
     writeln!(
         output,
@@ -159,7 +159,7 @@ fn generate_sobol_points_block_1() -> Result<(), Box<dyn core::error::Error>> {
     for (bits, x) in fixed.iter().zip(point.iter()) {
         assert_eq!(unit_from_u64::<f64>(*bits).to_bits(), x.to_bits());
     }
-    assert!(sobol_point(n, &mut [] as &mut [f64]).is_err());
+    assert!(sobol_point::<f64>(n, &mut []).is_err());
     assert!(unit_from_u64::<f32>(u64::MAX) < 1.0);
     let mut output = std::io::stdout().lock();
     writeln!(

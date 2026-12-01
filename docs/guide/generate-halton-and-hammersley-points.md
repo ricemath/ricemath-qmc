@@ -22,9 +22,12 @@ leaped_halton_point(1, 1, &mut point)?;
 assert_eq!(points.get(2..4), Some(point.as_slice()));
 hammersley_point(1, 4, &mut point)?;
 assert!(hammersley_point(4, 4, &mut point).is_err());
-halton_points(u64::MAX, dim, &mut [] as &mut [f64])?;
+halton_points::<f64>(u64::MAX, dim, &mut [])?;
 let mut output = std::io::stdout().lock();
-writeln!(output, "Halton rows = {points:?}; Hammersley = {point:?} (dimensionless)")?;
+writeln!(
+    output,
+    "Halton rows = {points:?}; Hammersley = {point:?} (dimensionless)"
+)?;
 Ok::<(), Box<dyn core::error::Error>>(())
 ```
 

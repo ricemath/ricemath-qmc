@@ -25,7 +25,10 @@ shifted_lattice_point(1, n_points, &generator, &[0.5, 0.25], &mut shifted)?;
 assert!(shifted.iter().all(|x| (0.0..1.0).contains(x)));
 assert!(lattice_point(1, 0, &generator, &mut point).is_err());
 let mut output = std::io::stdout().lock();
-writeln!(output, "generator = {generator:?}; lattice = {point:?}; shifted = {shifted:?}")?;
+writeln!(
+    output,
+    "generator = {generator:?}; lattice = {point:?}; shifted = {shifted:?}"
+)?;
 Ok::<(), Box<dyn core::error::Error>>(())
 ```
 
