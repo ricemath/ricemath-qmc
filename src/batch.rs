@@ -1,36 +1,102 @@
 //! Many Halton points into one caller slice, and Hammersley points.
 //!
-//! Status: planned. Row `HAMMERSLEY-AND-BATCH-FILL` writes this module and its test file
-//! `tests/batch.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<(), Error>
-//! pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Result<(), Error>
-//! ```
-//!
-//! | Spec | Functions | Fixture |
-//! |---|---|---|
-//! | `spec/halton_points.yaml` | `halton_points` | `points.tsv halton_points` |
-//! | `spec/hammersley.yaml` | `hammersley_point` | `points.tsv hammersley_point` |
-//!
-//! Method (design points Q2 and Q4 of `PLAN.md`; the fixture rows are exact).
-//!
-//! `halton_points(start, dim, out)`: input checks in this order: `1 <= dim <=
-//! crate::halton::MAX_DIMENSION`, else `Error::InvalidInput { name: "dim", .. }`;
-//! `out.len()` is a multiple of `dim`, else `InvalidInput` `"out"`; with
-//! `rows = out.len() / dim`, `start + rows - 1` must not overflow `u64` when `rows > 0`
-//! (else `InvalidInput` `"start"`). Then row `r` (the slice `out[r * dim .. (r + 1) * dim]`)
-//! is the Halton point of index `start + r` (`crate::halton::halton_point`). An empty `out`
-//! is allowed. `out` is not changed when a check fails.
-//!
-//! `hammersley_point(i, N, out)`: input checks in this order: `crate::error::check_out_len(
-//! out.len(), crate::halton::MAX_DIMENSION)`; `N >= 1` (else `InvalidInput`
-//! `"n_points"`); `i < N` (else `InvalidInput` `"i"`). Then
-//! `out[0] = crate::exact::truncate_ratio(i, N)` and, for `j >= 1`, `out[j]` = the radical
-//! inverse of `i` in base `PRIMES[j - 1]` (`crate::radical::digits_reversed`, then
-//! `truncate_ratio`): the first coordinate is `i / N`, the others are the Halton point of
-//! index `i` in dimension `out.len() - 1`.
+//! Coordinates are exact integer fractions truncated to the output type (design points
+//! Q2 and Q4 of `PLAN.md`). Both functions validate inputs before changing the output.
+
+use crate::error::{Error, check_out_len};
+use crate::exact::truncate_ratio;
+use crate::float::Float;
+use crate::halton::{MAX_DIMENSION, halton_point};
+use crate::primes::PRIMES;
+use crate::radical::digits_reversed;
+
+/// Consecutive Halton points written row by row into `out`: row `r`, of length `dim`,
+/// is the point of index `start + r`. Coordinate `j` is the radical inverse of that
+/// index in the `j`-th prime base, truncated to `T`.
+///
+/// `dim` must be in `1..=MAX_DIMENSION`, `out.len()` must be a multiple of `dim`,
+/// and the last index must fit in `u64`. An empty output is allowed.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"dim"`, `"out"`, or `"start"`, checked in that order
+/// for the rules above. A failed check leaves `out` unchanged.
+///
+/// # Example
+///
+/// ```
+/// let mut points = [0.0_f64; 3];
+/// ricemath_qmc::batch::halton_points(0, 1, &mut points).unwrap();
+/// assert_eq!(points, [0.0, 0.5, 0.25]);
+/// ```
+pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<(), Error> {
+    if dim == 0 || dim > MAX_DIMENSION {
+        return Err(Error::InvalidInput {
+            name: "dim",
+            reason: "must be 1 to the maximum dimension",
+        });
+    }
+    if out.len() % dim != 0 {
+        return Err(Error::InvalidInput {
+            name: "out",
+            reason: "the length must be a multiple of dim",
+        });
+    }
+    let rows = out.len() / dim;
+    if rows > 0 {
+        let offset = u64::try_from(rows - 1).map_err(|_| Error::InvalidInput {
+            name: "start",
+            reason: "the last index must fit in u64",
+        })?;
+        start.checked_add(offset).ok_or(Error::InvalidInput {
+            name: "start",
+            reason: "the last index must fit in u64",
+        })?;
+    }
+    for (r, row) in out.chunks_mut(dim).enumerate() {
+        // The last-index check proves that every row index fits in u64.
+        halton_point(start + r as u64, row)?;
+    }
+    Ok(())
+}
+
+/// Point `i` of a Hammersley set of `n_points` points: `(i / n_points, phi_2(i),
+/// phi_3(i), ...)`, where `phi_b` is the radical inverse in base `b`. Each exact
+/// fraction is truncated to `T`, giving coordinates in `[0, 1)`.
+///
+/// The dimension `out.len()` must be in `1..=MAX_DIMENSION`, `n_points` must be
+/// positive, and `i < n_points`. In dimension one, only `i / n_points` is written.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"out"`, `"n_points"`, or `"i"`, checked in that order
+/// for the rules above. A failed check leaves `out` unchanged.
+///
+/// # Example
+///
+/// ```
+/// let mut point = [0.0_f32; 2];
+/// ricemath_qmc::batch::hammersley_point(1, 4, &mut point).unwrap();
+/// assert_eq!(point, [0.25, 0.5]);
+/// ```
+pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Result<(), Error> {
+    check_out_len(out.len(), MAX_DIMENSION)?;
+    if n_points == 0 {
+        return Err(Error::InvalidInput {
+            name: "n_points",
+            reason: "must be positive",
+        });
+    }
+    if i >= n_points {
+        return Err(Error::InvalidInput {
+            name: "i",
+            reason: "must be below n_points",
+        });
+    }
+    out[0] = truncate_ratio(u128::from(i), u128::from(n_points));
+    for (o, &base) in out[1..].iter_mut().zip(PRIMES.iter()) {
+        let (num, den) = digits_reversed(i, base);
+        *o = truncate_ratio(num, den);
+    }
+    Ok(())
+}
