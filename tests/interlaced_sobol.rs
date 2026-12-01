@@ -57,7 +57,7 @@ macro_rules! check_file {
         let (mut integers, mut floats, mut errors) = (0, 0, 0);
         for row in rows($text) {
             let mut fixed = vec![7_u64; row.dim];
-            let mut unit = vec![7.0 as $float; row.dim];
+            let mut unit: Vec<$float> = vec![7.0; row.dim];
             let result = match row.function {
                 "interlaced_sobol_point_u64" => {
                     interlaced_sobol_point_u64(row.n, row.alpha, &mut fixed)
@@ -79,7 +79,7 @@ macro_rules! check_file {
                 assert_eq!(fixed[j], row.x.parse::<u64>().unwrap(), "{at}");
                 integers += 1;
             } else {
-                let expected = row.o.parse::<f64>().unwrap() as $float;
+                let expected: $float = row.o.parse().unwrap();
                 assert_eq!(unit[j].to_bits(), expected.to_bits(), "{at}");
                 assert!((0.0..1.0).contains(&unit[j]), "{at}");
                 let x: f64 = row.x.parse().unwrap();
