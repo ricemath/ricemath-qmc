@@ -20,9 +20,37 @@ pub struct SobolTable<const D: usize> {
 impl<const D: usize> SobolTable<D> {
     /// Derive the first `dim` coordinates once in caller-owned storage.
     ///
+    /// # Usage
+    ///
+    /// Use to derive directions once for repeated calls to [`crate::sobol_point_with`],
+    /// [`crate::sobol_point_u64_with`] or [`crate::sobol_points_with`]. Use [`crate::sobol_point`]
+    /// for a point without a reusable table.
+    /// `dim` is the active coordinate count, from 1 through `min(D, 1000)`.
+    /// `D` is the compile-time storage capacity; unused capacity still occupies storage.
+    /// Zero active dimensions are invalid. Later point calls may select a nonempty prefix;
+    /// batches always use the full active dimension, not the capacity.
+    ///
     /// # Errors
+    ///
     /// Returns [`Error::InvalidInput`] `"dim"` for zero, above [`MAX_DIMENSION`],
     /// or above the array capacity `D`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_qmc::sobol_table::SobolTable;
+    /// use ricemath_qmc::sobol_point_with;
+    /// let table = SobolTable::<4>::new(2).unwrap();
+    /// let mut point = [0.0_f64; 2];
+    /// sobol_point_with(&table, 0, &mut point).unwrap();
+    /// assert_eq!(point, [0.0, 0.0]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`sobol_point_with`](crate::sobol_point_with): one float point from the table.
+    /// - [`sobol_point_u64_with`](crate::sobol_point_u64_with): one fixed-point point.
+    /// - [`sobol_points_with`](crate::sobol_points_with): consecutive float points.
     pub fn new(dim: usize) -> Result<Self, Error> {
         if dim == 0 || dim > MAX_DIMENSION || dim > D {
             return Err(Error::InvalidInput {
