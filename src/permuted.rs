@@ -170,7 +170,7 @@ pub fn leaped_halton_point<T: Float>(n: u64, leap: u64, out: &mut [T]) -> Result
         return halton_point(index, out);
     }
     // `n = 2^32 - 1` and `leap = 2^32 + 15` do not fit in `u64`, and the fixture stores
-    // the radical inverse of that full product. A product whose denominator would pass
+    // the radical inverse of that full product. A product whose denominator would exceed
     // `base * 2^64` (the row `n = 2^63`, `leap = 409`) is an error.
     let fits = out
         .iter()
