@@ -102,7 +102,7 @@ def main() -> None:
                   f"mpmath {mpmath.__version__}; scipy {scipy.__version__}\n"
                   f"# bits {bits}; dropped near-tie cases {dropped}; rows {len(data)}\n"
                   "# bound: abs(actual-o) <= k * epsilon * scale; k >= 16 from numpy mirror\n"
-                  "# near tie: distinct best scores within 1e-9 relative; exact ties keep smallest z\n"
+                  "# near tie: distinct scores within 1e-9 relative; exact ties keep smallest z\n"
                   "function\tn_points\tweights\tvariant\tj\to\tk\tscale\n")
         (root / ("cbc.tsv" if bits == 64 else "cbc_f32.tsv")).write_text(
             header + "\n".join(data) + "\n", encoding="utf-8")

@@ -6,6 +6,9 @@ use ricemath_qmc::{
 
 fn replay<T: Float>(data: &str) {
     let mut count = 0;
+    let mut previous = String::new();
+    let mut out = Vec::new();
+    let mut result = Ok(T::ZERO);
     let declared = data
         .lines()
         .find(|l| l.contains("; rows "))
@@ -19,7 +22,7 @@ fn replay<T: Float>(data: &str) {
         .lines()
         .filter(|l| !l.starts_with("#") && !l.starts_with("function"))
     {
-        let fields: Vec<_> = line.split(t).collect();
+        let fields: Vec<_> = line.split("\t").collect();
         assert_eq!(fields.len(), 8);
         assert_eq!(fields[0], "cbc_generator");
         let n = fields[1].parse::<u64>().unwrap();
@@ -27,12 +30,16 @@ fn replay<T: Float>(data: &str) {
             .split(",")
             .map(|x| T::from_f64(x.parse().unwrap()))
             .collect();
-        let mut out = vec![0; weights.len()];
-        let mut work = vec![T::ZERO; usize::try_from(n).unwrap()];
-        let result = cbc_generator(n, &weights, &mut out, &mut work);
+        let key = format!("{}:{}", fields[1], fields[2]);
+        if key != previous {
+            out = vec![0; weights.len()];
+            let mut work = vec![T::ZERO; usize::try_from(n).unwrap()];
+            result = cbc_generator(n, &weights, &mut out, &mut work);
+            previous = key;
+        }
         match fields[3] {
             "error" => assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if name == fields[5])
+                matches!(&result, Err(Error::InvalidInput { name, .. }) if *name == fields[5])
             ),
             "z" => assert_eq!(
                 out[fields[4].parse::<usize>().unwrap()],
@@ -45,7 +52,7 @@ fn replay<T: Float>(data: &str) {
                     * T::EPSILON.to_f64()
                     * fields[7].parse::<f64>().unwrap();
                 assert!(
-                    (result.unwrap().to_f64() - expected).abs() <= bound,
+                    (result.as_ref().unwrap().to_f64() - expected).abs() <= bound,
                     "{line}"
                 );
             }
