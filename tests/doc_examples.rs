@@ -71,7 +71,12 @@ fn guide_rust_blocks_match_executable_tests() {
         if path.extension().and_then(|s| s.to_str()) != Some("md") {
             continue;
         }
-        let page = path.file_stem().unwrap().to_str().unwrap().replace('-', "_");
+        let page = path
+            .file_stem()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .replace('-', "_");
         let guide = std::fs::read_to_string(&path).unwrap();
         assert!(guide.lines().count() <= 70, "guide too long: {page}");
         let mut count = 0;
@@ -199,7 +204,11 @@ fn readme_and_guide_links_resolve() {
         let text = std::fs::read_to_string(&page).unwrap();
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
-            assert!(!target.contains("://"), "external link in {}", page.display());
+            assert!(
+                !target.contains("://"),
+                "external link in {}",
+                page.display()
+            );
             let file = target.split('#').next().unwrap();
             let resolved = page.parent().unwrap().join(file).canonicalize();
             assert!(
@@ -223,7 +232,77 @@ fn guide_index_covers_readme_task_groups_and_questions() {
     for link in groups.split("](docs/guide/").skip(1) {
         let target = link.split(')').next().unwrap();
         assert!(root.join("docs/guide").join(target).is_file());
-        assert!(index.contains(&format!("]({target})")), "unlisted group: {target}");
-        assert!(questions.contains(&format!("]({target})")), "unmapped group: {target}");
+        assert!(
+            index.contains(&format!("]({target})")),
+            "unlisted group: {target}"
+        );
+        assert!(
+            questions.contains(&format!("]({target})")),
+            "unmapped group: {target}"
+        );
     }
+}
+
+#[test]
+fn scramble_quasi_monte_carlo_points_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_qmc::{
+        dimension_seed, owen_scramble_u64, owen_sobol_point, owen_van_der_corput,
+        scrambled_halton_point, scrambled_radical_inverse, unit_from_u64,
+    };
+    use std::io::Write;
+    let n = 6_u64; // Dimensionless sequence index.
+    let seed = 77_u64; // Reuse this key across the sequence.
+    let mut halton = [0.0_f64; 2];
+    let mut sobol = [0.0_f64; 2];
+    scrambled_halton_point(n, seed, &mut halton)?;
+    owen_sobol_point(n, seed, &mut sobol)?;
+    let first = scrambled_radical_inverse::<f64>(n, 2, dimension_seed(seed, 0))?;
+    assert_eq!(halton[0].to_bits(), first.to_bits());
+    let fixed = owen_scramble_u64(n.reverse_bits(), seed);
+    let x = unit_from_u64::<f64>(fixed);
+    assert_eq!(x.to_bits(), owen_van_der_corput::<f64>(n, seed).to_bits());
+    assert!(
+        halton
+            .iter()
+            .chain(sobol.iter())
+            .all(|x| (0.0..1.0).contains(x))
+    );
+    assert!(scrambled_radical_inverse::<f64>(n, 4, seed).is_err());
+    let mut output = std::io::stdout().lock();
+    writeln!(
+        output,
+        "scrambled Halton = {halton:?}; Owen Sobol = {sobol:?}; Owen VDC = {x}"
+    )?;
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn compute_point_set_discrepancy_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_qmc::{
+        centered_discrepancy_squared, halton_points, l2_star_discrepancy_squared,
+        mixture_discrepancy_squared, wrap_around_discrepancy_squared,
+    };
+    use std::io::Write;
+    let dim = 2; // Coordinates per point, not the number of points.
+    let mut points = [0.0_f64; 16]; // Eight contiguous rows.
+    halton_points(0, dim, &mut points)?;
+    let l2_star = l2_star_discrepancy_squared(&points, dim)?;
+    let centered = centered_discrepancy_squared(&points, dim)?;
+    let wrap_around = wrap_around_discrepancy_squared(&points, dim)?;
+    let mixture = mixture_discrepancy_squared(&points, dim)?;
+    assert!(
+        [l2_star, centered, wrap_around, mixture]
+            .iter()
+            .all(|x| x.is_finite())
+    );
+    assert!(l2_star_discrepancy_squared(&points, 0).is_err());
+    assert!(centered_discrepancy_squared(&points[..3], dim).is_err());
+    assert!(wrap_around_discrepancy_squared(&[f64::NAN], 1).is_err());
+    assert!(mixture_discrepancy_squared(&[0.0_f64, 1.0], 1)?.is_finite());
+    let mut output = std::io::stdout().lock();
+    writeln!(
+        output,
+        "squared discrepancies: L2-star={l2_star}, centered={centered}, wrap-around={wrap_around}, mixture={mixture}"
+    )?;
+    Ok::<(), Box<dyn core::error::Error>>(())
 }
