@@ -15,3 +15,4 @@ tests/radical.rs 3
 tests/replay_guard.rs 3
 tests/sobol.rs 2
 tests/owen.rs 1
+tests/owen_sobol.rs 1
