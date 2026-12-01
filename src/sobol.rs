@@ -157,10 +157,15 @@ pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error> {
 /// Interlace the bits of `parts` from the top and keep the top 64 bits.
 ///
 /// Bit `b` (0 = most significant) of part `i` goes to bit `alpha * b + i` of the result,
-/// where `alpha` is the number of parts.
-fn interlace(parts: impl Iterator<Item = u64> + Clone) -> u64 {
+/// where `alpha` is the number of parts in use: the first `components` of `parts`.
+fn interlace(parts: &[u64; 4], components: usize) -> u64 {
     (0..64_u32)
-        .flat_map(|b| parts.clone().map(move |part| (part >> (63 - b)) & 1))
+        .flat_map(|b| {
+            parts
+                .iter()
+                .take(components)
+                .map(move |part| (part >> (63 - b)) & 1)
+        })
         .take(64)
         .fold(0, |value, bit| (value << 1) | bit)
 }
@@ -189,7 +194,7 @@ fn interlaced_coordinate(n: u64, j: usize, components: usize) -> u64 {
     for (i, part) in parts.iter_mut().take(components).enumerate() {
         *part = coordinate(n, &direction_numbers(j * components + i));
     }
-    interlace(parts.iter().take(components).copied())
+    interlace(&parts, components)
 }
 
 /// The digit-interlaced Sobol point of index `n` as 64-bit fixed-point values.
