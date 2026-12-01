@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: shifted_lattice
+module: lattice
+status: planned
+row: RANK-1-LATTICE-AND-KOROBOV
+functions: [shifted_lattice_point]
+signatures: |
+  pub fn shifted_lattice_point<T: Float>(n: u64, n_points: u64, generator: &[u64], shift: &[T], out: &mut [T]) -> Result<(), Error>
+summary: "the point n of a rank-1 lattice rule with a shift modulo 1"
+fixture: points.tsv shifted_lattice_point
+formula: "x_j = frac(n g_j / N + D_j / 2^64), D_j = floor(shift_j 2^64), exact, truncated"
+range_note: "the checks of lattice_point; shift.len() == out.len() (LengthMismatch shift); 0 <= shift_j < 1 and finite (InvalidInput shift)"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q6); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Cranley and Patterson (1976), the random shift"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact fraction (Python integers), truncated (design point Q2); the fixture row is the value bit for bit"
+    test: tests/lattice.rs
+  - route: X
+    what: "the generator forms frac(n g / N + D / 2^64) as a Fraction (route S); the test compares with lattice_point plus the shift in f64"
+    test: tests/lattice.rs
+  - route: P
+    what: "0 <= y < 1; shift 0 equals lattice_point"
+    test: tests/lattice.rs
+types: [f32, f64]

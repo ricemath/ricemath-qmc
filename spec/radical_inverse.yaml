@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: radical_inverse
+module: radical
+status: implemented
+row: seed
+functions: [radical_inverse]
+signatures: |
+  pub fn radical_inverse<T: Float>(n: u64, base: u32) -> Result<T, Error>
+summary: "the radical inverse of n in a base, truncated to the type"
+fixture: points.tsv radical_inverse
+formula: "phi_b(n) = sum d_i b^-(i+1), truncated (the largest value of the type not above it)"
+range_note: "base >= 2 (else InvalidInput base); every u64 n; the result is in [0, 1)"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q2 and Q4); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "van der Corput (1935)"
+    locator: "missing"
+    read: none
+  - source: "Halton (1960)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact fraction (Python integers), truncated (design point Q2); the fixture row is the value bit for bit"
+    test: tests/radical.rs
+  - route: X
+    what: "Python float formula sum d_i * b^-(i+1) (x column); check |y - x| <= 2 eps"
+    test: tests/radical.rs
+  - route: P
+    what: "0 <= y < 1; base 2 equals van_der_corput; the first b^m indices are stratified in b^m intervals"
+    test: tests/radical.rs
+types: [f32, f64]

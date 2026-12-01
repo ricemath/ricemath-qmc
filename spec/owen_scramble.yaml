@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: owen_scramble
+module: owen
+status: planned
+row: OWEN-SCRAMBLING-BASE-2
+functions: [owen_scramble_u64]
+signatures: |
+  pub fn owen_scramble_u64(x: u64, seed: u64) -> u64
+summary: "nested uniform scrambling of a 64-bit fixed-point value"
+fixture: integers.tsv owen_scramble_u64
+formula: "bit j from the top is flipped when mix64(seed ^ mix64(prefix_j | 1 << j)) >> 63 is 1, prefix_j = the j leading bits of x"
+range_note: "every x and seed; a bijection of u64"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q7); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Owen (1995), nested uniform scrambling (the hash-based form here is this crate's own)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the Python integer implementation, integers.tsv; equal bit for bit"
+    test: tests/owen.rs
+  - route: X
+    what: "numpy uint64 vectorized implementation in the generator (must agree bit for bit)"
+    test: tests/owen.rs
+  - route: P
+    what: "two inputs with the same j leading bits give outputs with the same j leading bits; a bijection on the test inputs"
+    test: tests/owen.rs
+types: [u64]

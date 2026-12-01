@@ -1,0 +1,12 @@
+# sha256 of each fixture file, of the generated tables and of the generator sources; rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.
+b8fb3d12fe232913205c92028f69487694f7cc65493d1181351e8c2aee0875b6  11979  tests/fixtures/points.tsv
+04706f7ce151f3f1feb93dc85c8d24eec67d3a9c0cdbef49a0277674ed8015b6  11979  tests/fixtures/points_f32.tsv
+5577e8cf319e23f9df12e83d6a462aa532c95680faa3c16603d1ad4ed016fdee  3926  tests/fixtures/integers.tsv
+77c08a2f0aa7caaa6e557dc6b946378ba1c25d347af9597cb9e35ebc54c39e76  12  tests/fixtures/cases.tsv
+9e5bd99c758c33f9d723a9ef8d635d4ff6d8ebc4546afebea0c215da90f29a00  770  tests/fixtures/sets.tsv
+23ea8b32b5403b0073f6f5628a45a6fe3f6b60e36a2fe8202f8f22df89685f6e  48  tests/fixtures/discrepancy.tsv
+49dc0e6ccef381c6dab56930508711d5a5dda69fbf24642acecb2324f3f66a95  48  tests/fixtures/discrepancy_f32.tsv
+a24fef88b7c1928a2ffedc4cb71fd6244a9f0f36d5808cedf6e2c979655a63cc  0  src/generated/primes.rs
+a4e9c2d11fd5a4fd8224ee5a815f3fe7ef4dc2e9052cbab9a85d9415ab0ab8ff  0  src/generated/sobol.rs
+87ae781465ca2f6871ba8721312642470d74e1aa8e09b89cb93d911006794ef5  0  tools/oracle/oracle.py
+612a70d9443414ccd569151d196466ede7bcfc38a6dfddf7e493ed9b21f17fd9  0  tools/oracle/gen_fixtures.py

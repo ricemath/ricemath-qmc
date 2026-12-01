@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: radical_inverse_exact
+module: radical
+status: implemented
+row: seed
+functions: [radical_inverse_exact]
+signatures: |
+  pub fn radical_inverse_exact(n: u64, base: u32) -> Result<(u128, u128), Error>
+summary: "the radical inverse of n in a base as an exact fraction (num, den), den = base^(number of digits of n)"
+fixture: integers.tsv radical_inverse_exact
+formula: "n = sum d_i b^i  ->  sum d_i b^-(i+1) = num / b^k"
+range_note: "base >= 2 (else InvalidInput base); every u64 n; den < base * 2^64"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q4); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "van der Corput (1935), the radical inverse in base 2"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integers (tools/oracle/oracle.py); route S of the generator: the digit string reversed (base <= 36) and the recursion phi(n) = (n mod b + phi(n div b)) / b"
+    test: tests/radical.rs
+  - route: X
+    what: "none from a package: the fraction is compared with the Python float formula of points.tsv (x column of radical_inverse)"
+    test: tests/radical.rs
+  - route: P
+    what: "num < den; den is a power of the base; radical_inverse is the truncation of num / den"
+    test: tests/radical.rs
+types: [u128]

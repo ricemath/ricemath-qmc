@@ -1,0 +1,396 @@
+"""The oracle of the fixtures: every definition of PLAN.md in exact integer arithmetic.
+
+Route O of the point functions: Python integers and fractions.Fraction (exact), then the
+truncation rule of design point Q2 (the largest value of the type that is not above the
+exact value). Route O of the discrepancies: mpmath at DPS digits.
+
+Nothing here calls the crate. Nothing here is a port of another library: each function is
+written from the definition in PLAN.md (design points Q2 to Q9).
+"""
+
+import math
+from fractions import Fraction
+
+import mpmath
+from mpmath import mp, mpf
+
+DPS = 50
+MASK = (1 << 64) - 1
+GOLDEN = 0x9E3779B97F4A7C15
+MAX_DIMENSION = 1000
+MANT = {"f64": 53, "f32": 24}
+MINPOS = {"f64": 1074, "f32": 149}
+
+
+# ---------------------------------------------------------------- Q3: hash
+def mix64(x):
+    """The 64-bit mixer of design point Q3 (the output step of SplitMix64)."""
+    z = (x + GOLDEN) & MASK
+    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & MASK
+    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & MASK
+    return z ^ (z >> 31)
+
+
+def dimension_seed(seed, j):
+    """The seed of coordinate j (design point Q3)."""
+    return mix64(seed ^ mix64((j + 1) & MASK))
+
+
+# ---------------------------------------------------------------- Q2: truncation
+def truncate(num, den, t):
+    """The largest value of type t ("f64" or "f32") that is not above num / den (0 <= num < den),
+    as a Python float (exact: every f32 value is an f64 value)."""
+    assert 0 <= num < den
+    if num == 0:
+        return 0.0
+    # p: the position of the leading bit, 2^-p <= num/den < 2^-(p-1)
+    p = 1
+    while num * (1 << p) < den:
+        p += 1
+    last = min(p + MANT[t] - 1, MINPOS[t])
+    q = (num << last) // den
+    v = math.ldexp(q, -last)
+    assert Fraction(v) <= Fraction(num, den) < Fraction(v) + Fraction(1, 1 << last)
+    return v
+
+
+def unit_from_u64(x, t):
+    return truncate(x, 1 << 64, t)
+
+
+# ---------------------------------------------------------------- primes
+def first_primes(count):
+    out, c = [], 2
+    while len(out) < count:
+        if all(c % p for p in out if p * p <= c):
+            out.append(c)
+        c += 1
+    return out
+
+
+PRIMES = first_primes(MAX_DIMENSION)
+
+
+# ---------------------------------------------------------------- Q4: radical inverse
+def radical_inverse_exact(n, b):
+    """(num, den) with den = b^k, k = the number of base-b digits of n (k = 0 for n = 0)."""
+    num, den = 0, 1
+    while n > 0:
+        n, d = divmod(n, b)
+        num = num * b + d
+        den *= b
+    return num, den
+
+
+def radical_inverse(n, b, t):
+    num, den = radical_inverse_exact(n, b)
+    return truncate(num, den, t)
+
+
+def van_der_corput(n, t):
+    rev = int(format(n, "064b")[::-1], 2)
+    return unit_from_u64(rev, t)
+
+
+def halton_point(n, dim, t):
+    return [radical_inverse(n, PRIMES[j], t) for j in range(dim)]
+
+
+# ---------------------------------------------------------------- Q5: digit scrambling
+def scramble_digits(b):
+    """J: the smallest J with b^J >= 2^64."""
+    j, p = 0, 1
+    while p < (1 << 64):
+        p *= b
+        j += 1
+    return j
+
+
+def affine(b, seed, i):
+    """(a, c) of the digit permutation of digit position i: pi(d) = (a d + c) mod b."""
+    h = mix64(seed ^ mix64(i))
+    return 1 + h % (b - 1) if b > 2 else 1, (h >> 32) % b
+
+
+def scrambled_radical_inverse_exact(n, b, seed):
+    J = scramble_digits(b)
+    num = 0
+    for i in range(J):
+        n, d = divmod(n, b)
+        a, c = affine(b, seed, i)
+        num = num * b + (a * d + c) % b
+    return num, b ** J
+
+
+def scrambled_radical_inverse(n, b, seed, t):
+    return truncate(*scrambled_radical_inverse_exact(n, b, seed), t)
+
+
+def scrambled_halton_point(n, dim, seed, t):
+    return [scrambled_radical_inverse(n, PRIMES[j], dimension_seed(seed, j), t) for j in range(dim)]
+
+
+# ---------------------------------------------------------------- Q6: lattice rules
+def lattice_exact(n, N, g):
+    return ((n % N) * (g % N)) % N, N
+
+
+def lattice_point(n, N, gen, t):
+    return [truncate(*lattice_exact(n, N, g), t) for g in gen]
+
+
+def korobov(a, N, dim):
+    return [pow(a, j, N) for j in range(dim)]
+
+
+def shift_fixed(delta):
+    """floor(delta * 2^64) of a float delta in [0, 1)."""
+    return int(Fraction(delta) * (1 << 64))
+
+
+def shifted_lattice_exact(n, N, g, delta):
+    M = N << 64
+    return (((n % N) * (g % N)) % N * (1 << 64) + shift_fixed(delta) * N) % M, M
+
+
+def shifted_lattice_point(n, N, gen, shift, t):
+    return [truncate(*shifted_lattice_exact(n, N, g, d), t) for g, d in zip(gen, shift)]
+
+
+# ---------------------------------------------------------------- Q7: nested scrambling, base 2
+def owen_scramble_u64(x, seed):
+    y = x
+    for j in range(64):
+        prefix = x >> (64 - j) if j > 0 else 0
+        key = prefix | (1 << j)
+        flip = mix64(seed ^ mix64(key)) >> 63
+        y ^= flip << (63 - j)
+    return y
+
+
+def owen_van_der_corput(n, seed, t):
+    rev = int(format(n, "064b")[::-1], 2)
+    return unit_from_u64(owen_scramble_u64(rev, seed), t)
+
+
+# ---------------------------------------------------------------- Q8: Sobol, own direction numbers
+def _polymulmod(a, b, p, d):
+    r = 0
+    while b:
+        if b & 1:
+            r ^= a
+        b >>= 1
+        a <<= 1
+        if a >> d & 1:
+            a ^= p
+    return r
+
+
+def _polypowmod(e, p, d):
+    r, base = 1, 2  # base: the polynomial x
+    while e:
+        if e & 1:
+            r = _polymulmod(r, base, p, d)
+        base = _polymulmod(base, base, p, d)
+        e >>= 1
+    return r
+
+
+def _prime_factors(m):
+    f, q = [], 2
+    while q * q <= m:
+        if m % q == 0:
+            f.append(q)
+            while m % q == 0:
+                m //= q
+        q += 1
+    if m > 1:
+        f.append(m)
+    return f
+
+
+def is_primitive(p, d):
+    """p (bit i: the coefficient of x^i) of degree d is primitive over GF(2): the order of x
+    modulo p is 2^d - 1."""
+    if not (p & 1) or p >> d != 1:
+        return False
+    order = (1 << d) - 1
+    if _polypowmod(order, p, d) != 1:
+        return False
+    return all(_polypowmod(order // q, p, d) != 1 for q in _prime_factors(order))
+
+
+def primitive_polynomials(count):
+    out, d = [], 1
+    while len(out) < count:
+        for p in range(1 << d, 1 << (d + 1)):
+            if is_primitive(p, d):
+                out.append((d, p))
+                if len(out) == count:
+                    break
+        d += 1
+    return out
+
+
+SOBOL_POLY = primitive_polynomials(MAX_DIMENSION - 1)
+
+
+def sobol_initial(dim):
+    """m_1 .. m_d of coordinate dim >= 1 (design point Q8)."""
+    d, _ = SOBOL_POLY[dim - 1]
+    return [2 * (mix64((dim << 8) | k) % (1 << (k - 1))) + 1 for k in range(1, d + 1)]
+
+
+def sobol_m(dim):
+    """m_1 .. m_64 of coordinate dim."""
+    if dim == 0:
+        return [1] * 64
+    d, p = SOBOL_POLY[dim - 1]
+    m = sobol_initial(dim)
+    for k in range(d + 1, 65):
+        v = m[k - d - 1] ^ (m[k - d - 1] << d)
+        for i in range(1, d):
+            if p >> (d - i) & 1:
+                v ^= m[k - i - 1] << i
+        m.append(v)
+    for k, v in enumerate(m, 1):
+        assert v & 1 and v < (1 << k)
+    return m
+
+
+def sobol_v(dim):
+    return [mk << (64 - k) for k, mk in enumerate(sobol_m(dim), 1)]
+
+
+_V = {}
+
+
+def sobol_u64(n, dim):
+    v = _V.setdefault(dim, sobol_v(dim))
+    x, k = 0, 0
+    while n:
+        if n & 1:
+            x ^= v[k]
+        n >>= 1
+        k += 1
+    return x
+
+
+def sobol_point(n, dim, t):
+    return [unit_from_u64(sobol_u64(n, j), t) for j in range(dim)]
+
+
+def owen_sobol_point(n, dim, seed, t):
+    return [unit_from_u64(owen_scramble_u64(sobol_u64(n, j), dimension_seed(seed, j)), t)
+            for j in range(dim)]
+
+
+def hammersley_point(i, N, dim, t):
+    return [truncate(i, N, t)] + [radical_inverse(i, PRIMES[j], t) for j in range(dim - 1)]
+
+
+# ---------------------------------------------------------------- Q9: discrepancies (mpmath)
+def discrepancy_terms(method, pts):
+    """(t1, c1 * s1 / n, s2 / n^2) in mpmath; the value is t1 - second + third."""
+    n, s = len(pts), len(pts[0])
+    P = [[mpf(v) for v in p] for p in pts]
+    half = mpf(1) / 2
+    if method == "l2_star":
+        c, f, c1 = mpf(1) / 3, lambda x: 1 - x * x, mpf(2) ** (1 - s)
+        g = lambda a, b: 1 - max(a, b)
+    elif method == "centered":
+        c, c1 = mpf(13) / 12, mpf(2)
+        f = lambda x: 1 + abs(x - half) / 2 - abs(x - half) ** 2 / 2
+        g = lambda a, b: 1 + abs(a - half) / 2 + abs(b - half) / 2 - abs(a - b) / 2
+    elif method == "wrap_around":
+        c, c1, f = mpf(4) / 3, mpf(0), None
+        g = lambda a, b: mpf(3) / 2 - abs(a - b) * (1 - abs(a - b))
+    elif method == "mixture":
+        c, c1 = mpf(19) / 12, mpf(2)
+        f = lambda x: mpf(5) / 3 - abs(x - half) / 4 - abs(x - half) ** 2 / 4
+        g = lambda a, b: (mpf(15) / 8 - abs(a - half) / 4 - abs(b - half) / 4 - 3 * abs(a - b) / 4
+                          + abs(a - b) ** 2 / 2)
+    else:
+        raise ValueError(method)
+    t1 = c ** s if method != "wrap_around" else -(c ** s)
+    s1 = mpf(0)
+    if f is not None:
+        for p in P:
+            s1 += mpmath.fprod(f(x) for x in p)
+    s2 = mpf(0)
+    for p in P:
+        for q in P:
+            s2 += mpmath.fprod(g(a, b) for a, b in zip(p, q))
+    return t1, c1 * s1 / n, s2 / (n * n)
+
+
+def discrepancy(method, pts):
+    t1, second, third = discrepancy_terms(method, pts)
+    return t1 - second + third, abs(t1) + abs(second) + abs(third)
+
+
+def discrepancy_exact(method, pts):
+    """Route S: the same formula in exact rational arithmetic, with the symmetric double sum
+    (the diagonal plus twice the sum over i < j)."""
+    n, s = len(pts), len(pts[0])
+    P = [[Fraction(v) for v in p] for p in pts]
+    h = Fraction(1, 2)
+
+    def prod(it):
+        r = Fraction(1)
+        for v in it:
+            r *= v
+        return r
+
+    if method == "l2_star":
+        t1, c1 = Fraction(1, 3 ** s), Fraction(2) ** (1 - s)
+        f = lambda x: 1 - x * x
+        g = lambda a, b: 1 - max(a, b)
+    elif method == "centered":
+        t1, c1 = Fraction(13, 12) ** s, Fraction(2)
+        f = lambda x: 1 + abs(x - h) / 2 - abs(x - h) ** 2 / 2
+        g = lambda a, b: 1 + abs(a - h) / 2 + abs(b - h) / 2 - abs(a - b) / 2
+    elif method == "wrap_around":
+        t1, c1, f = -Fraction(4, 3) ** s, Fraction(0), None
+        g = lambda a, b: Fraction(3, 2) - abs(a - b) * (1 - abs(a - b))
+    else:
+        t1, c1 = Fraction(19, 12) ** s, Fraction(2)
+        f = lambda x: Fraction(5, 3) - abs(x - h) / 4 - abs(x - h) ** 2 / 4
+        g = lambda a, b: (Fraction(15, 8) - abs(a - h) / 4 - abs(b - h) / 4 - 3 * abs(a - b) / 4
+                          + abs(a - b) ** 2 / 2)
+    s1 = sum((prod(f(x) for x in p) for p in P), Fraction(0)) if f else Fraction(0)
+    s2 = sum((prod(g(a, b) for a, b in zip(p, p)) for p in P), Fraction(0))
+    for i in range(n):
+        for j in range(i + 1, n):
+            s2 += 2 * prod(g(a, b) for a, b in zip(P[i], P[j]))
+    return t1 - c1 * s1 / n + s2 / (n * n)
+
+
+def l2_star_by_integral(pts):
+    """Route S of the L2-star discrepancy for dimension 1 or 2: the integral over the unit
+    cube of the square of the local discrepancy vol([0, y)) - #{x_i < y} / n, exact on the
+    cells between the sorted coordinates (no use of the closed form)."""
+    n, s = len(pts), len(pts[0])
+    P = [[Fraction(v) for v in p] for p in pts]
+    cuts = [sorted({Fraction(0), Fraction(1)} | {p[k] for p in P}) for k in range(s)]
+    total = Fraction(0)
+    if s == 1:
+        for lo, hi in zip(cuts[0], cuts[0][1:]):
+            cnt = Fraction(sum(1 for p in P if p[0] <= lo), n)  # y in (lo, hi): x < y iff x <= lo
+            # integral of (y - cnt)^2 dy over (lo, hi)
+            total += ((hi - cnt) ** 3 - (lo - cnt) ** 3) / 3
+        return total
+    assert s == 2
+    for a0, a1 in zip(cuts[0], cuts[0][1:]):
+        for b0, b1 in zip(cuts[1], cuts[1][1:]):
+            cnt = Fraction(sum(1 for p in P if p[0] <= a0 and p[1] <= b0), n)
+            # integral of (y1 y2 - cnt)^2 over the cell
+            i_y2 = (a1 ** 3 - a0 ** 3) / 3 * (b1 ** 3 - b0 ** 3) / 3
+            i_y = (a1 ** 2 - a0 ** 2) / 2 * (b1 ** 2 - b0 ** 2) / 2
+            area = (a1 - a0) * (b1 - b0)
+            total += i_y2 - 2 * cnt * i_y + cnt * cnt * area
+    return total
+
+
+def setup():
+    mp.dps = DPS

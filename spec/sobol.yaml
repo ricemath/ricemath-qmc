@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: sobol
+module: sobol
+status: planned
+row: SOBOL-OWN-DIRECTION-NUMBERS
+functions: [sobol_point]
+signatures: |
+  pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error>
+summary: "the Sobol point of index n, truncated to the type"
+fixture: points.tsv sobol_point
+formula: "unit_from_u64 of each coordinate of sobol_point_u64"
+range_note: "1 <= out.len() <= 1000 (out); every u64 n; the result is in [0, 1)"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q8); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Sobol (1967)"
+    locator: "missing"
+    read: none
+  - source: "scipy.stats.qmc (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only (qmc.Sobol with d = 1); source not read"
+    read: none
+validation:
+  - route: O
+    what: "the exact fraction (Python integers), truncated (design point Q2); the fixture row is the value bit for bit"
+    test: tests/sobol.rs
+  - route: X
+    what: "coordinate 0: the van der Corput value (x column; scipy agrees in the generator)"
+    test: tests/sobol.rs
+  - route: P
+    what: "0 <= y < 1; coordinate 0 equals van_der_corput; net property through sobol_point_u64"
+    test: tests/sobol.rs
+types: [f32, f64]

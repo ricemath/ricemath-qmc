@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: halton
+module: halton
+status: implemented
+row: seed
+functions: [halton_point]
+signatures: |
+  pub fn halton_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error>
+summary: "the Halton point of index n in dimension out.len() (bases: the first primes)"
+fixture: points.tsv halton_point
+formula: "out[j] = phi_(p_j)(n), p_j = the j-th prime (p_0 = 2), truncated"
+range_note: "1 <= out.len() <= MAX_DIMENSION = 1000 (else InvalidInput out); every u64 n; point 0 is the origin"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q2 and Q4); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Halton (1960)"
+    locator: "missing"
+    read: none
+  - source: "scipy.stats.qmc (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only (qmc.Halton with scramble=False); source not read"
+    read: none
+validation:
+  - route: O
+    what: "the exact fraction (Python integers), truncated (design point Q2); the fixture row is the value bit for bit"
+    test: tests/halton.rs
+  - route: X
+    what: "scipy.stats.qmc.Halton(d, scramble=False) after fast_forward(n), n < 2^30 (x column); check |y - x| <= 2 eps"
+    test: tests/halton.rs
+  - route: P
+    what: "0 <= y < 1; coordinate 0 is van_der_corput; coordinate j is radical_inverse in base nth_prime(j)"
+    test: tests/halton.rs
+types: [f32, f64]

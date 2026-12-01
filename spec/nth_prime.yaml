@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: nth_prime
+module: halton
+status: implemented
+row: seed
+functions: [nth_prime]
+signatures: |
+  pub fn nth_prime(j: usize) -> Result<u32, Error>
+summary: "the prime of index j (the base of Halton coordinate j)"
+fixture: integers.tsv nth_prime
+formula: "the j-th prime, counted from p_0 = 2"
+range_note: "j < 1000 (else InvalidInput j)"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q4); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the primes of the generator (trial division), integers.tsv and src/generated/primes.rs"
+    test: tests/halton.rs
+  - route: X
+    what: "none from a package: the table is checked by trial division in the test"
+    test: tests/halton.rs
+  - route: P
+    what: "each value is a prime by trial division and the list rises"
+    test: tests/halton.rs
+types: [u32]

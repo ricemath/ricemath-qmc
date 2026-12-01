@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: dimension_seed
+module: hash
+status: implemented
+row: seed
+functions: [dimension_seed]
+signatures: |
+  pub fn dimension_seed(seed: u64, j: usize) -> u64
+summary: "the seed of coordinate j of a scrambled point"
+fixture: integers.tsv dimension_seed
+formula: "mix64(seed ^ mix64(j + 1))"
+range_note: "every seed and every j"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q3); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the Python integer implementation, integers.tsv; equal bit for bit"
+    test: tests/hash.rs
+  - route: X
+    what: "numpy uint64 implementation of mix64 in the generator (same values)"
+    test: tests/hash.rs
+  - route: P
+    what: "the coordinates of one seed get different seeds; it equals the formula with mix64 of the crate"
+    test: tests/hash.rs
+types: [u64]

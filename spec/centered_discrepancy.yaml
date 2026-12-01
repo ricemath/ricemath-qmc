@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: centered_discrepancy
+module: discrepancy
+status: planned
+row: L2-STAR-AND-CENTERED-DISCREPANCY
+functions: [centered_discrepancy_squared]
+signatures: |
+  pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
+summary: "the square of the centered L2 discrepancy"
+fixture: discrepancy.tsv centered_discrepancy_squared
+formula: "(13/12)^s - (2/n) sum_i prod_k (1 + |x-1/2|/2 - |x-1/2|^2/2) + (1/n^2) sum_i sum_j prod_k (1 + |x_i-1/2|/2 + |x_j-1/2|/2 - |x_i-x_j|/2)"
+range_note: "as l2_star_discrepancy"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q9); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hickernell (1998), the centered L2 discrepancy"
+    locator: "missing"
+    read: none
+  - source: "scipy.stats.qmc (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only (qmc.discrepancy, method CD); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits of the closed form, discrepancy.tsv and its _f32 twin; bound k * eps * scale of the row; route S of the generator: exact rational arithmetic"
+    test: tests/discrepancy.rs
+  - route: X
+    what: "scipy.stats.qmc.discrepancy (float64), the x column; check |y - x| <= k eps scale + |x - o|"
+    test: tests/discrepancy.rs
+  - route: P
+    what: "invariant under the reflection x -> 1 - x of one coordinate of all points; independent of the order of the points"
+    test: tests/discrepancy.rs
+types: [f32, f64]

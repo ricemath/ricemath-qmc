@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: owen_van_der_corput
+module: owen
+status: planned
+row: OWEN-SCRAMBLING-BASE-2
+functions: [owen_van_der_corput]
+signatures: |
+  pub fn owen_van_der_corput<T: Float>(n: u64, seed: u64) -> T
+summary: "the van der Corput sequence with nested uniform scrambling"
+fixture: points.tsv owen_van_der_corput
+formula: "unit_from_u64(owen_scramble_u64(reverse_bits(n), seed))"
+range_note: "every n and seed; the result is in [0, 1)"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q7); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Owen (1995)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact fraction (Python integers), truncated (design point Q2); the fixture row is the value bit for bit (no exact column: the hash rows)"
+    test: tests/owen.rs
+  - route: X
+    what: "the numpy uint64 implementation of the generator (route S, the same values)"
+    test: tests/owen.rs
+  - route: P
+    what: "0 <= y < 1; the first 2^m points are stratified in 2^m intervals (also checked by the generator for m <= 10)"
+    test: tests/owen.rs
+types: [f32, f64]
