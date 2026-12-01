@@ -1,80 +1,149 @@
 # ricemath-qmc
 
-Quasi-Monte Carlo point sets in Rust for `f32` and `f64`: the radical inverse, the van der Corput sequence,
-Halton points (plain, leaped and scrambled), Hammersley points, rank-1 lattice rules with the Korobov vector
-and a shift, Sobol points, nested uniform scrambling in base 2, and the squares of the L2-star, centered,
-wrap-around and mixture discrepancies. `no_std`, no allocation (points go into caller slices), no unsafe code,
-no dependency.
+Quasi-Monte Carlo (QMC) sampling in Rust for engineers and scientists: compute dimensionless low-discrepancy points with van der Corput, Halton, Hammersley, Sobol and rank-1 lattice methods, and measure squared L2 discrepancies.
 
-Each coordinate is computed as an exact fraction of integers and then truncated to the float type (the largest
-value that is not above the exact value). So each coordinate is in `[0, 1)`, never 1, and each result is the
-same bits on every platform.
+## What you can compute
 
-## Status: release 0.1 ready for the owner
+- [Compute radical inverses and van der Corput sequences](docs/guide/compute-radical-inverse.md), including exact integer fractions.
+- [Generate Halton and Hammersley points](docs/guide/generate-halton-and-hammersley-points.md), including leaped Halton and batches.
+- [Generate Sobol points](docs/guide/generate-sobol-points.md), including fixed-point values and caller-owned cached tables.
+- [Generate rank-1 lattice points](docs/guide/generate-rank-1-lattice-points.md) with Korobov vectors and Cranley–Patterson shifts.
+- [Scramble quasi-Monte Carlo points](docs/guide/scramble-quasi-monte-carlo-points.md) with affine Halton digits or hash-based Owen scrambling.
+- [Compute point-set discrepancy](docs/guide/compute-point-set-discrepancy.md): squared L2-star (Warnock), centered, wrap-around and mixture discrepancies.
 
-All release 0.1 rows are done. Version 0.1.0 is ready for the owner to publish using the
-[release checklist](docs/release-checklist-0.1.md). Nothing is on crates.io yet;
-the crate keeps `publish = false`.
+These guide links reserve names for the next documentation rows; the guide pages are not present yet.
+The function index and input rules below describe the available API.
 
-Every point function is checked bit for bit against an exact oracle (Python integers) that a second
-independent calculation confirms, against `scipy.stats.qmc` where scipy has the same point set, and by
-properties (stratification, the net property of Sobol points). The discrepancies are checked against mpmath
-at 50 digits, exact rational arithmetic and `scipy.stats.qmc.discrepancy`.
+## Install and generate Halton points
 
-The Sobol points of release 0.1 use direction numbers that this crate makes itself from the primitive
-polynomials over GF(2) and a stated rule. They are NOT the direction numbers of Joe and Kuo, so they differ
-from the Sobol points of other libraries (except in the first coordinate).
+Version 0.1.0 is ready for owner publication, as recorded in [PLAN.md](PLAN.md).
+It is not published; `publish = false` remains set. Use a local checkout now:
 
-```rust
-use ricemath_qmc::sobol_point;
-
-let mut p = [0.0_f64; 3];
-sobol_point(1, &mut p).unwrap(); // the Sobol point of index 1 in dimension 3
-assert_eq!(p[0], 0.5);
+```toml
+[dependencies]
+ricemath-qmc = { path = "../ricemath-qmc-rust" }
 ```
 
-## Functions
+After owner publication, the registry dependency line will be `ricemath-qmc = "0.1.0"`.
+The package name uses hyphens; Rust imports use `ricemath_qmc`.
+This quick start writes consecutive Halton points into a caller slice and measures their centered discrepancy:
 
-The 25 functions measured in [the validation report](docs/validation-report.json) are below.
-For float point functions, N is the number of rows **per type**, for both `f64` and `f32`;
-integer functions have one set of N rows. Counts include error cases, which check rejection
-rather than numeric agreement. Discrepancies show the largest route O error per type in
-units of `eps * scale`, where scale is the fixture's discrepancy scale. These are measured
-fixture results, not a bound for all inputs. Summaries and ranges follow `spec/*.yaml`.
+```rust
+use ricemath_qmc::{Error, centered_discrepancy_squared, halton_points};
+let dim = 2;
+let mut points = [0.0_f64; 16];
+halton_points(0, dim, &mut points)?;
+assert!(points.iter().all(|x| (0.0..1.0).contains(x)));
+let squared = centered_discrepancy_squared(&points, dim)?;
+assert!(squared.is_finite());
+assert!(squared >= 0.0);
+assert_eq!(points.len() / dim, 8);
+Ok::<(), Error>(())
+```
 
-| Function | What it gives | Stated range | Measured agreement |
+Run this body in a function returning `Result<(), Error>`.
+It is tested as `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs).
+
+## Find a function
+
+Every public function re-exported by [src/lib.rs](src/lib.rs) is listed here.
+All quantities are dimensionless: indices, counts, bases, seeds and generator entries are integers.
+Float coordinates are in `[0, 1)`; fixed-point integers represent their value divided by `2^64`.
+Slice-writing functions return `Result<(), Error>`; their output is the value described below.
+Other fallible functions return `Result<value, Error>`.
+
+| Function | Returns or writes (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| `halton_points` | consecutive Halton points written row by row into one slice | dimension 1–1000; slice length multiple of dimension; last index fits u64 | bit for bit, 52 rows |
-| `hammersley_point` | point i of the Hammersley set of N points | dimension 1–1000; N ≥ 1; i < N | bit for bit, 94 rows |
-| `l2_star_discrepancy_squared` | the square of the L2-star discrepancy (Warnock formula) | dimension ≥ 1; nonempty complete rows; coordinates in [0, 1]; work n² × dimension | f64: 16.4; f32: 43.83 eps × scale |
-| `centered_discrepancy_squared` | the square of the centered L2 discrepancy | dimension ≥ 1; nonempty complete rows; coordinates in [0, 1]; work n² × dimension | f64: 2.456; f32: 54.37 eps × scale |
-| `wrap_around_discrepancy_squared` | the square of the wrap-around L2 discrepancy | dimension ≥ 1; nonempty complete rows; coordinates in [0, 1]; work n² × dimension | f64: 147.8; f32: 40.18 eps × scale |
-| `mixture_discrepancy_squared` | the square of the mixture discrepancy | dimension ≥ 1; nonempty complete rows; coordinates in [0, 1]; work n² × dimension | f64: 83.25; f32: 12.89 eps × scale |
-| `nth_prime` | the prime of index j (the base of Halton coordinate j) | 0 ≤ j < 1000 | bit for bit, 7 rows |
-| `halton_point` | the Halton point of index n in dimension out.len() (bases: the first primes) | dimension 1–1000; every u64 index; point 0 is origin | bit for bit, 4962 rows |
-| `mix64` | the 64-bit mixer of the scrambling functions (the output step of SplitMix64) | every u64; a bijection; not a cryptographic hash | bit for bit, 6 rows |
-| `dimension_seed` | the seed of coordinate j of a scrambled point | every seed and every j | bit for bit, 9 rows |
-| `lattice_point` | the point n of a rank-1 lattice rule with N points and a generating vector | N ≥ 1; nonempty output; generator length matches; every u64 index (period N) | bit for bit, 124 rows |
-| `korobov_generator` | the Korobov generating vector (1, a, a^2, ...) modulo N | N ≥ 1; every a; empty output allowed | bit for bit, 24 rows |
-| `shifted_lattice_point` | the point n of a rank-1 lattice rule with a shift modulo 1 | lattice_point checks; matching finite shifts in [0, 1) | bit for bit, 90 rows |
-| `owen_scramble_u64` | nested uniform scrambling of a 64-bit fixed-point value | every x and seed; a bijection of u64 | bit for bit, 36 rows |
-| `owen_van_der_corput` | the van der Corput sequence with nested uniform scrambling | every n and seed; the result is in [0, 1) | bit for bit, 90 rows |
-| `owen_sobol_point` | the Sobol point of index n with nested uniform scrambling of each coordinate | dimension 1–1000; every index and seed | bit for bit, 1142 rows |
-| `scrambled_radical_inverse` | the radical inverse with a random affine permutation of each digit | base among first 1000 primes; every index and seed | bit for bit, 364 rows |
-| `scrambled_halton_point` | the scrambled Halton point with a random affine permutation of each digit | dimension 1–1000; coordinate j uses dimension_seed(seed, j) | bit for bit, 1282 rows |
-| `leaped_halton_point` | the Halton point of index n * leap | dimension 1–1000; leap ≥ 1; n × leap fits u64 | bit for bit, 192 rows |
-| `radical_inverse_exact` | the radical inverse of n in a base as an exact fraction (num, den), den = base^(number of digits of n) | base ≥ 2; every u64 index; denominator < base × 2^64 | bit for bit, 602 rows |
-| `radical_inverse` | the radical inverse of n in a base, truncated to the type | base ≥ 2; every u64 index; result in [0, 1) | bit for bit, 302 rows |
-| `van_der_corput` | the van der Corput sequence (base 2) | every u64; the result is in [0, 1), also for u64::MAX | bit for bit, 30 rows |
-| `unit_from_u64` | the conversion of a 64-bit fixed-point value | every u64; the result is in [0, 1), also for u64::MAX | bit for bit, 13 rows |
-| `sobol_point_u64` | the Sobol point of index n as 64-bit fixed-point values (direction numbers of this crate) | dimension 1–1000; every u64 index | bit for bit, 3242 rows |
-| `sobol_point` | the Sobol point of index n, truncated to the type | dimension 1–1000; every u64 index; result in [0, 1) | bit for bit, 3242 rows |
+| `radical_inverse_exact` | `(num, den)`, exact unitless fraction | `n`: index; `base`: integer radix | Reverses base digits; base at least 2. |
+| `radical_inverse` | Unitless radical inverse | `n`: index; `base`: integer radix | Exact fraction truncated to `f32` or `f64`. |
+| `van_der_corput` | Unitless base-2 radical inverse | `n`: index | Infallible; includes index zero. |
+| `unit_from_u64` | Unitless float `x / 2^64`, truncated | `x`: fixed-point integer | Infallible; even the maximum input stays below 1. |
+| `nth_prime` | Integer prime base | `j`: zero-based coordinate index | First 1000 primes, from 2 to 7919. |
+| `halton_point` | Unitless coordinates in `out` | `n`: index; `out.len()`: dimension | Prime bases; point zero is the origin. |
+| `halton_points` | Unitless coordinates, row by row | `start`: index; `dim`: coordinate count; `out`: slice | Consecutive points; empty output allowed. |
+| `hammersley_point` | Unitless coordinates in `out` | `i`: index; `n_points`: count; `out.len()`: dimension | First coordinate is `i / n_points`. |
+| `scrambled_radical_inverse` | Unitless scrambled radical inverse | `n`: index; `base`: prime radix; `seed`: integer | Affine digit permutations; first 1000 prime bases only. |
+| `scrambled_halton_point` | Unitless coordinates in `out` | `n`: index; `seed`: integer; `out.len()`: dimension | Per-coordinate seeds; affine digit permutations. |
+| `leaped_halton_point` | Unitless coordinates in `out` | `n`: index; `leap`: positive integer; `out.len()`: dimension | Halton at `n * leap`; denominator bounds apply. |
+| `lattice_point` | Unitless coordinates in `out` | `n`: index; `n_points`: count; `generator`: integer vector | Rank-1 rule; index has period `n_points`. |
+| `korobov_generator` | Integer residues in `out` | `a`: integer multiplier; `n_points`: modulus/count | Powers of `a` modulo `n_points`; empty output allowed. |
+| `shifted_lattice_point` | Unitless shifted coordinates in `out` | Lattice inputs; `shift`: unitless coordinate offsets | Shifts quantized down to multiples of `2^-64`, then added modulo 1. |
+| `mix64` | Mixed 64-bit integer | `x`: integer | SplitMix64 output step; not a cryptographic hash. |
+| `dimension_seed` | 64-bit integer seed | `seed`: integer; `j`: coordinate index | Infallible coordinate seed derivation. |
+| `owen_scramble_u64` | Scrambled fixed-point integer | `x`: fixed-point integer; `seed`: integer | Infallible hash-based nested uniform scrambling. |
+| `owen_van_der_corput` | Unitless scrambled base-2 radical inverse | `n`: index; `seed`: integer | Infallible; nested uniform scrambling. |
+| `sobol_point_u64` | Fixed-point integers in `out` | `n`: index; `out.len()`: dimension | Natural index order; crate-defined direction numbers. |
+| `sobol_point` | Unitless coordinates in `out` | `n`: index; `out.len()`: dimension | Truncated floats from the fixed-point Sobol values. |
+| `sobol_point_u64_with` | Fixed-point integers in `out` | `table`: cached directions; `n`: index; `out`: slice | Nonempty coordinate prefix of the table. |
+| `sobol_point_with` | Unitless coordinates in `out` | `table`: cached directions; `n`: index; `out`: slice | Same natural-order values as `sobol_point`. |
+| `sobol_points_with` | Unitless coordinates, row by row | `table`: cached directions; `start`: index; `count`: points | Output length must equal `count * table dimension`. |
+| `owen_sobol_point` | Unitless scrambled coordinates in `out` | `n`: index; `seed`: integer; `out.len()`: dimension | Per-coordinate hash-based Owen scrambling. |
+| `l2_star_discrepancy_squared` | Squared L2-star discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Warnock formula; returns the square. |
+| `centered_discrepancy_squared` | Squared centered L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell centered discrepancy. |
+| `wrap_around_discrepancy_squared` | Squared wrap-around L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell periodic discrepancy. |
+| `mixture_discrepancy_squared` | Squared mixture discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Zhou, Fang and Ning mixture discrepancy. |
 
-The checkout also provides `SobolTable::new`, `sobol_point_u64_with`, `sobol_point_with`
-and `sobol_points_with` for caller-owned cached directions and batches. Their checks are in
-`tests/sobol_table.rs`; the report above has no separate measurements for these APIs.
-See `spec/sobol_table.yaml` for their ranges.
+For cached Sobol functions, construct `ricemath_qmc::sobol_table::SobolTable::<D>::new(dim)`.
+It returns `Result<SobolTable<D>, Error>` and requires `1 <= dim <= min(D, 1000)`.
+The type is public in its module; it is not re-exported at the crate root.
 
-## Licence
+Sobol uses this crate's own direction numbers, in natural index order, with van der Corput as coordinate zero.
+The numbers differ from Joe–Kuo direction numbers used by other libraries; high-dimensional quality is not tuned.
+Halton scrambling uses affine permutations of digits, not a uniform choice among all digit permutations.
+See [PLAN.md](PLAN.md) design points Q5, Q7 and Q8 for the exact definitions.
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+## Handle errors and choose float or no_std use
+
+The non-exhaustive root type `Error` implements `Display` and `core::error::Error`.
+`Error::InvalidInput { name, reason }` identifies a domain or shape error.
+`Error::LengthMismatch { name, expected, got }` identifies a required slice length mismatch.
+The input checks run before output mutation. See each function's rustdoc for check order.
+
+| Functions | Rejected input and error |
+|---|---|
+| `radical_inverse`, `radical_inverse_exact` | `InvalidInput` for `base < 2`. |
+| `nth_prime` | `InvalidInput` for `j >= MAX_DIMENSION` (1000). |
+| Halton single points, Hammersley, Sobol single points, Owen Sobol | `InvalidInput` for output dimension outside 1–1000. |
+| `scrambled_radical_inverse` | `InvalidInput` for a base outside the first 1000 primes. |
+| `leaped_halton_point` | Also `InvalidInput` for zero leap or a product whose coordinate denominator exceeds `base * 2^64`; some products above `u64::MAX` are accepted. |
+| `halton_points` | `InvalidInput` for dimension outside 1–1000, incomplete rows, or last-index overflow; empty output is valid. |
+| `hammersley_point` | Also `InvalidInput` for zero `n_points` or `i >= n_points`. |
+| `lattice_point`, `shifted_lattice_point` | `InvalidInput` for zero count or empty output; `LengthMismatch` for generator length. |
+| `korobov_generator` | `InvalidInput` for zero count; empty output is valid. |
+| `shifted_lattice_point` | Also `LengthMismatch` for shift length; `InvalidInput` for nonfinite shifts or shifts outside `[0, 1)`. |
+| `sobol_point_u64_with`, `sobol_point_with` | `InvalidInput` for empty output or dimension above the table's active dimension. |
+| `sobol_points_with` | `InvalidInput` for `count * dim` overflow or last-index overflow; `LengthMismatch` for output length. Zero count is valid. |
+| All four discrepancy functions | `InvalidInput` for zero dimension, empty/incomplete rows, nonfinite coordinates or coordinates outside `[0, 1]`. |
+
+`mix64`, `dimension_seed`, `owen_scramble_u64`, `owen_van_der_corput`, `van_der_corput` and `unit_from_u64` are infallible.
+Discrepancies accept boundary coordinates including 1, have no point-count or dimension cap, and do work proportional to `n * n * dim`.
+
+Float functions use the sealed `Float` trait, implemented only for `f32` and `f64`.
+Choose a typed output slice or a type parameter such as `van_der_corput::<f32>(n)`.
+Point coordinates truncate exact fractions toward zero, so they stay below 1 and have platform-independent bits.
+Discrepancy arithmetic runs in the selected float type and uses tolerances.
+The crate has no dependencies, allocation or unsafe code.
+Disable the default `std` feature for `no_std`: `ricemath-qmc = { path = "../ricemath-qmc-rust", default-features = false }`.
+
+## Understand accuracy and validation
+
+The [validation report](docs/validation-report.json) records 27,980 typed fixture rows for 25 functions, including 64 error cases; 2,404 rows also have route X comparisons.
+Route O uses exact integer fractions for points and mpmath at 50 digits for discrepancies; point and integer rows agree bit for bit.
+Route X uses scipy reference values where methods match, or independent generator calculations for this crate's rules; route P checks mathematical properties in Rust tests ([PLAN.md](PLAN.md)).
+Discrepancy `worst` values measure error in units of `epsilon * scale`; they describe these fixtures, not an accuracy bound for arbitrary inputs.
+The three cached Sobol functions have separate checks in [tests/sobol_table.rs](tests/sobol_table.rs) and no separate report measurements; route P has no count in the report.
+
+## Citations and licence
+
+The [specifications](spec/) record `read: none` for all citations: no source text was read for the definitions.
+The literature locators are recorded as `missing`; no page or equation locator is claimed here.
+
+- Radical inverse and point sets: van der Corput (1935), Halton (1960), Hammersley (1960); leaped Halton: Kocis and Whiten (1997).
+- Lattice rules: Korobov (1959), Hlawka (1962), Sloan and Joe (1994); shifts: Cranley and Patterson (1976).
+- Nested uniform scrambling: Owen (1995); Sobol sequence and recurrence: Sobol (1967), Bratley and Fox (1988).
+- Discrepancies: Warnock (1972), Hickernell (1998), Zhou, Fang and Ning (2013).
+- SplitMix64 output step: Steele, Lea and Flood (2014).
+- Validation software: mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3 (BSD-3-Clause each). Scipy citations record `read: none` and reference-value use only; its source was not read. See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
+
+Joe and Kuo direction numbers are not used or read; their licence check is pending.
+Licence: `MIT OR Apache-2.0`, as in [Cargo.toml](Cargo.toml); see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).

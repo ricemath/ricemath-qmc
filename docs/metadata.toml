@@ -1,0 +1,30 @@
+description = "Quasi-Monte Carlo (QMC) point sets and discrepancy measures in Rust: radical inverse, van der Corput, Halton, Hammersley, Sobol with crate-defined direction numbers, Korobov rank-1 lattices, and hash-based Owen scrambling. Supports f32, f64 and no_std without allocation or dependencies."
+topics = [
+    "quasi-monte-carlo", "qmc", "low-discrepancy", "numerical-integration",
+    "sampling", "radical-inverse", "van-der-corput", "halton", "hammersley",
+    "sobol", "rank-1-lattice", "korobov", "owen-scrambling", "l2-discrepancy",
+    "centered-discrepancy", "wrap-around-discrepancy", "mixture-discrepancy",
+    "rust", "no-std", "allocation-free",
+]
+search_phrases = [
+    "quasi Monte Carlo Rust",
+    "QMC point sets Rust",
+    "low discrepancy sequences Rust",
+    "radical inverse arbitrary base Rust",
+    "van der Corput sequence f32 f64",
+    "Halton sequence Rust",
+    "scrambled Halton affine digit permutation",
+    "leaped Halton points",
+    "Hammersley point set Rust",
+    "Sobol sequence crate defined direction numbers",
+    "cached Sobol batch generation Rust",
+    "rank 1 lattice rule Rust",
+    "Korobov generating vector",
+    "Cranley Patterson lattice shift",
+    "Owen nested uniform scrambling Rust",
+    "L2 star discrepancy squared Warnock",
+    "centered L2 discrepancy Rust",
+    "wrap around L2 discrepancy Rust",
+    "mixture discrepancy Zhou Fang Ning",
+    "no_std quasi Monte Carlo without allocation",
+]
