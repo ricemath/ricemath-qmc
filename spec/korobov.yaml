@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: korobov
 module: lattice
-status: planned
+status: implemented
 row: RANK-1-LATTICE-AND-KOROBOV
 functions: [korobov_generator]
 signatures: |
