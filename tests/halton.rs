@@ -1,10 +1,10 @@
-//! `halton_point` and `nth_prime` against every fixture row (routes O, X and P; see
-//! `tests/common/mod.rs`).
 #![expect(
     clippy::cast_possible_truncation,
     clippy::float_cmp,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
+//! `halton_point` and `nth_prime` against every fixture row (routes O, X and P; see
+//! `tests/common/mod.rs`).
 
 #[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
