@@ -106,7 +106,7 @@ macro_rules! impl_float {
             #[inline]
             fn times_pow2_neg(self, k: u32) -> Self {
                 // 2^-60 is a normal value of both types.
-                const STEP: $t = 1.0 / 1_152_921_500_000_000_000.0;
+                const STEP: $t = 1.0 / (1_u64 << 60) as $t;
                 let mut v = self;
                 let mut k = k;
                 while k > 60 {
