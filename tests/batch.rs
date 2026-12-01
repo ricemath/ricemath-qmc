@@ -1,0 +1,96 @@
+#![expect(
+    clippy::float_cmp,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+//! Batch Halton and Hammersley points through fixture routes O, X and P.
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
+mod common;
+
+use ricemath_qmc::batch::{halton_points, hammersley_point};
+use ricemath_qmc::halton::{MAX_DIMENSION, halton_point};
+use ricemath_qmc::{Error, Float};
+
+fn replay<T: Float>() {
+    let r = common::replay_points::<T, _>("hammersley_point", |c| {
+        let mut out = c.out::<T>();
+        hammersley_point(c.n, c.a(), &mut out)?;
+        Ok(out)
+    });
+    assert_eq!((r.rows, r.error_rows, r.x_rows), (94, 3, 39));
+    let r = common::replay_points::<T, _>("halton_points", |c| {
+        let mut out = vec![T::ZERO; usize::try_from(c.a()).unwrap()];
+        halton_points(c.n, c.dim, &mut out)?;
+        Ok(out)
+    });
+    assert_eq!((r.rows, r.error_rows), (52, 4));
+}
+
+#[test]
+fn batch_replays_f64() {
+    replay::<f64>();
+}
+
+#[test]
+fn batch_replays_f32() {
+    replay::<f32>();
+}
+
+fn properties<T: Float>() {
+    let mut first = Vec::new();
+    for i in 0..16 {
+        let mut point = [T::ZERO; 3];
+        hammersley_point(i, 16, &mut point).unwrap();
+        first.push(point[0].to_f64());
+        let mut tail = [T::ZERO; 2];
+        halton_point(i, &mut tail).unwrap();
+        assert_eq!(point[1..], tail);
+        let mut one = [T::ZERO; 1];
+        hammersley_point(i, 16, &mut one).unwrap();
+        assert_eq!(one[0], point[0]);
+    }
+    assert!(common::stratified(&first, 16));
+
+    let mut batch = [T::ZERO; 4 * 6];
+    halton_points(100, 4, &mut batch).unwrap();
+    for (r, row) in batch.chunks(4).enumerate() {
+        let mut point = [T::ZERO; 4];
+        halton_point(100 + u64::try_from(r).unwrap(), &mut point).unwrap();
+        assert_eq!(row, point);
+    }
+    let mut empty: [T; 0] = [];
+    assert_eq!(halton_points(u64::MAX, 4, &mut empty), Ok(()));
+    let mut last = [T::ZERO; 2];
+    halton_points(u64::MAX, 2, &mut last).unwrap();
+    let mut expected = [T::ZERO; 2];
+    halton_point(u64::MAX, &mut expected).unwrap();
+    assert_eq!(last, expected);
+}
+
+#[test]
+fn route_p_properties_for_both_types() {
+    properties::<f64>();
+    properties::<f32>();
+}
+
+fn invalid_name(result: Result<(), Error>, expected: &str) {
+    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+}
+
+#[test]
+fn checks_are_ordered_and_preserve_output() {
+    let mut out = [0.25_f64; 4];
+    invalid_name(halton_points(u64::MAX, 0, &mut out), "dim");
+    invalid_name(halton_points(u64::MAX, MAX_DIMENSION + 1, &mut out), "dim");
+    invalid_name(halton_points(u64::MAX, 3, &mut out), "out");
+    invalid_name(halton_points(u64::MAX, 2, &mut out), "start");
+    assert_eq!(out, [0.25; 4]);
+    let mut empty: [f32; 0] = [];
+    invalid_name(halton_points(0, 0, &mut empty), "dim");
+    invalid_name(hammersley_point(1, 0, &mut empty), "out");
+    let mut big = vec![0.25_f32; MAX_DIMENSION + 1];
+    invalid_name(hammersley_point(1, 0, &mut big), "out");
+    assert!(big.iter().all(|&v| v == 0.25));
+    invalid_name(hammersley_point(1, 0, &mut out), "n_points");
+    invalid_name(hammersley_point(1, 1, &mut out), "i");
+    assert_eq!(out, [0.25; 4]);
+}

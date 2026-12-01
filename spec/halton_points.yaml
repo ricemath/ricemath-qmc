@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: halton_points
 module: batch
-status: planned
+status: implemented
 row: HAMMERSLEY-AND-BATCH-FILL
 functions: [halton_points]
 signatures: |

@@ -14,7 +14,15 @@
 //!
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
-#![allow(dead_code)]
+
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::match_same_arms,
+    clippy::struct_field_names,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use std::collections::HashMap;
 use std::fs;
@@ -23,7 +31,7 @@ use std::path::PathBuf;
 use ricemath_qmc::{Error, Float};
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
-pub struct Table {
+pub(crate) struct Table {
     pub name: String,
     pub columns: Vec<String>,
     pub rows: Vec<Vec<String>>,
@@ -31,7 +39,7 @@ pub struct Table {
 
 impl Table {
     /// Reads `tests/fixtures/<base>.tsv` (f64) or `<base>_f32.tsv` (f32).
-    pub fn read<T: Float>(base: &str) -> Self {
+    pub(crate) fn read<T: Float>(base: &str) -> Self {
         if T::MANTISSA_DIGITS == 53 {
             Self::read_file(&format!("{base}.tsv"))
         } else {
@@ -40,7 +48,7 @@ impl Table {
     }
 
     /// Reads `tests/fixtures/<name>`.
-    pub fn read_file(name: &str) -> Self {
+    pub(crate) fn read_file(name: &str) -> Self {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
@@ -67,7 +75,7 @@ impl Table {
     }
 
     /// The index of a column.
-    pub fn col(&self, column: &str) -> usize {
+    pub(crate) fn col(&self, column: &str) -> usize {
         self.columns
             .iter()
             .position(|c| c == column)
@@ -76,19 +84,19 @@ impl Table {
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
-pub fn num(field: &str) -> f64 {
+pub(crate) fn num(field: &str) -> f64 {
     field
         .parse()
         .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
 }
 
 /// An optional number field (`-` is none).
-pub fn opt(field: &str) -> Option<f64> {
+pub(crate) fn opt(field: &str) -> Option<f64> {
     (field != "-").then(|| num(field))
 }
 
 /// An optional integer field (`-` is none).
-pub fn int(field: &str) -> Option<u64> {
+pub(crate) fn int(field: &str) -> Option<u64> {
     (field != "-").then(|| {
         field
             .parse()
@@ -97,17 +105,17 @@ pub fn int(field: &str) -> Option<u64> {
 }
 
 /// `err <= bound` (false for NaN): the form of every bound check of the helpers.
-pub fn within(err: f64, bound: f64) -> bool {
+pub(crate) fn within(err: f64, bound: f64) -> bool {
     err <= bound
 }
 
 /// The machine epsilon of `T` as `f64`.
-pub fn eps<T: Float>() -> f64 {
+pub(crate) fn eps<T: Float>() -> f64 {
     T::EPSILON.to_f64()
 }
 
 /// Panics with the list of failures, if there is one.
-pub fn finish(file: &str, failures: &[String]) {
+pub(crate) fn finish(file: &str, failures: &[String]) {
     assert!(
         failures.is_empty(),
         "{file}: {} failed rows:\n{}",
@@ -120,7 +128,7 @@ pub fn finish(file: &str, failures: &[String]) {
 /// of a fixture file with the same function and arguments. The meaning of `n`, `dim`, `a`
 /// and `b` for each function is in the header of `points.tsv` and `integers.tsv`.
 #[derive(Clone, Debug, Default)]
-pub struct Case {
+pub(crate) struct Case {
     /// The case id of `cases.tsv`, or `-`.
     pub case: String,
     /// The index (or the first argument).
@@ -139,26 +147,26 @@ pub struct Case {
 
 impl Case {
     /// `a`, which the function of the row must have.
-    pub fn a(&self) -> u64 {
+    pub(crate) fn a(&self) -> u64 {
         self.a.expect("the row has no argument a")
     }
     /// `b`, which the function of the row must have.
-    pub fn b(&self) -> u64 {
+    pub(crate) fn b(&self) -> u64 {
         self.b.expect("the row has no argument b")
     }
     /// A zero slice of length `dim` of the type.
-    pub fn out<T: Float>(&self) -> Vec<T> {
+    pub(crate) fn out<T: Float>(&self) -> Vec<T> {
         vec![T::ZERO; self.dim]
     }
     /// The shift of the case in the type (exact: each shift value is an f32 value).
-    pub fn shift_of<T: Float>(&self) -> Vec<T> {
+    pub(crate) fn shift_of<T: Float>(&self) -> Vec<T> {
         self.shift.iter().map(|&v| T::from_f64(v)).collect()
     }
 }
 
 /// What a replay did. A test compares the counts with the numbers of the fixture.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Report {
+pub(crate) struct Report {
     /// The fixture rows of the function (one row per coordinate, and one per error case).
     pub rows: usize,
     /// The rows that must give an error.
@@ -259,7 +267,7 @@ fn error_matches<V>(code: &str, got: &Result<V, Error>) -> bool {
 }
 
 /// Route P of every point: `0 <= y < 1` (so not NaN and never 1).
-pub fn in_unit_interval(y: f64) -> bool {
+pub(crate) fn in_unit_interval(y: f64) -> bool {
     (0.0..1.0).contains(&y)
 }
 
@@ -271,7 +279,7 @@ pub fn in_unit_interval(y: f64) -> bool {
 /// - Route X: where the row has an `x`, `|y - x| <= 2 * eps`.
 /// - Route P: `0 <= y < 1`.
 /// - An error row (`invalid:<name>` or `length:<name>`) must give that error.
-pub fn replay_points<T: Float, F: Fn(&Case) -> Result<Vec<T>, Error>>(
+pub(crate) fn replay_points<T: Float, F: Fn(&Case) -> Result<Vec<T>, Error>>(
     function: &str,
     f: F,
 ) -> Report {
@@ -330,7 +338,10 @@ pub fn replay_points<T: Float, F: Fn(&Case) -> Result<Vec<T>, Error>>(
 /// Replays every row of `function` in `integers.tsv` through `f`, which returns the integer
 /// outputs as a `Vec<u128>`. Route O: each output equals `o` exactly; an error row must give
 /// its error.
-pub fn replay_integers<F: Fn(&Case) -> Result<Vec<u128>, Error>>(function: &str, f: F) -> Report {
+pub(crate) fn replay_integers<F: Fn(&Case) -> Result<Vec<u128>, Error>>(
+    function: &str,
+    f: F,
+) -> Report {
     let t = Table::read_file("integers.tsv");
     let mut report = Report::default();
     let mut failures = Vec::new();
@@ -362,7 +373,7 @@ pub fn replay_integers<F: Fn(&Case) -> Result<Vec<u128>, Error>>(function: &str,
 
 /// The point sets of `sets.tsv` in the type, by name: `(points, dim)`, the points row by row
 /// (exact: each value is an f32 value).
-pub fn point_sets<T: Float>() -> HashMap<String, (Vec<T>, usize)> {
+pub(crate) fn point_sets<T: Float>() -> HashMap<String, (Vec<T>, usize)> {
     let t = Table::read_file("sets.tsv");
     let (cs, cp) = (t.col("set"), t.col("point"));
     let mut out: HashMap<String, (Vec<T>, usize)> = HashMap::new();
@@ -384,7 +395,7 @@ pub fn point_sets<T: Float>() -> HashMap<String, (Vec<T>, usize)> {
 /// - Input checks: `dim = 0` gives `InvalidInput` `"dim"`; an empty slice, a length that is
 ///   not a multiple of `dim`, a NaN, `-0.5` and `1.5` as a coordinate give `InvalidInput`
 ///   `"points"`.
-pub fn replay_discrepancy<T: Float, F: Fn(&[T], usize) -> Result<T, Error>>(
+pub(crate) fn replay_discrepancy<T: Float, F: Fn(&[T], usize) -> Result<T, Error>>(
     function: &str,
     f: F,
 ) -> Report {
@@ -459,7 +470,7 @@ pub fn replay_discrepancy<T: Float, F: Fn(&[T], usize) -> Result<T, Error>>(
 /// `[c / count, (c + 1) / count)`; `values.len()` must be `count`. A value at most `1e-6`
 /// below a multiple `c / count` counts in the interval that starts there: the
 /// truncation of design point Q2 puts an exact multiple (for example `1/3`) just below it.
-pub fn stratified(values: &[f64], count: u64) -> bool {
+pub(crate) fn stratified(values: &[f64], count: u64) -> bool {
     let mut seen = vec![false; usize::try_from(count).expect("count")];
     let n = count as f64;
     values.len() as u64 == count
@@ -467,7 +478,7 @@ pub fn stratified(values: &[f64], count: u64) -> bool {
             let x = v * n;
             let up = x.ceil();
             let c = if up - x <= 1e-6 * n { up } else { x.floor() } as usize;
-            in_unit_interval(v) && c < seen.len() && !std::mem::replace(&mut seen[c], true)
+            in_unit_interval(v) && c < seen.len() && !core::mem::replace(&mut seen[c], true)
         })
 }
 
@@ -475,7 +486,7 @@ pub fn stratified(values: &[f64], count: u64) -> bool {
 /// `(t, m, s)`-net in base 2 with `s = dim` and `2^m` points: for every split `d_1 + ... +
 /// d_s = m - t`, each box of the leading `d_j` bits of the coordinates holds exactly `2^t`
 /// points.
-pub fn is_net_base2(points: &[u64], dim: usize, m: u32, t: u32) -> bool {
+pub(crate) fn is_net_base2(points: &[u64], dim: usize, m: u32, t: u32) -> bool {
     if points.len() != dim << m || t > m {
         return false;
     }

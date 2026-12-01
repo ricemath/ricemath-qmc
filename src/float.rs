@@ -5,6 +5,13 @@
 //! The crate needs no transcendental function, so it has no `libm` dependency. Every
 //! operation here is exact or correctly rounded in IEEE 754 arithmetic, so a function gives
 //! the same bits on every platform.
+#![expect(
+    trivial_numeric_casts,
+    clippy::cast_lossless,
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
@@ -50,6 +57,7 @@ pub trait Float:
     /// The value as `f64` (exact).
     fn to_f64(self) -> f64;
     /// The absolute value.
+    #[must_use]
     fn abs(self) -> Self;
     /// True for NaN.
     fn is_nan(self) -> bool;
@@ -57,6 +65,7 @@ pub trait Float:
     fn is_finite(self) -> bool;
     /// `self * 2^-k`, by multiplications with exact powers of two. The result is exact when
     /// it is a value of the type (each step then is exact too).
+    #[must_use]
     fn times_pow2_neg(self, k: u32) -> Self;
 }
 
@@ -97,7 +106,7 @@ macro_rules! impl_float {
             #[inline]
             fn times_pow2_neg(self, k: u32) -> Self {
                 // 2^-60 is a normal value of both types.
-                const STEP: $t = 1.0 / 1_152_921_504_606_846_976.0;
+                const STEP: $t = 1.0 / (1_u64 << 60) as $t;
                 let mut v = self;
                 let mut k = k;
                 while k > 60 {
@@ -114,6 +123,10 @@ impl_float!(f32, u32, 149);
 impl_float!(f64, u64, 1074);
 
 #[cfg(test)]
+#[expect(
+    clippy::float_cmp_const,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod tests {
     use super::Float;
 
