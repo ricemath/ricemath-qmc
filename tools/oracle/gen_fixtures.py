@@ -20,6 +20,7 @@ Nothing here calls the crate.
 import argparse
 import hashlib
 import heapq
+from importlib import import_module
 import os
 import sys
 import warnings
@@ -56,11 +57,11 @@ if sys.argv[1:] == ["--refresh-source-hashes"]:
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import mpmath
+mpmath = import_module("mpmath")
 import numpy as np
 import oracle as O
-import scipy
-from scipy.stats import qmc
+scipy = import_module("scipy")
+qmc = import_module("scipy.stats.qmc")
 
 GENERATOR_VERSION = "1.0"
 U64 = (1 << 64) - 1
@@ -243,8 +244,7 @@ def both(f):
     return {t: f(t) for t in TYPES}
 
 
-def gen_points(P, cases, density=1):
-    grid = partial(density_grid, density=density)
+def gen_radical_points(P, grid):
     # ---- radical inverse, van der Corput, unit_from_u64
     for b in [2, 3, 5, 7, 10, 16, 36, 7919, 65521, 4294967291]:
         for n in grid(INDICES):
@@ -258,12 +258,15 @@ def gen_points(P, cases, density=1):
                 m, d = divmod(m, b)
                 x += d * f
                 f /= b
-            P.add("radical_inverse", "-", n, 1, b, "-", both(lambda t: [O.truncate(ex[0], ex[1], t)]),
+            P.add("radical_inverse", "-", n, 1, b, "-", both(lambda t, ex=ex: [O.truncate(ex[0], ex[1], t)]),
                   exact=[ex], x=[x])
             P.add_int("radical_inverse_exact", "-", n, 1, b, "-", list(ex))
     for b in [0, 1]:
         P.add("radical_inverse", "-", 5, 1, b, "-", None, error="invalid:base")
         P.add_int("radical_inverse_exact", "-", 5, 1, b, "-", None, error="invalid:base")
+
+
+def gen_vdc_points(P, grid):
     sob1 = qmc.Sobol(d=1, scramble=False)
     for n in grid(INDICES):
         rev = int(format(n, "064b")[::-1], 2)
@@ -278,13 +281,16 @@ def gen_points(P, cases, density=1):
             if i:
                 sob1.fast_forward(i)
             x = float(sob1.random(1)[0, 0])
-        P.add("van_der_corput", "-", n, 1, "-", "-", both(lambda t: [O.van_der_corput(n, t)]),
+        P.add("van_der_corput", "-", n, 1, "-", "-", both(lambda t, n=n: [O.van_der_corput(n, t)]),
               exact=[(rev, 1 << 64)], x=[x])
     for xin in grid([0, 1, 2, 3, 2 ** 11 - 1, 2 ** 11, 2 ** 40 + 1, 2 ** 63, 0x0123456789ABCDEF,
                 0xFFFFFF0000000000, 0xFFFFFF8000000000, U64 - 1, U64]):
-        P.add("unit_from_u64", "-", xin, 1, "-", "-", both(lambda t: [O.unit_from_u64(xin, t)]),
+        P.add("unit_from_u64", "-", xin, 1, "-", "-", both(lambda t, xin=xin: [O.unit_from_u64(xin, t)]),
               exact=[(xin, 1 << 64)], x=[xin / 2.0 ** 64])
 
+
+
+def gen_halton_points(P, grid):
     # ---- Halton
     for dim in [1, 2, 3, 5, 8, 13]:
         hal = qmc.Halton(d=dim, scramble=False)
@@ -296,22 +302,25 @@ def gen_points(P, cases, density=1):
                 if n:
                     hal.fast_forward(n)
                 x = [float(v) for v in hal.random(1)[0]]
-            P.add("halton_point", "-", n, dim, "-", "-", both(lambda t: O.halton_point(n, dim, t)),
+            P.add("halton_point", "-", n, dim, "-", "-", both(lambda t, dim=dim, n=n: O.halton_point(n, dim, t)),
                   exact=ex, x=x)
     for n in grid([0, 1, 12345, U64]):
         ex = [O.radical_inverse_exact(n, O.PRIMES[j]) for j in range(1000)]
-        P.add("halton_point", "-", n, 1000, "-", "-", both(lambda t: O.halton_point(n, 1000, t)), exact=ex)
+        P.add("halton_point", "-", n, 1000, "-", "-", both(lambda t, n=n: O.halton_point(n, 1000, t)), exact=ex)
     P.add("halton_point", "-", 5, 0, "-", "-", None, error="invalid:out")
     P.add("halton_point", "-", 5, 1001, "-", "-", None, error="invalid:out")
 
-    # ---- scrambled and leaped Halton
+
+
+def gen_scrambled_points(P, grid):
+    # ---- scrambled Halton
     for b in [2, 3, 5, 7919]:
         for seed in SEEDS:
             for n in grid(INDICES):
                 ex = O.scrambled_radical_inverse_exact(n, b, seed)
                 need(Fraction(*ex) == table_scrambled(n, b, seed), "scrambled S")
                 P.add("scrambled_radical_inverse", "-", n, 1, b, seed,
-                      both(lambda t: [O.truncate(ex[0], ex[1], t)]), exact=[ex])
+                      both(lambda t, ex=ex: [O.truncate(ex[0], ex[1], t)]), exact=[ex])
     for b in [0, 1, 4, 7927]:
         P.add("scrambled_radical_inverse", "-", 5, 1, b, 1, None, error="invalid:base")
     for dim in [1, 3, 10]:
@@ -320,13 +329,16 @@ def gen_points(P, cases, density=1):
                 ex = [O.scrambled_radical_inverse_exact(n, O.PRIMES[j], O.dimension_seed(seed, j))
                       for j in range(dim)]
                 P.add("scrambled_halton_point", "-", n, dim, "-", seed,
-                      both(lambda t: O.scrambled_halton_point(n, dim, seed, t)), exact=ex)
+                      both(lambda t, dim=dim, n=n, seed=seed: O.scrambled_halton_point(n, dim, seed, t)), exact=ex)
     for n in grid([3]):
         ex = [O.scrambled_radical_inverse_exact(n, O.PRIMES[j], O.dimension_seed(7, j)) for j in range(1000)]
         P.add("scrambled_halton_point", "-", n, 1000, "-", 7,
-              both(lambda t: O.scrambled_halton_point(n, 1000, 7, t)), exact=ex)
+              both(lambda t, n=n: O.scrambled_halton_point(n, 1000, 7, t)), exact=ex)
     P.add("scrambled_halton_point", "-", 5, 0, "-", 1, None, error="invalid:out")
     P.add("scrambled_halton_point", "-", 5, 1001, "-", 1, None, error="invalid:out")
+
+
+def gen_leaped_points(P, grid):
     for leap in [1, 409, 2 ** 32 + 15]:
         for dim in [2, 5]:
             for n in grid([0, 1, 2, 3, 100, 12345, 2 ** 20, 2 ** 31 - 1, 2 ** 32 - 1],
@@ -334,11 +346,14 @@ def gen_points(P, cases, density=1):
                 idx = n * leap
                 ex = [O.radical_inverse_exact(idx, O.PRIMES[j]) for j in range(dim)]
                 P.add("leaped_halton_point", "-", n, dim, leap, "-",
-                      both(lambda t: O.halton_point(idx, dim, t)), exact=ex)
+                      both(lambda t, dim=dim, idx=idx: O.halton_point(idx, dim, t)), exact=ex)
     P.add("leaped_halton_point", "-", 2 ** 63, 2, 409, "-", None, error="invalid:n")
     P.add("leaped_halton_point", "-", 5, 2, 0, "-", None, error="invalid:leap")
     P.add("leaped_halton_point", "-", 5, 0, 1, "-", None, error="invalid:out")
 
+
+
+def gen_lattice_points(P, cases, grid, density):
     # ---- lattice rules
     big = 2 ** 64 - 59
     lat_cases = [("fib89", 89, [1, 55]), ("kor1021", 1021, O.korobov(76, 1021, 5)),
@@ -356,10 +371,15 @@ def gen_points(P, cases, density=1):
                 fr = Fraction(n * g, N)
                 need(Fraction(num, den) == fr - (fr.numerator // fr.denominator), "lattice S")
             x = [((n * g) % N) / N for g in gen]
-            P.add("lattice_point", cid, n, len(gen), N, "-", both(lambda t: O.lattice_point(n, N, gen, t)),
+            P.add("lattice_point", cid, n, len(gen), N, "-", both(lambda t, N=N, gen=gen, n=n: O.lattice_point(n, N, gen, t)),
                   exact=ex, x=x)
     P.add("lattice_point", "fib89", 3, 2, 0, "-", None, error="invalid:n_points")
     P.add("lattice_point", "fib89", 3, 3, 89, "-", None, error="length:generator")
+    return lat_cases
+
+
+def gen_shifted_points(P, cases, grid, density, lat_cases):
+    big = 2 ** 64 - 59
     for a, N, dim in [(76, 1021, 5), (3, big, 6), (0, 7, 3), (5, 1, 4), (2 ** 63 + 1, U64, 5)]:
         for multiplier in grid([a]):
             P.add_int("korobov_generator", "-", "-", dim, multiplier, N, O.korobov(multiplier, N, dim))
@@ -383,11 +403,14 @@ def gen_points(P, cases, density=1):
                 fr = Fraction(n * g, N) + Fraction(O.shift_fixed(d), 1 << 64)
                 need(Fraction(num, den) == fr - (fr.numerator // fr.denominator), "shift S")
             P.add("shifted_lattice_point", sid, n, len(gen), N, "-",
-                  both(lambda t: O.shifted_lattice_point(n, N, gen, sh, t)), exact=ex)
+                  both(lambda t, N=N, gen=gen, n=n, sh=sh: O.shifted_lattice_point(n, N, gen, sh, t)), exact=ex)
     for sid, sh in [("bad_one", [1.0, 0.5]), ("bad_neg", [-0.25, 0.5]), ("bad_nan", [0.5, float("nan")])]:
         cases.append([sid, "1,55", ",".join(repr(v) for v in sh)])
         P.add("shifted_lattice_point", sid, 3, 2, 89, "-", None, error="invalid:shift")
 
+
+
+def gen_owen_points(P, grid):
     # ---- nested scrambling, base 2
     xs = [0, 1, 2, 3, 2 ** 32, 2 ** 63, 2 ** 63 + 1, 0x0123456789ABCDEF, 0xFFFFFFFF00000000, U64 - 1, U64, 12345]
     xs = grid(xs)
@@ -397,12 +420,15 @@ def gen_points(P, cases, density=1):
         for v, y in zip(xs, ys):
             P.add_int("owen_scramble_u64", "-", v, 1, "-", seed, [y])
         for n in grid(INDICES):
-            P.add("owen_van_der_corput", "-", n, 1, "-", seed, both(lambda t: [O.owen_van_der_corput(n, seed, t)]))
+            P.add("owen_van_der_corput", "-", n, 1, "-", seed, both(lambda t, n=n, seed=seed: [O.owen_van_der_corput(n, seed, t)]))
         # route P: the first 2^m points are stratified (one point in each interval of length 2^-m)
         for m in range(1, 11):
             cells = {int(Fraction(O.owen_van_der_corput(n, seed, "f64")) * (1 << m)) for n in range(1 << m)}
             need(len(cells) == 1 << m, "owen stratification")
 
+
+
+def gen_sobol_points(P, grid):
     # ---- Sobol
     gray = {d: gray_sobol(1 << 10, d) for d in range(5)}
     for dim in [1, 2, 5]:
@@ -414,12 +440,12 @@ def gen_points(P, cases, density=1):
             x = None
             if dim == 1 and n < 2 ** 20:
                 x = [O.van_der_corput(n, "f64")]
-            P.add("sobol_point", "-", n, dim, "-", "-", both(lambda t: O.sobol_point(n, dim, t)),
+            P.add("sobol_point", "-", n, dim, "-", "-", both(lambda t, dim=dim, n=n: O.sobol_point(n, dim, t)),
                   exact=[(v, 1 << 64) for v in vals], x=x)
     for n in grid([1, 2, U64]):
         vals = [O.sobol_u64(n, j) for j in range(1000)]
         P.add_int("sobol_point_u64", "-", n, 1000, "-", "-", vals)
-        P.add("sobol_point", "-", n, 1000, "-", "-", both(lambda t: O.sobol_point(n, 1000, t)),
+        P.add("sobol_point", "-", n, 1000, "-", "-", both(lambda t, n=n: O.sobol_point(n, 1000, t)),
               exact=[(v, 1 << 64) for v in vals])
     for fn in ["sobol_point_u64", "sobol_point"]:
         for dim in [0, 1001]:
@@ -429,27 +455,36 @@ def gen_points(P, cases, density=1):
                 P.add(fn, "-", 5, dim, "-", "-", None, error="invalid:out")
     sobol_net_check()
 
+
+
+def gen_owen_sobol_points(P, grid):
     # ---- nested scrambling of Sobol points
     for dim in [2, 5]:
         for seed in SEEDS[1:]:
             for n in grid(FEW):
                 P.add("owen_sobol_point", "-", n, dim, "-", seed,
-                      both(lambda t: O.owen_sobol_point(n, dim, seed, t)))
+                      both(lambda t, dim=dim, n=n, seed=seed: O.owen_sobol_point(n, dim, seed, t)))
     for n in grid([3]):
-        P.add("owen_sobol_point", "-", n, 1000, "-", 1, both(lambda t: O.owen_sobol_point(n, 1000, 1, t)))
+        P.add("owen_sobol_point", "-", n, 1000, "-", 1, both(lambda t, n=n: O.owen_sobol_point(n, 1000, 1, t)))
     for dim in [0, 1001]:
         P.add("owen_sobol_point", "-", 5, dim, "-", 1, None, error="invalid:out")
 
-    # ---- Hammersley and the batch fill
+
+
+def gen_hammersley_points(P, grid):
+    # ---- Hammersley
     for N in [1, 16, 1000, U64]:
         for dim in [1, 2, 4]:
             for i in grid(sorted(v for v in {0, 1, N // 2, N - 1} if v < N), maximum=N - 1):
                 ex = [(i, N)] + [O.radical_inverse_exact(i, O.PRIMES[j]) for j in range(dim - 1)]
-                P.add("hammersley_point", "-", i, dim, N, "-", both(lambda t: O.hammersley_point(i, N, dim, t)),
+                P.add("hammersley_point", "-", i, dim, N, "-", both(lambda t, N=N, dim=dim, i=i: O.hammersley_point(i, N, dim, t)),
                       exact=ex, x=[i / N] + [None] * (dim - 1))
     P.add("hammersley_point", "-", 16, 2, 16, "-", None, error="invalid:i")
     P.add("hammersley_point", "-", 0, 2, 0, "-", None, error="invalid:n_points")
     P.add("hammersley_point", "-", 0, 0, 16, "-", None, error="invalid:out")
+
+
+def gen_batch_points(P, grid):
     for original_start, dim, rows in [(0, 2, 8), (U64 - 3, 3, 4), (1000, 5, 3), (7, 1, 5)]:
         for start in grid([original_start], maximum=U64 - rows + 1):
             vals = {t: [v for r in range(rows) for v in O.halton_point(start + r, dim, t)] for t in TYPES}
@@ -460,6 +495,9 @@ def gen_points(P, cases, density=1):
     P.add("halton_points", "-", 0, 0, 4, "-", None, error="invalid:dim")
     P.add("halton_points", "-", 0, 1001, 1001, "-", None, error="invalid:dim")
 
+
+
+def gen_integer_points(P, grid):
     # ---- integer helpers
     for v in grid([0, 1, 2, 0x0123456789ABCDEF, 2 ** 63, U64]):
         P.add_int("mix64", "-", v, 1, "-", "-", [O.mix64(v)])
@@ -469,6 +507,19 @@ def gen_points(P, cases, density=1):
     for j in grid([0, 1, 2, 9, 99, 999], maximum=999):
         P.add_int("nth_prime", "-", j, 1, "-", "-", [O.PRIMES[j]])
     P.add_int("nth_prime", "-", 1000, 1, "-", "-", None, error="invalid:j")
+
+
+def gen_points(P, cases, density=1):
+    """Generate each fixture family in the original row order."""
+    grid = partial(density_grid, density=density)
+    for generate in [gen_radical_points, gen_vdc_points, gen_halton_points,
+                     gen_scrambled_points, gen_leaped_points]:
+        generate(P, grid)
+    lat_cases = gen_lattice_points(P, cases, grid, density)
+    gen_shifted_points(P, cases, grid, density, lat_cases)
+    for generate in [gen_owen_points, gen_sobol_points, gen_owen_sobol_points,
+                     gen_hammersley_points, gen_batch_points, gen_integer_points]:
+        generate(P, grid)
 
 
 def sobol_net_check():
