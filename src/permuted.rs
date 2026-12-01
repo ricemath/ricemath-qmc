@@ -102,11 +102,39 @@ pub fn scrambled_halton_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Res
     Ok(())
 }
 
+/// Exact radical inverse `(num, den)` of `index` in `base`.
+///
+/// `None` when `den` would be above `base * 2^64` or would not fit in `u128`. An index
+/// below `2^64` always returns `Some`: its denominator is below that bound.
+fn radical_inverse_wide(index: u128, base: u32) -> Option<(u128, u128)> {
+    let b = u128::from(base);
+    let limit = b << 64;
+    let mut m = index;
+    let mut num = 0_u128;
+    let mut den = 1_u128;
+    while m > 0 {
+        let d = m % b;
+        m /= b;
+        let next_den = den.checked_mul(b)?;
+        if next_den > limit {
+            return None;
+        }
+        // `num * b + d` is the next numerator, and it is below `next_den <= limit`.
+        num = num * b + d;
+        den = next_den;
+    }
+    Some((num, den))
+}
+
 /// The leaped Halton point of index `n`: the Halton point of index `n * leap`, in
 /// dimension `out.len()`.
 ///
-/// The leap of Kocis and Whiten is usually a prime that is not a base of the point; this
-/// function does not require that. Each coordinate is in `[0, 1)`.
+/// The product is formed in `u128`. When it fits in `u64`, the point is
+/// `halton_point` of that index. When it does not, coordinate `j` is still the radical
+/// inverse of the full product in base `nth_prime(j)`, provided every denominator
+/// satisfies `den <= base * 2^64` (design point Q4). Each coordinate is in `[0, 1)`.
+/// The leap of Kocis and Whiten is usually a prime that is not a base of the point;
+/// this function does not require that.
 ///
 /// # Errors
 ///
@@ -114,7 +142,8 @@ pub fn scrambled_halton_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Res
 ///
 /// - [`Error::InvalidInput`] `"out"` when `out.len()` is 0 or above [`MAX_DIMENSION`].
 /// - [`Error::InvalidInput`] `"leap"` when `leap` is 0.
-/// - [`Error::InvalidInput`] `"n"` when `n * leap` overflows `u64`.
+/// - [`Error::InvalidInput`] `"n"` when `n * leap` is so large that a coordinate
+///   denominator would exceed `base * 2^64`.
 ///
 /// # Example
 ///
@@ -136,9 +165,26 @@ pub fn leaped_halton_point<T: Float>(n: u64, leap: u64, out: &mut [T]) -> Result
             reason: "must be at least 1",
         });
     }
-    let index = n.checked_mul(leap).ok_or(Error::InvalidInput {
-        name: "n",
-        reason: "n * leap overflows u64",
-    })?;
-    halton_point(index, out)
+    let index = u128::from(n) * u128::from(leap);
+    if let Ok(index) = u64::try_from(index) {
+        return halton_point(index, out);
+    }
+    // `n = 2^32 - 1` and `leap = 2^32 + 15` do not fit in `u64`, and the fixture stores
+    // the radical inverse of that full product. A product whose denominator would pass
+    // `base * 2^64` (the row `n = 2^63`, `leap = 409`) is an error.
+    let fits = out
+        .iter()
+        .zip(PRIMES.iter())
+        .all(|(_, &base)| radical_inverse_wide(index, base).is_some());
+    if !fits {
+        return Err(Error::InvalidInput {
+            name: "n",
+            reason: "n * leap is too large",
+        });
+    }
+    for (slot, &base) in out.iter_mut().zip(PRIMES.iter()) {
+        let (num, den) = radical_inverse_wide(index, base).expect("denominator checked");
+        *slot = truncate_ratio(num, den);
+    }
+    Ok(())
 }
