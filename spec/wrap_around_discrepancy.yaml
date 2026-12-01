@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: wrap_around_discrepancy
 module: discrepancy_periodic
-status: planned
+status: implemented
 row: WRAP-AROUND-AND-MIXTURE-DISCREPANCY
 functions: [wrap_around_discrepancy_squared]
 signatures: |
