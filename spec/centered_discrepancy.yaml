@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: centered_discrepancy
 module: discrepancy
-status: planned
+status: implemented
 row: L2-STAR-AND-CENTERED-DISCREPANCY
 functions: [centered_discrepancy_squared]
 signatures: |
