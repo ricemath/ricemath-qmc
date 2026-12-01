@@ -47,7 +47,9 @@ def code_only(source: str) -> str:
 
 def headings(source: str, code: str, start: int) -> set[str]:
     """Read attached line docs, allowing attributes and ignoring fenced examples."""
-    prefix = ATTRIBUTE.sub(lambda match: blank(match[0]), code[:start])
+    prefix = code[:start]
+    for attribute in ATTRIBUTE.finditer(prefix):
+        prefix = prefix[: attribute.start()] + blank(attribute[0]) + prefix[attribute.end() :]
     boundary = len(prefix.rstrip())
     sections = set()
     fence = ""
