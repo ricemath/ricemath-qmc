@@ -54,6 +54,16 @@ pub(crate) fn direction_numbers(j: usize) -> [u64; 64] {
     v
 }
 
+/// XOR the directions selected by the index bits in the supplied basis.
+pub(crate) fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
+    directions.iter().enumerate().fold(
+        0,
+        |x, (bit, v)| {
+            if n & (1_u64 << bit) != 0 { x ^ v } else { x }
+        },
+    )
+}
+
 /// The Sobol point of index `n` as 64-bit fixed-point values (`x_j / 2^64`).
 ///
 /// `out[j]` is the XOR of the direction numbers `v_k` of coordinate `j` over the bits of
@@ -79,7 +89,7 @@ pub(crate) fn direction_numbers(j: usize) -> [u64; 64] {
 pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (j, slot) in out.iter_mut().enumerate() {
-        *slot = crate::sobol_table::coordinate(n, &direction_numbers(j));
+        *slot = coordinate(n, &direction_numbers(j));
     }
     Ok(())
 }
@@ -108,7 +118,7 @@ pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
 pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (j, slot) in out.iter_mut().enumerate() {
-        *slot = unit_from_fixed(crate::sobol_table::coordinate(n, &direction_numbers(j)));
+        *slot = unit_from_fixed(coordinate(n, &direction_numbers(j)));
     }
     Ok(())
 }
@@ -125,7 +135,7 @@ pub fn sobol_point_u64_with<const D: usize>(
 ) -> Result<(), Error> {
     check_out_len(out.len(), table.dim)?;
     for (slot, directions) in out.iter_mut().zip(&table.directions) {
-        *slot = crate::sobol_table::coordinate(n ^ (n >> 1), directions);
+        *slot = coordinate(n ^ (n >> 1), directions);
     }
     Ok(())
 }
@@ -142,7 +152,7 @@ pub fn sobol_point_with<T: Float, const D: usize>(
 ) -> Result<(), Error> {
     check_out_len(out.len(), table.dim)?;
     for (slot, directions) in out.iter_mut().zip(&table.directions) {
-        *slot = unit_from_fixed(crate::sobol_table::coordinate(n ^ (n >> 1), directions));
+        *slot = unit_from_fixed(coordinate(n ^ (n >> 1), directions));
     }
     Ok(())
 }
@@ -188,7 +198,7 @@ pub fn sobol_points_with<T: Float, const D: usize>(
     })?;
     let mut state = [0_u64; D];
     for (slot, directions) in state.iter_mut().zip(&table.directions).take(table.dim) {
-        *slot = crate::sobol_table::coordinate(start ^ (start >> 1), directions);
+        *slot = coordinate(start ^ (start >> 1), directions);
     }
     let mut n = start;
     for (row_number, row) in out.chunks_exact_mut(table.dim).enumerate() {
