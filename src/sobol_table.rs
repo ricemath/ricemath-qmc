@@ -30,7 +30,8 @@ impl<const D: usize> SobolTable<D> {
     pub fn new(dim: usize) -> Result<Self, Error> {
         if dim == 0 || dim > MAX_DIMENSION || dim > D {
             return Err(Error::InvalidInput {
-                name: "dim", reason: "must be 1 to the maximum dimension and fit the capacity",
+                name: "dim",
+                reason: "must be 1 to the maximum dimension and fit the capacity",
             });
         }
         let mut directions = [[0; 64]; D];
@@ -47,7 +48,10 @@ impl<const D: usize> SobolTable<D> {
 
 pub(crate) fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
     let gray = n ^ (n >> 1);
-    directions.iter().enumerate().fold(0, |x, (bit, v)| {
-        if gray & (1_u64 << bit) != 0 { x ^ v } else { x }
-    })
+    directions.iter().enumerate().fold(
+        0,
+        |x, (bit, v)| {
+            if gray & (1_u64 << bit) != 0 { x ^ v } else { x }
+        },
+    )
 }
