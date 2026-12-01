@@ -104,10 +104,6 @@ fn shifted_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
     Ok(out)
 }
 
-fn owen_vdc_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
-    Ok(vec![owen_van_der_corput(c.n, c.b())])
-}
-
 fn owen_sobol_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
     let mut out = c.out::<T>();
     owen_sobol_point(c.n, c.b(), &mut out)?;
@@ -136,14 +132,6 @@ fn leaped_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
 
 fn radical_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
     Ok(vec![radical_inverse::<T>(c.n, narrow(c.a()))?])
-}
-
-fn vdc_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
-    Ok(vec![van_der_corput(c.n)])
-}
-
-fn unit_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
-    Ok(vec![unit_from_u64(c.n)])
 }
 
 fn sobol_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
@@ -201,7 +189,11 @@ fn replay_all() -> Lines {
     l.integers("owen_scramble_u64", |c| {
         Ok(vec![u128::from(owen_scramble_u64(c.n, c.b()))])
     });
-    l.points("owen_van_der_corput", owen_vdc_case, owen_vdc_case);
+    l.points(
+        "owen_van_der_corput",
+        |c| Ok(vec![owen_van_der_corput(c.n, c.b())]),
+        |c| Ok(vec![owen_van_der_corput(c.n, c.b())]),
+    );
     // owen_sobol
     l.points("owen_sobol_point", owen_sobol_case, owen_sobol_case);
     // permuted
@@ -222,8 +214,16 @@ fn replay_all() -> Lines {
         Ok(vec![num, den])
     });
     l.points("radical_inverse", radical_case, radical_case);
-    l.points("van_der_corput", vdc_case, vdc_case);
-    l.points("unit_from_u64", unit_case, unit_case);
+    l.points(
+        "van_der_corput",
+        |c| Ok(vec![van_der_corput(c.n)]),
+        |c| Ok(vec![van_der_corput(c.n)]),
+    );
+    l.points(
+        "unit_from_u64",
+        |c| Ok(vec![unit_from_u64(c.n)]),
+        |c| Ok(vec![unit_from_u64(c.n)]),
+    );
     // sobol
     l.integers("sobol_point_u64", |c| {
         let mut out = vec![0_u64; c.dim];
