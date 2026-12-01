@@ -4,3 +4,4 @@ Write README, package metadata, and matching public-API example tests.
 Validate examples first, then run tools/gate.sh; keep fixture and implementation files unchanged.
 Inspected root exports and report: 28 functions; report covers 25 with 27980 rows and 2404 X comparisons.
 CodeGraph index contains no Rust source; using direct repository reads for API documentation.
+- 2026-12-01T16:10:46Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-22ded1ec6b6e4fd3ad612a2774172bb5.md, tests/doc_examples.rs.
