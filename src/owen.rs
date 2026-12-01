@@ -40,13 +40,28 @@ use crate::float::Float;
 /// This crate's scrambling rule is not the hash of any other library and is not a
 /// cryptographic hash.
 ///
-/// # Example
+/// # Usage
+///
+/// Use this to scramble an existing base-2 fixed-point coordinate; use
+/// [`crate::owen_van_der_corput`] to start from a sequence index instead.
+/// Every `u64` input and seed is valid. `x` represents the dimensionless fraction
+/// `x / 2^64`, and the output uses the same representation, not an integer
+/// point index. Use [`crate::unit_from_u64`] for conversion to `f32` or `f64`;
+/// keep the seed fixed across points. This is not a cryptographic generator.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_qmc::owen::owen_scramble_u64;
+/// use ricemath_qmc::owen_scramble_u64;
 /// // Distinct inputs stay distinct under the same seed.
 /// assert_ne!(owen_scramble_u64(0, 5), owen_scramble_u64(1, 5));
 /// ```
+///
+/// # See also
+///
+/// - [`unit_from_u64`](crate::unit_from_u64): truncated floating-point conversion.
+/// - [`owen_van_der_corput`](crate::owen_van_der_corput): scrambling after index bit reversal.
+/// - [`dimension_seed`](crate::dimension_seed): separate coordinate seeds.
 #[must_use]
 pub fn owen_scramble_u64(x: u64, seed: u64) -> u64 {
     let mut y = x;
@@ -66,14 +81,29 @@ pub fn owen_scramble_u64(x: u64, seed: u64) -> u64 {
 /// This crate's scrambling rule is not the hash of any other library and is not a
 /// cryptographic hash.
 ///
-/// # Example
+/// # Usage
+///
+/// Use this for a one-dimensional scrambled base-2 sequence; use
+/// [`crate::van_der_corput`] for the unscrambled sequence or
+/// [`crate::owen_sobol_point`] for multidimensional points.
+/// `n` is any zero-based `u64` index and `seed` is any `u64` scrambling key.
+/// The dimensionless result is in `[0, 1)` for `f32` and `f64`, using truncation.
+/// Keep one seed across the sequence; do not assume index zero yields zero.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_qmc::owen::owen_van_der_corput;
+/// use ricemath_qmc::owen_van_der_corput;
 /// // Even the largest index stays in the unit interval after truncation.
 /// let value = owen_van_der_corput::<f32>(u64::MAX, 77);
 /// assert!((0.0..1.0).contains(&value));
 /// ```
+///
+/// # See also
+///
+/// - [`van_der_corput`](crate::van_der_corput): the unscrambled sequence.
+/// - [`owen_scramble_u64`](crate::owen_scramble_u64): fixed-point input and output.
+/// - [`owen_sobol_point`](crate::owen_sobol_point): multidimensional scrambling.
 #[must_use]
 pub fn owen_van_der_corput<T: Float>(n: u64, seed: u64) -> T {
     crate::exact::unit_from_fixed(owen_scramble_u64(n.reverse_bits(), seed))

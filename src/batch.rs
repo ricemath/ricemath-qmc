@@ -21,18 +21,33 @@ use crate::radical::digits_reversed;
 /// `dim` must be in `1..=MAX_DIMENSION`, `out.len()` must be a multiple of `dim`,
 /// and the last index must fit in `u64`. An empty output is allowed.
 ///
+/// # Usage
+///
+/// Use this to fill several consecutive Halton points; use [`crate::halton_point`]
+/// for a single point. `start` is a zero-based `u64` index and `dim` is the number
+/// of coordinates per row (`1..=1000`). `out` is row-major with length divisible
+/// by `dim`; an empty slice is allowed. The last index must fit in `u64`.
+/// Coordinates are dimensionless in `[0, 1)`. Do not pass a point count as `dim`;
+/// index zero includes the origin.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `"dim"`, `"out"`, or `"start"`, checked in that order
 /// for the rules above. A failed check leaves `out` unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_qmc::halton_points;
 /// let mut points = [0.0_f64; 3];
-/// ricemath_qmc::batch::halton_points(0, 1, &mut points).unwrap();
+/// halton_points(0, 1, &mut points).unwrap();
 /// assert_eq!(points, [0.0, 0.5, 0.25]);
 /// ```
+///
+/// # See also
+///
+/// - [`halton_point`](crate::halton_point): one point.
+/// - [`hammersley_point`](crate::hammersley_point): a fixed-size set.
 pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<(), Error> {
     if dim == 0 || dim > MAX_DIMENSION {
         return Err(Error::InvalidInput {
@@ -71,18 +86,33 @@ pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<
 /// The dimension `out.len()` must be in `1..=MAX_DIMENSION`, `n_points` must be
 /// positive, and `i < n_points`. In dimension one, only `i / n_points` is written.
 ///
+/// # Usage
+///
+/// Use this for a fixed-size set; use [`crate::halton_point`] for a sequence
+/// whose length need not be chosen in advance. `n_points` is a positive `u64`
+/// point count, `i` is a zero-based index below it, and `out.len()` is the
+/// dimension (`1..=1000`). Coordinates are dimensionless in `[0, 1)`.
+/// Changing `n_points` changes the first coordinate. In dimension one the
+/// output is only `i / n_points`, not a radical inverse.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `"out"`, `"n_points"`, or `"i"`, checked in that order
 /// for the rules above. A failed check leaves `out` unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_qmc::hammersley_point;
 /// let mut point = [0.0_f32; 2];
-/// ricemath_qmc::batch::hammersley_point(1, 4, &mut point).unwrap();
+/// hammersley_point(1, 4, &mut point).unwrap();
 /// assert_eq!(point, [0.25, 0.5]);
 /// ```
+///
+/// # See also
+///
+/// - [`halton_point`](crate::halton_point): a sequence independent of a chosen set size.
+/// - [`halton_points`](crate::halton_points): several consecutive Halton points.
 pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     if n_points == 0 {

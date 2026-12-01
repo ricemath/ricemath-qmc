@@ -49,19 +49,34 @@ fn check_points<T: Float>(points: &[T], dim: usize) -> Result<usize, Error> {
 /// `dim` must be at least 1. `points.len()` must be at least `dim` and a multiple of `dim`.
 /// Each coordinate must not be NaN and must lie in `[0, 1]`.
 ///
+/// # Usage
+///
+/// Use this to measure periodic L2 uniformity; use
+/// [`crate::centered_discrepancy_squared`] for a different discrepancy kernel.
+/// `points` contains dimensionless coordinates in `[0, 1]`, including both
+/// endpoints; NaN is invalid. `dim` is a positive coordinate count and the
+/// slice length must be a nonzero multiple of it, with each point contiguous.
+/// The result is a square, not a root. Work is `n * n * dim` for `n` points,
+/// with no point-count limit; do not pass column-major coordinates.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"dim"` when `dim` is 0, and `"points"` when the length is not a
 /// positive multiple of `dim` or a coordinate is NaN or outside `[0, 1]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // One point in dimension 1: -(4/3) + 3/2 = 1/6.
-/// let y =
-///     ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared(&[0.5_f64], 1).unwrap();
-/// assert!((y - 1.0 / 6.0).abs() < 1e-15);
+/// use ricemath_qmc::wrap_around_discrepancy_squared;
+/// let y = wrap_around_discrepancy_squared(&[0.5_f64], 1).unwrap();
+/// // The spec bounds error by k * epsilon * scale; the scale is at least 1.
+/// assert!((y - 1.0 / 6.0).abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`centered_discrepancy_squared`](crate::centered_discrepancy_squared): a different discrepancy kernel.
+/// - [`halton_points`](crate::halton_points): row-major points suitable as input.
 pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n_points = check_points(points, dim)?;
     let n = T::from_u64(n_points as u64);
@@ -106,19 +121,34 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
 /// `dim` must be at least 1. `points.len()` must be at least `dim` and a multiple of `dim`.
 /// Each coordinate must not be NaN and must lie in `[0, 1]`.
 ///
+/// # Usage
+///
+/// Use this to measure mixture uniformity; use
+/// [`crate::wrap_around_discrepancy_squared`] for a different discrepancy kernel.
+/// `points` contains dimensionless coordinates in `[0, 1]`, including both
+/// endpoints; NaN is invalid. `dim` is a positive coordinate count and the
+/// slice length must be a nonzero multiple of it, with each point contiguous.
+/// The result is a square, not a root. Work is `n * n * dim` for `n` points,
+/// with no point-count limit; do not pass column-major coordinates.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"dim"` when `dim` is 0, and `"points"` when the length is not a
 /// positive multiple of `dim` or a coordinate is NaN or outside `[0, 1]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // One point at 1/2 in dimension 1: the square is 1/8.
-/// let y =
-///     ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared(&[0.5_f64], 1).unwrap();
-/// assert!((y - 0.125).abs() < 1e-15);
+/// use ricemath_qmc::mixture_discrepancy_squared;
+/// let y = mixture_discrepancy_squared(&[0.5_f64], 1).unwrap();
+/// // The spec bounds error by k * epsilon * scale; the scale is at least 1.
+/// assert!((y - 0.125).abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`wrap_around_discrepancy_squared`](crate::wrap_around_discrepancy_squared): a different discrepancy kernel.
+/// - [`halton_points`](crate::halton_points): row-major points suitable as input.
 pub fn mixture_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n_points = check_points(points, dim)?;
     let n = T::from_u64(n_points as u64);
