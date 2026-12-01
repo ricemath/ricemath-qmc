@@ -20,24 +20,22 @@ use ricemath_qmc::{
 fn fixture_inputs_match_all_paths() -> Result<(), Error> {
     std::thread::Builder::new()
         .stack_size(8 * 1024 * 1024)
-        .spawn(fixture_replay)
+        .spawn(|| {
+            let table = SobolTable::<MAX_DIMENSION>::new(MAX_DIMENSION)?;
+            let integers = common::replay_integers("sobol_point_u64", |c| {
+                let mut out = vec![0; c.dim];
+                sobol_point_u64_with(&table, c.n, &mut out)?;
+                Ok(out.into_iter().map(u128::from).collect())
+            });
+            assert_eq!((integers.rows, integers.error_rows), (3242, 2));
+            for report in [replay::<f32>(&table), replay::<f64>(&table)] {
+                assert_eq!((report.rows, report.error_rows), (3242, 2));
+            }
+            Ok(())
+        })
         .unwrap()
         .join()
         .unwrap()
-}
-
-fn fixture_replay() -> Result<(), Error> {
-    let table = SobolTable::<MAX_DIMENSION>::new(MAX_DIMENSION)?;
-    let integers = common::replay_integers("sobol_point_u64", |c| {
-        let mut out = vec![0; c.dim];
-        sobol_point_u64_with(&table, c.n, &mut out)?;
-        Ok(out.into_iter().map(u128::from).collect())
-    });
-    assert_eq!((integers.rows, integers.error_rows), (3242, 2));
-    for report in [replay::<f32>(&table), replay::<f64>(&table)] {
-        assert_eq!((report.rows, report.error_rows), (3242, 2));
-    }
-    Ok(())
 }
 
 fn replay<T: ricemath_qmc::Float>(table: &SobolTable<MAX_DIMENSION>) -> common::Report {
