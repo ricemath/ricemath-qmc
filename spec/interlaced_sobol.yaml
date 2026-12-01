@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: interlaced_sobol
+module: sobol
+status: implemented
+row: QMC-INTERLACED-HIGHER-ORDER-SOBOL
+functions: [interlaced_sobol_point_u64, interlaced_sobol_point]
+signatures: |
+  pub fn interlaced_sobol_point_u64(n: u64, alpha: u32, out: &mut [u64]) -> Result<(), Error>
+  pub fn interlaced_sobol_point<T: Float>(n: u64, alpha: u32, out: &mut [T]) -> Result<(), Error>
+summary: "digit-interlaced Sobol points (higher-order digital nets), alpha 1 to 4"
+fixture: ../data/interlaced.tsv interlaced_sobol_point
+formula: "output j: bit b (0 = most significant) of Sobol coordinate j alpha + i goes to bit alpha b + i, i < alpha; top 64 bits kept"
+range_note: "1 <= alpha <= 4 (alpha); 1 <= out.len() and out.len() alpha <= 1000 (out); every u64 n. For alpha = 2 the interval property (one point in each of 2^(2m) equal intervals, m = 1..4) holds and is tested for output coordinate 0 only; it is not claimed for the other output coordinates"
+citations:
+  - source: "Digit interlacing as defined in the row text and PLAN.md (higher-order digital nets); no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integers on binary digit strings (tools/oracle/gen_interlaced.py), tests/data/interlaced.tsv and interlaced_f32.tsv; equal bit for bit"
+    test: tests/interlaced_sobol.rs
+  - route: X
+    what: "numpy uint64 bit operations in the same generator; the x column"
+    test: tests/interlaced_sobol.rs
+  - route: P
+    what: "alpha 1 equals sobol_point_u64; bit placement; alpha 2 intervals of the first 2^(2m) points for output coordinate 0 only; 0 <= y < 1; maximum dimensions and unchanged output on errors for u64, f32 and f64"
+    test: tests/interlaced_sobol.rs
+types: [u64, f32, f64]
