@@ -213,6 +213,23 @@ def self_test():
                 ),
             ),
         ]
+        mutations.extend(
+            [
+                ("src/lint_probe.rs", lambda text: text + "#[cfg_attr(test, allow(dead_code))]\n"),
+                ("src/lint_probe.rs", lambda text: text + "#[expect(dead_code)]\n"),
+                (
+                    "src/lint_probe.rs",
+                    lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
+                ),
+                ("src/lib.rs", lambda text: text.replace("#![forbid(unsafe_code)]", "")),
+                (
+                    "tools/lint/clippy.toml",
+                    lambda text: text.replace("threshold = 20", "threshold = 21"),
+                ),
+                ("tools/lint/baseline.txt", lambda text: text + "src/missing.rs 1\n"),
+                ("tools/lint/ruff-baseline.toml", lambda text: "unexpected = true\n" + text),
+            ]
+        )
         for name, mutate in mutations:
             path = root / name
             existed = path.exists()
