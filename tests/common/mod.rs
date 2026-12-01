@@ -15,6 +15,14 @@
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
 
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::match_same_arms,
+    clippy::struct_field_names,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use std::collections::HashMap;
 use std::fs;
@@ -330,7 +338,10 @@ pub(crate) fn replay_points<T: Float, F: Fn(&Case) -> Result<Vec<T>, Error>>(
 /// Replays every row of `function` in `integers.tsv` through `f`, which returns the integer
 /// outputs as a `Vec<u128>`. Route O: each output equals `o` exactly; an error row must give
 /// its error.
-pub(crate) fn replay_integers<F: Fn(&Case) -> Result<Vec<u128>, Error>>(function: &str, f: F) -> Report {
+pub(crate) fn replay_integers<F: Fn(&Case) -> Result<Vec<u128>, Error>>(
+    function: &str,
+    f: F,
+) -> Report {
     let t = Table::read_file("integers.tsv");
     let mut report = Report::default();
     let mut failures = Vec::new();
