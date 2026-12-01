@@ -123,19 +123,40 @@ where
 /// s2 = sum over i, then j, of (prod over k of g(x_ik, x_jk))
 /// result = (t1 - c1 * s1 / n) + s2 / (n * n)
 /// ```
+///
+/// `i` is the outer index of `s2` and `j` the inner index: every ordered pair, not the
+/// half sum. Products run over the coordinates in order. Every operation is in `T`. `n`
+/// is `T::from_u64(n as u64)` and each constant is `T::from_f64` of its `f64` value.
+/// The result is the square (scipy returns the root for the L2-star discrepancy). The
+/// work is `n * n * dim` products. There is no limit on `n`.
+///
+/// `dim` must be at least 1. `points.len()` must be at least `dim` and a multiple of
+/// `dim`. Each coordinate must not be NaN and must lie in `[0, 1]`.
+///
+/// # Usage
+///
+/// Use this to measure origin-anchored L2-star uniformity; use
+/// [`crate::centered_discrepancy_squared`] for centered rather than origin-anchored boxes.
+/// `points` contains dimensionless coordinates in `[0, 1]`, including both
+/// endpoints; NaN is invalid. `dim` is a positive coordinate count and the
+/// slice length must be a nonzero multiple of it, with each point contiguous.
+/// The result is a square, not a root. Work is `n * n * dim` for `n` points,
+/// with no point-count limit; do not pass column-major coordinates.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"dim"` when `dim` is 0, and `"points"` when the length is
+/// not a positive multiple of `dim` or a coordinate is NaN or outside `[0, 1]`.
+///
+/// # Examples
+///
+/// One point at `1/2` in dimension 1. The square is `1/12`.
+///
+/// ```
 /// use ricemath_qmc::l2_star_discrepancy_squared;
 /// let y = l2_star_discrepancy_squared(&[0.5_f64], 1).unwrap();
-/// // The spec bounds error by k * epsilon * scale; the scale is at least 1.
 /// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
 /// ```
-/// let y = ricemath_qmc::l2_star_discrepancy_squared(&[0.5_f64], 1).unwrap();
-/// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
-/// ```
-///
-/// # See also
-///
-/// - [`centered_discrepancy_squared`](crate::centered_discrepancy_squared): a different discrepancy kernel.
-/// - [`halton_points`](crate::halton_points): row-major points suitable as input.
 ///
 /// # See also
 ///
@@ -173,19 +194,40 @@ pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
 /// s2 = sum over i, then j, of (prod over k of g(x_ik, x_jk))
 /// result = (t1 - c1 * s1 / n) + s2 / (n * n)
 /// ```
+///
+/// `i` is the outer index of `s2` and `j` the inner index: every ordered pair, not the
+/// half sum. Products run over the coordinates in order. Every operation is in `T`. `n`
+/// is `T::from_u64(n as u64)` and each constant is `T::from_f64` of its `f64` value.
+/// The result is the square of the centered L2 discrepancy. The work is `n * n * dim`
+/// products. There is no limit on `n`.
+///
+/// `dim` must be at least 1. `points.len()` must be at least `dim` and a multiple of
+/// `dim`. Each coordinate must not be NaN and must lie in `[0, 1]`.
+///
+/// # Usage
+///
+/// Use this to measure centered L2 uniformity; use
+/// [`crate::l2_star_discrepancy_squared`] for origin-anchored boxes.
+/// `points` contains dimensionless coordinates in `[0, 1]`, including both
+/// endpoints; NaN is invalid. `dim` is a positive coordinate count and the
+/// slice length must be a nonzero multiple of it, with each point contiguous.
+/// The result is a square, not a root. Work is `n * n * dim` for `n` points,
+/// with no point-count limit; do not pass column-major coordinates.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"dim"` when `dim` is 0, and `"points"` when the length is
+/// not a positive multiple of `dim` or a coordinate is NaN or outside `[0, 1]`.
+///
+/// # Examples
+///
+/// One point at `1/2` in dimension 1. The square is `1/12`.
+///
+/// ```
 /// use ricemath_qmc::centered_discrepancy_squared;
 /// let y = centered_discrepancy_squared(&[0.5_f64], 1).unwrap();
-/// // The spec bounds error by k * epsilon * scale; the scale is at least 1.
 /// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
 /// ```
-/// let y = ricemath_qmc::centered_discrepancy_squared(&[0.5_f64], 1).unwrap();
-/// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
-/// ```
-///
-/// # See also
-///
-/// - [`l2_star_discrepancy_squared`](crate::l2_star_discrepancy_squared): a different discrepancy kernel.
-/// - [`halton_points`](crate::halton_points): row-major points suitable as input.
 ///
 /// # See also
 ///
