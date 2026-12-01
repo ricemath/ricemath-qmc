@@ -35,9 +35,7 @@ mod float;
 #[rustfmt::skip]
 mod primes;
 // The table of the Sobol coordinates; the row `SOBOL-OWN-DIRECTION-NUMBERS` uses it.
-#[path = "generated/sobol.rs"]
-#[rustfmt::skip]
-mod sobol_table;
+pub mod sobol_table;
 
 pub mod batch;
 pub mod discrepancy;
@@ -53,6 +51,7 @@ pub mod sobol;
 
 pub use error::Error;
 pub use float::Float;
+pub use sobol::{sobol_point_u64_with, sobol_point_with, sobol_points_with};
 
 // Root-level re-exports of the functions. A function row adds nothing here: the report row of
 // release 0.1 adds the re-exports of the functions that the other rows wrote.
