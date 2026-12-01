@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mpmath
 import numpy as np
 import oracle
+import scipy
 
 VERSION = "1.0"
 U64_MAX = (1 << 64) - 1
@@ -116,7 +117,8 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     generator = (f"generator: tools/oracle/gen_interlaced.py {VERSION}; "
                  f"python {sys.version.split()[0]}; "
-                 f"mpmath {mpmath.__version__}; numpy {np.__version__}; date {args.date}")
+                 f"mpmath {mpmath.__version__}; numpy {np.__version__}; "
+                 f"scipy {scipy.__version__}; date {args.date}")
     f64_rows, f32_rows = rows()
     for name, title, table in (("interlaced.tsv", "u64 and f64", f64_rows),
                                ("interlaced_f32.tsv", "f32", f32_rows)):

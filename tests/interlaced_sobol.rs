@@ -187,3 +187,49 @@ fn huge_alpha_is_an_alpha_error() {
         Err(Error::InvalidInput { name: "alpha", .. })
     ));
 }
+
+#[test]
+fn maximum_dimensions_match_fixed_point_conversion() {
+    for alpha in 1..=4 {
+        let dim = 1000 / usize::try_from(alpha).unwrap();
+        let mut fixed = vec![0_u64; dim];
+        let mut wide = vec![0.0_f64; dim];
+        let mut narrow = vec![0.0_f32; dim];
+        interlaced_sobol_point_u64(u64::MAX, alpha, &mut fixed).unwrap();
+        interlaced_sobol_point(u64::MAX, alpha, &mut wide).unwrap();
+        interlaced_sobol_point(u64::MAX, alpha, &mut narrow).unwrap();
+        for ((&value, &f64_value), &f32_value) in fixed.iter().zip(&wide).zip(&narrow) {
+            assert_eq!(f64_value.to_bits(), unit_from_u64::<f64>(value).to_bits());
+            assert_eq!(f32_value.to_bits(), unit_from_u64::<f32>(value).to_bits());
+            assert!((0.0..1.0).contains(&f64_value));
+            assert!((0.0..1.0).contains(&f32_value));
+        }
+    }
+}
+
+#[test]
+fn errors_preserve_every_output_type_and_check_alpha_first() {
+    for (alpha, dim, name) in [(0, 0, "alpha"), (5, 1001, "alpha"), (u32::MAX, 1, "alpha")]
+        .into_iter()
+        .chain((1..=4).flat_map(|alpha| {
+            [
+                (alpha, 0, "out"),
+                (alpha, 1000 / usize::try_from(alpha).unwrap() + 1, "out"),
+            ]
+        }))
+    {
+        let mut fixed = vec![7_u64; dim];
+        let mut wide = vec![7.0_f64; dim];
+        let mut narrow = vec![7.0_f32; dim];
+        for result in [
+            interlaced_sobol_point_u64(u64::MAX, alpha, &mut fixed),
+            interlaced_sobol_point(u64::MAX, alpha, &mut wide),
+            interlaced_sobol_point(u64::MAX, alpha, &mut narrow),
+        ] {
+            assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
+        }
+        assert!(fixed.iter().all(|&v| v == 7));
+        assert!(wide.iter().all(|&v| v.to_bits() == 7.0_f64.to_bits()));
+        assert!(narrow.iter().all(|&v| v.to_bits() == 7.0_f32.to_bits()));
+    }
+}
