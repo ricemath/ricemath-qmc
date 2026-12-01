@@ -1,0 +1,29 @@
+name: sobol_table
+module: sobol
+status: implemented
+row: QMC-SOBOL-TABLE-ONCE-AND-GRAY-CODE-BATCH
+functions: [sobol_point_u64_with, sobol_point_with, sobol_points_with]
+signatures: |
+  SobolTable<const D: usize>::new(dim: usize) -> Result<Self, Error>
+  pub fn sobol_point_u64_with<const D: usize>(table: &SobolTable<D>, n: u64, out: &mut [u64]) -> Result<(), Error>
+  pub fn sobol_point_with<T: Float, const D: usize>(table: &SobolTable<D>, n: u64, out: &mut [T]) -> Result<(), Error>
+  pub fn sobol_points_with<T: Float, const D: usize>(table: &SobolTable<D>, start: u64, count: usize, out: &mut [T]) -> Result<(), Error>
+summary: "Caller-owned const-generic table derives directions once; points preserve natural order."
+fixture: points.tsv sobol_point
+formula: "w_k = XOR(v_0..v_k); point(n) = XOR(w_k for set bits of n XOR (n >> 1)); increment uses w_trailing_ones(n)"
+range_note: "1 <= dim <= min(D, 1000); point outputs select a nonempty prefix; batch length is count * dim; final index fits u64; zero count is valid"
+citations:
+  - source: "PLAN.md design points Q2 and Q8; Sobol (1967); Bratley and Fox (1988)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated float and integer rows, when table points and singleton batches run, then all fixture results agree bit for bit: fixture_inputs_match_all_paths."
+    test: tests/sobol_table.rs
+  - route: X
+    what: "Given fixture inputs, when table points run, then independent x-column reference values agree through shared replay helpers: fixture_inputs_match_all_paths."
+    test: tests/sobol_table.rs
+  - route: P
+    what: "Given 100000 random indices and dimensions <=16, when cached and legacy paths run, then bits agree; given 65536-point batches at zero and large starts, then every point agrees; given invalid dimensions, lengths or overflow, then existing errors leave output unchanged: random_indices_match_legacy_and_batch, consecutive_batches_match_points, invalid_inputs_leave_output_unchanged."
+    test: tests/sobol_table.rs
+types: [u64, f32, f64]
