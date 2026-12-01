@@ -1,10 +1,10 @@
 //! Given public Rust functions, the documentation lint reports missing sections.
 
-use std::error::Error;
+use core::error::Error;
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Output};
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT_CASE: AtomicUsize = AtomicUsize::new(0);
 
@@ -52,6 +52,7 @@ fn given_result_return_when_linted_then_require_errors() -> Result<(), Box<dyn E
     for signature in [
         "pub fn fallible() -> Result<(), Error> {}",
         "pub\nfn fallible<T>(\n input: T,\n) -> core::result::Result<T, Error>\nwhere T: Copy\n{}",
+        "pub fn fallible<F: Fn() -> ()>(f: F) -> ::core::result::Result<(), Error> {}",
     ] {
         let output = check(&format!("{docs}{signature}"))?;
         assert_eq!(output.status.code(), Some(1));

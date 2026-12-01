@@ -67,7 +67,7 @@ def headings(source: str, code: str, start: int) -> set[str]:
 
 def returns_result(code: str, start: int) -> bool:
     """Check the return type after the balanced function parameter list."""
-    opening = code.index("(", start)
+    opening = parameter_start(code, start)
     depth = 0
     for position in range(opening, len(code)):
         char = code[position]
@@ -76,8 +76,25 @@ def returns_result(code: str, start: int) -> bool:
         elif char == ")":
             depth -= 1
             if depth == 0:
-                return bool(re.match(r"\s*->\s*(?:(?:\w+)\s*::\s*)*Result\s*<", code[position + 1 :]))
+                return bool(re.match(
+                    r"\s*->\s*(?:::\s*)?(?:\w+\s*::\s*)*Result\s*<",
+                    code[position + 1 :],
+                ))
     return False
+
+
+def parameter_start(code: str, start: int) -> int:
+    """Skip generic bounds, which may themselves contain function parentheses."""
+    depth = 0
+    for position in range(start, len(code)):
+        char = code[position]
+        if char == "<":
+            depth += 1
+        elif char == ">" and code[position - 1] != "-":
+            depth -= 1
+        elif char == "(" and depth == 0:
+            return position
+    return len(code)
 
 
 def check(path: Path) -> tuple[list[str], int]:
@@ -100,7 +117,11 @@ def check(path: Path) -> tuple[list[str], int]:
 
 def main() -> int:
     """Check the crate or explicitly supplied source files; fail on missing sections."""
-    paths = [Path(arg) for arg in sys.argv[1:]] if len(sys.argv) > 1 else sorted((ROOT / "src").rglob("*.rs"))
+    paths = (
+        [Path(arg) for arg in sys.argv[1:]]
+        if len(sys.argv) > 1
+        else sorted((ROOT / "src").rglob("*.rs"))
+    )
     errors = []
     count = 0
     for path in paths:
