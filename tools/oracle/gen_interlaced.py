@@ -83,8 +83,10 @@ def rows() -> tuple[list, list]:
     cases += [(n, LARGE_DIM, alpha) for alpha in ALPHAS for n in LARGE_INDICES]
     for key in cases:
         n, dim, alpha = key
-        for j, v in enumerate(point(n, alpha, dim)):
-            f64_rows.append(row("interlaced_sobol_point_u64", key, (j, v, "-", v, "-")))
+        values = point(n, alpha, dim)
+        f64_rows += [row("interlaced_sobol_point_u64", key, (j, v, "-", v, "-"))
+                     for j, v in enumerate(values)]
+        for j, v in enumerate(values):
             x = repr(float(np.uint64(v)) / 2.0**64)
             for target, kind in ((f64_rows, "f64"), (f32_rows, "f32")):
                 y = repr(oracle.unit_from_u64(v, kind))
