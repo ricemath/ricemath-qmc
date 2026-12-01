@@ -83,7 +83,7 @@ macro_rules! check_file {
                 assert_eq!(unit[j].to_bits(), expected.to_bits(), "{at}");
                 assert!((0.0..1.0).contains(&unit[j]), "{at}");
                 let x: f64 = row.x.parse().unwrap();
-                assert!((f64::from(unit[j]) - x).abs() <= 2.0 * f64::from($eps), "{at}");
+                assert!((f64::from(unit[j]) - x).abs() <= 2.0 * $eps, "{at}");
                 floats += 1;
             }
         }
@@ -93,15 +93,15 @@ macro_rules! check_file {
 
 #[test]
 fn f64_file_matches_bit_for_bit() {
-    assert_eq!(
-        check_file!(F64_ROWS, f64, f64::EPSILON as f32),
-        (4312, 4312, 18)
-    );
+    assert_eq!(check_file!(F64_ROWS, f64, f64::EPSILON), (4312, 4312, 18));
 }
 
 #[test]
 fn f32_file_matches_bit_for_bit() {
-    assert_eq!(check_file!(F32_ROWS, f32, f32::EPSILON), (0, 4312, 9));
+    assert_eq!(
+        check_file!(F32_ROWS, f32, f64::from(f32::EPSILON)),
+        (0, 4312, 9)
+    );
 }
 
 #[test]

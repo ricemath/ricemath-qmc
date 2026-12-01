@@ -154,6 +154,131 @@ pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error> {
     Ok(())
 }
 
+/// Interlace the bits of `parts` from the top and keep the top 64 bits.
+///
+/// Bit `b` (0 = most significant) of part `i` goes to bit `alpha * b + i` of the result,
+/// where `alpha` is the number of parts.
+fn interlace(parts: impl Iterator<Item = u64> + Clone) -> u64 {
+    (0..64_u32)
+        .flat_map(|b| parts.clone().map(move |part| (part >> (63 - b)) & 1))
+        .take(64)
+        .fold(0, |value, bit| (value << 1) | bit)
+}
+
+/// The number of components of `alpha`, after the checks of both interlaced functions.
+fn check_interlaced(alpha: u32, len: usize) -> Result<usize, Error> {
+    let components = match alpha {
+        1 => 1,
+        2 => 2,
+        3 => 3,
+        4 => 4,
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "alpha",
+                reason: "the interlacing factor must be 1 to 4",
+            });
+        }
+    };
+    check_out_len(len, MAX_DIMENSION / components)?;
+    Ok(components)
+}
+
+/// Output coordinate `j` of the interlaced point, from `components` Sobol coordinates.
+fn interlaced_coordinate(n: u64, j: usize, components: usize) -> u64 {
+    let mut parts = [0_u64; 4];
+    for (i, part) in parts.iter_mut().take(components).enumerate() {
+        *part = coordinate(n, &direction_numbers(j * components + i));
+    }
+    interlace(parts.iter().take(components).copied())
+}
+
+/// The digit-interlaced Sobol point of index `n` as 64-bit fixed-point values.
+///
+/// Output coordinate `j` takes the Sobol coordinates `j * alpha` to
+/// `j * alpha + alpha - 1` of point `n` ([`sobol_point_u64`], design point Q8) and
+/// interlaces their bits from the top: bit `b` (0 = most significant) of component `i`
+/// goes to bit `alpha * b + i`. The top 64 bits are kept. `alpha = 1` gives the Sobol
+/// point itself.
+///
+/// For `alpha = 2`, output coordinate 0 puts one point of the first `2^(2m)` points in each
+/// of `2^(2m)` equal intervals (tested for `m = 1..4`), because Sobol coordinates 0 and 1
+/// form a `(0, 2m, 2)`-net. This property is NOT claimed for the other output coordinates,
+/// nor is any higher-order convergence rate claimed.
+///
+/// # Usage
+///
+/// Use for higher-order digital nets by digit interlacing; use [`interlaced_sobol_point`]
+/// for floats. `alpha` is 1 to 4 and `out.len() * alpha` is at most [`MAX_DIMENSION`].
+/// Each output is a numerator in units of `2^-64`.
+///
+/// # Errors
+///
+/// Checked in this order; `out` is not changed on an error.
+/// - [`Error::InvalidInput`] `"alpha"` when `alpha` is 0 or above 4.
+/// - [`Error::InvalidInput`] `"out"` when `out` is empty or `out.len() * alpha` is above
+///   [`MAX_DIMENSION`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::sobol::interlaced_sobol_point_u64;
+/// let mut p = [0_u64; 1];
+/// interlaced_sobol_point_u64(1, 2, &mut p).unwrap();
+/// // Both components of index 1 are 0.5: the two top bits are set.
+/// assert_eq!(p[0], 3 << 62);
+/// ```
+///
+/// # See also
+///
+/// - [`interlaced_sobol_point`]: float coordinates.
+/// - [`sobol_point_u64`]: no interlacing.
+pub fn interlaced_sobol_point_u64(n: u64, alpha: u32, out: &mut [u64]) -> Result<(), Error> {
+    let components = check_interlaced(alpha, out.len())?;
+    for (j, slot) in out.iter_mut().enumerate() {
+        *slot = interlaced_coordinate(n, j, components);
+    }
+    Ok(())
+}
+
+/// The digit-interlaced Sobol point of index `n`, truncated to `T`.
+///
+/// Each coordinate is [`unit_from_u64`](crate::unit_from_u64) of the value of
+/// [`interlaced_sobol_point_u64`], so it is in `[0, 1)`. As there, the interval property
+/// of `alpha = 2` holds for output coordinate 0 only and is not claimed for the others.
+///
+/// # Usage
+///
+/// Use for unitless interlaced coordinates; use [`interlaced_sobol_point_u64`] for all
+/// 64 bits. `alpha` is 1 to 4 and `out.len() * alpha` is at most [`MAX_DIMENSION`].
+///
+/// # Errors
+///
+/// Checked in this order; `out` is not changed on an error.
+/// - [`Error::InvalidInput`] `"alpha"` when `alpha` is 0 or above 4.
+/// - [`Error::InvalidInput`] `"out"` when `out` is empty or `out.len() * alpha` is above
+///   [`MAX_DIMENSION`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::sobol::interlaced_sobol_point;
+/// let mut p = [0.0_f64; 1];
+/// interlaced_sobol_point(1, 2, &mut p).unwrap();
+/// assert_eq!(p[0], 0.75);
+/// ```
+///
+/// # See also
+///
+/// - [`interlaced_sobol_point_u64`]: fixed-point coordinates.
+/// - [`sobol_point`]: no interlacing.
+pub fn interlaced_sobol_point<T: Float>(n: u64, alpha: u32, out: &mut [T]) -> Result<(), Error> {
+    let components = check_interlaced(alpha, out.len())?;
+    for (j, slot) in out.iter_mut().enumerate() {
+        *slot = unit_from_fixed(interlaced_coordinate(n, j, components));
+    }
+    Ok(())
+}
+
 /// A Sobol point from a reusable table, in the same natural order as [`sobol_point_u64`].
 ///
 /// # Usage
