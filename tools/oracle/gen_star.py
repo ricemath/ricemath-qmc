@@ -43,10 +43,10 @@ def exact(pts: list[list[float]]) -> Fraction:
     n, dim = len(pts), len(pts[0])
     ratios = [[Fraction(x) for x in p] for p in pts]
     if dim == 1:
-        return Fraction(1, 2 * n) + max(
-            abs(p[0] - Fraction(2 * i + 1, 2 * n))
-            for i, p in enumerate(sorted(ratios))
-        )
+        coordinates = sorted(p[0] for p in ratios)
+        return max(max(Fraction(bisect.bisect_right(coordinates, a), n) - a,
+                       a - Fraction(bisect.bisect_left(coordinates, a), n))
+                   for a in {*coordinates, Fraction(1)})
     den = max(x.denominator for p in ratios for x in p)
     ints = [(int(p[0] * den), int(p[1] * den)) for p in ratios]
     xs, ys = (sorted({den} | {p[j] for p in ints}) for j in range(2))
