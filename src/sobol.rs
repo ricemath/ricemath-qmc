@@ -135,7 +135,9 @@ pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error> {
 /// Returns [`Error::InvalidInput`] for an empty output or a dimension above the table's
 /// active dimension. The output is unchanged on error; a shorter output selects a prefix.
 pub fn sobol_point_u64_with<const D: usize>(
-    table: &crate::sobol_table::SobolTable<D>, n: u64, out: &mut [u64],
+    table: &crate::sobol_table::SobolTable<D>,
+    n: u64,
+    out: &mut [u64],
 ) -> Result<(), Error> {
     check_out_len(out.len(), table.dim)?;
     for (slot, directions) in out.iter_mut().zip(&table.directions) {
@@ -150,7 +152,9 @@ pub fn sobol_point_u64_with<const D: usize>(
 /// Returns [`Error::InvalidInput`] for an empty output or a dimension above the table's
 /// active dimension, before changing the output. Shorter outputs select a prefix.
 pub fn sobol_point_with<T: Float, const D: usize>(
-    table: &crate::sobol_table::SobolTable<D>, n: u64, out: &mut [T],
+    table: &crate::sobol_table::SobolTable<D>,
+    n: u64,
+    out: &mut [T],
 ) -> Result<(), Error> {
     check_out_len(out.len(), table.dim)?;
     for (slot, directions) in out.iter_mut().zip(&table.directions) {
@@ -171,20 +175,32 @@ pub fn sobol_point_with<T: Float, const D: usize>(
 /// `"out"`), then last-index overflow ([`Error::InvalidInput`] `"start"`). Errors leave
 /// the output unchanged.
 pub fn sobol_points_with<T: Float, const D: usize>(
-    table: &crate::sobol_table::SobolTable<D>, start: u64, count: usize, out: &mut [T],
+    table: &crate::sobol_table::SobolTable<D>,
+    start: u64,
+    count: usize,
+    out: &mut [T],
 ) -> Result<(), Error> {
     let expected = count.checked_mul(table.dim).ok_or(Error::InvalidInput {
-        name: "count", reason: "count times dimension must fit in usize",
+        name: "count",
+        reason: "count times dimension must fit in usize",
     })?;
     if out.len() != expected {
-        return Err(Error::LengthMismatch { name: "out", expected, got: out.len() });
+        return Err(Error::LengthMismatch {
+            name: "out",
+            expected,
+            got: out.len(),
+        });
     }
-    if count == 0 { return Ok(()); }
+    if count == 0 {
+        return Ok(());
+    }
     let offset = u64::try_from(count - 1).map_err(|_| Error::InvalidInput {
-        name: "start", reason: "the last index must fit in u64",
+        name: "start",
+        reason: "the last index must fit in u64",
     })?;
     start.checked_add(offset).ok_or(Error::InvalidInput {
-        name: "start", reason: "the last index must fit in u64",
+        name: "start",
+        reason: "the last index must fit in u64",
     })?;
     let mut state = [0_u64; D];
     for (slot, directions) in state.iter_mut().zip(&table.directions).take(table.dim) {
@@ -195,11 +211,15 @@ pub fn sobol_points_with<T: Float, const D: usize>(
         if row_number != 0 {
             let bit = n.trailing_ones() as usize;
             for (slot, directions) in state.iter_mut().zip(&table.directions).take(table.dim) {
-                if let Some(direction) = directions.get(bit) { *slot ^= direction; }
+                if let Some(direction) = directions.get(bit) {
+                    *slot ^= direction;
+                }
             }
             n += 1;
         }
-        for (slot, value) in row.iter_mut().zip(&state) { *slot = unit_from_fixed(*value); }
+        for (slot, value) in row.iter_mut().zip(&state) {
+            *slot = unit_from_fixed(*value);
+        }
     }
     Ok(())
 }
