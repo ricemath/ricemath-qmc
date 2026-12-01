@@ -38,17 +38,20 @@ def mirror(n: int, weights: list[Fraction], bits: int) -> tuple[list[int], list[
     r = np.arange(n, dtype=np.int64)
     q = (n * n - 6 * r * (n - r)).astype(dtype) / dtype(n * n)
     products, vector, errors = np.ones(n, dtype=dtype), [], []
+    ranking = np.ones(n, dtype=np.float64)
+    q64 = (n * n - 6 * r * (n - r)).astype(np.float64) / (n * n)
     for weight in weights:
         best, minimum = 1, math.inf
         if vector and weight:
-            for z in range(1, n):
+            for z in range(1, n // 2 + 1):
                 if math.gcd(z, n) != 1:
                     continue
-                terms = products.astype(np.float64) * q[(r * z) % n].astype(np.float64)
+                terms = ranking * q64[(r * z) % n]
                 score = float(np.sum(terms))
-                if score < minimum - 8 * np.finfo(dtype).eps * float(np.sum(np.abs(terms))):
+                if score < minimum - 32 * np.finfo(np.float64).eps * float(np.sum(np.abs(terms))):
                     best, minimum = z, score
         vector.append(best)
+        ranking *= 1 + float(dtype(float(weight))) * q64[(r * best) % n]
         products *= dtype(1) + dtype(float(weight)) * q[(r * best) % n]
         errors.append(float(np.cumsum(products, dtype=dtype)[-1] / dtype(n) - dtype(1)))
     return vector, errors
