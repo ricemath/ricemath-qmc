@@ -273,3 +273,103 @@ fn shifted_numerator<T: Float>(r: u128, shift: T, n_points: u64) -> u128 {
     let b = d * n;
     if a < m - b { a + b } else { a - (m - b) }
 }
+
+/// Construct a rank-1 lattice vector component by component.
+///
+/// With `n = n_points`, minimize `e2 = -1 + sum_k prod_j (1 + weights[j] *
+/// q(k * out[j] mod n)) / n`, where `q(r) = (6*r*r - 6*r*n + n*n)/(n*n)`.
+/// The first component is 1. Each later component is the smallest coprime
+/// candidate in `1..n` attaining the minimum, with rounding ties resolved downward.
+/// `work` holds the running products for the `n` points. Search costs
+/// O(dimension * n_points^2) operations and uses only caller storage.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `n_points` outside `2..=2^20`, dimension outside
+/// `1..=crate::MAX_DIMENSION`, or weights that are negative or nonfinite.
+/// [`Error::LengthMismatch`] for `out` differing from `weights` in length or
+/// `work` differing from `n_points` in length. Checks precede all writes.
+/// Very large finite weights can overflow the returned criterion and workspace.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::lattice::cbc_generator;
+/// let mut vector = [0; 2];
+/// let mut work = [0.0_f64; 31];
+/// let e2 = cbc_generator(31, &[1.0, 0.25], &mut vector, &mut work).unwrap();
+/// assert_eq!(vector[0], 1);
+/// assert!(e2 >= 0.0);
+/// ```
+pub fn cbc_generator<T: Float>(
+    n_points: u64,
+    weights: &[T],
+    out: &mut [u64],
+    work: &mut [T],
+) -> Result<T, Error> {
+    check_cbc(n_points, weights, out.len(), work.len())?;
+    work.fill(T::ONE);
+    for (j, (slot, &weight)) in out.iter_mut().zip(weights).enumerate() {
+        let mut best = 1;
+        let mut minimum = f64::INFINITY;
+        if j != 0 && weight > T::ZERO {
+            for z in 1..n_points {
+                if cbc_gcd(z, n_points) != 1 { continue; }
+                let (score, scale) = cbc_score(n_points, z, work);
+                let tolerance = 8.0 * T::EPSILON.to_f64() * scale;
+                if score < minimum - tolerance {
+                    best = z;
+                    minimum = score;
+                }
+            }
+        }
+        *slot = best;
+        for (k, product) in (0..n_points).zip(work.iter_mut()) {
+            *product = *product * (T::ONE + weight * cbc_q::<T>(k * best % n_points, n_points));
+        }
+    }
+    let sum = work.iter().fold(T::ZERO, |sum, &x| sum + x);
+    Ok(sum / T::from_u64(n_points) - T::ONE)
+}
+
+fn check_cbc<T: Float>(n: u64, weights: &[T], out: usize, work: usize) -> Result<(), Error> {
+    if !(2..=1 << 20).contains(&n) {
+        return Err(Error::InvalidInput { name: "n_points", reason: "must be in 2..=2^20" });
+    }
+    if weights.is_empty() || weights.len() > crate::MAX_DIMENSION {
+        return Err(Error::InvalidInput { name: "weights", reason: "dimension must be in 1..=MAX_DIMENSION" });
+    }
+    for (name, expected, got) in [("out", weights.len(), out), ("work", usize::try_from(n).unwrap_or(0), work)] {
+        if expected != got { return Err(Error::LengthMismatch { name, expected, got }); }
+    }
+    if weights.iter().any(|&w| !w.is_finite() || w < T::ZERO) {
+        return Err(Error::InvalidInput { name: "weights", reason: "must be finite and nonnegative" });
+    }
+    Ok(())
+}
+
+fn cbc_gcd(mut a: u64, mut b: u64) -> u64 {
+    while b != 0 { (a, b) = (b, a % b); }
+    a
+}
+
+fn cbc_q<T: Float>(r: u64, n: u64) -> T {
+    let square = n * n;
+    let term = 6 * r * (n - r);
+    if square >= term {
+        T::from_u64(square - term) / T::from_u64(square)
+    } else {
+        -T::from_u64(term - square) / T::from_u64(square)
+    }
+}
+
+fn cbc_score<T: Float>(n: u64, z: u64, work: &[T]) -> (f64, f64) {
+    let mut sum = 0.0;
+    let mut scale = 0.0;
+    for (k, &product) in (0..n).zip(work) {
+        let term = product.to_f64() * cbc_q::<f64>(k * z % n, n);
+        sum += term;
+        scale += term.abs();
+    }
+    (sum, scale)
+}
