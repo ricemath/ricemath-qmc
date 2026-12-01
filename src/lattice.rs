@@ -1,18 +1,8 @@
 //! Rank-1 lattice rules: the points `frac(n g / N)`, the Korobov generating vector, and the
 //! random shift.
 //!
-//! Status: planned. Row `RANK-1-LATTICE-AND-KOROBOV` writes this module and its test file
-//! `tests/lattice.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn lattice_point<T: Float>(n: u64, n_points: u64, generator: &[u64], out: &mut [T]) -> Result<(), Error>
-//! pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), Error>
-//! pub fn shifted_lattice_point<T: Float>(n: u64, n_points: u64, generator: &[u64], shift: &[T], out: &mut [T]) -> Result<(), Error>
-//! ```
+//! Design point Q6 (`PLAN.md`). Row `RANK-1-LATTICE-AND-KOROBOV` (test file
+//! `tests/lattice.rs`).
 //!
 //! | Spec | Functions | Fixture |
 //! |---|---|---|

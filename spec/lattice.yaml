@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: lattice
 module: lattice
-status: planned
+status: implemented
 row: RANK-1-LATTICE-AND-KOROBOV
 functions: [lattice_point]
 signatures: |
