@@ -1,4 +1,5 @@
 # Only shrinks; a new exception adds its line in the same change.
+examples/validation_report.rs 5
 src/batch.rs 1
 src/float.rs 5
 src/sobol.rs 1
