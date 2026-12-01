@@ -1,6 +1,12 @@
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 //! `radical_inverse`, `radical_inverse_exact`, `van_der_corput` and `unit_from_u64` against
 //! every fixture row (routes O, X and P; see `tests/common/mod.rs`).
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_qmc::Float;
@@ -126,6 +132,6 @@ fn the_largest_index_stays_below_1() {
         unit_from_u64::<f32>(u64::MAX - (1 << 39)),
         1.0 - f32::EPSILON / 2.0
     );
-    let near = (u64::MAX as f64 / 18_446_744_073_709_551_616.0) as f32;
+    let near = (u64::MAX as f64 / 18_446_744_073_709_552_000.0) as f32;
     assert_eq!(near, 1.0, "rounding to nearest gives 1 here");
 }
