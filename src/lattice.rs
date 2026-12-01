@@ -205,11 +205,10 @@ fn residue(n: u64, n_points: u64, g: u64) -> u128 {
     (u128::from(n % n_points) * u128::from(g % n_points)) % modulus
 }
 
-/// `(r * 2^64 + D * N) mod (N * 2^64)`, where `D = floor(shift * 2^64)`.
+/// `(r * 2^64 + D * N) mod (N * 2^64)`, `D = floor(shift * 2^64)`.
 ///
-/// `a = r * 2^64` and `b = D * N` are each strictly below `M`, so `a + b` can pass
-/// `u128::MAX` when `M > 2^127`. The sum modulo `M` is `a + b` when `a < M - b`, and
-/// `a - (M - b)` otherwise.
+/// `a = r * 2^64` and `b = D * N` are below `M`, and `a + b` can pass `u128::MAX`. The sum
+/// modulo `M` is `a + b` when `a < M - b`, otherwise `a - (M - b)`.
 fn shifted_numerator<T: Float>(r: u128, shift: T, n_points: u64) -> u128 {
     let n = u128::from(n_points);
     let m = n << 64;
