@@ -7,10 +7,11 @@
 //! slice `out`, whose length is the dimension. The functions are generic over the sealed
 //! trait [`Float`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`hash`], [`radical`] and [`halton`] are written. Each other function
-//! module holds the description of the functions that a row writes; functions are called by
-//! their module path, for example `ricemath_qmc::halton::halton_point`.
+//! The function modules are [`batch`], [`discrepancy`], [`discrepancy_periodic`],
+//! [`halton`], [`hash`], [`lattice`], [`owen`], [`owen_sobol`], [`permuted`], [`radical`]
+//! and [`sobol`]. Every public function is also re-exported at the crate root, so
+//! `ricemath_qmc::halton_point` and `ricemath_qmc::halton::halton_point` are the same
+//! function.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing, has no
 //! dependency and no unsafe code.
@@ -23,6 +24,41 @@
 //! assert_eq!(p[0], 0.625); // 5 = 101 in base 2: 0.101 = 5/8
 //! assert!(p.iter().all(|&x| (0.0..1.0).contains(&x)));
 //! ```
+//!
+//! Each function of the other modules is at the crate root too:
+//!
+//! ```
+//! use ricemath_qmc::{
+//!     centered_discrepancy_squared, halton_points, hammersley_point, korobov_generator,
+//!     l2_star_discrepancy_squared, lattice_point, leaped_halton_point,
+//!     mixture_discrepancy_squared, owen_scramble_u64, owen_sobol_point, owen_van_der_corput,
+//!     scrambled_halton_point, scrambled_radical_inverse, shifted_lattice_point, sobol_point,
+//!     sobol_point_u64, wrap_around_discrepancy_squared,
+//! };
+//! let mut p = [0.0_f64; 2];
+//! let mut g = [0_u64; 2];
+//! scrambled_radical_inverse::<f64>(1, 3, 7).unwrap();
+//! scrambled_halton_point(1, 7, &mut p).unwrap();
+//! leaped_halton_point(1, 3, &mut p).unwrap();
+//! korobov_generator(3, 8, &mut g).unwrap();
+//! lattice_point(1, 8, &g, &mut p).unwrap();
+//! shifted_lattice_point(1, 8, &g, &[0.5, 0.25], &mut p).unwrap();
+//! let _ = owen_scramble_u64(1, 7);
+//! let _ = owen_van_der_corput::<f64>(1, 7);
+//! sobol_point_u64(1, &mut g).unwrap();
+//! sobol_point(1, &mut p).unwrap();
+//! owen_sobol_point(1, 7, &mut p).unwrap();
+//! halton_points(0, 1, &mut p).unwrap();
+//! hammersley_point(1, 8, &mut p).unwrap();
+//! for discrepancy in [
+//!     l2_star_discrepancy_squared::<f64>,
+//!     centered_discrepancy_squared::<f64>,
+//!     wrap_around_discrepancy_squared::<f64>,
+//!     mixture_discrepancy_squared::<f64>,
+//! ] {
+//!     assert!(discrepancy(&p, 2).unwrap().is_finite());
+//! }
+//! ```
 #![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -34,7 +70,7 @@ mod float;
 #[path = "generated/primes.rs"]
 #[rustfmt::skip]
 mod primes;
-// The table of the Sobol coordinates; the row `SOBOL-OWN-DIRECTION-NUMBERS` uses it.
+// The table of the Sobol coordinates.
 #[path = "generated/sobol.rs"]
 #[rustfmt::skip]
 mod sobol_table;
@@ -54,11 +90,18 @@ pub mod sobol;
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of every public function.
+pub use batch::{halton_points, hammersley_point};
+pub use discrepancy::{centered_discrepancy_squared, l2_star_discrepancy_squared};
+pub use discrepancy_periodic::{mixture_discrepancy_squared, wrap_around_discrepancy_squared};
 pub use halton::{MAX_DIMENSION, halton_point, nth_prime};
 pub use hash::{dimension_seed, mix64};
+pub use lattice::{korobov_generator, lattice_point, shifted_lattice_point};
+pub use owen::{owen_scramble_u64, owen_van_der_corput};
+pub use owen_sobol::owen_sobol_point;
+pub use permuted::{leaped_halton_point, scrambled_halton_point, scrambled_radical_inverse};
 pub use radical::{radical_inverse, radical_inverse_exact, unit_from_u64, van_der_corput};
+pub use sobol::{sobol_point, sobol_point_u64};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
