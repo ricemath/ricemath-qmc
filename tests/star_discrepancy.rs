@@ -69,13 +69,13 @@ fn replay<T: Float>(data: &str, set: &str) {
         }
         let n: u32 = cols[2].parse().unwrap();
         let p = points::<T>(cols[1], n, dim);
-        let mut work = vec![T::ZERO; p.len() + 1];
+        let mut work = vec![T::ONE; p.len() + 1];
         let d = run(&p, &mut work).unwrap().to_f64();
         let o: f64 = cols[3].parse().unwrap();
         let k: f64 = cols[4].parse().unwrap();
         let scale: f64 = cols[5].parse().unwrap();
         let bound = k * T::EPSILON.to_f64() * scale;
-        assert!(work.last().unwrap().to_f64().abs() < f64::EPSILON);
+        assert!((work.last().unwrap().to_f64() - 1.0).abs() < f64::EPSILON);
         assert!((d - o).abs() <= bound, "{line}: {d} vs {o}");
         assert!(d * d + bound >= l2_star_discrepancy_squared(&p, dim).unwrap().to_f64());
         if dim == 1 {
