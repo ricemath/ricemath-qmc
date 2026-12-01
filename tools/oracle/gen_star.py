@@ -96,6 +96,11 @@ def rows(kind: str) -> list[str]:
                 pts = points(name, n, dim, kind)
                 o = exact(pts)
                 x, y = mirror(pts, "f64"), mirror(pts, kind)
+                if dim == 1:
+                    v = np.array(pts, dtype=np.float64)
+                    cuts = np.append(v, 1.0)
+                    x = float(np.max(np.maximum(np.sum(v <= cuts, axis=0) / n - cuts,
+                                                cuts - np.sum(v < cuts, axis=0) / n)))
                 assert abs(Fraction(x) - o) <= Fraction(16) * Fraction(np.finfo(float).eps)
                 k = max(16, int(4 * float(abs(Fraction(y) - o)) / eps) + 1)
                 result.append(f"{function}\t{name}\t{n}\t{float(o):.17g}\t{k}\t1")
