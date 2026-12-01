@@ -1,1 +1,14 @@
 # Only shrinks; a new exception adds its line in the same change.
+src/batch.rs 1
+src/float.rs 5
+src/sobol.rs 1
+tests/batch.rs 2
+tests/common/mod.rs 5
+tests/discrepancy.rs 1
+tests/discrepancy_periodic.rs 1
+tests/fixtures.rs 2
+tests/halton.rs 3
+tests/hash.rs 1
+tests/radical.rs 3
+tests/replay_guard.rs 3
+tests/sobol.rs 2

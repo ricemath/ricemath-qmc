@@ -1,6 +1,7 @@
 //! Batch Halton and Hammersley points through fixture routes O, X and P.
 #[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
+#![expect(clippy::float_cmp, reason = "lint standard v1 baseline: refactory clears it")]
 
 use ricemath_qmc::batch::{halton_points, hammersley_point};
 use ricemath_qmc::halton::{MAX_DIMENSION, halton_point};

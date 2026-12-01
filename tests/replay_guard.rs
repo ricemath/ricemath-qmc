@@ -3,6 +3,11 @@
 //! accept tests feed the helpers the fixture values themselves (no function of the crate), so
 //! they prove that the bounds and the properties of the fixtures hold for exact data, for
 //! every function of the plan.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 #[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
