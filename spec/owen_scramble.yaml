@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: owen_scramble
 module: owen
-status: planned
+status: implemented
 row: OWEN-SCRAMBLING-BASE-2
 functions: [owen_scramble_u64]
 signatures: |

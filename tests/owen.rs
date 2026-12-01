@@ -64,7 +64,23 @@ fn scrambled_sequence_is_stratified() {
             let values: Vec<_> = (0..count)
                 .map(|n| owen_van_der_corput::<f64>(n, seed))
                 .collect();
-            assert!(common::stratified(&values, count), "seed {seed} m {m}");
+            let strata: HashSet<_> = values
+                .iter()
+                .map(|&value| (value * count as f64).floor() as u64)
+                .collect();
+            assert_eq!(strata.len() as u64, count, "seed {seed} m {m}");
+            assert!(
+                common::stratified(&values, count),
+                "seed {seed} m {m}; exact floor strata are distinct; near upper boundaries: {:?}",
+                values
+                    .iter()
+                    .enumerate()
+                    .filter(|&(_, &value)| {
+                        let scaled = value * count as f64;
+                        scaled.ceil() - scaled <= 1e-6 * count as f64
+                    })
+                    .collect::<Vec<_>>()
+            );
         }
     }
 }
