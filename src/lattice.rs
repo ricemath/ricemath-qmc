@@ -314,7 +314,9 @@ pub fn cbc_generator<T: Float>(
         let mut minimum = f64::INFINITY;
         if j != 0 && weight > T::ZERO {
             for z in 1..n_points {
-                if cbc_gcd(z, n_points) != 1 { continue; }
+                if cbc_gcd(z, n_points) != 1 {
+                    continue;
+                }
                 let (score, scale) = cbc_score(n_points, z, work);
                 let tolerance = 8.0 * T::EPSILON.to_f64() * scale;
                 if score < minimum - tolerance {
@@ -334,22 +336,42 @@ pub fn cbc_generator<T: Float>(
 
 fn check_cbc<T: Float>(n: u64, weights: &[T], out: usize, work: usize) -> Result<(), Error> {
     if !(2..=1 << 20).contains(&n) {
-        return Err(Error::InvalidInput { name: "n_points", reason: "must be in 2..=2^20" });
+        return Err(Error::InvalidInput {
+            name: "n_points",
+            reason: "must be in 2..=2^20",
+        });
     }
     if weights.is_empty() || weights.len() > crate::MAX_DIMENSION {
-        return Err(Error::InvalidInput { name: "weights", reason: "dimension must be in 1..=MAX_DIMENSION" });
+        return Err(Error::InvalidInput {
+            name: "weights",
+            reason: "dimension must be in 1..=MAX_DIMENSION",
+        });
     }
-    for (name, expected, got) in [("out", weights.len(), out), ("work", usize::try_from(n).unwrap_or(0), work)] {
-        if expected != got { return Err(Error::LengthMismatch { name, expected, got }); }
+    for (name, expected, got) in [
+        ("out", weights.len(), out),
+        ("work", usize::try_from(n).unwrap_or(0), work),
+    ] {
+        if expected != got {
+            return Err(Error::LengthMismatch {
+                name,
+                expected,
+                got,
+            });
+        }
     }
     if weights.iter().any(|&w| !w.is_finite() || w < T::ZERO) {
-        return Err(Error::InvalidInput { name: "weights", reason: "must be finite and nonnegative" });
+        return Err(Error::InvalidInput {
+            name: "weights",
+            reason: "must be finite and nonnegative",
+        });
     }
     Ok(())
 }
 
 fn cbc_gcd(mut a: u64, mut b: u64) -> u64 {
-    while b != 0 { (a, b) = (b, a % b); }
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
     a
 }
 
