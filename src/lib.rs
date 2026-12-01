@@ -23,6 +23,7 @@
 //! assert_eq!(p[0], 0.625); // 5 = 101 in base 2: 0.101 = 5/8
 //! assert!(p.iter().all(|&x| (0.0..1.0).contains(&x)));
 //! ```
+#![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
@@ -34,7 +35,6 @@ mod float;
 #[rustfmt::skip]
 mod primes;
 // The table of the Sobol coordinates; the row `SOBOL-OWN-DIRECTION-NUMBERS` uses it.
-#[allow(dead_code)]
 #[path = "generated/sobol.rs"]
 #[rustfmt::skip]
 mod sobol_table;
@@ -67,6 +67,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(!super::VERSION.is_empty());
+        assert_ne!(super::VERSION, "");
     }
 }

@@ -5,7 +5,7 @@
 //! design point states. So a scrambled point is fixed bit for bit by its seed, on every
 //! platform. [`mix64`] is not a cryptographic hash.
 
-/// The 64-bit mixer: the output step of SplitMix64.
+/// The 64-bit mixer: the output step of `SplitMix64`.
 ///
 /// ```text
 /// z = x + 0x9E3779B97F4A7C15                      (mod 2^64)
