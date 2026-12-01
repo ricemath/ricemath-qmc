@@ -160,7 +160,10 @@ pub fn shifted_lattice_point<T: Float>(
     }
     let modulus = u128::from(n_points) << 64;
     for (slot, (&g, &s)) in out.iter_mut().zip(generator.iter().zip(shift.iter())) {
-        *slot = truncate_ratio(shifted_numerator(residue(n, n_points, g), s, n_points), modulus);
+        *slot = truncate_ratio(
+            shifted_numerator(residue(n, n_points, g), s, n_points),
+            modulus,
+        );
     }
     Ok(())
 }
