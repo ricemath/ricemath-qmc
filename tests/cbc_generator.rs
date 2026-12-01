@@ -20,14 +20,14 @@ fn replay<T: Float>(data: &str) {
         .unwrap();
     for line in data
         .lines()
-        .filter(|l| !l.starts_with("#") && !l.starts_with("function"))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
     {
-        let fields: Vec<_> = line.split("\t").collect();
+        let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 8);
         assert_eq!(fields[0], "cbc_generator");
         let n = fields[1].parse::<u64>().unwrap();
         let weights: Vec<T> = fields[2]
-            .split(",")
+            .split(',')
             .map(|x| T::from_f64(x.parse().unwrap()))
             .collect();
         let key = format!("{}:{}", fields[1], fields[2]);

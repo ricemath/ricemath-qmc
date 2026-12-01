@@ -276,13 +276,12 @@ fn shifted_numerator<T: Float>(r: u128, shift: T, n_points: u64) -> u128 {
 
 /// Construct a rank-1 lattice vector component by component.
 ///
-/// With `n = n_points`, minimize `e2 = -1 + sum_k prod_j (1 + weights[j] *
-/// q(k * out[j] mod n)) / n`, where `q(r) = (6*r*r - 6*r*n + n*n)/(n*n)`.
+/// Minimize `e2 = -1 + sum_k prod_j (1 + weights[j] * q(k * out[j] mod n)) / n`,
+/// where `n = n_points` and `q(r) = (6*r*r - 6*r*n + n*n)/(n*n)`.
 /// The first component is 1. Each later component is the smallest coprime
 /// candidate in `1..n` attaining the minimum, with rounding ties resolved downward.
-/// `work` holds the running products for the `n` points. Search costs
-/// O(dimension * `n_points^2`) operations for f64; f32 ranking recomputes
-/// f64 prefix products, adding a dimension factor. Only caller storage is used.
+/// `work` holds running products. Search is quadratic in `n_points`;
+/// f32 ranking recomputes f64 prefix products. Only caller storage is used.
 ///
 /// # Errors
 ///
@@ -395,14 +394,10 @@ fn cbc_score<T: Float>(n: u64, z: u64, work: &[T], prefix: (&[T], &[u64], usize)
         let value = if T::MANTISSA_DIGITS == 53 {
             product.to_f64()
         } else {
-            prefix
-                .0
-                .iter()
-                .zip(prefix.1)
-                .take(prefix.2)
-                .fold(1.0, |p, (&w, &g)| {
-                    p * (1.0 + w.to_f64() * cbc_q::<f64>(k * g % n, n))
-                })
+            let (weights, vector, j) = prefix;
+            weights.iter().zip(vector).take(j).fold(1.0, |p, (&w, &g)| {
+                p * (1.0 + w.to_f64() * cbc_q::<f64>(k * g % n, n))
+            })
         };
         let term = value * cbc_q::<f64>(k * z % n, n);
         sum += term;
