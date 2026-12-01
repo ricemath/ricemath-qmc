@@ -1,6 +1,10 @@
 //! Rank-1 lattice points, the Korobov generating vector and the shifted lattice, against
 //! every fixture row (routes O, X and P; see `tests/common/mod.rs`).
 
+#[expect(
+    dead_code,
+    reason = "shared fixture helpers serve different test modules"
+)]
 mod common;
 
 use ricemath_qmc::Float;
@@ -133,4 +137,21 @@ fn a_failed_check_changes_nothing() {
         assert!(shifted_lattice_point(1, 89, &generator, &shift, &mut out).is_err());
         assert_eq!(out, [0.25, 0.25]);
     }
+}
+
+/// Given power-of-two shifts, when quantized to 64 fractional bits, then only powers
+/// at or above 2^-64 survive, including the normal and subnormal ranges of both types.
+#[test]
+fn power_of_two_shifts_truncate_at_the_fixed_point_boundary() {
+    fn check<T: Float>() {
+        for position in 1..=T::LEAST_POSITION {
+            let shift = T::ONE.times_pow2_neg(position);
+            let expected = if position <= 64 { shift } else { T::ZERO };
+            let mut out = [T::ONE];
+            shifted_lattice_point(0, 1, &[0], &[shift], &mut out).unwrap();
+            assert_eq!(out[0], expected, "power -{position}");
+        }
+    }
+    check::<f32>();
+    check::<f64>();
 }

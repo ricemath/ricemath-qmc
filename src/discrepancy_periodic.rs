@@ -95,8 +95,8 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
 ///
 /// `t1 = (19/12)^dim` (repeated multiplication from 1),
 /// `s1 = sum_i prod_k (5/3 - u * (1/4) - u * u * (1/4))`,
-/// `s2 = sum_i sum_j prod_k (15/8 - |a - 1/2| * (1/4) - |b - 1/2| * (1/4) - d * (3/4)
-/// + d * d * (1/2))`
+/// `s2 = sum_i sum_j prod_k (15/8 - |a - 1/2| * (1/4) - |b - 1/2| * (1/4) - d * (3/4)`
+/// `+ d * d * (1/2))`
 /// over every ordered pair `(i, j)` (`i` outer, `j` inner, coordinates `k` in order; each
 /// kernel is evaluated from the left),
 /// `result = (t1 - 2 * s1 / n) + s2 / (n * n)`.
