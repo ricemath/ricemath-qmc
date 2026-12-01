@@ -48,34 +48,26 @@ fn korobov_generator_replays_the_fixtures() {
     assert_eq!((r.rows, r.error_rows), (24, 1));
 }
 
+/// One coordinate of the points `n = 0 .. 89` of the Fibonacci rule, as `f64`.
+fn fibonacci_column<T: Float>(coord: usize) -> Vec<f64> {
+    let generator = [1_u64, 55];
+    (0..89)
+        .map(|n| {
+            let mut p = [T::ZERO; 2];
+            lattice_point(n, 89, &generator, &mut p).unwrap();
+            p[coord].to_f64()
+        })
+        .collect()
+}
+
 /// Route P: each coordinate of the Fibonacci rule `N = 89`, generator `[1, 55]`, puts the
 /// points `n = 0 .. 89` one in each interval of length `1/89`.
 #[test]
 fn the_fibonacci_rule_is_stratified() {
-    let generator = [1_u64, 55];
-    let column = |coord: usize| -> Vec<f64> {
-        (0..89)
-            .map(|n| {
-                let mut p = [0.0_f64; 2];
-                lattice_point(n, 89, &generator, &mut p).unwrap();
-                p[coord]
-            })
-            .collect()
-    };
-    assert!(common::stratified(&column(0), 89));
-    assert!(common::stratified(&column(1), 89));
-
-    let column32 = |coord: usize| -> Vec<f64> {
-        (0..89)
-            .map(|n| {
-                let mut p = [0.0_f32; 2];
-                lattice_point(n, 89, &generator, &mut p).unwrap();
-                f64::from(p[coord])
-            })
-            .collect()
-    };
-    assert!(common::stratified(&column32(0), 89));
-    assert!(common::stratified(&column32(1), 89));
+    assert!(common::stratified(&fibonacci_column::<f64>(0), 89));
+    assert!(common::stratified(&fibonacci_column::<f64>(1), 89));
+    assert!(common::stratified(&fibonacci_column::<f32>(0), 89));
+    assert!(common::stratified(&fibonacci_column::<f32>(1), 89));
 }
 
 /// Route P: `out[0] = 1` and each later entry is the previous one times `a`, modulo `N`.
