@@ -9,7 +9,7 @@ from pathlib import Path
 source = ast.parse(Path("tools/oracle/gen_fixtures.py").read_text())
 helpers = [n for n in source.body if isinstance(n, ast.FunctionDef)
            and n.name in {"density_grid", "output_directory"}]
-namespace = {"U64": (1 << 64) - 1, "DENSITY": 10}
+namespace = {"U64": (1 << 64) - 1}
 exec("import heapq, os; from itertools import pairwise", namespace)
 exec(compile(ast.Module(body=helpers, type_ignores=[]), "helpers", "exec"), namespace)
 from functools import partial
@@ -21,6 +21,11 @@ assert set(original) <= set(dense)
 assert min(dense) == 0 and max(dense) == (1 << 64) - 1
 assert grid([0, 1], maximum=1) == [0, 1]
 assert len(grid([3], maximum=20)) == 10
+for density in [2, 3, 10, 100]:
+    sample = namespace["density_grid"]([1, 3], maximum=7, density=density)
+    assert len(sample) == min(2 * density, 8)
+    assert {1, 3} <= set(sample) <= set(range(8))
+assert namespace["density_grid"]([0], maximum=0, density=10) == [0]
 grid = partial(namespace["density_grid"], density=1)
 assert grid(original) == original
 out = namespace["output_directory"]
