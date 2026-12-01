@@ -1,0 +1,28 @@
+name: star_discrepancy
+module: discrepancy
+status: implemented
+row: QMC-STAR-DISCREPANCY-1D-2D
+functions: [star_discrepancy_1d, star_discrepancy_2d]
+signatures: |
+  pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, Error>
+  pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, Error>
+summary: "Star discrepancy (supremum norm), exact over the coordinate grid in dimensions one and two"
+fixture: ../data/star.tsv star_discrepancy_2d
+formula: "1-D: 1/(2n) + max_i |x_(i) - (2i-1)/(2n)|; 2-D: max_{a,b} max(closed(a,b)/n-a*b, a*b-open(a,b)/n), grid coordinates plus 1"
+range_note: "Nonempty points in [0,1], no NaN; 2-D interleaved with even length; work at least points.len(); validate points before work. O(n log n) in 1-D, O(n^3) in 2-D; no allocation."
+notes: "Owner correction: closed uses <= in both coordinates, open uses < in both coordinates. The initial task reversed these counts; the corrected formula gives 3/4 for the single point (1/2,1/2). Both oracle and float mirrors use the correction."
+citations:
+  - source: "The definitions supplied for this row; no external source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "gen_star.py exact rational grid evaluation on the represented input coordinates; replay_f64 and replay_f32 read every data row with bound k*epsilon*scale, including error rows"
+    test: tests/star_discrepancy.rs
+  - route: X
+    what: "Independent NumPy brute-force open/closed counts, float64 checked against O; type-specific mirror sets k >= 16; generated files include versions and date"
+    test: tests/star_discrepancy.rs
+  - route: P
+    what: "Every replay checks D* squared >= L2-star squared; 1-D D* >= 1/(2n); midpoints_and_single_point checks midpoint equality and the single-point 2-D correction"
+    test: tests/star_discrepancy.rs
+types: [f32, f64]

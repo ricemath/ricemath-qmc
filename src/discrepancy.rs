@@ -341,7 +341,10 @@ pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
                 }
             }
             let volume = a * b;
-            for gap in [T::from_u64(closed) / count - volume, volume - T::from_u64(open) / count] {
+            for gap in [
+                T::from_u64(closed) / count - volume,
+                volume - T::from_u64(open) / count,
+            ] {
                 if gap > largest {
                     largest = gap;
                 }

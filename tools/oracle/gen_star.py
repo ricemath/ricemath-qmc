@@ -6,11 +6,14 @@ import platform
 import runpy
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import mpmath
 import numpy as np
 import scipy
-from numpy.typing import NDArray
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 ORACLE = runpy.run_path(str(Path(__file__).with_name("oracle.py")))
 SETS = ("vdc", "halton", "sobol", "hammersley", "lattice", "equal", "zero")
