@@ -75,8 +75,8 @@ fn check_points<T: Float>(points: &[T], dim: usize) -> Result<usize, Error> {
 ///
 /// # See also
 ///
-/// - [`centered_discrepancy_squared`](crate::centered_discrepancy_squared): centered, nonperiodic uniformity.
-/// - [`halton_points`](crate::halton_points): row-major points suitable as input.
+/// - [`crate::centered_discrepancy_squared`]: centered, nonperiodic uniformity.
+/// - [`crate::halton_points`]: row-major points suitable as input.
 pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n_points = check_points(points, dim)?;
     let n = T::from_u64(n_points as u64);
@@ -147,8 +147,8 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
 ///
 /// # See also
 ///
-/// - [`wrap_around_discrepancy_squared`](crate::wrap_around_discrepancy_squared): periodic uniformity alone.
-/// - [`halton_points`](crate::halton_points): row-major points suitable as input.
+/// - [`crate::wrap_around_discrepancy_squared`]: periodic uniformity alone.
+/// - [`crate::halton_points`]: row-major points suitable as input.
 pub fn mixture_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n_points = check_points(points, dim)?;
     let n = T::from_u64(n_points as u64);

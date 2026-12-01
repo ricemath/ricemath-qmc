@@ -68,9 +68,9 @@ use crate::halton::MAX_DIMENSION;
 ///
 /// # See also
 ///
-/// - [`sobol_point`](crate::sobol_point): the unscrambled point.
-/// - [`owen_van_der_corput`](crate::owen_van_der_corput): a one-dimensional scrambled sequence.
-/// - [`scrambled_halton_point`](crate::scrambled_halton_point): affine scrambling in prime bases.
+/// - [`crate::sobol_point`]: the unscrambled point.
+/// - [`crate::owen_van_der_corput`]: a one-dimensional scrambled sequence.
+/// - [`crate::scrambled_halton_point`]: affine scrambling in prime bases.
 pub fn owen_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     let mut buffer = [0_u64; MAX_DIMENSION];

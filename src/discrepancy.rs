@@ -160,8 +160,8 @@ where
 ///
 /// # See also
 ///
-/// - [`centered_discrepancy_squared`](crate::centered_discrepancy_squared): centered rather than origin-anchored boxes.
-/// - [`halton_points`](crate::halton_points): row-major points suitable as input.
+/// - [`crate::centered_discrepancy_squared`]: centered rather than origin-anchored boxes.
+/// - [`crate::halton_points`]: row-major points suitable as input.
 pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n = point_count(points, dim)?;
     let count = T::from_u64(n as u64);
@@ -231,8 +231,8 @@ pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
 ///
 /// # See also
 ///
-/// - [`l2_star_discrepancy_squared`](crate::l2_star_discrepancy_squared): origin-anchored boxes.
-/// - [`halton_points`](crate::halton_points): row-major points suitable as input.
+/// - [`crate::l2_star_discrepancy_squared`]: origin-anchored boxes.
+/// - [`crate::halton_points`]: row-major points suitable as input.
 pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n = point_count(points, dim)?;
     let count = T::from_u64(n as u64);

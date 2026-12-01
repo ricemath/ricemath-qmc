@@ -59,9 +59,9 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// - [`unit_from_u64`](crate::unit_from_u64): truncated floating-point conversion.
-/// - [`owen_van_der_corput`](crate::owen_van_der_corput): scrambling after index bit reversal.
-/// - [`dimension_seed`](crate::dimension_seed): separate coordinate seeds.
+/// - [`crate::unit_from_u64`]: truncated floating-point conversion.
+/// - [`crate::owen_van_der_corput`]: scrambling after index bit reversal.
+/// - [`crate::dimension_seed`]: separate coordinate seeds.
 #[must_use]
 pub fn owen_scramble_u64(x: u64, seed: u64) -> u64 {
     let mut y = x;
@@ -101,9 +101,9 @@ pub fn owen_scramble_u64(x: u64, seed: u64) -> u64 {
 ///
 /// # See also
 ///
-/// - [`van_der_corput`](crate::van_der_corput): the unscrambled sequence.
-/// - [`owen_scramble_u64`](crate::owen_scramble_u64): fixed-point input and output.
-/// - [`owen_sobol_point`](crate::owen_sobol_point): multidimensional scrambling.
+/// - [`crate::van_der_corput`]: the unscrambled sequence.
+/// - [`crate::owen_scramble_u64`]: fixed-point input and output.
+/// - [`crate::owen_sobol_point`]: multidimensional scrambling.
 #[must_use]
 pub fn owen_van_der_corput<T: Float>(n: u64, seed: u64) -> T {
     crate::exact::unit_from_fixed(owen_scramble_u64(n.reverse_bits(), seed))
