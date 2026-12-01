@@ -52,7 +52,7 @@ fn check_points<T: Float>(points: &[T], dim: usize) -> Result<usize, Error> {
 /// # Usage
 ///
 /// Use this to measure periodic L2 uniformity; use
-/// [`crate::centered_discrepancy_squared`] for a different discrepancy kernel.
+/// [`crate::centered_discrepancy_squared`] for centered, nonperiodic uniformity.
 /// `points` contains dimensionless coordinates in `[0, 1]`, including both
 /// endpoints; NaN is invalid. `dim` is a positive coordinate count and the
 /// slice length must be a nonzero multiple of it, with each point contiguous.
@@ -75,7 +75,7 @@ fn check_points<T: Float>(points: &[T], dim: usize) -> Result<usize, Error> {
 ///
 /// # See also
 ///
-/// - [`centered_discrepancy_squared`](crate::centered_discrepancy_squared): a different discrepancy kernel.
+/// - [`centered_discrepancy_squared`](crate::centered_discrepancy_squared): centered, nonperiodic uniformity.
 /// - [`halton_points`](crate::halton_points): row-major points suitable as input.
 pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n_points = check_points(points, dim)?;
@@ -124,7 +124,7 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
 /// # Usage
 ///
 /// Use this to measure mixture uniformity; use
-/// [`crate::wrap_around_discrepancy_squared`] for a different discrepancy kernel.
+/// [`crate::wrap_around_discrepancy_squared`] for periodic uniformity alone.
 /// `points` contains dimensionless coordinates in `[0, 1]`, including both
 /// endpoints; NaN is invalid. `dim` is a positive coordinate count and the
 /// slice length must be a nonzero multiple of it, with each point contiguous.
@@ -147,7 +147,7 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
 ///
 /// # See also
 ///
-/// - [`wrap_around_discrepancy_squared`](crate::wrap_around_discrepancy_squared): a different discrepancy kernel.
+/// - [`wrap_around_discrepancy_squared`](crate::wrap_around_discrepancy_squared): periodic uniformity alone.
 /// - [`halton_points`](crate::halton_points): row-major points suitable as input.
 pub fn mixture_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n_points = check_points(points, dim)?;
