@@ -23,19 +23,35 @@ use crate::primes::PRIMES;
 /// digit is permuted to `c`, not left at 0. The result is the truncation of `num / base^J`
 /// (`num` is those permuted digits) and lies in `[0, 1)`.
 ///
+/// # Usage
+///
+/// Use for one reproducibly scrambled coordinate; use [`crate::scrambled_halton_point`]
+/// for a full point, or [`crate::radical_inverse`] without scrambling.
+/// `n` is any zero-based `u64` index; `seed` is any `u64` scrambling key.
+/// `base` must be one of the first 1000 primes (2 through 7919), not any integer base.
+/// The unitless result is in `[0, 1)`, truncated to `f32` or `f64`.
+/// Zero index need not give zero: the leading zero digits are scrambled too.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"base"` when `base` is not one of the first 1000 primes
 /// (2 to 7919).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let y = ricemath_qmc::permuted::scrambled_radical_inverse::<f64>(5, 3, 1).unwrap();
-/// let z = ricemath_qmc::permuted::scrambled_radical_inverse::<f64>(5, 3, 2).unwrap();
+/// use ricemath_qmc::scrambled_radical_inverse;
+/// let y = scrambled_radical_inverse::<f64>(5, 3, 1).unwrap();
+/// let z = scrambled_radical_inverse::<f64>(5, 3, 2).unwrap();
 /// assert!((0.0..1.0).contains(&y));
 /// assert_ne!(y, z);
 /// ```
+///
+/// # See also
+///
+/// - [`radical_inverse`](crate::radical_inverse): no digit scrambling.
+/// - [`scrambled_halton_point`](crate::scrambled_halton_point): all prime-base coordinates.
+/// - [`owen_van_der_corput`](crate::owen_van_der_corput): nested base-2 scrambling.
 pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Result<T, Error> {
     if PRIMES.binary_search(&base).is_err() {
         return Err(Error::InvalidInput {
@@ -75,25 +91,36 @@ pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Resu
 /// Coordinate `j` is [`scrambled_radical_inverse`] of `n` in base `nth_prime(j)`, with
 /// seed `dimension_seed(seed, j)`. Each coordinate is in `[0, 1)`.
 ///
+/// # Usage
+///
+/// Use for reproducible Halton points with affine digit scrambling; use
+/// [`crate::halton_point`] for plain points or [`scrambled_radical_inverse`] for one base.
+/// `n` is any zero-based `u64` index and `seed` is any `u64` scrambling key.
+/// `out.len()` is the dimension, from 1 through 1000; coordinates are unitless in `[0, 1)`.
+/// Choose `f32` or `f64` through the output slice; conversion truncates toward zero.
+/// Keep the seed fixed across indices of one sequence; index zero need not give the origin.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"out"` when `out.len()` is 0 or above [`MAX_DIMENSION`];
 /// `out` is not changed then.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let mut p = [0.0_f64; 2];
-/// ricemath_qmc::permuted::scrambled_halton_point(4, 9, &mut p).unwrap();
-/// let y = ricemath_qmc::permuted::scrambled_radical_inverse::<f64>(
-///     4,
-///     2,
-///     ricemath_qmc::hash::dimension_seed(9, 0),
-/// )
-/// .unwrap();
-/// assert_eq!(p[0], y);
-/// assert!((0.0..1.0).contains(&p[1]));
+/// use ricemath_qmc::{scrambled_halton_point, scrambled_radical_inverse, dimension_seed};
+/// let mut point = [0.0_f64; 2];
+/// scrambled_halton_point(4, 9, &mut point).unwrap();
+/// let first = scrambled_radical_inverse::<f64>(4, 2, dimension_seed(9, 0)).unwrap();
+/// assert_eq!(point[0], first);
+/// assert!(point.iter().all(|&x| (0.0..1.0).contains(&x)));
 /// ```
+///
+/// # See also
+///
+/// - [`halton_point`](crate::halton_point): no scrambling.
+/// - [`scrambled_radical_inverse`](crate::scrambled_radical_inverse): one chosen prime base.
+/// - [`leaped_halton_point`](crate::leaped_halton_point): index stride instead of scrambling.
 pub fn scrambled_halton_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (j, (slot, &base)) in out.iter_mut().zip(PRIMES.iter()).enumerate() {
@@ -136,6 +163,16 @@ fn radical_inverse_wide(index: u128, base: u32) -> Option<(u128, u128)> {
 /// The leap of Kocis and Whiten is usually a prime that is not a base of the point;
 /// this function does not require that.
 ///
+/// # Usage
+///
+/// Use to sample every `leap`-th Halton index; use [`crate::halton_point`] for consecutive
+/// indices or [`scrambled_halton_point`] for digit scrambling.
+/// `n` is a zero-based `u64` index, `leap` is an integer stride from 1 through `u64::MAX`,
+/// and `out.len()` is the dimension, from 1 through 1000.
+/// The product `n * leap` must give denominators at most `base * 2^64` in every coordinate.
+/// Coordinates are unitless in `[0, 1)`, truncated to the slice's `f32` or `f64` type.
+/// A zero leap is invalid; leap 1 gives the plain Halton point.
+///
 /// # Errors
 ///
 /// Checked in this order. A failure does not change `out`.
@@ -145,18 +182,22 @@ fn radical_inverse_wide(index: u128, base: u32) -> Option<(u128, u128)> {
 /// - [`Error::InvalidInput`] `"n"` when `n * leap` is so large that a coordinate
 ///   denominator would exceed `base * 2^64`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_qmc::{leaped_halton_point, halton_point};
 /// let mut leaped = [0.0_f64; 2];
 /// let mut plain = [0.0_f64; 2];
-/// ricemath_qmc::permuted::leaped_halton_point(3, 1, &mut leaped).unwrap();
-/// ricemath_qmc::halton::halton_point(3, &mut plain).unwrap();
+/// leaped_halton_point(3, 5, &mut leaped).unwrap();
+/// halton_point(15, &mut plain).unwrap();
 /// assert_eq!(leaped, plain);
-/// let mut kept = [0.25_f64; 2];
-/// assert!(ricemath_qmc::permuted::leaped_halton_point(3, 0, &mut kept).is_err());
-/// assert_eq!(kept, [0.25, 0.25]);
 /// ```
+///
+/// # See also
+///
+/// - [`halton_point`](crate::halton_point): consecutive indices.
+/// - [`scrambled_halton_point`](crate::scrambled_halton_point): digit scrambling.
+/// - [`halton_points`](crate::halton_points): a batch of plain points.
 pub fn leaped_halton_point<T: Float>(n: u64, leap: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     if leap == 0 {
