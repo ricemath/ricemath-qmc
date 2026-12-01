@@ -73,20 +73,35 @@ fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
 /// libraries except in coordinate 0, which is the van der Corput sequence. The points are
 /// in the natural order of `n`, not the Gray-code order.
 ///
+/// # Usage
+///
+/// Use to retain all 64 fixed-point bits per coordinate; use [`sobol_point`] for floats
+/// or [`sobol_point_u64_with`] to reuse precomputed directions across calls.
+/// `n` is any zero-based `u64` index in natural order; `out.len()` is 1 through 1000.
+/// Each output integer is a numerator in units of `2^-64`, not a unitless float.
+/// Index zero gives the origin. Do not substitute a Gray-code index when comparing calls;
+/// these direction numbers differ from other libraries and are not tuned in high dimension.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"out"` when `out.len()` is 0 or above [`MAX_DIMENSION`].
 /// `out` is not changed then.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qmc::sobol::sobol_point_u64;
+/// use ricemath_qmc::sobol_point_u64;
 /// let mut p = [0_u64; 1];
 /// sobol_point_u64(1, &mut p).unwrap();
 /// // Coordinate 0 of index 1 is the fraction 0.5.
 /// assert_eq!(p[0], 1 << 63);
 /// ```
+///
+/// # See also
+///
+/// - [`sobol_point`]: float coordinates.
+/// - [`sobol_point_u64_with`]: reusable directions.
+/// - [`unit_from_u64`](crate::unit_from_u64): fixed-point conversion.
 pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (j, slot) in out.iter_mut().enumerate() {
@@ -103,19 +118,34 @@ pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
 /// the points differ from other libraries except in coordinate 0 (the van der Corput
 /// sequence). The points are in the natural order of `n`, not the Gray-code order.
 ///
+/// # Usage
+///
+/// Use for unitless Sobol coordinates in `[0, 1)`; use [`sobol_point_u64`] for all 64 bits
+/// or [`sobol_point_with`] to reuse precomputed directions.
+/// `n` is any zero-based `u64` index in natural order; `out.len()` is 1 through 1000.
+/// Choose the slice's `f64` type for more precision than `f32`; both truncate downward.
+/// Index zero gives the origin. Do not expect Gray-code order or another library's points;
+/// this crate's direction numbers are not tuned in high dimension.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"out"` when `out.len()` is 0 or above [`MAX_DIMENSION`].
 /// `out` is not changed then.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qmc::sobol::sobol_point;
+/// use ricemath_qmc::sobol_point;
 /// let mut p = [0.0_f64; 1];
 /// sobol_point(1, &mut p).unwrap();
 /// assert_eq!(p[0], 0.5);
 /// ```
+///
+/// # See also
+///
+/// - [`sobol_point_u64`]: fixed-point coordinates.
+/// - [`sobol_point_with`]: reusable directions.
+/// - [`owen_sobol_point`](crate::owen_sobol_point): nested scrambling.
 pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (j, slot) in out.iter_mut().enumerate() {
@@ -126,9 +156,38 @@ pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error> {
 
 /// A Sobol point from a reusable table, in the same natural order as [`sobol_point_u64`].
 ///
+/// # Usage
+///
+/// Use for repeated fixed-point evaluations with one [`crate::sobol_table::SobolTable`];
+/// use [`sobol_point_u64`] for a single call without a table or [`sobol_point_with`] for floats.
+/// `n` is any zero-based `u64` index in natural order; index zero gives the origin.
+/// `out.len()` must be from 1 through the table's active dimension (at most 1000).
+/// A shorter slice selects the first coordinates, not a smaller table capacity.
+/// Each output is a numerator in units of `2^-64`; do not use it as an unscaled float.
+///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] for an empty output or a dimension above the table's
 /// active dimension. The output is unchanged on error; a shorter output selects a prefix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::{sobol_point_u64_with, sobol_point_u64};
+/// use ricemath_qmc::sobol_table::SobolTable;
+/// let table = SobolTable::<2>::new(2).unwrap();
+/// let mut cached = [0_u64; 2];
+/// let mut direct = [0_u64; 2];
+/// sobol_point_u64_with(&table, 5, &mut cached).unwrap();
+/// sobol_point_u64(5, &mut direct).unwrap();
+/// assert_eq!(cached, direct);
+/// ```
+///
+/// # See also
+///
+/// - [`sobol_point_u64`]: no reusable table.
+/// - [`sobol_point_with`]: float coordinates.
+/// - [`sobol_points_with`]: consecutive float points.
 pub fn sobol_point_u64_with<const D: usize>(
     table: &crate::sobol_table::SobolTable<D>,
     n: u64,
@@ -143,9 +202,39 @@ pub fn sobol_point_u64_with<const D: usize>(
 
 /// A table-based Sobol point, truncated to `T`, with the results of [`sobol_point`].
 ///
+/// # Usage
+///
+/// Use for repeated float points with one [`crate::sobol_table::SobolTable`]; use
+/// [`sobol_point`] without a table or [`sobol_points_with`] for consecutive points.
+/// `n` is any zero-based `u64` index in natural order; index zero gives the origin.
+/// `out.len()` is from 1 through the table's active dimension (at most 1000).
+/// A shorter slice selects a coordinate prefix; an empty slice is invalid.
+/// Coordinates are unitless in `[0, 1)`; choose `f64` for more precision than `f32`.
+/// Both types truncate downward, rather than round to nearest.
+///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] for an empty output or a dimension above the table's
 /// active dimension, before changing the output. Shorter outputs select a prefix.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::{sobol_point_with, sobol_point};
+/// use ricemath_qmc::sobol_table::SobolTable;
+/// let table = SobolTable::<2>::new(2).unwrap();
+/// let mut cached = [0.0_f64; 2];
+/// let mut direct = [0.0_f64; 2];
+/// sobol_point_with(&table, 5, &mut cached).unwrap();
+/// sobol_point(5, &mut direct).unwrap();
+/// assert_eq!(cached, direct);
+/// ```
+///
+/// # See also
+///
+/// - [`sobol_point`]: no reusable table.
+/// - [`sobol_point_u64_with`]: fixed-point coordinates.
+/// - [`sobol_points_with`]: consecutive float points.
 pub fn sobol_point_with<T: Float, const D: usize>(
     table: &crate::sobol_table::SobolTable<D>,
     n: u64,
@@ -165,10 +254,44 @@ pub fn sobol_point_with<T: Float, const D: usize>(
 /// The first point is evaluated once; subsequent points cost one XOR per coordinate.
 /// An empty batch is valid, including at `u64::MAX`.
 ///
+/// # Usage
+///
+/// Use to fill consecutive points while reusing a [`crate::sobol_table::SobolTable`];
+/// use [`sobol_point_with`] for one index or a prefix of the active coordinates.
+/// `start` is a zero-based `u64` index and `count` is the number of points, not coordinates.
+/// `out.len()` must equal `count * dim`, where `dim` is the table's active dimension.
+/// Rows contain all `dim` coordinates in natural index order; the last index must fit `u64`.
+/// Coordinates are unitless in `[0, 1)`, truncated to the slice's `f32` or `f64` type.
+/// A zero count needs an empty slice and is valid even at `start = u64::MAX`.
+///
 /// # Errors
-/// Checks `count * dim` overflow (`"count"`), exact output length ([`Error::LengthMismatch`]
-/// `"out"`), then last-index overflow ([`Error::InvalidInput`] `"start"`). Errors leave
-/// the output unchanged.
+///
+/// Checks these conditions in order; errors leave `out` unchanged.
+/// - [`Error::InvalidInput`] `"count"` if `count * dim` overflows `usize`.
+/// - [`Error::LengthMismatch`] `"out"` if the slice length is not `count * dim`.
+/// - [`Error::InvalidInput`] `"start"` if the last index `start + count - 1` cannot
+///   fit in `u64` (including when `count - 1` cannot fit).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::{sobol_points_with, sobol_point_with};
+/// use ricemath_qmc::sobol_table::SobolTable;
+/// let table = SobolTable::<2>::new(2).unwrap();
+/// let mut points = [0.0_f64; 8]; // Four rows, two coordinates per row.
+/// sobol_points_with(&table, 3, 4, &mut points).unwrap();
+/// for (index, row) in (3..7).zip(points.chunks_exact(2)) {
+///     let mut single = [0.0_f64; 2];
+///     sobol_point_with(&table, index, &mut single).unwrap();
+///     assert_eq!(row, single);
+/// }
+/// ```
+///
+/// # See also
+///
+/// - [`sobol_point_with`]: one index or coordinate prefix.
+/// - [`sobol_point_u64_with`]: one fixed-point point.
+/// - [`sobol_point`]: no reusable table.
 pub fn sobol_points_with<T: Float, const D: usize>(
     table: &crate::sobol_table::SobolTable<D>,
     start: u64,
