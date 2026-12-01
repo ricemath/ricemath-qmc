@@ -253,3 +253,122 @@ pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Resul
     );
     Ok((t1 - c1 * s1 / count) + s2 / (count * count))
 }
+
+/// The star discrepancy of a nonempty one-dimensional point set in `[0, 1]`.
+///
+/// Copies and sorts the points in the first `n` work slots. For sorted `x_i`,
+/// with `i` starting at one, computes `1/(2n) + max_i |x_i - (2i-1)/(2n)|`.
+/// Uses no allocation; sorting costs O(n log n).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"points"` for empty input, NaN or
+/// coordinates outside `[0, 1]`, then [`Error::LengthMismatch`] named `"work"`
+/// if fewer than `n` slots are supplied. Errors leave the work slice unchanged.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::discrepancy::star_discrepancy_1d;
+/// let d = star_discrepancy_1d(&[0.25_f64, 0.75], &mut [0.0; 2]).unwrap();
+/// assert_eq!(d, 0.25);
+/// ```
+pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, Error> {
+    let n = point_count(points, 1)?;
+    let work = star_work(work, points.len())?;
+    work.copy_from_slice(points);
+    sort_coordinates(work);
+    let count = T::from_u64(n as u64);
+    let twice = count + count;
+    let mut largest = T::ZERO;
+    for (i, &x) in work.iter().enumerate() {
+        let rank = T::from_u64(i as u64) + T::ONE;
+        let gap = x - (rank + rank - T::ONE) / twice;
+        let gap = if gap < T::ZERO { T::ZERO - gap } else { gap };
+        if gap > largest {
+            largest = gap;
+        }
+    }
+    Ok(T::ONE / twice + largest)
+}
+
+/// The star discrepancy of interleaved two-dimensional points `(x, y)`.
+///
+/// Over every `a` in the x-coordinate grid plus `{1}` and every `b` in the
+/// y-coordinate grid plus `{1}`, returns the maximum of
+/// `closed(a,b)/n - a*b` and `a*b - open(a,b)/n`. Closed counts both coordinates
+/// with `<=`; open uses `<`. The first `2n` work slots hold sorted x and y
+/// coordinates. Work is O(n^3), with no allocation.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"points"` for empty or odd-length
+/// input, NaN or coordinates outside `[0, 1]`, then [`Error::LengthMismatch`]
+/// named `"work"` for fewer than `2n` slots. Errors leave work unchanged.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::discrepancy::star_discrepancy_2d;
+/// let d = star_discrepancy_2d(&[0.5_f64, 0.5], &mut [0.0; 2]).unwrap();
+/// assert_eq!(d, 0.75);
+/// ```
+pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, Error> {
+    let n = point_count(points, 2)?;
+    let work = star_work(work, points.len())?;
+    let (xs, ys) = work.split_at_mut(n);
+    for ((x, y), p) in xs.iter_mut().zip(ys.iter_mut()).zip(points.chunks_exact(2)) {
+        if let [a, b] = p {
+            *x = *a;
+            *y = *b;
+        }
+    }
+    sort_coordinates(xs);
+    sort_coordinates(ys);
+    let count = T::from_u64(n as u64);
+    let mut largest = T::ZERO;
+    for &a in xs.iter().chain(core::iter::once(&T::ONE)) {
+        for &b in ys.iter().chain(core::iter::once(&T::ONE)) {
+            let (mut open, mut closed) = (0_u64, 0_u64);
+            for p in points.chunks_exact(2) {
+                if let [x, y] = p {
+                    if *x < a && *y < b {
+                        open += 1;
+                    }
+                    if *x <= a && *y <= b {
+                        closed += 1;
+                    }
+                }
+            }
+            let volume = a * b;
+            for gap in [T::from_u64(closed) / count - volume, volume - T::from_u64(open) / count] {
+                if gap > largest {
+                    largest = gap;
+                }
+            }
+        }
+    }
+    Ok(largest)
+}
+
+fn star_work<T>(work: &mut [T], expected: usize) -> Result<&mut [T], Error> {
+    let got = work.len();
+    work.get_mut(..expected).ok_or(Error::LengthMismatch {
+        name: "work",
+        expected,
+        got,
+    })
+}
+
+fn sort_coordinates<T: Float>(values: &mut [T]) {
+    // Validation excludes NaNs, so these comparisons form a total order.
+    values.sort_unstable_by(|a, b| {
+        if a < b {
+            core::cmp::Ordering::Less
+        } else if a > b {
+            core::cmp::Ordering::Greater
+        } else {
+            core::cmp::Ordering::Equal
+        }
+    });
+}
