@@ -60,7 +60,7 @@ fixture results, not a bound for all inputs. Summaries and ranges follow `spec/*
 | `owen_scramble_u64` | nested uniform scrambling of a 64-bit fixed-point value | every x and seed; a bijection of u64 | bit for bit, 36 rows |
 | `owen_van_der_corput` | the van der Corput sequence with nested uniform scrambling | every n and seed; the result is in [0, 1) | bit for bit, 90 rows |
 | `owen_sobol_point` | the Sobol point of index n with nested uniform scrambling of each coordinate | dimension 1–1000; every index and seed | bit for bit, 1142 rows |
-| `scrambled_radical_inverse` | the radical inverse with a random affine permutation of each digit | base among first 1000 primes; coordinate seed rule | bit for bit, 364 rows |
+| `scrambled_radical_inverse` | the radical inverse with a random affine permutation of each digit | base among first 1000 primes; every index and seed | bit for bit, 364 rows |
 | `scrambled_halton_point` | the scrambled Halton point with a random affine permutation of each digit | dimension 1–1000; coordinate j uses dimension_seed(seed, j) | bit for bit, 1282 rows |
 | `leaped_halton_point` | the Halton point of index n * leap | dimension 1–1000; leap ≥ 1; n × leap fits u64 | bit for bit, 192 rows |
 | `radical_inverse_exact` | the radical inverse of n in a base as an exact fraction (num, den), den = base^(number of digits of n) | base ≥ 2; every u64 index; denominator < base × 2^64 | bit for bit, 602 rows |
