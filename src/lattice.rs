@@ -76,8 +76,8 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// - [`korobov_generator`](crate::korobov_generator): a generating vector built from powers.
-/// - [`shifted_lattice_point`](crate::shifted_lattice_point): a shift modulo one.
+/// - [`crate::korobov_generator`]: a generating vector built from powers.
+/// - [`crate::shifted_lattice_point`]: a shift modulo one.
 pub fn lattice_point<T: Float>(
     n: u64,
     n_points: u64,
@@ -121,8 +121,8 @@ pub fn lattice_point<T: Float>(
 ///
 /// # See also
 ///
-/// - [`lattice_point`](crate::lattice_point): points using the resulting vector.
-/// - [`shifted_lattice_point`](crate::shifted_lattice_point): points with a shift modulo one.
+/// - [`crate::lattice_point`]: points using the resulting vector.
+/// - [`crate::shifted_lattice_point`]: points with a shift modulo one.
 pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), Error> {
     check_n_points(n_points)?;
     let modulus = u128::from(n_points);
@@ -178,8 +178,8 @@ pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), E
 ///
 /// # See also
 ///
-/// - [`lattice_point`](crate::lattice_point): the unshifted rule.
-/// - [`korobov_generator`](crate::korobov_generator): integer generating vectors.
+/// - [`crate::lattice_point`]: the unshifted rule.
+/// - [`crate::korobov_generator`]: integer generating vectors.
 pub fn shifted_lattice_point<T: Float>(
     n: u64,
     n_points: u64,
