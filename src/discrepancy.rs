@@ -133,19 +133,35 @@ where
 /// `dim` must be at least 1. `points.len()` must be at least `dim` and a multiple of
 /// `dim`. Each coordinate must not be NaN and must lie in `[0, 1]`.
 ///
+/// # Usage
+///
+/// Use this to measure origin-anchored L2-star uniformity; use
+/// [`crate::centered_discrepancy_squared`] for centered rather than origin-anchored boxes.
+/// `points` contains dimensionless coordinates in `[0, 1]`, including both
+/// endpoints; NaN is invalid. `dim` is a positive coordinate count and the
+/// slice length must be a nonzero multiple of it, with each point contiguous.
+/// The result is a square, not a root. Work is `n * n * dim` for `n` points,
+/// with no point-count limit; do not pass column-major coordinates.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"dim"` when `dim` is 0, and `"points"` when the length is
 /// not a positive multiple of `dim` or a coordinate is NaN or outside `[0, 1]`.
 ///
-/// # Example
+/// # Examples
 ///
-/// One point at `1/2` in dimension 1. The square is `1/12`, within `1e-15`.
+/// One point at `1/2` in dimension 1. The square is `1/12`.
 ///
 /// ```
-/// let y = ricemath_qmc::discrepancy::l2_star_discrepancy_squared(&[0.5_f64], 1).unwrap();
-/// assert!((y - 1.0 / 12.0).abs() <= 1e-15);
+/// use ricemath_qmc::l2_star_discrepancy_squared;
+/// let y = l2_star_discrepancy_squared(&[0.5_f64], 1).unwrap();
+/// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::centered_discrepancy_squared`]: centered rather than origin-anchored boxes.
+/// - [`crate::halton_points`]: row-major points suitable as input.
 pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n = point_count(points, dim)?;
     let count = T::from_u64(n as u64);
@@ -188,19 +204,35 @@ pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
 /// `dim` must be at least 1. `points.len()` must be at least `dim` and a multiple of
 /// `dim`. Each coordinate must not be NaN and must lie in `[0, 1]`.
 ///
+/// # Usage
+///
+/// Use this to measure centered L2 uniformity; use
+/// [`crate::l2_star_discrepancy_squared`] for origin-anchored boxes.
+/// `points` contains dimensionless coordinates in `[0, 1]`, including both
+/// endpoints; NaN is invalid. `dim` is a positive coordinate count and the
+/// slice length must be a nonzero multiple of it, with each point contiguous.
+/// The result is a square, not a root. Work is `n * n * dim` for `n` points,
+/// with no point-count limit; do not pass column-major coordinates.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"dim"` when `dim` is 0, and `"points"` when the length is
 /// not a positive multiple of `dim` or a coordinate is NaN or outside `[0, 1]`.
 ///
-/// # Example
+/// # Examples
 ///
-/// One point at `1/2` in dimension 1. The square is `1/12`, within `1e-15`.
+/// One point at `1/2` in dimension 1. The square is `1/12`.
 ///
 /// ```
-/// let y = ricemath_qmc::discrepancy::centered_discrepancy_squared(&[0.5_f64], 1).unwrap();
-/// assert!((y - 1.0 / 12.0).abs() <= 1e-15);
+/// use ricemath_qmc::centered_discrepancy_squared;
+/// let y = centered_discrepancy_squared(&[0.5_f64], 1).unwrap();
+/// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::l2_star_discrepancy_squared`]: origin-anchored boxes.
+/// - [`crate::halton_points`]: row-major points suitable as input.
 pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n = point_count(points, dim)?;
     let count = T::from_u64(n as u64);

@@ -16,13 +16,26 @@
 ///
 /// The function is a bijection of `u64`.
 ///
-/// # Example
+/// # Usage
+///
+/// Use this for deterministic mixing of any `u64` key; use
+/// [`crate::dimension_seed`] to derive seeds for separate coordinates.
+/// Input and output are integer bit patterns, not unit-interval floats.
+/// This function has no evolving generator state: repeat keys give repeat
+/// outputs. It is not a cryptographic hash.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_qmc::hash::mix64;
+/// use ricemath_qmc::mix64;
 /// assert_ne!(mix64(0), mix64(1));
 /// assert_eq!(mix64(7), mix64(7));
 /// ```
+///
+/// # See also
+///
+/// - [`crate::dimension_seed`]: coordinate-specific seeds.
+/// - [`crate::owen_scramble_u64`]: nested scrambling of fixed-point coordinates.
 #[must_use]
 pub fn mix64(x: u64) -> u64 {
     let mut z = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
@@ -36,12 +49,25 @@ pub fn mix64(x: u64) -> u64 {
 ///
 /// Two coordinates of one point, and the same coordinate of two seeds, get unrelated seeds.
 ///
-/// # Example
+/// # Usage
+///
+/// Use this to derive a reproducible seed per coordinate; use [`crate::mix64`]
+/// when no coordinate index is involved. `seed` accepts every `u64`; `j` is a
+/// zero-based coordinate index accepting every `usize`, with no dimension check.
+/// The result is a `u64` seed, not a sample in `[0, 1)`. Keep the caller seed
+/// fixed across points to use the same coordinate scrambling.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_qmc::hash::{dimension_seed, mix64};
+/// use ricemath_qmc::{dimension_seed, mix64};
 /// assert_eq!(dimension_seed(5, 0), mix64(5 ^ mix64(1)));
 /// ```
+///
+/// # See also
+///
+/// - [`crate::mix64`]: the underlying integer mixer.
+/// - [`crate::owen_sobol_point`]: a point using one derived seed per coordinate.
 #[must_use]
 pub fn dimension_seed(seed: u64, j: usize) -> u64 {
     mix64(seed ^ mix64((j as u64).wrapping_add(1)))
