@@ -9,3 +9,4 @@ Generated both datasets (1,792 numeric and 13 error rows each); clippy and Ruff 
 Strict lint/spec/fixture gate checks pass. Full replay tests exceeded the per-test time budget, so partitioned them by point-set family while retaining every row and both float types.
 Both original aggregate replays pass; their runtime motivated the test split. Added boundary-one and work-tail assertions; waiting for partitioned runs before final gate.
 All numeric f64/f32 rows pass in the original run; partitioned equal and Halton tests pass. The gate is running existing Sobol-table tests; no fixture or shared-source changes were needed.
+- 2026-12-01T17:56:02Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: docs/worker-notes/demand-85deabcfbce848cdae7a70ab70dd16ab.md, spec/star_discrepancy.yaml, src/discrepancy.rs, tests/data/star.tsv, tests/data/star_f32.tsv, tests/star_discrepancy.rs, tools/oracle/gen_star.py.
