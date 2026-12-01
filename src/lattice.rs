@@ -281,7 +281,8 @@ fn shifted_numerator<T: Float>(r: u128, shift: T, n_points: u64) -> u128 {
 /// The first component is 1. Each later component is the smallest coprime
 /// candidate in `1..n` attaining the minimum, with rounding ties resolved downward.
 /// `work` holds the running products for the `n` points. Search costs
-/// O(dimension * n_points^2) operations and uses only caller storage.
+/// O(dimension * `n_points^2`) operations for f64; f32 ranking recomputes
+/// f64 prefix products, adding a dimension factor. Only caller storage is used.
 ///
 /// # Errors
 ///
