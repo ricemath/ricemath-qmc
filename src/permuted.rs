@@ -72,7 +72,7 @@ pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Resu
 
 /// The scrambled Halton point of index `n` and seed `seed`, in dimension `out.len()`.
 ///
-/// Coordinate `j` is [`scrambled_radical_inverse`] of `n` in base the `j`-th prime, with
+/// Coordinate `j` is [`scrambled_radical_inverse`] of `n` in base `nth_prime(j)`, with
 /// seed `dimension_seed(seed, j)`. Each coordinate is in `[0, 1)`.
 ///
 /// # Errors
