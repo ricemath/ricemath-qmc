@@ -2,6 +2,7 @@
 //! arguments, every function of the plan has rows, the tolerance factors have their floor,
 //! and the hard cases of `PLAN.md` are there.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use common::{Table, num};

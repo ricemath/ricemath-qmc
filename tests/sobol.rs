@@ -1,6 +1,7 @@
 //! `sobol_point_u64` and `sobol_point` against every fixture row (routes O, X and P; see
 //! `tests/common/mod.rs`).
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_qmc::Error;
