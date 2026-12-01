@@ -1,13 +1,13 @@
-//! The replay helpers accept the oracle and reject wrong results: each `should_panic` test
-//! gives a helper a broken result and expects the panic with the list of failed rows. The
-//! accept tests feed the helpers the fixture values themselves (no function of the crate), so
-//! they prove that the bounds and the properties of the fixtures hold for exact data, for
-//! every function of the plan.
 #![expect(
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
+//! The replay helpers accept the oracle and reject wrong results: each `should_panic` test
+//! gives a helper a broken result and expects the panic with the list of failed rows. The
+//! accept tests feed the helpers the fixture values themselves (no function of the crate), so
+//! they prove that the bounds and the properties of the fixtures hold for exact data, for
+//! every function of the plan.
 
 #[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
