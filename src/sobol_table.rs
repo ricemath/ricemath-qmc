@@ -41,12 +41,12 @@ impl<const D: usize> SobolTable<D> {
         Ok(Self { directions, dim })
     }
 }
+/// XOR the directions selected by the index bits in the supplied basis.
 pub(crate) fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
-    let gray = n ^ (n >> 1);
     directions.iter().enumerate().fold(
         0,
         |x, (bit, v)| {
-            if gray & (1_u64 << bit) != 0 { x ^ v } else { x }
+            if n & (1_u64 << bit) != 0 { x ^ v } else { x }
         },
     )
 }
