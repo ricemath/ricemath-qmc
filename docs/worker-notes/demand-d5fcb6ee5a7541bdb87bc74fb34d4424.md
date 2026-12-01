@@ -10,3 +10,5 @@ All four focused tests pass in 35.75 seconds; both typed oracle vectors and crit
 Gate lint stages are green. Full suite is running; validation helper was compacted without changing checks to stay within row size limits.
 Full default-feature suite passes CBC in 37.62 seconds. Regenerated data after header wording cleanup; no algorithm or fixture values changed. Awaiting no_std suite and final gate stages.
 Default-feature full suite and validation report pass. no_std suite is running. Latest validation-helper cleanup also passes clippy with warnings denied.
+no_std CBC replay and properties pass in 37.63 seconds. Both modes stay below one minute; generator rerun succeeds. Remaining gate steps are documentation and target availability checks.
+Complete: tools/gate.sh ends GATE GREEN, including std/no_std suites, warning-free clippy/docs, fixture checks and thumbv7em-none-eabihf build. CBC tests pass below 38 seconds; base failure was observed. Only task files and this required note were edited.
