@@ -77,7 +77,8 @@ macro_rules! check_file {
             let Some(j) = row.j else {
                 check_error(result.clone(), &row);
                 assert!(fixed.iter().all(|&v| v == 7));
-                assert!(unit.iter().all(|&v| v == 7.0));
+                let untouched: $float = 7.0;
+                assert!(unit.iter().all(|&v| v.to_bits() == untouched.to_bits()));
                 errors += 1;
                 continue;
             };
