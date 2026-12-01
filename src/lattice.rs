@@ -163,9 +163,9 @@ pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), E
 ///
 /// # Errors
 ///
-/// The errors of [`lattice_point`]. [`Error::LengthMismatch`] `"shift"` when `shift` and
-/// `out` differ in length. [`Error::InvalidInput`] `"shift"` when a shift is not finite or
-/// not in `[0, 1)`.
+/// [`Error::InvalidInput`] `"n_points"` when zero, `"out"` when empty, or `"shift"`
+/// when a shift is not finite or outside `[0, 1)`. [`Error::LengthMismatch`]
+/// `"generator"` or `"shift"` when that slice and `out` differ in length.
 ///
 /// # Examples
 ///

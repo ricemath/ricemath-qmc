@@ -32,8 +32,9 @@ use crate::radical::digits_reversed;
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for `"dim"`, `"out"`, or `"start"`, checked in that order
-/// for the rules above. A failed check leaves `out` unchanged.
+/// [`Error::InvalidInput`] for `"dim"` outside `1..=1000`, `"out"` when its
+/// length is not a multiple of `dim`, or `"start"` when the last index would
+/// exceed `u64::MAX`, checked in that order. A failed check leaves `out` unchanged.
 ///
 /// # Examples
 ///
@@ -97,8 +98,9 @@ pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for `"out"`, `"n_points"`, or `"i"`, checked in that order
-/// for the rules above. A failed check leaves `out` unchanged.
+/// [`Error::InvalidInput`] for `"out"` when its length is outside `1..=1000`,
+/// `"n_points"` when zero, or `"i"` when `i >= n_points`, checked in that order.
+/// A failed check leaves `out` unchanged.
 ///
 /// # Examples
 ///

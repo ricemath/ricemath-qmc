@@ -129,12 +129,17 @@ where
 /// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
 /// ```
 /// let y = ricemath_qmc::l2_star_discrepancy_squared(&[0.5_f64], 1).unwrap();
-/// assert!((y - 1.0 / 12.0).abs() <= 1e-15);
+/// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
 /// ```
 ///
 /// # See also
 ///
 /// - [`centered_discrepancy_squared`](crate::centered_discrepancy_squared): a different discrepancy kernel.
+/// - [`halton_points`](crate::halton_points): row-major points suitable as input.
+///
+/// # See also
+///
+/// - [`centered_discrepancy_squared`](crate::centered_discrepancy_squared): centered rather than origin-anchored boxes.
 /// - [`halton_points`](crate::halton_points): row-major points suitable as input.
 pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n = point_count(points, dim)?;
@@ -174,12 +179,17 @@ pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
 /// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
 /// ```
 /// let y = ricemath_qmc::centered_discrepancy_squared(&[0.5_f64], 1).unwrap();
-/// assert!((y - 1.0 / 12.0).abs() <= 1e-15);
+/// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
 /// ```
 ///
 /// # See also
 ///
 /// - [`l2_star_discrepancy_squared`](crate::l2_star_discrepancy_squared): a different discrepancy kernel.
+/// - [`halton_points`](crate::halton_points): row-major points suitable as input.
+///
+/// # See also
+///
+/// - [`l2_star_discrepancy_squared`](crate::l2_star_discrepancy_squared): origin-anchored boxes.
 /// - [`halton_points`](crate::halton_points): row-major points suitable as input.
 pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n = point_count(points, dim)?;
