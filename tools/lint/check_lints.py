@@ -28,16 +28,16 @@ CONFIGS = {
         "\n"
         "[lint]\n"
         'select = ["ALL"]\n'
-        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N'
-        '806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
+        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", '
+        '"N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
     ),
     "tools/lint/clang-tidy.yaml": (
-        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,por"
-        "tability-*,readability-*,-bugprone-easily-swappable-parameters,-"
-        "readability-identifier-length,-readability-magic-numbers,-readab"
-        "ility-math-missing-parentheses,-readability-uppercase-literal-su"
-        "ffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.Deprecat"
-        "edOrUnsafeBufferHandling'\n"
+        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,"
+        "portability-*,readability-*,-bugprone-easily-swappable-parameters,"
+        "-readability-identifier-length,-readability-magic-numbers,"
+        "-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,"
+        "-cert-err33-c,-clang-analyzer-security.insecureAPI."
+        "DeprecatedOrUnsafeBufferHandling'\n"
         "WarningsAsErrors: '*'\n"
         "HeaderFilterRegex: 'capi/'\n"
         "CheckOptions:\n"
@@ -161,6 +161,7 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     executable = shutil.which("ruff")
     if executable is None:
         return set()
+    # Execute the resolved Ruff binary with source paths as arguments, without a shell.
     result = subprocess.run(
         [
             executable,
