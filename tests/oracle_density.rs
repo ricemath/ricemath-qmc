@@ -10,9 +10,10 @@ source = ast.parse(Path("tools/oracle/gen_fixtures.py").read_text())
 helpers = [n for n in source.body if isinstance(n, ast.FunctionDef)
            and n.name in {"density_grid", "output_directory"}]
 namespace = {"U64": (1 << 64) - 1, "DENSITY": 10}
-exec("import heapq, os", namespace)
+exec("import heapq, os; from itertools import pairwise", namespace)
 exec(compile(ast.Module(body=helpers, type_ignores=[]), "helpers", "exec"), namespace)
-grid = namespace["density_grid"]
+from functools import partial
+grid = partial(namespace["density_grid"], density=10)
 original = [0, 1, 7, 100, (1 << 64) - 1]
 dense = grid(original)
 assert len(dense) == 50 and len(set(dense)) == 50
@@ -20,7 +21,7 @@ assert set(original) <= set(dense)
 assert min(dense) == 0 and max(dense) == (1 << 64) - 1
 assert grid([0, 1], maximum=1) == [0, 1]
 assert len(grid([3], maximum=20)) == 10
-namespace["DENSITY"] = 1
+grid = partial(namespace["density_grid"], density=1)
 assert grid(original) == original
 out = namespace["output_directory"]
 assert out(None, 1) == "tests/fixtures"
@@ -39,5 +40,9 @@ assert out("target/dense-oracle", 10) == "target/dense-oracle"
         .args(["-I", "-c", script])
         .output()
         .expect("run density contract checks");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
