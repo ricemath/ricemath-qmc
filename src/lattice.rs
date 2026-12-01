@@ -291,6 +291,14 @@ fn shifted_numerator<T: Float>(r: u128, shift: T, n_points: u64) -> u128 {
 /// `work` differing from `n_points` in length. Checks precede all writes.
 /// Very large finite weights can overflow the returned criterion and workspace.
 ///
+/// # Usage
+///
+/// Use this to choose an integer generating vector for [`crate::lattice_point`]
+/// when you have per-dimension weights; use [`crate::korobov_generator`] for a
+/// cheaper power-of-one-multiplier vector. `n_points` is a count in `2..=2^20`,
+/// `weights` are finite nonnegative dimensionless values, and `out` and `work`
+/// are caller buffers. The result is the criterion `e2`, not a coordinate.
+///
 /// # Examples
 ///
 /// ```
@@ -301,6 +309,11 @@ fn shifted_numerator<T: Float>(r: u128, shift: T, n_points: u64) -> u128 {
 /// assert_eq!(vector[0], 1);
 /// assert!(e2 >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::lattice_point`]: points using the resulting vector.
+/// - [`crate::korobov_generator`]: a generating vector built from powers.
 pub fn cbc_generator<T: Float>(
     n_points: u64,
     weights: &[T],
