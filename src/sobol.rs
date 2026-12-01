@@ -55,7 +55,7 @@ pub(crate) fn direction_numbers(j: usize) -> [u64; 64] {
 }
 
 /// XOR the directions selected by the index bits in the supplied basis.
-pub(crate) fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
+fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
     let mut x = 0;
     let mut bits = n;
     while bits != 0 {
