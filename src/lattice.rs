@@ -309,23 +309,25 @@ pub fn cbc_generator<T: Float>(
 ) -> Result<T, Error> {
     check_cbc(n_points, weights, out.len(), work.len())?;
     work.fill(T::ONE);
-    for (j, (slot, &weight)) in out.iter_mut().zip(weights).enumerate() {
+    for (j, &weight) in weights.iter().enumerate() {
         let mut best = 1;
         let mut minimum = f64::INFINITY;
         if j != 0 && weight > T::ZERO {
-            for z in 1..n_points {
+            for z in 1..=n_points / 2 {
                 if cbc_gcd(z, n_points) != 1 {
                     continue;
                 }
-                let (score, scale) = cbc_score(n_points, z, work);
-                let tolerance = 8.0 * T::EPSILON.to_f64() * scale;
+                let (score, scale) = cbc_score(n_points, z, work, (weights, out, j));
+                let tolerance = 32.0 * f64::EPSILON * scale;
                 if score < minimum - tolerance {
                     best = z;
                     minimum = score;
                 }
             }
         }
-        *slot = best;
+        if let Some(slot) = out.get_mut(j) {
+            *slot = best;
+        }
         for (k, product) in (0..n_points).zip(work.iter_mut()) {
             *product = *product * (T::ONE + weight * cbc_q::<T>(k * best % n_points, n_points));
         }
@@ -385,11 +387,23 @@ fn cbc_q<T: Float>(r: u64, n: u64) -> T {
     }
 }
 
-fn cbc_score<T: Float>(n: u64, z: u64, work: &[T]) -> (f64, f64) {
+fn cbc_score<T: Float>(n: u64, z: u64, work: &[T], prefix: (&[T], &[u64], usize)) -> (f64, f64) {
     let mut sum = 0.0;
     let mut scale = 0.0;
     for (k, &product) in (0..n).zip(work) {
-        let term = product.to_f64() * cbc_q::<f64>(k * z % n, n);
+        let value = if T::MANTISSA_DIGITS == 53 {
+            product.to_f64()
+        } else {
+            prefix
+                .0
+                .iter()
+                .zip(prefix.1)
+                .take(prefix.2)
+                .fold(1.0, |p, (&w, &g)| {
+                    p * (1.0 + w.to_f64() * cbc_q::<f64>(k * g % n, n))
+                })
+        };
+        let term = value * cbc_q::<f64>(k * z % n, n);
         sum += term;
         scale += term.abs();
     }

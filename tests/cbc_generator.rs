@@ -1,28 +1,53 @@
 //! CBC oracle replay and independent lattice-coordinate properties.
-use ricemath_qmc::{Error, Float, MAX_DIMENSION, lattice::{cbc_generator, lattice_point}};
+use ricemath_qmc::{
+    Error, Float, MAX_DIMENSION,
+    lattice::{cbc_generator, lattice_point},
+};
 
 fn replay<T: Float>(data: &str) {
     let mut count = 0;
-    let declared = data.lines().find(|l| l.contains("; rows ")).unwrap()
-        .rsplit_once("; rows ").unwrap().1.parse::<usize>().unwrap();
-    for line in data.lines().filter(|l| !l.starts_with(#) && !l.starts_with("function")) {
+    let declared = data
+        .lines()
+        .find(|l| l.contains("; rows "))
+        .unwrap()
+        .rsplit_once("; rows ")
+        .unwrap()
+        .1
+        .parse::<usize>()
+        .unwrap();
+    for line in data
+        .lines()
+        .filter(|l| !l.starts_with("#") && !l.starts_with("function"))
+    {
         let fields: Vec<_> = line.split(t).collect();
         assert_eq!(fields.len(), 8);
         assert_eq!(fields[0], "cbc_generator");
         let n = fields[1].parse::<u64>().unwrap();
-        let weights: Vec<T> = fields[2].split(,)
-            .map(|x| T::from_f64(x.parse().unwrap())).collect();
+        let weights: Vec<T> = fields[2]
+            .split(",")
+            .map(|x| T::from_f64(x.parse().unwrap()))
+            .collect();
         let mut out = vec![0; weights.len()];
         let mut work = vec![T::ZERO; usize::try_from(n).unwrap()];
         let result = cbc_generator(n, &weights, &mut out, &mut work);
         match fields[3] {
-            "error" => assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == fields[5])),
-            "z" => assert_eq!(out[fields[4].parse::<usize>().unwrap()], fields[5].parse::<u64>().unwrap(), "{line}"),
+            "error" => assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == fields[5])
+            ),
+            "z" => assert_eq!(
+                out[fields[4].parse::<usize>().unwrap()],
+                fields[5].parse::<u64>().unwrap(),
+                "{line}"
+            ),
             "e2" => {
                 let expected = fields[5].parse::<f64>().unwrap();
-                let bound = fields[6].parse::<f64>().unwrap() * T::EPSILON.to_f64()
+                let bound = fields[6].parse::<f64>().unwrap()
+                    * T::EPSILON.to_f64()
                     * fields[7].parse::<f64>().unwrap();
-                assert!((result.unwrap().to_f64() - expected).abs() <= bound, "{line}");
+                assert!(
+                    (result.unwrap().to_f64() - expected).abs() <= bound,
+                    "{line}"
+                );
             }
             _ => panic!("unknown variant"),
         }
@@ -33,9 +58,13 @@ fn replay<T: Float>(data: &str) {
 }
 
 #[test]
-fn oracle_f64() { replay::<f64>(include_str!("data/cbc.tsv")); }
+fn oracle_f64() {
+    replay::<f64>(include_str!("data/cbc.tsv"));
+}
 #[test]
-fn oracle_f32() { replay::<f32>(include_str!("data/cbc_f32.tsv")); }
+fn oracle_f32() {
+    replay::<f32>(include_str!("data/cbc_f32.tsv"));
+}
 
 #[test]
 fn direct_coordinates_and_zero_weights() {
@@ -48,8 +77,9 @@ fn direct_coordinates_and_zero_weights() {
         for k in 0..n {
             let mut point = [0.0; 4];
             lattice_point(k, n, &out, &mut point).unwrap();
-            let product = point.iter().zip(weights).fold(1.0, |p, (&x, w)|
-                p * (1.0 + w * (6.0 * x * x - 6.0 * x + 1.0)));
+            let product = point.iter().zip(weights).fold(1.0, |p, (&x, w)| {
+                p * (1.0 + w * (6.0 * x * x - 6.0 * x + 1.0))
+            });
             assert!((product - work[usize::try_from(k).unwrap()]).abs() <= 64.0 * f64::EPSILON);
             sum += product;
         }
@@ -70,10 +100,22 @@ fn validation_is_atomic_and_boundaries_work() {
         assert_eq!(out, [7; 2]);
         assert_eq!(work, [9.0; 2]);
     }
-    assert!(matches!(cbc_generator(2, &[1.0], &mut out, &mut work),
-        Err(Error::LengthMismatch { name: "out", expected: 1, got: 2 })));
-    assert!(matches!(cbc_generator(3, &[1.0; 2], &mut out, &mut work),
-        Err(Error::LengthMismatch { name: "work", expected: 3, got: 2 })));
+    assert!(matches!(
+        cbc_generator(2, &[1.0], &mut out, &mut work),
+        Err(Error::LengthMismatch {
+            name: "out",
+            expected: 1,
+            got: 2
+        })
+    ));
+    assert!(matches!(
+        cbc_generator(3, &[1.0; 2], &mut out, &mut work),
+        Err(Error::LengthMismatch {
+            name: "work",
+            expected: 3,
+            got: 2
+        })
+    ));
     assert!(cbc_generator(2, &[], &mut [], &mut work).is_err());
     assert!(cbc_generator(2, &[1.0; MAX_DIMENSION + 1], &mut [], &mut work).is_err());
     let mut vector = [0; MAX_DIMENSION];
