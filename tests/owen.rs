@@ -69,18 +69,13 @@ fn scrambled_sequence_is_stratified() {
                 .map(|&value| (value * count as f64).floor() as u64)
                 .collect();
             assert_eq!(strata.len() as u64, count, "seed {seed} m {m}");
-            assert!(
-                common::stratified(&values, count),
-                "seed {seed} m {m}; exact floor strata are distinct; near upper boundaries: {:?}",
-                values
-                    .iter()
-                    .enumerate()
-                    .filter(|&(_, &value)| {
-                        let scaled = value * count as f64;
-                        scaled.ceil() - scaled <= 1e-6 * count as f64
-                    })
-                    .collect::<Vec<_>>()
-            );
+            // stratified() tolerates truncation at non-dyadic boundaries; base-2
+            // bins need no tolerance. Scaling these values by 2^64 is exact.
+            let bits: Vec<_> = values
+                .iter()
+                .map(|&value| (value * 2.0_f64.powi(64)) as u64)
+                .collect();
+            assert!(common::is_net_base2(&bits, 1, m, 0), "seed {seed} m {m}");
         }
     }
 }
