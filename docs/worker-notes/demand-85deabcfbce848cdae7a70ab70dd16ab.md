@@ -12,3 +12,4 @@ All numeric f64/f32 rows pass in the original run; partitioned equal and Halton 
 - 2026-12-01T17:56:02Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: docs/worker-notes/demand-85deabcfbce848cdae7a70ab70dd16ab.md, spec/star_discrepancy.yaml, src/discrepancy.rs, tests/data/star.tsv, tests/data/star_f32.tsv, tests/star_discrepancy.rs, tools/oracle/gen_star.py.
 Partitioned replay tests pass in the full gate, and all 33 doctests pass. The validation report matches; the gate has reached no_std tests.
 Final oracle review replaced the 1-D midpoint identity with exact open/closed endpoint enumeration, so route O follows the requested grid method independently. Regenerating both files.
+Final lint checks pass; both feature modes passed all oracle rows. Completing the full gate and confirming final partitioned tests with the work-buffer sentinel.
