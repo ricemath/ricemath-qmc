@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: leaped_halton
 module: permuted
-status: planned
+status: implemented
 row: SCRAMBLED-AND-LEAPED-HALTON
 functions: [leaped_halton_point]
 signatures: |
