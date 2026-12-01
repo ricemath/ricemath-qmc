@@ -6,3 +6,4 @@ No fixture, `tests/common`, or `src/lib.rs` edits. Gate is `tools/gate.sh`.
 
 - Next: write the failing tests, then the two functions with the stated left-to-right arithmetic.
 - Wrote `tests/discrepancy_periodic.rs` (replay counts 12/12, quarter-shift, reflection of coordinate 2, dim 0, NaN, one-point 1/6). Running it before the functions exist.
+- 2026-12-01T05:17:04Z launcher: no commit for 60 s; 420 s elapsed. Files changed so far: docs/worker-notes/demand-25f9faaaa6cf416aab2258afeee55d46.md, tests/discrepancy_periodic.rs.
