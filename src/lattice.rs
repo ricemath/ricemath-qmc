@@ -49,20 +49,35 @@ use crate::float::Float;
 /// `n_points` must be at least 1. `out.len()` must be at least 1. `generator.len()` must
 /// equal `out.len()`. A failed check does not change `out`.
 ///
+/// # Usage
+///
+/// Use this for a rank-1 rule with a caller-chosen integer generating vector;
+/// use [`crate::shifted_lattice_point`] to add a shift modulo one.
+/// `n_points` is a positive `u64` point count and `n` is any `u64` index,
+/// repeating with period `n_points`. `out` must be nonempty and have the same
+/// length as `generator`; each generator entry accepts every `u64`.
+/// Coordinates are dimensionless in `[0, 1)`. A zero or non-coprime generator
+/// entry need not produce distinct coordinates across the rule.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"n_points"` when `n_points` is 0, or `"out"` when `out` is
 /// empty. [`Error::LengthMismatch`] `"generator"` when `generator` and `out` differ in
 /// length.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qmc::lattice::lattice_point;
+/// use ricemath_qmc::lattice_point;
 /// let mut p = [0.0_f64; 2];
 /// lattice_point(1, 4, &[1, 3], &mut p).unwrap();
 /// assert_eq!(p, [0.25, 0.75]);
 /// ```
+///
+/// # See also
+///
+/// - [`korobov_generator`](crate::korobov_generator): a generating vector built from powers.
+/// - [`shifted_lattice_point`](crate::shifted_lattice_point): a shift modulo one.
 pub fn lattice_point<T: Float>(
     n: u64,
     n_points: u64,
@@ -82,18 +97,32 @@ pub fn lattice_point<T: Float>(
 /// previous entry times `a`, modulo `n_points`, with the product formed in `u128`. An empty
 /// `out` is allowed and writes nothing. Every `a` is allowed. `n_points` must be at least 1.
 ///
+/// # Usage
+///
+/// Use this to build integer generators for [`crate::lattice_point`]; use a
+/// caller-chosen vector instead when powers of one multiplier are unsuitable.
+/// `a` is any `u64` multiplier, `n_points` is a positive `u64` point count,
+/// and `out.len()` sets the vector length; an empty output is allowed.
+/// Entries are integer residues, not unit-interval coordinates. With
+/// `n_points == 1`, every entry is zero; this does not select an optimal rule.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"n_points"` when `n_points` is 0. `out` is not changed then.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qmc::lattice::korobov_generator;
+/// use ricemath_qmc::korobov_generator;
 /// let mut g = [0_u64; 3];
 /// korobov_generator(76, 1021, &mut g).unwrap();
 /// assert_eq!(g, [1, 76, 671]);
 /// ```
+///
+/// # See also
+///
+/// - [`lattice_point`](crate::lattice_point): points using the resulting vector.
+/// - [`shifted_lattice_point`](crate::shifted_lattice_point): points with a shift modulo one.
 pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), Error> {
     check_n_points(n_points)?;
     let modulus = u128::from(n_points);
@@ -122,20 +151,35 @@ pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), E
 /// and each shift must be finite and in `[0, 1)` (`-0.0` counts as 0). A failed check does
 /// not change `out`.
 ///
+/// # Usage
+///
+/// Use this for a lattice rule shifted modulo one; use [`crate::lattice_point`]
+/// for the unshifted rule. `n_points` is a positive `u64` count; every `u64` index
+/// `n` is allowed with period `n_points`. `out` must be nonempty; `generator`
+/// and `shift` must have the same length as `out`. Generator entries are `u64`.
+/// Shifts are dimensionless, finite values in `[0, 1)`, not angles; outputs
+/// also lie in `[0, 1)`. A shift of 1 is invalid; bits below `2^-64` are dropped.
+/// A zero shift gives the unshifted rule.
+///
 /// # Errors
 ///
 /// The errors of [`lattice_point`]. [`Error::LengthMismatch`] `"shift"` when `shift` and
 /// `out` differ in length. [`Error::InvalidInput`] `"shift"` when a shift is not finite or
 /// not in `[0, 1)`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qmc::lattice::shifted_lattice_point;
+/// use ricemath_qmc::shifted_lattice_point;
 /// let mut p = [0.0_f64; 1];
 /// shifted_lattice_point(0, 4, &[1], &[0.25], &mut p).unwrap();
 /// assert_eq!(p, [0.25]);
 /// ```
+///
+/// # See also
+///
+/// - [`lattice_point`](crate::lattice_point): the unshifted rule.
+/// - [`korobov_generator`](crate::korobov_generator): integer generating vectors.
 pub fn shifted_lattice_point<T: Float>(
     n: u64,
     n_points: u64,
