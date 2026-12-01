@@ -20,12 +20,12 @@ Nothing here calls the crate.
 import argparse
 import hashlib
 import heapq
-from importlib import import_module
 import os
 import sys
 import warnings
 from fractions import Fraction
 from functools import partial
+from importlib import import_module
 from itertools import pairwise
 
 
@@ -57,9 +57,10 @@ if sys.argv[1:] == ["--refresh-source-hashes"]:
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-mpmath = import_module("mpmath")
 import numpy as np
 import oracle as O
+
+mpmath = import_module("mpmath")
 scipy = import_module("scipy")
 qmc = import_module("scipy.stats.qmc")
 
@@ -289,7 +290,6 @@ def gen_vdc_points(P, grid):
               exact=[(xin, 1 << 64)], x=[xin / 2.0 ** 64])
 
 
-
 def gen_halton_points(P, grid):
     # ---- Halton
     for dim in [1, 2, 3, 5, 8, 13]:
@@ -309,7 +309,6 @@ def gen_halton_points(P, grid):
         P.add("halton_point", "-", n, 1000, "-", "-", both(lambda t, n=n: O.halton_point(n, 1000, t)), exact=ex)
     P.add("halton_point", "-", 5, 0, "-", "-", None, error="invalid:out")
     P.add("halton_point", "-", 5, 1001, "-", "-", None, error="invalid:out")
-
 
 
 def gen_scrambled_points(P, grid):
@@ -350,7 +349,6 @@ def gen_leaped_points(P, grid):
     P.add("leaped_halton_point", "-", 2 ** 63, 2, 409, "-", None, error="invalid:n")
     P.add("leaped_halton_point", "-", 5, 2, 0, "-", None, error="invalid:leap")
     P.add("leaped_halton_point", "-", 5, 0, 1, "-", None, error="invalid:out")
-
 
 
 def gen_lattice_points(P, cases, grid, density):
@@ -409,7 +407,6 @@ def gen_shifted_points(P, cases, grid, density, lat_cases):
         P.add("shifted_lattice_point", sid, 3, 2, 89, "-", None, error="invalid:shift")
 
 
-
 def gen_owen_points(P, grid):
     # ---- nested scrambling, base 2
     xs = [0, 1, 2, 3, 2 ** 32, 2 ** 63, 2 ** 63 + 1, 0x0123456789ABCDEF, 0xFFFFFFFF00000000, U64 - 1, U64, 12345]
@@ -425,7 +422,6 @@ def gen_owen_points(P, grid):
         for m in range(1, 11):
             cells = {int(Fraction(O.owen_van_der_corput(n, seed, "f64")) * (1 << m)) for n in range(1 << m)}
             need(len(cells) == 1 << m, "owen stratification")
-
 
 
 def gen_sobol_points(P, grid):
@@ -456,7 +452,6 @@ def gen_sobol_points(P, grid):
     sobol_net_check()
 
 
-
 def gen_owen_sobol_points(P, grid):
     # ---- nested scrambling of Sobol points
     for dim in [2, 5]:
@@ -468,7 +463,6 @@ def gen_owen_sobol_points(P, grid):
         P.add("owen_sobol_point", "-", n, 1000, "-", 1, both(lambda t, n=n: O.owen_sobol_point(n, 1000, 1, t)))
     for dim in [0, 1001]:
         P.add("owen_sobol_point", "-", 5, dim, "-", 1, None, error="invalid:out")
-
 
 
 def gen_hammersley_points(P, grid):
@@ -494,7 +488,6 @@ def gen_batch_points(P, grid):
     P.add("halton_points", "-", 0, 2, 7, "-", None, error="invalid:out")
     P.add("halton_points", "-", 0, 0, 4, "-", None, error="invalid:dim")
     P.add("halton_points", "-", 0, 1001, 1001, "-", None, error="invalid:dim")
-
 
 
 def gen_integer_points(P, grid):
