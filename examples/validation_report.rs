@@ -6,6 +6,14 @@
 //! in `src/lib.rs`, `f64` is before `f32`, and the keys and the number form are fixed.
 
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    dead_code,
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::print_stderr,
+    clippy::expect_used,
+    reason = "shared test helper reused by the validation report example"
+)]
 mod common;
 
 use ricemath_qmc::{
@@ -235,9 +243,6 @@ fn replay_all() -> Lines {
 }
 
 fn main() -> Result<(), Box<dyn core::error::Error>> {
-    // The property helpers of the tests are not part of the report. Naming them here keeps
-    // the shared module free of unused items without a lint exception.
-    let _ = (common::stratified, common::is_net_base2);
     let path = std::env::args_os()
         .nth(1)
         .ok_or("usage: validation_report <output path>")?;
