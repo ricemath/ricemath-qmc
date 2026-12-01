@@ -1,3 +1,0 @@
-QMC-FN-DOCS-LINT-CHECK: add Usage and See also to star_discrepancy_1d and _2d
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
