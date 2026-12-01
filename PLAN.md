@@ -1,10 +1,9 @@
 # PLAN: ricemath-qmc
 
-Status 2026-11-30: repository seeded (shared API, the exact integer core, the hash, `radical` and `halton`
-with tests, oracle and fixtures of every planned function, stubs and specs, gate). The rows below are drafted
-for the SkyBuild project of this repository; a row key is written here by its tail (the service adds the
-project prefix). Nothing is published. Plan source: the owner's `ricemathplan` directory
-(domains/stat-statistics-mc.md row STAT-2; 08-owner-decisions.md; 14-citations-and-validation.md).
+Status 2026-12-01: all rows of release 0.1 are done. Version 0.1.0 is ready for the owner;
+the owner publishes. Nothing is published, and `publish = false` remains set. Plan source: the owner's
+`ricemathplan` directory (domains/stat-statistics-mc.md row STAT-2; 08-owner-decisions.md;
+14-citations-and-validation.md).
 
 ## Scope of release 0.1
 
