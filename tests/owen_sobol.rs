@@ -26,6 +26,23 @@ fn owen_sobol_point_replays_the_fixtures() {
     assert_eq!((r.rows, r.error_rows), (1142, 2));
 }
 
+/// `y * 2^64` truncated to an integer, for `y` in `[0, 1)`, read from the bits of `y`.
+fn fixed_point(y: f64) -> u64 {
+    let bits = y.to_bits();
+    let exponent = bits >> 52;
+    let mantissa = (bits & ((1 << 52) - 1)) | (1 << 52);
+    // y = mantissa * 2^(exponent - 1075), so y * 2^64 = mantissa * 2^(exponent - 1011).
+    // Zero and every y below 2^-64 shift out to 0; y < 1 shifts left by at most 11.
+    if exponent >= 1011 {
+        mantissa << (exponent - 1011)
+    } else {
+        u32::try_from(1011 - exponent)
+            .ok()
+            .and_then(|shift| mantissa.checked_shr(shift))
+            .unwrap_or(0)
+    }
+}
+
 /// Route P: the first 2^m points of 3 coordinates stay a (1, m, 3)-net.
 #[test]
 fn scrambling_keeps_the_net_property() {
@@ -34,13 +51,7 @@ fn scrambling_keeps_the_net_property() {
         for n in 0..1_u64 << m {
             let mut out = [0.0_f64; 3];
             owen_sobol_point(n, 5, &mut out).unwrap();
-            // Exact for the leading 53 bits, which is enough for m <= 10.
-            #[expect(
-                clippy::cast_possible_truncation,
-                clippy::cast_sign_loss,
-                reason = "y is in [0, 1), so y * 2^64 is in the range of u64"
-            )]
-            points.extend(out.map(|y| (y * 2.0_f64.powi(64)) as u64));
+            points.extend(out.map(fixed_point));
         }
         // t = 1 for s = 3; a net of 2^m points needs t <= m.
         assert!(common::is_net_base2(&points, 3, m, 1), "m {m}");
