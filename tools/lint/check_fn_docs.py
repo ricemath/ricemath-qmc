@@ -69,7 +69,18 @@ def headings(source: str, code: str, start: int) -> set[str]:
 
 def returns_result(code: str, start: int) -> bool:
     """Check the return type after the balanced function parameter list."""
-    opening = parameter_start(code, start)
+    # Skip generic bounds, which may themselves contain function parentheses.
+    depth = 0
+    for opening in range(start, len(code)):
+        char = code[opening]
+        if char == "<":
+            depth += 1
+        elif char == ">" and code[opening - 1] != "-":
+            depth -= 1
+        elif char == "(" and depth == 0:
+            break
+    else:
+        return False
     depth = 0
     for position in range(opening, len(code)):
         char = code[position]
@@ -83,20 +94,6 @@ def returns_result(code: str, start: int) -> bool:
                     code[position + 1 :],
                 ))
     return False
-
-
-def parameter_start(code: str, start: int) -> int:
-    """Skip generic bounds, which may themselves contain function parentheses."""
-    depth = 0
-    for position in range(start, len(code)):
-        char = code[position]
-        if char == "<":
-            depth += 1
-        elif char == ">" and code[position - 1] != "-":
-            depth -= 1
-        elif char == "(" and depth == 0:
-            return position
-    return len(code)
 
 
 def check(path: Path) -> tuple[list[str], int]:
