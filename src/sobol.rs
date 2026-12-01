@@ -99,8 +99,8 @@ fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
 ///
 /// # See also
 ///
-/// - [`sobol_point`](crate::sobol_point): float coordinates.
-/// - [`sobol_point_u64_with`](crate::sobol_point_u64_with): reusable directions.
+/// - [`sobol_point`]: float coordinates.
+/// - [`sobol_point_u64_with`]: reusable directions.
 /// - [`unit_from_u64`](crate::unit_from_u64): fixed-point conversion.
 pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
@@ -143,8 +143,8 @@ pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// - [`sobol_point_u64`](crate::sobol_point_u64): fixed-point coordinates.
-/// - [`sobol_point_with`](crate::sobol_point_with): reusable directions.
+/// - [`sobol_point_u64`]: fixed-point coordinates.
+/// - [`sobol_point_with`]: reusable directions.
 /// - [`owen_sobol_point`](crate::owen_sobol_point): nested scrambling.
 pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
@@ -185,9 +185,9 @@ pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// - [`sobol_point_u64`](crate::sobol_point_u64): no reusable table.
-/// - [`sobol_point_with`](crate::sobol_point_with): float coordinates.
-/// - [`sobol_points_with`](crate::sobol_points_with): consecutive float points.
+/// - [`sobol_point_u64`]: no reusable table.
+/// - [`sobol_point_with`]: float coordinates.
+/// - [`sobol_points_with`]: consecutive float points.
 pub fn sobol_point_u64_with<const D: usize>(
     table: &crate::sobol_table::SobolTable<D>,
     n: u64,
@@ -232,9 +232,9 @@ pub fn sobol_point_u64_with<const D: usize>(
 ///
 /// # See also
 ///
-/// - [`sobol_point`](crate::sobol_point): no reusable table.
-/// - [`sobol_point_u64_with`](crate::sobol_point_u64_with): fixed-point coordinates.
-/// - [`sobol_points_with`](crate::sobol_points_with): consecutive float points.
+/// - [`sobol_point`]: no reusable table.
+/// - [`sobol_point_u64_with`]: fixed-point coordinates.
+/// - [`sobol_points_with`]: consecutive float points.
 pub fn sobol_point_with<T: Float, const D: usize>(
     table: &crate::sobol_table::SobolTable<D>,
     n: u64,
@@ -289,9 +289,9 @@ pub fn sobol_point_with<T: Float, const D: usize>(
 ///
 /// # See also
 ///
-/// - [`sobol_point_with`](crate::sobol_point_with): one index or coordinate prefix.
-/// - [`sobol_point_u64_with`](crate::sobol_point_u64_with): one fixed-point point.
-/// - [`sobol_point`](crate::sobol_point): no reusable table.
+/// - [`sobol_point_with`]: one index or coordinate prefix.
+/// - [`sobol_point_u64_with`]: one fixed-point point.
+/// - [`sobol_point`]: no reusable table.
 pub fn sobol_points_with<T: Float, const D: usize>(
     table: &crate::sobol_table::SobolTable<D>,
     start: u64,
