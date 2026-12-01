@@ -5,3 +5,4 @@ Implement `wrap_around_discrepancy_squared` and `mixture_discrepancy_squared` in
 No fixture, `tests/common`, or `src/lib.rs` edits. Gate is `tools/gate.sh`.
 
 - Next: write the failing tests, then the two functions with the stated left-to-right arithmetic.
+- Wrote `tests/discrepancy_periodic.rs` (replay counts 12/12, quarter-shift, reflection of coordinate 2, dim 0, NaN, one-point 1/6). Running it before the functions exist.
