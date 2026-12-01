@@ -10,3 +10,5 @@ Rewrote README and package metadata; added exact README example-body parity chec
 Running focused examples, metadata checks, and then the complete offline gate.
 Focused tests pass (3/3); TOML checks pass: descriptions 176/287 characters, 20 topics, 20 search phrases.
 Full gate passed formatting, clippy, lint checks and current test suites; awaiting remaining Sobol validation and no_std stages.
+Complete: tools/gate.sh ended GATE GREEN, including default/no_std tests, report equality, rustdoc, and thumbv7em-none-eabihf build.
+Final: README covers all 28 root functions; example parity and metadata limits checked; planned guides remain for their assigned rows.
