@@ -35,7 +35,6 @@ mod float;
 #[rustfmt::skip]
 mod primes;
 // The table of the Sobol coordinates; the row `SOBOL-OWN-DIRECTION-NUMBERS` uses it.
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 #[path = "generated/sobol.rs"]
 #[rustfmt::skip]
 mod sobol_table;

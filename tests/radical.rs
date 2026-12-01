@@ -1,6 +1,7 @@
 //! `radical_inverse`, `radical_inverse_exact`, `van_der_corput` and `unit_from_u64` against
 //! every fixture row (routes O, X and P; see `tests/common/mod.rs`).
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_qmc::Float;
