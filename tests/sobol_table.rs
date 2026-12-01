@@ -1,6 +1,5 @@
 //! Reusable Sobol tables: fixture replay, equivalence and batch boundaries.
-#[expect(dead_code, reason = "shared fixture helpers cover other function groups")]
-mod common;
+pub mod common;
 
 use ricemath_qmc::sobol::{sobol_point, sobol_point_u64};
 use ricemath_qmc::sobol_table::SobolTable;
@@ -88,7 +87,7 @@ fn invalid_inputs_leave_output_unchanged() -> Result<(), Error> {
     assert!(matches!(sobol_points_with(&table, 0, 1, &mut out), Err(Error::LengthMismatch { name: "out", .. })));
     assert!(matches!(sobol_point_with(&table, 0, &mut out), Err(Error::InvalidInput { name: "out", .. })));
     assert!(out.iter().all(|x| x.to_bits() == 0.25_f64.to_bits()));
-    sobol_points_with(&table, u64::MAX, 0, &mut [])?;
+    sobol_points_with::<f64, 16>(&table, u64::MAX, 0, &mut [])?;
     assert!(sobol_point_u64_with(&table, 0, &mut []).is_err());
     Ok(())
 }
