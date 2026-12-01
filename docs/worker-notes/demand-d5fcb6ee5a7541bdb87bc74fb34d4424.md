@@ -5,3 +5,4 @@ Run the declared gate and record any fixture or scope blockers here.
 Read module, float API, spec checker and gate. CodeGraph has no Rust symbols; direct source reads used. Initial test targets the absent CBC API.
 Initial Rust test fails with unresolved cbc_generator import, proving the base lacks the API. Added allocation-free search and spec; next generate independent data and expand replay tests.
 Oracle exposed f32 ranking loss at n=1021. Ranking now recomputes f64 prefix products for f32 while preserving typed workspace and criterion. Generator regenerates both datasets.
+Generated 2166 rows per float type; no near-tie cases dropped. f64 replay, direct-coordinate properties and validation boundary tests pass; f32 replay is running.
