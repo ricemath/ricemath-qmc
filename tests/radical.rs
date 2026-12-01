@@ -126,6 +126,6 @@ fn the_largest_index_stays_below_1() {
         unit_from_u64::<f32>(u64::MAX - (1 << 39)),
         1.0 - f32::EPSILON / 2.0
     );
-    let near = (u64::MAX as f64 / 18_446_744_073_709_551_616.0) as f32;
+    let near = (u64::MAX as f64 / 18_446_744_073_709_552_000.0) as f32;
     assert_eq!(near, 1.0, "rounding to nearest gives 1 here");
 }
