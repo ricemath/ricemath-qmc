@@ -23,7 +23,7 @@ use crate::halton::MAX_DIMENSION;
 /// `m_1 .. m_s`) and, for `k = s + 1 .. 64`,
 /// `m_k = m_(k-s) ^ (m_(k-s) << s) ^` the XOR of `m_(k-i) << i` over every `i` in
 /// `1 .. s-1` whose bit `s - i` of `p` is set.
-fn direction_numbers(j: usize) -> [u64; 64] {
+pub(crate) fn direction_numbers(j: usize) -> [u64; 64] {
     let mut m = [0_u64; 64];
     if j == 0 {
         m.fill(1);
@@ -54,18 +54,13 @@ fn direction_numbers(j: usize) -> [u64; 64] {
     v
 }
 
-/// The fixed-point coordinate `j` of index `n`: XOR of `v_k` over the set bits of `n`.
-fn coordinate(n: u64, j: usize) -> u64 {
-    let v = direction_numbers(j);
-    let mut x = 0_u64;
+/// XOR the directions selected by the index bits in the supplied basis.
+fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
+    let mut x = 0;
     let mut bits = n;
-    let mut k = 0;
     while bits != 0 {
-        if bits & 1 == 1 {
-            x ^= v[k];
-        }
-        bits >>= 1;
-        k += 1;
+        x ^= directions[bits.trailing_zeros() as usize];
+        bits &= bits - 1;
     }
     x
 }
@@ -95,7 +90,7 @@ fn coordinate(n: u64, j: usize) -> u64 {
 pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (j, slot) in out.iter_mut().enumerate() {
-        *slot = coordinate(n, j);
+        *slot = coordinate(n, &direction_numbers(j));
     }
     Ok(())
 }
@@ -124,7 +119,102 @@ pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
 pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (j, slot) in out.iter_mut().enumerate() {
-        *slot = unit_from_fixed(coordinate(n, j));
+        *slot = unit_from_fixed(coordinate(n, &direction_numbers(j)));
+    }
+    Ok(())
+}
+
+/// A Sobol point from a reusable table, in the same natural order as [`sobol_point_u64`].
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an empty output or a dimension above the table's
+/// active dimension. The output is unchanged on error; a shorter output selects a prefix.
+pub fn sobol_point_u64_with<const D: usize>(
+    table: &crate::sobol_table::SobolTable<D>,
+    n: u64,
+    out: &mut [u64],
+) -> Result<(), Error> {
+    check_out_len(out.len(), table.dim)?;
+    for (slot, directions) in out.iter_mut().zip(&table.directions) {
+        *slot = coordinate(n ^ (n >> 1), directions);
+    }
+    Ok(())
+}
+
+/// A table-based Sobol point, truncated to `T`, with the results of [`sobol_point`].
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an empty output or a dimension above the table's
+/// active dimension, before changing the output. Shorter outputs select a prefix.
+pub fn sobol_point_with<T: Float, const D: usize>(
+    table: &crate::sobol_table::SobolTable<D>,
+    n: u64,
+    out: &mut [T],
+) -> Result<(), Error> {
+    check_out_len(out.len(), table.dim)?;
+    for (slot, directions) in out.iter_mut().zip(&table.directions) {
+        *slot = unit_from_fixed(coordinate(n ^ (n >> 1), directions));
+    }
+    Ok(())
+}
+
+/// Consecutive natural-order points `start..start + count`, in rows of the table dimension.
+///
+/// Uses a Gray-code recurrence in a cumulative direction basis: incrementing the index
+/// flips one basis vector per coordinate. This preserves the existing natural-order API.
+/// The first point is evaluated once; subsequent points cost one XOR per coordinate.
+/// An empty batch is valid, including at `u64::MAX`.
+///
+/// # Errors
+/// Checks `count * dim` overflow (`"count"`), exact output length ([`Error::LengthMismatch`]
+/// `"out"`), then last-index overflow ([`Error::InvalidInput`] `"start"`). Errors leave
+/// the output unchanged.
+pub fn sobol_points_with<T: Float, const D: usize>(
+    table: &crate::sobol_table::SobolTable<D>,
+    start: u64,
+    count: usize,
+    out: &mut [T],
+) -> Result<(), Error> {
+    let expected = count.checked_mul(table.dim).ok_or(Error::InvalidInput {
+        name: "count",
+        reason: "count times dimension must fit in usize",
+    })?;
+    if out.len() != expected {
+        return Err(Error::LengthMismatch {
+            name: "out",
+            expected,
+            got: out.len(),
+        });
+    }
+    if count == 0 {
+        return Ok(());
+    }
+    let offset = u64::try_from(count - 1).map_err(|_| Error::InvalidInput {
+        name: "start",
+        reason: "the last index must fit in u64",
+    })?;
+    start.checked_add(offset).ok_or(Error::InvalidInput {
+        name: "start",
+        reason: "the last index must fit in u64",
+    })?;
+    let mut state = [0_u64; D];
+    for (slot, directions) in state.iter_mut().zip(&table.directions).take(table.dim) {
+        *slot = coordinate(start ^ (start >> 1), directions);
+    }
+    let mut n = start;
+    for (row_number, row) in out.chunks_exact_mut(table.dim).enumerate() {
+        if row_number != 0 {
+            let bit = n.trailing_ones() as usize;
+            for (slot, directions) in state.iter_mut().zip(&table.directions).take(table.dim) {
+                if let Some(direction) = directions.get(bit) {
+                    *slot ^= direction;
+                }
+            }
+            n += 1;
+        }
+        for (slot, value) in row.iter_mut().zip(&state) {
+            *slot = unit_from_fixed(*value);
+        }
     }
     Ok(())
 }

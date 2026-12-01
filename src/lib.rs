@@ -9,9 +9,10 @@
 //!
 //! The function modules are [`batch`], [`discrepancy`], [`discrepancy_periodic`],
 //! [`halton`], [`hash`], [`lattice`], [`owen`], [`owen_sobol`], [`permuted`], [`radical`]
-//! and [`sobol`]. Every public function is also re-exported at the crate root, so
-//! `ricemath_qmc::halton_point` and `ricemath_qmc::halton::halton_point` are the same
-//! function.
+//! and [`sobol`]. Every public function of these modules is also re-exported at the crate
+//! root, so `ricemath_qmc::halton_point` and `ricemath_qmc::halton::halton_point` are the
+//! same function. The module [`sobol_table`] holds the reusable table
+//! [`sobol_table::SobolTable`] of the `sobol_*_with` functions.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing, has no
 //! dependency and no unsafe code.
@@ -33,8 +34,10 @@
 //!     l2_star_discrepancy_squared, lattice_point, leaped_halton_point,
 //!     mixture_discrepancy_squared, owen_scramble_u64, owen_sobol_point, owen_van_der_corput,
 //!     scrambled_halton_point, scrambled_radical_inverse, shifted_lattice_point, sobol_point,
-//!     sobol_point_u64, wrap_around_discrepancy_squared,
+//!     sobol_point_u64, sobol_point_u64_with, sobol_point_with, sobol_points_with,
+//!     wrap_around_discrepancy_squared,
 //! };
+//! use ricemath_qmc::sobol_table::SobolTable;
 //! let mut p = [0.0_f64; 2];
 //! let mut g = [0_u64; 2];
 //! scrambled_radical_inverse::<f64>(1, 3, 7).unwrap();
@@ -47,6 +50,10 @@
 //! let _ = owen_van_der_corput::<f64>(1, 7);
 //! sobol_point_u64(1, &mut g).unwrap();
 //! sobol_point(1, &mut p).unwrap();
+//! let table = SobolTable::<2>::new(2).unwrap();
+//! sobol_point_u64_with(&table, 1, &mut g).unwrap();
+//! sobol_point_with(&table, 1, &mut p).unwrap();
+//! sobol_points_with(&table, 1, 1, &mut p).unwrap();
 //! owen_sobol_point(1, 7, &mut p).unwrap();
 //! halton_points(0, 1, &mut p).unwrap();
 //! hammersley_point(1, 8, &mut p).unwrap();
@@ -70,10 +77,6 @@ mod float;
 #[path = "generated/primes.rs"]
 #[rustfmt::skip]
 mod primes;
-// The table of the Sobol coordinates.
-#[path = "generated/sobol.rs"]
-#[rustfmt::skip]
-mod sobol_table;
 
 pub mod batch;
 pub mod discrepancy;
@@ -86,6 +89,7 @@ pub mod owen_sobol;
 pub mod permuted;
 pub mod radical;
 pub mod sobol;
+pub mod sobol_table;
 
 pub use error::Error;
 pub use float::Float;
@@ -101,7 +105,9 @@ pub use owen::{owen_scramble_u64, owen_van_der_corput};
 pub use owen_sobol::owen_sobol_point;
 pub use permuted::{leaped_halton_point, scrambled_halton_point, scrambled_radical_inverse};
 pub use radical::{radical_inverse, radical_inverse_exact, unit_from_u64, van_der_corput};
-pub use sobol::{sobol_point, sobol_point_u64};
+pub use sobol::{
+    sobol_point, sobol_point_u64, sobol_point_u64_with, sobol_point_with, sobol_points_with,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
