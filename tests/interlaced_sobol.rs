@@ -55,24 +55,33 @@ fn check_error(result: Result<(), Error>, row: &Row<'_>) {
 macro_rules! check_file {
     ($text:expr, $float:ty, $eps:expr) => {{
         let (mut integers, mut floats, mut errors) = (0, 0, 0);
+        // One call per point: its rows are consecutive and share the output.
+        let mut key = None;
+        let mut fixed = Vec::new();
+        let mut unit: Vec<$float> = Vec::new();
+        let mut result = Ok(());
         for row in rows($text) {
-            let mut fixed = vec![7_u64; row.dim];
-            let mut unit: Vec<$float> = vec![7.0; row.dim];
-            let result = match row.function {
-                "interlaced_sobol_point_u64" => {
-                    interlaced_sobol_point_u64(row.n, row.alpha, &mut fixed)
-                }
-                "interlaced_sobol_point" => interlaced_sobol_point(row.n, row.alpha, &mut unit),
-                other => panic!("unknown function {other}"),
-            };
+            let next = Some((row.function, row.n, row.dim, row.alpha));
+            if key != next {
+                key = next;
+                fixed = vec![7_u64; row.dim];
+                unit = vec![7.0; row.dim];
+                result = match row.function {
+                    "interlaced_sobol_point_u64" => {
+                        interlaced_sobol_point_u64(row.n, row.alpha, &mut fixed)
+                    }
+                    "interlaced_sobol_point" => interlaced_sobol_point(row.n, row.alpha, &mut unit),
+                    other => panic!("unknown function {other}"),
+                };
+            }
             let Some(j) = row.j else {
-                check_error(result, &row);
+                check_error(result.clone(), &row);
                 assert!(fixed.iter().all(|&v| v == 7));
                 assert!(unit.iter().all(|&v| v == 7.0));
                 errors += 1;
                 continue;
             };
-            result.unwrap();
+            assert!(result.is_ok(), "{:?}", result);
             let at = format!("n={} dim={} alpha={} j={j}", row.n, row.dim, row.alpha);
             if row.function == "interlaced_sobol_point_u64" {
                 assert_eq!(fixed[j], row.o.parse::<u64>().unwrap(), "{at}");
