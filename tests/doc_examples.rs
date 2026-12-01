@@ -1,4 +1,4 @@
-//! Executable README examples and public function index coverage.
+//! Executable README and guide examples, with public function index coverage.
 
 #[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_qmc::Error> {
@@ -58,4 +58,33 @@ fn readme_rust_blocks_match_executable_tests() {
         count += 1;
     }
     assert_eq!(count, 1);
+}
+
+#[test]
+fn guide_rust_blocks_match_executable_tests() {
+    // Given each guide, when its Rust blocks are read, then each matches a runnable test.
+    let guides = [
+        ("compute_radical_inverse", include_str!("../docs/guide/compute-radical-inverse.md")),
+        ("generate_halton_and_hammersley_points", include_str!("../docs/guide/generate-halton-and-hammersley-points.md")),
+        ("generate_sobol_points", include_str!("../docs/guide/generate-sobol-points.md")),
+        ("generate_rank_1_lattice_points", include_str!("../docs/guide/generate-rank-1-lattice-points.md")),
+    ];
+    let source = include_str!("doc_examples.rs");
+    for (page, guide) in guides {
+        assert!(guide.lines().count() <= 70, "guide too long: {page}");
+        let mut count = 0;
+        for (index, block) in guide.split("```rust\n").skip(1).enumerate() {
+            let name = format!("fn {page}_block_{}(", index + 1);
+            let example = source.lines()
+                .skip_while(|line| !line.starts_with(&name))
+                .skip(1)
+                .take_while(|line| *line != "}")
+                .map(|line| line.strip_prefix("    ").unwrap_or(line))
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert_eq!(block.split("```").next().unwrap_or_default().trim_end(), example);
+            count += 1;
+        }
+        assert!(count > 0, "guide needs a runnable example: {page}");
+    }
 }
