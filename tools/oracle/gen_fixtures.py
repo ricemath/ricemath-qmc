@@ -24,6 +24,7 @@ import sys
 import warnings
 from fractions import Fraction
 
+
 def refresh_source_hashes():
     """Refresh only source hashes after nonnumeric generator maintenance.
 
@@ -54,10 +55,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import mpmath
 import numpy as np
+import oracle as O
 import scipy
 from scipy.stats import qmc
-
-import oracle as O
 
 GENERATOR_VERSION = "1.0"
 U64 = (1 << 64) - 1
@@ -207,7 +207,7 @@ def gen_points(P, cases):
                 m, d = divmod(m, b)
                 x += d * f
                 f /= b
-            P.add("radical_inverse", "-", n, 1, b, "-", both(lambda t: [O.truncate(*ex, t)]),
+            P.add("radical_inverse", "-", n, 1, b, "-", both(lambda t: [O.truncate(ex[0], ex[1], t)]),
                   exact=[ex], x=[x])
             P.add_int("radical_inverse_exact", "-", n, 1, b, "-", list(ex))
     for b in [0, 1]:
@@ -260,7 +260,7 @@ def gen_points(P, cases):
                 ex = O.scrambled_radical_inverse_exact(n, b, seed)
                 need(Fraction(*ex) == table_scrambled(n, b, seed), "scrambled S")
                 P.add("scrambled_radical_inverse", "-", n, 1, b, seed,
-                      both(lambda t: [O.truncate(*ex, t)]), exact=[ex])
+                      both(lambda t: [O.truncate(ex[0], ex[1], t)]), exact=[ex])
     for b in [0, 1, 4, 7927]:
         P.add("scrambled_radical_inverse", "-", 5, 1, b, 1, None, error="invalid:base")
     for dim in [1, 3, 10]:
