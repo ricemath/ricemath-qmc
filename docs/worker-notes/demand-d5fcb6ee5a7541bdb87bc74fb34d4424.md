@@ -7,3 +7,4 @@ Initial Rust test fails with unresolved cbc_generator import, proving the base l
 Oracle exposed f32 ranking loss at n=1021. Ranking now recomputes f64 prefix products for f32 while preserving typed workspace and criterion. Generator regenerates both datasets.
 Generated 2166 rows per float type; no near-tie cases dropped. f64 replay, direct-coordinate properties and validation boundary tests pass; f32 replay is running.
 All four focused tests pass in 35.75 seconds; both typed oracle vectors and criteria match. Ruff passes. Gate stopped only on three test string-pattern lint findings; corrected them and rerunning gate.
+Gate lint stages are green. Full suite is running; validation helper was compacted without changing checks to stay within row size limits.

@@ -337,17 +337,12 @@ pub fn cbc_generator<T: Float>(
 }
 
 fn check_cbc<T: Float>(n: u64, weights: &[T], out: usize, work: usize) -> Result<(), Error> {
+    let invalid = |name, reason| Err(Error::InvalidInput { name, reason });
     if !(2..=1 << 20).contains(&n) {
-        return Err(Error::InvalidInput {
-            name: "n_points",
-            reason: "must be in 2..=2^20",
-        });
+        return invalid("n_points", "must be in 2..=2^20");
     }
     if weights.is_empty() || weights.len() > crate::MAX_DIMENSION {
-        return Err(Error::InvalidInput {
-            name: "weights",
-            reason: "dimension must be in 1..=MAX_DIMENSION",
-        });
+        return invalid("weights", "dimension must be in 1..=MAX_DIMENSION");
     }
     for (name, expected, got) in [
         ("out", weights.len(), out),
@@ -362,10 +357,7 @@ fn check_cbc<T: Float>(n: u64, weights: &[T], out: usize, work: usize) -> Result
         }
     }
     if weights.iter().any(|&w| !w.is_finite() || w < T::ZERO) {
-        return Err(Error::InvalidInput {
-            name: "weights",
-            reason: "must be finite and nonnegative",
-        });
+        return invalid("weights", "must be finite and nonnegative");
     }
     Ok(())
 }
