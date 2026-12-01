@@ -229,7 +229,8 @@ fn guide_index_covers_readme_task_groups_and_questions() {
     let groups = readme.split("## What you can compute\n").nth(1).unwrap();
     let groups = groups.split("\n## ").next().unwrap();
     let questions = index.split("## Which function do I need?").nth(1).unwrap();
-    for link in groups.split("](docs/guide/").skip(1) {
+    for line in groups.lines().filter(|line| line.starts_with("- [")) {
+        let link = line.split("](docs/guide/").nth(1).unwrap();
         let target = link.split(')').next().unwrap();
         assert!(root.join("docs/guide").join(target).is_file());
         assert!(
@@ -261,12 +262,8 @@ fn scramble_quasi_monte_carlo_points_block_1() -> Result<(), Box<dyn core::error
     let fixed = owen_scramble_u64(n.reverse_bits(), seed);
     let x = unit_from_u64::<f64>(fixed);
     assert_eq!(x.to_bits(), owen_van_der_corput::<f64>(n, seed).to_bits());
-    assert!(
-        halton
-            .iter()
-            .chain(sobol.iter())
-            .all(|x| (0.0..1.0).contains(x))
-    );
+    assert!(halton.iter().all(|x| (0.0..1.0).contains(x)));
+    assert!(sobol.iter().all(|x| (0.0..1.0).contains(x)));
     assert!(scrambled_radical_inverse::<f64>(n, 4, seed).is_err());
     let mut output = std::io::stdout().lock();
     writeln!(

@@ -26,10 +26,14 @@ assert_eq!(halton[0].to_bits(), first.to_bits());
 let fixed = owen_scramble_u64(n.reverse_bits(), seed);
 let x = unit_from_u64::<f64>(fixed);
 assert_eq!(x.to_bits(), owen_van_der_corput::<f64>(n, seed).to_bits());
-assert!(halton.iter().chain(sobol.iter()).all(|x| (0.0..1.0).contains(x)));
+assert!(halton.iter().all(|x| (0.0..1.0).contains(x)));
+assert!(sobol.iter().all(|x| (0.0..1.0).contains(x)));
 assert!(scrambled_radical_inverse::<f64>(n, 4, seed).is_err());
 let mut output = std::io::stdout().lock();
-writeln!(output, "scrambled Halton = {halton:?}; Owen Sobol = {sobol:?}; Owen VDC = {x}")?;
+writeln!(
+    output,
+    "scrambled Halton = {halton:?}; Owen Sobol = {sobol:?}; Owen VDC = {x}"
+)?;
 Ok::<(), Box<dyn core::error::Error>>(())
 ```
 
