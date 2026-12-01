@@ -25,8 +25,9 @@ publish command and makes no tag. The manifest still has `publish = false`.
   provides `examples/sobol_speed.rs` for a Sobol comparison, but no measurements are
   recorded here. PLAN.md estimates about 100 000 exact-core steps for a dimension-1000
   Halton point.
-- The `thumbv7em-none-eabihf` no_std build is skipped when the target is unavailable;
-  the gate also tests no_std mode on the host.
+- The seed's microcontroller-build gap is resolved on this preparation host:
+  the gate built `thumbv7em-none-eabihf` successfully and tested no_std mode on the host.
+  Other hosts still skip the cross-build if the target is unavailable.
 - MSRV 1.85 is declared and checked by clippy's `incompatible_msrv` lint, but no
   Rust 1.85 toolchain build is established by that check.
 - The seed's missing-CI item is resolved: `.github/workflows/release-ci.yml` exists.
