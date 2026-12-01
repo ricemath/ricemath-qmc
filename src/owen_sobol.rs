@@ -42,20 +42,35 @@ use crate::halton::MAX_DIMENSION;
 /// The function uses a stack array of [`MAX_DIMENSION`] `u64` values (8000 bytes) and
 /// does not allocate. It is not a cryptographic generator.
 ///
+/// # Usage
+///
+/// Use this for multidimensional Sobol points with nested scrambling; use
+/// [`crate::sobol_point`] for unscrambled points. `n` is any zero-based `u64`
+/// index, `seed` is any `u64` key, and `out.len()` is the dimension (`1..=1000`).
+/// Coordinates are dimensionless in `[0, 1)` for `f32` and `f64`.
+/// Keep the seed fixed across points. These direction numbers are the crate's
+/// own, with high-dimensional quality not tuned; they are not Joe-Kuo numbers.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"out"` when `out.len()` is 0 or above [`MAX_DIMENSION`].
 /// `out` is not changed then.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_qmc::owen_sobol::owen_sobol_point;
+/// use ricemath_qmc::owen_sobol_point;
 /// let mut p = [0.0_f64; 3];
 /// owen_sobol_point(1, 5, &mut p).unwrap();
 /// // Every coordinate is in the half-open unit interval.
 /// assert!(p.iter().all(|y| (0.0..1.0).contains(y)));
 /// ```
+///
+/// # See also
+///
+/// - [`crate::sobol_point`]: the unscrambled point.
+/// - [`crate::owen_van_der_corput`]: a one-dimensional scrambled sequence.
+/// - [`crate::scrambled_halton_point`]: affine scrambling in prime bases.
 pub fn owen_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     let mut buffer = [0_u64; MAX_DIMENSION];
