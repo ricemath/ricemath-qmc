@@ -1,6 +1,7 @@
-# Worker notes: demand-25f9faaaa6cf416aab2258afeee55d46
+# QMC-WRAP-AROUND-AND-MIXTURE-DISCREPANCY
 
-- 2026-12-01T05:11:34Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T05:12:34Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-25f9faaaa6cf416aab2258afeee55d46.md.
-- 2026-12-01T05:13:34Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-25f9faaaa6cf416aab2258afeee55d46.md.
-- 2026-12-01T05:14:34Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-25f9faaaa6cf416aab2258afeee55d46.md.
+Implement `wrap_around_discrepancy_squared` and `mixture_discrepancy_squared` in `src/discrepancy_periodic.rs` from the stub order of operations (design point Q9). Write `tests/discrepancy_periodic.rs` first so the replay and route P checks fail, then fill the two functions and set both spec files to `implemented`.
+
+No fixture, `tests/common`, or `src/lib.rs` edits. Gate is `tools/gate.sh`.
+
+- Next: write the failing tests, then the two functions with the stated left-to-right arithmetic.
