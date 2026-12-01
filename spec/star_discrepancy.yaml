@@ -17,7 +17,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "gen_star.py exact rational grid evaluation on the represented input coordinates; replay_f64 and replay_f32 read every data row with bound k*epsilon*scale, including error rows"
+    what: "gen_star.py exact rational grid evaluation on the represented input coordinates; per-set tests for f64 and f32 read every data row with bound k*epsilon*scale, including error rows"
     test: tests/star_discrepancy.rs
   - route: X
     what: "Independent NumPy brute-force open/closed counts, float64 checked against O; type-specific mirror sets k >= 16; generated files include versions and date"

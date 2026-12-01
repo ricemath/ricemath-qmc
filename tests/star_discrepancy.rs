@@ -24,7 +24,7 @@ fn points<T: Float>(set: &str, n: u32, dim: usize) -> Vec<T> {
     points
 }
 
-fn replay<T: Float>(data: &str) {
+fn replay<T: Float>(data: &str, set: &str) {
     let mut rows = 0;
     let mut errors = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
@@ -64,6 +64,9 @@ fn replay<T: Float>(data: &str) {
             errors += 1;
             continue;
         }
+        if cols[1] != set {
+            continue;
+        }
         let n: u32 = cols[2].parse().unwrap();
         let p = points::<T>(cols[1], n, dim);
         let mut work = vec![T::ZERO; p.len() + 1];
@@ -72,6 +75,7 @@ fn replay<T: Float>(data: &str) {
         let k: f64 = cols[4].parse().unwrap();
         let scale: f64 = cols[5].parse().unwrap();
         let bound = k * T::EPSILON.to_f64() * scale;
+        assert!(work.last().unwrap().to_f64().abs() < f64::EPSILON);
         assert!((d - o).abs() <= bound, "{line}: {d} vs {o}");
         assert!(d * d + bound >= l2_star_discrepancy_squared(&p, dim).unwrap().to_f64());
         if dim == 1 {
@@ -79,17 +83,19 @@ fn replay<T: Float>(data: &str) {
         }
         rows += 1;
     }
-    assert_eq!((rows, errors), (1792, 13));
+    assert_eq!((rows, errors), (256, 13));
 }
 
-#[test]
-fn replay_f64() {
-    replay::<f64>(include_str!("data/star.tsv"));
+macro_rules! replay_sets {
+    ($($name:ident),*) => { $(
+        #[test]
+        fn $name() {
+            replay::<f64>(include_str!("data/star.tsv"), stringify!($name));
+            replay::<f32>(include_str!("data/star_f32.tsv"), stringify!($name));
+        }
+    )* };
 }
-#[test]
-fn replay_f32() {
-    replay::<f32>(include_str!("data/star_f32.tsv"));
-}
+replay_sets!(vdc, halton, sobol, hammersley, lattice, equal, zero);
 
 #[test]
 fn midpoints_and_single_point() {
@@ -100,6 +106,7 @@ fn midpoints_and_single_point() {
         let d = star_discrepancy_1d(&p, &mut vec![0.0; p.len()]).unwrap();
         assert!((d - 0.5 / f64::from(n)).abs() < 1e-15);
     }
+    assert!(star_discrepancy_2d(&[1.0_f64, 1.0], &mut [0.0; 2]).unwrap() > 1.0 - f64::EPSILON);
     let d = star_discrepancy_2d(&[0.5, 0.5], &mut [0.0; 2]).unwrap();
     assert!((d - 3.0 / 4.0).abs() < f64::EPSILON);
 }

@@ -6,3 +6,4 @@ Added replay/property tests; the first focused run fails on absent APIs and gene
 Implemented allocation-free Rust routines and the exact integer/rational grid oracle with independent NumPy brute-force counts. Data generation is running; checking strict lints next.
 Generated both datasets (1,792 numeric and 13 error rows each); clippy and Ruff pass. Focused replay is running; the midpoint and corrected single-point test passes.
 - 2026-12-01T17:53:00Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-85deabcfbce848cdae7a70ab70dd16ab.md, spec/star_discrepancy.yaml, src/discrepancy.rs, tests/data/star.tsv, tests/data/star_f32.tsv, tests/star_discrepancy.rs, tools/oracle/gen_star.py.
+Strict lint/spec/fixture gate checks pass. Full replay tests exceeded the per-test time budget, so partitioned them by point-set family while retaining every row and both float types.
