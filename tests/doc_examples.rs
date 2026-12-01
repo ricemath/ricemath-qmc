@@ -36,3 +36,26 @@ fn readme_function_index_covers_root_exports() {
         }
     }
 }
+
+#[test]
+fn readme_rust_blocks_match_executable_tests() {
+    // Given README Rust blocks, when compared with tests, then their bodies match.
+    let readme = include_str!("../README.md");
+    let source = include_str!("doc_examples.rs");
+    let example = source
+        .lines()
+        .skip_while(|line| !line.starts_with("fn readme_quick_start_block_1("))
+        .skip(1)
+        .take_while(|line| *line != "}")
+        .map(|line| line.strip_prefix("    ").unwrap_or(line))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let mut count = 0;
+    for block in readme.split("```rust\n").skip(1) {
+        let body = block.split("```").next().unwrap_or_default().trim_end();
+        assert_eq!(body, example);
+        assert_eq!(body.lines().count(), 10);
+        count += 1;
+    }
+    assert_eq!(count, 1);
+}
