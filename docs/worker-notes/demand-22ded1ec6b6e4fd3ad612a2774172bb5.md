@@ -8,3 +8,5 @@ CodeGraph index contains no Rust source; using direct repository reads for API d
 Added failing README index coverage test; it identified the three omitted cached Sobol exports.
 Rewrote README and package metadata; added exact README example-body parity check.
 Running focused examples, metadata checks, and then the complete offline gate.
+Focused tests pass (3/3); TOML checks pass: descriptions 176/287 characters, 20 topics, 20 search phrases.
+Full gate passed formatting, clippy, lint checks and current test suites; awaiting remaining Sobol validation and no_std stages.
