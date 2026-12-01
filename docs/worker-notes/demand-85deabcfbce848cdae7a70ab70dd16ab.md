@@ -14,3 +14,4 @@ Partitioned replay tests pass in the full gate, and all 33 doctests pass. The va
 Final oracle review replaced the 1-D midpoint identity with exact open/closed endpoint enumeration, so route O follows the requested grid method independently. Regenerating both files.
 Final lint checks pass; both feature modes passed all oracle rows. Completing the full gate and confirming final partitioned tests with the work-buffer sentinel.
 Exact 1-D endpoint enumeration regenerated successfully; added a NumPy brute-force 1-D cross-check and started the final generation. The gate is completing no_std replay tests, all completed tests passing.
+Completed: final oracle generation and focused replay pass; default/no_std full gate passed, including docs and microcontroller build, ending GATE GREEN. Only the named implementation/spec/test/generator/data files and this required note were written.
