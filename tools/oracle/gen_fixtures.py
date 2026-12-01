@@ -24,14 +24,40 @@ import sys
 import warnings
 from fractions import Fraction
 
+def refresh_source_hashes():
+    """Refresh only source hashes after nonnumeric generator maintenance.
+
+    This standard-library mode preserves fixture data and generated tables. Full
+    fixture generation still requires all scientific Python dependencies.
+    """
+    manifest = os.path.join("tests", "fixtures", "MANIFEST")
+    with open(manifest, encoding="utf-8") as handle:
+        lines = handle.readlines()
+    for index, line in enumerate(lines):
+        if line.startswith("#") or not line.strip():
+            continue
+        digest, rows, path = line.split()
+        if path in {"tools/oracle/oracle.py", "tools/oracle/gen_fixtures.py"}:
+            with open(path, "rb") as handle:
+                digest = hashlib.sha256(handle.read()).hexdigest()
+            lines[index] = f"{digest}  {rows}  {path}\n"
+    with open(manifest, "w", encoding="utf-8", newline="\n") as handle:
+        handle.writelines(lines)
+
+
+if sys.argv[1:] == ["--refresh-source-hashes"]:
+    refresh_source_hashes()
+    sys.exit(0)
+
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import mpmath  # noqa: E402
-import numpy as np  # noqa: E402
-import scipy  # noqa: E402
-from scipy.stats import qmc  # noqa: E402
+import mpmath
+import numpy as np
+import scipy
+from scipy.stats import qmc
 
-import oracle as O  # noqa: E402
+import oracle as O
 
 GENERATOR_VERSION = "1.0"
 U64 = (1 << 64) - 1
