@@ -21,13 +21,16 @@ publish command and makes no tag. The manifest still has `publish = false`.
   release 0.1 uses the crate's own direction numbers.
 - High-dimensional quality of the crate's own Sobol directions is not measured; only
   the net property of the first coordinates is checked.
-- Speed is not measured. PLAN.md estimates about 100 000 exact-core steps for a
-  dimension-1000 Halton point.
+- General performance is not established by the validation report. The checkout
+  provides `examples/sobol_speed.rs` for a Sobol comparison, but no measurements are
+  recorded here. PLAN.md estimates about 100 000 exact-core steps for a dimension-1000
+  Halton point.
 - The `thumbv7em-none-eabihf` no_std build is skipped when the target is unavailable;
   the gate also tests no_std mode on the host.
 - MSRV 1.85 is declared and checked by clippy's `incompatible_msrv` lint, but no
   Rust 1.85 toolchain build is established by that check.
-- No CI workflow exists; adding one remains an owner step.
+- The seed's missing-CI item is resolved: `.github/workflows/release-ci.yml` exists.
+  Its platform results still need an owner-run record in `docs/platforms.md`.
 - The seed's missing-function tolerance item is resolved: all release functions are
   implemented and their measured validation report is checked by the gate.
 
@@ -35,3 +38,112 @@ publish command and makes no tag. The manifest still has `publish = false`.
 
 The list below is the stdout of `cargo package --offline --locked --list --allow-dirty`
 run for this release preparation. Cargo normalizes Cargo.toml and includes Cargo.toml.orig.
+
+Both `tests/fixtures/` and `tools/` are included, as the list shows. The fixture
+files total 2,352,602 bytes (2.35 MB) in this checkout. The list also
+includes the worker notes required for this run. The owner decides the final package
+contents before publishing.
+
+- `.cargo/config.toml`
+- `.cargo_vcs_info.json`
+- `.github/workflows/release-ci.yml`
+- `.gitignore`
+- `AGENTS.md`
+- `CHANGELOG.md`
+- `CITATION.cff`
+- `CLAUDE.md`
+- `Cargo.lock`
+- `Cargo.toml`
+- `Cargo.toml.orig`
+- `LICENSE-APACHE`
+- `LICENSE-MIT`
+- `NOTICE`
+- `PLAN.md`
+- `PROVENANCE.md`
+- `README.md`
+- `deny.toml`
+- `docs/platforms.md`
+- `docs/release-checklist-0.1.md`
+- `docs/validation-report.json`
+- `docs/worker-notes/demand-f391f53f4b9e428c8b604672261e1832.md`
+- `examples/sobol_speed.rs`
+- `examples/validation_report.rs`
+- `rust-toolchain.toml`
+- `spec/centered_discrepancy.yaml`
+- `spec/dimension_seed.yaml`
+- `spec/halton.yaml`
+- `spec/halton_points.yaml`
+- `spec/hammersley.yaml`
+- `spec/korobov.yaml`
+- `spec/l2_star_discrepancy.yaml`
+- `spec/lattice.yaml`
+- `spec/leaped_halton.yaml`
+- `spec/mix64.yaml`
+- `spec/mixture_discrepancy.yaml`
+- `spec/nth_prime.yaml`
+- `spec/owen_scramble.yaml`
+- `spec/owen_sobol.yaml`
+- `spec/owen_van_der_corput.yaml`
+- `spec/radical_inverse.yaml`
+- `spec/radical_inverse_exact.yaml`
+- `spec/scrambled_halton.yaml`
+- `spec/shifted_lattice.yaml`
+- `spec/sobol.yaml`
+- `spec/sobol_table.yaml`
+- `spec/sobol_u64.yaml`
+- `spec/van_der_corput.yaml`
+- `spec/wrap_around_discrepancy.yaml`
+- `src/batch.rs`
+- `src/discrepancy.rs`
+- `src/discrepancy_periodic.rs`
+- `src/error.rs`
+- `src/exact.rs`
+- `src/float.rs`
+- `src/generated/primes.rs`
+- `src/generated/sobol.rs`
+- `src/halton.rs`
+- `src/hash.rs`
+- `src/lattice.rs`
+- `src/lib.rs`
+- `src/owen.rs`
+- `src/owen_sobol.rs`
+- `src/permuted.rs`
+- `src/radical.rs`
+- `src/sobol.rs`
+- `src/sobol_table.rs`
+- `tests/batch.rs`
+- `tests/common/mod.rs`
+- `tests/discrepancy.rs`
+- `tests/discrepancy_periodic.rs`
+- `tests/fixtures/MANIFEST`
+- `tests/fixtures/cases.tsv`
+- `tests/fixtures/discrepancy.tsv`
+- `tests/fixtures/discrepancy_f32.tsv`
+- `tests/fixtures/integers.tsv`
+- `tests/fixtures/points.tsv`
+- `tests/fixtures/points_f32.tsv`
+- `tests/fixtures/sets.tsv`
+- `tests/fixtures.rs`
+- `tests/halton.rs`
+- `tests/hash.rs`
+- `tests/lattice.rs`
+- `tests/owen.rs`
+- `tests/owen_sobol.rs`
+- `tests/permuted.rs`
+- `tests/radical.rs`
+- `tests/replay_guard.rs`
+- `tests/sobol.rs`
+- `tests/sobol_table.rs`
+- `tools/check_fixtures.py`
+- `tools/check_specs.py`
+- `tools/gate.sh`
+- `tools/lint/baseline.txt`
+- `tools/lint/check_lints.py`
+- `tools/lint/clang-tidy.yaml`
+- `tools/lint/clippy.toml`
+- `tools/lint/ruff-baseline.toml`
+- `tools/lint/ruff.toml`
+- `tools/lint/tsconfig.lint.json`
+- `tools/oracle/README.md`
+- `tools/oracle/gen_fixtures.py`
+- `tools/oracle/oracle.py`
