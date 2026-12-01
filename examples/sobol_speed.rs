@@ -1,12 +1,10 @@
 //! Run with `cargo run --release --example sobol_speed` to compare one million points.
 use core::hint::black_box;
-use std::io::{self, Write};
-use std::time::Instant;
-
 use ricemath_qmc::sobol::sobol_point;
 use ricemath_qmc::sobol_table::SobolTable;
 use ricemath_qmc::{sobol_point_with, sobol_points_with};
-
+use std::io::{self, Write};
+use std::time::Instant;
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     const COUNT: usize = 1_000_000;
     let table = SobolTable::<16>::new(16)?;

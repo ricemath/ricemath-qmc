@@ -1,12 +1,9 @@
 //! Caller-owned, reusable Sobol directions, without allocation.
-
 use crate::{Error, MAX_DIMENSION};
-
 #[path = "generated/sobol.rs"]
 #[rustfmt::skip]
 mod generated;
 pub(crate) use generated::SOBOL;
-
 /// Direction vectors for up to `D` coordinates, of which `dim` are active.
 ///
 /// A const-generic array gives the caller control over storage size without allocation
@@ -20,7 +17,6 @@ pub struct SobolTable<const D: usize> {
     pub(crate) directions: [[u64; 64]; D],
     pub(crate) dim: usize,
 }
-
 impl<const D: usize> SobolTable<D> {
     /// Derive the first `dim` coordinates once in caller-owned storage.
     ///
@@ -45,7 +41,6 @@ impl<const D: usize> SobolTable<D> {
         Ok(Self { directions, dim })
     }
 }
-
 pub(crate) fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
     let gray = n ^ (n >> 1);
     directions.iter().enumerate().fold(
