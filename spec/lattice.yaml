@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: lattice
+module: lattice
+status: planned
+row: RANK-1-LATTICE-AND-KOROBOV
+functions: [lattice_point]
+signatures: |
+  pub fn lattice_point<T: Float>(n: u64, n_points: u64, generator: &[u64], out: &mut [T]) -> Result<(), Error>
+summary: "the point n of a rank-1 lattice rule with N points and a generating vector"
+fixture: points.tsv lattice_point
+formula: "x_j = frac(n g_j / N) = ((n mod N)(g_j mod N) mod N) / N, truncated"
+range_note: "N >= 1 (n_points); out.len() >= 1 (out); generator.len() == out.len() (LengthMismatch generator); every u64 n (period N)"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q6); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Korobov (1959) and Hlawka (1962), lattice rules"
+    locator: "missing"
+    read: none
+  - source: "Sloan and Joe (1994), lattice methods"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact fraction (Python integers), truncated (design point Q2); the fixture row is the value bit for bit"
+    test: tests/lattice.rs
+  - route: X
+    what: "Python float ((n g) mod N) / N (x column); check |y - x| <= 2 eps"
+    test: tests/lattice.rs
+  - route: P
+    what: "0 <= y < 1; the N points of the rule are N distinct multiples of 1/N in each coordinate where gcd(g_j, N) = 1; period N in n"
+    test: tests/lattice.rs
+types: [f32, f64]

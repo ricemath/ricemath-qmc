@@ -1,0 +1,32 @@
+[package]
+name = "ricemath-qmc"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Quasi-Monte Carlo point sets for f32 and f64: van der Corput, Halton (plain, leaped, scrambled), rank-1 lattice rules, Sobol points, nested uniform scrambling in base 2, and the L2-star, centered, wrap-around and mixture discrepancies; exact integer core, no_std, no allocation."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["qmc", "quasi-monte-carlo", "halton", "sobol", "no-std"]
+categories = ["science", "mathematics", "no-std"]
+repository = "https://github.com/ricemath/ricemath-qmc-rust"
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
+[lib]
+name = "ricemath_qmc"
+
+[features]
+default = ["std"]
+std = []
+
+# No dependency (PLAN.md, design point Q1): the crate uses only integer arithmetic and the
+# basic float operations, so it needs no libm; there is no random number generator
+# dependency (the scrambling takes a caller seed and the hash of design point Q3).
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: hammersley
+module: batch
+status: planned
+row: HAMMERSLEY-AND-BATCH-FILL
+functions: [hammersley_point]
+signatures: |
+  pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Result<(), Error>
+summary: "point i of the Hammersley set of N points"
+fixture: points.tsv hammersley_point
+formula: "(i / N, phi_2(i), phi_3(i), ...), truncated"
+range_note: "1 <= out.len() <= 1000 (out); N >= 1 (n_points); i < N (i)"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q4); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hammersley (1960)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact fraction (Python integers), truncated (design point Q2); the fixture row is the value bit for bit"
+    test: tests/batch.rs
+  - route: X
+    what: "Python float i / N for coordinate 0 (x column); check |y - x| <= 2 eps"
+    test: tests/batch.rs
+  - route: P
+    what: "0 <= y < 1; coordinates 1.. equal halton_point of i in dimension out.len() - 1"
+    test: tests/batch.rs
+types: [f32, f64]

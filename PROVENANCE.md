@@ -1,0 +1,32 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.3.0 | BSD-3-Clause | documentation | the oracle of the discrepancies (route O), imported by `tools/oracle/oracle.py` |
+| scipy (`scipy.stats.qmc`) | 1.16.3 | BSD-3-Clause | documentation | route X values (`Halton`, `Sobol`, `discrepancy`); source not read |
+| numpy | 2.3.5 | BSD-3-Clause | documentation | the second implementation of the scrambling (`uint64`) and the float mirror of the discrepancies in the generator |
+| van der Corput (1935); Halton (1960); Hammersley (1960) | as published | not code | text | the radical inverse and the Halton and Hammersley points; not read for the seed (`read: none`) |
+| Kocis and Whiten (1997) | as published | not code | text | the leaped Halton sequence; not read (`read: none`) |
+| Korobov (1959); Hlawka (1962); Sloan and Joe (1994); Cranley and Patterson (1976) | as published | not code | text | lattice rules, the Korobov vector, the shift; not read (`read: none`) |
+| Owen (1995) | as published | not code | text | nested uniform scrambling; not read (`read: none`); the hash form here is this crate's own |
+| Sobol (1967); Bratley and Fox (1988) | as published | not code | text | the Sobol sequence and the recurrence of the direction numbers; not read (`read: none`) |
+| Warnock (1972); Hickernell (1998); Zhou, Fang and Ning (2013) | as published | not code | text | the L2-star, centered, wrap-around and mixture discrepancies; not read (`read: none`) |
+| Steele, Lea and Flood (2014) | as published | not code | text | the SplitMix64 output step used as `mix64`; not read (`read: none`) |
+
+The Rust code is written new from the definitions in `PLAN.md` and the stub docs. No upstream code is ported.
+The formulas of the four discrepancies were written from the mathematics and then compared with the values of
+`scipy.stats.qmc.discrepancy` (agreement within `1e-9` of the scale for every fixture set); the scipy code was
+not read.
+
+Not used, waiting for the owner: the direction numbers of Joe and Kuo (named by the plan as a source, "BSD-style,
+check"). Their data file was not read and its licence is not checked. Release 0.1 uses the crate's own direction
+numbers (`PLAN.md`, design point Q8).
+
+Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and any other
+GPL or LGPL code. Their existence may be named; their text and code may not be read or copied.
+
+Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
+Numerical Recipes, of scipy.stats.qmc or of another quasi-Monte Carlo library while writing this repository.
+Nothing was downloaded.

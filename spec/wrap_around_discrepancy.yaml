@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: wrap_around_discrepancy
+module: discrepancy_periodic
+status: planned
+row: WRAP-AROUND-AND-MIXTURE-DISCREPANCY
+functions: [wrap_around_discrepancy_squared]
+signatures: |
+  pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
+summary: "the square of the wrap-around L2 discrepancy"
+fixture: discrepancy.tsv wrap_around_discrepancy_squared
+formula: "-(4/3)^s + (1/n^2) sum_i sum_j prod_k (3/2 - |x_i - x_j| (1 - |x_i - x_j|))"
+range_note: "as l2_star_discrepancy"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q9); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hickernell (1998), the wrap-around L2 discrepancy"
+    locator: "missing"
+    read: none
+  - source: "scipy.stats.qmc (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only (qmc.discrepancy, method WD); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits of the closed form, discrepancy.tsv and its _f32 twin; bound k * eps * scale of the row; route S of the generator: exact rational arithmetic"
+    test: tests/discrepancy_periodic.rs
+  - route: X
+    what: "scipy.stats.qmc.discrepancy (float64), the x column; check |y - x| <= k eps scale + |x - o|"
+    test: tests/discrepancy_periodic.rs
+  - route: P
+    what: "invariant under a shift modulo 1 by a dyadic value (exact in the type); independent of the order of the points"
+    test: tests/discrepancy_periodic.rs
+types: [f32, f64]

@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: l2_star_discrepancy
+module: discrepancy
+status: planned
+row: L2-STAR-AND-CENTERED-DISCREPANCY
+functions: [l2_star_discrepancy_squared]
+signatures: |
+  pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
+summary: "the square of the L2-star discrepancy (Warnock formula)"
+fixture: discrepancy.tsv l2_star_discrepancy_squared
+formula: "3^-s - (2^(1-s) / n) sum_i prod_k (1 - x_ik^2) + (1 / n^2) sum_i sum_j prod_k (1 - max(x_ik, x_jk))"
+range_note: "dim >= 1 (dim); points.len() a non-zero multiple of dim and each coordinate in [0, 1], not NaN (points); work n^2 dim"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q9); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Warnock (1972), the closed form"
+    locator: "missing"
+    read: none
+  - source: "scipy.stats.qmc (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only (qmc.discrepancy, method L2-star; scipy gives the root); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits of the closed form, discrepancy.tsv and its _f32 twin; bound k * eps * scale of the row; route S of the generator: exact rational arithmetic and the integral of the local discrepancy (dimension 1 and 2)"
+    test: tests/discrepancy.rs
+  - route: X
+    what: "scipy.stats.qmc.discrepancy (float64), the x column; check |y - x| <= k eps scale + |x - o|"
+    test: tests/discrepancy.rs
+  - route: P
+    what: "the result does not depend on the order of the points; a value >= -bound"
+    test: tests/discrepancy.rs
+types: [f32, f64]

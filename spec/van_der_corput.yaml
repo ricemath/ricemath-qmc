@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: van_der_corput
+module: radical
+status: implemented
+row: seed
+functions: [van_der_corput, unit_from_u64]
+signatures: |
+  pub fn van_der_corput<T: Float>(n: u64) -> T
+  pub fn unit_from_u64<T: Float>(x: u64) -> T
+summary: "the van der Corput sequence (base 2) and the conversion of a 64-bit fixed-point value"
+fixture: points.tsv van_der_corput
+formula: "reverse_bits(n) / 2^64 and x / 2^64, truncated"
+range_note: "every u64; the result is in [0, 1), also for u64::MAX"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q2 and Q4); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "van der Corput (1935)"
+    locator: "missing"
+    read: none
+  - source: "scipy.stats.qmc (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only (qmc.Sobol with d = 1, in Gray-code order); source not read"
+    read: none
+validation:
+  - route: O
+    what: "the exact fraction (Python integers), truncated (design point Q2); the fixture row is the value bit for bit"
+    test: tests/radical.rs
+  - route: X
+    what: "scipy.stats.qmc.Sobol(d=1, scramble=False) at the Gray-code position of n (n < 2^20), and x / 2^64 in float for unit_from_u64; check |y - x| <= 2 eps"
+    test: tests/radical.rs
+  - route: P
+    what: "0 <= y < 1; the first 2^m indices are stratified; equals radical_inverse in base 2"
+    test: tests/radical.rs
+types: [f32, f64]

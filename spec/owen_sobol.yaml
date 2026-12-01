@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: owen_sobol
+module: owen_sobol
+status: planned
+row: OWEN-SCRAMBLED-SOBOL
+functions: [owen_sobol_point]
+signatures: |
+  pub fn owen_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error>
+summary: "the Sobol point of index n with nested uniform scrambling of each coordinate"
+fixture: points.tsv owen_sobol_point
+formula: "out[j] = unit_from_u64(owen_scramble_u64(x_j, dimension_seed(seed, j)))"
+range_note: "1 <= out.len() <= 1000 (out); every n and seed"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q7 and Q8); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Owen (1995)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact fraction (Python integers), truncated (design point Q2); the fixture row is the value bit for bit"
+    test: tests/owen_sobol.rs
+  - route: X
+    what: "the composition of the two routes above (numpy uint64 scrambling, Gray-code Sobol) in the generator"
+    test: tests/owen_sobol.rs
+  - route: P
+    what: "0 <= y < 1; the first 2^m points keep the (t, m, s)-net property of the Sobol points (also checked by the generator)"
+    test: tests/owen_sobol.rs
+types: [f32, f64]

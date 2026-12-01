@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: leaped_halton
+module: permuted
+status: planned
+row: SCRAMBLED-AND-LEAPED-HALTON
+functions: [leaped_halton_point]
+signatures: |
+  pub fn leaped_halton_point<T: Float>(n: u64, leap: u64, out: &mut [T]) -> Result<(), Error>
+summary: "the Halton point of index n * leap"
+fixture: points.tsv leaped_halton_point
+formula: "halton_point(n * leap)"
+range_note: "1 <= out.len() <= 1000 (out); leap >= 1 (leap); n * leap without u64 overflow (n)"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q5); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Kocis and Whiten (1997), the leaped Halton sequence"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact fraction (Python integers), truncated (design point Q2); the fixture row is the value bit for bit"
+    test: tests/permuted.rs
+  - route: X
+    what: "none from a package: route X is the halton_point fixture rows at the index n * leap"
+    test: tests/permuted.rs
+  - route: P
+    what: "0 <= y < 1; equals halton_point at n * leap; leap 1 equals halton_point"
+    test: tests/permuted.rs
+types: [f32, f64]

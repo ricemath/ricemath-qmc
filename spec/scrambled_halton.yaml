@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: scrambled_halton
+module: permuted
+status: planned
+row: SCRAMBLED-AND-LEAPED-HALTON
+functions: [scrambled_radical_inverse, scrambled_halton_point]
+signatures: |
+  pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Result<T, Error>
+  pub fn scrambled_halton_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error>
+summary: "the radical inverse with a random affine permutation of each digit, and the scrambled Halton point"
+fixture: points.tsv scrambled_halton_point
+formula: "sum over i < J of ((a_i d_i + c_i) mod b) b^-(i+1), J the smallest with b^J >= 2^64, (a_i, c_i) from mix64(seed ^ mix64(i)), truncated"
+range_note: "base one of the first 1000 primes (else InvalidInput base); 1 <= out.len() <= 1000 (else InvalidInput out); coordinate j uses dimension_seed(seed, j)"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q5); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Random digit permutations of the Halton sequence, as described in the quasi-Monte Carlo literature (no source read; the affine rule is this crate's own)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact fraction (Python integers), truncated (design point Q2); the fixture row is the value bit for bit"
+    test: tests/permuted.rs
+  - route: X
+    what: "the generator builds the full permutation table of each digit and checks that it is a bijection and gives the same fraction (route S); no package has this rule"
+    test: tests/permuted.rs
+  - route: P
+    what: "0 <= y < 1; the first b^m indices of one base are stratified in b^m intervals; seeds change the points"
+    test: tests/permuted.rs
+types: [f32, f64]

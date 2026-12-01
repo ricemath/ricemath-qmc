@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: sobol_u64
+module: sobol
+status: planned
+row: SOBOL-OWN-DIRECTION-NUMBERS
+functions: [sobol_point_u64]
+signatures: |
+  pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error>
+summary: "the Sobol point of index n as 64-bit fixed-point values (direction numbers of this crate)"
+fixture: integers.tsv sobol_point_u64
+formula: "x_j = XOR of v_(j,k) over the set bits k - 1 of n; v_(j,k) = m_(j,k) << (64 - k); m by the recurrence of the primitive polynomial"
+range_note: "1 <= out.len() <= 1000 (out); every u64 n"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q8); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Sobol (1967), the sequence and its recurrence"
+    locator: "missing"
+    read: none
+  - source: "Bratley and Fox (1988), the recurrence of the direction numbers"
+    locator: "missing"
+    read: none
+  - source: "Joe and Kuo, direction numbers: NOT used and not read (licence not checked; later)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the Python integer implementation, integers.tsv; equal bit for bit"
+    test: tests/sobol.rs
+  - route: X
+    what: "the generator computes the first 1024 points again in Gray-code order (one XOR per step) and checks them (route S); coordinate 0 also against scipy.stats.qmc.Sobol(d=1)"
+    test: tests/sobol.rs
+  - route: P
+    what: "the first 2^m points of the first s coordinates are a (t, m, s)-net in base 2, t = sum of (degree - 1)"
+    test: tests/sobol.rs
+types: [u64]

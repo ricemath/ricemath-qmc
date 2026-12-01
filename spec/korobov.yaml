@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: korobov
+module: lattice
+status: planned
+row: RANK-1-LATTICE-AND-KOROBOV
+functions: [korobov_generator]
+signatures: |
+  pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), Error>
+summary: "the Korobov generating vector (1, a, a^2, ...) modulo N"
+fixture: integers.tsv korobov_generator
+formula: "out[j] = a^j mod N"
+range_note: "N >= 1 (n_points); every a; empty out allowed"
+citations:
+  - source: "The definition of this crate in PLAN.md (design point Q6); written from the mathematics, no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Korobov (1959)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python pow(a, j, N), integers.tsv; equal"
+    test: tests/lattice.rs
+  - route: X
+    what: "none from a package: the test multiplies again in u128"
+    test: tests/lattice.rs
+  - route: P
+    what: "out[j + 1] = out[j] * a mod N; out[0] = 1 mod N"
+    test: tests/lattice.rs
+types: [u64]
