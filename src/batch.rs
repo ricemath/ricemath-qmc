@@ -2,7 +2,10 @@
 //!
 //! Coordinates are exact integer fractions truncated to the output type (design points
 //! Q2 and Q4 of `PLAN.md`). Both functions validate inputs before changing the output.
-#![expect(clippy::indexing_slicing, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use crate::error::{Error, check_out_len};
 use crate::exact::truncate_ratio;

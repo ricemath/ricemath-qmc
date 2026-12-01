@@ -6,7 +6,10 @@
 //! Kuo, so the points differ from other libraries except in coordinate 0. Index `n` is the
 //! natural order (not Gray code). The first `2^m` points of the first `s` coordinates are
 //! a `(t, m, s)`-net in base 2.
-#![expect(clippy::indexing_slicing, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use crate::error::{Error, check_out_len};
 use crate::exact::unit_from_fixed;

@@ -1,5 +1,9 @@
 //! `sobol_point_u64` and `sobol_point` against every fixture row (routes O, X and P; see
 //! `tests/common/mod.rs`).
+#![expect(
+    clippy::float_cmp,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 #[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;

@@ -1,6 +1,10 @@
 //! Checks of the fixture files themselves: each file of a pair holds the same functions and
 //! arguments, every function of the plan has rows, the tolerance factors have their floor,
 //! and the hard cases of `PLAN.md` are there.
+#![expect(
+    clippy::float_cmp,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 #[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;

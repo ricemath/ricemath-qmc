@@ -5,7 +5,13 @@
 //! The crate needs no transcendental function, so it has no `libm` dependency. Every
 //! operation here is exact or correctly rounded in IEEE 754 arithmetic, so a function gives
 //! the same bits on every platform.
-#![expect(trivial_numeric_casts, clippy::cast_lossless, clippy::cast_possible_truncation, clippy::cast_precision_loss, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(
+    trivial_numeric_casts,
+    clippy::cast_lossless,
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
@@ -117,7 +123,10 @@ impl_float!(f32, u32, 149);
 impl_float!(f64, u64, 1074);
 
 #[cfg(test)]
-#[expect(clippy::float_cmp_const, reason = "lint standard v1 baseline: refactory clears it")]
+#[expect(
+    clippy::float_cmp_const,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod tests {
     use super::Float;
 
