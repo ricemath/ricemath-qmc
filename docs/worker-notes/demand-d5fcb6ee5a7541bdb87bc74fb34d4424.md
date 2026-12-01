@@ -8,3 +8,5 @@ Oracle exposed f32 ranking loss at n=1021. Ranking now recomputes f64 prefix pro
 Generated 2166 rows per float type; no near-tie cases dropped. f64 replay, direct-coordinate properties and validation boundary tests pass; f32 replay is running.
 All four focused tests pass in 35.75 seconds; both typed oracle vectors and criteria match. Ruff passes. Gate stopped only on three test string-pattern lint findings; corrected them and rerunning gate.
 Gate lint stages are green. Full suite is running; validation helper was compacted without changing checks to stay within row size limits.
+Full default-feature suite passes CBC in 37.62 seconds. Regenerated data after header wording cleanup; no algorithm or fixture values changed. Awaiting no_std suite and final gate stages.
+Default-feature full suite and validation report pass. no_std suite is running. Latest validation-helper cleanup also passes clippy with warnings denied.
