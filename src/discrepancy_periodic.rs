@@ -68,7 +68,7 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
     let four_thirds = T::from_f64(4.0 / 3.0);
     let mut t1 = T::ONE;
     for _ in 0..dim {
-        t1 *= four_thirds;
+        t1 = t1 * four_thirds;
     }
     t1 = -t1;
 
@@ -79,9 +79,9 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
             let mut prod = T::ONE;
             for (&ak, &bk) in a.iter().zip(b.iter()) {
                 let d = Float::abs(ak - bk);
-                prod *= three_halves - d * (T::ONE - d);
+                prod = prod * (three_halves - d * (T::ONE - d));
             }
-            s2 += prod;
+            s2 = s2 + prod;
         }
     }
     Ok((t1 - T::ZERO) + s2 / (n * n))
@@ -124,7 +124,7 @@ pub fn mixture_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
     let nineteen_twelfths = T::from_f64(19.0 / 12.0);
     let mut t1 = T::ONE;
     for _ in 0..dim {
-        t1 *= nineteen_twelfths;
+        t1 = t1 * nineteen_twelfths;
     }
 
     let five_thirds = T::from_f64(5.0 / 3.0);
@@ -135,9 +135,9 @@ pub fn mixture_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
         for &x in p {
             let u = Float::abs(x - T::HALF);
             let term = (five_thirds - u * quarter) - (u * u) * quarter;
-            prod *= term;
+            prod = prod * term;
         }
-        s1 += prod;
+        s1 = s1 + prod;
     }
 
     let fifteen_eighths = T::from_f64(15.0 / 8.0);
@@ -151,12 +151,12 @@ pub fn mixture_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
                 let d = Float::abs(ak - bk);
                 let ua = Float::abs(ak - T::HALF);
                 let ub = Float::abs(bk - T::HALF);
-                // Left to right, as the module formula writes the kernel.
+                // Subtractions and the final addition, each from the left.
                 let term = (((fifteen_eighths - ua * quarter) - ub * quarter) - d * three_quarters)
                     + (d * d) * T::HALF;
-                prod *= term;
+                prod = prod * term;
             }
-            s2 += prod;
+            s2 = s2 + prod;
         }
     }
     Ok((t1 - two * s1 / n) + s2 / (n * n))
