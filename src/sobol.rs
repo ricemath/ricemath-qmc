@@ -56,12 +56,13 @@ pub(crate) fn direction_numbers(j: usize) -> [u64; 64] {
 
 /// XOR the directions selected by the index bits in the supplied basis.
 pub(crate) fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
-    directions.iter().enumerate().fold(
-        0,
-        |x, (bit, v)| {
-            if n & (1_u64 << bit) != 0 { x ^ v } else { x }
-        },
-    )
+    let mut x = 0;
+    let mut bits = n;
+    while bits != 0 {
+        x ^= directions[bits.trailing_zeros() as usize];
+        bits &= bits - 1;
+    }
+    x
 }
 
 /// The Sobol point of index `n` as 64-bit fixed-point values (`x_j / 2^64`).
