@@ -11,7 +11,10 @@ static NEXT_CASE: AtomicUsize = AtomicUsize::new(0);
 fn check(source: &str) -> Result<Output, Box<dyn Error>> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let case = NEXT_CASE.fetch_add(1, Ordering::Relaxed);
-    let directory = root.join(format!("target/fn-docs-tests/{}-{case}", std::process::id()));
+    let directory = root.join(format!(
+        "target/fn-docs-tests/{}-{case}",
+        std::process::id()
+    ));
     fs::create_dir_all(&directory)?;
     let source_path = directory.join("sample.rs");
     fs::write(&source_path, source)?;
@@ -24,10 +27,13 @@ fn check(source: &str) -> Result<Output, Box<dyn Error>> {
 
 #[test]
 fn given_complete_docs_when_linted_then_pass() -> Result<(), Box<dyn Error>> {
-    let output = check(
-        "/// # Usage\n/// # Examples\n/// # See also\n#[must_use]\npub fn good() {}\n",
-    )?;
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let output =
+        check("/// # Usage\n/// # Examples\n/// # See also\n#[must_use]\npub fn good() {}\n")?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     Ok(())
 }
 
@@ -53,7 +59,9 @@ fn given_result_return_when_linted_then_require_errors() -> Result<(), Box<dyn E
         let output = check(&format!("{docs}/// # Errors\n{signature}"))?;
         assert!(output.status.success());
     }
-    let output = check(&format!("{docs}pub fn consume(value: Result<(), Error>) {{}}"))?;
+    let output = check(&format!(
+        "{docs}pub fn consume(value: Result<(), Error>) {{}}"
+    ))?;
     assert!(output.status.success());
     Ok(())
 }
@@ -83,7 +91,9 @@ fn given_fenced_or_detached_headings_when_linted_then_reject() -> Result<(), Box
     ] {
         let output = check(source)?;
         assert_eq!(output.status.code(), Some(1));
-        assert!(String::from_utf8(output.stdout)?.contains("missing # Usage, # Examples, # See also"));
+        assert!(
+            String::from_utf8(output.stdout)?.contains("missing # Usage, # Examples, # See also")
+        );
     }
     Ok(())
 }
@@ -96,6 +106,10 @@ fn given_crate_when_linted_then_all_public_functions_pass() -> Result<(), Box<dy
         .arg(root.join("tools/lint/check_fn_docs.py"))
         .current_dir(root)
         .output()?;
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
     Ok(())
 }
