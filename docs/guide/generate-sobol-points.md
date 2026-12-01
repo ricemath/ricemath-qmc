@@ -20,10 +20,13 @@ sobol_point(n, &mut point)?;
 for (bits, x) in fixed.iter().zip(point.iter()) {
     assert_eq!(unit_from_u64::<f64>(*bits).to_bits(), x.to_bits());
 }
-assert!(sobol_point(n, &mut [] as &mut [f64]).is_err());
+assert!(sobol_point::<f64>(n, &mut []).is_err());
 assert!(unit_from_u64::<f32>(u64::MAX) < 1.0);
 let mut output = std::io::stdout().lock();
-writeln!(output, "Sobol fixed = {fixed:?}; coordinates = {point:?} (dimensionless)")?;
+writeln!(
+    output,
+    "Sobol fixed = {fixed:?}; coordinates = {point:?} (dimensionless)"
+)?;
 Ok::<(), Box<dyn core::error::Error>>(())
 ```
 

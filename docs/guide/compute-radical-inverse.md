@@ -20,7 +20,10 @@ assert_eq!(x.to_bits(), van_der_corput::<f64>(n).to_bits());
 assert!(van_der_corput::<f32>(u64::MAX) < 1.0);
 assert!(radical_inverse::<f64>(n, 1).is_err());
 let mut output = std::io::stdout().lock();
-writeln!(output, "radical inverse = {num}/{den} = {x} (dimensionless)")?;
+writeln!(
+    output,
+    "radical inverse = {num}/{den} = {x} (dimensionless)"
+)?;
 Ok::<(), Box<dyn core::error::Error>>(())
 ```
 
