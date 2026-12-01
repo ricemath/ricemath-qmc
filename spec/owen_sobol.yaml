@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: owen_sobol
 module: owen_sobol
-status: planned
+status: implemented
 row: OWEN-SCRAMBLED-SOBOL
 functions: [owen_sobol_point]
 signatures: |
