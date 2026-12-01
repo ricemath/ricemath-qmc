@@ -76,7 +76,7 @@ fn point_count<T: Float>(points: &[T], dim: usize) -> Result<usize, Error> {
 fn product_from_one<T: Float>(factor: T, times: usize) -> T {
     let mut value = T::ONE;
     for _ in 0..times {
-        value *= factor;
+        value = value * factor;
     }
     value
 }
@@ -93,18 +93,18 @@ where
     for point in points.chunks(dim) {
         let mut prod = T::ONE;
         for &x in point {
-            prod *= f(x);
+            prod = prod * f(x);
         }
-        s1 += prod;
+        s1 = s1 + prod;
     }
     let mut s2 = T::ZERO;
     for left in points.chunks(dim) {
         for right in points.chunks(dim) {
             let mut prod = T::ONE;
             for (&a, &b) in left.iter().zip(right.iter()) {
-                prod *= g(a, b);
+                prod = prod * g(a, b);
             }
-            s2 += prod;
+            s2 = s2 + prod;
         }
     }
     (s1, s2)
