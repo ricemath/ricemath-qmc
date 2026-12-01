@@ -50,7 +50,7 @@ use crate::primes::PRIMES;
 /// # See also
 ///
 /// - [`radical_inverse`](crate::radical_inverse): no digit scrambling.
-/// - [`scrambled_halton_point`](crate::scrambled_halton_point): all prime-base coordinates.
+/// - [`scrambled_halton_point`]: all prime-base coordinates.
 /// - [`owen_van_der_corput`](crate::owen_van_der_corput): nested base-2 scrambling.
 pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Result<T, Error> {
     if PRIMES.binary_search(&base).is_err() {
@@ -118,9 +118,9 @@ pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Resu
 ///
 /// # See also
 ///
-/// - [`halton_point`](crate::halton_point): no scrambling.
-/// - [`scrambled_radical_inverse`](crate::scrambled_radical_inverse): one chosen prime base.
-/// - [`leaped_halton_point`](crate::leaped_halton_point): index stride instead of scrambling.
+/// - [`halton_point`]: no scrambling.
+/// - [`scrambled_radical_inverse`]: one chosen prime base.
+/// - [`leaped_halton_point`]: index stride instead of scrambling.
 pub fn scrambled_halton_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (j, (slot, &base)) in out.iter_mut().zip(PRIMES.iter()).enumerate() {
@@ -195,8 +195,8 @@ fn radical_inverse_wide(index: u128, base: u32) -> Option<(u128, u128)> {
 ///
 /// # See also
 ///
-/// - [`halton_point`](crate::halton_point): consecutive indices.
-/// - [`scrambled_halton_point`](crate::scrambled_halton_point): digit scrambling.
+/// - [`halton_point`]: consecutive indices.
+/// - [`scrambled_halton_point`]: digit scrambling.
 /// - [`halton_points`](crate::halton_points): a batch of plain points.
 pub fn leaped_halton_point<T: Float>(n: u64, leap: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
