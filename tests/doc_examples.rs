@@ -63,26 +63,16 @@ fn readme_rust_blocks_match_executable_tests() {
 #[test]
 fn guide_rust_blocks_match_executable_tests() {
     // Given each guide, when its Rust blocks are read, then each matches a runnable test.
-    let guides = [
-        (
-            "compute_radical_inverse",
-            include_str!("../docs/guide/compute-radical-inverse.md"),
-        ),
-        (
-            "generate_halton_and_hammersley_points",
-            include_str!("../docs/guide/generate-halton-and-hammersley-points.md"),
-        ),
-        (
-            "generate_sobol_points",
-            include_str!("../docs/guide/generate-sobol-points.md"),
-        ),
-        (
-            "generate_rank_1_lattice_points",
-            include_str!("../docs/guide/generate-rank-1-lattice-points.md"),
-        ),
-    ];
+    let guide_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    let guides = std::fs::read_dir(guide_dir).unwrap();
     let source = include_str!("doc_examples.rs");
-    for (page, guide) in guides {
+    for entry in guides {
+        let path = entry.unwrap().path();
+        if path.extension().and_then(|s| s.to_str()) != Some("md") {
+            continue;
+        }
+        let page = path.file_stem().unwrap().to_str().unwrap().replace('-', "_");
+        let guide = std::fs::read_to_string(&path).unwrap();
         assert!(guide.lines().count() <= 70, "guide too long: {page}");
         let mut count = 0;
         for (index, block) in guide.split("```rust\n").skip(1).enumerate() {
@@ -101,7 +91,9 @@ fn guide_rust_blocks_match_executable_tests() {
             );
             count += 1;
         }
-        assert!(count > 0, "guide needs a runnable example: {page}");
+        if page != "index" {
+            assert!(count > 0, "guide needs a runnable example: {page}");
+        }
     }
 }
 
@@ -191,4 +183,47 @@ fn generate_rank_1_lattice_points_block_1() -> Result<(), Box<dyn core::error::E
         "generator = {generator:?}; lattice = {point:?}; shifted = {shifted:?}"
     )?;
     Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn readme_and_guide_links_resolve() {
+    // Given README and guides, when following each inline link, then its local target exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    pages.extend(
+        std::fs::read_dir(root.join("docs/guide"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path()),
+    );
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            assert!(!target.contains("://"), "external link in {}", page.display());
+            let file = target.split('#').next().unwrap();
+            let resolved = page.parent().unwrap().join(file).canonicalize();
+            assert!(
+                resolved.as_ref().is_ok_and(|path| path.starts_with(root)),
+                "unresolved repository link in {}: {target}",
+                page.display()
+            );
+        }
+    }
+}
+
+#[test]
+fn guide_index_covers_readme_task_groups_and_questions() {
+    // Given README task groups, when opening the guide index, then each has a page and question map.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let groups = readme.split("## What you can compute\n").nth(1).unwrap();
+    let groups = groups.split("\n## ").next().unwrap();
+    let questions = index.split("## Which function do I need?").nth(1).unwrap();
+    for link in groups.split("](docs/guide/").skip(1) {
+        let target = link.split(')').next().unwrap();
+        assert!(root.join("docs/guide").join(target).is_file());
+        assert!(index.contains(&format!("]({target})")), "unlisted group: {target}");
+        assert!(questions.contains(&format!("]({target})")), "unmapped group: {target}");
+    }
 }
