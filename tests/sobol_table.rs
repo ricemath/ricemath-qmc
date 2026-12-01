@@ -84,11 +84,18 @@ fn random_indices_match_legacy_and_batch() -> Result<(), Error> {
                 .zip(new_f)
                 .all(|(x, y)| x.to_bits() == y.to_bits())
         );
-        let mut point = [0.0_f64; 16];
-        let mut batch = point;
-        sobol_point_with(&table, n, &mut point)?;
-        sobol_points_with(&table, n, 1, &mut batch)?;
-        assert_eq!(point.map(f64::to_bits), batch.map(f64::to_bits));
+        let start = n.min(u64::MAX - 1);
+        let mut batch = [0.0_f64; 32];
+        sobol_points_with(&table, start, 2, &mut batch)?;
+        for (index, row) in (start..=start + 1).zip(batch.chunks_exact(16)) {
+            let mut point = [0.0_f64; 16];
+            sobol_point_with(&table, index, &mut point)?;
+            assert!(
+                row.iter()
+                    .zip(point)
+                    .all(|(x, y)| x.to_bits() == y.to_bits())
+            );
+        }
     }
     Ok(())
 }
