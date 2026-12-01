@@ -2,3 +2,5 @@ I will inspect the repository rules and the existing Owen implementation and tes
 The task continues an already merged change and specifies a base-2 stratification test correction.
 I will keep changes within the row files and this required progress note.
 I will run the focused Rust tests and the declared project gate, then record the results.
+Reproduced the existing failure at seed 77, m 10; all fixture replays passed. Replaced the tolerance-based stratification check with the exact base-2 net helper while keeping the exact floor-bin assertion; focused tests and gate are next.
+All six focused tests pass in 0.12 s. The gate stopped at Clippy: the existing Owen test file has unhandled shared-helper dead-code warnings and numeric cast lints; checking the repository lint baseline before choosing an in-scope fix.
