@@ -39,9 +39,6 @@ use crate::error::Error;
 use crate::exact::truncate_ratio;
 use crate::float::Float;
 
-/// `2^64` as `f64`. Exact: `2^63` is a power of two, and doubling it stays exact.
-const TWO_64: f64 = (1_u64 << 63) as f64 * 2.0;
-
 /// The point `n` of a rank-1 lattice rule with `n_points` points and generating vector
 /// `generator`.
 ///
@@ -102,7 +99,11 @@ pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), E
     let modulus = u128::from(n_points);
     let mut value = 1_u128 % modulus;
     for slot in out.iter_mut() {
-        *slot = value as u64;
+        // The remainder is below the u64 modulus, so this conversion always fits.
+        *slot = u64::try_from(value).map_err(|_| Error::InvalidInput {
+            name: "n_points",
+            reason: "modular remainder must fit in u64",
+        })?;
         value = (value * u128::from(a)) % modulus;
     }
     Ok(())
@@ -212,8 +213,19 @@ fn residue(n: u64, n_points: u64, g: u64) -> u128 {
 fn shifted_numerator<T: Float>(r: u128, shift: T, n_points: u64) -> u128 {
     let n = u128::from(n_points);
     let m = n << 64;
-    let d = (shift.to_f64() * TWO_64) as u64;
+    // For a normal f64, shift * 2^64 is significand * 2^(exponent - 1011).
+    // Smaller exponents (including subnormals and signed zero) truncate to zero.
+    let bits = shift.to_f64().to_bits();
+    let exponent = (bits >> 52) & 0x7ff;
+    let significand = u128::from((bits & ((1_u64 << 52) - 1)) | (1_u64 << 52));
+    let d = if exponent < 959 {
+        0
+    } else if exponent < 1011 {
+        significand >> (1011 - exponent)
+    } else {
+        significand << (exponent - 1011)
+    };
     let a = r << 64;
-    let b = u128::from(d) * n;
+    let b = d * n;
     if a < m - b { a + b } else { a - (m - b) }
 }

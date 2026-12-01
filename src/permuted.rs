@@ -183,7 +183,10 @@ pub fn leaped_halton_point<T: Float>(n: u64, leap: u64, out: &mut [T]) -> Result
         });
     }
     for (slot, &base) in out.iter_mut().zip(PRIMES.iter()) {
-        let (num, den) = radical_inverse_wide(index, base).expect("denominator checked");
+        let (num, den) = radical_inverse_wide(index, base).ok_or(Error::InvalidInput {
+            name: "n",
+            reason: "n * leap is too large",
+        })?;
         *slot = truncate_ratio(num, den);
     }
     Ok(())
