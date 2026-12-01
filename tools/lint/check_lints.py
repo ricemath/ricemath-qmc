@@ -1,16 +1,16 @@
-CONFIGS = {'.cargo/config.toml': '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n', 'tools/lint/clippy.toml': 'cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nallow-expect-in-tests = true\nallow-panic-in-tests = true\nallow-indexing-slicing-in-tests = true\nallow-print-in-tests = true\n', 'tools/lint/ruff.toml': 'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n', 'tools/lint/clang-tidy.yaml': "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\nWarningsAsErrors: '*'\nHeaderFilterRegex: 'capi/'\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 20\n  readability-function-size.LineThreshold: 80\n", 'tools/lint/tsconfig.lint.json': '{\n  "compilerOptions": {\n    "strict": true,\n    "allowJs": true,\n    "checkJs": true,\n    "noEmit": true,\n    "noUnusedLocals": true,\n    "noUnusedParameters": true,\n    "noImplicitReturns": true,\n    "noFallthroughCasesInSwitch": true,\n    "exactOptionalPropertyTypes": true,\n    "noImplicitOverride": true,\n    "target": "es2022",\n    "lib": [\n      "es2022",\n      "dom"\n    ],\n    "module": "nodenext",\n    "moduleResolution": "nodenext",\n    "types": []\n  },\n  "include": [\n    "../../wasm/js/*.js",\n    "../../wasm/js/*.d.ts"\n  ]\n}\n'}
+CONFIGS = {".cargo/config.toml": '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n', "tools/lint/clippy.toml": "cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nallow-expect-in-tests = true\nallow-panic-in-tests = true\nallow-indexing-slicing-in-tests = true\nallow-print-in-tests = true\n", "tools/lint/ruff.toml": 'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n', "tools/lint/clang-tidy.yaml": "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\nWarningsAsErrors: '*'\nHeaderFilterRegex: 'capi/'\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 20\n  readability-function-size.LineThreshold: 80\n", "tools/lint/tsconfig.lint.json": '{\n  "compilerOptions": {\n    "strict": true,\n    "allowJs": true,\n    "checkJs": true,\n    "noEmit": true,\n    "noUnusedLocals": true,\n    "noUnusedParameters": true,\n    "noImplicitReturns": true,\n    "noFallthroughCasesInSwitch": true,\n    "exactOptionalPropertyTypes": true,\n    "noImplicitOverride": true,\n    "target": "es2022",\n    "lib": [\n      "es2022",\n      "dom"\n    ],\n    "module": "nodenext",\n    "moduleResolution": "nodenext",\n    "types": []\n  },\n  "include": [\n    "../../wasm/js/*.js",\n    "../../wasm/js/*.d.ts"\n  ]\n}\n'}
 TABLES = '[workspace.lints.rust]\nrust_2018_idioms = { level = "deny", priority = -1 }\nmissing_docs = "deny"\nmissing_debug_implementations = "deny"\nunreachable_pub = "deny"\ntrivial_casts = "deny"\ntrivial_numeric_casts = "deny"\nunused_qualifications = "deny"\nunsafe_op_in_unsafe_fn = "deny"\n\n[workspace.lints.clippy]\nall = { level = "deny", priority = -1 }\npedantic = { level = "deny", priority = -1 }\nmany_single_char_names = "allow"\nallow_attributes = "deny"\nallow_attributes_without_reason = "deny"\ncognitive_complexity = "deny"\ndbg_macro = "deny"\nexpect_used = "deny"\nfloat_cmp_const = "deny"\nindexing_slicing = "deny"\nlossy_float_literal = "deny"\nmultiple_unsafe_ops_per_block = "deny"\npanic = "deny"\nprint_stderr = "deny"\nprint_stdout = "deny"\nstd_instead_of_core = "deny"\ntodo = "deny"\nundocumented_unsafe_blocks = "deny"\nunimplemented = "deny"\nunreachable = "deny"\nunwrap_used = "deny"\n'
 
 import argparse
 import collections
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
 import tomllib
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SKIP = {"target", ".git", "node_modules"}
@@ -31,7 +31,7 @@ def significant(text):
 
 def rust_attributes(text):
     """Extract complete attributes, ignoring comments and ordinary string literals."""
-    token = re.compile(r'//[^\n]*|/\*.*?\*/|r(\#*)".*?"\1|"(?:\\.|[^"\\])*"|#\s*!?\s*\[', re.S)
+    token = re.compile(r'//[^\n]*|/\*.*?\*/|r(\#*)".*?"\1|"(?:\\.|[^"\\])*"|#\s*!?\s*\[', re.DOTALL)
     position = 0
     while match := token.search(text, position):
         position = match.end()
@@ -41,7 +41,7 @@ def rust_attributes(text):
         start = position
         while position < len(text) and depth:
             if text[position] == '"':
-                string = re.match(r'"(?:\\.|[^"\\])*"', text[position:], re.S)
+                string = re.match(r'"(?:\\.|[^"\\])*"', text[position:], re.DOTALL)
                 if string:
                     position += string.end()
                     continue
@@ -81,7 +81,7 @@ def check(root):
         expected = tomllib.loads(TABLES)["workspace"]["lints"]
         if cargo.get("workspace", {}).get("lints") != expected:
             fault("Cargo.toml", "workspace lint tables differ from standard v1")
-        sections = re.findall(r'(?ms)^\[workspace\.lints\.(?:rust|clippy)\]\n.*?(?=^\[|\Z)', read("Cargo.toml"))
+        sections = re.findall(r"(?ms)^\[workspace\.lints\.(?:rust|clippy)\]\n.*?(?=^\[|\Z)", read("Cargo.toml"))
         if significant("\n".join(sections)) != significant(TABLES):
             fault("Cargo.toml", "workspace lint table text or order differs")
         for path in files(root):
@@ -89,7 +89,7 @@ def check(root):
                 name = path.relative_to(root).as_posix()
                 if toml(name).get("lints") != {"workspace": True}:
                     fault(name, "expected only [lints] workspace = true")
-        if not re.search(r'^#!\[forbid\(unsafe_code\)\]$', read("src/lib.rs"), re.M):
+        if not re.search(r"^#!\[forbid\(unsafe_code\)\]$", read("src/lib.rs"), re.MULTILINE):
             fault("src/lib.rs", "missing forbid(unsafe_code)")
         for name, expected_text in CONFIGS.items():
             actual = read(name)
@@ -105,20 +105,20 @@ def check(root):
             text = path.read_text(encoding="utf-8")
             if path.suffix == ".rs":
                 for attribute in rust_attributes(text):
-                    if re.search(r'\ballow\s*\(', attribute):
+                    if re.search(r"\ballow\s*\(", attribute):
                         fault(name, "allow attribute is forbidden")
-                    for match in re.finditer(r'\bexpect\s*\((.*?)\)', attribute, re.S):
+                    for match in re.finditer(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
                         body = match.group(1)
                         if not re.search(r'\breason\s*=\s*"', body):
                             fault(name, "expect attribute needs a reason string")
-                        lints = re.split(r'\breason\s*=', body)[0]
+                        lints = re.split(r"\breason\s*=", body)[0]
                         counts[name] += len([lint for lint in lints.split(",") if lint.strip()])
-            if path.suffix == ".py" and re.search(r'#\s*noqa\b', text, re.I):
+            if path.suffix == ".py" and re.search(r"#\s*noqa\b", text, re.IGNORECASE):
                 fault(name, "noqa comment is forbidden")
             # Suppression markers are comments in C, C++, Go and JavaScript sources.
             if path.suffix in {".rs", ".c", ".h", ".cpp", ".hpp", ".js", ".mjs", ".go"}:
-                comments = re.findall(r'//[^\n]*|/\*.*?\*/', text, re.S)
-                counts[name] += sum(len(re.findall(r'\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:', comment)) for comment in comments)
+                comments = re.findall(r"//[^\n]*|/\*.*?\*/", text, re.DOTALL)
+                counts[name] += sum(len(re.findall(r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:", comment)) for comment in comments)
         counts = {name: count for name, count in counts.items() if count}
         baseline = {}
         for line in significant(read("tools/lint/baseline.txt")):
@@ -149,7 +149,7 @@ def self_test():
         if faults:
             return faults
         mutations = [
-            ("src/lib.rs", lambda text: text + '\n#[allow(dead_code)]\nfn lint_probe() {}\n'),
+            ("src/lib.rs", lambda text: text + "\n#[allow(dead_code)]\nfn lint_probe() {}\n"),
             ("Cargo.toml", lambda text: text.replace('pedantic = { level = "deny", priority = -1 }', 'pedantic = "warn"')),
             ("src/lint_probe.rs", lambda text: text + '#[expect(clippy::unwrap_used, reason = "x")]\nfn lint_probe() {}\n'),
         ]
