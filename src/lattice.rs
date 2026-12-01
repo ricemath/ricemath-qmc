@@ -151,7 +151,7 @@ pub fn shifted_lattice_point<T: Float>(
         });
     }
     for &s in shift {
-        if !s.is_finite() || s < T::ZERO || !(s < T::ONE) {
+        if !s.is_finite() || s < T::ZERO || s >= T::ONE {
             return Err(Error::InvalidInput {
                 name: "shift",
                 reason: "must be finite and in [0, 1)",
