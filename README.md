@@ -11,7 +11,7 @@ Quasi-Monte Carlo (QMC) sampling in Rust for engineers and scientists: compute d
 - [Scramble quasi-Monte Carlo points](docs/guide/scramble-quasi-monte-carlo-points.md) with affine Halton digits or hash-based Owen scrambling.
 - [Compute point-set discrepancy](docs/guide/compute-point-set-discrepancy.md): squared L2-star (Warnock), centered, wrap-around and mixture discrepancies.
 
-These guide links reserve names for the next documentation rows; the guide pages are not present yet.
+Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a task page.
 The function index and input rules below describe the available API.
 
 ## Install and generate Halton points
