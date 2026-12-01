@@ -260,6 +260,11 @@ pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Resul
 /// with `i` starting at one, computes `1/(2n) + max_i |x_i - (2i-1)/(2n)|`.
 /// Uses no allocation; sorting costs O(n log n).
 ///
+/// # Usage
+///
+/// Pass the points and a work slice of at least `n` slots. Use it to check
+/// a one-dimensional sequence against the uniform distribution.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `"points"` for empty input, NaN or
@@ -273,6 +278,11 @@ pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Resul
 /// let d = star_discrepancy_1d(&[0.25_f64, 0.75], &mut [0.0; 2]).unwrap();
 /// assert_eq!(d, 0.25);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::star_discrepancy_2d`]: the two-dimensional star discrepancy.
+/// - [`crate::l2_star_discrepancy_squared`]: the L2 measure for any dimension.
 pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, Error> {
     let n = point_count(points, 1)?;
     let work = star_work(work, points.len())?;
@@ -300,6 +310,11 @@ pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
 /// with `<=`; open uses `<`. The first `2n` work slots hold sorted x and y
 /// coordinates. Work is O(n^3), with no allocation.
 ///
+/// # Usage
+///
+/// Pass interleaved `(x, y)` points and a work slice of at least `2n` slots.
+/// Use it for small point sets only, because the cost grows with n cubed.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `"points"` for empty or odd-length
@@ -313,6 +328,11 @@ pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
 /// let d = star_discrepancy_2d(&[0.5_f64, 0.5], &mut [0.0; 2]).unwrap();
 /// assert_eq!(d, 0.75);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::star_discrepancy_1d`]: the one-dimensional star discrepancy.
+/// - [`crate::l2_star_discrepancy_squared`]: the L2 measure for any dimension.
 pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, Error> {
     let n = point_count(points, 2)?;
     let work = star_work(work, points.len())?;
