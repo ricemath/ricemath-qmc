@@ -40,7 +40,7 @@ fn scrambling_keeps_the_net_property() {
                 clippy::cast_sign_loss,
                 reason = "y is in [0, 1), so y * 2^64 is in the range of u64"
             )]
-            points.extend(out.map(|y| (y * 18_446_744_073_709_551_616.0) as u64));
+            points.extend(out.map(|y| (y * 2.0_f64.powi(64)) as u64));
         }
         // t = 1 for s = 3; a net of 2^m points needs t <= m.
         assert!(common::is_net_base2(&points, 3, m, 1), "m {m}");
