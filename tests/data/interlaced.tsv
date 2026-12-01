@@ -1,12 +1,14 @@
 # generator: tools/oracle/gen_interlaced.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
 # file: u64 and f64 interlaced Sobol points; 8642 rows
-# one row per output coordinate j; error rows have j '-' and the error 'invalid:<name>' (Error::InvalidInput)
+# one row per output coordinate j; error rows have j '-' and the error 'invalid:<name>'
 # arguments: n (index), dim (the length of out), a (alpha); case and b: not used
-# output coordinate j interlaces the Sobol coordinates j*alpha .. j*alpha+alpha-1 of point n: bit b (0 = most significant) of component i goes to bit alpha*b+i; the top 64 bits are kept
+# output coordinate j interlaces the Sobol coordinates j*alpha .. j*alpha+alpha-1 of point n
+# bit b (0 = most significant) of component i goes to bit alpha*b+i; the top 64 bits are kept
 # o: u64 rows: the integer; float rows: the largest value of the type not above o_u64 / 2^64
 # exact: num/den of a float row (route O, Python integers); '-' for u64 and error rows
 # ulps 0: route O check y == o bit for bit; route P check: 0 <= y < 1
-# x (route X, numpy uint64 bit operations): u64 rows: equal to o; float rows: |y - x| <= 2 eps of the type
+# x (route X, numpy uint64 bit operations): u64 rows: equal to o
+# x of float rows: the numpy integer over 2^64 as f64; |y - x| <= 2 eps of the type
 function	case	n	dim	a	b	j	o	exact	ulps	x	error
 interlaced_sobol_point_u64	-	0	1	1	-	0	0	-	0	0	-
 interlaced_sobol_point	-	0	1	1	-	0	0.0	0/18446744073709551616	0	0.0	-
