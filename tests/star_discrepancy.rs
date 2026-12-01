@@ -1,6 +1,10 @@
 //! Star discrepancy oracle replay and geometric properties for both float types.
-use ricemath_qmc::discrepancy::{l2_star_discrepancy_squared, star_discrepancy_1d, star_discrepancy_2d};
-use ricemath_qmc::{Error, Float, halton_point, hammersley_point, lattice_point, sobol_point, van_der_corput};
+use ricemath_qmc::discrepancy::{
+    l2_star_discrepancy_squared, star_discrepancy_1d, star_discrepancy_2d,
+};
+use ricemath_qmc::{
+    Error, Float, halton_point, hammersley_point, lattice_point, sobol_point, van_der_corput,
+};
 
 fn points<T: Float>(set: &str, n: u32, dim: usize) -> Vec<T> {
     let mut points = vec![T::ZERO; n as usize * dim];
@@ -13,7 +17,7 @@ fn points<T: Float>(set: &str, n: u32, dim: usize) -> Vec<T> {
             "hammersley" => hammersley_point(i, u64::from(n), row).unwrap(),
             "lattice" => lattice_point(i, u64::from(n), &[1, 3][..dim], row).unwrap(),
             "equal" => row.fill(T::HALF),
-            "zero" => {},
+            "zero" => {}
             _ => panic!("unknown set {set}"),
         }
     }
@@ -25,9 +29,15 @@ fn replay<T: Float>(data: &str) {
     let mut errors = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let cols: Vec<_> = line.split_whitespace().collect();
-        if cols[0] == "function" { continue; }
+        if cols[0] == "function" {
+            continue;
+        }
         let dim = if cols[0].ends_with("1d") { 1 } else { 2 };
-        let run = if dim == 1 { star_discrepancy_1d::<T> } else { star_discrepancy_2d::<T> };
+        let run = if dim == 1 {
+            star_discrepancy_1d::<T>
+        } else {
+            star_discrepancy_2d::<T>
+        };
         if cols[1].starts_with("error_") {
             let mut p = vec![T::HALF; dim];
             match cols[1] {
@@ -37,14 +47,18 @@ fn replay<T: Float>(data: &str) {
                 "error_low" => p[0] = T::from_f64(-0.1),
                 "error_high" => p[0] = T::from_f64(1.1),
                 "error_infinity" => p[0] = T::from_f64(f64::INFINITY),
-                "error_work" => {},
+                "error_work" => {}
                 _ => panic!("unknown error"),
             }
             let mut work = vec![T::ZERO; if cols[1] == "error_work" { 0 } else { p.len() }];
             let err = run(&p, &mut work).unwrap_err();
             assert!(match err {
                 Error::InvalidInput { name: "points", .. } => cols[1] != "error_work",
-                Error::LengthMismatch { name: "work", expected, got } => expected == p.len() && got == 0,
+                Error::LengthMismatch {
+                    name: "work",
+                    expected,
+                    got,
+                } => expected == p.len() && got == 0,
                 _ => false,
             });
             errors += 1;
@@ -60,21 +74,29 @@ fn replay<T: Float>(data: &str) {
         let bound = k * T::EPSILON.to_f64() * scale;
         assert!((d - o).abs() <= bound, "{line}: {d} vs {o}");
         assert!(d * d + bound >= l2_star_discrepancy_squared(&p, dim).unwrap().to_f64());
-        if dim == 1 { assert!(d + bound >= 0.5 / f64::from(n)); }
+        if dim == 1 {
+            assert!(d + bound >= 0.5 / f64::from(n));
+        }
         rows += 1;
     }
     assert_eq!((rows, errors), (1792, 13));
 }
 
 #[test]
-fn replay_f64() { replay::<f64>(include_str!("data/star.tsv")); }
+fn replay_f64() {
+    replay::<f64>(include_str!("data/star.tsv"));
+}
 #[test]
-fn replay_f32() { replay::<f32>(include_str!("data/star_f32.tsv")); }
+fn replay_f32() {
+    replay::<f32>(include_str!("data/star_f32.tsv"));
+}
 
 #[test]
 fn midpoints_and_single_point() {
     for n in 1..=128_u32 {
-        let p: Vec<_> = (0..n).map(|i| f64::from(2 * i + 1) / f64::from(2 * n)).collect();
+        let p: Vec<_> = (0..n)
+            .map(|i| f64::from(2 * i + 1) / f64::from(2 * n))
+            .collect();
         let d = star_discrepancy_1d(&p, &mut vec![0.0; p.len()]).unwrap();
         assert!((d - 0.5 / f64::from(n)).abs() < 1e-15);
     }
