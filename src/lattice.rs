@@ -1,18 +1,8 @@
 //! Rank-1 lattice rules: the points `frac(n g / N)`, the Korobov generating vector, and the
 //! random shift.
 //!
-//! Status: planned. Row `RANK-1-LATTICE-AND-KOROBOV` writes this module and its test file
-//! `tests/lattice.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn lattice_point<T: Float>(n: u64, n_points: u64, generator: &[u64], out: &mut [T]) -> Result<(), Error>
-//! pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), Error>
-//! pub fn shifted_lattice_point<T: Float>(n: u64, n_points: u64, generator: &[u64], shift: &[T], out: &mut [T]) -> Result<(), Error>
-//! ```
+//! Design point Q6 (`PLAN.md`). Row `RANK-1-LATTICE-AND-KOROBOV` (test file
+//! `tests/lattice.rs`).
 //!
 //! | Spec | Functions | Fixture |
 //! |---|---|---|
@@ -20,8 +10,8 @@
 //! | `spec/korobov.yaml` | `korobov_generator` | `integers.tsv korobov_generator` |
 //! | `spec/shifted_lattice.yaml` | `shifted_lattice_point` | `points.tsv shifted_lattice_point` |
 //!
-//! Method (design point Q6 of `PLAN.md`; the fixture rows are exact, so follow it exactly).
-//! Write `N` for `n_points`. All products are formed in `u128`, so nothing overflows.
+//! Method (design point Q6 of `PLAN.md`). Below, `N` is `n_points`. All products are formed
+//! in `u128`, so nothing overflows.
 //!
 //! `lattice_point`: input checks in this order: `N >= 1`, else
 //! `Error::InvalidInput { name: "n_points", .. }`; `out.len() >= 1`, else `InvalidInput`
@@ -44,3 +34,186 @@
 //! overflow as `a = r_j * 2^64`, `b = D_j * N` (both below `M`), `num = a + b` when
 //! `a < M - b`, else `a - (M - b)`. Then `out[j] = truncate_ratio(num, M)`: the exact value
 //! of `frac(n g_j / N + D_j / 2^64)`, truncated.
+
+use crate::error::Error;
+use crate::exact::truncate_ratio;
+use crate::float::Float;
+
+/// `2^64` as `f64`. Exact: `2^63` is a power of two, and doubling it stays exact.
+const TWO_64: f64 = (1_u64 << 63) as f64 * 2.0;
+
+/// The point `n` of a rank-1 lattice rule with `n_points` points and generating vector
+/// `generator`.
+///
+/// Coordinate `j` is `((n mod N) * (generator[j] mod N) mod N) / N`, with `N = n_points`,
+/// truncated to `T` (design point Q2). The product is formed in `u128`. Every `n` is
+/// allowed: the point set has period `N`, and each coordinate is in `[0, 1)`.
+///
+/// `n_points` must be at least 1. `out.len()` must be at least 1. `generator.len()` must
+/// equal `out.len()`. A failed check does not change `out`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"n_points"` when `n_points` is 0, or `"out"` when `out` is
+/// empty. [`Error::LengthMismatch`] `"generator"` when `generator` and `out` differ in
+/// length.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_qmc::lattice::lattice_point;
+/// let mut p = [0.0_f64; 2];
+/// lattice_point(1, 4, &[1, 3], &mut p).unwrap();
+/// assert_eq!(p, [0.25, 0.75]);
+/// ```
+pub fn lattice_point<T: Float>(
+    n: u64,
+    n_points: u64,
+    generator: &[u64],
+    out: &mut [T],
+) -> Result<(), Error> {
+    check_lattice(n_points, generator, out.len())?;
+    for (slot, &g) in out.iter_mut().zip(generator.iter()) {
+        *slot = truncate_ratio(residue(n, n_points, g), u128::from(n_points));
+    }
+    Ok(())
+}
+
+/// The Korobov generating vector `(1, a, a^2, ...) modulo n_points`.
+///
+/// `out[j] = a^j mod n_points`, so `out[0] = 1 mod n_points`. Each later entry is the
+/// previous entry times `a`, modulo `n_points`, with the product formed in `u128`. An empty
+/// `out` is allowed and writes nothing. Every `a` is allowed. `n_points` must be at least 1.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"n_points"` when `n_points` is 0. `out` is not changed then.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_qmc::lattice::korobov_generator;
+/// let mut g = [0_u64; 3];
+/// korobov_generator(76, 1021, &mut g).unwrap();
+/// assert_eq!(g, [1, 76, 671]);
+/// ```
+pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), Error> {
+    check_n_points(n_points)?;
+    let modulus = u128::from(n_points);
+    let mut value = 1_u128 % modulus;
+    for slot in out.iter_mut() {
+        *slot = value as u64;
+        value = (value * u128::from(a)) % modulus;
+    }
+    Ok(())
+}
+
+/// The point `n` of a rank-1 lattice rule with a shift modulo 1.
+///
+/// The shift is first the 64-bit fixed-point value `D_j = floor(shift[j] * 2^64)`, formed
+/// as `(shift[j].to_f64() * 2^64) as u64` (bits of the shift below `2^-64` are dropped).
+/// With `r_j = ((n mod N) * (generator[j] mod N)) mod N` and `M = N * 2^64`, coordinate
+/// `j` is `(r_j * 2^64 + D_j * N) mod M` over `M`, truncated to `T`: the exact value of
+/// `frac(n * generator[j] / N + D_j / 2^64)`. The sum modulo `M` does not overflow `u128`.
+/// Each coordinate is in `[0, 1)`.
+///
+/// The checks of [`lattice_point`] come first. Then `shift.len()` must equal `out.len()`,
+/// and each shift must be finite and in `[0, 1)` (`-0.0` counts as 0). A failed check does
+/// not change `out`.
+///
+/// # Errors
+///
+/// The errors of [`lattice_point`]. [`Error::LengthMismatch`] `"shift"` when `shift` and
+/// `out` differ in length. [`Error::InvalidInput`] `"shift"` when a shift is not finite or
+/// not in `[0, 1)`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_qmc::lattice::shifted_lattice_point;
+/// let mut p = [0.0_f64; 1];
+/// shifted_lattice_point(0, 4, &[1], &[0.25], &mut p).unwrap();
+/// assert_eq!(p, [0.25]);
+/// ```
+pub fn shifted_lattice_point<T: Float>(
+    n: u64,
+    n_points: u64,
+    generator: &[u64],
+    shift: &[T],
+    out: &mut [T],
+) -> Result<(), Error> {
+    check_lattice(n_points, generator, out.len())?;
+    if shift.len() != out.len() {
+        return Err(Error::LengthMismatch {
+            name: "shift",
+            expected: out.len(),
+            got: shift.len(),
+        });
+    }
+    for &s in shift {
+        if !s.is_finite() || s < T::ZERO || s >= T::ONE {
+            return Err(Error::InvalidInput {
+                name: "shift",
+                reason: "must be finite and in [0, 1)",
+            });
+        }
+    }
+    let modulus = u128::from(n_points) << 64;
+    for (slot, (&g, &s)) in out.iter_mut().zip(generator.iter().zip(shift.iter())) {
+        *slot = truncate_ratio(
+            shifted_numerator(residue(n, n_points, g), s, n_points),
+            modulus,
+        );
+    }
+    Ok(())
+}
+
+/// `n_points >= 1`, else [`Error::InvalidInput`] `"n_points"`.
+fn check_n_points(n_points: u64) -> Result<(), Error> {
+    if n_points == 0 {
+        Err(Error::InvalidInput {
+            name: "n_points",
+            reason: "must be at least 1",
+        })
+    } else {
+        Ok(())
+    }
+}
+
+/// The checks of `lattice_point`, in order. A failure means the caller writes nothing.
+fn check_lattice(n_points: u64, generator: &[u64], out_len: usize) -> Result<(), Error> {
+    check_n_points(n_points)?;
+    if out_len == 0 {
+        return Err(Error::InvalidInput {
+            name: "out",
+            reason: "the length (the dimension) must be at least 1",
+        });
+    }
+    if generator.len() != out_len {
+        return Err(Error::LengthMismatch {
+            name: "generator",
+            expected: out_len,
+            got: generator.len(),
+        });
+    }
+    Ok(())
+}
+
+/// `((n mod N) * (g mod N)) mod N`, with the product in `u128`. `n_points >= 1`.
+fn residue(n: u64, n_points: u64, g: u64) -> u128 {
+    let modulus = u128::from(n_points);
+    (u128::from(n % n_points) * u128::from(g % n_points)) % modulus
+}
+
+/// `(r * 2^64 + D * N) mod (N * 2^64)`, `D = floor(shift * 2^64)`.
+///
+/// `a = r * 2^64` and `b = D * N` are below `M`, and `a + b` can pass `u128::MAX`. The sum
+/// modulo `M` is `a + b` when `a < M - b`, otherwise `a - (M - b)`.
+fn shifted_numerator<T: Float>(r: u128, shift: T, n_points: u64) -> u128 {
+    let n = u128::from(n_points);
+    let m = n << 64;
+    let d = (shift.to_f64() * TWO_64) as u64;
+    let a = r << 64;
+    let b = u128::from(d) * n;
+    if a < m - b { a + b } else { a - (m - b) }
+}
