@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: embedded_lattice
+module: lattice
+status: implemented
+row: QMC-EMBEDDED-LATTICE-SEQUENCE
+functions: [embedded_lattice_point, embedded_lattice_point_u64]
+signatures: |
+  pub fn embedded_lattice_point<T: Float>(i: u64, m_max: u32, generator: &[u64], out: &mut [T]) -> Result<(), Error>
+  pub fn embedded_lattice_point_u64(i: u64, m_max: u32, generator: &[u64], out: &mut [u64]) -> Result<(), Error>
+summary: "extensible rank-1 lattice points in base 2, as truncated floats or exact numerators"
+fixture: ../data/embedded_lattice.tsv embedded_lattice_point
+formula: "k = reversal of the lowest m_max bits of i; r_j = (k * (g_j mod 2^m_max)) mod 2^m_max; integer output r_j, float output truncate_ratio(r_j, 2^m_max)"
+range_note: "checks in order: m_max in 1..=63 (InvalidInput m_max); out nonempty (InvalidInput out); equal slice lengths (LengthMismatch generator); every u64 index and generator; errors leave output unchanged"
+citations:
+  - source: "The base-2 embedded lattice definition of this crate; exact truncation from PLAN.md design point Q2 and the lattice rule of Q6"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer bit-string reversal and exact fractions, truncated; both typed fixtures replay every row at zero ULPs and every named error"
+    test: tests/embedded_lattice.rs
+  - route: X
+    what: "Independent NumPy uint64 bit reversal and modular multiplication, followed by float conversion corrected toward zero; same bits as route O"
+    test: tests/embedded_lattice.rs
+  - route: P
+    what: "For m in 1..=8 and m_max in 8,10,32,63, sorted complete prefix points equal lattice_point with N=2^m; both APIs repeat with period 2^m_max; integer fractions agree exactly with both float types"
+    test: tests/embedded_lattice.rs
+types: [f32, f64]
