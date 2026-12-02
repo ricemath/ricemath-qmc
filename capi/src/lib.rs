@@ -39,10 +39,7 @@ pub struct RmQmcFraction {
     pub den_hi: u64,
 }
 fn position(k: usize) -> i32 {
-    i32::try_from(k)
-        .ok()
-        .and_then(|v| v.checked_add(1)?.checked_mul(256))
-        .unwrap_or_default()
+    i32::try_from(k.saturating_add(1).saturating_mul(256)).unwrap_or_default()
 }
 /// Encode the core error kind and its argument position, when known.
 #[must_use]
@@ -237,11 +234,7 @@ pub unsafe extern "C" fn rm_qmc_radical_inverse_exact(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::{
-        ffi::CStr,
-        mem::{offset_of, size_of},
-        ptr,
-    };
+    use core::{ffi::CStr, mem, ptr};
     macro_rules! status {
         ($f:ident($($a:expr),* $(,)?) => $code:expr) => {
             // SAFETY: each test supplies exclusive aligned local storage or a checked null pointer.
@@ -349,11 +342,11 @@ mod tests {
         // SAFETY: the export returns a static null-terminated string.
         let version = unsafe { CStr::from_ptr(rm_qmc_version()) };
         assert_eq!(version.to_bytes(), ricemath_qmc::VERSION.as_bytes());
-        assert_eq!(size_of::<RmQmcFraction>(), 32);
-        assert_eq!(offset_of!(RmQmcFraction, num_lo), 0);
-        assert_eq!(offset_of!(RmQmcFraction, num_hi), 8);
-        assert_eq!(offset_of!(RmQmcFraction, den_lo), 16);
-        assert_eq!(offset_of!(RmQmcFraction, den_hi), 24);
+        assert_eq!(mem::size_of::<RmQmcFraction>(), 32);
+        assert_eq!(mem::offset_of!(RmQmcFraction, num_lo), 0);
+        assert_eq!(mem::offset_of!(RmQmcFraction, num_hi), 8);
+        assert_eq!(mem::offset_of!(RmQmcFraction, den_lo), 16);
+        assert_eq!(mem::offset_of!(RmQmcFraction, den_hi), 24);
     }
     #[cfg(feature = "std")]
     #[test]
