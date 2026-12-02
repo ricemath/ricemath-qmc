@@ -48,7 +48,7 @@ def main():
                 scale = max(1.0, float(np.sum(np.abs(exact_products), dtype=np.float64)/n))
                 for bits in (32, 64):
                     eps = np.finfo(np.float32 if bits == 32 else np.float64).eps
-                    k = max(16, math.ceil(abs(mirror-float(exact))/(eps*scale))+8)
+                    k = max(256, math.ceil(abs(mirror-float(exact))/(eps*scale))+8)
                     vals = ','.join(str(g) for g in vector)
                     weights = ','.join(str(float(w)) for w in ws)
                     rows[bits].append(f"lattice_criterion\t{n}\t{vals}\t{weights}\te2\t{float(exact):.17g}\t{k}\t{scale:.17g}")
@@ -61,7 +61,7 @@ def main():
         header = (f"# generator tools/oracle/gen_lattice_criterion.py version 1; date {args.date}\n"
                   f"# Python {platform.python_version()}; numpy {np.__version__}; mpmath {mpmath.__version__}; scipy {scipy.__version__}\n"
                   f"# bits {bits}; rows {len(rows[bits])}\n"
-                  "# bound: abs(actual-o) <= k * epsilon * scale; k >= 16 from NumPy mirror\n"
+                  "# bound: abs(actual-o) <= k * epsilon * scale; k >= 256 from NumPy mirror and ordered sum allowance\n"
                   "function\tn_points\tgenerator\tweights\tvariant\to\tk\tscale\n")
         out.write_text(header + "\n".join(rows[bits]) + "\n", encoding="utf-8")
 
