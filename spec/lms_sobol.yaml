@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: lms_sobol
+module: owen_sobol
+status: implemented
+row: QMC-LMS-AND-DIGITAL-SHIFT-SOBOL
+functions: [digital_shift_sobol_point, lms_sobol_point_u64, lms_sobol_point]
+signatures: |
+  pub fn digital_shift_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error>
+  pub fn lms_sobol_point_u64(n: u64, seed: u64, out: &mut [u64]) -> Result<(), Error>
+  pub fn lms_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error>
+summary: "the Sobol point of index n with a random digital shift, or with linear matrix scrambling and a shift"
+fixture: ../data/lms_sobol.tsv lms_sobol_point
+formula: "s = dimension_seed(seed, j); shift = mix64(s); w_r = mix64(s ^ mix64(r + 1)) & top_r; bit r of y = bit r of x ^ parity(x & w_r); y ^= shift"
+range_note: "1 <= out.len() <= 1000 (out); every n and seed"
+citations:
+  - source: "The definition of this crate in PLAN.md; written from the mathematics, no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the shift and the row-by-row scrambling, truncated (design point Q2); the fixture row is the value bit for bit"
+    test: tests/lms_sobol.rs
+  - route: X
+    what: "an explicit 64 x 64 GF(2) matrix in numpy, product mod 2, in the generator"
+    test: tests/lms_sobol.rs
+  - route: P
+    what: "0 <= y < 1; the first 2^m points of each coordinate stratify [0, 1); coordinates (0, 1) keep the (t, m, 2)-net property"
+    test: tests/lms_sobol.rs
+types: [f32, f64]
