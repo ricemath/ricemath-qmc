@@ -51,24 +51,20 @@ use crate::float::Float;
 /// Computes `(prod(1+g/3) - (2/n)*s1) + s2/(n*n)`, with
 /// `f(x,g)=1+g*(1-x*x)/2` and `h(a,b,g)=1+g*(1-max(a,b))`. All arithmetic uses `T`.
 /// `s1` sums coordinate products; `s2` sums products over ordered pairs, all in index order.
-///
 /// # Usage
 /// Pass row-major points in `[0,1]` and finite nonnegative coordinate weights.
 /// Zero weights omit coordinates. Work is `n*n*dim`, without allocation or size limit;
 /// roundoff can give negative squares, and large finite weights can overflow.
-///
 /// # Errors
 /// Checks points as [`l2_star_discrepancy_squared`], then weight length `dim`
 /// ([`Error::LengthMismatch`]), then finite nonnegative values ([`Error::InvalidInput`]).
 /// Both weight errors are named `"weights"`.
-///
 /// # Examples
 /// ```
 /// use ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared;
 /// let d = weighted_l2_star_discrepancy_squared(&[0.5_f64], 1, &[2.0]).unwrap();
 /// assert!((d - 1.0/6.0).abs() < 8.0*f64::EPSILON);
 /// ```
-///
 /// # See also
 /// [`weighted_centered_discrepancy_squared`], [`l2_star_discrepancy_squared`].
 pub fn weighted_l2_star_discrepancy_squared<T: Float>(
@@ -83,21 +79,17 @@ pub fn weighted_l2_star_discrepancy_squared<T: Float>(
 /// Uses [`weighted_l2_star_discrepancy_squared`]'s order with `prod(1+g/12)`, `u=|x-1/2|`,
 /// `f(x,g)=1+g*(u/2-u*u/2)` and
 /// `h(a,b,g)=1+g*(|a-1/2|/2+|b-1/2|/2-|a-b|/2)`.
-///
 /// # Usage
 /// Inputs, cost and roundoff follow [`weighted_l2_star_discrepancy_squared`].
 /// Unit weights recover [`centered_discrepancy_squared`] within roundoff.
-///
 /// # Errors
 /// Checks and error precedence follow [`weighted_l2_star_discrepancy_squared`].
-///
 /// # Examples
 /// ```
 /// use ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared;
 /// let d = weighted_centered_discrepancy_squared(&[0.5_f32], 1, &[0.0]).unwrap();
 /// assert_eq!(d, 0.0);
 /// ```
-///
 /// # See also
 /// [`weighted_l2_star_discrepancy_squared`], [`centered_discrepancy_squared`].
 pub fn weighted_centered_discrepancy_squared<T: Float>(
