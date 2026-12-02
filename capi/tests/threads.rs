@@ -17,22 +17,18 @@ mod tests {
             .map_or(0, |v| v.parse::<u64>().unwrap())
     }
     fn detail() -> RmQmcErrorDetail {
-        macro_rules! fields {
-            () => {{
-                RmQmcErrorDetail {
-                    code: 91,
-                    set: 91,
-                    expected: 91,
-                    found: 91,
-                    index: 91,
-                    expected_value: 91.0,
-                    found_value: 91.0,
-                    field: [91; 32],
-                    reason: [91; 128],
-                }
-            }};
-        }
-        fields!()
+        macro_rules! fields { ($($field:ident),*) => {
+            RmQmcErrorDetail { $($field: 91.into(),)* field: [91; 32], reason: [91; 128] }
+        }; }
+        fields!(
+            code,
+            set,
+            expected,
+            found,
+            index,
+            expected_value,
+            found_value
+        )
     }
     fn run(r: &Row, cases: &[Row], sets: &[Row]) -> (i32, Vec<u64>, RmQmcErrorDetail) {
         let (n, a, b) = (number(r, "n"), number(r, "a"), number(r, "b"));
