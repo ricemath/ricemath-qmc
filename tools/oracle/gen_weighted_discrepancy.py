@@ -18,16 +18,17 @@ def exact(p: list[list[float]], w: list[float], centered: int) -> Q:
     """Route O: integer products of rational factors, with unordered pair summation."""
     rational_points, rational_weights = [[Q(x) for x in row] for row in p], [Q(g) for g in w]
     n = len(rational_points)
-    t = math.prod(1 + g / (12 if centered else 3) for g in rational_weights)
+    t = math.prod((1 + g / (12 if centered else 3) for g in rational_weights), start=Q(1))
     s1 = sum(math.prod(1 + g * ((abs(x - Q(1, 2)) - abs(x - Q(1, 2)) ** 2) / 2
                              if centered else (1 - x * x) / 2)
-                     for x, g in zip(row, rational_weights, strict=True)) for row in rational_points)
+                     for x, g in zip(row, rational_weights, strict=True))
+             for row in rational_points)
     s2 = sum((1 if i == j else 2) * math.prod(
         1 + g * ((abs(a - Q(1, 2)) + abs(b - Q(1, 2)) - abs(a - b)) / 2
                  if centered else 1 - max(a, b))
         for a, b, g in zip(rational_points[i], rational_points[j], rational_weights, strict=True))
         for i in range(n) for j in range(i, n))
-    return t - 2 * s1 / n + s2 / (n * n)
+    return t - 2 * Q(s1) / n + Q(s2) / (n * n)
 
 def mirror(p: list[list[float]], w: list[float], centered: int,
            dt: type[np.float32] | type[np.float64]) -> float:
@@ -35,7 +36,8 @@ def mirror(p: list[list[float]], w: list[float], centered: int,
     point_array, weight_array = np.array(p, dtype=dt), np.array(w, dtype=dt)
     n, dim = point_array.shape
     u, a, b = np.abs(point_array - dt(0.5)), point_array[:, None, :], point_array[None, :, :]
-    f = dt(1) + weight_array * (u / dt(2) - u * u / dt(2) if centered else (dt(1) - point_array * point_array) / dt(2))
+    f = dt(1) + weight_array * (u / dt(2) - u * u / dt(2) if centered else
+                               (dt(1) - point_array * point_array) / dt(2))
     h = dt(1) + weight_array * ((np.abs(a - dt(0.5)) / dt(2) + np.abs(b - dt(0.5)) / dt(2)
                       - np.abs(a - b) / dt(2)) if centered else dt(1) - np.maximum(a, b))
     t = dt(1)
@@ -68,7 +70,7 @@ def projections(p: list[list[float]], w: list[float], centered: int) -> float:
 def rows(kind: str) -> list[str]:
     """Emit exact values, independent X values and measured error bounds."""
     dt = np.float32 if kind == "f32" else np.float64
-    eps = float(np.finfo(np.dtype(dt)).eps)
+    eps = float(np.finfo("float32" if kind == "f32" else "float64").eps)
     result = ["function\tset\tn\tdim\tweights\to\tx\tk\tscale"]
     sets = [(s, n, d) for s in ("halton", "sobol", "uniform")
             for n in (1, 2, 7, 64) for d in (1, 2, 3, 5, 10)]
