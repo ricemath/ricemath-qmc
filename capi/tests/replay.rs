@@ -45,7 +45,7 @@ mod tests {
     value! { f32, f32::from_bits(0x7fc0_a5a5), v, (u128::from(v.to_bits()), 0) }
     value! { u64, 0xa5a5_a5a5_a5a5_a5a5, v, (u128::from(v), 0) }
     value! { u32, 0xa5a5_a5a5, v, (u128::from(v), 0) }
-    value! { RmQmcFraction, fraction_of((u128::MAX / 3 * 2, u128::MAX / 3 * 2)), v, fraction_value(&v) }
+    value! { RmQmcFraction, RmQmcFraction { num_lo: 0xa5a5_a5a5_a5a5_a5a5, num_hi: 0xa5a5_a5a5_a5a5_a5a5, den_lo: 0xa5a5_a5a5_a5a5_a5a5, den_hi: 0xa5a5_a5a5_a5a5_a5a5 }, v, fraction_value(&v) }
     fn detail(fill: u8) -> RmQmcErrorDetail {
         macro_rules! fields { ($($field:ident),*) => {
             RmQmcErrorDetail { $($field: fill.into(),)* field: [core::ffi::c_char::try_from(fill).unwrap(); 32], reason: [core::ffi::c_char::try_from(fill).unwrap(); 128] }
@@ -75,11 +75,8 @@ mod tests {
             ),
         };
         let fixture = error.split_once(':').map_or(0, |(kind, name)| {
-            let kind = match kind {
-                "invalid" => 1,
-                "length" => 2,
-                _ => -1,
-            };
+            assert!(matches!(kind, "invalid" | "length"));
+            let kind = 1 + i32::from(kind == "length");
             let position = inputs.iter().position(|s| *s == name).unwrap();
             kind + i32::try_from((position + 1) * 256).unwrap()
         });
