@@ -41,16 +41,11 @@ RULES = (
 )
 
 
-def top(r: int) -> int:
-    """Return the r leading bits of a 64-bit word; 0 for r = 0."""
-    return (MASK << (64 - r)) & MASK if r else 0
-
-
 def lms_value(x: int, s: int) -> int:
     """Route O: linear matrix scrambling and shift (Python integers)."""
     y = 0
     for r in range(64):
-        w = oracle.mix64(s ^ oracle.mix64(r + 1)) & top(r)
+        w = oracle.mix64(s ^ oracle.mix64(r + 1)) & ((MASK << (64 - r)) & MASK if r else 0)
         bit = ((x >> (63 - r)) & 1) ^ ((x & w).bit_count() & 1)
         y |= bit << (63 - r)
     return y ^ oracle.mix64(s)
@@ -60,7 +55,7 @@ def matrix_value(x: int, s: int) -> int:
     """Route X: an explicit 64 x 64 GF(2) matrix times the bit vector, mod 2."""
     matrix = np.zeros((64, 64), dtype=np.uint8)
     for r in range(64):
-        w = oracle.mix64(s ^ oracle.mix64(r + 1)) & top(r)
+        w = oracle.mix64(s ^ oracle.mix64(r + 1)) & ((MASK << (64 - r)) & MASK if r else 0)
         matrix[r, r] = 1
         for c in range(r):
             matrix[r, c] ^= (w >> (63 - c)) & 1
@@ -116,14 +111,6 @@ def rows() -> tuple[list, list]:
     return f64_rows, f32_rows
 
 
-def write(path: Path, header: tuple, table: list) -> None:
-    """Write the file: '#' lines (header, then the rules), the column names, the rows."""
-    lines = ["# " + text for text in header + RULES]
-    lines.append("\t".join(COLUMNS))
-    lines += ["\t".join(str(v) for v in r) for r in table]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def main() -> None:
     """Write both files under tests/data."""
     parser = argparse.ArgumentParser()
@@ -138,7 +125,10 @@ def main() -> None:
     for name, title, table in (("lms_sobol.tsv", "u64 and f64", f64_rows),
                                ("lms_sobol_f32.tsv", "f32", f32_rows)):
         described = f"file: {title} digital shift and LMS Sobol points; {len(table)} rows"
-        write(out / name, (generator, described), table)
+        lines = ["# " + text for text in (generator, described, *RULES)]
+        lines.append("\t".join(COLUMNS))
+        lines += ["\t".join(str(v) for v in r) for r in table]
+        (out / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
         sys.stdout.write(f"{name}: {len(table)} rows\n")
 
 
