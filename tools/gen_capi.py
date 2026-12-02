@@ -68,7 +68,7 @@ def signature(name: str, args: str, result: str) -> str:
 
 def macro_exports(text: str) -> tuple[str, list[str]]:
     """Expand one supported macro invocation into concrete signatures."""
-    match = re.fullmatch(r'(\w+)!\(\s*"(?:[^"\\]|\\.)*",\s*(.*?)\s*\);', text, re.S)
+    match = re.fullmatch(r'(\w+)!\(\s*"(?:[^"\\]|\\.)*",\s*(.*?)\s*\);', text, re.DOTALL)
     if not match:
         raise ValueError(text)
     kind, rest = match.groups()
@@ -97,58 +97,61 @@ def macro_exports(text: str) -> tuple[str, list[str]]:
     return ("discrepancy" if module == "discrepancy_periodic" else module), declarations
 
 
+def constant(line: str) -> str:
+    """Read a numeric ABI constant, resolving the core dimension limit."""
+    match = re.fullmatch(r"pub const (RM_QMC_\w+): (?:i32|u32|usize) = (.*);", line)
+    name, value = match.groups()
+    if value == "ricemath_qmc::MAX_DIMENSION":
+        value = re.search(r"pub const MAX_DIMENSION: usize = (\d+);",
+                          (ROOT / "src/halton.rs").read_text())[1]
+    if not re.fullmatch(r"-?\d+", value):
+        raise ValueError(value)
+    return f"#define {name} {value}"
+
+
+def explicit(line: str) -> tuple[str, list[str]]:
+    """Translate a handwritten export or validate a macro's export template."""
+    if "$name" in line:
+        if not line.split("->")[0].rstrip().endswith("detail: *mut RmQmcErrorDetail)"):
+            raise ValueError(line)
+        return "codes", []
+    match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{', line)
+    name, args, result = match.groups()
+    group = "codes" if name in FIXED else "lattice"
+    group = {"rm_qmc_radical_inverse_exact": "radical",
+             "rm_qmc_sobol_table_init": "sobol_table"}.get(name, group)
+    return group, [signature(name, args, result)]
+
+
 def generate(source: str) -> str:
     """Read constants, C structs, macro calls and explicit exports in source order."""
-    lines = source.splitlines()
     constants, structs = [], []
     groups: dict[str, list[str]] = {group: [] for group in GROUPS}
-    maximum = re.search(r"pub const MAX_DIMENSION: usize = (\d+);",
-                        (ROOT / "src/halton.rs").read_text())[1]
-    index = 0
-    while index < len(lines):
-        line = lines[index]
-        number = index + 1
-        index += 1
+    lines = iter(enumerate(source.splitlines(), 1))
+    for number, line in lines:
         try:
             if line.startswith("pub const RM_QMC_"):
-                match = re.fullmatch(r"pub const (RM_QMC_\w+): (?:i32|u32|usize) = (.*);", line)
-                name, value = match.groups()
-                value = maximum if value == "ricemath_qmc::MAX_DIMENSION" else value
-                if not re.fullmatch(r"-?\d+", value):
-                    raise ValueError(value)
-                constants.append(f"#define {name} {value}")
-            elif line.startswith("pub struct RmQmc") and "#[repr(C)]" in lines[index-4:index-1]:
-                name = line.split()[2]
+                constants.append(constant(line))
+            elif line.startswith("pub struct RmQmc") and line.split()[2] in TYPES:
+                name = TYPES[line.split()[2]]
                 fields = []
-                while lines[index] != "}":
-                    field = lines[index].strip()
-                    if field and not field.startswith("///"):
-                        fields.append(declaration(field.rstrip(",")) + ";")
-                    index += 1
-                structs.append(f"typedef struct {TYPES[name]} {{ {' '.join(fields)} }} {TYPES[name]};")
+                for _, field in lines:
+                    if field == "}":
+                        break
+                    if field.strip() and not field.strip().startswith("///"):
+                        fields.append(declaration(field.strip().rstrip(",")) + ";")
+                structs.append(f"typedef struct {name} {{ {' '.join(fields)} }} {name};")
             elif re.match(r'\s*pub (?:unsafe )?extern "C" fn ', line):
                 while "{" not in line:
-                    line += " " + lines[index].strip()
-                    index += 1
-                if "$name" in line:
-                    if not line.split("->")[0].rstrip().endswith("detail: *mut RmQmcErrorDetail)"):
-                        raise ValueError(line)
-                    continue
-                match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{', line)
-                name, args, result = match.groups()
-                group = "codes" if name in FIXED else "lattice"
-                if name == "rm_qmc_radical_inverse_exact":
-                    group = "radical"
-                if name == "rm_qmc_sobol_table_init":
-                    group = "sobol_table"
-                groups[group].append(signature(name, args, result))
+                    line += " " + next(lines)[1].strip()
+                group, exports = explicit(line.strip())
+                groups[group].extend(exports)
             elif re.match(r"^\w+!\(", line) and not line.startswith("plain_result!"):
                 while not line.endswith(");"):
-                    line += " " + lines[index].strip()
-                    index += 1
+                    line += " " + next(lines)[1].strip()
                 group, exports = macro_exports(line)
-                groups[group].extend(exports)
-        except (ValueError, KeyError, AttributeError, IndexError) as error:
+                groups["sobol_table" if line.startswith("table_point!") else group].extend(exports)
+        except (ValueError, KeyError, AttributeError, IndexError, StopIteration) as error:
             msg = f"capi/src/lib.rs:{number}: unsupported declaration: {line}"
             raise ValueError(msg) from error
     output = ["/* Generated by python3 -I tools/gen_capi.py. Do not edit by hand. */",
@@ -156,7 +159,8 @@ def generate(source: str) -> str:
               "#include <stddef.h>", "#include <stdint.h>", "#ifdef __cplusplus",
               'extern "C" {', "#endif", COMMENT, *constants, *structs]
     for group, exports in groups.items():
-        output.extend([f"/* {group.replace('_', '-').replace('sobol-table', 'sobol table')} */", *exports])
+        label = "sobol table" if group == "sobol_table" else group.replace("_", "-")
+        output.extend([f"/* {label} */", *exports])
     return "\n".join([*output, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
