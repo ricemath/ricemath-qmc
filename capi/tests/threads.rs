@@ -18,17 +18,9 @@ mod tests {
     }
     fn detail() -> RmQmcErrorDetail {
         macro_rules! fields { ($($field:ident),*) => {
-            RmQmcErrorDetail { $($field: 91.into(),)* field: [91; 32], reason: [91; 128] }
+            RmQmcErrorDetail { $($field: 91_u8.into(),)* field: [91; 32], reason: [91; 128] }
         }; }
-        fields!(
-            code,
-            set,
-            expected,
-            found,
-            index,
-            expected_value,
-            found_value
-        )
+        fields! { code, set, expected, found, index, expected_value, found_value }
     }
     fn run(r: &Row, cases: &[Row], sets: &[Row]) -> (i32, Vec<u64>, RmQmcErrorDetail) {
         let (n, a, b) = (number(r, "n"), number(r, "a"), number(r, "b"));
