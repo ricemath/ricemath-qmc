@@ -25,20 +25,6 @@ fn points<T: Float>(set: &str, n: usize, dim: usize) -> Vec<T> {
     p
 }
 
-fn weights<T: Float>(name: &str, dim: usize) -> Vec<T> {
-    (1..=dim)
-        .map(|j| {
-            T::from_f64(match name {
-                "one" => 1.0,
-                "zero" => 0.0,
-                "large" => 16.0,
-                "decay" => 1.0 / f64::from(u32::try_from(j * j).unwrap()),
-                _ => panic!("unknown weights"),
-            })
-        })
-        .collect()
-}
-
 fn replay<T: Float>(data: &str) {
     let (mut rows, mut errors) = (0, 0);
     for line in data
@@ -72,7 +58,10 @@ fn replay<T: Float>(data: &str) {
         }
         let dim = c[3].parse().unwrap();
         let p = points::<T>(c[1], c[2].parse().unwrap(), dim);
-        let w = weights::<T>(c[4], dim);
+        let w: Vec<_> = c[4]
+            .split(',')
+            .map(|g| T::from_f64(g.parse().unwrap()))
+            .collect();
         let y = run(&p, dim, &w).unwrap().to_f64();
         let o: f64 = c[5].parse().unwrap();
         let x: f64 = c[6].parse().unwrap();
@@ -84,7 +73,7 @@ fn replay<T: Float>(data: &str) {
         let first = increased.first_mut().unwrap();
         *first = *first + T::ONE;
         assert!(run(&p, dim, &increased).unwrap().to_f64() >= y - 4.0 * bound);
-        if c[4] == "one" && c[0] == "weighted_centered_discrepancy_squared" {
+        if w.iter().all(|&g| g == T::ONE) && c[0] == "weighted_centered_discrepancy_squared" {
             assert!(
                 (y - centered_discrepancy_squared(&p, dim).unwrap().to_f64()).abs() <= 4.0 * bound
             );
