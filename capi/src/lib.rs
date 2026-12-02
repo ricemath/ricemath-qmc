@@ -1,9 +1,7 @@
 //! Stateless C interface. Outputs are written only on code 0; returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_qmc::Error;
-
 // The core functions return errors and do not panic. A static library is the last Rust
 // artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -13,7 +11,6 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_QMC_OK: i32 = 0;
 /// Core `Error::InvalidInput`.
@@ -28,7 +25,6 @@ pub const RM_QMC_PANIC: i32 = 4;
 pub const RM_QMC_UNKNOWN_ERROR: i32 = 5;
 /// Maximum supported dimension.
 pub const RM_QMC_MAX_DIMENSION: usize = ricemath_qmc::MAX_DIMENSION;
-
 /// Exact numerator and denominator as low and high 64-bit halves.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,7 +38,6 @@ pub struct RmQmcFraction {
     /// High denominator half.
     pub den_hi: u64,
 }
-
 fn position(k: usize) -> i32 {
     i32::try_from(k)
         .ok()
@@ -128,7 +123,6 @@ static VERSION: [u8; ricemath_qmc::VERSION.len() + 1] = const {
 pub extern "C" fn rm_qmc_version() -> *const c_char {
     VERSION.as_ptr().cast::<c_char>()
 }
-
 fn caught<V>(f: impl FnOnce() -> Result<V, Error>, inputs: &[&str]) -> Result<V, i32> {
     #[cfg(feature = "std")]
     let result =
@@ -146,16 +140,16 @@ fn run<V>(
     if out.is_null() {
         return null_code(out_pos);
     }
-    match caught(f, inputs) {
-        Ok(value) => {
+    caught(f, inputs).map_or_else(
+        |code| code,
+        |value| {
             // SAFETY: the C caller supplies aligned writable storage for one V.
             unsafe {
                 out.write(value);
             }
             RM_QMC_OK
-        }
-        Err(code) => code,
-    }
+        },
+    )
 }
 fn run_point<T>(
     out: *mut T,
@@ -249,7 +243,6 @@ pub unsafe extern "C" fn rm_qmc_radical_inverse_exact(
         ricemath_qmc::radical::radical_inverse_exact(n, base).map(fraction_of)
     })
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -271,7 +264,7 @@ mod tests {
         };
     }
     macro_rules! float_tests {
-        ($test:ident, $t:ty, $rad:ident, $vdc:ident, $unit:ident, $owen:ident, $halton:ident) => {
+        ($test:ident, $t:ty; $rad:ident, $vdc:ident, $unit:ident, $owen:ident, $halton:ident) => {
             #[test]
             fn $test() {
                 let marker: $t = -1.0;
@@ -307,24 +300,8 @@ mod tests {
             }
         };
     }
-    float_tests!(
-        f64_outputs_and_errors,
-        f64,
-        rm_qmc_radical_inverse,
-        rm_qmc_van_der_corput,
-        rm_qmc_unit_from_u64,
-        rm_qmc_owen_van_der_corput,
-        rm_qmc_halton_point
-    );
-    float_tests!(
-        f32_outputs_and_errors,
-        f32,
-        rm_qmc_radical_inverse_f32,
-        rm_qmc_van_der_corput_f32,
-        rm_qmc_unit_from_u64_f32,
-        rm_qmc_owen_van_der_corput_f32,
-        rm_qmc_halton_point_f32
-    );
+    float_tests!(f64_outputs_and_errors, f64; rm_qmc_radical_inverse, rm_qmc_van_der_corput, rm_qmc_unit_from_u64, rm_qmc_owen_van_der_corput, rm_qmc_halton_point);
+    float_tests!(f32_outputs_and_errors, f32; rm_qmc_radical_inverse_f32, rm_qmc_van_der_corput_f32, rm_qmc_unit_from_u64_f32, rm_qmc_owen_van_der_corput_f32, rm_qmc_halton_point_f32);
     #[test]
     fn integer_outputs_and_errors() {
         let mut prime = 99;
@@ -344,6 +321,9 @@ mod tests {
         status!(rm_qmc_nth_prime(3, ptr::null_mut()) => 515);
         status!(rm_qmc_dimension_seed(7, 2, ptr::null_mut()) => 771);
         status!(rm_qmc_owen_scramble_u64(1, 7, ptr::null_mut()) => 771);
+    }
+    #[test]
+    fn exact_fraction_outputs_and_errors() {
         let marker = fraction_of((u128::MAX, 1));
         let mut fraction = marker;
         status!(rm_qmc_radical_inverse_exact(5, 0, &raw mut fraction) => 513);
