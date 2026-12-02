@@ -1,5 +1,4 @@
-//! Scrambled Halton points (a random affine permutation of each digit) and leaped Halton
-//! points.
+//! Halton points with affine or Fisher–Yates digit permutations, and leaped points.
 //!
 //! Design point Q5 (`PLAN.md`). A scrambled coordinate permutes every digit of the index,
 //! including the zero digits above its last digit. A leaped point is the Halton point of

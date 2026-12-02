@@ -23,6 +23,6 @@ validation:
     what: "Independent numpy uint64 hash, dimension seed and shuffle; weighted digit sum and numpy truncation; x column replayed bit for bit"
     test: tests/permuted_halton.rs
   - route: P
-    what: "Every digit position is a bijection (unit test); varying individual input digits gives distinct coordinates at representable resolution; all replayed values in [0,1)"
+    what: "Every digit position is a bijection (unit test); all coordinates use their dimension seeds; all replayed values in [0,1)"
     test: tests/permuted_halton.rs
 types: [f32, f64]
