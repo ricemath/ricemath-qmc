@@ -193,9 +193,9 @@ macro_rules! plain_result {
 }
 plain_result!(f64, f32, u64, u32);
 macro_rules! float_fn {
-    ($doc:literal, $f64:ident, $f32:ident, $core:path, ($($arg:ident: $ty:ty),*)) => {
-        int_fn!($doc, $f64, $core, ($($arg: $ty),*), f64);
-        int_fn!($doc, $f32, $core, ($($arg: $ty),*), f32);
+    ($doc:literal, $f64:ident, $f32:ident, $($core:ident)::+, ($($arg:ident: $ty:ty),*)) => {
+        int_fn!($doc, $f64, $($core)::+::<f64>, ($($arg: $ty),*), f64);
+        int_fn!($doc, $f32, $($core)::+::<f32>, ($($arg: $ty),*), f32);
     };
 }
 macro_rules! int_fn {
