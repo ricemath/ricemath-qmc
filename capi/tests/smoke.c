@@ -75,7 +75,7 @@ static void integer_checks(void)
     CHECK(sizeof(rm_qmc_sobol_table) == 32776);
     CHECK(RM_QMC_MAX_DIMENSION == 1000); CHECK(RM_QMC_SOBOL_TABLE_CAPACITY == 64);
     CALL(rm_qmc_radical_inverse_exact(5, 2, &fraction, NULL));
-    CHECK(fraction.num_lo == 5 && fraction.den_lo == 8 && fraction.num_hi == 0 && fraction.den_hi == 0);
+    CHECK(fraction.num_lo == 5 && fraction.den_lo == 8); CHECK(fraction.num_hi == 0 && fraction.den_hi == 0);
     CALL(rm_qmc_nth_prime(3, &prime, NULL)); CHECK(prime == 7);
     CALL(rm_qmc_mix64(1, &word, NULL)); CALL(rm_qmc_dimension_seed(7, 2, &word, NULL));
     CALL(rm_qmc_owen_scramble_u64(1, 7, &word, NULL));

@@ -17,11 +17,11 @@ GROUPS = ("codes", "radical", "halton", "hash", "owen", "permuted", "owen_sobol"
           "batch", "lattice", "sobol", "sobol_table", "discrepancy")
 COMMENT = """/* Codes: 0 success; else kind + 256 * (position + 1), zero-based failed argument,
  * or kind alone. Kinds: 1 invalid_input, 2 length_mismatch, 3 null_pointer, 4 panic,
- * 5 unknown_error. Decode: rm_qmc_error_kind, rm_qmc_error_kind_name. Outputs are
- * written only on code 0; points fill out_len coordinates in out. Slices are
- * pointer/length pairs; null gives null_pointer even at length 0. Null detail is
- * allowed and never a null pointer error. Coordinates are in [0, 1), fixed bit for
- * bit by truncation (PLAN.md). Sobol tables are caller-owned storage for
+ * 5 unknown_error. Decode: rm_qmc_error_kind, rm_qmc_error_kind_name. Outputs are written
+ * only on code 0; points fill out_len coordinates in out. Slices are pointer/length
+ * pairs; null gives null_pointer even at length 0. Null detail is allowed and never
+ * a null pointer error. Coordinates are in [0, 1), fixed bit for bit by truncation
+ * (PLAN.md). Sobol tables are caller-owned storage for
  * RM_QMC_SOBOL_TABLE_CAPACITY dimensions, written only by rm_qmc_sobol_table_init.
  * No state: calls may run concurrently on any thread; many threads may read a table.
  * Returned strings are static; never free them. */"""
@@ -59,7 +59,7 @@ def signature(name: str, args: str, result: str) -> str:
 def macro_exports(text: str) -> tuple[str, list[str]]:
     """Expand one supported macro invocation into concrete signatures."""
     kind, rest = re.findall(
-        r'(\w+)!\(\s*"(?:[^"\\]|\\.)*",\s*(.*?)\s*\);\Z', text, re.DOTALL)[0]
+        r'^(\w+)!\(\s*"(?:[^"\\]|\\.)*",\s*(.*?)\s*\);\Z', text, re.DOTALL)[0]
     names, core = rest.split("ricemath_qmc::", 1)
     names = [name.strip() for name in names.rstrip(", ").split(",")]
     module, tail = core.split("::", 1)
