@@ -535,6 +535,126 @@ pub unsafe extern "C" fn rm_qmc_shifted_lattice_point_f32(
     };
     finish(result, detail)
 }
+/// Capacity of the caller-owned Sobol table, in dimensions.
+pub const RM_QMC_SOBOL_TABLE_CAPACITY: usize = 64;
+/// Opaque storage of one `SobolTable<64>`; size 32776, alignment 8. C must not read or write it.
+#[repr(C)]
+#[derive(Debug)]
+pub struct RmQmcSobolTable {
+    storage: [u64; 4097],
+}
+const _: () = {
+    assert!(size_of::<ricemath_qmc::sobol_table::SobolTable<64>>() == size_of::<RmQmcSobolTable>());
+    assert!(
+        align_of::<ricemath_qmc::sobol_table::SobolTable<64>>() <= align_of::<RmQmcSobolTable>()
+    );
+};
+float_point!("Write a Sobol point in [0, 1). C order is n, out, `out_len`, detail.", rm_qmc_sobol_point, rm_qmc_sobol_point_f32, ricemath_qmc::sobol::sobol_point, (n: u64));
+int_point!("Write a fixed-point Sobol point. C order is n, out, `out_len`, detail.", rm_qmc_sobol_point_u64, ricemath_qmc::sobol::sobol_point_u64, (n: u64));
+/// Derive a Sobol table of `dim` dimensions (at most 64) in caller-owned storage.
+/// # Safety
+/// `out` is null or aligned (8) writable storage for one table, exclusive for this call.
+/// `detail` is null or aligned writable storage for one struct, overlapping no other argument.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_qmc_sobol_table_init(
+    dim: usize,
+    out: *mut RmQmcSobolTable,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
+    let result = run(
+        out.cast::<ricemath_qmc::sobol_table::SobolTable<64>>(),
+        1,
+        &["dim", "out"],
+        || ricemath_qmc::sobol_table::SobolTable::<64>::new(dim),
+    );
+    finish(result, detail)
+}
+fn with_table<T>(
+    table: *const RmQmcSobolTable,
+    out: *mut T,
+    out_len: usize,
+    inputs: &[&'static str],
+    f: impl FnOnce(&ricemath_qmc::sobol_table::SobolTable<64>, &mut [T]) -> Result<(), Error>,
+) -> Result<(), Fault> {
+    if table.is_null() {
+        return Err(null_fault(0, inputs));
+    }
+    // SAFETY: the caller guarantees `table` was written by `rm_qmc_sobol_table_init` with code 0.
+    let table = unsafe { &*table.cast::<ricemath_qmc::sobol_table::SobolTable<64>>() };
+    run_point(out, out_len, inputs.len() - 2, inputs, |slice| {
+        f(table, slice)
+    })
+}
+macro_rules! table_point {
+    ($doc:literal, $name:ident, $t:ty, $core:path, ($($arg:ident: $ty:ty),*)) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `table` must have been written by `rm_qmc_sobol_table_init` with code 0 and not changed
+        /// since; this is not checked. `out` is null or exclusive aligned writable storage for
+        /// `out_len` elements. `detail` is null or aligned writable storage for one struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(table: *const RmQmcSobolTable, $($arg: $ty,)* out: *mut $t, out_len: usize, detail: *mut RmQmcErrorDetail) -> i32 {
+            let inputs = &["table", $(stringify!($arg),)* "out", "out_len"];
+            finish(with_table(table, out, out_len, inputs, |t, slice| $core(t, $($arg,)* slice)), detail)
+        }
+    };
+}
+table_point!("Write a fixed-point Sobol point from a table. C order is table, n, out, `out_len`, detail.", rm_qmc_sobol_point_u64_with, u64, ricemath_qmc::sobol::sobol_point_u64_with, (n: u64));
+table_point!("Write a Sobol point from a table. C order is table, n, out, `out_len`, detail.", rm_qmc_sobol_point_with, f64, ricemath_qmc::sobol::sobol_point_with, (n: u64));
+table_point!("Write a Sobol point from a table. C order is table, n, out, `out_len`, detail.", rm_qmc_sobol_point_with_f32, f32, ricemath_qmc::sobol::sobol_point_with, (n: u64));
+table_point!("Write Sobol points from a table, row by row; `out_len` is count times the table dimension.", rm_qmc_sobol_points_with, f64, ricemath_qmc::sobol::sobol_points_with, (start: u64, count: usize));
+table_point!("Write Sobol points from a table, row by row; `out_len` is count times the table dimension.", rm_qmc_sobol_points_with_f32, f32, ricemath_qmc::sobol::sobol_points_with, (start: u64, count: usize));
+macro_rules! float_disc {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path) => {
+        float_disc!(@one $doc, $f64, $core, f64);
+        float_disc!(@one $doc, $f32, $core, f32);
+    };
+    (@one $doc:literal, $name:ident, $core:path, $t:ty) => {
+        #[doc = $doc]
+        /// The result is the square of the discrepancy. `points` holds the points row by row,
+        /// `dim` coordinates each.
+        /// # Safety
+        /// `points` is null or aligned readable storage for `points_len` elements; null returns an
+        /// error also at length zero. `out` is null or aligned exclusive writable storage for one
+        /// value. `detail` is null or aligned writable storage for one struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(points: *const $t, points_len: usize, dim: usize, out: *mut $t, detail: *mut RmQmcErrorDetail) -> i32 {
+            const INPUTS: &[&str] = &["points", "points_len", "dim", "out"];
+            let result = if points.is_null() {
+                Err(null_fault(0, INPUTS))
+            } else {
+                // SAFETY: the caller guarantees aligned readable storage of the stated length.
+                let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+                run(out, 3, INPUTS, || $core(points, dim))
+            };
+            finish(result, detail)
+        }
+    };
+}
+float_disc!(
+    "Compute the squared L2 star discrepancy.",
+    rm_qmc_l2_star_discrepancy_squared,
+    rm_qmc_l2_star_discrepancy_squared_f32,
+    ricemath_qmc::discrepancy::l2_star_discrepancy_squared
+);
+float_disc!(
+    "Compute the squared centered discrepancy.",
+    rm_qmc_centered_discrepancy_squared,
+    rm_qmc_centered_discrepancy_squared_f32,
+    ricemath_qmc::discrepancy::centered_discrepancy_squared
+);
+float_disc!(
+    "Compute the squared wrap-around discrepancy.",
+    rm_qmc_wrap_around_discrepancy_squared,
+    rm_qmc_wrap_around_discrepancy_squared_f32,
+    ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared
+);
+float_disc!(
+    "Compute the squared mixture discrepancy.",
+    rm_qmc_mixture_discrepancy_squared,
+    rm_qmc_mixture_discrepancy_squared_f32,
+    ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared
+);
 /// Compute the exact radical inverse fraction.
 /// # Safety
 /// `out` must be null or aligned and exclusively writable for one fraction.
@@ -964,6 +1084,181 @@ mod tests {
             assert!(core::str::from_utf8(&bytes).is_ok());
         }
     }
+    macro_rules! same_bits {
+        ($a:expr, $b:expr) => {
+            assert!(
+                $a.iter()
+                    .zip($b.iter())
+                    .all(|(x, y)| x.to_bits() == y.to_bits())
+            );
+        };
+    }
+    fn new_table(dim: usize) -> RmQmcSobolTable {
+        let mut table = RmQmcSobolTable { storage: [0; 4097] };
+        status!(rm_qmc_sobol_table_init(dim, &raw mut table) => 0);
+        table
+    }
+    macro_rules! sobol_tests {
+        ($test:ident, $t:ty; $point:ident, $with:ident, $many:ident) => {
+            #[test]
+            fn $test() {
+                let marker: $t = -1.0;
+                for dim in [5, 64] {
+                    let table = new_table(dim);
+                    for n in [0, 1, 5, 1000, u64::MAX] {
+                        for len in [1, dim] {
+                            let mut a = [marker; 64];
+                            let mut b = [marker; 64];
+                            status!($point(n, a.as_mut_ptr(), len) => 0);
+                            status!($with(&raw const table, n, b.as_mut_ptr(), len) => 0);
+                            same_bits!(a[..len], b[..len]);
+                        }
+                    }
+                }
+                let table = new_table(5);
+                let mut batch = [marker; 45];
+                status!($many(&raw const table, 7, 9, batch.as_mut_ptr(), 45) => 0);
+                for i in 0..9 {
+                    let mut one = [marker; 5];
+                    status!($point(7 + i as u64, one.as_mut_ptr(), 5) => 0);
+                    same_bits!(batch[i * 5..i * 5 + 5], one);
+                }
+                let mut out = [marker; 10];
+                status!($with(&raw const table, 5, out.as_mut_ptr(), 6) => 769);
+                status!($many(&raw const table, 0, 2, out.as_mut_ptr(), 9) => 1026);
+                status!($many(&raw const table, u64::MAX, 2, out.as_mut_ptr(), 10) => 513);
+                status!($point(5, out.as_mut_ptr(), 0) => 513);
+                status!($with(ptr::null(), 5, out.as_mut_ptr(), 5) => 259);
+                status!($many(ptr::null(), 5, 1, out.as_mut_ptr(), 5) => 259);
+                assert!(out.iter().all(|v| v.to_bits() == marker.to_bits()));
+            }
+        };
+    }
+    sobol_tests!(sobol_f64, f64; rm_qmc_sobol_point, rm_qmc_sobol_point_with, rm_qmc_sobol_points_with);
+    sobol_tests!(sobol_f32, f32; rm_qmc_sobol_point_f32, rm_qmc_sobol_point_with_f32, rm_qmc_sobol_points_with_f32);
+    #[test]
+    fn sobol_u64_table_and_errors() {
+        for dim in [5, 64] {
+            let table = new_table(dim);
+            for n in [0, 1, 5, 1000, u64::MAX] {
+                for len in [1, dim] {
+                    let mut a = [99u64; 64];
+                    let mut b = [99u64; 64];
+                    status!(rm_qmc_sobol_point_u64(n, a.as_mut_ptr(), len) => 0);
+                    status!(rm_qmc_sobol_point_u64_with(&raw const table, n, b.as_mut_ptr(), len) => 0);
+                    assert_eq!(a[..len], b[..len]);
+                }
+            }
+        }
+        let table = new_table(5);
+        let mut out = [99u64; 6];
+        status!(rm_qmc_sobol_point_u64_with(&raw const table, 1, out.as_mut_ptr(), 6) => 769);
+        status!(rm_qmc_sobol_point_u64_with(ptr::null(), 1, out.as_mut_ptr(), 5) => 259);
+        status!(rm_qmc_sobol_point_u64(5, out.as_mut_ptr(), 0) => 513);
+        assert_eq!(out, [99; 6]);
+        let mut t = RmQmcSobolTable { storage: [7; 4097] };
+        for dim in [0, 65] {
+            status!(rm_qmc_sobol_table_init(dim, &raw mut t) => 257);
+        }
+        assert!(t.storage.iter().all(|v| *v == 7));
+        status!(rm_qmc_sobol_table_init(5, ptr::null_mut()) => 515);
+        assert_eq!(size_of::<RmQmcSobolTable>(), 32776);
+        assert_eq!(align_of::<RmQmcSobolTable>(), 8);
+    }
+    #[test]
+    fn sobol_error_details() {
+        let table = new_table(5);
+        let mut out = [-1.0f64; 10];
+        let mut d = dirty_detail();
+        // SAFETY: local table, output and detail are aligned and do not overlap.
+        let code = unsafe {
+            rm_qmc_sobol_points_with(&raw const table, 0, 2, out.as_mut_ptr(), 9, &raw mut d)
+        };
+        assert_eq!(code, 1026);
+        check_detail(&d, 1026, "out", "");
+        assert_eq!((d.expected, d.found, d.set), (10, 9, 3));
+        let mut t = RmQmcSobolTable { storage: [0; 4097] };
+        // SAFETY: local table and detail are aligned and do not overlap.
+        assert_eq!(
+            unsafe { rm_qmc_sobol_table_init(65, &raw mut t, &raw mut d) },
+            257
+        );
+        check_detail(
+            &d,
+            257,
+            "dim",
+            "must be 1 to the maximum dimension and fit the capacity",
+        );
+        assert_eq!(d.set, 0);
+        let pts = [1.5f64];
+        let mut v = -1.0f64;
+        // SAFETY: local input, output and detail are aligned and do not overlap.
+        let code = unsafe {
+            rm_qmc_l2_star_discrepancy_squared(pts.as_ptr(), 1, 1, &raw mut v, &raw mut d)
+        };
+        assert_eq!(code, 257);
+        check_detail(
+            &d,
+            257,
+            "points",
+            "a coordinate must lie in [0, 1] and not be NaN",
+        );
+        // SAFETY: a null table is checked; output and detail are local.
+        let code =
+            unsafe { rm_qmc_sobol_point_with(ptr::null(), 1, out.as_mut_ptr(), 5, &raw mut d) };
+        assert_eq!(code, 259);
+        check_detail(&d, 259, "table", "the pointer is null");
+    }
+    /// Reads the points of the set `h16_d2` from the generated fixture; no value is typed here.
+    fn h16_d2<T: core::str::FromStr>() -> [T; 32]
+    where
+        T::Err: core::fmt::Debug,
+    {
+        let text = include_str!("../../tests/fixtures/sets.tsv");
+        let mut it = text
+            .lines()
+            .filter_map(|l| l.strip_prefix("h16_d2\t"))
+            .flat_map(|l| l.split('\t').nth(1).unwrap().split(','))
+            .map(|v| v.parse::<T>().unwrap());
+        core::array::from_fn(|_| it.next().unwrap())
+    }
+    macro_rules! disc_tests {
+        ($test:ident, $t:ty; $(($f:ident, $core:path)),*) => {
+            #[test]
+            fn $test() {
+                let marker: $t = -1.0;
+                let set = h16_d2::<$t>();
+                let half: [$t; 1] = [0.5];
+                $({
+                    let mut out = marker;
+                    let want: $t = $core(&half, 1).unwrap();
+                    status!($f(half.as_ptr(), 1, 1, &raw mut out) => 0);
+                    assert_eq!(out.to_bits(), want.to_bits());
+                    let want: $t = $core(&set, 2).unwrap();
+                    status!($f(set.as_ptr(), 32, 2, &raw mut out) => 0);
+                    assert_eq!(out.to_bits(), want.to_bits());
+                    out = marker;
+                    status!($f(set.as_ptr(), 32, 0, &raw mut out) => 769);
+                    status!($f(set.as_ptr(), 3, 2, &raw mut out) => 257);
+                    let bad: [$t; 1] = [1.5];
+                    status!($f(bad.as_ptr(), 1, 1, &raw mut out) => 257);
+                    status!($f(ptr::null(), 0, 1, &raw mut out) => 259);
+                    status!($f(half.as_ptr(), 1, 1, ptr::null_mut()) => 1027);
+                    assert_eq!(out.to_bits(), marker.to_bits());
+                })*
+            }
+        };
+    }
+    disc_tests!(discrepancies_f64, f64;
+        (rm_qmc_l2_star_discrepancy_squared, ricemath_qmc::discrepancy::l2_star_discrepancy_squared),
+        (rm_qmc_centered_discrepancy_squared, ricemath_qmc::discrepancy::centered_discrepancy_squared),
+        (rm_qmc_wrap_around_discrepancy_squared, ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared),
+        (rm_qmc_mixture_discrepancy_squared, ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared));
+    disc_tests!(discrepancies_f32, f32;
+        (rm_qmc_l2_star_discrepancy_squared_f32, ricemath_qmc::discrepancy::l2_star_discrepancy_squared),
+        (rm_qmc_centered_discrepancy_squared_f32, ricemath_qmc::discrepancy::centered_discrepancy_squared),
+        (rm_qmc_wrap_around_discrepancy_squared_f32, ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared),
+        (rm_qmc_mixture_discrepancy_squared_f32, ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared));
     #[cfg(feature = "std")]
     #[test]
     fn concurrent_details_are_independent() {
