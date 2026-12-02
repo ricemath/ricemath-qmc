@@ -1,4 +1,6 @@
 //! Replay every fixture call across the C boundary against the core API.
+#[cfg(test)]
+mod tests {
 use ricemath_qmc::{self as q, Error};
 use ricemath_qmc_capi::*;
 use std::collections::{BTreeMap, BTreeSet};
@@ -50,15 +52,10 @@ macro_rules! value {
         }
     };
 }
-value!(
-    f64,
-    f64::from_bits(0x7ff8_a5a5_a5a5_a5a5),
-    v,
-    u128::from(v.to_bits())
-);
-value!(f32, f32::from_bits(0x7fc0_a5a5), v, u128::from(v.to_bits()));
-value!(u64, 0xa5a5_a5a5_a5a5_a5a5, v, u128::from(v));
-value!(u32, 0xa5a5_a5a5, v, u128::from(v));
+value! { f64, f64::from_bits(0x7ff8_a5a5_a5a5_a5a5), v, u128::from(v.to_bits()) };
+value! { f32, f32::from_bits(0x7fc0_a5a5), v, u128::from(v.to_bits()) };
+value! { u64, 0xa5a5_a5a5_a5a5_a5a5, v, u128::from(v) };
+value! { u32, 0xa5a5_a5a5, v, u128::from(v) };
 impl Value for RmQmcFraction {
     fn marker() -> Self {
         fraction_of((u128::MAX / 3 * 2, u128::MAX / 3 * 2))
@@ -96,16 +93,16 @@ impl<T> ResultOf<T> for Result<T, Error> {
 fn check<T: Value>(
     r: &Row,
     inputs: &[&str],
-    core: Result<Vec<T>, Error>,
+    reference: Result<Vec<T>, Error>,
     len: usize,
     mut c: impl FnMut(&mut [T], *mut RmQmcErrorDetail) -> i32,
     failures: &mut Vec<String>,
 ) {
     let mut out = vec![T::marker(); len];
     let mut d = detail(91);
-    let code = c(&mut out, &mut d);
+    let code = c(&mut out, &raw mut d);
     let error = r.get("error").copied().unwrap_or("-");
-    let valid = match core {
+    let valid = match reference {
         Ok(expected) => {
             code == 0
                 && d == detail(0)
@@ -218,115 +215,18 @@ macro_rules! floats {
                 integer(r, "b"),
                 size(r, "dim"),
             );
-            scalar!(
-                r,
-                f,
-                $t,
-                radical::radical_inverse::<$t>,
-                $pick!(rm_qmc_radical_inverse, rm_qmc_radical_inverse_f32),
-                (n = n, base = u32::try_from(a).unwrap())
-            );
-            scalar!(
-                r,
-                f,
-                $t,
-                radical::van_der_corput::<$t>,
-                $pick!(rm_qmc_van_der_corput, rm_qmc_van_der_corput_f32),
-                (n = n)
-            );
-            scalar!(
-                r,
-                f,
-                $t,
-                radical::unit_from_u64::<$t>,
-                $pick!(rm_qmc_unit_from_u64, rm_qmc_unit_from_u64_f32),
-                (x = n)
-            );
-            scalar!(
-                r,
-                f,
-                $t,
-                owen::owen_van_der_corput::<$t>,
-                $pick!(rm_qmc_owen_van_der_corput, rm_qmc_owen_van_der_corput_f32),
-                (n = n, seed = b)
-            );
-            scalar!(
-                r,
-                f,
-                $t,
-                permuted::scrambled_radical_inverse::<$t>,
-                $pick!(
-                    rm_qmc_scrambled_radical_inverse,
-                    rm_qmc_scrambled_radical_inverse_f32
-                ),
-                (n = n, base = u32::try_from(a).unwrap(), seed = b)
-            );
-            point!(
-                r,
-                f,
-                $t,
-                halton::halton_point,
-                $pick!(rm_qmc_halton_point, rm_qmc_halton_point_f32),
-                dim,
-                (n = n)
-            );
-            point!(
-                r,
-                f,
-                $t,
-                permuted::scrambled_halton_point,
-                $pick!(
-                    rm_qmc_scrambled_halton_point,
-                    rm_qmc_scrambled_halton_point_f32
-                ),
-                dim,
-                (n = n, seed = b)
-            );
-            point!(
-                r,
-                f,
-                $t,
-                permuted::leaped_halton_point,
-                $pick!(rm_qmc_leaped_halton_point, rm_qmc_leaped_halton_point_f32),
-                dim,
-                (n = n, leap = a)
-            );
-            point!(
-                r,
-                f,
-                $t,
-                owen_sobol::owen_sobol_point,
-                $pick!(rm_qmc_owen_sobol_point, rm_qmc_owen_sobol_point_f32),
-                dim,
-                (n = n, seed = b)
-            );
-            point!(
-                r,
-                f,
-                $t,
-                sobol::sobol_point,
-                $pick!(rm_qmc_sobol_point, rm_qmc_sobol_point_f32),
-                dim,
-                (n = n)
-            );
-            point!(
-                r,
-                f,
-                $t,
-                batch::hammersley_point,
-                $pick!(rm_qmc_hammersley_point, rm_qmc_hammersley_point_f32),
-                dim,
-                (i = n, n_points = a)
-            );
-            point!(
-                r,
-                f,
-                $t,
-                batch::halton_points,
-                $pick!(rm_qmc_halton_points, rm_qmc_halton_points_f32),
-                usize::try_from(a).unwrap(),
-                (start = n, dim = dim)
-            );
+            scalar! { r, f, $t, radical::radical_inverse::<$t>, $pick!(rm_qmc_radical_inverse, rm_qmc_radical_inverse_f32), (n = n, base = u32::try_from(a).unwrap()) };
+            scalar! { r, f, $t, radical::van_der_corput::<$t>, $pick!(rm_qmc_van_der_corput, rm_qmc_van_der_corput_f32), (n = n) };
+            scalar! { r, f, $t, radical::unit_from_u64::<$t>, $pick!(rm_qmc_unit_from_u64, rm_qmc_unit_from_u64_f32), (x = n) };
+            scalar! { r, f, $t, owen::owen_van_der_corput::<$t>, $pick!(rm_qmc_owen_van_der_corput, rm_qmc_owen_van_der_corput_f32), (n = n, seed = b) };
+            scalar! { r, f, $t, permuted::scrambled_radical_inverse::<$t>, $pick!( rm_qmc_scrambled_radical_inverse, rm_qmc_scrambled_radical_inverse_f32 ), (n = n, base = u32::try_from(a).unwrap(), seed = b) };
+            point! { r, f, $t, halton::halton_point, $pick!(rm_qmc_halton_point, rm_qmc_halton_point_f32), dim, (n = n) };
+            point! { r, f, $t, permuted::scrambled_halton_point, $pick!( rm_qmc_scrambled_halton_point, rm_qmc_scrambled_halton_point_f32 ), dim, (n = n, seed = b) };
+            point! { r, f, $t, permuted::leaped_halton_point, $pick!(rm_qmc_leaped_halton_point, rm_qmc_leaped_halton_point_f32), dim, (n = n, leap = a) };
+            point! { r, f, $t, owen_sobol::owen_sobol_point, $pick!(rm_qmc_owen_sobol_point, rm_qmc_owen_sobol_point_f32), dim, (n = n, seed = b) };
+            point! { r, f, $t, sobol::sobol_point, $pick!(rm_qmc_sobol_point, rm_qmc_sobol_point_f32), dim, (n = n) };
+            point! { r, f, $t, batch::hammersley_point, $pick!(rm_qmc_hammersley_point, rm_qmc_hammersley_point_f32), dim, (i = n, n_points = a) };
+            point! { r, f, $t, batch::halton_points, $pick!(rm_qmc_halton_points, rm_qmc_halton_points_f32), usize::try_from(a).unwrap(), (start = n, dim = dim) };
             let cases = rows(include_str!("../../tests/fixtures/cases.tsv"));
             let case = cases.iter().find(|c| Some(&c["case"]) == r.get("case"));
             let g: Vec<u64> = case.map_or_else(Vec::new, |c| {
@@ -343,94 +243,17 @@ macro_rules! floats {
                         .map(|v| v.parse::<$t>().unwrap())
                         .collect()
                 });
-            slices!(
-                r,
-                f,
-                $t,
-                lattice::lattice_point,
-                $pick!(rm_qmc_lattice_point, rm_qmc_lattice_point_f32),
-                (n, a, &g),
-                (n, a, g.as_ptr(), g.len()),
-                &[
-                    "n",
-                    "n_points",
-                    "generator",
-                    "generator_len",
-                    "out",
-                    "out_len"
-                ]
-            );
-            slices!(
-                r,
-                f,
-                $t,
-                lattice::shifted_lattice_point,
-                $pick!(
-                    rm_qmc_shifted_lattice_point,
-                    rm_qmc_shifted_lattice_point_f32
-                ),
-                (n, a, &g, &s),
-                (n, a, g.as_ptr(), g.len(), s.as_ptr(), s.len()),
-                &[
-                    "n",
-                    "n_points",
-                    "generator",
-                    "generator_len",
-                    "shift",
-                    "shift_len",
-                    "out",
-                    "out_len"
-                ]
-            );
+            slices! { r, f, $t, lattice::lattice_point, $pick!(rm_qmc_lattice_point, rm_qmc_lattice_point_f32), (n, a, &g), (n, a, g.as_ptr(), g.len()), &[ "n", "n_points", "generator", "generator_len", "out", "out_len" ] };
+            slices! { r, f, $t, lattice::shifted_lattice_point, $pick!( rm_qmc_shifted_lattice_point, rm_qmc_shifted_lattice_point_f32 ), (n, a, &g, &s), (n, a, g.as_ptr(), g.len(), s.as_ptr(), s.len()), &[ "n", "n_points", "generator", "generator_len", "shift", "shift_len", "out", "out_len" ] };
             let p: Vec<$t> = rows(include_str!("../../tests/fixtures/sets.tsv"))
                 .iter()
                 .filter(|p| Some(&p["set"]) == r.get("set"))
                 .flat_map(|p| p["point"].split(',').map(|v| v.parse::<$t>().unwrap()))
                 .collect();
-            disc!(
-                r,
-                f,
-                $t,
-                discrepancy::l2_star_discrepancy_squared,
-                $pick!(
-                    rm_qmc_l2_star_discrepancy_squared,
-                    rm_qmc_l2_star_discrepancy_squared_f32
-                ),
-                p
-            );
-            disc!(
-                r,
-                f,
-                $t,
-                discrepancy::centered_discrepancy_squared,
-                $pick!(
-                    rm_qmc_centered_discrepancy_squared,
-                    rm_qmc_centered_discrepancy_squared_f32
-                ),
-                p
-            );
-            disc!(
-                r,
-                f,
-                $t,
-                discrepancy_periodic::wrap_around_discrepancy_squared,
-                $pick!(
-                    rm_qmc_wrap_around_discrepancy_squared,
-                    rm_qmc_wrap_around_discrepancy_squared_f32
-                ),
-                p
-            );
-            disc!(
-                r,
-                f,
-                $t,
-                discrepancy_periodic::mixture_discrepancy_squared,
-                $pick!(
-                    rm_qmc_mixture_discrepancy_squared,
-                    rm_qmc_mixture_discrepancy_squared_f32
-                ),
-                p
-            );
+            disc! { r, f, $t, discrepancy::l2_star_discrepancy_squared, $pick!( rm_qmc_l2_star_discrepancy_squared, rm_qmc_l2_star_discrepancy_squared_f32 ), p };
+            disc! { r, f, $t, discrepancy::centered_discrepancy_squared, $pick!( rm_qmc_centered_discrepancy_squared, rm_qmc_centered_discrepancy_squared_f32 ), p };
+            disc! { r, f, $t, discrepancy_periodic::wrap_around_discrepancy_squared, $pick!( rm_qmc_wrap_around_discrepancy_squared, rm_qmc_wrap_around_discrepancy_squared_f32 ), p };
+            disc! { r, f, $t, discrepancy_periodic::mixture_discrepancy_squared, $pick!( rm_qmc_mixture_discrepancy_squared, rm_qmc_mixture_discrepancy_squared_f32 ), p };
             panic!("unknown function: {r:?}");
         }
     };
@@ -439,49 +262,12 @@ floats!(float64, f64, pick64);
 floats!(float32, f32, pick32);
 fn integers(r: &Row, f: &mut Vec<String>) {
     let (n, a, b) = (integer(r, "n"), integer(r, "a"), integer(r, "b"));
-    scalar!(r, f, u64, hash::mix64, rm_qmc_mix64, (x = n));
-    scalar!(
-        r,
-        f,
-        u64,
-        hash::dimension_seed,
-        rm_qmc_dimension_seed,
-        (seed = n, j = usize::try_from(a).unwrap())
-    );
-    scalar!(
-        r,
-        f,
-        u64,
-        owen::owen_scramble_u64,
-        rm_qmc_owen_scramble_u64,
-        (x = n, seed = b)
-    );
-    scalar!(
-        r,
-        f,
-        u32,
-        halton::nth_prime,
-        rm_qmc_nth_prime,
-        (j = usize::try_from(n).unwrap())
-    );
-    point!(
-        r,
-        f,
-        u64,
-        sobol::sobol_point_u64,
-        rm_qmc_sobol_point_u64,
-        size(r, "dim"),
-        (n = n)
-    );
-    point!(
-        r,
-        f,
-        u64,
-        lattice::korobov_generator,
-        rm_qmc_korobov_generator,
-        size(r, "dim"),
-        (a = a, n_points = b)
-    );
+    scalar! { r, f, u64, hash::mix64, rm_qmc_mix64, (x = n) };
+    scalar! { r, f, u64, hash::dimension_seed, rm_qmc_dimension_seed, (seed = n, j = usize::try_from(a).unwrap()) };
+    scalar! { r, f, u64, owen::owen_scramble_u64, rm_qmc_owen_scramble_u64, (x = n, seed = b) };
+    scalar! { r, f, u32, halton::nth_prime, rm_qmc_nth_prime, (j = usize::try_from(n).unwrap()) };
+    point! { r, f, u64, sobol::sobol_point_u64, rm_qmc_sobol_point_u64, size(r, "dim"), (n = n) };
+    point! { r, f, u64, lattice::korobov_generator, rm_qmc_korobov_generator, size(r, "dim"), (a = a, n_points = b) };
     if r["function"] == "radical_inverse_exact" {
         check(
             r,
@@ -516,7 +302,7 @@ fn tables(r: &Row, file: &str, batch: bool, f: &mut Vec<String>) -> usize {
     let mut table = Box::<RmQmcSobolTable>::new_uninit();
     let mut d = detail(91);
     // SAFETY: the allocation holds aligned exclusive table storage and d is separate.
-    let code = unsafe { rm_qmc_sobol_table_init(dim, table.as_mut_ptr(), &mut d) };
+    let code = unsafe { rm_qmc_sobol_table_init(dim, table.as_mut_ptr(), &raw mut d) };
     if code != 0 || d != detail(0) {
         f.push(format!("table init {r:?}: {code}, {d:?}"));
         return 1;
@@ -526,57 +312,17 @@ fn tables(r: &Row, file: &str, batch: bool, f: &mut Vec<String>) -> usize {
     let table = *table;
     let n = integer(r, "n");
     match file {
-        "integers.tsv" => table_check!(
-            r,
-            f,
-            table,
-            u64,
-            sobol_point_u64,
-            rm_qmc_sobol_point_u64_with,
-            (n = n)
-        ),
+        "integers.tsv" => table_check! { r, f, table, u64, sobol_point_u64, rm_qmc_sobol_point_u64_with, (n = n) },
         "points.tsv" => {
-            table_check!(
-                r,
-                f,
-                table,
-                f64,
-                sobol_point,
-                rm_qmc_sobol_point_with,
-                (n = n)
-            );
+            table_check! { r, f, table, f64, sobol_point, rm_qmc_sobol_point_with, (n = n) };
             if batch {
-                table_check!(
-                    r,
-                    f,
-                    table,
-                    f64,
-                    sobol_point,
-                    rm_qmc_sobol_points_with,
-                    (start = n, count = 1)
-                );
+                table_check! { r, f, table, f64, sobol_point, rm_qmc_sobol_points_with, (start = n, count = 1) };
             }
         }
         "points_f32.tsv" => {
-            table_check!(
-                r,
-                f,
-                table,
-                f32,
-                sobol_point,
-                rm_qmc_sobol_point_with_f32,
-                (n = n)
-            );
+            table_check! { r, f, table, f32, sobol_point, rm_qmc_sobol_point_with_f32, (n = n) };
             if batch {
-                table_check!(
-                    r,
-                    f,
-                    table,
-                    f32,
-                    sobol_point,
-                    rm_qmc_sobol_points_with_f32,
-                    (start = n, count = 1)
-                );
+                table_check! { r, f, table, f32, sobol_point, rm_qmc_sobol_points_with_f32, (start = n, count = 1) };
             }
         }
         _ => panic!("unexpected table file"),
@@ -690,4 +436,5 @@ fn replay() {
             .collect::<Vec<_>>()
             .join("\n")
     );
+}
 }
