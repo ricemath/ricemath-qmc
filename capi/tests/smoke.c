@@ -22,8 +22,7 @@ static void range##S(const T *values, size_t len) \
 static void test##S(void) \
 { \
     T out = 0; T point[8] = {0}; T batch[32] = {0}; T shift[2] = {(T)0.5, (T)0.5}; \
-    const T half[1] = {(T)0.5}; \
-    const uint64_t generator[2] = {1, 3}; \
+    const T half[1] = {(T)0.5}; const uint64_t generator[2] = {1, 3}; \
     CALL(rm_qmc_van_der_corput##S(1, &out, NULL)); CHECK(out == (T)0.5); \
     CALL(rm_qmc_radical_inverse##S(5, 2, &out, NULL)); CHECK(out == (T)0.625); \
     CALL(rm_qmc_halton_point##S(5, point, 2, NULL)); CHECK(point[0] == (T)0.625); \
@@ -65,8 +64,7 @@ static void integer_checks(void)
 {
     rm_qmc_fraction fraction = {0, 0, 0, 0};
     uint32_t prime = 0; uint64_t word = 0;
-    uint64_t generator[2] = {0};
-    uint64_t direct[8] = {0}; uint64_t cached[8] = {0};
+    uint64_t generator[2] = {0}; uint64_t direct[8] = {0}; uint64_t cached[8] = {0};
     CHECK(sizeof(rm_qmc_fraction) == 32);
     CHECK(sizeof(fraction.num_lo) == 8); CHECK(sizeof(fraction.num_hi) == 8);
     CHECK(sizeof(fraction.den_lo) == 8); CHECK(sizeof(fraction.den_hi) == 8);
@@ -78,11 +76,9 @@ static void integer_checks(void)
     CHECK(fraction.num_lo == 5 && fraction.den_lo == 8); CHECK(fraction.num_hi == 0 && fraction.den_hi == 0);
     CALL(rm_qmc_nth_prime(3, &prime, NULL)); CHECK(prime == 7);
     CALL(rm_qmc_mix64(1, &word, NULL)); CALL(rm_qmc_dimension_seed(7, 2, &word, NULL));
-    CALL(rm_qmc_owen_scramble_u64(1, 7, &word, NULL));
-    CALL(rm_qmc_korobov_generator(3, 16, generator, 2, NULL));
+    CALL(rm_qmc_owen_scramble_u64(1, 7, &word, NULL)); CALL(rm_qmc_korobov_generator(3, 16, generator, 2, NULL));
     CALL(rm_qmc_sobol_point_u64(3, direct, 8, NULL));
-    CALL(rm_qmc_sobol_point_u64_with(&table, 3, cached, 8, NULL));
-    CHECK(memcmp(direct, cached, sizeof(direct)) == 0);
+    CALL(rm_qmc_sobol_point_u64_with(&table, 3, cached, 8, NULL)); CHECK(memcmp(direct, cached, sizeof(direct)) == 0);
     CHECK(rm_qmc_sobol_table_init(65, &table, NULL) == 257);
 }
 int main(void)
@@ -91,11 +87,9 @@ int main(void)
                                        "null_pointer", "panic", "unknown_error"};
     CALL(rm_qmc_sobol_table_init(8, &table, NULL));
     test(); test_f32(); integer_checks();
-    CHECK(rm_qmc_error_kind(513) == 1);
-    CHECK(strcmp(rm_qmc_error_kind_name(513), "invalid_input") == 0);
+    CHECK(rm_qmc_error_kind(513) == 1); CHECK(strcmp(rm_qmc_error_kind_name(513), "invalid_input") == 0);
     CHECK(strcmp(rm_qmc_error_kind_name(770), "length_mismatch") == 0);
     for (int32_t i = 0; i < 6; ++i) { CHECK(strcmp(rm_qmc_error_kind_name(i), names[i]) == 0); }
-    CHECK(strcmp(rm_qmc_error_kind_name(99), "unknown") == 0);
-    CHECK(rm_qmc_version()[0] != '\0');
+    CHECK(strcmp(rm_qmc_error_kind_name(99), "unknown") == 0); CHECK(rm_qmc_version()[0] != '\0');
     (void)printf("%u checks\n", checks); return failures;
 }
