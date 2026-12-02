@@ -27,18 +27,10 @@ mod tests {
         usize::try_from(integer(r, key)).unwrap()
     }
     fn calls(text: &'static str) -> Vec<Row> {
-        let mut previous = Vec::new();
+        // Each consecutive argument group starts with coordinate zero (or an error), as in the core reader.
         rows(text)
             .into_iter()
-            .filter(|r| {
-                let key: Vec<_> = ["function", "case", "n", "dim", "a", "b"]
-                    .iter()
-                    .map(|k| r[*k])
-                    .collect();
-                let first = key != previous || r["j"] == "0" || r["j"] == "-";
-                previous = key;
-                first
-            })
+            .filter(|r| matches!(r["j"], "0" | "-"))
             .collect()
     }
     trait Value: Copy {
@@ -67,15 +59,7 @@ mod tests {
         macro_rules! fields { ($($field:ident),*) => {
             RmQmcErrorDetail { $($field: fill.into(),)* field: [core::ffi::c_char::try_from(fill).unwrap(); 32], reason: [core::ffi::c_char::try_from(fill).unwrap(); 128] }
         }; }
-        fields!(
-            code,
-            set,
-            expected,
-            found,
-            index,
-            expected_value,
-            found_value
-        )
+        fields! { code, set, expected, found, index, expected_value, found_value }
     }
     fn keys<T: Value>(v: &[T]) -> Vec<(u128, u128)> {
         v.iter().map(|v| v.bits()).collect()
@@ -261,23 +245,20 @@ mod tests {
         let table = unsafe { table.assume_init() };
         let table = *table;
         let n = integer(r, "n");
-        match file {
-            "integers.tsv" => {
-                table_check! { r, f, table, u64, sobol_point_u64, rm_qmc_sobol_point_u64_with, (n = n) }
-            }
-            "points.tsv" => {
-                table_check! { r, f, table, f64, sobol_point, rm_qmc_sobol_point_with, (n = n) };
-                if batch {
-                    table_check! { r, f, table, f64, sobol_point, rm_qmc_sobol_points_with, (start = n, count = 1) };
+        macro_rules! table_floats {
+            ($($file:literal => $t:ty, $point:ident, $batch:ident;)*) => {$(
+                if file == $file {
+                    table_check! { r, f, table, $t, sobol_point, $point, (n = n) }
+                    if batch { table_check! { r, f, table, $t, sobol_point, $batch, (start = n, count = 1) } }
                 }
-            }
-            "points_f32.tsv" => {
-                table_check! { r, f, table, f32, sobol_point, rm_qmc_sobol_point_with_f32, (n = n) };
-                if batch {
-                    table_check! { r, f, table, f32, sobol_point, rm_qmc_sobol_points_with_f32, (start = n, count = 1) };
-                }
-            }
-            _ => panic!("unexpected table file"),
+            )*};
+        }
+        table_floats! {
+            "points.tsv" => f64, rm_qmc_sobol_point_with, rm_qmc_sobol_points_with;
+            "points_f32.tsv" => f32, rm_qmc_sobol_point_with_f32, rm_qmc_sobol_points_with_f32;
+        }
+        if file == "integers.tsv" {
+            table_check! { r, f, table, u64, sobol_point_u64, rm_qmc_sobol_point_u64_with, (n = n) }
         }
         2 + usize::from(batch && file != "integers.tsv")
     }
