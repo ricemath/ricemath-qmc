@@ -132,10 +132,8 @@ mod tests {
         let mut table = Box::<RmQmcSobolTable>::new_uninit();
         let mut d = detail();
         // SAFETY: the allocation holds exclusive aligned table storage, separate from detail.
-        assert_eq!(
-            unsafe { rm_qmc_sobol_table_init(8, table.as_mut_ptr(), &raw mut d) },
-            0
-        );
+        let code = unsafe { rm_qmc_sobol_table_init(8, table.as_mut_ptr(), &raw mut d) };
+        assert_eq!(code, 0);
         // SAFETY: successful initialization wrote the table.
         let table = unsafe { table.assume_init() };
         let sobol_baseline: Vec<_> = (0..256).map(|n| sobol(&table, n)).collect();
