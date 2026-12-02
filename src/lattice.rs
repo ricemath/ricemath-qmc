@@ -421,25 +421,46 @@ fn cbc_q<T: Float>(r: u64, n: u64) -> T {
 ///
 /// - [`cbc_generator`]: construct a vector minimizing this criterion.
 /// - [`lattice_point`]: evaluate points of a lattice rule.
-pub fn lattice_criterion<T: Float>(n_points: u64, generator: &[u64], weights: &[T]) -> Result<T, Error> {
+pub fn lattice_criterion<T: Float>(
+    n_points: u64,
+    generator: &[u64],
+    weights: &[T],
+) -> Result<T, Error> {
     if !(2..=1 << 20).contains(&n_points) {
-        return Err(Error::InvalidInput { name: "n_points", reason: "must be in 2..=2^20" });
+        return Err(Error::InvalidInput {
+            name: "n_points",
+            reason: "must be in 2..=2^20",
+        });
     }
     if generator.is_empty() || generator.len() > crate::MAX_DIMENSION {
-        return Err(Error::InvalidInput { name: "generator", reason: "dimension must be in 1..=MAX_DIMENSION" });
+        return Err(Error::InvalidInput {
+            name: "generator",
+            reason: "dimension must be in 1..=MAX_DIMENSION",
+        });
     }
     if generator.len() != weights.len() {
-        return Err(Error::LengthMismatch { name: "weights", expected: generator.len(), got: weights.len() });
+        return Err(Error::LengthMismatch {
+            name: "weights",
+            expected: generator.len(),
+            got: weights.len(),
+        });
     }
     if weights.iter().any(|&w| !w.is_finite() || w < T::ZERO) {
-        return Err(Error::InvalidInput { name: "weights", reason: "must be finite and nonnegative" });
+        return Err(Error::InvalidInput {
+            name: "weights",
+            reason: "must be finite and nonnegative",
+        });
     }
     let mut sum = T::ZERO;
     for k in 0..n_points {
         let mut product = T::ONE;
         for (&g, &weight) in generator.iter().zip(weights) {
             let r = (u128::from(k) * u128::from(g % n_points)) % u128::from(n_points);
-            product = product * (T::ONE + weight * cbc_q::<T>(r as u64, n_points));
+            let r = u64::try_from(r).map_err(|_| Error::InvalidInput {
+                name: "n_points",
+                reason: "modular remainder must fit in u64",
+            })?;
+            product = product * (T::ONE + weight * cbc_q::<T>(r, n_points));
         }
         sum = sum + product;
     }
