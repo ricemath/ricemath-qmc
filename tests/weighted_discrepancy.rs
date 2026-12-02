@@ -51,39 +51,21 @@ fn replay<T: Float>(data: &str) {
             "weighted_centered_discrepancy_squared" => weighted_centered_discrepancy_squared::<T>,
             _ => panic!("unknown function"),
         };
-        if let Some(case) = c[1].strip_prefix("error_") {
-            let (p, dim, w, name) = match case {
-                "dim" => (vec![T::from_f64(f64::NAN)], 0, vec![], "dim"),
-                "empty" => (vec![], 1, vec![], "points"),
-                "odd" => (vec![T::HALF; 3], 2, vec![], "points"),
-                "point_nan" => (vec![T::from_f64(f64::NAN)], 1, vec![], "points"),
-                "point_low" => (vec![-T::ONE], 1, vec![], "points"),
-                "point_high" => (vec![T::from_f64(f64::INFINITY)], 1, vec![], "points"),
-                "length" => (vec![T::HALF], 1, vec![T::from_f64(f64::NAN); 2], "weights"),
-                "negative" => (vec![T::HALF], 1, vec![-T::ONE], "weights"),
-                "nan" => (vec![T::HALF], 1, vec![T::from_f64(f64::NAN)], "weights"),
-                "infinity" => (
-                    vec![T::HALF],
-                    1,
-                    vec![T::from_f64(f64::INFINITY)],
-                    "weights",
-                ),
-                _ => panic!("unknown error"),
-            };
-            let result = run(&p, dim, &w);
-            if case == "length" {
-                assert!(matches!(
-                    result,
-                    Err(Error::LengthMismatch {
-                        name: "weights",
-                        expected: 1,
-                        got: 2
-                    })
-                ));
-            } else {
-                assert!(
-                    matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name)
-                );
+        if c[1].starts_with("error_") {
+            let p = vec![T::from_f64(c[2].parse().unwrap()); c[5].parse().unwrap()];
+            let w = vec![T::from_f64(c[4].parse().unwrap()); c[6].parse().unwrap()];
+            let dim = c[3].parse().unwrap();
+            match run(&p, dim, &w).unwrap_err() {
+                Error::LengthMismatch {
+                    name,
+                    expected,
+                    got,
+                } => {
+                    assert_eq!((name, expected, got), (c[7], dim, w.len()));
+                    assert_eq!(c[8], "length");
+                }
+                Error::InvalidInput { name, .. } => assert_eq!((name, c[8]), (c[7], "invalid")),
+                _ => panic!("unexpected error"),
             }
             errors += 1;
             continue;
@@ -126,16 +108,18 @@ fn projection<T: Float>() {
     let first: Vec<_> = p.chunks(3).map(|r| *r.first().unwrap()).collect();
     for g in [0.0, 0.25, 1.0, 16.0] {
         let w = [T::from_f64(g), T::ZERO, T::ZERO];
-        for (y, d) in [
-            (
-                weighted_l2_star_discrepancy_squared(&p, 3, &w),
-                l2_star_discrepancy_squared(&first, 1),
-            ),
-            (
-                weighted_centered_discrepancy_squared(&p, 3, &w),
-                centered_discrepancy_squared(&first, 1),
-            ),
-        ] {
+        for centered in [false, true] {
+            let (y, d) = if centered {
+                (
+                    weighted_centered_discrepancy_squared(&p, 3, &w),
+                    centered_discrepancy_squared(&first, 1),
+                )
+            } else {
+                (
+                    weighted_l2_star_discrepancy_squared(&p, 3, &w),
+                    l2_star_discrepancy_squared(&first, 1),
+                )
+            };
             assert!(
                 (y.unwrap().to_f64() - g * d.unwrap().to_f64()).abs()
                     <= 256.0 * T::EPSILON.to_f64()

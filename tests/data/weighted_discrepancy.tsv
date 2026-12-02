@@ -2,6 +2,7 @@
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # O: exact fractions of represented inputs; X: projection sum for dim <= 5.
 # Higher dimensions: X column is float64 expanded mirror, not independent.
+# Error rows: function case coordinate dim weight point_length weight_length name variant.
 # Bound abs(y-o) <= k*epsilon(type)*scale; scale=max(1,prod(1+g)).
 # k=max(16,ceil(4*mirror_error/(epsilon*scale))); uniform LCG seed 42 high 16 bits.
 function	set	n	dim	weights	o	x	k	scale
@@ -533,23 +534,23 @@ weighted_l2_star_discrepancy_squared	corners	7	3	zero	0	0	16	1
 weighted_centered_discrepancy_squared	corners	7	3	zero	0	0	16	1
 weighted_l2_star_discrepancy_squared	corners	7	3	large	1024.9554043839757	1024.9554043839757	16	4913
 weighted_centered_discrepancy_squared	corners	7	3	large	331.13227513227514	331.13227513227514	16	4913
-weighted_l2_star_discrepancy_squared	error_dim	0	0	zero	0	0	0	1
-weighted_l2_star_discrepancy_squared	error_empty	0	0	zero	0	0	0	1
-weighted_l2_star_discrepancy_squared	error_odd	0	0	zero	0	0	0	1
-weighted_l2_star_discrepancy_squared	error_point_nan	0	0	zero	0	0	0	1
-weighted_l2_star_discrepancy_squared	error_point_low	0	0	zero	0	0	0	1
-weighted_l2_star_discrepancy_squared	error_point_high	0	0	zero	0	0	0	1
-weighted_l2_star_discrepancy_squared	error_length	0	0	zero	0	0	0	1
-weighted_l2_star_discrepancy_squared	error_negative	0	0	zero	0	0	0	1
-weighted_l2_star_discrepancy_squared	error_nan	0	0	zero	0	0	0	1
-weighted_l2_star_discrepancy_squared	error_infinity	0	0	zero	0	0	0	1
-weighted_centered_discrepancy_squared	error_dim	0	0	zero	0	0	0	1
-weighted_centered_discrepancy_squared	error_empty	0	0	zero	0	0	0	1
-weighted_centered_discrepancy_squared	error_odd	0	0	zero	0	0	0	1
-weighted_centered_discrepancy_squared	error_point_nan	0	0	zero	0	0	0	1
-weighted_centered_discrepancy_squared	error_point_low	0	0	zero	0	0	0	1
-weighted_centered_discrepancy_squared	error_point_high	0	0	zero	0	0	0	1
-weighted_centered_discrepancy_squared	error_length	0	0	zero	0	0	0	1
-weighted_centered_discrepancy_squared	error_negative	0	0	zero	0	0	0	1
-weighted_centered_discrepancy_squared	error_nan	0	0	zero	0	0	0	1
-weighted_centered_discrepancy_squared	error_infinity	0	0	zero	0	0	0	1
+weighted_l2_star_discrepancy_squared	error_dim	nan	0	nan	1	0	dim	invalid
+weighted_l2_star_discrepancy_squared	error_empty	0	1	0	0	0	points	invalid
+weighted_l2_star_discrepancy_squared	error_odd	0.5	2	0	3	0	points	invalid
+weighted_l2_star_discrepancy_squared	error_point_nan	nan	1	0	1	0	points	invalid
+weighted_l2_star_discrepancy_squared	error_point_low	-1	1	0	1	0	points	invalid
+weighted_l2_star_discrepancy_squared	error_point_high	inf	1	0	1	0	points	invalid
+weighted_l2_star_discrepancy_squared	error_length	0.5	1	nan	1	2	weights	length
+weighted_l2_star_discrepancy_squared	error_negative	0.5	1	-1	1	1	weights	invalid
+weighted_l2_star_discrepancy_squared	error_nan	0.5	1	nan	1	1	weights	invalid
+weighted_l2_star_discrepancy_squared	error_infinity	0.5	1	inf	1	1	weights	invalid
+weighted_centered_discrepancy_squared	error_dim	nan	0	nan	1	0	dim	invalid
+weighted_centered_discrepancy_squared	error_empty	0	1	0	0	0	points	invalid
+weighted_centered_discrepancy_squared	error_odd	0.5	2	0	3	0	points	invalid
+weighted_centered_discrepancy_squared	error_point_nan	nan	1	0	1	0	points	invalid
+weighted_centered_discrepancy_squared	error_point_low	-1	1	0	1	0	points	invalid
+weighted_centered_discrepancy_squared	error_point_high	inf	1	0	1	0	points	invalid
+weighted_centered_discrepancy_squared	error_length	0.5	1	nan	1	2	weights	length
+weighted_centered_discrepancy_squared	error_negative	0.5	1	-1	1	1	weights	invalid
+weighted_centered_discrepancy_squared	error_nan	0.5	1	nan	1	1	weights	invalid
+weighted_centered_discrepancy_squared	error_infinity	0.5	1	inf	1	1	weights	invalid
