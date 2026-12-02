@@ -153,12 +153,8 @@ mod tests {
     macro_rules! floats {
     ($run:ident, $t:ident) => {
         fn $run(r: &Row, f: &mut Vec<String>) {
-            let (n, a, b, dim) = (
-                integer(r, "n"),
-                integer(r, "a"),
-                integer(r, "b"),
-                size(r, "dim"),
-            );
+            let (n, a, b) = (integer(r, "n"), integer(r, "a"), integer(r, "b"));
+            let dim = size(r, "dim");
             scalar! { r, f, $t, radical::radical_inverse::<$t> [core::convert::identity], pick!($t, rm_qmc_radical_inverse, rm_qmc_radical_inverse_f32), (n = n, base = u32::try_from(a).unwrap()) };
             scalar! { r, f, $t, radical::van_der_corput::<$t> [Ok], pick!($t, rm_qmc_van_der_corput, rm_qmc_van_der_corput_f32), (n = n) };
             scalar! { r, f, $t, radical::unit_from_u64::<$t> [Ok], pick!($t, rm_qmc_unit_from_u64, rm_qmc_unit_from_u64_f32), (x = n) };
@@ -220,8 +216,7 @@ mod tests {
             return 1;
         }
         // SAFETY: the successful initializer wrote the entire table.
-        let table = unsafe { table.assume_init() };
-        let table = *table;
+        let table = *unsafe { table.assume_init() };
         let n = integer(r, "n");
         macro_rules! table_floats {
             ($($file:literal => $t:ty, $point:ident, $batch:ident;)*) => {$(
@@ -242,32 +237,38 @@ mod tests {
     }
     macro_rules! replay_files {
         ($($test:ident: $name:literal, $count:expr, $errors:expr, $functions:expr, $run:ident;)*) => {$(
-            #[test]
-            fn $test() {
+            fn $test(failures: &mut Vec<String>) {
                 let text = include_str!(concat!("../../tests/fixtures/", $name));
                 let mut groups = rows(text);
                 if !$name.starts_with("discrepancy") { groups.retain(|r| matches!(r["j"], "0" | "-")); }
-                let (mut failures, mut table_calls) = (Vec::new(), 0);
+                let mut table_calls = 0;
                 let mut minima = BTreeMap::new();
                 for r in groups.iter().filter(|r| eligible(r) && r["function"] == "sobol_point") {
                     minima.entry(size(r, "dim")).and_modify(|v: &mut u64| *v = (*v).min(integer(r, "n"))).or_insert(integer(r, "n"));
                 }
                 let mut batch_dims = BTreeSet::new();
                 for r in &groups {
-                    $run(r, &mut failures);
+                    $run(r, failures);
                     if eligible(r) {
                         let batch = minima.get(&size(r, "dim")) == Some(&integer(r, "n")) && batch_dims.insert(size(r, "dim"));
-                        table_calls += tables(r, $name, batch, &mut failures);
+                        table_calls += tables(r, $name, batch, failures);
                     }
                 }
                 let actual_errors = groups.iter().filter(|r| r.get("error").is_some_and(|e| *e != "-")).count();
                 let names: BTreeSet<_> = groups.iter().map(|r| r["function"]).collect();
                 assert_eq!((groups.len(), actual_errors, names.len()), ($count, $errors, $functions), "{}", $name);
                 eprintln!("{}: {} calls, {actual_errors} errors, {table_calls} table calls; functions: {names:?}", $name, groups.len());
-                let shown = failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n");
-                assert!(failures.is_empty(), "{}: {} differences:\n{shown}", $name, failures.len());
+                for failure in failures.iter_mut().filter(|v| !v.starts_with("fixture ")) { *failure = format!("fixture {}: {failure}", $name); }
             }
-        )*};
+        )*
+            #[test]
+            fn replay() {
+                let mut failures = Vec::new();
+                $($test(&mut failures);)*
+                let shown = failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n");
+                assert!(failures.is_empty(), "{} differences:\n{shown}", failures.len());
+            }
+        };
     }
     fn eligible(r: &Row) -> bool {
         matches!(r["function"], "sobol_point" | "sobol_point_u64")
