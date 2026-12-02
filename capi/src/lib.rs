@@ -1093,9 +1093,13 @@ mod tests {
             );
         };
     }
-    const BLANK_TABLE: RmQmcSobolTable = RmQmcSobolTable { storage: [0; 4097] };
+    fn blank_table() -> RmQmcSobolTable {
+        RmQmcSobolTable {
+            storage: core::array::from_fn(|_| 0),
+        }
+    }
     fn new_table(dim: usize) -> RmQmcSobolTable {
-        let mut table = BLANK_TABLE;
+        let mut table = blank_table();
         status!(rm_qmc_sobol_table_init(dim, &raw mut table) => 0);
         table
     }
@@ -1157,7 +1161,7 @@ mod tests {
         status!(rm_qmc_sobol_point_u64_with(ptr::null(), 1, out.as_mut_ptr(), 5) => 259);
         status!(rm_qmc_sobol_point_u64(5, out.as_mut_ptr(), 0) => 513);
         assert_eq!(out, [99; 6]);
-        let mut t = BLANK_TABLE;
+        let mut t = blank_table();
         for dim in [0, 65] {
             status!(rm_qmc_sobol_table_init(dim, &raw mut t) => 257);
         }
@@ -1178,7 +1182,7 @@ mod tests {
         assert_eq!(code, 1026);
         check_detail(&d, 1026, "out", "");
         assert_eq!((d.expected, d.found, d.set), (10, 9, 3));
-        let mut t = BLANK_TABLE;
+        let mut t = blank_table();
         // SAFETY: local table and detail are aligned and do not overlap.
         let code = unsafe { rm_qmc_sobol_table_init(65, &raw mut t, &raw mut d) };
         assert_eq!(code, 257);
