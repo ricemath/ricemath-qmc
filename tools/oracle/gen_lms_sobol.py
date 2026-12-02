@@ -32,8 +32,8 @@ RULES = (
     "one row per output coordinate j; error rows have j '-' and the error 'invalid:<name>'",
     "arguments: n (index), dim (the length of out), a (seed); case and b: not used",
     "x_j = Sobol coordinate j of point n; s = dimension_seed(seed, j); shift = mix64(s)",
-    "digital shift: y = x_j ^ shift; LMS: bit r (from the top) of y is bit r of x_j XOR "
-    "parity(x_j & w_r), w_r = mix64(s ^ mix64(r + 1)) & (the r leading bits), then y ^= shift",
+    ("digital shift: y = x_j ^ shift; LMS: bit r (from the top) of y is bit r of x_j XOR "
+     "parity(x_j & w_r), w_r = mix64(s ^ mix64(r + 1)) & (the r leading bits), then y ^= shift"),
     "o: u64 rows: the integer; float rows: the largest value of the type not above y / 2^64",
     "exact: num/den of a float row (route O, Python integers); '-' for u64 and error rows",
     "ulps 0: route O check y == o bit for bit; route P check: 0 <= y < 1",
@@ -43,7 +43,7 @@ RULES = (
 
 
 def top(r: int) -> int:
-    """The r leading bits of a 64-bit word; 0 for r = 0."""
+    """Return the r leading bits of a 64-bit word; 0 for r = 0."""
     return (MASK << (64 - r)) & MASK if r else 0
 
 
@@ -57,7 +57,7 @@ def lms_value(x: int, s: int) -> int:
     y = 0
     for r in range(64):
         w = oracle.mix64(s ^ oracle.mix64(r + 1)) & top(r)
-        bit = ((x >> (63 - r)) & 1) ^ (bin(x & w).count("1") & 1)
+        bit = ((x >> (63 - r)) & 1) ^ ((x & w).bit_count() & 1)
         y |= bit << (63 - r)
     return y ^ oracle.mix64(s)
 
@@ -79,7 +79,7 @@ def matrix_value(x: int, s: int) -> int:
 
 
 def values(function: str, n: int, dim: int, seed: int) -> list[int]:
-    """The values of one point; routes O and X must agree for the LMS."""
+    """Return the values of one point; routes O and X must agree for the LMS."""
     out = []
     for j in range(dim):
         x = oracle.sobol_u64(n, j)

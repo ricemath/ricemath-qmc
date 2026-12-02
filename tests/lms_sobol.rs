@@ -1,6 +1,7 @@
 //! Digital shift and LMS Sobol points against `tests/data/lms_sobol.tsv` and `lms_sobol_f32.tsv`.
 
 use ricemath_qmc::Error;
+use ricemath_qmc::hash::{dimension_seed, mix64};
 use ricemath_qmc::owen_sobol::{digital_shift_sobol_point, lms_sobol_point, lms_sobol_point_u64};
 use ricemath_qmc::sobol::sobol_point_u64;
 
@@ -137,19 +138,22 @@ fn error_rows_leave_every_output_type_unchanged() {
     }
 }
 
+/// The top `bits` bits of `v` (0 for `bits = 0`).
+fn cell(v: u64, bits: u32) -> usize {
+    usize::try_from(v.checked_shr(64 - bits).unwrap_or(0)).unwrap()
+}
+
 /// Count the points of each cell of a grid; true when every cell holds `per` points.
-fn boxes_hold(points: &[[f64; 2]], a: u32, b: u32, per: usize) -> bool {
+fn boxes_hold(points: &[[u64; 2]], a: u32, b: u32, per: usize) -> bool {
     let mut counts = vec![0_usize; 1 << (a + b)];
     for p in points {
-        let cell_x = (p[0] * f64::from(1_u32 << a)) as usize;
-        let cell_y = (p[1] * f64::from(1_u32 << b)) as usize;
-        counts[cell_x * (1 << b) + cell_y] += 1;
+        counts[cell(p[0], a) * (1 << b) + cell(p[1], b)] += 1;
     }
     counts.iter().all(|&c| c == per)
 }
 
 /// The least `t` for which `points` (2^m of them) are a `(t, m, 2)`-net.
-fn least_t(points: &[[f64; 2]], m: u32) -> u32 {
+fn least_t(points: &[[u64; 2]], m: u32) -> u32 {
     (0..=m)
         .find(|&t| (0..=m - t).all(|a| boxes_hold(points, a, m - t - a, 1 << t)))
         .unwrap()
@@ -160,23 +164,27 @@ fn stratification_and_net_property() {
     for seed in [0_u64, 1, 987_654_321] {
         for m in 1..=10_u32 {
             let count = 1_u64 << m;
-            let mut plain = Vec::new();
-            let mut shifted = Vec::new();
-            let mut scrambled = Vec::new();
+            let (mut plain, mut shifted, mut scrambled) = (Vec::new(), Vec::new(), Vec::new());
             for n in 0..count {
                 let mut x = [0_u64; 2];
                 sobol_point_u64(n, &mut x).unwrap();
-                plain.push(x.map(|v| v as f64 / 2.0_f64.powi(64)));
-                let (mut d, mut l) = ([0.0_f64; 2], [0.0_f64; 2]);
-                digital_shift_sobol_point(n, seed, &mut d).unwrap();
-                lms_sobol_point(n, seed, &mut l).unwrap();
-                assert!(d.iter().chain(&l).all(|y| (0.0..1.0).contains(y)));
-                shifted.push(d);
+                plain.push(x);
+                let mut l = [0_u64; 2];
+                lms_sobol_point_u64(n, seed, &mut l).unwrap();
                 scrambled.push(l);
+                let mut d = [0_u64; 2];
+                for (j, slot) in d.iter_mut().enumerate() {
+                    *slot = x[j] ^ mix64(dimension_seed(seed, j));
+                }
+                shifted.push(d);
+                let (mut df, mut lf) = ([0.0_f64; 2], [0.0_f64; 2]);
+                digital_shift_sobol_point(n, seed, &mut df).unwrap();
+                lms_sobol_point(n, seed, &mut lf).unwrap();
+                assert!(df.iter().chain(&lf).all(|y| (0.0..1.0).contains(y)));
             }
             for set in [&shifted, &scrambled] {
                 for j in 0..2 {
-                    let column: Vec<[f64; 2]> = set.iter().map(|p| [p[j], 0.0]).collect();
+                    let column: Vec<[u64; 2]> = set.iter().map(|p| [p[j], 0]).collect();
                     assert!(boxes_hold(&column, m, 0, 1), "m={m} j={j}");
                 }
             }
