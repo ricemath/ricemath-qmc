@@ -53,19 +53,16 @@ use crate::float::Float;
 /// `s1` sums coordinate products; `s2` sums products over ordered pairs, all in index order.
 ///
 /// # Usage
-///
 /// Pass row-major points in `[0,1]` and finite nonnegative coordinate weights.
 /// Zero weights omit coordinates. Work is `n*n*dim`, without allocation or size limit;
 /// roundoff can give negative squares, and large finite weights can overflow.
 ///
 /// # Errors
-///
 /// Checks points as [`l2_star_discrepancy_squared`], then weight length `dim`
 /// ([`Error::LengthMismatch`]), then finite nonnegative values ([`Error::InvalidInput`]).
 /// Both weight errors are named `"weights"`.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared;
 /// let d = weighted_l2_star_discrepancy_squared(&[0.5_f64], 1, &[2.0]).unwrap();
@@ -73,7 +70,6 @@ use crate::float::Float;
 /// ```
 ///
 /// # See also
-///
 /// [`weighted_centered_discrepancy_squared`], [`l2_star_discrepancy_squared`].
 pub fn weighted_l2_star_discrepancy_squared<T: Float>(
     points: &[T],
@@ -90,16 +86,13 @@ pub fn weighted_l2_star_discrepancy_squared<T: Float>(
 /// `h(a,b,g)=1+g*(|a-1/2|/2+|b-1/2|/2-|a-b|/2)`.
 ///
 /// # Usage
-///
 /// Inputs, cost and roundoff follow [`weighted_l2_star_discrepancy_squared`].
 /// Unit weights recover [`centered_discrepancy_squared`] within roundoff.
 ///
 /// # Errors
-///
 /// Checks and error precedence follow [`weighted_l2_star_discrepancy_squared`].
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared;
 /// let d = weighted_centered_discrepancy_squared(&[0.5_f32], 1, &[0.0]).unwrap();
@@ -107,7 +100,6 @@ pub fn weighted_l2_star_discrepancy_squared<T: Float>(
 /// ```
 ///
 /// # See also
-///
 /// [`weighted_l2_star_discrepancy_squared`], [`centered_discrepancy_squared`].
 pub fn weighted_centered_discrepancy_squared<T: Float>(
     points: &[T],

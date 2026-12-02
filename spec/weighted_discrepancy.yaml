@@ -27,6 +27,6 @@ validation:
     what: "Given dimensions <=5, when independent weighted subset sums are generated, then they agree with O; both replay tests compare the X column."
     test: tests/weighted_discrepancy.rs
   - route: P
-    what: "Given nonnegative weights, when replay tests run, then values are nonnegative within bound, increasing a weight does not reduce the result, and unit centered weights match centered discrepancy; single_coordinate_projection checks one active weight in both types. Tests under one minute; no whole-board reads or Petri change."
+    what: "Given nonnegative weights, when replay tests run, then values are nonnegative within bound, increasing a weight does not reduce the result, and unit centered weights match centered discrepancy; both replay tests check one active weight in both types. Tests under one minute; no whole-board reads or Petri change."
     test: tests/weighted_discrepancy.rs
 types: [f32, f64]

@@ -89,6 +89,18 @@ fn replay<T: Float>(data: &str) {
                 (y - centered_discrepancy_squared(&p, dim).unwrap().to_f64()).abs() <= 4.0 * bound
             );
         }
+        let first: Vec<_> = p.chunks(dim).map(|r| *r.first().unwrap()).collect();
+        let mut projected = vec![T::ZERO; dim];
+        *projected.first_mut().unwrap() = *w.first().unwrap();
+        let d = if c[0] == "weighted_centered_discrepancy_squared" {
+            centered_discrepancy_squared(&first, 1)
+        } else {
+            l2_star_discrepancy_squared(&first, 1)
+        }
+        .unwrap()
+        .to_f64()
+            * w.first().unwrap().to_f64();
+        assert!((run(&p, dim, &projected).unwrap().to_f64() - d).abs() <= bound);
         rows += 1;
     }
     assert_eq!((rows, errors), (528, 20));
@@ -101,34 +113,4 @@ fn replay_f64() {
 #[test]
 fn replay_f32() {
     replay::<f32>(include_str!("data/weighted_discrepancy_f32.tsv"));
-}
-
-fn projection<T: Float>() {
-    let p = points::<T>("uniform", 7, 3);
-    let first: Vec<_> = p.chunks(3).map(|r| *r.first().unwrap()).collect();
-    for g in [0.0, 0.25, 1.0, 16.0] {
-        let w = [T::from_f64(g), T::ZERO, T::ZERO];
-        for centered in [false, true] {
-            let (y, d) = if centered {
-                (
-                    weighted_centered_discrepancy_squared(&p, 3, &w),
-                    centered_discrepancy_squared(&first, 1),
-                )
-            } else {
-                (
-                    weighted_l2_star_discrepancy_squared(&p, 3, &w),
-                    l2_star_discrepancy_squared(&first, 1),
-                )
-            };
-            assert!(
-                (y.unwrap().to_f64() - g * d.unwrap().to_f64()).abs()
-                    <= 256.0 * T::EPSILON.to_f64()
-            );
-        }
-    }
-}
-#[test]
-fn single_coordinate_projection() {
-    projection::<f64>();
-    projection::<f32>();
 }

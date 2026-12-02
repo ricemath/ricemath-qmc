@@ -10,24 +10,9 @@ from pathlib import Path
 
 import numpy as np
 
-ORACLE = runpy.run_path(str(Path(__file__).with_name("oracle.py")))
+# Point construction is shared only with the independent oracle tools.
+points = runpy.run_path(str(Path(__file__).with_name("gen_symmetric_unanchored.py")))["points"]
 FUNCTIONS = ("weighted_l2_star_discrepancy_squared", "weighted_centered_discrepancy_squared")
-
-def points(name, n, dim, kind):
-    """Generate independently of Rust, including exact binary uniform coordinates."""
-    result, seed = [], 42
-    for i in range(n):
-        if name in {"halton", "sobol"}:
-            row = ORACLE[f"{name}_point"](i, dim, kind)
-        elif name == "corners":
-            row = [float(i % 2)] * dim
-        else:
-            row = []
-            for _ in range(dim):
-                seed = (seed * 1664525 + 1013904223) % (1 << 32)
-                row.append((seed >> 16) / 65536)
-        result.append(row)
-    return result
 
 def exact(p, w, centered):
     """Route O: integer products of rational factors, with unordered pair summation."""
