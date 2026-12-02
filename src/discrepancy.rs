@@ -46,6 +46,141 @@
 use crate::error::Error;
 use crate::float::Float;
 
+/// Square of the product-weighted L2-star discrepancy of row-major points.
+///
+/// Computes `(prod(1+g/3) - (2/n)*s1) + s2/(n*n)`, with
+/// `f(x,g)=1+g*(1-x*x)/2` and `h(a,b,g)=1+g*(1-max(a,b))`.
+/// `s1` sums coordinate products of `f`; `s2` sums coordinate products of `h`
+/// over every ordered pair. All operations use `T`, in point and coordinate order.
+///
+/// # Usage
+///
+/// Pass contiguous points in `[0,1]` and one finite nonnegative weight per coordinate.
+/// Zero weights omit coordinates. Work is `n*n*dim`, without allocation or size limit.
+/// Roundoff can produce a small negative square. Large finite weights can overflow.
+///
+/// # Errors
+///
+/// Checks dimension, point length and coordinates as [`l2_star_discrepancy_squared`],
+/// then returns [`Error::LengthMismatch`] named `"weights"` for a length other than
+/// `dim`, then [`Error::InvalidInput`] named `"weights"` for nonfinite or negative weights.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared;
+/// let d = weighted_l2_star_discrepancy_squared(&[0.5_f64], 1, &[2.0]).unwrap();
+/// assert!((d - 1.0/6.0).abs() < 8.0*f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// - [`weighted_centered_discrepancy_squared`]: centered projection terms.
+/// - [`l2_star_discrepancy_squared`]: unweighted full-dimensional L2-star term.
+pub fn weighted_l2_star_discrepancy_squared<T: Float>(
+    points: &[T],
+    dim: usize,
+    weights: &[T],
+) -> Result<T, Error> {
+    weighted_discrepancy(points, dim, weights, false)
+}
+
+/// Square of the product-weighted centered L2 discrepancy of row-major points.
+///
+/// Computes `(prod(1+g/12) - (2/n)*s1) + s2/(n*n)`, where `u=|x-1/2|`,
+/// `f(x,g)=1+g*(u/2-u*u/2)` and
+/// `h(a,b,g)=1+g*(|a-1/2|/2+|b-1/2|/2-|a-b|/2)`.
+/// Products and sums follow [`weighted_l2_star_discrepancy_squared`].
+///
+/// # Usage
+///
+/// Pass row-major points in `[0,1]` with finite nonnegative coordinate weights.
+/// All weights one recover [`centered_discrepancy_squared`] within roundoff.
+/// Zero weights omit coordinates. Work is `n*n*dim`, without allocation or size limit.
+/// Roundoff can produce a small negative square. Large finite weights can overflow.
+///
+/// # Errors
+///
+/// Uses the checks and precedence of [`weighted_l2_star_discrepancy_squared`]:
+/// invalid dimension, point length or coordinates, then weight length, then weight values.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared;
+/// let d = weighted_centered_discrepancy_squared(&[0.5_f32], 1, &[0.0]).unwrap();
+/// assert_eq!(d, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`weighted_l2_star_discrepancy_squared`]: origin-anchored projection terms.
+/// - [`centered_discrepancy_squared`]: centered discrepancy with unit weights.
+pub fn weighted_centered_discrepancy_squared<T: Float>(
+    points: &[T],
+    dim: usize,
+    weights: &[T],
+) -> Result<T, Error> {
+    weighted_discrepancy(points, dim, weights, true)
+}
+
+fn weighted_discrepancy<T: Float>(
+    points: &[T],
+    dim: usize,
+    weights: &[T],
+    centered: bool,
+) -> Result<T, Error> {
+    let n = T::from_u64(point_count(points, dim)? as u64);
+    if weights.len() != dim {
+        return Err(Error::LengthMismatch {
+            name: "weights",
+            expected: dim,
+            got: weights.len(),
+        });
+    }
+    if weights.iter().any(|&g| !g.is_finite() || g < T::ZERO) {
+        return Err(Error::InvalidInput {
+            name: "weights",
+            reason: "must be finite and nonnegative",
+        });
+    }
+    let two = T::from_f64(2.0);
+    let mut t1 = T::ONE;
+    for &g in weights {
+        t1 = t1 * (T::ONE + g / T::from_f64(if centered { 12.0 } else { 3.0 }));
+    }
+    let mut s1 = T::ZERO;
+    for point in points.chunks(dim) {
+        let mut prod = T::ONE;
+        for (&x, &g) in point.iter().zip(weights) {
+            let u = (x - T::HALF).abs();
+            let f = if centered {
+                u / two - u * u / two
+            } else {
+                (T::ONE - x * x) / two
+            };
+            prod = prod * (T::ONE + g * f);
+        }
+        s1 = s1 + prod;
+    }
+    let mut s2 = T::ZERO;
+    for left in points.chunks(dim) {
+        for right in points.chunks(dim) {
+            let mut prod = T::ONE;
+            for ((&a, &b), &g) in left.iter().zip(right).zip(weights) {
+                let h = if centered {
+                    (a - T::HALF).abs() / two + (b - T::HALF).abs() / two - (a - b).abs() / two
+                } else {
+                    T::ONE - if a >= b { a } else { b }
+                };
+                prod = prod * (T::ONE + g * h);
+            }
+            s2 = s2 + prod;
+        }
+    }
+    Ok((t1 - (two / n) * s1) + s2 / (n * n))
+}
+
 /// The square of the symmetric L2 discrepancy of row-major points in `[0, 1]`.
 ///
 /// With `f(x) = 1 + 2*x - 2*x*x` and `g(a,b) = 1 - |a-b|`, computes
