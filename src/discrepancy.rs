@@ -49,21 +49,20 @@ use crate::float::Float;
 /// Square of the product-weighted L2-star discrepancy of row-major points.
 ///
 /// Computes `(prod(1+g/3) - (2/n)*s1) + s2/(n*n)`, with
-/// `f(x,g)=1+g*(1-x*x)/2` and `h(a,b,g)=1+g*(1-max(a,b))`.
-/// `s1` sums coordinate products of `f`; `s2` sums coordinate products of `h`
-/// over every ordered pair. All operations use `T`, in point and coordinate order.
+/// `f(x,g)=1+g*(1-x*x)/2` and `h(a,b,g)=1+g*(1-max(a,b))`. All arithmetic uses `T`.
+/// `s1` sums coordinate products; `s2` sums products over ordered pairs, all in index order.
 ///
 /// # Usage
 ///
-/// Pass contiguous points in `[0,1]` and one finite nonnegative weight per coordinate.
-/// Zero weights omit coordinates. Work is `n*n*dim`, without allocation or size limit.
-/// Roundoff can produce a small negative square. Large finite weights can overflow.
+/// Pass row-major points in `[0,1]` and finite nonnegative coordinate weights.
+/// Zero weights omit coordinates. Work is `n*n*dim`, without allocation or size limit;
+/// roundoff can give negative squares, and large finite weights can overflow.
 ///
 /// # Errors
 ///
-/// Checks dimension, point length and coordinates as [`l2_star_discrepancy_squared`],
-/// then returns [`Error::LengthMismatch`] named `"weights"` for a length other than
-/// `dim`, then [`Error::InvalidInput`] named `"weights"` for nonfinite or negative weights.
+/// Checks points as [`l2_star_discrepancy_squared`], then weight length `dim`
+/// ([`Error::LengthMismatch`]), then finite nonnegative values ([`Error::InvalidInput`]).
+/// Both weight errors are named `"weights"`.
 ///
 /// # Examples
 ///
@@ -75,8 +74,7 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// - [`weighted_centered_discrepancy_squared`]: centered projection terms.
-/// - [`l2_star_discrepancy_squared`]: unweighted full-dimensional L2-star term.
+/// [`weighted_centered_discrepancy_squared`], [`l2_star_discrepancy_squared`].
 pub fn weighted_l2_star_discrepancy_squared<T: Float>(
     points: &[T],
     dim: usize,
@@ -87,22 +85,18 @@ pub fn weighted_l2_star_discrepancy_squared<T: Float>(
 
 /// Square of the product-weighted centered L2 discrepancy of row-major points.
 ///
-/// Computes `(prod(1+g/12) - (2/n)*s1) + s2/(n*n)`, where `u=|x-1/2|`,
+/// Uses [`weighted_l2_star_discrepancy_squared`]'s order with `prod(1+g/12)`, `u=|x-1/2|`,
 /// `f(x,g)=1+g*(u/2-u*u/2)` and
 /// `h(a,b,g)=1+g*(|a-1/2|/2+|b-1/2|/2-|a-b|/2)`.
-/// Products and sums follow [`weighted_l2_star_discrepancy_squared`].
 ///
 /// # Usage
 ///
-/// Pass row-major points in `[0,1]` with finite nonnegative coordinate weights.
-/// All weights one recover [`centered_discrepancy_squared`] within roundoff.
-/// Zero weights omit coordinates. Work is `n*n*dim`, without allocation or size limit.
-/// Roundoff can produce a small negative square. Large finite weights can overflow.
+/// Inputs, cost and roundoff follow [`weighted_l2_star_discrepancy_squared`].
+/// Unit weights recover [`centered_discrepancy_squared`] within roundoff.
 ///
 /// # Errors
 ///
-/// Uses the checks and precedence of [`weighted_l2_star_discrepancy_squared`]:
-/// invalid dimension, point length or coordinates, then weight length, then weight values.
+/// Checks and error precedence follow [`weighted_l2_star_discrepancy_squared`].
 ///
 /// # Examples
 ///
@@ -114,8 +108,7 @@ pub fn weighted_l2_star_discrepancy_squared<T: Float>(
 ///
 /// # See also
 ///
-/// - [`weighted_l2_star_discrepancy_squared`]: origin-anchored projection terms.
-/// - [`centered_discrepancy_squared`]: centered discrepancy with unit weights.
+/// [`weighted_l2_star_discrepancy_squared`], [`centered_discrepancy_squared`].
 pub fn weighted_centered_discrepancy_squared<T: Float>(
     points: &[T],
     dim: usize,
