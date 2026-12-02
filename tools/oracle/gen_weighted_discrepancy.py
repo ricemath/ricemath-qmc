@@ -16,30 +16,30 @@ FUNCTIONS = ("weighted_l2_star_discrepancy_squared", "weighted_centered_discrepa
 
 def exact(p: list[list[float]], w: list[float], centered: int) -> Q:
     """Route O: integer products of rational factors, with unordered pair summation."""
-    p, w = [[Q(x) for x in row] for row in p], [Q(g) for g in w]
-    n = len(p)
-    t = math.prod(1 + g / (12 if centered else 3) for g in w)
+    rational_points, rational_weights = [[Q(x) for x in row] for row in p], [Q(g) for g in w]
+    n = len(rational_points)
+    t = math.prod(1 + g / (12 if centered else 3) for g in rational_weights)
     s1 = sum(math.prod(1 + g * ((abs(x - Q(1, 2)) - abs(x - Q(1, 2)) ** 2) / 2
                              if centered else (1 - x * x) / 2)
-                     for x, g in zip(row, w, strict=True)) for row in p)
+                     for x, g in zip(row, rational_weights, strict=True)) for row in rational_points)
     s2 = sum((1 if i == j else 2) * math.prod(
         1 + g * ((abs(a - Q(1, 2)) + abs(b - Q(1, 2)) - abs(a - b)) / 2
                  if centered else 1 - max(a, b))
-        for a, b, g in zip(p[i], p[j], w, strict=True))
+        for a, b, g in zip(rational_points[i], rational_points[j], rational_weights, strict=True))
         for i in range(n) for j in range(i, n))
     return t - 2 * s1 / n + s2 / (n * n)
 
 def mirror(p: list[list[float]], w: list[float], centered: int,
            dt: type[np.float32] | type[np.float64]) -> float:
     """Ordered expanded scalar formula, rounded after each operation in dt."""
-    p, w = np.array(p, dtype=dt), np.array(w, dtype=dt)
-    n, dim = p.shape
-    u, a, b = np.abs(p - dt(0.5)), p[:, None, :], p[None, :, :]
-    f = dt(1) + w * (u / dt(2) - u * u / dt(2) if centered else (dt(1) - p * p) / dt(2))
-    h = dt(1) + w * ((np.abs(a - dt(0.5)) / dt(2) + np.abs(b - dt(0.5)) / dt(2)
+    point_array, weight_array = np.array(p, dtype=dt), np.array(w, dtype=dt)
+    n, dim = point_array.shape
+    u, a, b = np.abs(point_array - dt(0.5)), point_array[:, None, :], point_array[None, :, :]
+    f = dt(1) + weight_array * (u / dt(2) - u * u / dt(2) if centered else (dt(1) - point_array * point_array) / dt(2))
+    h = dt(1) + weight_array * ((np.abs(a - dt(0.5)) / dt(2) + np.abs(b - dt(0.5)) / dt(2)
                       - np.abs(a - b) / dt(2)) if centered else dt(1) - np.maximum(a, b))
     t = dt(1)
-    for g in w:
+    for g in weight_array:
         t = t * (dt(1) + g / dt(12 if centered else 3))
     s1 = np.cumsum(np.cumprod(f, axis=1, dtype=dt)[:, -1], dtype=dt)[-1]
     s2 = np.cumsum(np.cumprod(h, axis=2, dtype=dt).ravel()[dim - 1::dim], dtype=dt)[-1]
@@ -47,12 +47,12 @@ def mirror(p: list[list[float]], w: list[float], centered: int,
 
 def projections(p: list[list[float]], w: list[float], centered: int) -> float:
     """Route X: sum weighted projection discrepancies, never expanded products."""
-    p = np.array(p, dtype=np.float64)
-    n, dim = p.shape
+    point_array = np.array(p, dtype=np.float64)
+    n, dim = point_array.shape
     total = 0.0
     for mask in range(1, 1 << dim):
         cols = [j for j in range(dim) if mask & (1 << j)]
-        q = p[:, cols]
+        q = point_array[:, cols]
         a, b = q[:, None, :], q[None, :, :]
         if centered:
             u = np.abs(q - 0.5)
@@ -68,7 +68,7 @@ def projections(p: list[list[float]], w: list[float], centered: int) -> float:
 def rows(kind: str) -> list[str]:
     """Emit exact values, independent X values and measured error bounds."""
     dt = np.float32 if kind == "f32" else np.float64
-    eps = float(np.finfo(dt).eps)
+    eps = float(np.finfo(np.dtype(dt)).eps)
     result = ["function\tset\tn\tdim\tweights\to\tx\tk\tscale"]
     sets = [(s, n, d) for s in ("halton", "sobol", "uniform")
             for n in (1, 2, 7, 64) for d in (1, 2, 3, 5, 10)]
@@ -83,7 +83,7 @@ def rows(kind: str) -> list[str]:
                 y = mirror(p, w, centered, dt)
                 scale = max(1.0, math.prod(1 + g for g in w))
                 x = projections(p, w, centered) if dim <= 5 else mirror(p, w, centered, np.float64)
-                assert abs(Q(x) - o) <= Q(256 * np.finfo(np.float64).eps * scale)
+                assert abs(Q(x) - o) <= Q(256 * float(np.finfo(np.float64).eps) * scale)
                 k = max(16, math.ceil(4 * float(abs(Q(y) - o)) / (eps * scale)))
                 weight_text = ",".join(f"{g:.17g}" for g in w)
                 result.append(f"{function}\t{name}\t{n}\t{dim}\t{weight_text}\t{float(o):.17g}\t{x:.17g}\t{k}\t{scale:.17g}")
