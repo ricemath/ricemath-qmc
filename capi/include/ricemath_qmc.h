@@ -84,13 +84,13 @@ int32_t rm_qmc_shifted_lattice_point_f32(uint64_t n, uint64_t n_points, const ui
 int32_t rm_qmc_sobol_point(uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point_f32(uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point_u64(uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);
+/* sobol table */
+int32_t rm_qmc_sobol_table_init(size_t dim, rm_qmc_sobol_table *out, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point_u64_with(const rm_qmc_sobol_table *table, uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point_with(const rm_qmc_sobol_table *table, uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point_with_f32(const rm_qmc_sobol_table *table, uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_points_with(const rm_qmc_sobol_table *table, uint64_t start, size_t count, double *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_points_with_f32(const rm_qmc_sobol_table *table, uint64_t start, size_t count, float *out, size_t out_len, rm_qmc_error_detail *detail);
-/* sobol table */
-int32_t rm_qmc_sobol_table_init(size_t dim, rm_qmc_sobol_table *out, rm_qmc_error_detail *detail);
 /* discrepancy */
 int32_t rm_qmc_l2_star_discrepancy_squared(const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail);
 int32_t rm_qmc_l2_star_discrepancy_squared_f32(const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail);
