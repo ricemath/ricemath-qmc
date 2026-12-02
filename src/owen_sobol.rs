@@ -149,7 +149,7 @@ pub fn digital_shift_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> 
 ///
 /// With `s = dimension_seed(seed, j)`, row `r` (from the top bit) of the scrambling matrix is
 /// `mix64(s ^ mix64(r + 1))` masked to the `r` leading bits, plus the unit diagonal. Bit `r`
-/// of the result is bit `r` of `x` XOR the parity of `x & w_r`; then the result is XORed with
+/// of the result is bit `r` of `x` XOR the parity of `x & w_r`; then the result gets an XOR with
 /// `mix64(s)`. The matrix is lower triangular with unit diagonal, so the net property is kept.
 /// The function does not allocate.
 ///
