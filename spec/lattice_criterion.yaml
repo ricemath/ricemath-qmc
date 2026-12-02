@@ -1,0 +1,26 @@
+name: lattice_criterion
+module: lattice
+status: implemented
+row: QMC-LATTICE-CBC-CRITERION
+functions: [lattice_criterion]
+signatures: |
+  pub fn lattice_criterion<T: Float>(n_points: u64, generator: &[u64], weights: &[T]) -> Result<T, Error>
+summary: Weighted squared L2 criterion for a caller supplied rank-1 lattice vector
+fixture: ../data/lattice_criterion.tsv lattice_criterion
+formula: "-1 + sum_k prod_j (1 + w_j * (6*r_j^2 - 6*r_j*n + n^2)/n^2) / n"
+range_note: "2 <= n <= 2^20; generator dimension 1..=MAX_DIMENSION; weights finite nonnegative; weights length equals generator length"
+citations:
+  - source: "Criterion defined by this function specification; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: Exact rational products and sums from integer lattice residues
+    test: tests/lattice_criterion.rs
+  - route: X
+    what: Independent NumPy float64 mirror and measured epsilon bounds
+    test: tests/lattice_criterion.rs
+  - route: P
+    what: CBC agreement, nonnegativity, weight monotonicity, zero weights, and errors
+    test: tests/lattice_criterion.rs
+types: [f32, f64]
