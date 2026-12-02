@@ -602,6 +602,110 @@ mod tests {
         rm_qmc_radical_inverse_f32,
         rm_qmc_halton_point_f32
     );
+    macro_rules! extended_point {
+        ($t:ty, $f:ident, $core:ident, $len:expr, ($($arg:expr),*)) => {{
+            let mut actual = [-1.0 as $t; $len];
+            let mut expected = [0.0 as $t; $len];
+            ricemath_qmc::$core($($arg,)* &mut expected).unwrap();
+            status!($f($($arg,)* actual.as_mut_ptr(), actual.len()) => 0);
+            for (a, b) in actual.iter().zip(expected) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }};
+    }
+    macro_rules! unchanged {
+        ($actual:ident, $f:ident($($a:expr),*) => $code:expr) => {
+            status!($f($($a),*) => $code);
+            assert!($actual.iter().all(|x| *x == -1.0));
+        };
+    }
+    macro_rules! extended_float_tests {
+        ($test:ident, $t:ty; $rad:ident, $scr:ident, $leap:ident, $sob:ident,
+         $ham:ident, $batch:ident, $lat:ident, $shift:ident) => {
+            #[test]
+            fn $test() {
+                let mut out: $t = -1.0;
+                for (n, base, seed) in [(5, 3, 7), (1000, 2, 1)] {
+                    scalar!(out, $rad(n, base, seed) =>
+                        ricemath_qmc::scrambled_radical_inverse::<$t>(n, base, seed).unwrap());
+                }
+                let fib89 = [1, 55];
+                let s_half: [$t; 2] = [0.5, 0.25];
+                for n in [5, 9] {
+                    extended_point!($t, $scr, scrambled_halton_point, 3, (n, 7));
+                    extended_point!($t, $leap, leaped_halton_point, 3, (n, 409));
+                    extended_point!($t, $sob, owen_sobol_point, 4, (n, 1));
+                }
+                for n in [3, 7] {
+                    extended_point!($t, $ham, hammersley_point, 2, (n, 16));
+                    extended_point!($t, $batch, halton_points, 6, (n - 3, 2));
+                    let mut actual = [-1.0 as $t; 2];
+                    let mut expected = [0.0 as $t; 2];
+                    ricemath_qmc::lattice_point(n, 89, &fib89, &mut expected).unwrap();
+                    status!($lat(n, 89, fib89.as_ptr(), 2, actual.as_mut_ptr(), 2) => 0);
+                    for (a, b) in actual.iter().zip(expected) {
+                        assert_eq!(a.to_bits(), b.to_bits());
+                    }
+                    ricemath_qmc::shifted_lattice_point(n, 89, &fib89, &s_half, &mut expected).unwrap();
+                    status!($shift(n, 89, fib89.as_ptr(), 2, s_half.as_ptr(), 2, actual.as_mut_ptr(), 2) => 0);
+                    for (a, b) in actual.iter().zip(expected) {
+                        assert_eq!(a.to_bits(), b.to_bits());
+                    }
+                }
+                out = -1.0;
+                status!($rad(5, 4, 1, &raw mut out) => 513);
+                assert_eq!(out, -1.0);
+                let mut actual = [-1.0 as $t; 7];
+                unchanged!(actual, $ham(16, 16, actual.as_mut_ptr(), 2) => 257);
+                unchanged!(actual, $batch(u64::MAX - 1, 2, actual.as_mut_ptr(), 6) => 257);
+                unchanged!(actual, $batch(0, 2, actual.as_mut_ptr(), 7) => 769);
+                unchanged!(actual, $leap(5, 0, actual.as_mut_ptr(), 3) => 513);
+                unchanged!(actual, $lat(3, 89, fib89.as_ptr(), 2, actual.as_mut_ptr(), 3) => 770);
+                let invalid: [$t; 2] = [1.0, 0.5];
+                unchanged!(actual, $shift(3, 89, fib89.as_ptr(), 2, invalid.as_ptr(), 2, actual.as_mut_ptr(), 2) => 1281);
+                unchanged!(actual, $shift(3, 89, fib89.as_ptr(), 2, s_half.as_ptr(), 1, actual.as_mut_ptr(), 2) => 1282);
+                for len in [0, 2] {
+                    unchanged!(actual, $lat(3, 89, ptr::null(), len, actual.as_mut_ptr(), 2) => 771);
+                    unchanged!(actual, $shift(3, 89, ptr::null(), len, s_half.as_ptr(), 2, actual.as_mut_ptr(), 2) => 771);
+                    unchanged!(actual, $shift(3, 89, fib89.as_ptr(), 2, ptr::null(), len, actual.as_mut_ptr(), 2) => 1283);
+                }
+                status!($lat(3, 89, fib89.as_ptr(), 2, ptr::null_mut(), 2) => 1283);
+                status!($shift(3, 89, fib89.as_ptr(), 2, s_half.as_ptr(), 2, ptr::null_mut(), 2) => 1795);
+                status!($ham(3, 16, ptr::null_mut(), 2) => 771);
+                let mut d = dirty_detail();
+                // SAFETY: local inputs, output and detail are aligned and do not overlap.
+                assert_eq!(unsafe { $lat(3, 89, fib89.as_ptr(), 2, actual.as_mut_ptr(), 3, &raw mut d) }, 770);
+                check_detail(&d, 770, "generator", "");
+                assert_eq!((d.expected, d.found, d.set), (3, 2, 3));
+                detail_call!(d, $shift(3, 89, fib89.as_ptr(), 2, invalid.as_ptr(), 2, actual.as_mut_ptr(), 2)
+                    => 1281, "shift", "must be finite and in [0, 1)");
+                detail_call!(d, $shift(3, 89, fib89.as_ptr(), 2, ptr::null(), 0, actual.as_mut_ptr(), 2)
+                    => 1283, "shift", "the pointer is null");
+                assert!(actual.iter().all(|x| *x == -1.0));
+            }
+        };
+    }
+    extended_float_tests!(extended_f64, f64; rm_qmc_scrambled_radical_inverse,
+        rm_qmc_scrambled_halton_point, rm_qmc_leaped_halton_point, rm_qmc_owen_sobol_point,
+        rm_qmc_hammersley_point, rm_qmc_halton_points, rm_qmc_lattice_point, rm_qmc_shifted_lattice_point);
+    extended_float_tests!(extended_f32, f32; rm_qmc_scrambled_radical_inverse_f32,
+        rm_qmc_scrambled_halton_point_f32, rm_qmc_leaped_halton_point_f32, rm_qmc_owen_sobol_point_f32,
+        rm_qmc_hammersley_point_f32, rm_qmc_halton_points_f32, rm_qmc_lattice_point_f32, rm_qmc_shifted_lattice_point_f32);
+    #[test]
+    fn korobov_outputs_and_errors() {
+        let mut actual = [99; 2];
+        for a in [3, 5] {
+            let mut expected = [0; 2];
+            ricemath_qmc::korobov_generator(a, 8, &mut expected).unwrap();
+            status!(rm_qmc_korobov_generator(a, 8, actual.as_mut_ptr(), 2) => 0);
+            assert_eq!(actual, expected);
+        }
+        actual = [99; 2];
+        status!(rm_qmc_korobov_generator(5, 0, actual.as_mut_ptr(), 2) => 513);
+        assert_eq!(actual, [99; 2]);
+        status!(rm_qmc_korobov_generator(3, 8, actual.as_mut_ptr(), 0) => 0);
+        status!(rm_qmc_korobov_generator(3, 8, ptr::null_mut(), 0) => 771);
+    }
     #[test]
     fn prime_detail() {
         let mut d;
