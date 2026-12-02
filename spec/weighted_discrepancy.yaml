@@ -1,0 +1,27 @@
+name: weighted_discrepancy
+module: discrepancy
+status: implemented
+row: QMC-WEIGHTED-L2-DISCREPANCIES
+functions: [weighted_l2_star_discrepancy_squared, weighted_centered_discrepancy_squared]
+signatures: |
+  pub fn weighted_l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize, weights: &[T]) -> Result<T, Error>
+  pub fn weighted_centered_discrepancy_squared<T: Float>(points: &[T], dim: usize, weights: &[T]) -> Result<T, Error>
+summary: "Squares of product-weighted L2-star and centered discrepancies"
+fixture: ../data/weighted_discrepancy.tsv weighted_l2_star_discrepancy_squared
+formula: "(prod(1+g/c)-(2/n)*s1)+s2/(n*n), c=3 star or 12 centered. Star f=1+g*(1-x*x)/2, h=1+g*(1-max(a,b)); centered u=|x-1/2|, f=1+g*(u/2-u*u/2), h=1+g*(|a-1/2|/2+|b-1/2|/2-|a-b|/2). s1=sum_i prod_k f; s2=sum_i sum_j prod_k h. All operations in T, products from one, sums from zero, in index order."
+range_note: "Check dim, point length, coordinates as l2_star_discrepancy_squared, then weights length dim, then finite nonnegative weights. O(n*n*dim), no allocation or size limit; roundoff is not clamped; finite weights may overflow."
+citations:
+  - source: "Warnock; Hickernell (1998); product-weighted definitions in the work packet"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated exact rational rows, when replay_f64 and replay_f32 run, then every success and error row passes its bound and error precedence."
+    test: tests/weighted_discrepancy.rs
+  - route: X
+    what: "Given dimensions <=5, when independent weighted subset sums are generated, then they agree with O; both replay tests compare the X column."
+    test: tests/weighted_discrepancy.rs
+  - route: P
+    what: "Given nonnegative weights, when replay tests run, then values are nonnegative within bound, increasing a weight does not reduce the result, and unit centered weights match centered discrepancy; both replay tests check one active weight in both types. Tests under one minute; no whole-board reads or Petri change."
+    test: tests/weighted_discrepancy.rs
+types: [f32, f64]
