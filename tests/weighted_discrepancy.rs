@@ -4,7 +4,6 @@ use ricemath_qmc::discrepancy::{
     weighted_centered_discrepancy_squared, weighted_l2_star_discrepancy_squared,
 };
 use ricemath_qmc::{Error, Float, halton_point, sobol_point};
-
 fn points<T: Float>(set: &str, n: usize, dim: usize) -> Vec<T> {
     let mut p = vec![T::ZERO; n * dim];
     let mut seed = 42_u32;
@@ -24,7 +23,6 @@ fn points<T: Float>(set: &str, n: usize, dim: usize) -> Vec<T> {
     }
     p
 }
-
 fn replay<T: Float>(data: &str) {
     let (mut rows, mut errors) = (0, 0);
     for line in data
@@ -94,7 +92,6 @@ fn replay<T: Float>(data: &str) {
     }
     assert_eq!((rows, errors), (528, 20));
 }
-
 #[test]
 fn replay_f64() {
     replay::<f64>(include_str!("data/weighted_discrepancy.tsv"));

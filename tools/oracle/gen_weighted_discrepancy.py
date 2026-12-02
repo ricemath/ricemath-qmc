@@ -112,9 +112,9 @@ if __name__ == "__main__":
               f"numpy {np.__version__}; scipy {version('scipy')}\n"
               "# O: exact fractions of represented inputs; X: projection sum for dim <= 5.\n"
               "# Higher dimensions: X column is float64 expanded mirror, not independent.\n"
-              "# Errors: function case coordinate dim weight point_length weight_length name variant.\n"
+              "# Errors: function case x dim g points_len weights_len name variant.\n"
               "# Bound abs(y-o) <= k*epsilon(type)*scale; scale=max(1,prod(1+g)).\n"
-              "# k=max(16,ceil(4*mirror_error/(epsilon*scale))). Uniform: LCG seed 42, high 16 bits.\n")
+              "# k=max(16,ceil(4*mirror_error/(epsilon*scale))); LCG seed 42, high 16 bits.\n")
     for kind, suffix in (("f64", ""), ("f32", "_f32")):
         directory = Path(__file__).resolve().parents[2] / "tests" / "data"
         dest = directory / f"weighted_discrepancy{suffix}.tsv"

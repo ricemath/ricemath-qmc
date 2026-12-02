@@ -78,7 +78,6 @@ pub fn weighted_l2_star_discrepancy_squared<T: Float>(
 ) -> Result<T, Error> {
     weighted_discrepancy(points, dim, weights, false)
 }
-
 /// Square of the product-weighted centered L2 discrepancy of row-major points.
 ///
 /// Uses [`weighted_l2_star_discrepancy_squared`]'s order with `prod(1+g/12)`, `u=|x-1/2|`,
@@ -108,7 +107,6 @@ pub fn weighted_centered_discrepancy_squared<T: Float>(
 ) -> Result<T, Error> {
     weighted_discrepancy(points, dim, weights, true)
 }
-
 fn weighted_discrepancy<T: Float>(
     points: &[T],
     dim: usize,
@@ -165,7 +163,6 @@ fn weighted_discrepancy<T: Float>(
     }
     Ok((t1 - (two / n) * s1) + s2 / (n * n))
 }
-
 /// The square of the symmetric L2 discrepancy of row-major points in `[0, 1]`.
 ///
 /// With `f(x) = 1 + 2*x - 2*x*x` and `g(a,b) = 1 - |a-b|`, computes
