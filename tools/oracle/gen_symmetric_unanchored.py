@@ -5,11 +5,10 @@ import math
 import platform
 import runpy
 from fractions import Fraction
+from importlib.metadata import version
 from pathlib import Path
 
-import mpmath
 import numpy as np
-import scipy
 
 ORACLE = runpy.run_path(str(Path(__file__).with_name("oracle.py")))
 FUNCTIONS = ("symmetric_discrepancy_squared", "unanchored_discrepancy_squared")
@@ -55,18 +54,6 @@ def exact(pts: list[list[float]]) -> tuple[Fraction, Fraction]:
             unanchored + Fraction(u2, n * n * den ** (2 * dim)))
 
 
-def cross(pts: list[list[float]]) -> tuple[float, float]:
-    """Route X uses vectorized float64 kernels and NumPy reductions."""
-    p = np.array(pts, dtype=np.float64)
-    _n, dim = p.shape
-    a, b = p[:, None, :], p[None, :, :]
-    symmetric = ((4 / 3) ** dim - 2 * np.prod(1 + 2 * p * (1 - p), axis=1).mean()
-                 + 2 ** dim * np.prod(1 - np.abs(a - b), axis=2).mean())
-    unanchored = ((1 / 12) ** dim - np.prod(p * (1 - p), axis=1).mean() / 2 ** (dim - 1)
-                  + np.prod(np.minimum(a, b) * (1 - np.maximum(a, b)), axis=2).mean())
-    return float(symmetric), float(unanchored)
-
-
 def mirror(pts: list[list[float]], kind: str) -> tuple[float, float]:
     """Measure the specified scalar order with cumulative products and sums in type."""
     dt = np.float32 if kind == "f32" else np.float64
@@ -92,17 +79,25 @@ def mirror(pts: list[list[float]], kind: str) -> tuple[float, float]:
 def rows(kind: str) -> list[str]:
     """Generate all references, validate X against O, and measure Q9 bounds."""
     result = ["function\tset\tn\to\tk\tscale"]
-    eps = float(np.finfo(np.float32 if kind == "f32" else np.float64).eps)
+    eps = float(np.finfo(np.float32).eps) if kind == "f32" else float(np.finfo(np.float64).eps)
     sets = [(name, n, dim) for name in ("halton", "sobol", "lattice", "uniform")
             for n in (1, 2, 7, 64, 256) for dim in (1, 2, 3, 5, 10)]
     sets += [(name, n, dim) for name in ("zero", "one", "corners")
              for n in (1, 2, 7) for dim in (1, 2, 3, 5, 10)]
     for name, n, dim in sets:
         pts = points(name, n, dim, kind)
-        references, checks, measured = exact(pts), cross(pts), mirror(pts, kind)
+        references, measured = exact(pts), mirror(pts, kind)
+        # Route X uses independent vectorized float64 kernels and NumPy reductions.
+        p = np.array(pts, dtype=np.float64)
+        a, b = p[:, None, :], p[None, :, :]
+        symmetric = ((4 / 3) ** dim - 2 * np.prod(1 + 2 * p * (1 - p), axis=1).mean()
+                     + 2 ** dim * np.prod(1 - np.abs(a - b), axis=2).mean())
+        unanchored = ((1 / 12) ** dim - np.prod(p * (1 - p), axis=1).mean() / 2 ** (dim - 1)
+                      + np.prod(np.minimum(a, b) * (1 - np.maximum(a, b)), axis=2).mean())
+        checks = float(symmetric), float(unanchored)
         for function, o, x, y in zip(FUNCTIONS, references, checks, measured, strict=True):
             scale = max(1.0, (4 / 3) ** dim) if function == FUNCTIONS[0] else 1.0
-            assert abs(Fraction(x) - o) <= Fraction(64 * np.finfo(float).eps * scale)
+            assert abs(Fraction(x) - o) <= Fraction(64 * float(np.finfo(np.float64).eps) * scale)
             k = max(16, math.ceil(4 * float(abs(Fraction(y) - o)) / (eps * scale)))
             result.append(f"{function}\t{name}:{dim}\t{n}\t{float(o):.17g}\t{k}\t{scale:.17g}")
     errors = ("dim", "empty", "short", "odd", "nan", "low", "high", "infinity",
@@ -112,15 +107,14 @@ def rows(kind: str) -> list[str]:
     return result
 
 
-def main() -> None:
-    """Write deterministic references with generator and dependency versions."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     header = (
         f"# generator tools/oracle/gen_symmetric_unanchored.py version 1; date {args.date}\n"
-        f"# Python {platform.python_version()}; mpmath {mpmath.__version__}; "
-        f"numpy {np.__version__}; scipy {scipy.__version__}\n"
+        f"# Python {platform.python_version()}; mpmath {version("mpmath")}; "
+        f"numpy {np.__version__}; scipy {version("scipy")}\n"
         "# Bound: abs(actual-o) <= k * epsilon(type) * scale; k >= 16.\n"
         "# O: exact fractions on represented inputs; X: independent NumPy float64 kernels.\n"
         "# k: four times measured scalar-mirror error, at least 16; scale=max(1,(4/3)^dim)\n"
@@ -131,6 +125,3 @@ def main() -> None:
         (directory / f"symmetric_unanchored{suffix}.tsv").write_text(
             header + "\n".join(rows(kind)) + "\n", encoding="utf-8")
 
-
-if __name__ == "__main__":
-    main()
