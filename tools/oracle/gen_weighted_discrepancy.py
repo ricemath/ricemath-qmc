@@ -14,25 +14,23 @@ import numpy as np
 points = runpy.run_path(str(Path(__file__).with_name("gen_symmetric_unanchored.py")))["points"]
 FUNCTIONS = ("weighted_l2_star_discrepancy_squared", "weighted_centered_discrepancy_squared")
 
-def exact(p, w, centered):
+def exact(p: list[list[float]], w: list[float], centered: int) -> Q:
     """Route O: integer products of rational factors, with unordered pair summation."""
     p, w = [[Q(x) for x in row] for row in p], [Q(g) for g in w]
     n = len(p)
-    def product(factors):
-        factors = list(factors)
-        return Q(math.prod(x.numerator for x in factors), math.prod(x.denominator for x in factors))
-    t = product(1 + g / (12 if centered else 3) for g in w)
-    s1 = sum(product(1 + g * ((abs(x - Q(1, 2)) - abs(x - Q(1, 2)) ** 2) / 2
+    t = math.prod(1 + g / (12 if centered else 3) for g in w)
+    s1 = sum(math.prod(1 + g * ((abs(x - Q(1, 2)) - abs(x - Q(1, 2)) ** 2) / 2
                              if centered else (1 - x * x) / 2)
                      for x, g in zip(row, w, strict=True)) for row in p)
-    s2 = sum((1 if i == j else 2) * product(
+    s2 = sum((1 if i == j else 2) * math.prod(
         1 + g * ((abs(a - Q(1, 2)) + abs(b - Q(1, 2)) - abs(a - b)) / 2
                  if centered else 1 - max(a, b))
         for a, b, g in zip(p[i], p[j], w, strict=True))
         for i in range(n) for j in range(i, n))
     return t - 2 * s1 / n + s2 / (n * n)
 
-def mirror(p, w, centered, dt):
+def mirror(p: list[list[float]], w: list[float], centered: int,
+           dt: type[np.float32] | type[np.float64]) -> float:
     """Ordered expanded scalar formula, rounded after each operation in dt."""
     p, w = np.array(p, dtype=dt), np.array(w, dtype=dt)
     n, dim = p.shape
@@ -47,7 +45,7 @@ def mirror(p, w, centered, dt):
     s2 = np.cumsum(np.cumprod(h, axis=2, dtype=dt).ravel()[dim - 1::dim], dtype=dt)[-1]
     return float((t - (dt(2) / dt(n)) * s1) + s2 / (dt(n) * dt(n)))
 
-def projections(p, w, centered):
+def projections(p: list[list[float]], w: list[float], centered: int) -> float:
     """Route X: sum weighted projection discrepancies, never expanded products."""
     p = np.array(p, dtype=np.float64)
     n, dim = p.shape
@@ -67,7 +65,7 @@ def projections(p, w, centered):
         total += math.prod(w[j] for j in cols) * float(d)
     return total
 
-def rows(kind):
+def rows(kind: str) -> list[str]:
     """Emit exact values, independent X values and measured error bounds."""
     dt = np.float32 if kind == "f32" else np.float64
     eps = float(np.finfo(dt).eps)
@@ -87,7 +85,8 @@ def rows(kind):
                 x = projections(p, w, centered) if dim <= 5 else mirror(p, w, centered, np.float64)
                 assert abs(Q(x) - o) <= Q(256 * np.finfo(np.float64).eps * scale)
                 k = max(16, math.ceil(4 * float(abs(Q(y) - o)) / (eps * scale)))
-                result.append(f"{function}\t{name}\t{n}\t{dim}\t{label}\t{float(o):.17g}\t{x:.17g}\t{k}\t{scale:.17g}")
+                weight_text = ",".join(f"{g:.17g}" for g in w)
+                result.append(f"{function}\t{name}\t{n}\t{dim}\t{weight_text}\t{float(o):.17g}\t{x:.17g}\t{k}\t{scale:.17g}")
     errors = (("dim", "nan", 0, "nan", 1, 0, "dim"),
               ("empty", "0", 1, "0", 0, 0, "points"),
               ("odd", "0.5", 2, "0", 3, 0, "points"),
@@ -100,7 +99,8 @@ def rows(kind):
               ("infinity", "0.5", 1, "inf", 1, 1, "weights"))
     for f in FUNCTIONS:
         for e, x, d, g, np_, nw, name in errors:
-            result.append(f"{f}\terror_{e}\t{x}\t{d}\t{g}\t{np_}\t{nw}\t{name}\t{'length' if e == 'length' else 'invalid'}")
+            variant = "length" if e == "length" else "invalid"
+            result.append(f"{f}\terror_{e}\t{x}\t{d}\t{g}\t{np_}\t{nw}\t{name}\t{variant}")
     return result
 
 if __name__ == "__main__":
@@ -112,9 +112,10 @@ if __name__ == "__main__":
               f"numpy {np.__version__}; scipy {version('scipy')}\n"
               "# O: exact fractions of represented inputs; X: projection sum for dim <= 5.\n"
               "# Higher dimensions: X column is float64 expanded mirror, not independent.\n"
-              "# Error rows: function case coordinate dim weight point_length weight_length name variant.\n"
+              "# Errors: function case coordinate dim weight point_length weight_length name variant.\n"
               "# Bound abs(y-o) <= k*epsilon(type)*scale; scale=max(1,prod(1+g)).\n"
-              "# k=max(16,ceil(4*mirror_error/(epsilon*scale))); uniform LCG seed 42 high 16 bits.\n")
+              "# k=max(16,ceil(4*mirror_error/(epsilon*scale))). Uniform: LCG seed 42, high 16 bits.\n")
     for kind, suffix in (("f64", ""), ("f32", "_f32")):
-        dest = Path(__file__).resolve().parents[2] / "tests" / "data" / f"weighted_discrepancy{suffix}.tsv"
+        directory = Path(__file__).resolve().parents[2] / "tests" / "data"
+        dest = directory / f"weighted_discrepancy{suffix}.tsv"
         dest.write_text(header + "\n".join(rows(kind)) + "\n", encoding="utf-8")

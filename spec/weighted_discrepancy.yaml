@@ -8,12 +8,7 @@ signatures: |
   pub fn weighted_centered_discrepancy_squared<T: Float>(points: &[T], dim: usize, weights: &[T]) -> Result<T, Error>
 summary: "Squares of product-weighted L2-star and centered discrepancies"
 fixture: ../data/weighted_discrepancy.tsv weighted_l2_star_discrepancy_squared
-formula: |
-  result=(prod_k(1+g_k/c)-(2/n)*s1)+s2/(n*n), c=3 for star, 12 for centered.
-  s1=sum_i prod_k f(x_ik,g_k); s2=sum_i sum_j prod_k h(x_ik,x_jk,g_k).
-  Star: f=1+g*(1-x*x)/2; h=1+g*(1-max(a,b)).
-  Centered: u=|x-1/2|; f=1+g*(u/2-u*u/2); h=1+g*(|a-1/2|/2+|b-1/2|/2-|a-b|/2).
-  All operations in T, products from one, sums from zero, in point/pair/coordinate order.
+formula: "(prod(1+g/c)-(2/n)*s1)+s2/(n*n), c=3 star or 12 centered. Star f=1+g*(1-x*x)/2, h=1+g*(1-max(a,b)); centered u=|x-1/2|, f=1+g*(u/2-u*u/2), h=1+g*(|a-1/2|/2+|b-1/2|/2-|a-b|/2). s1=sum_i prod_k f; s2=sum_i sum_j prod_k h. All operations in T, products from one, sums from zero, in index order."
 range_note: "Check dim, point length, coordinates as l2_star_discrepancy_squared, then weights length dim, then finite nonnegative weights. O(n*n*dim), no allocation or size limit; roundoff is not clamped; finite weights may overflow."
 citations:
   - source: "Warnock; Hickernell (1998); product-weighted definitions in the work packet"
