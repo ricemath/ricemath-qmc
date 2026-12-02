@@ -2,9 +2,9 @@
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # O: exact fractions of represented inputs; X: projection sum for dim <= 5.
 # Higher dimensions: X column is float64 expanded mirror, not independent.
-# Errors: function case coordinate dim weight point_length weight_length name variant.
+# Errors: function case x dim g points_len weights_len name variant.
 # Bound abs(y-o) <= k*epsilon(type)*scale; scale=max(1,prod(1+g)).
-# k=max(16,ceil(4*mirror_error/(epsilon*scale))). Uniform: LCG seed 42, high 16 bits.
+# k=max(16,ceil(4*mirror_error/(epsilon*scale))); LCG seed 42, high 16 bits.
 function	set	n	dim	weights	o	x	k	scale
 weighted_l2_star_discrepancy_squared	halton	1	1	1	0.33333333333333331	0.33333333333333326	16	2
 weighted_centered_discrepancy_squared	halton	1	1	1	0.33333333333333331	0.33333333333333331	16	2
