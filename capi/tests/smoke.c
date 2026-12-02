@@ -2,8 +2,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
-#include <stdint.h>
 
 static int failures; static unsigned int checks;
 static rm_qmc_sobol_table table;
