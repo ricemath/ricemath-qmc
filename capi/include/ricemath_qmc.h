@@ -14,8 +14,8 @@ extern "C" {
  * allowed and never a null pointer error. Coordinates are in [0, 1), fixed bit for
  * bit by truncation (PLAN.md). Sobol tables are caller-owned storage for
  * RM_QMC_SOBOL_TABLE_CAPACITY dimensions, written only by rm_qmc_sobol_table_init.
- * No state: calls may run concurrently on any thread; many threads may read a
- * table. Returned strings are static; never free them. */
+ * No state: calls may run concurrently on any thread; many threads may read a table.
+ * Returned strings are static; never free them. */
 #define RM_QMC_OK 0
 #define RM_QMC_INVALID_INPUT 1
 #define RM_QMC_LENGTH_MISMATCH 2
