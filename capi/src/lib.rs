@@ -1,0 +1,362 @@
+//! Stateless C interface. Outputs are written only on code 0; returned strings are static.
+#![cfg_attr(not(feature = "std"), no_std)]
+use core::ffi::c_char;
+use ricemath_qmc::Error;
+// The core functions return errors and do not panic. A static library is the last Rust
+// artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
+#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[panic_handler]
+fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
+    loop {
+        core::hint::spin_loop();
+    }
+}
+/// Success.
+pub const RM_QMC_OK: i32 = 0;
+/// Core `Error::InvalidInput`.
+pub const RM_QMC_INVALID_INPUT: i32 = 1;
+/// Core `Error::LengthMismatch`.
+pub const RM_QMC_LENGTH_MISMATCH: i32 = 2;
+/// Null output pointer.
+pub const RM_QMC_NULL_POINTER: i32 = 3;
+/// A caught panic.
+pub const RM_QMC_PANIC: i32 = 4;
+/// An error variant unknown to this version.
+pub const RM_QMC_UNKNOWN_ERROR: i32 = 5;
+/// Maximum supported dimension.
+pub const RM_QMC_MAX_DIMENSION: usize = ricemath_qmc::MAX_DIMENSION;
+/// Exact numerator and denominator as low and high 64-bit halves.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmQmcFraction {
+    /// Low numerator half.
+    pub num_lo: u64,
+    /// High numerator half.
+    pub num_hi: u64,
+    /// Low denominator half.
+    pub den_lo: u64,
+    /// High denominator half.
+    pub den_hi: u64,
+}
+fn position(k: usize) -> i32 {
+    i32::try_from(k.saturating_add(1).saturating_mul(256)).unwrap_or_default()
+}
+/// Encode the core error kind and its argument position, when known.
+#[must_use]
+pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
+    let (kind, name) = match e {
+        Error::InvalidInput { name, .. } => (RM_QMC_INVALID_INPUT, name),
+        Error::LengthMismatch { name, .. } => (RM_QMC_LENGTH_MISMATCH, name),
+        _ => return RM_QMC_UNKNOWN_ERROR,
+    };
+    kind + inputs.iter().position(|v| v == name).map_or(0, position)
+}
+/// Encode a null output at argument position `k` (zero based).
+#[must_use]
+pub fn null_code(k: usize) -> i32 {
+    RM_QMC_NULL_POINTER + position(k)
+}
+/// Split an exact fraction into C integer halves.
+#[must_use]
+pub fn fraction_of(v: (u128, u128)) -> RmQmcFraction {
+    RmQmcFraction {
+        num_lo: u64::try_from(v.0 & u128::from(u64::MAX)).unwrap_or_default(),
+        num_hi: u64::try_from(v.0 >> 64).unwrap_or_default(),
+        den_lo: u64::try_from(v.1 & u128::from(u64::MAX)).unwrap_or_default(),
+        den_hi: u64::try_from(v.1 >> 64).unwrap_or_default(),
+    }
+}
+/// Reassemble an exact fraction from C integer halves.
+#[must_use]
+pub fn fraction_value(f: &RmQmcFraction) -> (u128, u128) {
+    (
+        u128::from(f.num_lo) | (u128::from(f.num_hi) << 64),
+        u128::from(f.den_lo) | (u128::from(f.den_hi) << 64),
+    )
+}
+/// Extract the error kind from a status code.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_qmc_error_kind(code: i32) -> i32 {
+    code & 255
+}
+/// Return a static null-terminated error kind name.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_qmc_error_kind_name(code: i32) -> *const c_char {
+    match rm_qmc_error_kind(code) {
+        0 => c"ok",
+        1 => c"invalid_input",
+        2 => c"length_mismatch",
+        3 => c"null_pointer",
+        4 => c"panic",
+        5 => c"unknown_error",
+        _ => c"unknown",
+    }
+    .as_ptr()
+}
+static VERSION: [u8; ricemath_qmc::VERSION.len() + 1] = const {
+    let mut bytes = [0; ricemath_qmc::VERSION.len() + 1];
+    let mut source = ricemath_qmc::VERSION.as_bytes();
+    let mut target: &mut [u8] = &mut bytes;
+    while let (Some((first, rest)), Some((slot, remaining))) =
+        (source.split_first(), target.split_first_mut())
+    {
+        *slot = *first;
+        source = rest;
+        target = remaining;
+    }
+    bytes
+};
+/// Return the static null-terminated core version.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_qmc_version() -> *const c_char {
+    VERSION.as_ptr().cast::<c_char>()
+}
+fn caught<V>(f: impl FnOnce() -> Result<V, Error>, inputs: &[&str]) -> Result<V, i32> {
+    #[cfg(feature = "std")]
+    let result =
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| RM_QMC_PANIC)?;
+    #[cfg(not(feature = "std"))]
+    let result = f();
+    result.map_err(|e| error_code(&e, inputs))
+}
+fn run<V>(
+    out: *mut V,
+    out_pos: usize,
+    inputs: &[&str],
+    f: impl FnOnce() -> Result<V, Error>,
+) -> i32 {
+    if out.is_null() {
+        return null_code(out_pos);
+    }
+    caught(f, inputs).map_or_else(
+        |code| code,
+        |value| {
+            // SAFETY: the C caller supplies aligned writable storage for one V.
+            unsafe {
+                out.write(value);
+            }
+            RM_QMC_OK
+        },
+    )
+}
+fn run_point<T>(
+    out: *mut T,
+    out_len: usize,
+    out_pos: usize,
+    inputs: &[&str],
+    f: impl FnOnce(&mut [T]) -> Result<(), Error>,
+) -> i32 {
+    if out.is_null() {
+        return null_code(out_pos);
+    }
+    caught(
+        || {
+            // SAFETY: the C caller supplies exclusive aligned storage for out_len elements,
+            // within one allocation and isize::MAX bytes, including a non-null pointer at length zero.
+            let slice = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+            f(slice)
+        },
+        inputs,
+    )
+    .map_or_else(|code| code, |()| RM_QMC_OK)
+}
+trait IntoResult<V> {
+    fn into_result(self) -> Result<V, Error>;
+}
+impl<V> IntoResult<V> for Result<V, Error> {
+    fn into_result(self) -> Result<V, Error> {
+        self
+    }
+}
+macro_rules! plain_result {
+    ($($t:ty),*) => { $(impl IntoResult<$t> for $t {
+        fn into_result(self) -> Result<$t, Error> { Ok(self) }
+    })* };
+}
+plain_result!(f64, f32, u64, u32);
+macro_rules! float_fn {
+    ($doc:literal, $f64:ident, $f32:ident, $($core:ident)::+, ($($arg:ident: $ty:ty),*)) => {
+        int_fn!($doc, $f64, $($core)::+::<f64>, ($($arg: $ty),*), f64);
+        int_fn!($doc, $f32, $($core)::+::<f32>, ($($arg: $ty),*), f32);
+    };
+}
+macro_rules! int_fn {
+    ($doc:literal, $name:ident, $core:path, ($($arg:ident: $ty:ty),*), $t:ty) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `out` must be null or aligned and writable for one output, exclusively for this call.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $ty,)* out: *mut $t) -> i32 {
+            let inputs = &[$(stringify!($arg),)* "out"];
+            run(out, inputs.len() - 1, inputs, || IntoResult::<$t>::into_result($core($($arg),*)))
+        }
+    };
+}
+macro_rules! float_point {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, ($($arg:ident: $ty:ty),*)) => {
+        float_point!(@one $doc, $f64, $core, ($($arg: $ty),*), f64);
+        float_point!(@one $doc, $f32, $core, ($($arg: $ty),*), f32);
+    };
+    (@one $doc:literal, $name:ident, $core:path, ($($arg:ident: $ty:ty),*), $t:ty) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `out` must be null or exclusive, aligned, writable storage for `out_len` elements
+        /// in one allocation, at most `isize::MAX` bytes. A zero length still requires alignment.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $ty,)* out: *mut $t, out_len: usize) -> i32 {
+            let inputs = &[$(stringify!($arg),)* "out", "out_len"];
+            run_point(out, out_len, inputs.len() - 2, inputs, |slice| $core($($arg,)* slice))
+        }
+    };
+}
+float_fn!("Compute the radical inverse.", rm_qmc_radical_inverse, rm_qmc_radical_inverse_f32, ricemath_qmc::radical::radical_inverse, (n: u64, base: u32));
+float_fn!("Compute the van der Corput sequence.", rm_qmc_van_der_corput, rm_qmc_van_der_corput_f32, ricemath_qmc::radical::van_der_corput, (n: u64));
+float_fn!("Convert a fixed-point coordinate.", rm_qmc_unit_from_u64, rm_qmc_unit_from_u64_f32, ricemath_qmc::radical::unit_from_u64, (x: u64));
+float_fn!("Compute the Owen scrambled van der Corput sequence.", rm_qmc_owen_van_der_corput, rm_qmc_owen_van_der_corput_f32, ricemath_qmc::owen::owen_van_der_corput, (n: u64, seed: u64));
+int_fn!("Return the prime at a zero-based index.", rm_qmc_nth_prime, ricemath_qmc::halton::nth_prime, (j: usize), u32);
+int_fn!("Mix a 64-bit integer.", rm_qmc_mix64, ricemath_qmc::hash::mix64, (x: u64), u64);
+int_fn!("Compute a dimension seed.", rm_qmc_dimension_seed, ricemath_qmc::hash::dimension_seed, (seed: u64, j: usize), u64);
+int_fn!("Owen scramble a fixed-point coordinate.", rm_qmc_owen_scramble_u64, ricemath_qmc::owen::owen_scramble_u64, (x: u64, seed: u64), u64);
+float_point!("Write a Halton point.", rm_qmc_halton_point, rm_qmc_halton_point_f32, ricemath_qmc::halton::halton_point, (n: u64));
+/// Compute the exact radical inverse fraction.
+/// # Safety
+/// `out` must be null or aligned and exclusively writable for one fraction.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_qmc_radical_inverse_exact(
+    n: u64,
+    base: u32,
+    out: *mut RmQmcFraction,
+) -> i32 {
+    run(out, 2, &["n", "base", "out"], || {
+        ricemath_qmc::radical::radical_inverse_exact(n, base).map(fraction_of)
+    })
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core::{ffi::CStr, mem::offset_of, ptr};
+    macro_rules! status {
+        ($f:ident($($a:expr),* $(,)?) => $code:expr) => {
+            // SAFETY: each test supplies exclusive aligned local storage or a checked null pointer.
+            assert_eq!(unsafe { $f($($a),*) }, $code);
+        };
+    }
+    macro_rules! scalar {
+        ($out:ident, $f:ident($($a:expr),*) => $expected:expr) => {
+            status!($f($($a,)* &raw mut $out) => 0);
+            assert_eq!($out.to_bits(), $expected.to_bits());
+        };
+    }
+    macro_rules! float_tests {
+        ($test:ident, $t:ty; $rad:ident, $vdc:ident, $unit:ident, $owen:ident, $halton:ident) => {
+            #[test]
+            fn $test() {
+                let marker: $t = -1.0;
+                let mut out = marker;
+                for base in [2, 3] {
+                    scalar!(out, $rad(5, base) => ricemath_qmc::radical_inverse::<$t>(5, base).unwrap());
+                }
+                scalar!(out, $vdc(1) => ricemath_qmc::van_der_corput::<$t>(1));
+                scalar!(out, $unit(u64::MAX) => ricemath_qmc::unit_from_u64::<$t>(u64::MAX));
+                scalar!(out, $owen(1, 7) => ricemath_qmc::owen_van_der_corput::<$t>(1, 7));
+                for len in [1, 3, 1000] {
+                    let mut actual = [marker; 1000];
+                    let mut expected = [<$t as ricemath_qmc::Float>::ZERO; 1000];
+                    assert_eq!(ricemath_qmc::halton_point(5, &mut expected[..len]), Ok(()));
+                    status!($halton(5, actual.as_mut_ptr(), len) => 0);
+                    for (a, b) in actual.iter().zip(&expected).take(len) {
+                        assert_eq!(a.to_bits(), b.to_bits());
+                    }
+                }
+                out = marker;
+                status!($rad(5, 1, &raw mut out) => 513);
+                assert_eq!(out.to_bits(), marker.to_bits());
+                let mut point = [marker; 1001];
+                for len in [0, 1001] {
+                    status!($halton(5, point.as_mut_ptr(), len) => 513);
+                    assert!(point.iter().all(|v| v.to_bits() == marker.to_bits()));
+                    status!($halton(5, ptr::null_mut(), len) => 515);
+                }
+                status!($rad(5, 2, ptr::null_mut()) => 771);
+            }
+        };
+    }
+    float_tests!(f64_outputs_and_errors, f64; rm_qmc_radical_inverse, rm_qmc_van_der_corput, rm_qmc_unit_from_u64, rm_qmc_owen_van_der_corput, rm_qmc_halton_point);
+    float_tests!(f32_outputs_and_errors, f32; rm_qmc_radical_inverse_f32, rm_qmc_van_der_corput_f32, rm_qmc_unit_from_u64_f32, rm_qmc_owen_van_der_corput_f32, rm_qmc_halton_point_f32);
+    #[test]
+    fn integer_outputs_and_errors() {
+        let mut prime = 99;
+        status!(rm_qmc_nth_prime(3, &raw mut prime) => 0);
+        assert_eq!(prime, 7);
+        status!(rm_qmc_nth_prime(1000, &raw mut prime) => 257);
+        assert_eq!(prime, 7);
+        let mut out = 0;
+        status!(rm_qmc_mix64(1, &raw mut out) => 0);
+        assert_eq!(out, ricemath_qmc::mix64(1));
+        status!(rm_qmc_dimension_seed(7, 2, &raw mut out) => 0);
+        assert_eq!(out, ricemath_qmc::dimension_seed(7, 2));
+        status!(rm_qmc_owen_scramble_u64(1, 7, &raw mut out) => 0);
+        assert_eq!(out, ricemath_qmc::owen_scramble_u64(1, 7));
+        status!(rm_qmc_mix64(1, ptr::null_mut()) => 515);
+    }
+    #[test]
+    fn exact_fraction_outputs_and_errors() {
+        let marker = fraction_of((u128::MAX, 1));
+        let mut fraction = marker;
+        status!(rm_qmc_radical_inverse_exact(5, 0, &raw mut fraction) => 513);
+        assert_eq!(fraction, marker);
+        status!(rm_qmc_radical_inverse_exact(5, 2, &raw mut fraction) => 0);
+        assert_eq!(fraction_value(&fraction), (5, 8));
+        assert_eq!((fraction.num_hi, fraction.den_hi), (0, 0));
+        status!(rm_qmc_radical_inverse_exact(u64::MAX, 3, &raw mut fraction) => 0);
+        assert_eq!(
+            fraction,
+            fraction_of(ricemath_qmc::radical_inverse_exact(u64::MAX, 3).unwrap())
+        );
+        assert_ne!(fraction.den_hi, 0);
+        status!(rm_qmc_radical_inverse_exact(5, 2, ptr::null_mut()) => 771);
+        assert_eq!(fraction_value(&marker), (u128::MAX, 1));
+    }
+    #[test]
+    fn metadata_and_layout() {
+        let e = Error::LengthMismatch {
+            name: "b",
+            expected: 2,
+            got: 3,
+        };
+        assert_eq!(error_code(&e, &["a", "b"]), 514);
+        assert_eq!(rm_qmc_error_kind(514), 2);
+        for (code, name) in [
+            (0, c"ok"),
+            (1, c"invalid_input"),
+            (2, c"length_mismatch"),
+            (3, c"null_pointer"),
+            (4, c"panic"),
+            (5, c"unknown_error"),
+            (99, c"unknown"),
+        ] {
+            // SAFETY: the export returns a static null-terminated string.
+            let actual = unsafe { CStr::from_ptr(rm_qmc_error_kind_name(code + 512)) };
+            assert_eq!(actual, name);
+        }
+        // SAFETY: the export returns a static null-terminated string.
+        let version = unsafe { CStr::from_ptr(rm_qmc_version()) };
+        assert_eq!(version.to_bytes(), ricemath_qmc::VERSION.as_bytes());
+        assert_eq!(size_of::<RmQmcFraction>(), 32);
+        assert_eq!(offset_of!(RmQmcFraction, num_lo), 0);
+        assert_eq!(offset_of!(RmQmcFraction, num_hi), 8);
+        assert_eq!(offset_of!(RmQmcFraction, den_lo), 16);
+        assert_eq!(offset_of!(RmQmcFraction, den_hi), 24);
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panics_return_status_and_keep_scalar_output() {
+        let mut marker = 42;
+        let fail = || -> Result<i32, Error> { panic!("test") };
+        assert_eq!(run(&raw mut marker, 0, &[], fail), RM_QMC_PANIC);
+        assert_eq!(marker, 42);
+        let code = run_point(&raw mut marker, 1, 0, &[], |_| panic!("test"));
+        assert_eq!(code, RM_QMC_PANIC);
+        assert_eq!(marker, 42);
+    }
+}

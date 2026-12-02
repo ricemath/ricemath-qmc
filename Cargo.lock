@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "ricemath-qmc"
 version = "0.1.0"
+
+[[package]]
+name = "ricemath-qmc-capi"
+version = "0.1.0"
+dependencies = [
+ "ricemath-qmc",
+]
