@@ -799,9 +799,9 @@ mod tests {
         }};
     }
     macro_rules! unchanged {
-        ($actual:ident, $f:ident($($a:expr),*) => $code:expr) => {
+        ($actual:ident, $t:ty, $f:ident($($a:expr),*) => $code:expr) => {
             status!($f($($a),*) => $code);
-            assert!($actual.iter().all(|x| *x == -1.0));
+            assert!($actual.iter().all(|x| x.to_bits() == (-<$t as ricemath_qmc::Float>::ONE).to_bits()));
         };
     }
     macro_rules! extended_float_tests {
@@ -841,18 +841,18 @@ mod tests {
                 status!($rad(5, 4, 1, &raw mut out) => 513);
                 assert_eq!(out, -1.0);
                 let mut actual: [$t; 7] = [-1.0; 7];
-                unchanged!(actual, $ham(16, 16, actual.as_mut_ptr(), 2) => 257);
-                unchanged!(actual, $batch(u64::MAX - 1, 2, actual.as_mut_ptr(), 6) => 257);
-                unchanged!(actual, $batch(0, 2, actual.as_mut_ptr(), 7) => 769);
-                unchanged!(actual, $leap(5, 0, actual.as_mut_ptr(), 3) => 513);
-                unchanged!(actual, $lat(3, 89, fib89.as_ptr(), 2, actual.as_mut_ptr(), 3) => 770);
+                unchanged!(actual, $t, $ham(16, 16, actual.as_mut_ptr(), 2) => 257);
+                unchanged!(actual, $t, $batch(u64::MAX - 1, 2, actual.as_mut_ptr(), 6) => 257);
+                unchanged!(actual, $t, $batch(0, 2, actual.as_mut_ptr(), 7) => 769);
+                unchanged!(actual, $t, $leap(5, 0, actual.as_mut_ptr(), 3) => 513);
+                unchanged!(actual, $t, $lat(3, 89, fib89.as_ptr(), 2, actual.as_mut_ptr(), 3) => 770);
                 let invalid: [$t; 2] = [1.0, 0.5];
-                unchanged!(actual, $shift(3, 89, fib89.as_ptr(), 2, invalid.as_ptr(), 2, actual.as_mut_ptr(), 2) => 1281);
-                unchanged!(actual, $shift(3, 89, fib89.as_ptr(), 2, s_half.as_ptr(), 1, actual.as_mut_ptr(), 2) => 1282);
+                unchanged!(actual, $t, $shift(3, 89, fib89.as_ptr(), 2, invalid.as_ptr(), 2, actual.as_mut_ptr(), 2) => 1281);
+                unchanged!(actual, $t, $shift(3, 89, fib89.as_ptr(), 2, s_half.as_ptr(), 1, actual.as_mut_ptr(), 2) => 1282);
                 for len in [0, 2] {
-                    unchanged!(actual, $lat(3, 89, ptr::null(), len, actual.as_mut_ptr(), 2) => 771);
-                    unchanged!(actual, $shift(3, 89, ptr::null(), len, s_half.as_ptr(), 2, actual.as_mut_ptr(), 2) => 771);
-                    unchanged!(actual, $shift(3, 89, fib89.as_ptr(), 2, ptr::null(), len, actual.as_mut_ptr(), 2) => 1283);
+                    unchanged!(actual, $t, $lat(3, 89, ptr::null(), len, actual.as_mut_ptr(), 2) => 771);
+                    unchanged!(actual, $t, $shift(3, 89, ptr::null(), len, s_half.as_ptr(), 2, actual.as_mut_ptr(), 2) => 771);
+                    unchanged!(actual, $t, $shift(3, 89, fib89.as_ptr(), 2, ptr::null(), len, actual.as_mut_ptr(), 2) => 1283);
                 }
                 status!($lat(3, 89, fib89.as_ptr(), 2, ptr::null_mut(), 2) => 1283);
                 status!($shift(3, 89, fib89.as_ptr(), 2, s_half.as_ptr(), 2, ptr::null_mut(), 2) => 1795);
@@ -866,7 +866,7 @@ mod tests {
                     => 1281, "shift", "must be finite and in [0, 1)");
                 detail_call!(d, $shift(3, 89, fib89.as_ptr(), 2, ptr::null(), 0, actual.as_mut_ptr(), 2)
                     => 1283, "shift", "the pointer is null");
-                assert!(actual.iter().all(|x| *x == -1.0));
+                assert!(actual.iter().all(|x| x.to_bits() == (-<$t as ricemath_qmc::Float>::ONE).to_bits()));
             }
         };
     }
