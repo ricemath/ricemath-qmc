@@ -3,14 +3,14 @@
 import argparse
 import sys
 from functools import cache
+from importlib.metadata import version
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import mpmath
 import numpy as np
 import oracle
-import scipy
+from gen_fixtures import np_mix64
 
 INDICES = (*range(21), (1 << 32) + 1, (1 << 64) - 1)
 SEEDS = (0, 1, 1 << 63)
@@ -29,22 +29,14 @@ def permutation(base: int, seed: int, position: int) -> tuple[int, ...]:
     return tuple(table)
 
 
-def numpy_mix(x: np.uint64) -> np.uint64:
-    """Route X hash, with numpy uint64 wraparound arithmetic."""
-    with np.errstate(over="ignore"):
-        z = x + np.uint64(0x9E3779B97F4A7C15)
-        z = (z ^ (z >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
-        z = (z ^ (z >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
-    return z ^ (z >> np.uint64(31))
-
 
 @cache
 def numpy_permutation(base: int, seed: int, position: int) -> tuple[int, ...]:
     """Route X: uint64 shuffle, computing the high product from 32-bit halves."""
     table = np.arange(base, dtype=np.uint64)
-    s = numpy_mix(np.uint64(seed) ^ numpy_mix(np.uint64(position)))
+    s = np_mix64(np.uint64(seed) ^ np_mix64(np.uint64(position)))
     for t in range(base - 1, 0, -1):
-        h, k = numpy_mix(s ^ np.uint64(t)), np.uint64(t + 1)
+        h, k = np_mix64(s ^ np.uint64(t)), np.uint64(t + 1)
         low = ((h & np.uint64(0xFFFFFFFF)) * k) >> np.uint64(32)
         r = int(((h >> np.uint64(32)) * k + low) >> np.uint64(32))
         table[t], table[r] = table[r], table[t]
@@ -65,14 +57,6 @@ def exact(n: int, base: int, seed: int) -> tuple[int, int]:
     return num, base**count
 
 
-def numpy_truncate(num: int, den: int, kind: str) -> float:
-    """Round with numpy, then step down if the result exceeds the exact fraction."""
-    value = np.float64(num / den) if kind == "f64" else np.float32(num / den)
-    p, q = float(value).as_integer_ratio()
-    if p * den > num * q:
-        value = np.nextafter(value, type(value)(0))
-    return float(value)
-
 
 def main() -> None:
     """Write both float widths with versioned headers and eight invalid-input rows."""
@@ -89,11 +73,17 @@ def main() -> None:
             b = base or oracle.PRIMES[j]
             key = seed if base else oracle.dimension_seed(seed, j)
             if not base:
-                x_key = int(numpy_mix(np.uint64(seed) ^ numpy_mix(np.uint64(j + 1))))
+                x_key = int(np_mix64(np.uint64(seed) ^ np_mix64(np.uint64(j + 1))))
                 assert key == x_key
             num, den = exact(n, b, key)
             for kind, table in tables.items():
-                o, x = oracle.truncate(num, den, kind), numpy_truncate(num, den, kind)
+                o = oracle.truncate(num, den, kind)
+                # Route X rounds with numpy, then steps down above the exact fraction.
+                value = np.float64(num / den) if kind == "f64" else np.float32(num / den)
+                p, q = float(value).as_integer_ratio()
+                if p * den > num * q:
+                    value = np.nextafter(value, type(value)(0))
+                x = float(value)
                 assert o == x
                 fields = (function, "-", n, dim, base, seed, j, repr(o),
                           f"{num}/{den}", 0, repr(x), "-")
@@ -107,8 +97,8 @@ def main() -> None:
             table.append("\t".join(map(str, fields)))
     header = (
         (f"generator: tools/oracle/gen_permuted_halton.py 1.0; python {sys.version.split()[0]}; "
-        f"mpmath {mpmath.__version__}; numpy {np.__version__}; "
-        f"scipy {scipy.__version__}; date {args.date}"),
+        f"mpmath {version('mpmath')}; numpy {np.__version__}; "
+        f"scipy {version('scipy')}; date {args.date}"),
         "a: base (coordinate function); b: seed; dim: output length; j: coordinate",
         "o: exact integer route O truncated to target; exact: num/den; ulps 0: bit for bit",
         "x: independent numpy uint64 route X, truncated to target; must equal o bit for bit",
