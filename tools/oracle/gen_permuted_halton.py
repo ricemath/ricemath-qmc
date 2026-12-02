@@ -29,7 +29,6 @@ def permutation(base: int, seed: int, position: int) -> tuple[int, ...]:
     return tuple(table)
 
 
-
 @cache
 def numpy_permutation(base: int, seed: int, position: int) -> tuple[int, ...]:
     """Route X: uint64 shuffle, computing the high product from 32-bit halves."""
@@ -55,7 +54,6 @@ def exact(n: int, base: int, seed: int) -> tuple[int, int]:
         index //= np.uint64(base)
     assert num == x_num
     return num, base**count
-
 
 
 def main() -> None:
