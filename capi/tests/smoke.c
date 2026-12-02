@@ -18,11 +18,14 @@ static void check(int passed, const char *name)
 }
 #define CHECK(expr) check((expr), #expr)
 #define CALL(expr) CHECK((expr) == 0)
-#define RANGE(a, len) do { for (size_t j = 0; j < (len); ++j) { CHECK((a)[j] >= 0 && (a)[j] < 1); } } while (0)
 #define FLOAT_CHECKS(T, S, tolerance) \
+static void range##S(const T *values, size_t len) \
+{ \
+    for (size_t j = 0; j < len; ++j) { CHECK(values[j] >= 0 && values[j] < 1); } \
+} \
 static void test##S(void) \
 { \
-    T out = 0, point[8] = {0}, batch[32] = {0}, shift[2] = {(T)0.5, (T)0.5}; \
+    T out = 0; T point[8] = {0}; T batch[32] = {0}; T shift[2] = {(T)0.5, (T)0.5}; \
     const T half[1] = {(T)0.5}; \
     const uint64_t generator[2] = {1, 3}; \
     CALL(rm_qmc_van_der_corput##S(1, &out, NULL)); CHECK(out == (T)0.5); \
@@ -40,21 +43,21 @@ static void test##S(void) \
             CHECK(point[j] == direct[j]); CHECK(batch[(n - 3) * 8 + j] == direct[j]); \
         } \
     } \
-    CALL(rm_qmc_unit_from_u64##S(UINT64_MAX, &out, NULL)); RANGE(&out, 1); \
-    CALL(rm_qmc_owen_van_der_corput##S(5, 7, &out, NULL)); RANGE(&out, 1); \
-    CALL(rm_qmc_scrambled_radical_inverse##S(5, 3, 7, &out, NULL)); RANGE(&out, 1); \
-    CALL(rm_qmc_scrambled_halton_point##S(5, 7, point, 2, NULL)); RANGE(point, 2); \
-    CALL(rm_qmc_leaped_halton_point##S(5, 3, point, 2, NULL)); RANGE(point, 2); \
-    CALL(rm_qmc_owen_sobol_point##S(5, 7, point, 2, NULL)); RANGE(point, 2); \
-    CALL(rm_qmc_hammersley_point##S(5, 16, point, 2, NULL)); RANGE(point, 2); \
-    CALL(rm_qmc_halton_points##S(3, 2, point, 8, NULL)); RANGE(point, 8); \
-    CALL(rm_qmc_lattice_point##S(3, 16, generator, 2, point, 2, NULL)); RANGE(point, 2); \
-    CALL(rm_qmc_shifted_lattice_point##S(3, 16, generator, 2, shift, 2, point, 2, NULL)); RANGE(point, 2); \
+    CALL(rm_qmc_unit_from_u64##S(UINT64_MAX, &out, NULL)); range##S(&out, 1); \
+    CALL(rm_qmc_owen_van_der_corput##S(5, 7, &out, NULL)); range##S(&out, 1); \
+    CALL(rm_qmc_scrambled_radical_inverse##S(5, 3, 7, &out, NULL)); range##S(&out, 1); \
+    CALL(rm_qmc_scrambled_halton_point##S(5, 7, point, 2, NULL)); range##S(point, 2); \
+    CALL(rm_qmc_leaped_halton_point##S(5, 3, point, 2, NULL)); range##S(point, 2); \
+    CALL(rm_qmc_owen_sobol_point##S(5, 7, point, 2, NULL)); range##S(point, 2); \
+    CALL(rm_qmc_hammersley_point##S(5, 16, point, 2, NULL)); range##S(point, 2); \
+    CALL(rm_qmc_halton_points##S(3, 2, point, 8, NULL)); range##S(point, 8); \
+    CALL(rm_qmc_lattice_point##S(3, 16, generator, 2, point, 2, NULL)); range##S(point, 2); \
+    CALL(rm_qmc_shifted_lattice_point##S(3, 16, generator, 2, shift, 2, point, 2, NULL)); range##S(point, 2); \
     CALL(rm_qmc_l2_star_discrepancy_squared##S(half, 1, 1, &out, NULL)); \
     CHECK(fabs((double)out - 1.0 / 12.0) < (tolerance)); \
-    CALL(rm_qmc_centered_discrepancy_squared##S(half, 1, 1, &out, NULL)); RANGE(&out, 1); \
-    CALL(rm_qmc_wrap_around_discrepancy_squared##S(half, 1, 1, &out, NULL)); RANGE(&out, 1); \
-    CALL(rm_qmc_mixture_discrepancy_squared##S(half, 1, 1, &out, NULL)); RANGE(&out, 1); \
+    CALL(rm_qmc_centered_discrepancy_squared##S(half, 1, 1, &out, NULL)); range##S(&out, 1); \
+    CALL(rm_qmc_wrap_around_discrepancy_squared##S(half, 1, 1, &out, NULL)); range##S(&out, 1); \
+    CALL(rm_qmc_mixture_discrepancy_squared##S(half, 1, 1, &out, NULL)); range##S(&out, 1); \
     out = (T)-1; CHECK(rm_qmc_radical_inverse##S(5, 1, &out, NULL) == 513); CHECK(out == (T)-1); \
     CHECK(rm_qmc_lattice_point##S(3, 16, generator, 2, point, 3, NULL) == 770); \
     CHECK(rm_qmc_halton_point##S(5, NULL, 0, NULL) == 515); \
@@ -66,7 +69,10 @@ static void integer_checks(void)
 {
     rm_qmc_fraction fraction = {0, 0, 0, 0};
     uint32_t prime = 0;
-    uint64_t word = 0, generator[2] = {0}, direct[8] = {0}, cached[8] = {0};
+    uint64_t word = 0;
+    uint64_t generator[2] = {0};
+    uint64_t direct[8] = {0};
+    uint64_t cached[8] = {0};
     CHECK(sizeof(rm_qmc_fraction) == 32);
     CHECK(offsetof(rm_qmc_fraction, num_lo) == 0);
     CHECK(offsetof(rm_qmc_fraction, num_hi) == 8);
