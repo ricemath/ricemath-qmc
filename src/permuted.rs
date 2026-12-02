@@ -246,8 +246,8 @@ fn permutation(base: u32, seed: u64, position: u64) -> Result<[u8; 256], Error> 
         let h = mix64(s ^ u64::from(t));
         let r = (u128::from(h) * u128::from(t + 1)) >> 64;
         table.swap(
-            usize::try_from(t).map_err(|_| invalid.clone())?,
-            usize::try_from(r).map_err(|_| invalid.clone())?,
+            usize::try_from(t).map_err(|_| invalid)?,
+            usize::try_from(r).map_err(|_| invalid)?,
         );
     }
     Ok(table)
@@ -294,8 +294,8 @@ pub fn permuted_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Resul
     let (mut num, mut den, mut index, mut position) = (0_u128, 1_u128, n, 0);
     while den < (1_u128 << 64) {
         let table = permutation(base, seed, position)?;
-        let d = usize::try_from(index % u64::from(base)).map_err(|_| invalid.clone())?;
-        let digit = table.get(d).ok_or_else(|| invalid.clone())?;
+        let d = usize::try_from(index % u64::from(base)).map_err(|_| invalid)?;
+        let digit = table.get(d).ok_or(invalid)?;
         num = num * u128::from(base) + u128::from(*digit);
         den *= u128::from(base);
         index /= u64::from(base);
@@ -349,13 +349,10 @@ mod uniform_tests {
             for seed in [0, 1, 1 << 63] {
                 let (mut den, mut position) = (1_u128, 0);
                 while den < (1_u128 << 64) {
-                    let table = permutation(base, seed, position).unwrap();
-                    let mut digits: [bool; 256] = [false; 256];
-                    for &digit in table.iter().take(usize::try_from(base).unwrap()) {
-                        assert!(u32::from(digit) < base);
-                        assert!(!digits[usize::from(digit)]);
-                        digits[usize::from(digit)] = true;
-                    }
+                    let mut table = permutation(base, seed, position).unwrap();
+                    let digits = table.get_mut(..usize::try_from(base).unwrap()).unwrap();
+                    digits.sort_unstable();
+                    assert!(digits.iter().copied().eq(0..u8::try_from(base).unwrap()));
                     den *= u128::from(base);
                     position += 1;
                 }
