@@ -1,0 +1,28 @@
+# Uniform digit permutations from the task definition; no external source text read.
+name: permuted_halton
+module: permuted
+status: implemented
+row: QMC-UNIFORM-DIGIT-PERMUTATION-HALTON
+functions: [permuted_radical_inverse, permuted_halton_point]
+signatures: |
+  pub fn permuted_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Result<T, Error>
+  pub fn permuted_halton_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error>
+summary: "Halton points with Fisher-Yates permutations of every digit, including leading zeros"
+fixture: ../data/permuted_halton.tsv permuted_radical_inverse
+formula: "J least with base^J >= 2^64; s = mix64(seed ^ mix64(i)); descending t swaps pi[t] with pi[floor(mix64(s ^ t) (t+1) / 2^64)]; truncate_ratio(num, base^J)"
+range_note: "base: first 54 primes (2..251); out: 1..54 coordinates; every u64 n and seed; errors leave output unchanged; coordinate j uses dimension_seed(seed,j)"
+citations:
+  - source: "Task definition and PLAN.md later uniform digit permutations; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Exact Python integer fractions in tools/oracle/gen_permuted_halton.py; both float files replayed bit for bit, including named errors"
+    test: tests/permuted_halton.rs
+  - route: X
+    what: "Independent numpy uint64 hash, dimension seed and shuffle; weighted digit sum and numpy truncation; x column replayed bit for bit"
+    test: tests/permuted_halton.rs
+  - route: P
+    what: "Every digit position is a bijection (unit test); varying individual input digits gives distinct coordinates at representable resolution; all replayed values in [0,1)"
+    test: tests/permuted_halton.rs
+types: [f32, f64]
