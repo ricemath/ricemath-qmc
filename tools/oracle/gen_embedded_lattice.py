@@ -4,11 +4,10 @@ import argparse
 import math
 import platform
 from fractions import Fraction
+from importlib.metadata import version
 from pathlib import Path
 
-import mpmath
 import numpy as np
-import scipy
 
 
 def references(i: int, m: int, g: int, bits: int) -> tuple[int, float, float]:
@@ -41,7 +40,7 @@ def dataset(bits: int) -> list[str]:
     data = []
     generators = [1, 3, 0, 2, (1 << 64) - 1, 1 << 63, 123456789, (1 << 63) + 7]
     for m in (1, 2, 5, 10, 20, 32, 63):
-        for i in [*range(34), (1 << 40) + 7, (1 << 64) - 1]:
+        for i in (*range(34), (1 << 40) + 7, (1 << 64) - 1):
             for dim in range(1, 9):
                 vector = ",".join(map(str, generators[:dim]))
                 for j, g in enumerate(generators[:dim]):
@@ -67,7 +66,7 @@ def main() -> None:
         data = dataset(bits)
         header = (f"# generator tools/oracle/gen_embedded_lattice.py version 1; date {args.date}\n"
                   f"# Python {platform.python_version()}; numpy {np.__version__}; "
-                  f"mpmath {mpmath.__version__}; scipy {scipy.__version__}\n"
+                  f"mpmath {version('mpmath')}; scipy {version('scipy')}\n"
                   f"# bits {bits}; rows {len(data)}\n"
                   "# bound: ulps 0; o (exact fraction truncated) and x (NumPy) equal bits\n"
                   "# numerator is the exact integer API output; error o names the invalid input\n"
