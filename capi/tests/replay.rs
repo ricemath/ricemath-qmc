@@ -271,9 +271,8 @@ mod tests {
         };
     }
     fn eligible(r: &Row) -> bool {
-        matches!(r["function"], "sobol_point" | "sobol_point_u64")
-            && r["error"] == "-"
-            && size(r, "dim") <= 64
+        let valid = r.get("error") == Some(&"-") && size(r, "dim") <= 64;
+        valid && matches!(r["function"], "sobol_point" | "sobol_point_u64")
     }
     replay_files! {
         points: "points.tsv", 1361, 29, 14, float64;
