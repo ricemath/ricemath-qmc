@@ -12,10 +12,12 @@ fn points<T: Float>(set: &str, n: usize, dim: usize) -> Vec<T> {
         match set {
             "halton" => halton_point(u64::try_from(i).unwrap(), row).unwrap(),
             "sobol" => sobol_point(u64::try_from(i).unwrap(), row).unwrap(),
-            "uniform" => for x in row {
-                seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-                *x = T::from_u64(u64::from(seed >> 16)) / T::from_f64(65_536.0);
-            },
+            "uniform" => {
+                for x in row {
+                    seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                    *x = T::from_u64(u64::from(seed >> 16)) / T::from_f64(65_536.0);
+                }
+            }
             "corners" => row.fill(if i % 2 == 0 { T::ZERO } else { T::ONE }),
             _ => panic!("unknown set"),
         }
@@ -24,16 +26,25 @@ fn points<T: Float>(set: &str, n: usize, dim: usize) -> Vec<T> {
 }
 
 fn weights<T: Float>(name: &str, dim: usize) -> Vec<T> {
-    (1..=dim).map(|j| T::from_f64(match name {
-        "one" => 1.0, "zero" => 0.0, "large" => 16.0,
-        "decay" => 1.0 / f64::from(u32::try_from(j * j).unwrap()),
-        _ => panic!("unknown weights"),
-    })).collect()
+    (1..=dim)
+        .map(|j| {
+            T::from_f64(match name {
+                "one" => 1.0,
+                "zero" => 0.0,
+                "large" => 16.0,
+                "decay" => 1.0 / f64::from(u32::try_from(j * j).unwrap()),
+                _ => panic!("unknown weights"),
+            })
+        })
+        .collect()
 }
 
 fn replay<T: Float>(data: &str) {
     let (mut rows, mut errors) = (0, 0);
-    for line in data.lines().filter(|s| !s.starts_with('#') && !s.starts_with("function")) {
+    for line in data
+        .lines()
+        .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
+    {
         let c: Vec<_> = line.split_whitespace().collect();
         let run = match c[0] {
             "weighted_l2_star_discrepancy_squared" => weighted_l2_star_discrepancy_squared::<T>,
@@ -51,14 +62,28 @@ fn replay<T: Float>(data: &str) {
                 "length" => (vec![T::HALF], 1, vec![T::from_f64(f64::NAN); 2], "weights"),
                 "negative" => (vec![T::HALF], 1, vec![-T::ONE], "weights"),
                 "nan" => (vec![T::HALF], 1, vec![T::from_f64(f64::NAN)], "weights"),
-                "infinity" => (vec![T::HALF], 1, vec![T::from_f64(f64::INFINITY)], "weights"),
+                "infinity" => (
+                    vec![T::HALF],
+                    1,
+                    vec![T::from_f64(f64::INFINITY)],
+                    "weights",
+                ),
                 _ => panic!("unknown error"),
             };
             let result = run(&p, dim, &w);
             if case == "length" {
-                assert!(matches!(result, Err(Error::LengthMismatch { name: "weights", expected: 1, got: 2 })));
+                assert!(matches!(
+                    result,
+                    Err(Error::LengthMismatch {
+                        name: "weights",
+                        expected: 1,
+                        got: 2
+                    })
+                ));
             } else {
-                assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
+                assert!(
+                    matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name)
+                );
             }
             errors += 1;
             continue;
@@ -78,7 +103,9 @@ fn replay<T: Float>(data: &str) {
         *first = *first + T::ONE;
         assert!(run(&p, dim, &increased).unwrap().to_f64() >= y - 4.0 * bound);
         if c[4] == "one" && c[0] == "weighted_centered_discrepancy_squared" {
-            assert!((y - centered_discrepancy_squared(&p, dim).unwrap().to_f64()).abs() <= 4.0 * bound);
+            assert!(
+                (y - centered_discrepancy_squared(&p, dim).unwrap().to_f64()).abs() <= 4.0 * bound
+            );
         }
         rows += 1;
     }
@@ -86,20 +113,38 @@ fn replay<T: Float>(data: &str) {
 }
 
 #[test]
-fn replay_f64() { replay::<f64>(include_str!("data/weighted_discrepancy.tsv")); }
+fn replay_f64() {
+    replay::<f64>(include_str!("data/weighted_discrepancy.tsv"));
+}
 #[test]
-fn replay_f32() { replay::<f32>(include_str!("data/weighted_discrepancy_f32.tsv")); }
+fn replay_f32() {
+    replay::<f32>(include_str!("data/weighted_discrepancy_f32.tsv"));
+}
 
 fn projection<T: Float>() {
     let p = points::<T>("uniform", 7, 3);
     let first: Vec<_> = p.chunks(3).map(|r| *r.first().unwrap()).collect();
     for g in [0.0, 0.25, 1.0, 16.0] {
         let w = [T::from_f64(g), T::ZERO, T::ZERO];
-        for (y, d) in [(weighted_l2_star_discrepancy_squared(&p, 3, &w), l2_star_discrepancy_squared(&first, 1)),
-                       (weighted_centered_discrepancy_squared(&p, 3, &w), centered_discrepancy_squared(&first, 1))] {
-            assert!((y.unwrap().to_f64() - g * d.unwrap().to_f64()).abs() <= 256.0 * T::EPSILON.to_f64());
+        for (y, d) in [
+            (
+                weighted_l2_star_discrepancy_squared(&p, 3, &w),
+                l2_star_discrepancy_squared(&first, 1),
+            ),
+            (
+                weighted_centered_discrepancy_squared(&p, 3, &w),
+                centered_discrepancy_squared(&first, 1),
+            ),
+        ] {
+            assert!(
+                (y.unwrap().to_f64() - g * d.unwrap().to_f64()).abs()
+                    <= 256.0 * T::EPSILON.to_f64()
+            );
         }
     }
 }
 #[test]
-fn single_coordinate_projection() { projection::<f64>(); projection::<f32>(); }
+fn single_coordinate_projection() {
+    projection::<f64>();
+    projection::<f32>();
+}
