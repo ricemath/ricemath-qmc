@@ -1,5 +1,4 @@
-//! Scrambled Halton points (a random affine permutation of each digit) and leaped Halton
-//! points.
+//! Halton points with affine or Fisher–Yates digit permutations, and leaped points.
 //!
 //! Design point Q5 (`PLAN.md`). A scrambled coordinate permutes every digit of the index,
 //! including the zero digits above its last digit. A leaped point is the Halton point of
@@ -231,4 +230,133 @@ pub fn leaped_halton_point<T: Float>(n: u64, leap: u64, out: &mut [T]) -> Result
         *slot = truncate_ratio(num, den);
     }
     Ok(())
+}
+
+fn permutation(base: u32, seed: u64, position: u64) -> Result<[u8; 256], Error> {
+    let invalid = Error::InvalidInput {
+        name: "base",
+        reason: "must be one of the first 54 primes",
+    };
+    let mut table = [0_u8; 256];
+    for (slot, digit) in table.iter_mut().zip(0..=255_u8) {
+        *slot = digit;
+    }
+    let s = mix64(seed ^ mix64(position));
+    for t in (1..base).rev() {
+        let h = mix64(s ^ u64::from(t));
+        let r = (u128::from(h) * u128::from(t + 1)) >> 64;
+        table.swap(
+            usize::try_from(t).map_err(|_| invalid)?,
+            usize::try_from(r).map_err(|_| invalid)?,
+        );
+    }
+    Ok(table)
+}
+
+/// Radical inverse with a Fisher–Yates permutation of each digit, truncated to `T`.
+///
+/// For every position `i < J`, where `J` is the least integer with `base^J >= 2^64`,
+/// initialize the identity permutation and set `s = mix64(seed ^ mix64(i))`.
+/// For `t = base - 1` down to 1, swap entries `t` and
+/// `floor(mix64(s ^ t) * (t + 1) / 2^64)`. Leading zero digits are permuted too.
+/// The result is the exact fraction of the permuted digits, truncated toward zero.
+///
+/// # Usage
+///
+/// Use a fixed seed across indices for reproducible points. `n` and `seed` may be
+/// any `u64`; `base` must be one of the first 54 primes (2 through 251).
+/// The unitless result is in `[0, 1)` for `f32` and `f64`; no allocation is used.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with name `"base"` for any other base.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::permuted::permuted_radical_inverse;
+/// let x = permuted_radical_inverse::<f64>(0, 251, 1).unwrap();
+/// assert!((0.0..1.0).contains(&x));
+/// ```
+///
+/// # See also
+///
+/// [`permuted_halton_point`] for full points; [`scrambled_radical_inverse`] for
+/// affine digit permutations over a larger range of bases.
+pub fn permuted_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Result<T, Error> {
+    let invalid = Error::InvalidInput {
+        name: "base",
+        reason: "must be one of the first 54 primes",
+    };
+    if base > 251 || PRIMES.binary_search(&base).is_err() {
+        return Err(invalid);
+    }
+    let (mut num, mut den, mut index, mut position) = (0_u128, 1_u128, n, 0);
+    while den < (1_u128 << 64) {
+        let table = permutation(base, seed, position)?;
+        let d = usize::try_from(index % u64::from(base)).map_err(|_| invalid)?;
+        let digit = table.get(d).ok_or(invalid)?;
+        num = num * u128::from(base) + u128::from(*digit);
+        den *= u128::from(base);
+        index /= u64::from(base);
+        position += 1;
+    }
+    Ok(truncate_ratio(num, den))
+}
+
+/// Halton point with Fisher–Yates digit permutations, in dimension `out.len()`.
+///
+/// Coordinate `j` uses the `j`-th prime and `dimension_seed(seed, j)`.
+///
+/// # Usage
+///
+/// Fill a caller slice of 1 through 54 `f32` or `f64` coordinates in `[0, 1)`.
+/// Keep `seed` fixed across the zero-based `u64` indices of a sequence.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with name `"out"` for an empty slice or more
+/// than 54 coordinates. The output is unchanged on error.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::permuted::permuted_halton_point;
+/// let mut point = [0.0_f32; 2];
+/// permuted_halton_point(7, 1, &mut point).unwrap();
+/// assert!(point.iter().all(|x| (0.0..1.0).contains(x)));
+/// ```
+///
+/// # See also
+///
+/// [`permuted_radical_inverse`] for one base; [`scrambled_halton_point`] for affine
+/// digit permutations in up to 1000 dimensions.
+pub fn permuted_halton_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
+    check_out_len(out.len(), 54)?;
+    for (j, (slot, &base)) in out.iter_mut().zip(PRIMES.iter()).enumerate() {
+        *slot = permuted_radical_inverse(n, base, dimension_seed(seed, j))?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod uniform_tests {
+    use super::{PRIMES, permutation};
+
+    #[test]
+    fn every_digit_position_is_a_bijection() {
+        for &base in PRIMES.iter().take(54) {
+            for seed in [0, 1, 1 << 63] {
+                let (mut den, mut position) = (1_u128, 0);
+                while den < (1_u128 << 64) {
+                    let mut table = permutation(base, seed, position).unwrap();
+                    let digits = table.get_mut(..usize::try_from(base).unwrap()).unwrap();
+                    digits.sort_unstable();
+                    assert!(digits.iter().copied().eq(0..u8::try_from(base).unwrap()));
+                    den *= u128::from(base);
+                    position += 1;
+                }
+            }
+        }
+    }
 }
