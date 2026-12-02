@@ -33,7 +33,7 @@ fn weights<T: Float>(name: &str, dim: usize) -> Vec<T> {
 
 fn replay<T: Float>(data: &str) {
     let (mut rows, mut errors) = (0, 0);
-    for line in data.lines().filter(|s| !s.starts_with(#) && !s.starts_with("function")) {
+    for line in data.lines().filter(|s| !s.starts_with('#') && !s.starts_with("function")) {
         let c: Vec<_> = line.split_whitespace().collect();
         let run = match c[0] {
             "weighted_l2_star_discrepancy_squared" => weighted_l2_star_discrepancy_squared::<T>,
@@ -74,7 +74,8 @@ fn replay<T: Float>(data: &str) {
         assert!(k >= 16.0 && (y - o).abs() <= bound, "{line}: {y}");
         assert!((y - x).abs() <= bound + (x - o).abs() && y >= -bound);
         let mut increased = w.clone();
-        *increased.first_mut().unwrap() += T::ONE;
+        let first = increased.first_mut().unwrap();
+        *first = *first + T::ONE;
         assert!(run(&p, dim, &increased).unwrap().to_f64() >= y - 4.0 * bound);
         if c[4] == "one" && c[0] == "weighted_centered_discrepancy_squared" {
             assert!((y - centered_discrepancy_squared(&p, dim).unwrap().to_f64()).abs() <= 4.0 * bound);
