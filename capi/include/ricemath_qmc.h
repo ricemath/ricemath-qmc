@@ -7,18 +7,16 @@
 extern "C" {
 #endif
 /*
- * Codes: 0 success; otherwise kind + 256 * (position + 1), with zero-based
- * failed argument position, or kind alone when no argument is identified.
- * Kinds: 1 invalid_input, 2 length_mismatch, 3 null_pointer, 4 panic,
- * 5 unknown_error. Decode with rm_qmc_error_kind and rm_qmc_error_kind_name.
- * Outputs are written only on code 0. Each slice is a pointer and length;
- * a point fills out_len coordinates in out. Null pointers give null_pointer,
- * even at length zero. A null detail is allowed and never a null pointer error.
- * Coordinates lie in [0, 1), fixed bit for bit by truncation (PLAN.md).
- * Sobol tables are caller-owned storage for RM_QMC_SOBOL_TABLE_CAPACITY
- * dimensions, written only by rm_qmc_sobol_table_init.
- * Calls have no state and may run concurrently on any thread; many threads
- * may read a table. Returned strings are static and must not be freed.
+ * Codes: 0 success; else kind + 256 * (position + 1), zero-based failed argument,
+ * or kind alone. Kinds: 1 invalid_input, 2 length_mismatch, 3 null_pointer,
+ * 4 panic, 5 unknown_error. Decode: rm_qmc_error_kind, rm_qmc_error_kind_name.
+ * Outputs are written only on code 0; points fill out_len coordinates in out.
+ * Slices are pointer/length pairs; null gives null_pointer even at length 0.
+ * Null detail is allowed and never a null pointer error. Coordinates are in
+ * [0, 1), fixed bit for bit by truncation (PLAN.md). Sobol tables are caller-owned
+ * storage for RM_QMC_SOBOL_TABLE_CAPACITY dimensions, written only by
+ * rm_qmc_sobol_table_init. No state: calls may run concurrently on any thread;
+ * many threads may read a table. Returned strings are static; never free them.
  */
 #define RM_QMC_OK 0
 #define RM_QMC_INVALID_INPUT 1

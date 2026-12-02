@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_qmc.h"
-TYPES = dict(zip(
+TYPES: dict[str, str] = dict(zip(
     ("f64", "f32", "i32", "u32", "u64", "usize", "c_char",
      "RmQmcFraction", "RmQmcSobolTable", "RmQmcErrorDetail"),
     ("double", "float", "int32_t", "uint32_t", "uint64_t", "size_t", "char",
@@ -18,18 +18,16 @@ FIXED = {"rm_qmc_error_kind", "rm_qmc_error_kind_name", "rm_qmc_version"}
 GROUPS = ("codes", "radical", "halton", "hash", "owen", "permuted", "owen_sobol",
           "batch", "lattice", "sobol", "sobol_table", "discrepancy")
 COMMENT = """/*
- * Codes: 0 success; otherwise kind + 256 * (position + 1), with zero-based
- * failed argument position, or kind alone when no argument is identified.
- * Kinds: 1 invalid_input, 2 length_mismatch, 3 null_pointer, 4 panic,
- * 5 unknown_error. Decode with rm_qmc_error_kind and rm_qmc_error_kind_name.
- * Outputs are written only on code 0. Each slice is a pointer and length;
- * a point fills out_len coordinates in out. Null pointers give null_pointer,
- * even at length zero. A null detail is allowed and never a null pointer error.
- * Coordinates lie in [0, 1), fixed bit for bit by truncation (PLAN.md).
- * Sobol tables are caller-owned storage for RM_QMC_SOBOL_TABLE_CAPACITY
- * dimensions, written only by rm_qmc_sobol_table_init.
- * Calls have no state and may run concurrently on any thread; many threads
- * may read a table. Returned strings are static and must not be freed.
+ * Codes: 0 success; else kind + 256 * (position + 1), zero-based failed argument,
+ * or kind alone. Kinds: 1 invalid_input, 2 length_mismatch, 3 null_pointer,
+ * 4 panic, 5 unknown_error. Decode: rm_qmc_error_kind, rm_qmc_error_kind_name.
+ * Outputs are written only on code 0; points fill out_len coordinates in out.
+ * Slices are pointer/length pairs; null gives null_pointer even at length 0.
+ * Null detail is allowed and never a null pointer error. Coordinates are in
+ * [0, 1), fixed bit for bit by truncation (PLAN.md). Sobol tables are caller-owned
+ * storage for RM_QMC_SOBOL_TABLE_CAPACITY dimensions, written only by
+ * rm_qmc_sobol_table_init. No state: calls may run concurrently on any thread;
+ * many threads may read a table. Returned strings are static; never free them.
  */"""
 
 
@@ -52,14 +50,9 @@ def declaration(field: str) -> str:
     return translated + ("" if translated.endswith("*") else " ") + name
 
 
-def arguments(text: str) -> list[str]:
-    """Translate a comma-separated argument list."""
-    return [declaration(field.strip()) for field in text.split(",") if field.strip()]
-
-
 def signature(name: str, args: str, result: str) -> str:
     """Render an export and enforce its final detail parameter."""
-    fields = arguments(args)
+    fields = [declaration(field.strip()) for field in args.split(",") if field.strip()]
     if name not in FIXED and fields[-1:] != ["rm_qmc_error_detail *detail"]:
         msg = f"{name}: missing final detail argument"
         raise ValueError(msg)
@@ -69,10 +62,8 @@ def signature(name: str, args: str, result: str) -> str:
 
 def macro_exports(text: str) -> tuple[str, list[str]]:
     """Expand one supported macro invocation into concrete signatures."""
-    match = re.fullmatch(r'(\w+)!\(\s*"(?:[^"\\]|\\.)*",\s*(.*?)\s*\);', text, re.DOTALL)
-    if not match:
-        raise ValueError(text)
-    kind, rest = match.groups()
+    kind, rest = re.findall(
+        r'(\w+)!\(\s*"(?:[^"\\]|\\.)*",\s*(.*?)\s*\);\Z', text, re.DOTALL)[0]
     names, core = rest.split("ricemath_qmc::", 1)
     names = [name.strip() for name in names.rstrip(", ").split(",")]
     module, tail = core.split("::", 1)
@@ -100,11 +91,10 @@ def macro_exports(text: str) -> tuple[str, list[str]]:
 
 def constant(line: str) -> str:
     """Read a numeric ABI constant, resolving the core dimension limit."""
-    match = re.fullmatch(r"pub const (RM_QMC_\w+): (?:i32|u32|usize) = (.*);", line)
-    name, value = match.groups()
+    name, value = re.findall(r"^pub const (RM_QMC_\w+): (?:i32|u32|usize) = (.*);$", line)[0]
     if value == "ricemath_qmc::MAX_DIMENSION":
-        value = re.search(r"pub const MAX_DIMENSION: usize = (\d+);",
-                          (ROOT / "src/halton.rs").read_text())[1]
+        value = re.findall(r"pub const MAX_DIMENSION: usize = (\d+);",
+                           (ROOT / "src/halton.rs").read_text())[0]
     if not re.fullmatch(r"-?\d+", value):
         raise ValueError(value)
     return f"#define {name} {value}"
@@ -116,8 +106,8 @@ def explicit(line: str) -> tuple[str, list[str]]:
         if not line.split("->", maxsplit=1)[0].rstrip().endswith("detail: *mut RmQmcErrorDetail)"):
             raise ValueError(line)
         return "codes", []
-    match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{', line)
-    name, args, result = match.groups()
+    name, args, result = re.findall(
+        r'^pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{$', line)[0]
     group = "codes" if name in FIXED else "lattice"
     group = {"rm_qmc_radical_inverse_exact": "radical",
              "rm_qmc_sobol_table_init": "sobol_table"}.get(name, group)

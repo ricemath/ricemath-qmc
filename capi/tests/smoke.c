@@ -68,20 +68,14 @@ FLOAT_CHECKS(float, _f32, 1e-6)
 static void integer_checks(void)
 {
     rm_qmc_fraction fraction = {0, 0, 0, 0};
-    uint32_t prime = 0;
-    uint64_t word = 0;
+    uint32_t prime = 0; uint64_t word = 0;
     uint64_t generator[2] = {0};
-    uint64_t direct[8] = {0};
-    uint64_t cached[8] = {0};
+    uint64_t direct[8] = {0}; uint64_t cached[8] = {0};
     CHECK(sizeof(rm_qmc_fraction) == 32);
-    CHECK(sizeof(fraction.num_lo) == 8);
-    CHECK(sizeof(fraction.num_hi) == 8);
-    CHECK(sizeof(fraction.den_lo) == 8);
-    CHECK(sizeof(fraction.den_hi) == 8);
-    CHECK(offsetof(rm_qmc_fraction, num_lo) == 0);
-    CHECK(offsetof(rm_qmc_fraction, num_hi) == 8);
-    CHECK(offsetof(rm_qmc_fraction, den_lo) == 16);
-    CHECK(offsetof(rm_qmc_fraction, den_hi) == 24);
+    CHECK(sizeof(fraction.num_lo) == 8); CHECK(sizeof(fraction.num_hi) == 8);
+    CHECK(sizeof(fraction.den_lo) == 8); CHECK(sizeof(fraction.den_hi) == 8);
+    CHECK(offsetof(rm_qmc_fraction, num_lo) == 0); CHECK(offsetof(rm_qmc_fraction, num_hi) == 8);
+    CHECK(offsetof(rm_qmc_fraction, den_lo) == 16); CHECK(offsetof(rm_qmc_fraction, den_hi) == 24);
     CHECK(sizeof(rm_qmc_sobol_table) == 32776);
     CHECK(RM_QMC_MAX_DIMENSION == 1000);
     CHECK(RM_QMC_SOBOL_TABLE_CAPACITY == 64);
@@ -103,9 +97,7 @@ int main(void)
     static const char *const names[] = {"ok", "invalid_input", "length_mismatch",
                                        "null_pointer", "panic", "unknown_error"};
     CALL(rm_qmc_sobol_table_init(8, &table, NULL));
-    test();
-    test_f32();
-    integer_checks();
+    test(); test_f32(); integer_checks();
     CHECK(rm_qmc_error_kind(513) == 1);
     CHECK(strcmp(rm_qmc_error_kind_name(513), "invalid_input") == 0);
     CHECK(strcmp(rm_qmc_error_kind_name(770), "length_mismatch") == 0);
