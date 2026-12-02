@@ -46,6 +46,95 @@
 use crate::error::Error;
 use crate::float::Float;
 
+/// The square of the symmetric L2 discrepancy of row-major points in `[0, 1]`.
+///
+/// With `f(x) = 1 + 2*x - 2*x*x` and `g(a,b) = 1 - |a-b|`, computes
+/// `((4/3)^dim - (2/n)*s1) + (2^dim/(n*n))*s2`, where `s1` sums the
+/// coordinate products of `f` and `s2` sums those of `g` over all ordered pairs.
+/// Powers start at one and use repeated multiplication. All operations use `T`;
+/// constants are converted from `f64`. Points and coordinates are visited in order.
+///
+/// # Usage
+///
+/// Pass contiguous points with `dim` coordinates each. Both endpoints are valid.
+/// The result is a square and can be slightly negative from roundoff.
+/// Work is `n * n * dim`, with no point-count limit and no allocation.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"dim"` for zero dimension, then
+/// `"points"` for a length that is not a positive multiple of `dim`, then
+/// `"points"` for NaN or a coordinate outside `[0, 1]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::discrepancy::symmetric_discrepancy_squared;
+/// let d = symmetric_discrepancy_squared(&[0.5_f64], 1).unwrap();
+/// assert!((d - 1.0 / 3.0).abs() <= f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// - [`unanchored_discrepancy_squared`]: unanchored L2 boxes.
+/// - [`l2_star_discrepancy_squared`]: origin-anchored L2 boxes.
+pub fn symmetric_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
+    let count = T::from_u64(point_count(points, dim)? as u64);
+    let two = T::from_f64(2.0);
+    let t1 = product_from_one(T::from_f64(4.0 / 3.0), dim);
+    let c2 = product_from_one(two, dim);
+    let (s1, s2) = term_sums(
+        points,
+        dim,
+        |x| T::ONE + two * x - two * x * x,
+        |a, b| T::ONE - (a - b).abs(),
+    );
+    Ok((t1 - (two / count) * s1) + (c2 / (count * count)) * s2)
+}
+
+/// The square of the unanchored L2 discrepancy of row-major points in `[0, 1]`.
+///
+/// With `f(x) = x*(1-x)/2` and `g(a,b) = min(a,b) - a*b`, computes
+/// `((1/12)^dim - (2/n)*s1) + s2/(n*n)`. The sums, repeated powers and
+/// traversal order follow [`symmetric_discrepancy_squared`], with arithmetic in `T`.
+///
+/// # Usage
+///
+/// Pass contiguous points with `dim` coordinates each. Both endpoints are valid.
+/// This measures unanchored L2 boxes. The square can be slightly negative from
+/// roundoff. Work is `n * n * dim`, with no point-count limit or allocation.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"dim"` for zero dimension, then
+/// `"points"` for a length that is not a positive multiple of `dim`, then
+/// `"points"` for NaN or a coordinate outside `[0, 1]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::discrepancy::unanchored_discrepancy_squared;
+/// let d = unanchored_discrepancy_squared(&[0.5_f64], 1).unwrap();
+/// assert!((d - 1.0 / 12.0).abs() <= f64::EPSILON);
+/// ```
+///
+/// # See also
+///
+/// - [`symmetric_discrepancy_squared`]: symmetric L2 boxes.
+/// - [`l2_star_discrepancy_squared`]: origin-anchored L2 boxes.
+pub fn unanchored_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
+    let count = T::from_u64(point_count(points, dim)? as u64);
+    let two = T::from_f64(2.0);
+    let t1 = product_from_one(T::from_f64(1.0 / 12.0), dim);
+    let (s1, s2) = term_sums(
+        points,
+        dim,
+        |x| x * (T::ONE - x) / two,
+        |a, b| (if a <= b { a } else { b }) - a * b,
+    );
+    Ok((t1 - (two / count) * s1) + s2 / (count * count))
+}
+
 /// Checks `dim`, then the length of `points`, then each coordinate. Returns `n`.
 fn point_count<T: Float>(points: &[T], dim: usize) -> Result<usize, Error> {
     // `dim` first: the length test divides by `dim`.
