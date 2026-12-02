@@ -41,8 +41,7 @@ pub struct RmQmcFraction {
 fn position(k: usize) -> i32 {
     i32::try_from(k)
         .ok()
-        .and_then(|v| v.checked_add(1))
-        .and_then(|v| v.checked_mul(256))
+        .and_then(|v| v.checked_add(1)?.checked_mul(256))
         .unwrap_or_default()
 }
 /// Encode the core error kind and its argument position, when known.
@@ -63,19 +62,11 @@ pub fn null_code(k: usize) -> i32 {
 /// Split an exact fraction into C integer halves.
 #[must_use]
 pub fn fraction_of(v: (u128, u128)) -> RmQmcFraction {
-    let halves = |x: u128| {
-        (
-            u64::try_from(x & u128::from(u64::MAX)).unwrap_or_default(),
-            u64::try_from(x >> 64).unwrap_or_default(),
-        )
-    };
-    let (num_lo, num_hi) = halves(v.0);
-    let (den_lo, den_hi) = halves(v.1);
     RmQmcFraction {
-        num_lo,
-        num_hi,
-        den_lo,
-        den_hi,
+        num_lo: u64::try_from(v.0 & u128::from(u64::MAX)).unwrap_or_default(),
+        num_hi: u64::try_from(v.0 >> 64).unwrap_or_default(),
+        den_lo: u64::try_from(v.1 & u128::from(u64::MAX)).unwrap_or_default(),
+        den_hi: u64::try_from(v.1 >> 64).unwrap_or_default(),
     }
 }
 /// Reassemble an exact fraction from C integer halves.
@@ -376,15 +367,11 @@ mod tests {
     #[test]
     fn panics_return_status_and_keep_scalar_output() {
         let mut marker = 42;
-        assert_eq!(
-            run(&raw mut marker, 0, &["out"], || panic!("test")),
-            RM_QMC_PANIC
-        );
+        let fail = || -> Result<i32, Error> { panic!("test") };
+        assert_eq!(run(&raw mut marker, 0, &[], fail), RM_QMC_PANIC);
         assert_eq!(marker, 42);
-        assert_eq!(
-            run_point(&raw mut marker, 1, 0, &["out"], |_| panic!("test")),
-            RM_QMC_PANIC
-        );
+        let code = run_point(&raw mut marker, 1, 0, &[], |_| panic!("test"));
+        assert_eq!(code, RM_QMC_PANIC);
         assert_eq!(marker, 42);
     }
 }
