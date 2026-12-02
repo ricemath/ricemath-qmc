@@ -258,13 +258,17 @@ mod tests {
         mem::{offset_of, size_of},
         ptr,
     };
-
-    // Each call uses live, aligned local storage, or a null pointer checked by the boundary.
-    macro_rules! call {
-        ($f:ident($($a:expr),* $(,)?)) => {{
-            // SAFETY: test arguments provide valid exclusive output storage or null.
-            unsafe { $f($($a),*) }
-        }};
+    macro_rules! status {
+        ($f:ident($($a:expr),* $(,)?) => $code:expr) => {
+            // SAFETY: each test supplies exclusive aligned local storage or a checked null pointer.
+            assert_eq!(unsafe { $f($($a),*) }, $code);
+        };
+    }
+    macro_rules! scalar {
+        ($out:ident, $f:ident($($a:expr),*) => $expected:expr) => {
+            status!($f($($a,)* &raw mut $out) => 0);
+            assert_eq!($out.to_bits(), $expected.to_bits());
+        };
     }
     macro_rules! float_tests {
         ($test:ident, $t:ty, $rad:ident, $vdc:ident, $unit:ident, $owen:ident, $halton:ident) => {
@@ -273,48 +277,33 @@ mod tests {
                 let marker: $t = -1.0;
                 let mut out = marker;
                 for base in [2, 3] {
-                    assert_eq!(call!($rad(5, base, &raw mut out)), 0);
-                    assert_eq!(
-                        out.to_bits(),
-                        ricemath_qmc::radical_inverse::<$t>(5, base)
-                            .unwrap_or_default()
-                            .to_bits()
-                    );
+                    scalar!(out, $rad(5, base) => ricemath_qmc::radical_inverse::<$t>(5, base).unwrap());
                 }
-                assert_eq!(call!($vdc(1, &raw mut out)), 0);
-                assert_eq!(
-                    out.to_bits(),
-                    ricemath_qmc::van_der_corput::<$t>(1).to_bits()
-                );
-                assert_eq!(call!($unit(u64::MAX, &raw mut out)), 0);
-                assert_eq!(
-                    out.to_bits(),
-                    ricemath_qmc::unit_from_u64::<$t>(u64::MAX).to_bits()
-                );
-                assert_eq!(call!($owen(1, 7, &raw mut out)), 0);
-                assert_eq!(
-                    out.to_bits(),
-                    ricemath_qmc::owen_van_der_corput::<$t>(1, 7).to_bits()
-                );
+                scalar!(out, $vdc(1) => ricemath_qmc::van_der_corput::<$t>(1));
+                scalar!(out, $unit(u64::MAX) => ricemath_qmc::unit_from_u64::<$t>(u64::MAX));
+                scalar!(out, $owen(1, 7) => ricemath_qmc::owen_van_der_corput::<$t>(1, 7));
                 for len in [1, 3, 1000] {
                     let mut actual = [marker; 1000];
                     let mut expected = [<$t as ricemath_qmc::Float>::ZERO; 1000];
                     assert_eq!(ricemath_qmc::halton_point(5, &mut expected[..len]), Ok(()));
-                    assert_eq!(call!($halton(5, actual.as_mut_ptr(), len)), 0);
+                    status!($halton(5, actual.as_mut_ptr(), len) => 0);
                     for (a, b) in actual.iter().zip(&expected).take(len) {
                         assert_eq!(a.to_bits(), b.to_bits());
                     }
                 }
-                out = -1.0;
-                assert_eq!(call!($rad(5, 1, &raw mut out)), 513);
-                assert_eq!(out.to_bits(), (marker).to_bits());
+                out = marker;
+                status!($rad(5, 1, &raw mut out) => 513);
+                assert_eq!(out.to_bits(), marker.to_bits());
                 let mut point = [marker; 1001];
                 for len in [0, 1001] {
-                    assert_eq!(call!($halton(5, point.as_mut_ptr(), len)), 513);
-                    assert!(point.iter().all(|v| v.to_bits() == (marker).to_bits()));
-                    assert_eq!(call!($halton(5, ptr::null_mut(), len)), 515);
+                    status!($halton(5, point.as_mut_ptr(), len) => 513);
+                    assert!(point.iter().all(|v| v.to_bits() == marker.to_bits()));
+                    status!($halton(5, ptr::null_mut(), len) => 515);
                 }
-                assert_eq!(call!($rad(5, 2, ptr::null_mut())), 771);
+                status!($rad(5, 2, ptr::null_mut()) => 771);
+                status!($vdc(1, ptr::null_mut()) => 515);
+                status!($unit(1, ptr::null_mut()) => 515);
+                status!($owen(1, 7, ptr::null_mut()) => 771);
             }
         };
     }
@@ -336,70 +325,50 @@ mod tests {
         rm_qmc_owen_van_der_corput_f32,
         rm_qmc_halton_point_f32
     );
-
     #[test]
     fn integer_outputs_and_errors() {
         let mut prime = 99;
-        assert_eq!(call!(rm_qmc_nth_prime(3, &raw mut prime)), 0);
+        status!(rm_qmc_nth_prime(3, &raw mut prime) => 0);
+        assert_eq!(prime, ricemath_qmc::nth_prime(3).unwrap());
         assert_eq!(prime, 7);
-        assert_eq!(call!(rm_qmc_nth_prime(1000, &raw mut prime)), 257);
+        status!(rm_qmc_nth_prime(1000, &raw mut prime) => 257);
         assert_eq!(prime, 7);
         let mut out = 0;
-        assert_eq!(call!(rm_qmc_mix64(1, &raw mut out)), 0);
+        status!(rm_qmc_mix64(1, &raw mut out) => 0);
         assert_eq!(out, ricemath_qmc::mix64(1));
-        assert_eq!(call!(rm_qmc_dimension_seed(7, 2, &raw mut out)), 0);
+        status!(rm_qmc_dimension_seed(7, 2, &raw mut out) => 0);
         assert_eq!(out, ricemath_qmc::dimension_seed(7, 2));
-        assert_eq!(call!(rm_qmc_owen_scramble_u64(1, 7, &raw mut out)), 0);
+        status!(rm_qmc_owen_scramble_u64(1, 7, &raw mut out) => 0);
         assert_eq!(out, ricemath_qmc::owen_scramble_u64(1, 7));
-        assert_eq!(call!(rm_qmc_mix64(1, ptr::null_mut())), 515);
+        status!(rm_qmc_mix64(1, ptr::null_mut()) => 515);
+        status!(rm_qmc_nth_prime(3, ptr::null_mut()) => 515);
+        status!(rm_qmc_dimension_seed(7, 2, ptr::null_mut()) => 771);
+        status!(rm_qmc_owen_scramble_u64(1, 7, ptr::null_mut()) => 771);
         let marker = fraction_of((u128::MAX, 1));
         let mut fraction = marker;
-        assert_eq!(
-            call!(rm_qmc_radical_inverse_exact(5, 0, &raw mut fraction)),
-            513
-        );
+        status!(rm_qmc_radical_inverse_exact(5, 0, &raw mut fraction) => 513);
         assert_eq!(fraction, marker);
-        assert_eq!(
-            call!(rm_qmc_radical_inverse_exact(5, 2, &raw mut fraction)),
-            0
-        );
+        status!(rm_qmc_radical_inverse_exact(5, 2, &raw mut fraction) => 0);
+        assert_eq!(fraction_value(&fraction), (5, 8));
+        assert_eq!((fraction.num_hi, fraction.den_hi), (0, 0));
+        status!(rm_qmc_radical_inverse_exact(u64::MAX, 3, &raw mut fraction) => 0);
         assert_eq!(
             fraction,
-            RmQmcFraction {
-                num_lo: 5,
-                num_hi: 0,
-                den_lo: 8,
-                den_hi: 0
-            }
-        );
-        assert_eq!(
-            call!(rm_qmc_radical_inverse_exact(u64::MAX, 3, &raw mut fraction)),
-            0
-        );
-        assert_eq!(
-            Ok(fraction),
-            ricemath_qmc::radical_inverse_exact(u64::MAX, 3).map(fraction_of)
+            fraction_of(ricemath_qmc::radical_inverse_exact(u64::MAX, 3).unwrap())
         );
         assert_ne!(fraction.den_hi, 0);
-        assert_eq!(
-            call!(rm_qmc_radical_inverse_exact(5, 2, ptr::null_mut())),
-            771
-        );
+        status!(rm_qmc_radical_inverse_exact(5, 2, ptr::null_mut()) => 771);
         assert_eq!(fraction_value(&marker), (u128::MAX, 1));
     }
     #[test]
     fn metadata_and_layout() {
-        assert_eq!(
-            error_code(
-                &Error::LengthMismatch {
-                    name: "b",
-                    expected: 2,
-                    got: 3
-                },
-                &["a", "b"]
-            ),
-            514
-        );
+        let e = Error::LengthMismatch {
+            name: "b",
+            expected: 2,
+            got: 3,
+        };
+        assert_eq!(error_code(&e, &["a", "b"]), 514);
+        assert_eq!(error_code(&e, &["a"]), RM_QMC_LENGTH_MISMATCH);
         assert_eq!(rm_qmc_error_kind(514), 2);
         for (code, name) in [
             (0, c"ok"),
@@ -411,20 +380,31 @@ mod tests {
             (99, c"unknown"),
         ] {
             // SAFETY: the export returns a static null-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_qmc_error_kind_name(code)) },
-                name
-            );
+            let actual = unsafe { CStr::from_ptr(rm_qmc_error_kind_name(code + 512)) };
+            assert_eq!(actual, name);
         }
-        // SAFETY: the version export returns a static null-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_qmc_version()) }.to_bytes(),
-            ricemath_qmc::VERSION.as_bytes()
-        );
+        // SAFETY: the export returns a static null-terminated string.
+        let version = unsafe { CStr::from_ptr(rm_qmc_version()) };
+        assert_eq!(version.to_bytes(), ricemath_qmc::VERSION.as_bytes());
         assert_eq!(size_of::<RmQmcFraction>(), 32);
         assert_eq!(offset_of!(RmQmcFraction, num_lo), 0);
         assert_eq!(offset_of!(RmQmcFraction, num_hi), 8);
         assert_eq!(offset_of!(RmQmcFraction, den_lo), 16);
         assert_eq!(offset_of!(RmQmcFraction, den_hi), 24);
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panics_return_status_and_keep_scalar_output() {
+        let mut marker = 42;
+        assert_eq!(
+            run(&raw mut marker, 0, &["out"], || panic!("test")),
+            RM_QMC_PANIC
+        );
+        assert_eq!(marker, 42);
+        assert_eq!(
+            run_point(&raw mut marker, 1, 0, &["out"], |_| panic!("test")),
+            RM_QMC_PANIC
+        );
+        assert_eq!(marker, 42);
     }
 }
