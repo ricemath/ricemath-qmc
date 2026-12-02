@@ -1,4 +1,4 @@
-//! Concurrent fixture calls and immutable Sobol table reads have independent outputs and details.
+//! Concurrent fixture calls and shared Sobol table reads preserve codes, bits, and details.
 #[cfg(test)]
 mod tests {
     use ricemath_qmc_capi::*;
@@ -17,149 +17,117 @@ mod tests {
             .map_or(0, |v| v.parse::<u64>().unwrap())
     }
     fn detail() -> RmQmcErrorDetail {
-        RmQmcErrorDetail {
-            code: 91,
-            set: 91,
-            expected: 91,
-            found: 91,
-            index: 91,
-            expected_value: 91.0,
-            found_value: 91.0,
-            field: [91; 32],
-            reason: [91; 128],
-        }
-    }
-    #[derive(Debug)]
-    struct Call {
-        row: Row,
-        generator: Vec<u64>,
-        points: Vec<f64>,
-    }
-    impl Call {
-        fn run(&self) -> (i32, Vec<u64>, RmQmcErrorDetail) {
-            let r = &self.row;
-            let (n, a, b) = (number(r, "n"), number(r, "a"), number(r, "b"));
-            let dim = usize::try_from(number(r, "dim")).unwrap();
-            let mut out = vec![
-                f64::from_bits(0x7ff8_a5a5_a5a5_a5a5);
-                if self.points.is_empty() { dim } else { 1 }
-            ];
-            let mut d = detail();
-            macro_rules! invoke {
-            ($c:ident, $($arg:expr),*) => {{
-                // SAFETY: all input slices are live; output and detail are exclusive per call.
-                unsafe { $c($($arg,)* out.as_mut_ptr(), out.len(), &raw mut d) }
+        macro_rules! fields {
+            () => {{
+                RmQmcErrorDetail {
+                    code: 91,
+                    set: 91,
+                    expected: 91,
+                    found: 91,
+                    index: 91,
+                    expected_value: 91.0,
+                    found_value: 91.0,
+                    field: [91; 32],
+                    reason: [91; 128],
+                }
             }};
         }
-            let code = match r["function"] {
-                "halton_point" => invoke! { rm_qmc_halton_point, n },
-                "scrambled_halton_point" => invoke! { rm_qmc_scrambled_halton_point, n, b },
-                "lattice_point" => {
-                    invoke! { rm_qmc_lattice_point, n, a, self.generator.as_ptr(), self.generator.len() }
-                }
-                "l2_star_discrepancy_squared" => {
-                    // SAFETY: input is readable and the scalar output and detail are exclusive.
-                    unsafe {
-                        rm_qmc_l2_star_discrepancy_squared(
-                            self.points.as_ptr(),
-                            self.points.len(),
-                            dim,
-                            out.as_mut_ptr(),
-                            &raw mut d,
-                        )
-                    }
-                }
-                _ => panic!("unexpected call"),
-            };
-            (code, out.into_iter().map(f64::to_bits).collect(), d)
+        fields!()
+    }
+    fn run(r: &Row, cases: &[Row], sets: &[Row]) -> (i32, Vec<u64>, RmQmcErrorDetail) {
+        let (n, a, b) = (number(r, "n"), number(r, "a"), number(r, "b"));
+        let dim = usize::try_from(number(r, "dim")).unwrap();
+        let scalar = r["function"] == "l2_star_discrepancy_squared";
+        let mut out = vec![f64::from_bits(0x7ff8_a5a5_a5a5_a5a5); if scalar { 1 } else { dim }];
+        let mut d = detail();
+        macro_rules! invoke {
+            ($c:ident, ($($arg:expr),*), ($($length:expr),*)) => {{
+                // SAFETY: input slices are live, and output and detail are exclusive per call.
+                unsafe { $c($($arg,)* out.as_mut_ptr(), $($length,)* &raw mut d) }
+            }};
         }
+        let code = match r["function"] {
+            "halton_point" => invoke! { rm_qmc_halton_point, (n), (out.len()) },
+            "scrambled_halton_point" => {
+                invoke! { rm_qmc_scrambled_halton_point, (n, b), (out.len()) }
+            }
+            "lattice_point" => {
+                let case = cases.iter().find(|c| c["case"] == r["case"]).unwrap();
+                let g: Vec<u64> = case["generator"]
+                    .split(',')
+                    .map(|v| v.parse::<u64>().unwrap())
+                    .collect();
+                invoke! { rm_qmc_lattice_point, (n, a, g.as_ptr(), g.len()), (out.len()) }
+            }
+            "l2_star_discrepancy_squared" => {
+                let p: Vec<f64> = sets
+                    .iter()
+                    .filter(|p| p["set"] == r["set"])
+                    .flat_map(|p| p["point"].split(',').map(|v| v.parse::<f64>().unwrap()))
+                    .collect();
+                invoke! { rm_qmc_l2_star_discrepancy_squared, (p.as_ptr(), p.len(), dim), () }
+            }
+            _ => panic!("unexpected call: {r:?}"),
+        };
+        (code, out.into_iter().map(f64::to_bits).collect(), d)
     }
     fn sobol(table: &RmQmcSobolTable, n: u64) -> (i32, Vec<u64>, RmQmcErrorDetail) {
         let mut out = [f64::from_bits(0x7ff8_a5a5_a5a5_a5a5); 8];
         let mut d = detail();
-        // SAFETY: table is initialized and shared immutably; output and detail are local.
+        // SAFETY: table is initialized and immutable; output and detail are local.
         let code =
             unsafe { rm_qmc_sobol_point_with(table, n, out.as_mut_ptr(), out.len(), &raw mut d) };
         (code, out.into_iter().map(f64::to_bits).collect(), d)
+    }
+    macro_rules! concurrent {
+        ($count:expr, $run:expr) => {{
+            let run = &$run;
+            let baseline: Vec<_> = (0..$count).map(run).collect();
+            assert!(baseline.iter().any(|r| r.0 != 0));
+            std::thread::scope(|scope| {
+                for thread in 0..4 {
+                    let baseline = &baseline;
+                    scope.spawn(move || {
+                        for round in 0..3 {
+                            for offset in 0..baseline.len() {
+                                let i =
+                                    (offset + thread * baseline.len() / 4 + round) % baseline.len();
+                                assert_eq!(
+                                    run(i),
+                                    baseline[i],
+                                    "thread {thread}, round {round}, call {i}"
+                                );
+                            }
+                        }
+                    });
+                }
+            });
+        }};
     }
     #[test]
     fn threads() {
         let cases = rows(include_str!("../../tests/fixtures/cases.tsv"));
         let sets = rows(include_str!("../../tests/fixtures/sets.tsv"));
-        let mut calls = Vec::new();
-        for r in rows(include_str!("../../tests/fixtures/points.tsv"))
-            .into_iter()
-            .filter(|r| {
-                matches!(
-                    r["function"],
-                    "halton_point" | "scrambled_halton_point" | "lattice_point"
-                ) && matches!(r["j"], "0" | "-")
-            })
-        {
-            let generator =
-                cases
-                    .iter()
-                    .find(|c| c["case"] == r["case"])
-                    .map_or_else(Vec::new, |c| {
-                        c["generator"]
-                            .split(',')
-                            .map(|v| v.parse::<u64>().unwrap())
-                            .collect()
-                    });
-            calls.push(Call {
-                row: r,
-                generator,
-                points: Vec::new(),
-            });
-        }
-        for r in rows(include_str!("../../tests/fixtures/discrepancy.tsv"))
-            .into_iter()
-            .filter(|r| r["function"] == "l2_star_discrepancy_squared")
-        {
-            let points = sets
-                .iter()
-                .filter(|p| p["set"] == r["set"])
-                .flat_map(|p| p["point"].split(',').map(|v| v.parse::<f64>().unwrap()))
-                .collect();
-            calls.push(Call {
-                row: r,
-                generator: Vec::new(),
-                points,
-            });
-        }
-        let baseline: Vec<_> = calls.iter().map(Call::run).collect();
-        assert!(baseline.iter().any(|r| r.0 != 0));
+        let mut calls = rows(include_str!("../../tests/fixtures/points.tsv"));
+        calls.retain(|r| {
+            matches!(
+                r["function"],
+                "halton_point" | "scrambled_halton_point" | "lattice_point"
+            ) && matches!(r["j"], "0" | "-")
+        });
+        calls.extend(
+            rows(include_str!("../../tests/fixtures/discrepancy.tsv"))
+                .into_iter()
+                .filter(|r| r["function"] == "l2_star_discrepancy_squared"),
+        );
         let mut table = Box::<RmQmcSobolTable>::new_uninit();
         let mut d = detail();
-        // SAFETY: the allocation holds exclusive aligned table storage, separate from detail.
+        // SAFETY: allocation is aligned exclusive table storage, separate from detail.
         let code = unsafe { rm_qmc_sobol_table_init(8, table.as_mut_ptr(), &raw mut d) };
         assert_eq!(code, 0);
-        // SAFETY: successful initialization wrote the table.
+        // SAFETY: successful initialization wrote the entire table.
         let table = unsafe { table.assume_init() };
-        let sobol_baseline: Vec<_> = (0..256).map(|n| sobol(&table, n)).collect();
-        std::thread::scope(|scope| {
-            for thread in 0..4 {
-                let (calls, baseline, table, sobol_baseline) =
-                    (&calls, &baseline, &table, &sobol_baseline);
-                scope.spawn(move || {
-                    for round in 0..3 {
-                        for offset in 0..calls.len() {
-                            let i = (offset + thread * calls.len() / 4 + round) % calls.len();
-                            assert_eq!(
-                                calls[i].run(),
-                                baseline[i],
-                                "thread {thread} round {round}: {:?}",
-                                calls[i]
-                            );
-                        }
-                        for offset in 0..256 {
-                            let i = (offset + thread * 64 + round) % 256;
-                            assert_eq!(sobol(table, u64::try_from(i).unwrap()), sobol_baseline[i]);
-                        }
-                    }
-                });
-            }
-        });
+        concurrent! { calls.len() + 256, |i| if i < calls.len() { run(&calls[i], &cases, &sets) } else { sobol(&table, u64::try_from(i - calls.len()).unwrap()) } }
         eprintln!(
             "{} fixture calls and 256 shared-table calls per round; 4 threads, 3 rounds",
             calls.len()

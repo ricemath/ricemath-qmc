@@ -65,17 +65,22 @@ mod tests {
         }
     }
     fn detail(fill: u8) -> RmQmcErrorDetail {
-        RmQmcErrorDetail {
-            code: i32::from(fill),
-            set: u32::from(fill),
-            expected: u64::from(fill),
-            found: u64::from(fill),
-            index: u64::from(fill),
-            expected_value: f64::from(fill),
-            found_value: f64::from(fill),
-            field: [core::ffi::c_char::try_from(fill).unwrap(); 32],
-            reason: [core::ffi::c_char::try_from(fill).unwrap(); 128],
+        macro_rules! fields {
+            ($v:expr) => {{
+                RmQmcErrorDetail {
+                    code: $v.into(),
+                    set: $v.into(),
+                    expected: $v.into(),
+                    found: $v.into(),
+                    index: $v.into(),
+                    expected_value: $v.into(),
+                    found_value: $v.into(),
+                    field: [core::ffi::c_char::try_from($v).unwrap(); 32],
+                    reason: [core::ffi::c_char::try_from($v).unwrap(); 128],
+                }
+            }};
         }
+        fields!(fill)
     }
     trait ResultOf<T> {
         fn result(self) -> Result<T, Error>;
@@ -90,61 +95,58 @@ mod tests {
             self
         }
     }
-    fn check<T: Value>(
-        r: &Row,
-        inputs: &[&str],
-        reference: Result<Vec<T>, Error>,
-        len: usize,
-        mut c: impl FnMut(&mut [T], *mut RmQmcErrorDetail) -> i32,
-        failures: &mut Vec<String>,
-    ) {
-        let mut out = vec![T::marker(); len];
-        let mut d = detail(91);
-        let code = c(&mut out, &raw mut d);
-        let error = r.get("error").copied().unwrap_or("-");
-        let valid = match reference {
-            Ok(expected) => {
-                code == 0
-                    && d == detail(0)
-                    && error == "-"
-                    && out
-                        .iter()
-                        .map(|v| v.bits())
-                        .eq(expected.iter().map(|v| v.bits()))
+    macro_rules! check {
+        ($t:ty, $r:expr, $inputs:expr, $reference:expr, $len:expr, $c:expr, $failures:expr) => {{
+            let reference: Result<Vec<$t>, Error> = $reference;
+            let inputs: &[&str] = $inputs;
+            let mut c: &mut dyn FnMut(&mut [$t], *mut RmQmcErrorDetail) -> i32 = &mut $c;
+            let mut out = vec![<$t>::marker(); $len];
+            let mut d = detail(91);
+            let code = c(&mut out, &raw mut d);
+            let error = $r.get("error").copied().unwrap_or("-");
+            let valid = match reference {
+                Ok(expected) => {
+                    code == 0
+                        && d == detail(0)
+                        && error == "-"
+                        && out
+                            .iter()
+                            .map(|v| v.bits())
+                            .eq(expected.iter().map(|v| v.bits()))
+                }
+                Err(e) => {
+                    let fixture = error.split_once(':').map(|(kind, name)| {
+                        let kind = match kind {
+                            "invalid" => 1,
+                            "length" => 2,
+                            _ => -1,
+                        };
+                        kind + inputs
+                            .iter()
+                            .position(|s| *s == name)
+                            .map_or(0, |i| i32::try_from((i + 1) * 256).unwrap())
+                    });
+                    let preserved = out.iter().all(|v| v.bits() == <$t>::marker().bits());
+                    let mut retry = vec![<$t>::marker(); $len];
+                    let retry_code = c(&mut retry, core::ptr::null_mut());
+                    code == error_code(&e, inputs)
+                        && fixture == Some(code)
+                        && d == fault_of(&e, inputs).detail()
+                        && preserved
+                        && retry_code == code
+                        && retry.iter().all(|v| v.bits() == <$t>::marker().bits())
+                }
+            };
+            if !valid {
+                $failures.push(format!("{:?}: code={code}, detail={d:?}", $r));
             }
-            Err(e) => {
-                let expected = error_code(&e, inputs);
-                let fixture = error.split_once(':').map(|(kind, name)| {
-                    let kind = match kind {
-                        "invalid" => 1,
-                        "length" => 2,
-                        _ => -1,
-                    };
-                    kind + inputs
-                        .iter()
-                        .position(|s| *s == name)
-                        .map_or(0, |i| i32::try_from((i + 1) * 256).unwrap())
-                });
-                let preserved = out.iter().all(|v| v.bits() == T::marker().bits());
-                let mut retry = vec![T::marker(); len];
-                let retry_code = c(&mut retry, core::ptr::null_mut());
-                code == expected
-                    && fixture == Some(code)
-                    && d == fault_of(&e, inputs).detail()
-                    && preserved
-                    && retry_code == code
-                    && retry.iter().all(|v| v.bits() == T::marker().bits())
-            }
-        };
-        if !valid {
-            failures.push(format!("{r:?}: code={code}, detail={d:?}"));
-        }
+        }};
     }
     macro_rules! scalar {
     ($r:ident, $f:ident, $t:ty, $module:ident::$fun:ident $(::<$generic:ty>)? $(=> $convert:ident)?, $c:expr, ($($name:ident = $arg:expr),*)) => {
         if $r["function"] == stringify!($fun) {
             let result = ResultOf::result(q::$module::$fun$(::<$generic>)?($($arg),*)).map(|v| vec![$($convert)?(v)]);
-            check::<$t>($r, &[$(stringify!($name),)* "out"], result, 1, |o, d| {
+            check!($t, $r, &[$(stringify!($name),)* "out"], result, 1, |o, d| {
                 // SAFETY: outputs and detail are exclusive aligned live storage.
                 unsafe { ($c)($($arg,)* o.as_mut_ptr(), d) }
             }, $f);
@@ -157,7 +159,7 @@ mod tests {
         if $r["function"] == stringify!($fun) {
             let mut out = vec![<$t>::marker(); $len];
             let result = q::$module::$fun($($arg,)* &mut out).map(|()| out);
-            check($r, &[$(stringify!($name),)* "out", "out_len"], result, $len, |o, d| {
+            check!($t, $r, &[$(stringify!($name),)* "out", "out_len"], result, $len, |o, d| {
                 // SAFETY: outputs and detail are exclusive aligned live storage.
                 unsafe { ($c)($($arg,)* o.as_mut_ptr(), o.len(), d) }
             }, $f);
@@ -170,7 +172,7 @@ mod tests {
         if $r["function"] == stringify!($fun) {
             let mut out = vec![<$t>::marker(); size($r, "dim")];
             let result = q::$module::$fun($($arg,)* &mut out).map(|()| out);
-            check($r, $inputs, result, size($r, "dim"), |o, d| {
+            check!($t, $r, $inputs, result, size($r, "dim"), |o, d| {
                 // SAFETY: inputs are live readable slices, outputs and detail are exclusive.
                 unsafe { ($c)($($carg,)* o.as_mut_ptr(), o.len(), d) }
             }, $f);
@@ -181,7 +183,8 @@ mod tests {
     macro_rules! disc {
         ($r:ident, $f:ident, $t:ty, $module:ident::$fun:ident, $c:expr, $p:ident) => {
             if $r["function"] == stringify!($fun) {
-                check::<$t>(
+                check!(
+                    $t,
                     $r,
                     &["points", "points_len", "dim", "out"],
                     q::$module::$fun(&$p, size($r, "dim")).map(|v| vec![v]),
@@ -275,7 +278,7 @@ mod tests {
     ($r:ident, $f:ident, $table:ident, $t:ty, $core:ident, $c:ident, ($($name:ident = $arg:expr),*)) => {{
         let mut out = vec![<$t>::marker(); size($r, "dim")];
         let result = q::sobol::$core(integer($r, "n"), &mut out).map(|()| out);
-        check($r, &["table", $(stringify!($name),)* "out", "out_len"], result, size($r, "dim"), |o, d| {
+        check!($t, $r, &["table", $(stringify!($name),)* "out", "out_len"], result, size($r, "dim"), |o, d| {
             // SAFETY: table is initialized and immutable; output and detail are exclusive.
             unsafe { $c(&$table, $($arg,)* o.as_mut_ptr(), o.len(), d) }
         }, $f);
