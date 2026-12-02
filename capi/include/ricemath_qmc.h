@@ -8,11 +8,11 @@ extern "C" {
 #endif
 /* Codes: 0 success; else kind + 256 * (position + 1), zero-based failed argument,
  * or kind alone. Kinds: 1 invalid_input, 2 length_mismatch, 3 null_pointer, 4 panic,
- * 5 unknown_error. Decode: rm_qmc_error_kind, rm_qmc_error_kind_name. Outputs are
- * written only on code 0; points fill out_len coordinates in out. Slices are
- * pointer/length pairs; null gives null_pointer even at length 0. Null detail is
- * allowed and never a null pointer error. Coordinates are in [0, 1), fixed bit for
- * bit by truncation (PLAN.md). Sobol tables are caller-owned storage for
+ * 5 unknown_error. Decode: rm_qmc_error_kind, rm_qmc_error_kind_name. Outputs are written
+ * only on code 0; points fill out_len coordinates in out. Slices are pointer/length
+ * pairs; null gives null_pointer even at length 0. Null detail is allowed and never
+ * a null pointer error. Coordinates are in [0, 1), fixed bit for bit by truncation
+ * (PLAN.md). Sobol tables are caller-owned storage for
  * RM_QMC_SOBOL_TABLE_CAPACITY dimensions, written only by rm_qmc_sobol_table_init.
  * No state: calls may run concurrently on any thread; many threads may read a table.
  * Returned strings are static; never free them. */
