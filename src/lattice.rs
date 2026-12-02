@@ -439,7 +439,7 @@ pub fn lattice_criterion<T: Float>(n_points: u64, generator: &[u64], weights: &[
         let mut product = T::ONE;
         for (&g, &weight) in generator.iter().zip(weights) {
             let r = (u128::from(k) * u128::from(g % n_points)) % u128::from(n_points);
-            product = product * (T::ONE + weight * cbc_q::<T>(u64::try_from(r).unwrap_or(0), n_points));
+            product = product * (T::ONE + weight * cbc_q::<T>(r as u64, n_points));
         }
         sum = sum + product;
     }
