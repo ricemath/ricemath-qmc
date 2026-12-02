@@ -38,14 +38,14 @@ def main():
             vector = vector[:d]
             for ws in ([Fraction(1)]*d, [Fraction(1, j*j) for j in range(1, d+1)],
                        [Fraction(9, 10)**j for j in range(1, d+1)]):
-                exact, _ = evaluate(n, vector, ws)
+                exact, exact_products = evaluate(n, vector, ws)
                 r = np.arange(n, dtype=np.int64)
                 q = (n*n - 6*r*(n-r)).astype(np.float64)/(n*n)
                 prod = np.ones(n, dtype=np.float64)
                 for g, w in zip(vector, ws):
                     prod *= 1.0 + float(w)*q[(r*(g % n)) % n]
                 mirror = float(np.sum(prod, dtype=np.float64)/n - 1.0)
-                scale = max(1.0, abs(float(exact)))
+                scale = max(1.0, float(np.sum(np.abs(exact_products), dtype=np.float64)/n))
                 for bits in (32, 64):
                     eps = np.finfo(np.float32 if bits == 32 else np.float64).eps
                     k = max(16, math.ceil(abs(mirror-float(exact))/(eps*scale))+8)
