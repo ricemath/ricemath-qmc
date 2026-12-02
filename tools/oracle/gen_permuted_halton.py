@@ -106,9 +106,9 @@ def main() -> None:
         for table in tables.values():
             table.append("\t".join(map(str, fields)))
     header = (
-        f"generator: tools/oracle/gen_permuted_halton.py 1.0; python {sys.version.split()[0]}; "
+        (f"generator: tools/oracle/gen_permuted_halton.py 1.0; python {sys.version.split()[0]}; "
         f"mpmath {mpmath.__version__}; numpy {np.__version__}; "
-        f"scipy {scipy.__version__}; date {args.date}",
+        f"scipy {scipy.__version__}; date {args.date}"),
         "a: base (coordinate function); b: seed; dim: output length; j: coordinate",
         "o: exact integer route O truncated to target; exact: num/den; ulps 0: bit for bit",
         "x: independent numpy uint64 route X, truncated to target; must equal o bit for bit",

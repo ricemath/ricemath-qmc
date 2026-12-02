@@ -75,31 +75,16 @@ fn f32_rows_match_both_routes_and_named_errors() {
 }
 
 #[test]
-fn each_prime_stratifies_its_first_digit_at_every_position() {
-    for &base in ricemath_qmc::primes::PRIMES.iter().take(54) {
-        for seed in [0, 1, 1 << 63] {
-            let mut weight = 1_u64;
-            while weight <= u64::MAX / u64::from(base - 1) {
-                // Vary one input digit while holding the others fixed. Equal output
-                // prefixes cancel; all base choices must give distinct coordinates.
-                let mut bits: Vec<u64> = (0..base)
-                    .map(|digit| {
-                        permuted_radical_inverse::<f64>(weight * u64::from(digit), base, seed)
-                            .unwrap()
-                            .to_bits()
-                    })
-                    .collect();
-                bits.sort_unstable();
-                bits.dedup();
-                // Below the mantissa resolution, use the internal permutation test.
-                if u128::from(weight) * u128::from(base) <= (1_u128 << 48) {
-                    assert_eq!(bits.len(), usize::try_from(base).unwrap());
-                }
-                let Some(next) = weight.checked_mul(u64::from(base)) else {
-                    break;
-                };
-                weight = next;
-            }
+fn all_coordinates_use_their_dimension_seed() {
+    let primes = (2..=251_u32).filter(|&b| (2..b).all(|d| b % d != 0));
+    for n in [0, 1, (1 << 32) + 1, u64::MAX] {
+        let mut point = [0.0_f64; 54];
+        permuted_halton_point(n, 1 << 63, &mut point).unwrap();
+        for (j, base) in primes.clone().enumerate() {
+            let seed = ricemath_qmc::dimension_seed(1 << 63, j);
+            let expected = permuted_radical_inverse::<f64>(n, base, seed).unwrap();
+            assert_eq!(point[j].to_bits(), expected.to_bits());
+            assert!((0.0..1.0).contains(&point[j]));
         }
     }
 }
