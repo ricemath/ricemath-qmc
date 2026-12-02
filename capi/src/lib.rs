@@ -234,7 +234,7 @@ pub unsafe extern "C" fn rm_qmc_radical_inverse_exact(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::{ffi::CStr, mem, ptr};
+    use core::{ffi::CStr, mem::offset_of, ptr};
     macro_rules! status {
         ($f:ident($($a:expr),* $(,)?) => $code:expr) => {
             // SAFETY: each test supplies exclusive aligned local storage or a checked null pointer.
@@ -342,11 +342,11 @@ mod tests {
         // SAFETY: the export returns a static null-terminated string.
         let version = unsafe { CStr::from_ptr(rm_qmc_version()) };
         assert_eq!(version.to_bytes(), ricemath_qmc::VERSION.as_bytes());
-        assert_eq!(mem::size_of::<RmQmcFraction>(), 32);
-        assert_eq!(mem::offset_of!(RmQmcFraction, num_lo), 0);
-        assert_eq!(mem::offset_of!(RmQmcFraction, num_hi), 8);
-        assert_eq!(mem::offset_of!(RmQmcFraction, den_lo), 16);
-        assert_eq!(mem::offset_of!(RmQmcFraction, den_hi), 24);
+        assert_eq!(size_of::<RmQmcFraction>(), 32);
+        assert_eq!(offset_of!(RmQmcFraction, num_lo), 0);
+        assert_eq!(offset_of!(RmQmcFraction, num_hi), 8);
+        assert_eq!(offset_of!(RmQmcFraction, den_lo), 16);
+        assert_eq!(offset_of!(RmQmcFraction, den_hi), 24);
     }
     #[cfg(feature = "std")]
     #[test]
