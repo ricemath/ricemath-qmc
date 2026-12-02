@@ -1,3 +1,4 @@
+//! Replay the lattice criterion oracle and check its mathematical properties.
 use ricemath_qmc::{Error, Float, lattice::{cbc_generator, lattice_criterion}};
 
 fn replay<T: Float>(data: &str) {
@@ -5,8 +6,8 @@ fn replay<T: Float>(data: &str) {
     for line in data.lines().filter(|line| !line.starts_with('#') && !line.starts_with("function")) {
         let fields: Vec<_> = line.split('\t').collect();
         let n = fields[1].parse::<u64>().unwrap();
-        let generator: Vec<u64> = fields[2].split(',').map(|x| x.parse().unwrap()).collect();
-        let weights: Vec<T> = fields[3].split(',').map(|x| T::from_f64(x.parse().unwrap())).collect();
+        let generator: Vec<u64> = fields[2].split(',').filter(|x| !x.is_empty()).map(|x| x.parse().unwrap()).collect();
+        let weights: Vec<T> = fields[3].split(',').filter(|x| !x.is_empty()).map(|x| T::from_f64(x.parse().unwrap())).collect();
         match fields[4] {
             "error" => assert!(matches!(lattice_criterion(n, &generator, &weights), Err(Error::InvalidInput { name, .. }) if name == fields[5]) || matches!(lattice_criterion(n, &generator, &weights), Err(Error::LengthMismatch { name, .. }) if name == fields[5]), "{line}"),
             "e2" => {
@@ -37,7 +38,7 @@ fn cbc_agreement_properties_and_errors() {
         let actual = lattice_criterion(n, &vector, &weights).unwrap();
         assert!((actual - expected).abs() <= 2.0 * f64::EPSILON * expected.abs().max(1.0));
         assert!(actual >= -8.0 * f64::EPSILON);
-        assert_eq!(lattice_criterion(n, &vector, &[0.0; 3]).unwrap().to_bits(), 0.0_f64.to_bits());
+        assert_eq!(lattice_criterion(n, &vector, &[0.0_f64; 3]).unwrap().to_bits(), 0.0_f64.to_bits());
         let larger = lattice_criterion(n, &vector, &[2.0, 0.25, 0.0]).unwrap();
         assert!(larger + 64.0 * f64::EPSILON >= actual);
     }
