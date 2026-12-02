@@ -17,18 +17,16 @@ TYPES: dict[str, str] = dict(zip(
 FIXED = {"rm_qmc_error_kind", "rm_qmc_error_kind_name", "rm_qmc_version"}
 GROUPS = ("codes", "radical", "halton", "hash", "owen", "permuted", "owen_sobol",
           "batch", "lattice", "sobol", "sobol_table", "discrepancy")
-COMMENT = """/*
- * Codes: 0 success; else kind + 256 * (position + 1), zero-based failed argument,
- * or kind alone. Kinds: 1 invalid_input, 2 length_mismatch, 3 null_pointer,
- * 4 panic, 5 unknown_error. Decode: rm_qmc_error_kind, rm_qmc_error_kind_name.
- * Outputs are written only on code 0; points fill out_len coordinates in out.
- * Slices are pointer/length pairs; null gives null_pointer even at length 0.
- * Null detail is allowed and never a null pointer error. Coordinates are in
- * [0, 1), fixed bit for bit by truncation (PLAN.md). Sobol tables are caller-owned
- * storage for RM_QMC_SOBOL_TABLE_CAPACITY dimensions, written only by
- * rm_qmc_sobol_table_init. No state: calls may run concurrently on any thread;
- * many threads may read a table. Returned strings are static; never free them.
- */"""
+COMMENT = """/* Codes: 0 success; else kind + 256 * (position + 1), zero-based failed argument,
+ * or kind alone. Kinds: 1 invalid_input, 2 length_mismatch, 3 null_pointer, 4 panic,
+ * 5 unknown_error. Decode: rm_qmc_error_kind, rm_qmc_error_kind_name. Outputs are
+ * written only on code 0; points fill out_len coordinates in out. Slices are
+ * pointer/length pairs; null gives null_pointer even at length 0. Null detail is
+ * allowed and never a null pointer error. Coordinates are in [0, 1), fixed bit for
+ * bit by truncation (PLAN.md). Sobol tables are caller-owned storage for
+ * RM_QMC_SOBOL_TABLE_CAPACITY dimensions, written only by rm_qmc_sobol_table_init.
+ * No state: calls may run concurrently on any thread; many threads may read a
+ * table. Returned strings are static; never free them. */"""
 
 
 def c_type(text: str) -> str:
@@ -89,17 +87,6 @@ def macro_exports(text: str) -> tuple[str, list[str]]:
     return ("discrepancy" if module == "discrepancy_periodic" else module), declarations
 
 
-def constant(line: str) -> str:
-    """Read a numeric ABI constant, resolving the core dimension limit."""
-    name, value = re.findall(r"^pub const (RM_QMC_\w+): (?:i32|u32|usize) = (.*);$", line)[0]
-    if value == "ricemath_qmc::MAX_DIMENSION":
-        value = re.findall(r"pub const MAX_DIMENSION: usize = (\d+);",
-                           (ROOT / "src/halton.rs").read_text())[0]
-    if not re.fullmatch(r"-?\d+", value):
-        raise ValueError(value)
-    return f"#define {name} {value}"
-
-
 def explicit(line: str) -> tuple[str, list[str]]:
     """Translate a handwritten export or validate a macro's export template."""
     if "$name" in line:
@@ -108,27 +95,16 @@ def explicit(line: str) -> tuple[str, list[str]]:
         return "codes", []
     name, args, result = re.findall(
         r'^pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{$', line)[0]
-    group = "codes" if name in FIXED else "lattice"
-    group = {"rm_qmc_radical_inverse_exact": "radical",
-             "rm_qmc_sobol_table_init": "sobol_table"}.get(name, group)
-    return group, [signature(name, args, result)]
-
-
-def structure(name: str, lines: Iterator[tuple[int, str]]) -> str:
-    """Translate the fields of one C representation struct."""
-    fields = []
-    for _, field in lines:
-        if field == "}":
-            return f"typedef struct {name} {{ {' '.join(fields)} }} {name};"
-        if field.strip() and not field.strip().startswith("///"):
-            fields.append(declaration(field.strip().rstrip(",")) + ";")
-    raise ValueError(name)
+    group = {"rm_qmc_radical_inverse_exact": "radical", "rm_qmc_sobol_table_init": "sobol_table"}
+    return group.get(name, "codes" if name in FIXED else "lattice"), [signature(name, args, result)]
 
 
 def statement(first: str, lines: Iterator[tuple[int, str]], end: str) -> str:
     """Join a multiline declaration through its required terminator."""
     while not first.endswith(end):
-        first += " " + next(lines)[1].strip()
+        field = next(lines)[1].strip()
+        if not field.startswith("///"):
+            first += " " + field
     return first.strip()
 
 
@@ -140,10 +116,19 @@ def generate(source: str) -> str:
     for number, line in lines:
         try:
             if line.startswith("pub const RM_QMC_"):
-                constants.append(constant(line))
+                name, value = re.findall(
+                    r"^pub const (RM_QMC_\w+): (?:i32|u32|usize) = (.*);$", line)[0]
+                if value == "ricemath_qmc::MAX_DIMENSION":
+                    value = re.findall(r"pub const MAX_DIMENSION: usize = (\d+);",
+                                       (ROOT / "src/halton.rs").read_text())[0]
+                if not re.fullmatch(r"-?\d+", value):
+                    raise ValueError(value)
+                constants.append(f"#define {name} {value}")
             elif line.startswith("pub struct RmQmc") and line.split()[2] in TYPES:
                 name = TYPES[line.split()[2]]
-                structs.append(structure(name, lines))
+                body = statement("{", lines, "}")[1:-1]
+                fields = [declaration(f.strip()) for f in body.split(",") if f.strip()]
+                structs.append(f"typedef struct {name} {{ {'; '.join(fields)}; }} {name};")
             elif re.match(r'\s*pub (?:unsafe )?extern "C" fn ', line):
                 group, exports = explicit(statement(line, lines, "{"))
                 groups[group].extend(exports)
