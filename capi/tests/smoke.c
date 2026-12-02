@@ -5,16 +5,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
-static int failures;
-static unsigned int checks;
+static int failures; static unsigned int checks;
 static rm_qmc_sobol_table table;
 static void check(int passed, const char *name)
 {
     ++checks;
-    if (!passed) {
-        (void)printf("FAIL: %s\n", name);
-        failures = 1;
-    }
+    if (!passed) { (void)printf("FAIL: %s\n", name); failures = 1; }
 }
 #define CHECK(expr) check((expr), #expr)
 #define CALL(expr) CHECK((expr) == 0)
@@ -77,14 +73,11 @@ static void integer_checks(void)
     CHECK(offsetof(rm_qmc_fraction, num_lo) == 0); CHECK(offsetof(rm_qmc_fraction, num_hi) == 8);
     CHECK(offsetof(rm_qmc_fraction, den_lo) == 16); CHECK(offsetof(rm_qmc_fraction, den_hi) == 24);
     CHECK(sizeof(rm_qmc_sobol_table) == 32776);
-    CHECK(RM_QMC_MAX_DIMENSION == 1000);
-    CHECK(RM_QMC_SOBOL_TABLE_CAPACITY == 64);
+    CHECK(RM_QMC_MAX_DIMENSION == 1000); CHECK(RM_QMC_SOBOL_TABLE_CAPACITY == 64);
     CALL(rm_qmc_radical_inverse_exact(5, 2, &fraction, NULL));
-    CHECK(fraction.num_lo == 5 && fraction.den_lo == 8);
-    CHECK(fraction.num_hi == 0 && fraction.den_hi == 0);
+    CHECK(fraction.num_lo == 5 && fraction.den_lo == 8 && fraction.num_hi == 0 && fraction.den_hi == 0);
     CALL(rm_qmc_nth_prime(3, &prime, NULL)); CHECK(prime == 7);
-    CALL(rm_qmc_mix64(1, &word, NULL));
-    CALL(rm_qmc_dimension_seed(7, 2, &word, NULL));
+    CALL(rm_qmc_mix64(1, &word, NULL)); CALL(rm_qmc_dimension_seed(7, 2, &word, NULL));
     CALL(rm_qmc_owen_scramble_u64(1, 7, &word, NULL));
     CALL(rm_qmc_korobov_generator(3, 16, generator, 2, NULL));
     CALL(rm_qmc_sobol_point_u64(3, direct, 8, NULL));
@@ -104,6 +97,5 @@ int main(void)
     for (int32_t i = 0; i < 6; ++i) { CHECK(strcmp(rm_qmc_error_kind_name(i), names[i]) == 0); }
     CHECK(strcmp(rm_qmc_error_kind_name(99), "unknown") == 0);
     CHECK(rm_qmc_version()[0] != '\0');
-    (void)printf("%u checks\n", checks);
-    return failures;
+    (void)printf("%u checks\n", checks); return failures;
 }

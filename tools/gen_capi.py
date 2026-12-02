@@ -8,12 +8,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_qmc.h"
-TYPES: dict[str, str] = dict(zip(
-    ("f64", "f32", "i32", "u32", "u64", "usize", "c_char",
-     "RmQmcFraction", "RmQmcSobolTable", "RmQmcErrorDetail"),
-    ("double", "float", "int32_t", "uint32_t", "uint64_t", "size_t", "char",
-     "rm_qmc_fraction", "rm_qmc_sobol_table", "rm_qmc_error_detail"), strict=True,
-))
+TYPES: dict[str, str] = {
+    "f64": "double", "f32": "float", "i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t",
+    "usize": "size_t", "c_char": "char", "RmQmcFraction": "rm_qmc_fraction",
+    "RmQmcSobolTable": "rm_qmc_sobol_table", "RmQmcErrorDetail": "rm_qmc_error_detail"}
 FIXED = {"rm_qmc_error_kind", "rm_qmc_error_kind_name", "rm_qmc_version"}
 GROUPS = ("codes", "radical", "halton", "hash", "owen", "permuted", "owen_sobol",
           "batch", "lattice", "sobol", "sobol_table", "discrepancy")
@@ -25,8 +23,8 @@ COMMENT = """/* Codes: 0 success; else kind + 256 * (position + 1), zero-based f
  * allowed and never a null pointer error. Coordinates are in [0, 1), fixed bit for
  * bit by truncation (PLAN.md). Sobol tables are caller-owned storage for
  * RM_QMC_SOBOL_TABLE_CAPACITY dimensions, written only by rm_qmc_sobol_table_init.
- * No state: calls may run concurrently on any thread; many threads may read a
- * table. Returned strings are static; never free them. */"""
+ * No state: calls may run concurrently on any thread; many threads may read a table.
+ * Returned strings are static; never free them. */"""
 
 
 def c_type(text: str) -> str:
@@ -121,8 +119,7 @@ def generate(source: str) -> str:
                 if value == "ricemath_qmc::MAX_DIMENSION":
                     value = re.findall(r"pub const MAX_DIMENSION: usize = (\d+);",
                                        (ROOT / "src/halton.rs").read_text())[0]
-                if not re.fullmatch(r"-?\d+", value):
-                    raise ValueError(value)
+                value = re.findall(r"^-?\d+$", value)[0]
                 constants.append(f"#define {name} {value}")
             elif line.startswith("pub struct RmQmc") and line.split()[2] in TYPES:
                 name = TYPES[line.split()[2]]
