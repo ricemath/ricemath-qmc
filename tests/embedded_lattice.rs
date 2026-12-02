@@ -82,7 +82,7 @@ fn oracle_f32() {
 }
 
 fn properties<T: Float>() {
-    let g = [1, 3, 0, 2, u64::MAX, 1 << 63, 123456789, (1 << 63) + 7];
+    let g = [1, 3, 0, 2, u64::MAX, 1 << 63, 123_456_789, (1 << 63) + 7];
     for m_max in [8, 10, 32, 63] {
         for m in 1..=8 {
             let mut embedded = Vec::new();
