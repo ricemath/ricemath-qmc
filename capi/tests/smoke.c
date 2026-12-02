@@ -74,6 +74,10 @@ static void integer_checks(void)
     uint64_t direct[8] = {0};
     uint64_t cached[8] = {0};
     CHECK(sizeof(rm_qmc_fraction) == 32);
+    CHECK(sizeof(fraction.num_lo) == 8);
+    CHECK(sizeof(fraction.num_hi) == 8);
+    CHECK(sizeof(fraction.den_lo) == 8);
+    CHECK(sizeof(fraction.den_hi) == 8);
     CHECK(offsetof(rm_qmc_fraction, num_lo) == 0);
     CHECK(offsetof(rm_qmc_fraction, num_hi) == 8);
     CHECK(offsetof(rm_qmc_fraction, den_lo) == 16);
