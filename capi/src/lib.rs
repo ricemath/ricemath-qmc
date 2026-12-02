@@ -38,6 +38,134 @@ pub struct RmQmcFraction {
     /// High denominator half.
     pub den_hi: u64,
 }
+/// Caller-owned error details; numeric fields are valid only when their `set` bit is present.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmQmcErrorDetail {
+    /// Status code returned by the call.
+    pub code: i32,
+    /// Bit mask of valid numeric fields.
+    pub set: u32,
+    /// Expected length.
+    pub expected: u64,
+    /// Observed length.
+    pub found: u64,
+    /// Reserved index (zero for current errors).
+    pub index: u64,
+    /// Reserved expected value (zero for current errors).
+    pub expected_value: f64,
+    /// Reserved observed value (zero for current errors).
+    pub found_value: f64,
+    /// Core field name, UTF-8 and null terminated.
+    pub field: [c_char; 32],
+    /// Core reason, UTF-8 and null terminated.
+    pub reason: [c_char; 128],
+}
+/// The expected length is present.
+pub const RM_QMC_DETAIL_EXPECTED: u32 = 1;
+/// The observed length is present.
+pub const RM_QMC_DETAIL_FOUND: u32 = 2;
+/// The index is present.
+pub const RM_QMC_DETAIL_INDEX: u32 = 4;
+/// The expected value is present.
+pub const RM_QMC_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The observed value is present.
+pub const RM_QMC_DETAIL_FOUND_VALUE: u32 = 16;
+const EMPTY_DETAIL: RmQmcErrorDetail = RmQmcErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+/// Compact error carried until the C boundary writes the caller's detail.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+    expected: Option<u64>,
+    found: Option<u64>,
+}
+/// Preserve the core field name and reason alongside the C argument code.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let mut fault = Fault {
+        code: error_code(e, inputs),
+        field: "",
+        reason: "",
+        expected: None,
+        found: None,
+    };
+    match e {
+        Error::InvalidInput { name, reason } => {
+            fault.field = name;
+            fault.reason = reason;
+        }
+        Error::LengthMismatch {
+            name,
+            expected,
+            got,
+        } => {
+            fault.field = name;
+            fault.expected = u64::try_from(*expected).ok();
+            fault.found = u64::try_from(*got).ok();
+        }
+        _ => {}
+    }
+    fault
+}
+fn copy_text(text: &str, out: &mut [c_char]) {
+    let mut len = text.len().min(out.len().saturating_sub(1));
+    while !text.is_char_boundary(len) {
+        len -= 1;
+    }
+    for (slot, byte) in out.iter_mut().zip(text.bytes().take(len)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+}
+impl Fault {
+    /// Build a fully initialized detail, truncating text only at UTF-8 boundaries.
+    #[must_use]
+    pub fn detail(&self) -> RmQmcErrorDetail {
+        let mut d = EMPTY_DETAIL;
+        d.code = self.code;
+        if let Some(value) = self.expected {
+            d.expected = value;
+            d.set |= RM_QMC_DETAIL_EXPECTED;
+        }
+        if let Some(value) = self.found {
+            d.found = value;
+            d.set |= RM_QMC_DETAIL_FOUND;
+        }
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+fn finish(result: Result<(), Fault>, detail: *mut RmQmcErrorDetail) -> i32 {
+    let value = result.map_or_else(|fault| fault.detail(), |()| EMPTY_DETAIL);
+    if !detail.is_null() {
+        // SAFETY: the C caller supplies aligned exclusive storage for one detail, with no overlap.
+        unsafe {
+            detail.write(value);
+        }
+    }
+    value.code
+}
+fn null_fault(k: usize, inputs: &[&'static str]) -> Fault {
+    Fault {
+        code: null_code(k),
+        field: inputs.get(k).copied().unwrap_or_default(),
+        reason: "the pointer is null",
+        expected: None,
+        found: None,
+    }
+}
 fn position(k: usize) -> i32 {
     i32::try_from(k.saturating_add(1).saturating_mul(256)).unwrap_or_default()
 }
@@ -111,43 +239,44 @@ static VERSION: [u8; ricemath_qmc::VERSION.len() + 1] = const {
 pub extern "C" fn rm_qmc_version() -> *const c_char {
     VERSION.as_ptr().cast::<c_char>()
 }
-fn caught<V>(f: impl FnOnce() -> Result<V, Error>, inputs: &[&str]) -> Result<V, i32> {
+fn caught<V>(f: impl FnOnce() -> Result<V, Error>, inputs: &[&str]) -> Result<V, Fault> {
     #[cfg(feature = "std")]
-    let result =
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| RM_QMC_PANIC)?;
+    let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| Fault {
+        code: RM_QMC_PANIC,
+        field: "",
+        reason: "the library had an internal error",
+        expected: None,
+        found: None,
+    })?;
     #[cfg(not(feature = "std"))]
     let result = f();
-    result.map_err(|e| error_code(&e, inputs))
+    result.map_err(|e| fault_of(&e, inputs))
 }
 fn run<V>(
     out: *mut V,
     out_pos: usize,
-    inputs: &[&str],
+    inputs: &[&'static str],
     f: impl FnOnce() -> Result<V, Error>,
-) -> i32 {
+) -> Result<(), Fault> {
     if out.is_null() {
-        return null_code(out_pos);
+        return Err(null_fault(out_pos, inputs));
     }
-    caught(f, inputs).map_or_else(
-        |code| code,
-        |value| {
-            // SAFETY: the C caller supplies aligned writable storage for one V.
-            unsafe {
-                out.write(value);
-            }
-            RM_QMC_OK
-        },
-    )
+    let value = caught(f, inputs)?;
+    // SAFETY: the C caller supplies aligned writable storage for one V.
+    unsafe {
+        out.write(value);
+    }
+    Ok(())
 }
 fn run_point<T>(
     out: *mut T,
     out_len: usize,
     out_pos: usize,
-    inputs: &[&str],
+    inputs: &[&'static str],
     f: impl FnOnce(&mut [T]) -> Result<(), Error>,
-) -> i32 {
+) -> Result<(), Fault> {
     if out.is_null() {
-        return null_code(out_pos);
+        return Err(null_fault(out_pos, inputs));
     }
     caught(
         || {
@@ -158,7 +287,6 @@ fn run_point<T>(
         },
         inputs,
     )
-    .map_or_else(|code| code, |()| RM_QMC_OK)
 }
 trait IntoResult<V> {
     fn into_result(self) -> Result<V, Error>;
@@ -185,10 +313,12 @@ macro_rules! int_fn {
         #[doc = $doc]
         /// # Safety
         /// `out` must be null or aligned and writable for one output, exclusively for this call.
+        /// `detail` is null or aligned and writable for one struct, overlapping no other argument.
+        /// Use one detail struct per call in progress; this is not checked.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $ty,)* out: *mut $t) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: $ty,)* out: *mut $t, detail: *mut RmQmcErrorDetail) -> i32 {
             let inputs = &[$(stringify!($arg),)* "out"];
-            run(out, inputs.len() - 1, inputs, || IntoResult::<$t>::into_result($core($($arg),*)))
+            finish(run(out, inputs.len() - 1, inputs, || IntoResult::<$t>::into_result($core($($arg),*))), detail)
         }
     };
 }
@@ -202,10 +332,12 @@ macro_rules! float_point {
         /// # Safety
         /// `out` must be null or exclusive, aligned, writable storage for `out_len` elements
         /// in one allocation, at most `isize::MAX` bytes. A zero length still requires alignment.
+        /// `detail` is null or aligned and writable for one struct, overlapping no other argument.
+        /// Use one detail struct per call in progress; this is not checked.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $ty,)* out: *mut $t, out_len: usize) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: $ty,)* out: *mut $t, out_len: usize, detail: *mut RmQmcErrorDetail) -> i32 {
             let inputs = &[$(stringify!($arg),)* "out", "out_len"];
-            run_point(out, out_len, inputs.len() - 2, inputs, |slice| $core($($arg,)* slice))
+            finish(run_point(out, out_len, inputs.len() - 2, inputs, |slice| $core($($arg,)* slice)), detail)
         }
     };
 }
@@ -221,15 +353,21 @@ float_point!("Write a Halton point.", rm_qmc_halton_point, rm_qmc_halton_point_f
 /// Compute the exact radical inverse fraction.
 /// # Safety
 /// `out` must be null or aligned and exclusively writable for one fraction.
+/// `detail` is null or aligned and writable for one struct, overlapping no other argument.
+/// Use one detail struct per call in progress; this is not checked.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_qmc_radical_inverse_exact(
     n: u64,
     base: u32,
     out: *mut RmQmcFraction,
+    detail: *mut RmQmcErrorDetail,
 ) -> i32 {
-    run(out, 2, &["n", "base", "out"], || {
-        ricemath_qmc::radical::radical_inverse_exact(n, base).map(fraction_of)
-    })
+    finish(
+        run(out, 2, &["n", "base", "out"], || {
+            ricemath_qmc::radical::radical_inverse_exact(n, base).map(fraction_of)
+        }),
+        detail,
+    )
 }
 #[cfg(test)]
 mod tests {
@@ -238,7 +376,7 @@ mod tests {
     macro_rules! status {
         ($f:ident($($a:expr),* $(,)?) => $code:expr) => {
             // SAFETY: each test supplies exclusive aligned local storage or a checked null pointer.
-            assert_eq!(unsafe { $f($($a),*) }, $code);
+            assert_eq!(unsafe { $f($($a,)* ptr::null_mut()) }, $code);
         };
     }
     macro_rules! scalar {
@@ -353,10 +491,217 @@ mod tests {
     fn panics_return_status_and_keep_scalar_output() {
         let mut marker = 42;
         let fail = || -> Result<i32, Error> { panic!("test") };
-        assert_eq!(run(&raw mut marker, 0, &[], fail), RM_QMC_PANIC);
+        let mut detail = dirty_detail();
+        assert_eq!(
+            finish(run(&raw mut marker, 0, &[], fail), &raw mut detail),
+            RM_QMC_PANIC
+        );
+        check_detail(&detail, 4, "", "the library had an internal error");
         assert_eq!(marker, 42);
         let code = run_point(&raw mut marker, 1, 0, &[], |_| panic!("test"));
-        assert_eq!(code, RM_QMC_PANIC);
+        assert_eq!(finish(code, &raw mut detail), RM_QMC_PANIC);
+        check_detail(&detail, 4, "", "the library had an internal error");
         assert_eq!(marker, 42);
+    }
+    fn dirty_detail() -> RmQmcErrorDetail {
+        RmQmcErrorDetail {
+            code: -1,
+            set: u32::MAX,
+            expected: 99,
+            found: 99,
+            index: 99,
+            expected_value: 99.0,
+            found_value: 99.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
+    }
+    fn check_text(actual: &[c_char], expected: &str) {
+        let mut bytes = actual.iter().map(|b| b.to_ne_bytes()[0]);
+        for b in expected.bytes() {
+            assert_eq!(bytes.next(), Some(b));
+        }
+        assert!(bytes.all(|b| b == 0));
+    }
+    fn check_detail(d: &RmQmcErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        check_text(&d.field, field);
+        check_text(&d.reason, reason);
+        assert_eq!((d.index, d.expected_value, d.found_value), (0, 0.0, 0.0));
+        if d.set == 0 {
+            assert_eq!((d.expected, d.found), (0, 0));
+        }
+    }
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmQmcErrorDetail>(), 208);
+        assert_eq!(
+            [
+                offset_of!(RmQmcErrorDetail, code),
+                offset_of!(RmQmcErrorDetail, set),
+                offset_of!(RmQmcErrorDetail, expected),
+                offset_of!(RmQmcErrorDetail, found),
+                offset_of!(RmQmcErrorDetail, index),
+                offset_of!(RmQmcErrorDetail, expected_value),
+                offset_of!(RmQmcErrorDetail, found_value),
+                offset_of!(RmQmcErrorDetail, field),
+                offset_of!(RmQmcErrorDetail, reason)
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
+        assert_eq!(
+            [
+                RM_QMC_DETAIL_EXPECTED,
+                RM_QMC_DETAIL_FOUND,
+                RM_QMC_DETAIL_INDEX,
+                RM_QMC_DETAIL_EXPECTED_VALUE,
+                RM_QMC_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
+    }
+    macro_rules! detail_call {
+        ($d:ident, $f:ident($($a:expr),*) => $code:expr, $field:expr, $reason:expr) => {
+            $d = dirty_detail();
+            // SAFETY: local outputs and detail are exclusive, aligned, and do not overlap.
+            assert_eq!(unsafe { $f($($a,)* &raw mut $d) }, $code);
+            check_detail(&$d, $code, $field, $reason);
+            assert_eq!($d.set, 0);
+            status!($f($($a),*) => $code);
+        };
+    }
+    macro_rules! detail_float_tests {
+        ($name:ident, $t:ty, $rad:ident, $halton:ident) => {
+            #[test]
+            fn $name() {
+                let mut d;
+                let mut out: $t = -1.0;
+                detail_call!(d, $rad(5, 1, &raw mut out) => 513, "base", "must be at least 2");
+                assert_eq!(out, -1.0);
+                detail_call!(d, $halton(5, &raw mut out, 0) => 513, "out",
+                    "the length (the dimension) must be 1 to the maximum dimension");
+                assert_eq!(out, -1.0);
+                detail_call!(d, $rad(5, 1, ptr::null_mut()) => 771, "out", "the pointer is null");
+                detail_call!(d, $halton(5, ptr::null_mut(), 0) => 515, "out", "the pointer is null");
+                // SAFETY: output and detail are aligned exclusive local values.
+                assert_eq!(unsafe { $rad(5, 2, &raw mut out, &raw mut d) }, 0);
+                check_detail(&d, 0, "", "");
+                assert_eq!(d.set, 0);
+            }
+        };
+    }
+    detail_float_tests!(
+        details_f64,
+        f64,
+        rm_qmc_radical_inverse,
+        rm_qmc_halton_point
+    );
+    detail_float_tests!(
+        details_f32,
+        f32,
+        rm_qmc_radical_inverse_f32,
+        rm_qmc_halton_point_f32
+    );
+    #[test]
+    fn prime_detail() {
+        let mut d;
+        let mut out = 99;
+        detail_call!(d, rm_qmc_nth_prime(1000, &raw mut out) => 257, "j", "must be below MAX_DIMENSION");
+        assert_eq!(out, 99);
+    }
+    #[test]
+    fn core_fault_details() {
+        let generator = &[
+            "n",
+            "n_points",
+            "generator",
+            "generator_len",
+            "out",
+            "out_len",
+        ][..];
+        let out = &["table", "start", "count", "out", "out_len"][..];
+        for (name, expected, got, inputs, code) in [
+            ("generator", 2, 3, generator, 770),
+            ("out", 0, 9, out, 1026),
+        ] {
+            let d = fault_of(
+                &Error::LengthMismatch {
+                    name,
+                    expected,
+                    got,
+                },
+                inputs,
+            )
+            .detail();
+            check_detail(&d, code, name, "");
+            assert_eq!(
+                (d.expected, d.found, d.set),
+                (
+                    u64::try_from(expected).unwrap(),
+                    u64::try_from(got).unwrap(),
+                    3
+                )
+            );
+        }
+        let d = fault_of(
+            &Error::InvalidInput {
+                name: "base",
+                reason: "must be at least 2",
+            },
+            &["n", "base", "out"],
+        )
+        .detail();
+        check_detail(&d, 513, "base", "must be at least 2");
+        assert_eq!(d.set, 0);
+    }
+    #[test]
+    fn text_truncates_at_utf8_boundaries() {
+        for text in [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé",
+        ] {
+            let actual = Fault {
+                field: text,
+                reason: text,
+                ..null_fault(0, &[])
+            }
+            .detail();
+            check_text(&actual.reason, text);
+            let expected_len = if text.ends_with('é') { 30 } else { 31 };
+            check_text(&actual.field, &text[..expected_len]);
+            let bytes = actual.field.map(|b| b.to_ne_bytes()[0]);
+            assert!(core::str::from_utf8(&bytes).is_ok());
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn concurrent_details_are_independent() {
+        macro_rules! failed_thread {
+            ($f:ident($($arg:expr),*)) => {
+                std::thread::spawn(|| {
+                    let mut d = dirty_detail();
+                    // SAFETY: outputs and detail are separate aligned local storage or checked nulls.
+                    unsafe { $f($($arg,)* &raw mut d); }
+                    d
+                })
+            };
+        }
+        let handles = [
+            failed_thread!(rm_qmc_radical_inverse(5, 1, &mut 0.0)),
+            failed_thread!(rm_qmc_halton_point_f32(5, &mut 0.0, 0)),
+            failed_thread!(rm_qmc_nth_prime(1000, &mut 0)),
+            failed_thread!(rm_qmc_radical_inverse_f32(5, 2, ptr::null_mut())),
+        ];
+        for (handle, (code, field)) in
+            handles
+                .into_iter()
+                .zip([(513, "base"), (513, "out"), (257, "j"), (771, "out")])
+        {
+            let d = handle.join().unwrap();
+            assert_eq!(d.code, code);
+            check_text(&d.field, field);
+        }
     }
 }
