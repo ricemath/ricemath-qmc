@@ -672,15 +672,13 @@ mod tests {
             "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé",
         ] {
-            let f = Fault {
-                code: 1,
-                field: "",
-                reason: "",
-                expected: None,
-                found: None,
-            };
-            let mut actual = f.detail();
-            copy_text(text, &mut actual.field);
+            let actual = Fault {
+                field: text,
+                reason: text,
+                ..null_fault(0, &[])
+            }
+            .detail();
+            check_text(&actual.reason, text);
             let expected_len = if text.ends_with('é') { 30 } else { 31 };
             check_text(&actual.field, &text[..expected_len]);
             let bytes = actual.field.map(|b| b.to_ne_bytes()[0]);
@@ -690,42 +688,28 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn concurrent_details_are_independent() {
+        macro_rules! failed_thread {
+            ($out:ident = $marker:expr, $f:ident($($arg:expr),*)) => {
+                std::thread::spawn(|| {
+                    let mut d = dirty_detail();
+                    let mut $out = $marker;
+                    // SAFETY: outputs and detail are separate aligned local storage or checked nulls.
+                    unsafe { $f($($arg,)* &raw mut d); }
+                    d
+                })
+            };
+        }
         let handles = [
-            std::thread::spawn(|| {
-                let mut d = dirty_detail();
-                let mut out = 0.0;
-                // SAFETY: separate aligned local storage for this call.
-                unsafe {
-                    rm_qmc_radical_inverse(5, 1, &raw mut out, &raw mut d);
-                }
-                d
-            }),
-            std::thread::spawn(|| {
-                let mut d = dirty_detail();
-                let mut out = 0.0_f32;
-                // SAFETY: separate aligned local storage for this call.
-                unsafe {
-                    rm_qmc_halton_point_f32(5, &raw mut out, 0, &raw mut d);
-                }
-                d
-            }),
-            std::thread::spawn(|| {
-                let mut d = dirty_detail();
-                let mut out = 0;
-                // SAFETY: separate aligned local storage for this call.
-                unsafe {
-                    rm_qmc_nth_prime(1000, &raw mut out, &raw mut d);
-                }
-                d
-            }),
-            std::thread::spawn(|| {
-                let mut d = dirty_detail();
-                // SAFETY: null output is checked; detail is aligned local storage.
-                unsafe {
-                    rm_qmc_radical_inverse_f32(5, 2, ptr::null_mut(), &raw mut d);
-                }
-                d
-            }),
+            failed_thread!(out = 0.0, rm_qmc_radical_inverse(5, 1, &raw mut out)),
+            failed_thread!(out = 0.0_f32, rm_qmc_halton_point_f32(5, &raw mut out, 0)),
+            failed_thread!(out = 0, rm_qmc_nth_prime(1000, &raw mut out)),
+            failed_thread!(
+                out = 0.0_f32,
+                rm_qmc_radical_inverse_f32(5, 2, {
+                    let _ = &raw mut out;
+                    ptr::null_mut()
+                })
+            ),
         ];
         for (handle, (code, field)) in
             handles
