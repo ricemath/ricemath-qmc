@@ -410,3 +410,108 @@ fn cbc_score<T: Float>(n: u64, z: u64, work: &[T], prefix: (&[T], &[u64], usize)
     }
     (sum, scale)
 }
+
+/// A point of an extensible base-2 rank-1 lattice sequence, truncated to `T`.
+///
+/// Reverse the lowest `m_max` bits of `i` to obtain `k`. Coordinate `j` is
+/// `((k * (generator[j] mod 2^m_max)) mod 2^m_max) / 2^m_max`, truncated by
+/// design point Q2, with the product formed in `u128`.
+///
+/// # Usage
+///
+/// Choose `m_max` in `1..=63` and a nonempty generating vector matching `out`.
+/// Every `u64` index and generator entry is accepted; indices repeat with period
+/// `2^m_max`. For each `m <= m_max`, the first `2^m` points form the lattice rule
+/// with `2^m` points and the generator reduced modulo `2^m`, in bit-reversed order.
+/// Even or zero generator entries may give repeated points. Coordinates lie in `[0, 1)`.
+///
+/// # Errors
+///
+/// Checks, in order: [`Error::InvalidInput`] `"m_max"` outside `1..=63`,
+/// [`Error::InvalidInput`] `"out"` for an empty output, then [`Error::LengthMismatch`]
+/// `"generator"` for unequal slice lengths. A failed check leaves `out` unchanged.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::lattice::embedded_lattice_point;
+/// let mut point = [0.0_f64; 2];
+/// embedded_lattice_point(2, 5, &[1, 3], &mut point).unwrap();
+/// assert_eq!(point, [0.25, 0.75]);
+/// ```
+///
+/// # See also
+///
+/// [`embedded_lattice_point_u64`] returns the exact numerators; [`lattice_point`]
+/// evaluates a fixed lattice rule.
+pub fn embedded_lattice_point<T: Float>(
+    i: u64,
+    m_max: u32,
+    generator: &[u64],
+    out: &mut [T],
+) -> Result<(), Error> {
+    let modulus = check_embedded_lattice(m_max, generator, out.len())?;
+    let k = i.reverse_bits() >> (64 - m_max);
+    for (slot, &g) in out.iter_mut().zip(generator) {
+        *slot = truncate_ratio(residue(k, modulus, g), u128::from(modulus));
+    }
+    Ok(())
+}
+
+/// Exact integer numerators of an extensible base-2 rank-1 lattice sequence.
+///
+/// # Usage
+///
+/// The denominator is `2^m_max`. With `k` the reversal of the lowest `m_max` bits
+/// of `i`, each output is `(k * (generator[j] mod 2^m_max)) mod 2^m_max`,
+/// formed in `u128`. Choose `m_max` in `1..=63` and nonempty slices of equal length.
+/// Indices repeat with period `2^m_max`; generators accept every `u64` value.
+/// Prefixes of length `2^m`, for `m <= m_max`, form the corresponding smaller rule.
+///
+/// # Errors
+///
+/// Checks, in order: [`Error::InvalidInput`] `"m_max"` outside `1..=63`,
+/// [`Error::InvalidInput`] `"out"` for an empty output, then [`Error::LengthMismatch`]
+/// `"generator"` for unequal slice lengths. A failed check leaves `out` unchanged.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::lattice::embedded_lattice_point_u64;
+/// let mut numerators = [0; 2];
+/// embedded_lattice_point_u64(2, 5, &[1, 3], &mut numerators).unwrap();
+/// assert_eq!(numerators, [8, 24]);
+/// ```
+///
+/// # See also
+///
+/// [`embedded_lattice_point`] converts the exact fractions to floats by truncation.
+pub fn embedded_lattice_point_u64(
+    i: u64,
+    m_max: u32,
+    generator: &[u64],
+    out: &mut [u64],
+) -> Result<(), Error> {
+    let modulus = check_embedded_lattice(m_max, generator, out.len())?;
+    let k = i.reverse_bits() >> (64 - m_max);
+    for (slot, &g) in out.iter_mut().zip(generator) {
+        // The remainder is below 2^m_max with m_max <= 63, so it fits in u64.
+        *slot = u64::try_from(residue(k, modulus, g)).map_err(|_| Error::InvalidInput {
+            name: "m_max",
+            reason: "modular remainder must fit in u64",
+        })?;
+    }
+    Ok(())
+}
+
+fn check_embedded_lattice(m_max: u32, generator: &[u64], out_len: usize) -> Result<u64, Error> {
+    if !(1..=63).contains(&m_max) {
+        return Err(Error::InvalidInput {
+            name: "m_max",
+            reason: "must be in 1..=63",
+        });
+    }
+    let modulus = 1_u64 << m_max;
+    check_lattice(modulus, generator, out_len)?;
+    Ok(modulus)
+}
