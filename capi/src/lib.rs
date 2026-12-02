@@ -611,28 +611,18 @@ mod tests {
     }
     #[test]
     fn core_fault_details() {
+        let generator = &[
+            "n",
+            "n_points",
+            "generator",
+            "generator_len",
+            "out",
+            "out_len",
+        ][..];
+        let out = &["table", "start", "count", "out", "out_len"][..];
         for (name, expected, got, inputs, code) in [
-            (
-                "generator",
-                2,
-                3,
-                &[
-                    "n",
-                    "n_points",
-                    "generator",
-                    "generator_len",
-                    "out",
-                    "out_len",
-                ][..],
-                770,
-            ),
-            (
-                "out",
-                0,
-                9,
-                &["table", "start", "count", "out", "out_len"][..],
-                1026,
-            ),
+            ("generator", 2, 3, generator, 770),
+            ("out", 0, 9, out, 1026),
         ] {
             let d = fault_of(
                 &Error::LengthMismatch {
@@ -689,10 +679,9 @@ mod tests {
     #[test]
     fn concurrent_details_are_independent() {
         macro_rules! failed_thread {
-            ($out:ident = $marker:expr, $f:ident($($arg:expr),*)) => {
+            ($f:ident($($arg:expr),*)) => {
                 std::thread::spawn(|| {
                     let mut d = dirty_detail();
-                    let mut $out = $marker;
                     // SAFETY: outputs and detail are separate aligned local storage or checked nulls.
                     unsafe { $f($($arg,)* &raw mut d); }
                     d
@@ -700,16 +689,10 @@ mod tests {
             };
         }
         let handles = [
-            failed_thread!(out = 0.0, rm_qmc_radical_inverse(5, 1, &raw mut out)),
-            failed_thread!(out = 0.0_f32, rm_qmc_halton_point_f32(5, &raw mut out, 0)),
-            failed_thread!(out = 0, rm_qmc_nth_prime(1000, &raw mut out)),
-            failed_thread!(
-                out = 0.0_f32,
-                rm_qmc_radical_inverse_f32(5, 2, {
-                    let _ = &raw mut out;
-                    ptr::null_mut()
-                })
-            ),
+            failed_thread!(rm_qmc_radical_inverse(5, 1, &mut 0.0)),
+            failed_thread!(rm_qmc_halton_point_f32(5, &mut 0.0, 0)),
+            failed_thread!(rm_qmc_nth_prime(1000, &mut 0)),
+            failed_thread!(rm_qmc_radical_inverse_f32(5, 2, ptr::null_mut())),
         ];
         for (handle, (code, field)) in
             handles
