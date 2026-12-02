@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_lms_sobol.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
+# generator: tools/oracle/gen_lms_sobol.py 1.0; python 3.14.4; numpy 2.5.5; date 2026-12-01
 # file: f32 digital shift and LMS Sobol points; 6474 rows
 # one row per output coordinate j; error rows have j '-' and the error 'invalid:<name>'
 # arguments: n (index), dim (the length of out), a (seed); case and b: not used

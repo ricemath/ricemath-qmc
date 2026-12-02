@@ -10,10 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import mpmath
 import numpy as np
 import oracle
-import scipy
+from gen_interlaced import row
 
 VERSION = "1.0"
 U64_MAX = (1 << 64) - 1
@@ -45,11 +44,6 @@ RULES = (
 def top(r: int) -> int:
     """Return the r leading bits of a 64-bit word; 0 for r = 0."""
     return (MASK << (64 - r)) & MASK if r else 0
-
-
-def shift_value(x: int, s: int) -> int:
-    """Route O: the digital shift (Python integers)."""
-    return x ^ oracle.mix64(s)
 
 
 def lms_value(x: int, s: int) -> int:
@@ -85,7 +79,7 @@ def values(function: str, n: int, dim: int, seed: int) -> list[int]:
         x = oracle.sobol_u64(n, j)
         s = oracle.dimension_seed(seed, j)
         if function == "digital_shift_sobol_point":
-            out.append(shift_value(x, s))
+            out.append(x ^ oracle.mix64(s))
             continue
         v = lms_value(x, s)
         if v != matrix_value(x, s):
@@ -93,13 +87,6 @@ def values(function: str, n: int, dim: int, seed: int) -> list[int]:
             raise RuntimeError(message)
         out.append(v)
     return out
-
-
-def row(function: str, key: tuple, tail: tuple) -> tuple:
-    """One row; key is (n, dim, seed), tail is (j, o, exact, x, error)."""
-    n, dim, seed = key
-    j, value, exact, x, error = tail
-    return (function, "-", n, dim, seed, "-", j, value, exact, 0, x, error)
 
 
 def rows() -> tuple[list, list]:
@@ -130,8 +117,8 @@ def rows() -> tuple[list, list]:
 
 
 def write(path: Path, header: tuple, table: list) -> None:
-    """Write the '#' lines, the column header and the rows."""
-    lines = [f"# {text}" for text in (*header, *RULES)]
+    """Write the file: '#' lines (header, then the rules), the column names, the rows."""
+    lines = ["# " + text for text in header + RULES]
     lines.append("\t".join(COLUMNS))
     lines += ["\t".join(str(v) for v in r) for r in table]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -146,8 +133,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     generator = (f"generator: tools/oracle/gen_lms_sobol.py {VERSION}; "
                  f"python {sys.version.split()[0]}; "
-                 f"mpmath {mpmath.__version__}; numpy {np.__version__}; "
-                 f"scipy {scipy.__version__}; date {args.date}")
+                 f"numpy {np.__version__}; date {args.date}")
     f64_rows, f32_rows = rows()
     for name, title, table in (("lms_sobol.tsv", "u64 and f64", f64_rows),
                                ("lms_sobol_f32.tsv", "f32", f32_rows)):
