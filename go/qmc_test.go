@@ -68,7 +68,7 @@ func TestFixtureTables(t *testing.T) {
 			if len(table.Rows) != count {
 				t.Fatalf("rows = %d, want %d", len(table.Rows), count)
 			}
-			data, err := os.ReadFile(path)
+			data, err := os.ReadFile(path) //nolint:gosec // Fixture paths are supplied by local tests, not external input.
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -94,7 +94,7 @@ func TestFixtureTables(t *testing.T) {
 }
 
 func TestFixtureMalformed(t *testing.T) {
-	for _, text := range []string{"a\tb\n1\n", "a\tb\n1\t2\t3\n", "# no header\n"} {
+	for _, text := range []string{"", "a\tb\n1\n", "a\tb\n1\t2\t3\n", "# no header\n"} {
 		path := filepath.Join(t.TempDir(), "bad.tsv")
 		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 			t.Fatal(err)

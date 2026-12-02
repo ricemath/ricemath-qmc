@@ -16,9 +16,12 @@ type Table struct {
 
 // Read reads a table, ignoring comment lines and rejecting inconsistent rows.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // Fixture paths are supplied by local tests, not external input.
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
+	}
+	if len(data) == 0 {
+		return nil, fmt.Errorf("fixture %s has no header", path)
 	}
 	var records [][]string
 	for _, line := range strings.Split(strings.TrimSuffix(string(data), "\n"), "\n") {
