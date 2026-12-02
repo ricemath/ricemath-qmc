@@ -68,7 +68,7 @@ func TestFixtureTables(t *testing.T) {
 			if len(table.Rows) != count {
 				t.Fatalf("rows = %d, want %d", len(table.Rows), count)
 			}
-			data, err := os.ReadFile(path) //nolint:gosec // Fixture paths are supplied by local tests, not external input.
+			data, err := os.ReadFile(filepath.Clean(path))
 			if err != nil {
 				t.Fatal(err)
 			}
