@@ -89,3 +89,11 @@
 | `tools/oracle/` | The definitions (`oracle.py`) and the fixture generator |
 | `spec/` | One spec per function group |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C export is a caller-owned detail pointer; null is allowed.
+`rm_qmc_error_kind`, `rm_qmc_error_kind_name` and `rm_qmc_version` have no detail argument.
+Carry errors as `Fault`; each export ends with `finish`, after panic catching.
+Check nulls, convert, call the core, write successful outputs, then write details and return.
+The code identifies the C argument; `field` preserves the core name.
+Use one detail struct per call in progress; the library stores no error state.
