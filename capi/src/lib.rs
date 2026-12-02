@@ -113,7 +113,7 @@ pub extern "C" fn rm_qmc_error_kind_name(code: i32) -> *const c_char {
 static VERSION: [u8; ricemath_qmc::VERSION.len() + 1] = const {
     let mut bytes = [0; ricemath_qmc::VERSION.len() + 1];
     let mut source = ricemath_qmc::VERSION.as_bytes();
-    let mut target = bytes.as_mut_slice();
+    let mut target: &mut [u8] = &mut bytes;
     while let (Some((first, rest)), Some((slot, remaining))) =
         (source.split_first(), target.split_first_mut())
     {
