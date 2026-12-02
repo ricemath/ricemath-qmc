@@ -350,6 +350,183 @@ int_fn!("Mix a 64-bit integer.", rm_qmc_mix64, ricemath_qmc::hash::mix64, (x: u6
 int_fn!("Compute a dimension seed.", rm_qmc_dimension_seed, ricemath_qmc::hash::dimension_seed, (seed: u64, j: usize), u64);
 int_fn!("Owen scramble a fixed-point coordinate.", rm_qmc_owen_scramble_u64, ricemath_qmc::owen::owen_scramble_u64, (x: u64, seed: u64), u64);
 float_point!("Write a Halton point.", rm_qmc_halton_point, rm_qmc_halton_point_f32, ricemath_qmc::halton::halton_point, (n: u64));
+macro_rules! int_point {
+    ($doc:literal, $name:ident, $core:path, ($($arg:ident: $ty:ty),*)) => {
+        float_point!(@one $doc, $name, $core, ($($arg: $ty),*), u64);
+    };
+}
+float_fn!("Write a scrambled radical inverse in [0, 1). C arguments follow Rust order, then out and detail.", rm_qmc_scrambled_radical_inverse, rm_qmc_scrambled_radical_inverse_f32, ricemath_qmc::permuted::scrambled_radical_inverse, (n: u64, base: u32, seed: u64));
+float_point!("Write a scrambled Halton point in [0, 1). C order is n, seed, out, out_len, detail.", rm_qmc_scrambled_halton_point, rm_qmc_scrambled_halton_point_f32, ricemath_qmc::permuted::scrambled_halton_point, (n: u64, seed: u64));
+float_point!("Write a leaped Halton point in [0, 1). C order is n, leap, out, out_len, detail.", rm_qmc_leaped_halton_point, rm_qmc_leaped_halton_point_f32, ricemath_qmc::permuted::leaped_halton_point, (n: u64, leap: u64));
+float_point!("Write an Owen-scrambled Sobol point in [0, 1). C order is n, seed, out, out_len, detail.", rm_qmc_owen_sobol_point, rm_qmc_owen_sobol_point_f32, ricemath_qmc::owen_sobol::owen_sobol_point, (n: u64, seed: u64));
+float_point!("Write a Hammersley point in [0, 1). C order is i, n_points, out, out_len, detail.", rm_qmc_hammersley_point, rm_qmc_hammersley_point_f32, ricemath_qmc::batch::hammersley_point, (i: u64, n_points: u64));
+float_point!("Write Halton points in [0, 1), row by row. C order is start, dim, out, out_len, detail; out_len is point count times dim.", rm_qmc_halton_points, rm_qmc_halton_points_f32, ricemath_qmc::batch::halton_points, (start: u64, dim: usize));
+int_point!("Write a Korobov generator. C order is a, n_points, out, out_len, detail (Rust order with the slice as pointer and length).", rm_qmc_korobov_generator, ricemath_qmc::lattice::korobov_generator, (a: u64, n_points: u64));
+const LATTICE_INPUTS: &[&str] = &[
+    "n",
+    "n_points",
+    "generator",
+    "generator_len",
+    "out",
+    "out_len",
+];
+const SHIFTED_INPUTS: &[&str] = &[
+    "n",
+    "n_points",
+    "generator",
+    "generator_len",
+    "shift",
+    "shift_len",
+    "out",
+    "out_len",
+];
+fn lattice<T: ricemath_qmc::Float>(
+    n: u64,
+    n_points: u64,
+    generator: &[u64],
+    out: *mut T,
+    out_len: usize,
+) -> Result<(), Fault> {
+    run_point(out, out_len, 4, LATTICE_INPUTS, |slice| {
+        ricemath_qmc::lattice::lattice_point(n, n_points, generator, slice)
+    })
+}
+fn shifted_lattice<T: ricemath_qmc::Float>(
+    n: u64,
+    n_points: u64,
+    generator: &[u64],
+    shift: &[T],
+    out: *mut T,
+    out_len: usize,
+) -> Result<(), Fault> {
+    run_point(out, out_len, 6, SHIFTED_INPUTS, |slice| {
+        ricemath_qmc::lattice::shifted_lattice_point(n, n_points, generator, shift, slice)
+    })
+}
+/// Write a lattice point, with coordinates in `[0, 1)`.
+/// C arguments follow Rust order; each slice becomes a pointer and length, followed by detail.
+/// # Safety
+/// Input pointers are null or aligned, readable slices of their stated lengths in one allocation,
+/// at most `isize::MAX` bytes. A non-null pointer is required even at length zero.
+/// `out` is null or exclusive aligned writable storage for `out_len` elements in one allocation,
+/// at most `isize::MAX` bytes, and does not overlap inputs, including at length zero.
+/// `detail` is null or aligned writable storage for one struct, overlapping no other argument.
+/// Use one detail struct per call in progress; this is not checked.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_qmc_lattice_point(
+    n: u64,
+    n_points: u64,
+    generator: *const u64,
+    generator_len: usize,
+    out: *mut f64,
+    out_len: usize,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
+    let result = if generator.is_null() {
+        Err(null_fault(2, LATTICE_INPUTS))
+    } else {
+        // SAFETY: the caller guarantees aligned readable input storage of the stated length.
+        let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
+        lattice(n, n_points, generator, out, out_len)
+    };
+    finish(result, detail)
+}
+/// Write a lattice point, with coordinates in `[0, 1)`.
+/// C arguments follow Rust order; each slice becomes a pointer and length, followed by detail.
+/// # Safety
+/// Input pointers are null or aligned, readable slices of their stated lengths in one allocation,
+/// at most `isize::MAX` bytes. A non-null pointer is required even at length zero.
+/// `out` is null or exclusive aligned writable storage for `out_len` elements in one allocation,
+/// at most `isize::MAX` bytes, and does not overlap inputs, including at length zero.
+/// `detail` is null or aligned writable storage for one struct, overlapping no other argument.
+/// Use one detail struct per call in progress; this is not checked.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_qmc_lattice_point_f32(
+    n: u64,
+    n_points: u64,
+    generator: *const u64,
+    generator_len: usize,
+    out: *mut f32,
+    out_len: usize,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
+    let result = if generator.is_null() {
+        Err(null_fault(2, LATTICE_INPUTS))
+    } else {
+        // SAFETY: the caller guarantees aligned readable input storage of the stated length.
+        let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
+        lattice(n, n_points, generator, out, out_len)
+    };
+    finish(result, detail)
+}
+/// Write a shifted lattice point, with coordinates in `[0, 1)`.
+/// C arguments follow Rust order; each slice becomes a pointer and length, followed by detail.
+/// # Safety
+/// Input pointers are null or aligned, readable slices of their stated lengths in one allocation,
+/// at most `isize::MAX` bytes. A non-null pointer is required even at length zero.
+/// `out` is null or exclusive aligned writable storage for `out_len` elements in one allocation,
+/// at most `isize::MAX` bytes, and does not overlap inputs, including at length zero.
+/// `detail` is null or aligned writable storage for one struct, overlapping no other argument.
+/// Use one detail struct per call in progress; this is not checked.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_qmc_shifted_lattice_point(
+    n: u64,
+    n_points: u64,
+    generator: *const u64,
+    generator_len: usize,
+    shift: *const f64,
+    shift_len: usize,
+    out: *mut f64,
+    out_len: usize,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
+    let result = if generator.is_null() {
+        Err(null_fault(2, SHIFTED_INPUTS))
+    } else if shift.is_null() {
+        Err(null_fault(4, SHIFTED_INPUTS))
+    } else {
+        // SAFETY: the caller guarantees aligned readable input storage of the stated length.
+        let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
+        // SAFETY: the caller guarantees aligned readable shift storage of the stated length.
+        let shift = unsafe { core::slice::from_raw_parts(shift, shift_len) };
+        shifted_lattice(n, n_points, generator, shift, out, out_len)
+    };
+    finish(result, detail)
+}
+/// Write a shifted lattice point, with coordinates in `[0, 1)`.
+/// C arguments follow Rust order; each slice becomes a pointer and length, followed by detail.
+/// # Safety
+/// Input pointers are null or aligned, readable slices of their stated lengths in one allocation,
+/// at most `isize::MAX` bytes. A non-null pointer is required even at length zero.
+/// `out` is null or exclusive aligned writable storage for `out_len` elements in one allocation,
+/// at most `isize::MAX` bytes, and does not overlap inputs, including at length zero.
+/// `detail` is null or aligned writable storage for one struct, overlapping no other argument.
+/// Use one detail struct per call in progress; this is not checked.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_qmc_shifted_lattice_point_f32(
+    n: u64,
+    n_points: u64,
+    generator: *const u64,
+    generator_len: usize,
+    shift: *const f32,
+    shift_len: usize,
+    out: *mut f32,
+    out_len: usize,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
+    let result = if generator.is_null() {
+        Err(null_fault(2, SHIFTED_INPUTS))
+    } else if shift.is_null() {
+        Err(null_fault(4, SHIFTED_INPUTS))
+    } else {
+        // SAFETY: the caller guarantees aligned readable input storage of the stated length.
+        let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
+        // SAFETY: the caller guarantees aligned readable shift storage of the stated length.
+        let shift = unsafe { core::slice::from_raw_parts(shift, shift_len) };
+        shifted_lattice(n, n_points, generator, shift, out, out_len)
+    };
+    finish(result, detail)
+}
 /// Compute the exact radical inverse fraction.
 /// # Safety
 /// `out` must be null or aligned and exclusively writable for one fraction.
@@ -604,8 +781,8 @@ mod tests {
     );
     macro_rules! extended_point {
         ($t:ty, $f:ident, $core:ident, $len:expr, ($($arg:expr),*)) => {{
-            let mut actual = [-1.0 as $t; $len];
-            let mut expected = [0.0 as $t; $len];
+            let mut actual: [$t; $len] = [-1.0; $len];
+            let mut expected: [$t; $len] = [0.0; $len];
             ricemath_qmc::$core($($arg,)* &mut expected).unwrap();
             status!($f($($arg,)* actual.as_mut_ptr(), actual.len()) => 0);
             for (a, b) in actual.iter().zip(expected) {
@@ -639,8 +816,8 @@ mod tests {
                 for n in [3, 7] {
                     extended_point!($t, $ham, hammersley_point, 2, (n, 16));
                     extended_point!($t, $batch, halton_points, 6, (n - 3, 2));
-                    let mut actual = [-1.0 as $t; 2];
-                    let mut expected = [0.0 as $t; 2];
+                    let mut actual: [$t; 2] = [-1.0; 2];
+                    let mut expected: [$t; 2] = [0.0; 2];
                     ricemath_qmc::lattice_point(n, 89, &fib89, &mut expected).unwrap();
                     status!($lat(n, 89, fib89.as_ptr(), 2, actual.as_mut_ptr(), 2) => 0);
                     for (a, b) in actual.iter().zip(expected) {
@@ -655,7 +832,7 @@ mod tests {
                 out = -1.0;
                 status!($rad(5, 4, 1, &raw mut out) => 513);
                 assert_eq!(out, -1.0);
-                let mut actual = [-1.0 as $t; 7];
+                let mut actual: [$t; 7] = [-1.0; 7];
                 unchanged!(actual, $ham(16, 16, actual.as_mut_ptr(), 2) => 257);
                 unchanged!(actual, $batch(u64::MAX - 1, 2, actual.as_mut_ptr(), 6) => 257);
                 unchanged!(actual, $batch(0, 2, actual.as_mut_ptr(), 7) => 769);
