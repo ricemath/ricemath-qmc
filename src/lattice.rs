@@ -392,6 +392,59 @@ fn cbc_q<T: Float>(r: u64, n: u64) -> T {
     }
 }
 
+/// Evaluate the weighted squared L2 criterion of a caller supplied rank-1 lattice vector.
+///
+/// `e2 = -1 + sum_k prod_j (1 + weights[j] * q(k * (generator[j] mod n) mod n, n)) / n`.
+/// Products are formed in ascending dimension order and the sum in ascending point order.
+///
+/// # Usage
+///
+/// Score any rank-1 lattice vector with finite nonnegative dimension weights. `n_points`
+/// must be in `2..=2^20`; the vector and weights must have equal dimensions from 1 to
+/// [`crate::MAX_DIMENSION`].
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an invalid point count, empty or oversized vector,
+/// or nonfinite or negative weights. Returns [`Error::LengthMismatch`] when weights and
+/// generator have different lengths.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_qmc::lattice::lattice_criterion;
+/// let e2 = lattice_criterion(4, &[1, 3], &[1.0_f64, 0.25]).unwrap();
+/// assert!(e2 >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`cbc_generator`]: construct a vector minimizing this criterion.
+/// - [`lattice_point`]: evaluate points of a lattice rule.
+pub fn lattice_criterion<T: Float>(n_points: u64, generator: &[u64], weights: &[T]) -> Result<T, Error> {
+    if !(2..=1 << 20).contains(&n_points) {
+        return Err(Error::InvalidInput { name: "n_points", reason: "must be in 2..=2^20" });
+    }
+    if generator.is_empty() || generator.len() > crate::MAX_DIMENSION {
+        return Err(Error::InvalidInput { name: "generator", reason: "dimension must be in 1..=MAX_DIMENSION" });
+    }
+    if generator.len() != weights.len() {
+        return Err(Error::LengthMismatch { name: "weights", expected: generator.len(), got: weights.len() });
+    }
+    if weights.iter().any(|&w| !w.is_finite() || w < T::ZERO) {
+        return Err(Error::InvalidInput { name: "weights", reason: "must be finite and nonnegative" });
+    }
+    let mut sum = T::ZERO;
+    for k in 0..n_points {
+        let mut product = T::ONE;
+        for (&g, &weight) in generator.iter().zip(weights) {
+            product = product * (T::ONE + weight * cbc_q::<T>(k * (g % n_points) % n_points, n_points));
+        }
+        sum = sum + product;
+    }
+    Ok(sum / T::from_u64(n_points) - T::ONE)
+}
+
 fn cbc_score<T: Float>(n: u64, z: u64, work: &[T], prefix: (&[T], &[u64], usize)) -> (f64, f64) {
     let mut sum = 0.0;
     let mut scale = 0.0;
