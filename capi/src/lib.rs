@@ -356,12 +356,12 @@ macro_rules! int_point {
     };
 }
 float_fn!("Write a scrambled radical inverse in [0, 1). C arguments follow Rust order, then out and detail.", rm_qmc_scrambled_radical_inverse, rm_qmc_scrambled_radical_inverse_f32, ricemath_qmc::permuted::scrambled_radical_inverse, (n: u64, base: u32, seed: u64));
-float_point!("Write a scrambled Halton point in [0, 1). C order is n, seed, out, out_len, detail.", rm_qmc_scrambled_halton_point, rm_qmc_scrambled_halton_point_f32, ricemath_qmc::permuted::scrambled_halton_point, (n: u64, seed: u64));
-float_point!("Write a leaped Halton point in [0, 1). C order is n, leap, out, out_len, detail.", rm_qmc_leaped_halton_point, rm_qmc_leaped_halton_point_f32, ricemath_qmc::permuted::leaped_halton_point, (n: u64, leap: u64));
-float_point!("Write an Owen-scrambled Sobol point in [0, 1). C order is n, seed, out, out_len, detail.", rm_qmc_owen_sobol_point, rm_qmc_owen_sobol_point_f32, ricemath_qmc::owen_sobol::owen_sobol_point, (n: u64, seed: u64));
-float_point!("Write a Hammersley point in [0, 1). C order is i, n_points, out, out_len, detail.", rm_qmc_hammersley_point, rm_qmc_hammersley_point_f32, ricemath_qmc::batch::hammersley_point, (i: u64, n_points: u64));
-float_point!("Write Halton points in [0, 1), row by row. C order is start, dim, out, out_len, detail; out_len is point count times dim.", rm_qmc_halton_points, rm_qmc_halton_points_f32, ricemath_qmc::batch::halton_points, (start: u64, dim: usize));
-int_point!("Write a Korobov generator. C order is a, n_points, out, out_len, detail (Rust order with the slice as pointer and length).", rm_qmc_korobov_generator, ricemath_qmc::lattice::korobov_generator, (a: u64, n_points: u64));
+float_point!("Write a scrambled Halton point in [0, 1). C order is n, seed, out, `out_len`, detail.", rm_qmc_scrambled_halton_point, rm_qmc_scrambled_halton_point_f32, ricemath_qmc::permuted::scrambled_halton_point, (n: u64, seed: u64));
+float_point!("Write a leaped Halton point in [0, 1). C order is n, leap, out, `out_len`, detail.", rm_qmc_leaped_halton_point, rm_qmc_leaped_halton_point_f32, ricemath_qmc::permuted::leaped_halton_point, (n: u64, leap: u64));
+float_point!("Write an Owen-scrambled Sobol point in [0, 1). C order is n, seed, out, `out_len`, detail.", rm_qmc_owen_sobol_point, rm_qmc_owen_sobol_point_f32, ricemath_qmc::owen_sobol::owen_sobol_point, (n: u64, seed: u64));
+float_point!("Write a Hammersley point in [0, 1). C order is i, `n_points`, out, `out_len`, detail.", rm_qmc_hammersley_point, rm_qmc_hammersley_point_f32, ricemath_qmc::batch::hammersley_point, (i: u64, n_points: u64));
+float_point!("Write Halton points in [0, 1), row by row. C order is start, dim, out, `out_len`, detail; `out_len` is point count times dim.", rm_qmc_halton_points, rm_qmc_halton_points_f32, ricemath_qmc::batch::halton_points, (start: u64, dim: usize));
+int_point!("Write a Korobov generator. C order is a, `n_points`, out, `out_len`, detail (Rust order with the slice as pointer and length).", rm_qmc_korobov_generator, ricemath_qmc::lattice::korobov_generator, (a: u64, n_points: u64));
 const LATTICE_INPUTS: &[&str] = &[
     "n",
     "n_points",
@@ -407,7 +407,7 @@ fn shifted_lattice<T: ricemath_qmc::Float>(
 /// C arguments follow Rust order; each slice becomes a pointer and length, followed by detail.
 /// # Safety
 /// Input pointers are null or aligned, readable slices of their stated lengths in one allocation,
-/// at most `isize::MAX` bytes. A non-null pointer is required even at length zero.
+/// at most `isize::MAX` bytes. Null pointers return an error, also at length zero.
 /// `out` is null or exclusive aligned writable storage for `out_len` elements in one allocation,
 /// at most `isize::MAX` bytes, and does not overlap inputs, including at length zero.
 /// `detail` is null or aligned writable storage for one struct, overlapping no other argument.
@@ -424,6 +424,8 @@ pub unsafe extern "C" fn rm_qmc_lattice_point(
 ) -> i32 {
     let result = if generator.is_null() {
         Err(null_fault(2, LATTICE_INPUTS))
+    } else if out.is_null() {
+        Err(null_fault(4, LATTICE_INPUTS))
     } else {
         // SAFETY: the caller guarantees aligned readable input storage of the stated length.
         let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
@@ -435,7 +437,7 @@ pub unsafe extern "C" fn rm_qmc_lattice_point(
 /// C arguments follow Rust order; each slice becomes a pointer and length, followed by detail.
 /// # Safety
 /// Input pointers are null or aligned, readable slices of their stated lengths in one allocation,
-/// at most `isize::MAX` bytes. A non-null pointer is required even at length zero.
+/// at most `isize::MAX` bytes. Null pointers return an error, also at length zero.
 /// `out` is null or exclusive aligned writable storage for `out_len` elements in one allocation,
 /// at most `isize::MAX` bytes, and does not overlap inputs, including at length zero.
 /// `detail` is null or aligned writable storage for one struct, overlapping no other argument.
@@ -452,6 +454,8 @@ pub unsafe extern "C" fn rm_qmc_lattice_point_f32(
 ) -> i32 {
     let result = if generator.is_null() {
         Err(null_fault(2, LATTICE_INPUTS))
+    } else if out.is_null() {
+        Err(null_fault(4, LATTICE_INPUTS))
     } else {
         // SAFETY: the caller guarantees aligned readable input storage of the stated length.
         let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
@@ -463,7 +467,7 @@ pub unsafe extern "C" fn rm_qmc_lattice_point_f32(
 /// C arguments follow Rust order; each slice becomes a pointer and length, followed by detail.
 /// # Safety
 /// Input pointers are null or aligned, readable slices of their stated lengths in one allocation,
-/// at most `isize::MAX` bytes. A non-null pointer is required even at length zero.
+/// at most `isize::MAX` bytes. Null pointers return an error, also at length zero.
 /// `out` is null or exclusive aligned writable storage for `out_len` elements in one allocation,
 /// at most `isize::MAX` bytes, and does not overlap inputs, including at length zero.
 /// `detail` is null or aligned writable storage for one struct, overlapping no other argument.
@@ -484,6 +488,8 @@ pub unsafe extern "C" fn rm_qmc_shifted_lattice_point(
         Err(null_fault(2, SHIFTED_INPUTS))
     } else if shift.is_null() {
         Err(null_fault(4, SHIFTED_INPUTS))
+    } else if out.is_null() {
+        Err(null_fault(6, SHIFTED_INPUTS))
     } else {
         // SAFETY: the caller guarantees aligned readable input storage of the stated length.
         let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
@@ -497,7 +503,7 @@ pub unsafe extern "C" fn rm_qmc_shifted_lattice_point(
 /// C arguments follow Rust order; each slice becomes a pointer and length, followed by detail.
 /// # Safety
 /// Input pointers are null or aligned, readable slices of their stated lengths in one allocation,
-/// at most `isize::MAX` bytes. A non-null pointer is required even at length zero.
+/// at most `isize::MAX` bytes. Null pointers return an error, also at length zero.
 /// `out` is null or exclusive aligned writable storage for `out_len` elements in one allocation,
 /// at most `isize::MAX` bytes, and does not overlap inputs, including at length zero.
 /// `detail` is null or aligned writable storage for one struct, overlapping no other argument.
@@ -518,6 +524,8 @@ pub unsafe extern "C" fn rm_qmc_shifted_lattice_point_f32(
         Err(null_fault(2, SHIFTED_INPUTS))
     } else if shift.is_null() {
         Err(null_fault(4, SHIFTED_INPUTS))
+    } else if out.is_null() {
+        Err(null_fault(6, SHIFTED_INPUTS))
     } else {
         // SAFETY: the caller guarantees aligned readable input storage of the stated length.
         let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
