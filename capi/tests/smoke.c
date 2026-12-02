@@ -19,7 +19,7 @@ static void range##S(const T *values, size_t len) \
 } \
 static void test##S(void) \
 { \
-    T out = 0; T point[8] = {0}; T batch[32] = {0}; T shift[2] = {(T)0.5, (T)0.5}; \
+    T out = 0; T point[8] = {0}; T batch[32] = {0}; const T shift[2] = {(T)0.5, (T)0.5}; \
     const T half[1] = {(T)0.5}; const uint64_t generator[2] = {1, 3}; \
     CALL(rm_qmc_van_der_corput##S(1, &out, NULL)); CHECK(out == (T)0.5); \
     CALL(rm_qmc_radical_inverse##S(5, 2, &out, NULL)); CHECK(out == (T)0.625); \
