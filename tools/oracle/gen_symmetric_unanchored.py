@@ -58,7 +58,7 @@ def exact(pts: list[list[float]]) -> tuple[Fraction, Fraction]:
 def cross(pts: list[list[float]]) -> tuple[float, float]:
     """Route X uses vectorized float64 kernels and NumPy reductions."""
     p = np.array(pts, dtype=np.float64)
-    n, dim = p.shape
+    _n, dim = p.shape
     a, b = p[:, None, :], p[None, :, :]
     symmetric = ((4 / 3) ** dim - 2 * np.prod(1 + 2 * p * (1 - p), axis=1).mean()
                  + 2 ** dim * np.prod(1 - np.abs(a - b), axis=2).mean())
@@ -83,8 +83,9 @@ def mirror(pts: list[list[float]], kind: str) -> tuple[float, float]:
             c2 = c2 * dt(2 if index == 0 else 1)
         s1 = np.cumsum(np.cumprod(f, axis=1, dtype=dt)[:, -1], dtype=dt)[-1]
         s2 = np.cumsum(np.cumprod(g, axis=2, dtype=dt)[:, :, -1].ravel(), dtype=dt)[-1]
-        values.append(float((t1 - (dt(2) / dt(n)) * s1)
-                            + (c2 / (dt(n) * dt(n))) * s2))
+        pair_term = ((c2 / (dt(n) * dt(n))) * s2 if index == 0
+                     else s2 / (dt(n) * dt(n)))
+        values.append(float((t1 - (dt(2) / dt(n)) * s1) + pair_term))
     return values[0], values[1]
 
 

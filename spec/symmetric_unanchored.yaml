@@ -1,0 +1,33 @@
+name: symmetric_unanchored
+module: discrepancy
+status: implemented
+row: QMC-SYMMETRIC-AND-UNANCHORED-DISCREPANCY
+functions: [symmetric_discrepancy_squared, unanchored_discrepancy_squared]
+signatures: |
+  pub fn symmetric_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
+  pub fn unanchored_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
+summary: "Squares of the symmetric and unanchored L2 discrepancies"
+fixture: ../data/symmetric_unanchored.tsv symmetric_discrepancy_squared
+formula: |
+  Symmetric: ((4/3)^dim - (2/n)*s1) + (2^dim/(n*n))*s2;
+  f(x)=1+2*x-2*x*x, g(a,b)=1-|a-b|.
+  Unanchored: ((1/12)^dim - (2/n)*s1) + s2/(n*n);
+  f(x)=x*(1-x)/2, g(a,b)=min(a,b)-a*b.
+  s1=sum_i prod_k f(x_ik); s2=sum_i sum_j prod_k g(x_ik,x_jk).
+  All operations in T, in index order; powers by repeated multiplication from one.
+range_note: "Check dim >= 1, positive length multiple of dim, then finite coordinates in [0,1]. No allocation; O(n*n*dim) work; no size limit. Tiny negative results from roundoff are not clamped."
+citations:
+  - source: "Hickernell (1998)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Exact fractions on represented inputs; replay_f64_and_properties and replay_f32_and_properties replay every row including errors."
+    test: tests/symmetric_unanchored.rs
+  - route: X
+    what: "Independent NumPy float64 reductions checked against O; ordered f32/f64 mirrors measure k >= 16. Halton, Sobol, lattice, seeded uniform and boundary sets."
+    test: tests/symmetric_unanchored.rs
+  - route: P
+    what: "Both replay tests check nonnegativity within the row bound and symmetric reflection; unanchored_single_point_is_one_twelfth checks 257 coordinates in both types. Tests finish under one minute; no whole-board reads or Petri changes."
+    test: tests/symmetric_unanchored.rs
+types: [f32, f64]

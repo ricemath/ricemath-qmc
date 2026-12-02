@@ -4,7 +4,9 @@ use ricemath_qmc::{Error, Float, halton_point, lattice_point, sobol_point};
 
 fn points<T: Float>(set: &str, n: u32, dim: usize) -> Vec<T> {
     let mut p = vec![T::ZERO; usize::try_from(n).unwrap() * dim];
-    let generators: Vec<_> = (0..dim).map(|j| 2 * u64::try_from(j).unwrap() + 1).collect();
+    let generators: Vec<_> = (0..dim)
+        .map(|j| 2 * u64::try_from(j).unwrap() + 1)
+        .collect();
     let mut seed = 42_u32;
     for (i, row) in p.chunks_mut(dim).enumerate() {
         let index = u64::try_from(i).unwrap();
@@ -29,7 +31,10 @@ fn points<T: Float>(set: &str, n: u32, dim: usize) -> Vec<T> {
 
 fn replay<T: Float>(data: &str) {
     let (mut rows, mut errors) = (0, 0);
-    for line in data.lines().filter(|s| !s.starts_with('#') && !s.starts_with("function")) {
+    for line in data
+        .lines()
+        .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
+    {
         let cols: Vec<_> = line.split_whitespace().collect();
         assert_eq!(cols.len(), 6, "{line}");
         let run = match cols[0] {
@@ -50,7 +55,9 @@ fn replay<T: Float>(data: &str) {
                 "negative_infinity" => (vec![T::from_f64(f64::NEG_INFINITY)], 1, "points"),
                 _ => panic!("unknown error"),
             };
-            assert!(matches!(run(&p, dim), Err(Error::InvalidInput { name: got, .. }) if got == name));
+            assert!(
+                matches!(run(&p, dim), Err(Error::InvalidInput { name: got, .. }) if got == name)
+            );
             errors += 1;
             continue;
         }
@@ -68,11 +75,14 @@ fn replay<T: Float>(data: &str) {
         if cols[0] == "symmetric_discrepancy_squared" {
             let reflected: Vec<_> = p.iter().map(|&x| T::ONE - x).collect();
             let z = run(&reflected, dim).unwrap().to_f64();
-            assert!((y - z).abs() <= 2.0 * bound, "reflection: {line}: {y} vs {z}");
+            assert!(
+                (y - z).abs() <= 2.0 * bound,
+                "reflection: {line}: {y} vs {z}"
+            );
         }
         rows += 1;
     }
-    assert_eq!((rows, errors), (230, 18));
+    assert_eq!((rows, errors), (290, 18));
 }
 
 #[test]
