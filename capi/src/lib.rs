@@ -356,7 +356,7 @@ macro_rules! int_point {
     };
 }
 float_fn!("Write a scrambled radical inverse in [0, 1). C arguments follow Rust order, then out and detail.", rm_qmc_scrambled_radical_inverse, rm_qmc_scrambled_radical_inverse_f32, ricemath_qmc::permuted::scrambled_radical_inverse, (n: u64, base: u32, seed: u64));
-float_point!("Write a scrambled Halton point in [0, 1). C order is n, seed, out, `out_len`, detail.", rm_qmc_scrambled_halton_point, rm_qmc_scrambled_halton_point_f32, ricemath_qmc::permuted::scrambled_halton_point, (n: u64, seed: u64));
+float_point!("Write a scrambled Halton point in [0, 1). C order is n, seed, out, `out_len`, detail.", rm_qmc_scrambled_halton_point, rm_qmc_scrambled_halton_point_f32, ricemath_qmc::owen_sobol::owen_sobol_point, (n: u64, seed: u64));
 float_point!("Write a leaped Halton point in [0, 1). C order is n, leap, out, `out_len`, detail.", rm_qmc_leaped_halton_point, rm_qmc_leaped_halton_point_f32, ricemath_qmc::permuted::leaped_halton_point, (n: u64, leap: u64));
 float_point!("Write an Owen-scrambled Sobol point in [0, 1). C order is n, seed, out, `out_len`, detail.", rm_qmc_owen_sobol_point, rm_qmc_owen_sobol_point_f32, ricemath_qmc::owen_sobol::owen_sobol_point, (n: u64, seed: u64));
 float_point!("Write a Hammersley point in [0, 1). C order is i, `n_points`, out, `out_len`, detail.", rm_qmc_hammersley_point, rm_qmc_hammersley_point_f32, ricemath_qmc::batch::hammersley_point, (i: u64, n_points: u64));

@@ -80,11 +80,7 @@ mod tests {
                             for offset in 0..baseline.len() {
                                 let i =
                                     (offset + thread * baseline.len() / 4 + round) % baseline.len();
-                                assert_eq!(
-                                    run(i),
-                                    baseline[i],
-                                    "thread {thread}, round {round}, call {i}"
-                                );
+                                assert_eq!(run(i), baseline[i], "call {i}");
                             }
                         }
                     });
@@ -116,9 +112,5 @@ mod tests {
         // SAFETY: successful initialization wrote the entire table.
         let table = unsafe { table.assume_init() };
         concurrent! { calls.len() + 256, |i| if i < calls.len() { run(&calls[i], &cases, &sets) } else { sobol(&table, u64::try_from(i - calls.len()).unwrap()) } }
-        eprintln!(
-            "{} fixture calls and 256 shared-table calls per round; 4 threads, 3 rounds",
-            calls.len()
-        );
     }
 }
