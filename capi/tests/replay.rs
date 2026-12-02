@@ -121,11 +121,19 @@ mod tests {
             failures.push(format!("{r:?}: code={code}, detail={d:?}"));
         }
     }
+    macro_rules! normalize {
+        ($v:expr, []) => {
+            Ok($v)
+        };
+        ($v:expr, [?]) => {
+            $v
+        };
+    }
     macro_rules! scalar {
     ($r:ident, $f:ident, $t:ty, $module:ident::$fun:ident $(::<$generic:ty>)? [$($fallible:tt)?] $(=> $convert:ident)?, $c:expr, ($($name:ident = $arg:expr),*)) => {
         if $r["function"] == stringify!($fun) {
-            let result: Result<$t, Error> = (|| Ok($($convert)?(q::$module::$fun$(::<$generic>)?($($arg),*)$($fallible)?)))();
-            let result = result.map(|v| vec![v]);
+            let result: Result<_, Error> = normalize!(q::$module::$fun$(::<$generic>)?($($arg),*), [$($fallible)?]);
+            let result = result.map(|v| vec![$($convert)?(v)]);
             check($r, &[$(stringify!($name),)* "out"], result, 1, |o, d| {
                 // SAFETY: outputs and detail are exclusive aligned live storage.
                 unsafe { ($c)($($arg,)* o.as_mut_ptr(), d) }
@@ -135,24 +143,16 @@ mod tests {
     };
 }
     macro_rules! point {
-    ($r:ident, $f:ident, $t:ty, $module:ident::$fun:ident, $c:expr, $len:expr, ($($name:ident = $arg:expr),*)) => {
+        ($r:ident, $f:ident, $t:ty, $module:ident::$fun:ident, $c:expr, $len:expr, ($($name:ident = $arg:expr),*)) => {
+            slices!($r, $f, $t, $module::$fun, $c, $len, ($($arg),*), ($($arg),*), &[$(stringify!($name),)* "out", "out_len"]);
+        };
+    }
+    macro_rules! slices {
+    ($r:ident, $f:ident, $t:ty, $module:ident::$fun:ident, $c:expr, $len:expr, ($($arg:expr),*), ($($carg:expr),*), $inputs:expr) => {
         if $r["function"] == stringify!($fun) {
             let mut out = vec![<$t>::marker(); $len];
             let result = q::$module::$fun($($arg,)* &mut out).map(|()| out);
-            check($r, &[$(stringify!($name),)* "out", "out_len"], result, $len, |o, d| {
-                // SAFETY: outputs and detail are exclusive aligned live storage.
-                unsafe { ($c)($($arg,)* o.as_mut_ptr(), o.len(), d) }
-            }, $f);
-            return;
-        }
-    };
-}
-    macro_rules! slices {
-    ($r:ident, $f:ident, $t:ty, $module:ident::$fun:ident, $c:expr, ($($arg:expr),*), ($($carg:expr),*), $inputs:expr) => {
-        if $r["function"] == stringify!($fun) {
-            let mut out = vec![<$t>::marker(); size($r, "dim")];
-            let result = q::$module::$fun($($arg,)* &mut out).map(|()| out);
-            check($r, $inputs, result, size($r, "dim"), |o, d| {
+            check($r, $inputs, result, $len, |o, d| {
                 // SAFETY: inputs are live readable slices, outputs and detail are exclusive.
                 unsafe { ($c)($($carg,)* o.as_mut_ptr(), o.len(), d) }
             }, $f);
@@ -213,8 +213,8 @@ mod tests {
             let case = cases.iter().find(|c| Some(&c["case"]) == r.get("case"));
             let g: Vec<u64> = case.map_or_else(Vec::new, |c| list(c["generator"]));
             let s: Vec<$t> = case.filter(|c| c["shift"] != "-").map_or_else(Vec::new, |c| list(c["shift"]));
-            slices! { r, f, $t, lattice::lattice_point, $pick!(rm_qmc_lattice_point, rm_qmc_lattice_point_f32), (n, a, &g), (n, a, g.as_ptr(), g.len()), &[ "n", "n_points", "generator", "generator_len", "out", "out_len" ] };
-            slices! { r, f, $t, lattice::shifted_lattice_point, $pick!( rm_qmc_shifted_lattice_point, rm_qmc_shifted_lattice_point_f32 ), (n, a, &g, &s), (n, a, g.as_ptr(), g.len(), s.as_ptr(), s.len()), &[ "n", "n_points", "generator", "generator_len", "shift", "shift_len", "out", "out_len" ] };
+            slices! { r, f, $t, lattice::lattice_point, $pick!(rm_qmc_lattice_point, rm_qmc_lattice_point_f32), dim, (n, a, &g), (n, a, g.as_ptr(), g.len()), &[ "n", "n_points", "generator", "generator_len", "out", "out_len" ] };
+            slices! { r, f, $t, lattice::shifted_lattice_point, $pick!( rm_qmc_shifted_lattice_point, rm_qmc_shifted_lattice_point_f32 ), dim, (n, a, &g, &s), (n, a, g.as_ptr(), g.len(), s.as_ptr(), s.len()), &[ "n", "n_points", "generator", "generator_len", "shift", "shift_len", "out", "out_len" ] };
             let p: Vec<$t> = rows(include_str!("../../tests/fixtures/sets.tsv")).iter().filter(|p| Some(&p["set"]) == r.get("set")).flat_map(|p| list::<$t>(p["point"])).collect();
             disc! { r, f, $t, discrepancy::l2_star_discrepancy_squared, $pick!( rm_qmc_l2_star_discrepancy_squared, rm_qmc_l2_star_discrepancy_squared_f32 ), p };
             disc! { r, f, $t, discrepancy::centered_discrepancy_squared, $pick!( rm_qmc_centered_discrepancy_squared, rm_qmc_centered_discrepancy_squared_f32 ), p };
@@ -281,81 +281,44 @@ mod tests {
         }
         2 + usize::from(batch && file != "integers.tsv")
     }
-    macro_rules! replay_file {
-        ($name:literal, $count:expr, $errors:expr, $functions:expr, $run:ident, $failures:ident, $table_calls:ident) => {{
-            let text = include_str!(concat!("../../tests/fixtures/", $name));
-            let groups = if $name.starts_with("discrepancy") {
-                rows(text)
-            } else {
-                calls(text)
-            };
-            let mut minima = BTreeMap::new();
-            for r in groups
-                .iter()
-                .filter(|r| eligible(r) && r["function"] == "sobol_point")
-            {
-                minima
-                    .entry(size(r, "dim"))
-                    .and_modify(|v: &mut u64| *v = (*v).min(integer(r, "n")))
-                    .or_insert(integer(r, "n"));
-            }
-            let mut batch_dims = BTreeSet::new();
-            for r in &groups {
-                let before = $failures.len();
-                $run(r, &mut $failures);
-                if $failures.len() > before {
-                    let last = $failures.last_mut().unwrap();
-                    *last = format!("{}: {last}", $name);
+    macro_rules! replay_files {
+        ($($test:ident: $name:literal, $count:expr, $errors:expr, $functions:expr, $run:ident;)*) => {$(
+            #[test]
+            fn $test() {
+                let text = include_str!(concat!("../../tests/fixtures/", $name));
+                let groups = if $name.starts_with("discrepancy") { rows(text) } else { calls(text) };
+                let (mut failures, mut table_calls) = (Vec::new(), 0);
+                let mut minima = BTreeMap::new();
+                for r in groups.iter().filter(|r| eligible(r) && r["function"] == "sobol_point") {
+                    minima.entry(size(r, "dim")).and_modify(|v: &mut u64| *v = (*v).min(integer(r, "n"))).or_insert(integer(r, "n"));
                 }
-                if eligible(r) {
-                    let batch = minima.get(&size(r, "dim")) == Some(&integer(r, "n"))
-                        && batch_dims.insert(size(r, "dim"));
-                    $table_calls += tables(r, $name, batch, &mut $failures);
+                let mut batch_dims = BTreeSet::new();
+                for r in &groups {
+                    $run(r, &mut failures);
+                    if eligible(r) {
+                        let batch = minima.get(&size(r, "dim")) == Some(&integer(r, "n")) && batch_dims.insert(size(r, "dim"));
+                        table_calls += tables(r, $name, batch, &mut failures);
+                    }
                 }
+                let actual_errors = groups.iter().filter(|r| r.get("error").is_some_and(|e| *e != "-")).count();
+                let names: BTreeSet<_> = groups.iter().map(|r| r["function"]).collect();
+                assert_eq!((groups.len(), actual_errors, names.len()), ($count, $errors, $functions), "{}", $name);
+                eprintln!("{}: {} calls, {actual_errors} errors, {table_calls} table calls; functions: {names:?}", $name, groups.len());
+                let shown = failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n");
+                assert!(failures.is_empty(), "{}: {} differences:\n{shown}", $name, failures.len());
             }
-            let actual_errors = groups
-                .iter()
-                .filter(|r| r.get("error").is_some_and(|e| *e != "-"))
-                .count();
-            let names: BTreeSet<_> = groups.iter().map(|r| r["function"]).collect();
-            assert_eq!(
-                (groups.len(), actual_errors, names.len()),
-                ($count, $errors, $functions),
-                "{}",
-                $name
-            );
-            eprintln!(
-                "{}: {} calls, {actual_errors} errors; functions: {names:?}",
-                $name,
-                groups.len()
-            );
-        }};
+        )*};
     }
     fn eligible(r: &Row) -> bool {
         matches!(r["function"], "sobol_point" | "sobol_point_u64")
             && r["error"] == "-"
             && size(r, "dim") <= 64
     }
-    #[test]
-    fn replay() {
-        let mut failures = Vec::new();
-        let mut table_calls = 0;
-        replay_file! { "points.tsv", 1361, 29, 14, float64, failures, table_calls }
-        replay_file! { "points_f32.tsv", 1361, 29, 14, float32, failures, table_calls }
-        replay_file! { "integers.tsv", 461, 6, 7, integers, failures, table_calls }
-        replay_file! { "discrepancy.tsv", 48, 0, 4, float64, failures, table_calls }
-        replay_file! { "discrepancy_f32.tsv", 48, 0, 4, float32, failures, table_calls }
-        eprintln!("Sobol table calls: {table_calls}");
-        let shown = failures
-            .iter()
-            .take(20)
-            .cloned()
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert!(
-            failures.is_empty(),
-            "{} differences:\n{shown}",
-            failures.len()
-        );
+    replay_files! {
+        points: "points.tsv", 1361, 29, 14, float64;
+        points_f32: "points_f32.tsv", 1361, 29, 14, float32;
+        integers_fixture: "integers.tsv", 461, 6, 7, integers;
+        discrepancy: "discrepancy.tsv", 48, 0, 4, float64;
+        discrepancy_f32: "discrepancy_f32.tsv", 48, 0, 4, float32;
     }
 }
