@@ -238,7 +238,7 @@ mod tests {
     macro_rules! status {
         ($f:ident($($a:expr),* $(,)?) => $code:expr) => {
             // SAFETY: each test supplies exclusive aligned local storage or a checked null pointer.
-            assert_eq!(unsafe { $f($($a),*) }, $code);
+            assert_eq!(unsafe { $f($($a,)* ptr::null_mut()) }, $code);
         };
     }
     macro_rules! scalar {
@@ -353,10 +353,130 @@ mod tests {
     fn panics_return_status_and_keep_scalar_output() {
         let mut marker = 42;
         let fail = || -> Result<i32, Error> { panic!("test") };
-        assert_eq!(run(&raw mut marker, 0, &[], fail), RM_QMC_PANIC);
+        let mut detail = dirty_detail();
+        assert_eq!(finish(run(&raw mut marker, 0, &[], fail), &raw mut detail), RM_QMC_PANIC);
+        check_detail(&detail, 4, "", "the library had an internal error");
         assert_eq!(marker, 42);
         let code = run_point(&raw mut marker, 1, 0, &[], |_| panic!("test"));
-        assert_eq!(code, RM_QMC_PANIC);
+        assert_eq!(finish(code, &raw mut detail), RM_QMC_PANIC);
+        check_detail(&detail, 4, "", "the library had an internal error");
         assert_eq!(marker, 42);
     }
+    fn dirty_detail() -> RmQmcErrorDetail {
+        RmQmcErrorDetail { code: -1, set: u32::MAX, expected: 99, found: 99, index: 99,
+            expected_value: 99.0, found_value: 99.0, field: [1; 32], reason: [1; 128] }
+    }
+    fn check_text(actual: &[c_char], expected: &str) {
+        let mut bytes = actual.iter().map(|b| b.to_ne_bytes()[0]);
+        for b in expected.bytes() { assert_eq!(bytes.next(), Some(b)); }
+        assert!(bytes.all(|b| b == 0));
+    }
+    fn check_detail(d: &RmQmcErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        check_text(&d.field, field);
+        check_text(&d.reason, reason);
+        assert_eq!((d.index, d.expected_value, d.found_value), (0, 0.0, 0.0));
+        if d.set == 0 { assert_eq!((d.expected, d.found), (0, 0)); }
+    }
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmQmcErrorDetail>(), 208);
+        assert_eq!([
+            offset_of!(RmQmcErrorDetail, code), offset_of!(RmQmcErrorDetail, set),
+            offset_of!(RmQmcErrorDetail, expected), offset_of!(RmQmcErrorDetail, found),
+            offset_of!(RmQmcErrorDetail, index), offset_of!(RmQmcErrorDetail, expected_value),
+            offset_of!(RmQmcErrorDetail, found_value), offset_of!(RmQmcErrorDetail, field),
+            offset_of!(RmQmcErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_QMC_DETAIL_EXPECTED, RM_QMC_DETAIL_FOUND, RM_QMC_DETAIL_INDEX,
+            RM_QMC_DETAIL_EXPECTED_VALUE, RM_QMC_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    macro_rules! detail_call {
+        ($d:ident, $f:ident($($a:expr),*) => $code:expr, $field:expr, $reason:expr) => {
+            $d = dirty_detail();
+            // SAFETY: local outputs and detail are exclusive, aligned, and do not overlap.
+            assert_eq!(unsafe { $f($($a,)* &raw mut $d) }, $code);
+            check_detail(&$d, $code, $field, $reason);
+            assert_eq!($d.set, 0);
+            status!($f($($a),*) => $code);
+        };
+    }
+    macro_rules! detail_float_tests {
+        ($name:ident, $t:ty, $rad:ident, $halton:ident) => {
+            #[test]
+            fn $name() {
+                let mut d;
+                let mut out: $t = -1.0;
+                detail_call!(d, $rad(5, 1, &raw mut out) => 513, "base", "must be at least 2");
+                assert_eq!(out, -1.0);
+                detail_call!(d, $halton(5, &raw mut out, 0) => 513, "out",
+                    "the length (the dimension) must be 1 to the maximum dimension");
+                assert_eq!(out, -1.0);
+                detail_call!(d, $rad(5, 1, ptr::null_mut()) => 771, "out", "the pointer is null");
+                detail_call!(d, $halton(5, ptr::null_mut(), 0) => 515, "out", "the pointer is null");
+                // SAFETY: output and detail are aligned exclusive local values.
+                assert_eq!(unsafe { $rad(5, 2, &raw mut out, &raw mut d) }, 0);
+                check_detail(&d, 0, "", "");
+                assert_eq!(d.set, 0);
+            }
+        };
+    }
+    detail_float_tests!(details_f64, f64, rm_qmc_radical_inverse, rm_qmc_halton_point);
+    detail_float_tests!(details_f32, f32, rm_qmc_radical_inverse_f32, rm_qmc_halton_point_f32);
+    #[test]
+    fn prime_detail() {
+        let mut d;
+        let mut out = 99;
+        detail_call!(d, rm_qmc_nth_prime(1000, &raw mut out) => 257, "j", "must be below MAX_DIMENSION");
+        assert_eq!(out, 99);
+    }
+    #[test]
+    fn core_fault_details() {
+        for (name, expected, got, inputs, code) in [
+            ("generator", 2, 3, &["n", "n_points", "generator", "generator_len", "out", "out_len"][..], 770),
+            ("out", 0, 9, &["table", "start", "count", "out", "out_len"][..], 1026),
+        ] {
+            let d = fault_of(&Error::LengthMismatch { name, expected, got }, inputs).detail();
+            check_detail(&d, code, name, "");
+            assert_eq!((d.expected, d.found, d.set), (u64::try_from(expected).unwrap(), u64::try_from(got).unwrap(), 3));
+        }
+        let d = fault_of(&Error::InvalidInput { name: "base", reason: "must be at least 2" }, &["n", "base", "out"]).detail();
+        check_detail(&d, 513, "base", "must be at least 2");
+        assert_eq!(d.set, 0);
+    }
+    #[test]
+    fn text_truncates_at_utf8_boundaries() {
+        for text in ["a".repeat(31), "a".repeat(32), "a".repeat(40), "a".repeat(30) + "é"] {
+            let f = Fault { code: 1, field: "", reason: "", expected: None, found: None };
+            let mut actual = f.detail();
+            copy_text(&text, &mut actual.field);
+            let expected_len = if text.ends_with('é') { 30 } else { 31 };
+            check_text(&actual.field, &text[..expected_len]);
+            let bytes = actual.field.map(|b| b.to_ne_bytes()[0]);
+            assert!(core::str::from_utf8(&bytes).is_ok());
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn concurrent_details_are_independent() {
+        let handles = [
+            std::thread::spawn(|| { let mut d = dirty_detail(); let mut out = 0.0;
+                // SAFETY: separate aligned local storage for this call.
+                unsafe { rm_qmc_radical_inverse(5, 1, &raw mut out, &raw mut d); } d }),
+            std::thread::spawn(|| { let mut d = dirty_detail(); let mut out = 0.0_f32;
+                // SAFETY: separate aligned local storage for this call.
+                unsafe { rm_qmc_halton_point_f32(5, &raw mut out, 0, &raw mut d); } d }),
+            std::thread::spawn(|| { let mut d = dirty_detail(); let mut out = 0;
+                // SAFETY: separate aligned local storage for this call.
+                unsafe { rm_qmc_nth_prime(1000, &raw mut out, &raw mut d); } d }),
+            std::thread::spawn(|| { let mut d = dirty_detail();
+                // SAFETY: null output is checked; detail is aligned local storage.
+                unsafe { rm_qmc_radical_inverse_f32(5, 2, ptr::null_mut(), &raw mut d); } d }),
+        ];
+        for (handle, (code, field)) in handles.into_iter().zip([(513, "base"), (513, "out"), (257, "j"), (771, "out")]) {
+            let d = handle.join().unwrap();
+            assert_eq!(d.code, code);
+            check_text(&d.field, field);
+        }
+    }
+
 }
