@@ -3,6 +3,7 @@
 import argparse
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -112,7 +113,7 @@ def constant(line: str) -> str:
 def explicit(line: str) -> tuple[str, list[str]]:
     """Translate a handwritten export or validate a macro's export template."""
     if "$name" in line:
-        if not line.split("->")[0].rstrip().endswith("detail: *mut RmQmcErrorDetail)"):
+        if not line.split("->", maxsplit=1)[0].rstrip().endswith("detail: *mut RmQmcErrorDetail)"):
             raise ValueError(line)
         return "codes", []
     match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{', line)
@@ -121,6 +122,24 @@ def explicit(line: str) -> tuple[str, list[str]]:
     group = {"rm_qmc_radical_inverse_exact": "radical",
              "rm_qmc_sobol_table_init": "sobol_table"}.get(name, group)
     return group, [signature(name, args, result)]
+
+
+def structure(name: str, lines: Iterator[tuple[int, str]]) -> str:
+    """Translate the fields of one C representation struct."""
+    fields = []
+    for _, field in lines:
+        if field == "}":
+            return f"typedef struct {name} {{ {' '.join(fields)} }} {name};"
+        if field.strip() and not field.strip().startswith("///"):
+            fields.append(declaration(field.strip().rstrip(",")) + ";")
+    raise ValueError(name)
+
+
+def statement(first: str, lines: Iterator[tuple[int, str]], end: str) -> str:
+    """Join a multiline declaration through its required terminator."""
+    while not first.endswith(end):
+        first += " " + next(lines)[1].strip()
+    return first.strip()
 
 
 def generate(source: str) -> str:
@@ -134,22 +153,12 @@ def generate(source: str) -> str:
                 constants.append(constant(line))
             elif line.startswith("pub struct RmQmc") and line.split()[2] in TYPES:
                 name = TYPES[line.split()[2]]
-                fields = []
-                for _, field in lines:
-                    if field == "}":
-                        break
-                    if field.strip() and not field.strip().startswith("///"):
-                        fields.append(declaration(field.strip().rstrip(",")) + ";")
-                structs.append(f"typedef struct {name} {{ {' '.join(fields)} }} {name};")
+                structs.append(structure(name, lines))
             elif re.match(r'\s*pub (?:unsafe )?extern "C" fn ', line):
-                while "{" not in line:
-                    line += " " + next(lines)[1].strip()
-                group, exports = explicit(line.strip())
+                group, exports = explicit(statement(line, lines, "{"))
                 groups[group].extend(exports)
             elif re.match(r"^\w+!\(", line) and not line.startswith("plain_result!"):
-                while not line.endswith(");"):
-                    line += " " + next(lines)[1].strip()
-                group, exports = macro_exports(line)
+                group, exports = macro_exports(statement(line, lines, ");"))
                 groups["sobol_table" if line.startswith("table_point!") else group].extend(exports)
         except (ValueError, KeyError, AttributeError, IndexError, StopIteration) as error:
             msg = f"capi/src/lib.rs:{number}: unsupported declaration: {line}"
