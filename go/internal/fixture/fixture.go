@@ -2,7 +2,6 @@
 package fixture
 
 import (
-	"encoding/csv"
 	"fmt"
 	"os"
 	"strconv"
@@ -21,21 +20,19 @@ func Read(path string) (*Table, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
-	reader := csv.NewReader(strings.NewReader(string(data)))
-	reader.Comma, reader.Comment = '\t', '#'
-	reader.LazyQuotes = true
-	reader.FieldsPerRecord = -1
-	records, err := reader.ReadAll()
-	if err != nil {
-		return nil, fmt.Errorf("parse fixture: %w", err)
+	var records [][]string
+	for _, line := range strings.Split(strings.TrimSuffix(string(data), "\n"), "\n") {
+		if strings.HasPrefix(line, "#") {
+			continue
+		}
+		row := strings.Split(strings.TrimSuffix(line, "\r"), "\t")
+		if len(records) > 0 && len(row) != len(records[0]) {
+			return nil, fmt.Errorf("fixture %s row %d: wrong field count", path, len(records)+1)
+		}
+		records = append(records, row)
 	}
 	if len(records) == 0 {
 		return nil, fmt.Errorf("fixture %s has no header", path)
-	}
-	for i, row := range records[1:] {
-		if len(row) != len(records[0]) {
-			return nil, fmt.Errorf("fixture %s row %d: got %d fields, want %d", path, i+2, len(row), len(records[0]))
-		}
 	}
 	return &Table{Columns: records[0], Rows: records[1:]}, nil
 }
