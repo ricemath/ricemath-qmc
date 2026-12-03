@@ -9,4 +9,4 @@ b8fb3d12fe232913205c92028f69487694f7cc65493d1181351e8c2aee0875b6  11979  tests/f
 a24fef88b7c1928a2ffedc4cb71fd6244a9f0f36d5808cedf6e2c979655a63cc  0  src/generated/primes.rs
 a4e9c2d11fd5a4fd8224ee5a815f3fe7ef4dc2e9052cbab9a85d9415ab0ab8ff  0  src/generated/sobol.rs
 87ae781465ca2f6871ba8721312642470d74e1aa8e09b89cb93d911006794ef5  0  tools/oracle/oracle.py
-3e79c3e712278c6cd9eecce635e29e7af53330ce2f9281cbb26717a7dff2fb69  0  tools/oracle/gen_fixtures.py
+f714e5565a0939d64ddda80eb890a391ec70aba38ccee2dc849ece63aaa54def  0  tools/oracle/gen_fixtures.py
