@@ -27,3 +27,6 @@ No_std CBC, discrepancy, point and cached Sobol tests passed again. The gate is 
 All no_std tests and 48 Rust doctests passed on rerun. Awaiting final documentation builds, C smoke checks and Go tooling with writable caches.
 Writable cache paths resolved the environment issue: staticcheck and golangci-lint passed with zero issues. C smoke checks passed (299 checks), and the full Go race suite is running.
 The full Go race suite is still running and has not reported failures. Focused document/example race tests already passed; waiting for the complete suite and cross builds required by the gate.
+Full Go race suite passed (150 seconds for existing suite); benchmark invocation passed. Final cross builds are running for all five configured targets, including big-endian s390x.
+Final cross builds remain in progress without reported errors. All source, example, documentation, lint and race checks have passed; awaiting the final GATE GREEN line.
+COMPLETE: tools/gate.sh exited 0 and ended GATE GREEN with writable temporary caches; all five examples, both document checks, output-mutation check, full Go race suite and five cross builds passed. No protected implementation or fixture files changed; launcher handles commits.
