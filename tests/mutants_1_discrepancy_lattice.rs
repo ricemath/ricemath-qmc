@@ -42,7 +42,7 @@ fn halton_points_accepts_maximum_dimension() {
 /// results: the first 13 permuted digits must be 0.
 #[test]
 fn scrambled_base_2_has_64_digits() {
-    let scale = 18_446_744_073_709_551_616.0_f64; // 2^64
+    let scale = 2.0_f64.powi(64);
     let mut small = 0_u32;
     for seed in 0..300_000_u64 {
         let r = scrambled_radical_inverse::<f64>(0, 2, seed).unwrap();
