@@ -14,7 +14,10 @@ func TestScrambledHaltonPointFixtures(t *testing.T) {
 
 func permutedPointRows[T Float](t *testing.T) {
 	rows := 0
-	for _, tc := range []struct { name string; rows, errors int }{
+	for _, tc := range []struct {
+		name         string
+		rows, errors int
+	}{
 		{"scrambled_radical_inverse", 364, 4}, {"scrambled_halton_point", 1282, 2}, {"leaped_halton_point", 192, 3},
 	} {
 		name := tc.name
