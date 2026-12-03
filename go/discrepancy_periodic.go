@@ -18,7 +18,7 @@ func WrapAroundDiscrepancySquared[T Float](points []T, dim int) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	n := fromU64[T](uint64(count))
+	n := fromU64[T](nonNegU64(count))
 	t1 := -productFromOne(fromF64[T](4.0/3.0), dim)
 	threeHalves := fromF64[T](1.5)
 	s2 := T(0)
@@ -51,7 +51,7 @@ func MixtureDiscrepancySquared[T Float](points []T, dim int) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	n := fromU64[T](uint64(count))
+	n := fromU64[T](nonNegU64(count))
 	t1 := productFromOne(fromF64[T](19.0/12.0), dim)
 	s1 := mixtureS1(points, dim)
 	s2 := mixtureS2(points, dim)
