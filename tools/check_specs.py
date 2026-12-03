@@ -134,7 +134,8 @@ def main() -> None:
     specs = sorted((ROOT / "spec").glob("*.yaml"))
     for spec in specs:
         errors += check_spec(spec, fns, owner)
-    errors += [f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner]
+    errors += [f"src/{mod}.rs: pub fn {n} is in no spec"
+               for n, mod in fns.items() if n not in owner]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)
     if errors:
