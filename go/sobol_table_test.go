@@ -10,15 +10,6 @@ import (
 )
 
 func TestSobolTableFixtureInputsMatchAllPaths(t *testing.T) {
-	table, err := NewSobolTable[float64](MaxDimension)
-	requireSobolOK(t, err)
-	r := replayIntegers(t, "sobol_point_u64", func(c *Case) ([]uint64, error) {
-		out := make([]uint64, c.Dim)
-		return out, SobolPointU64With(table, c.N, out)
-	})
-	if r.Rows != 3242 || r.ErrorRows != 2 {
-		t.Fatal(r)
-	}
 	sobolTableRows[float64](t)
 	sobolTableRows[float32](t)
 }
@@ -26,6 +17,13 @@ func TestSobolTableFixtureInputsMatchAllPaths(t *testing.T) {
 func sobolTableRows[T Float](t *testing.T) {
 	table, err := NewSobolTable[T](MaxDimension)
 	requireSobolOK(t, err)
+	integers := replayIntegers(t, "sobol_point_u64", func(c *Case) ([]uint64, error) {
+		out := make([]uint64, c.Dim)
+		return out, SobolPointU64With(table, c.N, out)
+	})
+	if integers.Rows != 3242 || integers.ErrorRows != 2 {
+		t.Fatal(integers)
+	}
 	r := replayPoints[T](t, "sobol_point", func(c *Case) ([]T, error) {
 		out := make([]T, c.Dim)
 		err := SobolPointWith(table, c.N, out)
