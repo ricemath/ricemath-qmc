@@ -33,7 +33,7 @@ func radicalPointRows[T Float](t *testing.T) {
 	}{
 		{"radical_inverse", func(c *Case) ([]T, error) { v, err := RadicalInverse[T](c.N, radicalBase(t, c)); return []T{v}, err }, Report{Rows: 302, ErrorRows: 2, XRows: 300}},
 		{"van_der_corput", func(c *Case) ([]T, error) { return []T{VanDerCorput[T](c.N)}, nil }, Report{Rows: 30, XRows: 20}},
-		{"unit_from_u64", func(c *Case) ([]T, error) { return []T{UnitFromU64[T](c.N)}, nil }, Report{Rows: 13}},
+		{"unit_from_u64", func(c *Case) ([]T, error) { return []T{UnitFromU64[T](c.N)}, nil }, Report{Rows: 13, XRows: 13}},
 	}
 	for _, tc := range cases {
 		if got := replayPoints(t, tc.name, tc.call); got != tc.want {
