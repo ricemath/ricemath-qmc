@@ -17,36 +17,41 @@ Route P: the stratification and net properties, checked here on the route O valu
 Nothing here calls the crate.
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
 import heapq
 import os
 import sys
 import warnings
+from collections.abc import Callable, Iterator
 from fractions import Fraction
 from functools import partial
 from importlib import import_module
 from itertools import pairwise
+from pathlib import Path
+from typing import Protocol, SupportsFloat
 
 
-def refresh_source_hashes():
+def refresh_source_hashes() -> None:
     """Refresh only source hashes after nonnumeric generator maintenance.
 
     This standard-library mode preserves fixture data and generated tables. Full
     fixture generation still requires all scientific Python dependencies.
     """
-    manifest = os.path.join("tests", "fixtures", "MANIFEST")
-    with open(manifest, encoding="utf-8") as handle:
+    manifest = Path("tests") / "fixtures" / "MANIFEST"
+    with Path(manifest).open(encoding="utf-8") as handle:
         lines = handle.readlines()
     for index, line in enumerate(lines):
         if line.startswith("#") or not line.strip():
             continue
         digest, rows, path = line.split()
         if path in {"tools/oracle/oracle.py", "tools/oracle/gen_fixtures.py"}:
-            with open(path, "rb") as handle:
+            with Path(path).open("rb") as handle:
                 digest = hashlib.sha256(handle.read()).hexdigest()
             lines[index] = f"{digest}  {rows}  {path}\n"
-    with open(manifest, "w", encoding="utf-8", newline="\n") as handle:
+    with Path(manifest).open("w", encoding="utf-8", newline="\n") as handle:
         handle.writelines(lines)
 
 
@@ -55,14 +60,28 @@ if sys.argv[1:] == ["--refresh-source-hashes"]:
     sys.exit(0)
 
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import numpy as np
-import oracle as O
+np = import_module("numpy")
+oracle = import_module("oracle")
 
 mpmath = import_module("mpmath")
 scipy = import_module("scipy")
 qmc = import_module("scipy.stats.qmc")
+
+
+Identity = tuple[str, str, int | str, int, int | str, int | str]
+Rows = list[list[str | int]]
+LatticeCase = tuple[str, int, list[int]]
+
+
+class Grid(Protocol):
+    """Describe an integer grid with an optional finite upper bound."""
+
+    def __call__(self, values: list[int], maximum: int | None = None) -> list[int]:
+        """Sample the values within the given bound."""
+        ...
+
 
 GENERATOR_VERSION = "1.0"
 U64 = (1 << 64) - 1
@@ -108,7 +127,7 @@ FEW = [0, 1, 2, 7, 100, 12345, 2**32 - 1, 2**53 + 1, 2**63, U64]
 SEEDS = [0, 1, 0x0123456789ABCDEF]
 
 
-def density_grid(values, maximum=None, density=1):
+def density_grid(values: list[int], maximum: int | None = None, density: int = 1) -> list[int]:
     """Keep the original integer grid and bisect gaps up to K times its size.
 
     A bounded finite domain saturates instead of repeating inputs. Singleton grids
@@ -136,7 +155,7 @@ def density_grid(values, maximum=None, density=1):
     return sorted(points)
 
 
-def output_directory(path, density):
+def output_directory(path: str | None, density: int) -> str:
     """Reject dense output that could overwrite repository inputs or fixtures."""
     if density < 1:
         message = "--density must be a positive integer"
@@ -145,38 +164,42 @@ def output_directory(path, density):
         if path is None:
             message = "--out is required with --density > 1"
             raise ValueError(message)
-        out = os.path.realpath(path)
-        for protected in ["tests/fixtures", "src", "tools", "spec", "docs"]:
-            protected = os.path.realpath(protected)
+        out = Path(path).resolve()
+        for protected_name in ["tests/fixtures", "src", "tools", "spec", "docs"]:
+            protected = Path(protected_name).resolve()
             common = os.path.commonpath([out, protected])
-            if common in {out, protected}:
+            if Path(common) in {out, protected}:
                 message = "--out must be separate from repository source and fixtures"
                 raise ValueError(message)
     return path if path is not None else "tests/fixtures"
 
 
-class Failure(Exception):
-    pass
+class ValidationError(Exception):
+    """Signal a disagreement between independent validation routes."""
 
 
-def need(cond, msg):
+def need(cond: bool, msg: str) -> None:
+    """Require agreement between validation routes."""
     if not cond:
-        raise Failure(msg)
+        raise ValidationError(msg)
 
 
-def fmt(v):
+def fmt(v: SupportsFloat | None) -> str:
+    """Format a reference value or its missing-value marker."""
     return "-" if v is None else repr(float(v))
 
 
 # ---------------------------------------------------------------- route S helpers
-def digits_string_radical_inverse(n, b):
+def digits_string_radical_inverse(n: int, b: int) -> Fraction | None:
+    """Compute the radical inverse by reversing a digit string."""
     if b > 36 or n == 0:
         return None
     s = np.base_repr(n, b)
     return Fraction(int(s[::-1], b), b ** len(s))
 
 
-def recursive_radical_inverse(n, b):
+def recursive_radical_inverse(n: int, b: int) -> Fraction:
+    """Compute the radical inverse by its exact recursion."""
     r = Fraction(0)
     ds = []
     while n:
@@ -187,27 +210,30 @@ def recursive_radical_inverse(n, b):
     return r
 
 
-def table_scrambled(n, b, seed):
-    J = O.scramble_digits(b)
+def table_scrambled(n: int, b: int, seed: int) -> Fraction:
+    """Check affine permutations and compute the scrambled fraction."""
+    J = oracle.scramble_digits(b)
     num = 0
     for i in range(J):
         n, d = divmod(n, b)
-        a, c = O.affine(b, seed, i)
+        a, c = oracle.affine(b, seed, i)
         perm = [(a * e + c) % b for e in range(b)]
         need(sorted(perm) == list(range(b)), f"digit permutation not a bijection b={b}")
         num = num * b + perm[d]
     return Fraction(num, b**J)
 
 
-def np_mix64(x):
+def np_mix64(x: np.ndarray) -> np.ndarray:
+    """Apply the hash with NumPy unsigned arithmetic."""
     with np.errstate(over="ignore"):
-        z = x + np.uint64(O.GOLDEN)
+        z = x + np.uint64(oracle.GOLDEN)
         z = (z ^ (z >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
         z = (z ^ (z >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
         return z ^ (z >> np.uint64(31))
 
 
-def np_owen(xs, seed):
+def np_owen(xs: list[int], seed: int) -> list[int]:
+    """Scramble fixed-point values with NumPy unsigned arithmetic."""
     x = np.array(xs, dtype=np.uint64)
     y = x.copy()
     for j in range(64):
@@ -218,11 +244,12 @@ def np_owen(xs, seed):
     return [int(v) for v in y]
 
 
-def gray_sobol(count, dim):
-    """The first count points in Gray-code order: point i is the Sobol point of index
-    i ^ (i >> 1), made by one XOR per step.
+def gray_sobol(count: int, dim: int) -> dict[int, int]:
+    """Compute the first count points in Gray-code order.
+
+    Point i is the Sobol point of index i ^ (i >> 1), made by one XOR per step.
     """
-    v = np.array(O.sobol_v(dim), dtype=np.uint64)
+    v = np.array(oracle.sobol_v(dim), dtype=np.uint64)
     x = np.uint64(0)
     out = {0: 0}
     for i in range(1, count):
@@ -236,13 +263,24 @@ def gray_sobol(count, dim):
 class Points:
     """Rows of points.tsv (f64) and points_f32.tsv, and of integers.tsv."""
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """Initialize empty point rows and reference counters."""
         self.rows = {t: [] for t in TYPES}
         self.ints = []
         self.x_dropped = 0
         self.x_rows = 0
 
-    def add(self, function, case, n, dim, a, b, values_by_type, exact=None, x=None, error=None):
+    def add(
+        self,
+        identity: Identity,
+        values_by_type: dict[str, list[float]] | None,
+        *,
+        exact: list[tuple[int, int]] | None = None,
+        x: list[float | None] | None = None,
+        error: str | None = None,
+    ) -> None:
+        """Append floating-point coordinates and validate their references."""
+        function, case, n, dim, a, b = identity
         for t in TYPES:
             if error:
                 self.rows[t].append([function, case, n, dim, a, b, "-", "-", "-", "0", "-", error])
@@ -266,7 +304,11 @@ class Points:
                     [function, case, n, dim, a, b, j, fmt(v), ex, "0", fmt(xv), "-"]
                 )
 
-    def add_int(self, function, case, n, dim, a, b, values, error=None):
+    def add_int(
+        self, identity: Identity, values: list[int] | None, *, error: str | None = None
+    ) -> None:
+        """Append exact integer coordinates or an input error."""
+        function, case, n, dim, a, b = identity
         if error:
             self.ints.append([function, case, n, dim, a, b, "-", "-", error])
             return
@@ -274,15 +316,17 @@ class Points:
             self.ints.append([function, case, n, dim, a, b, j, str(v), "-"])
 
 
-def both(f):
+def both(f: Callable[[str], list[float]]) -> dict[str, list[float]]:
+    """Evaluate a point function for both float types."""
     return {t: f(t) for t in TYPES}
 
 
-def gen_radical_points(P, grid):
+def gen_radical_points(P: Points, grid: Grid) -> None:
+    """Generate radical points and validate references."""
     # ---- radical inverse, van der Corput, unit_from_u64
     for b in [2, 3, 5, 7, 10, 16, 36, 7919, 65521, 4294967291]:
         for n in grid(INDICES):
-            ex = O.radical_inverse_exact(n, b)
+            ex = oracle.radical_inverse_exact(n, b)
             fr = Fraction(*ex)
             need(fr == recursive_radical_inverse(n, b), f"radical inverse S1 n={n} b={b}")
             ds = digits_string_radical_inverse(n, b)
@@ -293,27 +337,23 @@ def gen_radical_points(P, grid):
                 x += d * f
                 f /= b
             P.add(
-                "radical_inverse",
-                "-",
-                n,
-                1,
-                b,
-                "-",
-                both(lambda t, ex=ex: [O.truncate(ex[0], ex[1], t)]),
+                ("radical_inverse", "-", n, 1, b, "-"),
+                both(lambda t, ex=ex: [oracle.truncate(ex[0], ex[1], t)]),
                 exact=[ex],
                 x=[x],
             )
-            P.add_int("radical_inverse_exact", "-", n, 1, b, "-", list(ex))
+            P.add_int(("radical_inverse_exact", "-", n, 1, b, "-"), list(ex))
     for b in [0, 1]:
-        P.add("radical_inverse", "-", 5, 1, b, "-", None, error="invalid:base")
-        P.add_int("radical_inverse_exact", "-", 5, 1, b, "-", None, error="invalid:base")
+        P.add(("radical_inverse", "-", 5, 1, b, "-"), None, error="invalid:base")
+        P.add_int(("radical_inverse_exact", "-", 5, 1, b, "-"), None, error="invalid:base")
 
 
-def gen_vdc_points(P, grid):
+def gen_vdc_points(P: Points, grid: Grid) -> None:
+    """Generate vdc points and validate references."""
     sob1 = qmc.Sobol(d=1, scramble=False)
     for n in grid(INDICES):
         rev = int(format(n, "064b")[::-1], 2)
-        need(Fraction(rev, 1 << 64) == Fraction(*O.radical_inverse_exact(n, 2)), "vdc S")
+        need(Fraction(rev, 1 << 64) == Fraction(*oracle.radical_inverse_exact(n, 2)), "vdc S")
         x = None
         if n < 2**20:
             i, g = 0, n  # the Gray-code position of index n
@@ -325,13 +365,8 @@ def gen_vdc_points(P, grid):
                 sob1.fast_forward(i)
             x = float(sob1.random(1)[0, 0])
         P.add(
-            "van_der_corput",
-            "-",
-            n,
-            1,
-            "-",
-            "-",
-            both(lambda t, n=n: [O.van_der_corput(n, t)]),
+            ("van_der_corput", "-", n, 1, "-", "-"),
+            both(lambda t, n=n: [oracle.van_der_corput(n, t)]),
             exact=[(rev, 1 << 64)],
             x=[x],
         )
@@ -353,24 +388,20 @@ def gen_vdc_points(P, grid):
         ]
     ):
         P.add(
-            "unit_from_u64",
-            "-",
-            xin,
-            1,
-            "-",
-            "-",
-            both(lambda t, xin=xin: [O.unit_from_u64(xin, t)]),
+            ("unit_from_u64", "-", xin, 1, "-", "-"),
+            both(lambda t, xin=xin: [oracle.unit_from_u64(xin, t)]),
             exact=[(xin, 1 << 64)],
             x=[xin / 2.0**64],
         )
 
 
-def gen_halton_points(P, grid):
+def gen_halton_points(P: Points, grid: Grid) -> None:
+    """Generate halton points and validate references."""
     # ---- Halton
     for dim in [1, 2, 3, 5, 8, 13]:
         hal = qmc.Halton(d=dim, scramble=False)
         for n in grid(INDICES):
-            ex = [O.radical_inverse_exact(n, O.PRIMES[j]) for j in range(dim)]
+            ex = [oracle.radical_inverse_exact(n, oracle.PRIMES[j]) for j in range(dim)]
             x = None
             if n < 2**30:
                 hal.reset()
@@ -378,118 +409,95 @@ def gen_halton_points(P, grid):
                     hal.fast_forward(n)
                 x = [float(v) for v in hal.random(1)[0]]
             P.add(
-                "halton_point",
-                "-",
-                n,
-                dim,
-                "-",
-                "-",
-                both(lambda t, dim=dim, n=n: O.halton_point(n, dim, t)),
+                ("halton_point", "-", n, dim, "-", "-"),
+                both(lambda t, dim=dim, n=n: oracle.halton_point(n, dim, t)),
                 exact=ex,
                 x=x,
             )
     for n in grid([0, 1, 12345, U64]):
-        ex = [O.radical_inverse_exact(n, O.PRIMES[j]) for j in range(1000)]
+        ex = [oracle.radical_inverse_exact(n, oracle.PRIMES[j]) for j in range(1000)]
         P.add(
-            "halton_point",
-            "-",
-            n,
-            1000,
-            "-",
-            "-",
-            both(lambda t, n=n: O.halton_point(n, 1000, t)),
+            ("halton_point", "-", n, 1000, "-", "-"),
+            both(lambda t, n=n: oracle.halton_point(n, 1000, t)),
             exact=ex,
         )
-    P.add("halton_point", "-", 5, 0, "-", "-", None, error="invalid:out")
-    P.add("halton_point", "-", 5, 1001, "-", "-", None, error="invalid:out")
+    P.add(("halton_point", "-", 5, 0, "-", "-"), None, error="invalid:out")
+    P.add(("halton_point", "-", 5, 1001, "-", "-"), None, error="invalid:out")
 
 
-def gen_scrambled_points(P, grid):
+def gen_scrambled_points(P: Points, grid: Grid) -> None:
+    """Generate scrambled points and validate references."""
     # ---- scrambled Halton
     for b in [2, 3, 5, 7919]:
         for seed in SEEDS:
             for n in grid(INDICES):
-                ex = O.scrambled_radical_inverse_exact(n, b, seed)
+                ex = oracle.scrambled_radical_inverse_exact(n, b, seed)
                 need(Fraction(*ex) == table_scrambled(n, b, seed), "scrambled S")
                 P.add(
-                    "scrambled_radical_inverse",
-                    "-",
-                    n,
-                    1,
-                    b,
-                    seed,
-                    both(lambda t, ex=ex: [O.truncate(ex[0], ex[1], t)]),
+                    ("scrambled_radical_inverse", "-", n, 1, b, seed),
+                    both(lambda t, ex=ex: [oracle.truncate(ex[0], ex[1], t)]),
                     exact=[ex],
                 )
     for b in [0, 1, 4, 7927]:
-        P.add("scrambled_radical_inverse", "-", 5, 1, b, 1, None, error="invalid:base")
+        P.add(("scrambled_radical_inverse", "-", 5, 1, b, 1), None, error="invalid:base")
     for dim in [1, 3, 10]:
         for seed in SEEDS[1:]:
             for n in grid(FEW):
                 ex = [
-                    O.scrambled_radical_inverse_exact(n, O.PRIMES[j], O.dimension_seed(seed, j))
+                    oracle.scrambled_radical_inverse_exact(
+                        n, oracle.PRIMES[j], oracle.dimension_seed(seed, j)
+                    )
                     for j in range(dim)
                 ]
                 P.add(
-                    "scrambled_halton_point",
-                    "-",
-                    n,
-                    dim,
-                    "-",
-                    seed,
+                    ("scrambled_halton_point", "-", n, dim, "-", seed),
                     both(
-                        lambda t, dim=dim, n=n, seed=seed: O.scrambled_halton_point(n, dim, seed, t)
+                        lambda t, dim=dim, n=n, seed=seed: oracle.scrambled_halton_point(
+                            n, dim, seed, t
+                        )
                     ),
                     exact=ex,
                 )
     for n in grid([3]):
         ex = [
-            O.scrambled_radical_inverse_exact(n, O.PRIMES[j], O.dimension_seed(7, j))
+            oracle.scrambled_radical_inverse_exact(n, oracle.PRIMES[j], oracle.dimension_seed(7, j))
             for j in range(1000)
         ]
         P.add(
-            "scrambled_halton_point",
-            "-",
-            n,
-            1000,
-            "-",
-            7,
-            both(lambda t, n=n: O.scrambled_halton_point(n, 1000, 7, t)),
+            ("scrambled_halton_point", "-", n, 1000, "-", 7),
+            both(lambda t, n=n: oracle.scrambled_halton_point(n, 1000, 7, t)),
             exact=ex,
         )
-    P.add("scrambled_halton_point", "-", 5, 0, "-", 1, None, error="invalid:out")
-    P.add("scrambled_halton_point", "-", 5, 1001, "-", 1, None, error="invalid:out")
+    P.add(("scrambled_halton_point", "-", 5, 0, "-", 1), None, error="invalid:out")
+    P.add(("scrambled_halton_point", "-", 5, 1001, "-", 1), None, error="invalid:out")
 
 
-def gen_leaped_points(P, grid):
+def gen_leaped_points(P: Points, grid: Grid) -> None:
+    """Generate leaped points and validate references."""
     for leap in [1, 409, 2**32 + 15]:
         for dim in [2, 5]:
             for n in grid(
                 [0, 1, 2, 3, 100, 12345, 2**20, 2**31 - 1, 2**32 - 1], maximum=U64 // leap
             ):
                 idx = n * leap
-                ex = [O.radical_inverse_exact(idx, O.PRIMES[j]) for j in range(dim)]
+                ex = [oracle.radical_inverse_exact(idx, oracle.PRIMES[j]) for j in range(dim)]
                 P.add(
-                    "leaped_halton_point",
-                    "-",
-                    n,
-                    dim,
-                    leap,
-                    "-",
-                    both(lambda t, dim=dim, idx=idx: O.halton_point(idx, dim, t)),
+                    ("leaped_halton_point", "-", n, dim, leap, "-"),
+                    both(lambda t, dim=dim, idx=idx: oracle.halton_point(idx, dim, t)),
                     exact=ex,
                 )
-    P.add("leaped_halton_point", "-", 2**63, 2, 409, "-", None, error="invalid:n")
-    P.add("leaped_halton_point", "-", 5, 2, 0, "-", None, error="invalid:leap")
-    P.add("leaped_halton_point", "-", 5, 0, 1, "-", None, error="invalid:out")
+    P.add(("leaped_halton_point", "-", 2**63, 2, 409, "-"), None, error="invalid:n")
+    P.add(("leaped_halton_point", "-", 5, 2, 0, "-"), None, error="invalid:leap")
+    P.add(("leaped_halton_point", "-", 5, 0, 1, "-"), None, error="invalid:out")
 
 
-def gen_lattice_points(P, cases, grid, density):
+def gen_lattice_points(P: Points, cases: Rows, grid: Grid, density: int) -> list[LatticeCase]:
+    """Generate lattice points and validate references."""
     # ---- lattice rules
     big = 2**64 - 59
     lat_cases = [
         ("fib89", 89, [1, 55]),
-        ("kor1021", 1021, O.korobov(76, 1021, 5)),
+        ("kor1021", 1021, oracle.korobov(76, 1021, 5)),
         ("p2_20", 2**20, [1, 433461, 315689]),
         ("big", big, [1, 2**63 + 12345, 3 * 2**61 + 7, U64]),
         ("one", 1, [1, 7]),
@@ -501,35 +509,34 @@ def gen_lattice_points(P, cases, grid, density):
     for cid, N, gen in lat_cases:
         cases.append([cid, ",".join(map(str, gen)), "-"])
         for n in grid(sorted({0, 1, 2, N - 1, N, N + 1, 12345, U64})):
-            ex = [O.lattice_exact(n, N, g) for g in gen]
+            ex = [oracle.lattice_exact(n, N, g) for g in gen]
             for (num, den), g in zip(ex, gen, strict=False):
                 fr = Fraction(n * g, N)
                 need(Fraction(num, den) == fr - (fr.numerator // fr.denominator), "lattice S")
             x = [((n * g) % N) / N for g in gen]
             P.add(
-                "lattice_point",
-                cid,
-                n,
-                len(gen),
-                N,
-                "-",
-                both(lambda t, N=N, gen=gen, n=n: O.lattice_point(n, N, gen, t)),
+                ("lattice_point", cid, n, len(gen), N, "-"),
+                both(lambda t, N=N, gen=gen, n=n: oracle.lattice_point(n, N, gen, t)),
                 exact=ex,
                 x=x,
             )
-    P.add("lattice_point", "fib89", 3, 2, 0, "-", None, error="invalid:n_points")
-    P.add("lattice_point", "fib89", 3, 3, 89, "-", None, error="length:generator")
+    P.add(("lattice_point", "fib89", 3, 2, 0, "-"), None, error="invalid:n_points")
+    P.add(("lattice_point", "fib89", 3, 3, 89, "-"), None, error="length:generator")
     return lat_cases
 
 
-def gen_shifted_points(P, cases, grid, density, lat_cases):
+def gen_shifted_points(
+    P: Points, cases: Rows, grid: Grid, density: int, lat_cases: list[LatticeCase]
+) -> None:
+    """Generate shifted points and validate references."""
     big = 2**64 - 59
     for a, N, dim in [(76, 1021, 5), (3, big, 6), (0, 7, 3), (5, 1, 4), (2**63 + 1, U64, 5)]:
         for multiplier in grid([a]):
             P.add_int(
-                "korobov_generator", "-", "-", dim, multiplier, N, O.korobov(multiplier, N, dim)
+                ("korobov_generator", "-", "-", dim, multiplier, N),
+                oracle.korobov(multiplier, N, dim),
             )
-    P.add_int("korobov_generator", "-", "-", 3, 5, 0, None, error="invalid:n_points")
+    P.add_int(("korobov_generator", "-", "-", 3, 5, 0), None, error="invalid:n_points")
     shifts = [
         ("s_half", "fib89", [0.5, 0.25]),
         ("s_odd", "kor1021", [0.1234567, 0.75, 0.0, 0.999, 2.0**-70]),
@@ -544,23 +551,22 @@ def gen_shifted_points(P, cases, grid, density, lat_cases):
             )
     gens = {c: g for c, _, g in lat_cases}
     Ns = {c: N for c, N, _ in lat_cases}
-    for sid, cid, sh in shifts:
-        sh = [float(np.float32(v)) for v in sh]
+    for sid, cid, original_shift in shifts:
+        sh = [float(np.float32(v)) for v in original_shift]
         cases.append([sid, ",".join(map(str, gens[cid])), ",".join(repr(v) for v in sh)])
         N, gen = Ns[cid], gens[cid]
         for n in grid(sorted({0, 1, 2, N - 1, N, 12345, U64})):
-            ex = [O.shifted_lattice_exact(n, N, g, d) for g, d in zip(gen, sh, strict=False)]
+            ex = [oracle.shifted_lattice_exact(n, N, g, d) for g, d in zip(gen, sh, strict=False)]
             for (num, den), g, d in zip(ex, gen, sh, strict=False):
-                fr = Fraction(n * g, N) + Fraction(O.shift_fixed(d), 1 << 64)
+                fr = Fraction(n * g, N) + Fraction(oracle.shift_fixed(d), 1 << 64)
                 need(Fraction(num, den) == fr - (fr.numerator // fr.denominator), "shift S")
             P.add(
-                "shifted_lattice_point",
-                sid,
-                n,
-                len(gen),
-                N,
-                "-",
-                both(lambda t, N=N, gen=gen, n=n, sh=sh: O.shifted_lattice_point(n, N, gen, sh, t)),
+                ("shifted_lattice_point", sid, n, len(gen), N, "-"),
+                both(
+                    lambda t, N=N, gen=gen, n=n, sh=sh: oracle.shifted_lattice_point(
+                        n, N, gen, sh, t
+                    )
+                ),
                 exact=ex,
             )
     for sid, sh in [
@@ -569,10 +575,11 @@ def gen_shifted_points(P, cases, grid, density, lat_cases):
         ("bad_nan", [0.5, float("nan")]),
     ]:
         cases.append([sid, "1,55", ",".join(repr(v) for v in sh)])
-        P.add("shifted_lattice_point", sid, 3, 2, 89, "-", None, error="invalid:shift")
+        P.add(("shifted_lattice_point", sid, 3, 2, 89, "-"), None, error="invalid:shift")
 
 
-def gen_owen_points(P, grid):
+def gen_owen_points(P: Points, grid: Grid) -> None:
+    """Generate owen points and validate references."""
     # ---- nested scrambling, base 2
     xs = [
         0,
@@ -590,156 +597,135 @@ def gen_owen_points(P, grid):
     ]
     xs = grid(xs)
     for seed in SEEDS:
-        ys = [O.owen_scramble_u64(v, seed) for v in xs]
+        ys = [oracle.owen_scramble_u64(v, seed) for v in xs]
         need(ys == np_owen(xs, seed), "owen S")
         for v, y in zip(xs, ys, strict=False):
-            P.add_int("owen_scramble_u64", "-", v, 1, "-", seed, [y])
+            P.add_int(("owen_scramble_u64", "-", v, 1, "-", seed), [y])
         for n in grid(INDICES):
             P.add(
-                "owen_van_der_corput",
-                "-",
-                n,
-                1,
-                "-",
-                seed,
-                both(lambda t, n=n, seed=seed: [O.owen_van_der_corput(n, seed, t)]),
+                ("owen_van_der_corput", "-", n, 1, "-", seed),
+                both(lambda t, n=n, seed=seed: [oracle.owen_van_der_corput(n, seed, t)]),
             )
         # route P: the first 2^m points are stratified (one point in each interval of length 2^-m)
         for m in range(1, 11):
             cells = {
-                int(Fraction(O.owen_van_der_corput(n, seed, "f64")) * (1 << m))
+                int(Fraction(oracle.owen_van_der_corput(n, seed, "f64")) * (1 << m))
                 for n in range(1 << m)
             }
             need(len(cells) == 1 << m, "owen stratification")
 
 
-def gen_sobol_points(P, grid):
+def gen_sobol_points(P: Points, grid: Grid) -> None:
+    """Generate sobol points and validate references."""
     # ---- Sobol
     gray = {d: gray_sobol(1 << 10, d) for d in range(5)}
     for dim in [1, 2, 5]:
         for n in grid(INDICES):
-            vals = [O.sobol_u64(n, j) for j in range(dim)]
+            vals = [oracle.sobol_u64(n, j) for j in range(dim)]
             if n < 1 << 10:
                 need(vals == [gray[j][n] for j in range(dim)], "sobol S (Gray-code order)")
-            P.add_int("sobol_point_u64", "-", n, dim, "-", "-", vals)
+            P.add_int(("sobol_point_u64", "-", n, dim, "-", "-"), vals)
             x = None
             if dim == 1 and n < 2**20:
-                x = [O.van_der_corput(n, "f64")]
+                x = [oracle.van_der_corput(n, "f64")]
             P.add(
-                "sobol_point",
-                "-",
-                n,
-                dim,
-                "-",
-                "-",
-                both(lambda t, dim=dim, n=n: O.sobol_point(n, dim, t)),
+                ("sobol_point", "-", n, dim, "-", "-"),
+                both(lambda t, dim=dim, n=n: oracle.sobol_point(n, dim, t)),
                 exact=[(v, 1 << 64) for v in vals],
                 x=x,
             )
     for n in grid([1, 2, U64]):
-        vals = [O.sobol_u64(n, j) for j in range(1000)]
-        P.add_int("sobol_point_u64", "-", n, 1000, "-", "-", vals)
+        vals = [oracle.sobol_u64(n, j) for j in range(1000)]
+        P.add_int(("sobol_point_u64", "-", n, 1000, "-", "-"), vals)
         P.add(
-            "sobol_point",
-            "-",
-            n,
-            1000,
-            "-",
-            "-",
-            both(lambda t, n=n: O.sobol_point(n, 1000, t)),
+            ("sobol_point", "-", n, 1000, "-", "-"),
+            both(lambda t, n=n: oracle.sobol_point(n, 1000, t)),
             exact=[(v, 1 << 64) for v in vals],
         )
     for fn in ["sobol_point_u64", "sobol_point"]:
         for dim in [0, 1001]:
             if fn == "sobol_point_u64":
-                P.add_int(fn, "-", 5, dim, "-", "-", None, error="invalid:out")
+                P.add_int((fn, "-", 5, dim, "-", "-"), None, error="invalid:out")
             else:
-                P.add(fn, "-", 5, dim, "-", "-", None, error="invalid:out")
+                P.add((fn, "-", 5, dim, "-", "-"), None, error="invalid:out")
     sobol_net_check()
 
 
-def gen_owen_sobol_points(P, grid):
+def gen_owen_sobol_points(P: Points, grid: Grid) -> None:
+    """Generate owen sobol points and validate references."""
     # ---- nested scrambling of Sobol points
     for dim in [2, 5]:
         for seed in SEEDS[1:]:
             for n in grid(FEW):
                 P.add(
-                    "owen_sobol_point",
-                    "-",
-                    n,
-                    dim,
-                    "-",
-                    seed,
-                    both(lambda t, dim=dim, n=n, seed=seed: O.owen_sobol_point(n, dim, seed, t)),
+                    ("owen_sobol_point", "-", n, dim, "-", seed),
+                    both(
+                        lambda t, dim=dim, n=n, seed=seed: oracle.owen_sobol_point(n, dim, seed, t)
+                    ),
                 )
     for n in grid([3]):
         P.add(
-            "owen_sobol_point",
-            "-",
-            n,
-            1000,
-            "-",
-            1,
-            both(lambda t, n=n: O.owen_sobol_point(n, 1000, 1, t)),
+            ("owen_sobol_point", "-", n, 1000, "-", 1),
+            both(lambda t, n=n: oracle.owen_sobol_point(n, 1000, 1, t)),
         )
     for dim in [0, 1001]:
-        P.add("owen_sobol_point", "-", 5, dim, "-", 1, None, error="invalid:out")
+        P.add(("owen_sobol_point", "-", 5, dim, "-", 1), None, error="invalid:out")
 
 
-def gen_hammersley_points(P, grid):
+def gen_hammersley_points(P: Points, grid: Grid) -> None:
+    """Generate hammersley points and validate references."""
     # ---- Hammersley
     for N in [1, 16, 1000, U64]:
         for dim in [1, 2, 4]:
             for i in grid(sorted(v for v in {0, 1, N // 2, N - 1} if v < N), maximum=N - 1):
-                ex = [(i, N)] + [O.radical_inverse_exact(i, O.PRIMES[j]) for j in range(dim - 1)]
+                ex = [(i, N)] + [
+                    oracle.radical_inverse_exact(i, oracle.PRIMES[j]) for j in range(dim - 1)
+                ]
                 P.add(
-                    "hammersley_point",
-                    "-",
-                    i,
-                    dim,
-                    N,
-                    "-",
-                    both(lambda t, N=N, dim=dim, i=i: O.hammersley_point(i, N, dim, t)),
+                    ("hammersley_point", "-", i, dim, N, "-"),
+                    both(lambda t, N=N, dim=dim, i=i: oracle.hammersley_point(i, N, dim, t)),
                     exact=ex,
                     x=[i / N] + [None] * (dim - 1),
                 )
-    P.add("hammersley_point", "-", 16, 2, 16, "-", None, error="invalid:i")
-    P.add("hammersley_point", "-", 0, 2, 0, "-", None, error="invalid:n_points")
-    P.add("hammersley_point", "-", 0, 0, 16, "-", None, error="invalid:out")
+    P.add(("hammersley_point", "-", 16, 2, 16, "-"), None, error="invalid:i")
+    P.add(("hammersley_point", "-", 0, 2, 0, "-"), None, error="invalid:n_points")
+    P.add(("hammersley_point", "-", 0, 0, 16, "-"), None, error="invalid:out")
 
 
-def gen_batch_points(P, grid):
+def gen_batch_points(P: Points, grid: Grid) -> None:
+    """Generate batch points and validate references."""
     for original_start, dim, rows in [(0, 2, 8), (U64 - 3, 3, 4), (1000, 5, 3), (7, 1, 5)]:
         for start in grid([original_start], maximum=U64 - rows + 1):
             vals = {
-                t: [v for r in range(rows) for v in O.halton_point(start + r, dim, t)]
+                t: [v for r in range(rows) for v in oracle.halton_point(start + r, dim, t)]
                 for t in TYPES
             }
             ex = [
-                O.radical_inverse_exact(start + r, O.PRIMES[j])
+                oracle.radical_inverse_exact(start + r, oracle.PRIMES[j])
                 for r in range(rows)
                 for j in range(dim)
             ]
-            P.add("halton_points", "-", start, dim, rows * dim, "-", vals, exact=ex)
-    P.add("halton_points", "-", U64 - 1, 2, 6, "-", None, error="invalid:start")
-    P.add("halton_points", "-", 0, 2, 7, "-", None, error="invalid:out")
-    P.add("halton_points", "-", 0, 0, 4, "-", None, error="invalid:dim")
-    P.add("halton_points", "-", 0, 1001, 1001, "-", None, error="invalid:dim")
+            P.add(("halton_points", "-", start, dim, rows * dim, "-"), vals, exact=ex)
+    P.add(("halton_points", "-", U64 - 1, 2, 6, "-"), None, error="invalid:start")
+    P.add(("halton_points", "-", 0, 2, 7, "-"), None, error="invalid:out")
+    P.add(("halton_points", "-", 0, 0, 4, "-"), None, error="invalid:dim")
+    P.add(("halton_points", "-", 0, 1001, 1001, "-"), None, error="invalid:dim")
 
 
-def gen_integer_points(P, grid):
+def gen_integer_points(P: Points, grid: Grid) -> None:
+    """Generate integer points and validate references."""
     # ---- integer helpers
     for v in grid([0, 1, 2, 0x0123456789ABCDEF, 2**63, U64]):
-        P.add_int("mix64", "-", v, 1, "-", "-", [O.mix64(v)])
+        P.add_int(("mix64", "-", v, 1, "-", "-"), [oracle.mix64(v)])
     for seed in [0, 1, U64]:
         for j in grid([0, 1, 999], maximum=999):
-            P.add_int("dimension_seed", "-", seed, 1, j, "-", [O.dimension_seed(seed, j)])
+            P.add_int(("dimension_seed", "-", seed, 1, j, "-"), [oracle.dimension_seed(seed, j)])
     for j in grid([0, 1, 2, 9, 99, 999], maximum=999):
-        P.add_int("nth_prime", "-", j, 1, "-", "-", [O.PRIMES[j]])
-    P.add_int("nth_prime", "-", 1000, 1, "-", "-", None, error="invalid:j")
+        P.add_int(("nth_prime", "-", j, 1, "-", "-"), [oracle.PRIMES[j]])
+    P.add_int(("nth_prime", "-", 1000, 1, "-", "-"), None, error="invalid:j")
 
 
-def gen_points(P, cases, density=1):
+def gen_points(P: Points, cases: Rows, density: int = 1) -> None:
     """Generate each fixture family in the original row order."""
     grid = partial(density_grid, density=density)
     for generate in [
@@ -763,12 +749,15 @@ def gen_points(P, cases, density=1):
         generate(P, grid)
 
 
-def sobol_net_check():
-    """Route P of the generator: the first 2^m Sobol points (and their nested scrambling) of the
-    first s coordinates are a (t, m, s)-net in base 2 with t = sum of (degree - 1).
+def sobol_net_check() -> None:
+    """Check the Sobol net property for route P.
+
+    The first 2^m points of the first s coordinates form a (t, m, s)-net in base 2,
+    with t = sum of (degree - 1), also after nested scrambling.
     """
 
-    def comps(total, s):
+    def comps(total: int, s: int) -> Iterator[tuple[int, ...]]:
+        """Yield ordered compositions of total into s parts."""
         if s == 1:
             yield (total,)
             return
@@ -778,12 +767,15 @@ def sobol_net_check():
 
     for scramble in [False, True]:
         for s in (2, 3, 4):
-            t = sum(O.SOBOL_POLY[j - 1][0] - 1 for j in range(1, s))
+            t = sum(oracle.SOBOL_POLY[j - 1][0] - 1 for j in range(1, s))
             for m in range(t, 9):
-                pts = [[O.sobol_u64(n, j) for j in range(s)] for n in range(1 << m)]
+                pts = [[oracle.sobol_u64(n, j) for j in range(s)] for n in range(1 << m)]
                 if scramble:
                     pts = [
-                        [O.owen_scramble_u64(v, O.dimension_seed(5, j)) for j, v in enumerate(p)]
+                        [
+                            oracle.owen_scramble_u64(v, oracle.dimension_seed(5, j))
+                            for j, v in enumerate(p)
+                        ]
                         for p in pts
                     ]
                 for c in comps(m - t, s):
@@ -798,7 +790,8 @@ def sobol_net_check():
 
 
 # ---------------------------------------------------------------- discrepancy sets
-def lcg_points(n, s, seed):
+def lcg_points(n: int, s: int, seed: int) -> list[list[float]]:
+    """Generate dyadic test points with the fixed integer recurrence."""
     st, out = seed, []
     for _ in range(n):
         p = []
@@ -809,18 +802,20 @@ def lcg_points(n, s, seed):
     return out
 
 
-def trunc20(v):
+def trunc20(v: float) -> float:
+    """Truncate a coordinate to twenty binary fractional digits."""
     return int(v * 2**20) / 2.0**20
 
 
-def point_sets(density=1):
+def point_sets(density: int = 1) -> dict[str, list[list[float]]]:
+    """Build the discrepancy input sets in their original order."""
     sets = {
-        "h16_d2": [[trunc20(v) for v in O.halton_point(i, 2, "f64")] for i in range(16)],
-        "h64_d5": [[trunc20(v) for v in O.halton_point(i, 5, "f64")] for i in range(1, 65)],
-        "h64_d10": [[trunc20(v) for v in O.halton_point(i, 10, "f64")] for i in range(64)],
-        "h256_d2": [[trunc20(v) for v in O.halton_point(i, 2, "f64")] for i in range(256)],
+        "h16_d2": [[trunc20(v) for v in oracle.halton_point(i, 2, "f64")] for i in range(16)],
+        "h64_d5": [[trunc20(v) for v in oracle.halton_point(i, 5, "f64")] for i in range(1, 65)],
+        "h64_d10": [[trunc20(v) for v in oracle.halton_point(i, 10, "f64")] for i in range(64)],
+        "h256_d2": [[trunc20(v) for v in oracle.halton_point(i, 2, "f64")] for i in range(256)],
         "fib89_d2": [
-            [trunc20(v) for v in O.lattice_point(i, 89, [1, 55], "f64")] for i in range(89)
+            [trunc20(v) for v in oracle.lattice_point(i, 89, [1, 55], "f64")] for i in range(89)
         ],
         "lcg32_d20": lcg_points(32, 20, 12345),
         "lcg100_d3": lcg_points(100, 3, 777),
@@ -828,7 +823,7 @@ def point_sets(density=1):
         "corners_d2": [[0.0, 0.0], [1.0, 1.0], [0.0, 1.0], [1.0, 0.0]],
         "mid8_d1": [[(2 * i + 1) / 16] for i in range(8)],
         "same8_d4": [[0.5, 0.5, 0.5, 0.5] for _ in range(8)],
-        "sobol128_d3": [[trunc20(v) for v in O.sobol_point(i, 3, "f64")] for i in range(128)],
+        "sobol128_d3": [[trunc20(v) for v in oracle.sobol_point(i, 3, "f64")] for i in range(128)],
     }
     originals = list(sets.items())
     for k in range(1, density):
@@ -850,8 +845,8 @@ SCIPY = {"l2_star": "L2-star", "centered": "CD", "wrap_around": "WD", "mixture":
 CONST = {"l2_star": 1 / 3, "centered": 13 / 12, "wrap_around": 4 / 3, "mixture": 19 / 12}
 
 
-def mirror(method, pts, t):
-    """The float mirror of the stated method (stub doc of the discrepancy modules), in type t."""
+def mirror(method: str, pts: list[list[float]], t: str) -> float:
+    """Mirror the stated discrepancy method in float type t."""
     dt = DT[t]
     x = np.array(pts, dtype=dt)
     n, s = x.shape
@@ -906,22 +901,25 @@ def mirror(method, pts, t):
     return float(dt(dt(t1 - second) + dt(s2 / dt(nn * nn))))
 
 
-def gen_discrepancy(sets):
+def gen_discrepancy(
+    sets: dict[str, list[list[float]]],
+) -> tuple[dict[str, Rows], dict[tuple[str, str], float], float]:
+    """Generate discrepancy rows and compare independent routes."""
     rows = {t: [] for t in TYPES}
     worst = {}
     os_max = 0.0
     for name, pts in sets.items():
         n, s = len(pts), len(pts[0])
         for method in METHODS:
-            o, scale = O.discrepancy(method, pts)
+            o, scale = oracle.discrepancy(method, pts)
             if n * n * s <= 40000:
-                ex = O.discrepancy_exact(method, pts)
+                ex = oracle.discrepancy_exact(method, pts)
                 d = abs(mpmath.mpf(ex.numerator) / ex.denominator - o) / scale
                 need(d < mpmath.mpf(10) ** -40, f"discrepancy O/S {method} {name}")
                 os_max = max(os_max, float(d))
             if method == "l2_star" and s <= 2 and n <= 16:
                 need(
-                    O.l2_star_by_integral(pts) == O.discrepancy_exact(method, pts),
+                    oracle.l2_star_by_integral(pts) == oracle.discrepancy_exact(method, pts),
                     f"l2 star integral {name}",
                 )
             with warnings.catch_warnings():
@@ -956,7 +954,8 @@ def gen_discrepancy(sets):
 
 
 # ---------------------------------------------------------------- generated Rust tables
-def write_primes(path):
+def write_primes(path: str | Path) -> None:
+    """Write the generated prime table."""
     lines = [
         "//! The first 1000 primes (2 to 7919): the bases of the Halton coordinates.",
         "//!",
@@ -967,13 +966,14 @@ def write_primes(path):
         "pub(crate) static PRIMES: [u32; 1000] = [",
     ]
     for i in range(0, 1000, 12):
-        lines.append("    " + " ".join(f"{p}," for p in O.PRIMES[i : i + 12]))
+        lines.append("    " + " ".join(f"{p}," for p in oracle.PRIMES[i : i + 12]))
     lines.append("];")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+    with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
 
 
-def write_sobol(path):
+def write_sobol(path: str | Path) -> None:
+    """Write the generated Sobol parameters."""
     lines = [
         "//! The parameters of the Sobol coordinates 1 to 999 (design point Q8 of `PLAN.md`).",
         "//!",
@@ -991,17 +991,20 @@ def write_sobol(path):
         "pub(crate) static SOBOL: [(u8, u16, [u16; 13]); 999] = [",
     ]
     for dim in range(1, 1000):
-        d, p = O.SOBOL_POLY[dim - 1]
-        init = O.sobol_initial(dim) + [0] * (13 - d)
+        d, p = oracle.SOBOL_POLY[dim - 1]
+        init = oracle.sobol_initial(dim) + [0] * (13 - d)
         lines.append(f"    ({d}, {p}, [{', '.join(map(str, init))}]),")
     lines.append("];")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+    with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
 
 
 # ---------------------------------------------------------------- files
-def write(path, versions, title, columns, rows, rules):
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+def write(
+    path: str | Path, versions: str, title: str, columns: list[str], rows: Rows, *, rules: list[str]
+) -> int:
+    """Write a fixture header and rows, returning the row count."""
+    with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
         fh.write(f"# file: {title}; {len(rows)} rows\n")
         fh.writelines(f"# {r}\n" for r in rules)
@@ -1010,8 +1013,9 @@ def write(path, versions, title, columns, rows, rules):
     return len(rows)
 
 
-def sha256(path):
-    with open(path, "rb") as fh:
+def sha256(path: str | Path) -> str:
+    """Compute the digest of a generated file or source."""
+    with Path(path).open("rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
@@ -1026,7 +1030,8 @@ POINT_RULES = [
 ]
 
 
-def main():
+def main() -> None:
+    """Generate fixtures and their manifest from command-line options."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--out")
@@ -1036,20 +1041,20 @@ def main():
         args.out = output_directory(args.out, args.density)
     except ValueError as error:
         ap.error(str(error))
-    O.setup()
-    root = os.getcwd()
+    oracle.setup()
+    root = Path.cwd()
     versions = (
         f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; numpy {np.__version__}; "
         f"scipy {scipy.__version__}; date {args.date}"
     )
     if args.density > 1:
         versions += f"; density {args.density}"
-    os.makedirs(args.out, exist_ok=True)
-    gen_dir = os.path.join(root, "src", "generated")
+    Path(args.out).mkdir(parents=True, exist_ok=True)
+    gen_dir = Path(root) / "src" / "generated"
     if args.density == 1:
-        os.makedirs(gen_dir, exist_ok=True)
-        write_primes(os.path.join(gen_dir, "primes.rs"))
-        write_sobol(os.path.join(gen_dir, "sobol.rs"))
+        gen_dir.mkdir(parents=True, exist_ok=True)
+        write_primes(Path(gen_dir) / "primes.rs")
+        write_sobol(Path(gen_dir) / "sobol.rs")
 
     P = Points()
     cases = []
@@ -1057,47 +1062,50 @@ def main():
         gen_points(P, cases, args.density)
         sets = point_sets(args.density)
         drows, worst, os_max = gen_discrepancy(sets)
-    except Failure as e:
+    except ValidationError as e:
         print(f"gen_fixtures: STOP: {e}", file=sys.stderr)
         sys.exit(1)
 
     pcols = ["function", "case", "n", "dim", "a", "b", "j", "o", "exact", "ulps", "x", "error"]
     counts = {}
     counts["points.tsv"] = write(
-        os.path.join(args.out, "points.tsv"),
+        (Path(args.out) / "points.tsv"),
         versions,
         "f64 point coordinates",
         pcols,
         P.rows["f64"],
-        [*POINT_RULES, f"x values kept: {P.x_rows} (sum of both files); dropped: {P.x_dropped}"],
+        rules=[
+            *POINT_RULES,
+            f"x values kept: {P.x_rows} (sum of both files); dropped: {P.x_dropped}",
+        ],
     )
     counts["points_f32.tsv"] = write(
-        os.path.join(args.out, "points_f32.tsv"),
+        (Path(args.out) / "points_f32.tsv"),
         versions,
         "f32 point coordinates (same arguments as points.tsv)",
         pcols,
         P.rows["f32"],
-        POINT_RULES,
+        rules=POINT_RULES,
     )
     counts["integers.tsv"] = write(
-        os.path.join(args.out, "integers.tsv"),
+        (Path(args.out) / "integers.tsv"),
         versions,
         "integer results (u32, u64, u128)",
         ["function", "case", "n", "dim", "a", "b", "j", "o", "error"],
         P.ints,
-        [
+        rules=[
             "arguments as in points.tsv; korobov_generator: a = multiplier, b = n_points; dimension_seed: n = seed, a = j; nth_prime: n = j; owen_scramble_u64: n = x, b = seed",
             "radical_inverse_exact: j 0 is the numerator, j 1 the denominator",
             "check: y == o exactly; route O: Python integers; route S: numpy uint64 (nested scrambling), Gray-code order (Sobol)",
         ],
     )
     counts["cases.tsv"] = write(
-        os.path.join(args.out, "cases.tsv"),
+        (Path(args.out) / "cases.tsv"),
         versions,
         "generator and shift vectors",
         ["case", "generator", "shift"],
         cases,
-        ["generator: u64 values; shift: f64 values that are also f32 values ('-': none)"],
+        rules=["generator: u64 values; shift: f64 values that are also f32 values ('-': none)"],
     )
     srows = [
         [name, i, ",".join(repr(v) for v in p)]
@@ -1105,12 +1113,12 @@ def main():
         for i, p in enumerate(pts)
     ]
     counts["sets.tsv"] = write(
-        os.path.join(args.out, "sets.tsv"),
+        (Path(args.out) / "sets.tsv"),
         versions,
         "point sets of the discrepancy rows (each value is an f32 value in [0, 1])",
         ["set", "i", "point"],
         srows,
-        ["point: the coordinates, separated by commas"],
+        rules=["point: the coordinates, separated by commas"],
     )
     drules = [
         "the value is the SQUARE of the discrepancy; o: mpmath at 50 digits of the closed form (design point Q9), o_dec: 30 digits",
@@ -1124,36 +1132,36 @@ def main():
     ]
     dcols = ["function", "set", "n", "dim", "o", "o_dec", "scale", "k", "x"]
     counts["discrepancy.tsv"] = write(
-        os.path.join(args.out, "discrepancy.tsv"),
+        (Path(args.out) / "discrepancy.tsv"),
         versions,
         "f64 discrepancies",
         dcols,
         drows["f64"],
-        drules,
+        rules=drules,
     )
     counts["discrepancy_f32.tsv"] = write(
-        os.path.join(args.out, "discrepancy_f32.tsv"),
+        (Path(args.out) / "discrepancy_f32.tsv"),
         versions,
         "f32 discrepancies",
         dcols,
         drows["f32"],
-        drules,
+        rules=drules,
     )
-    with open(os.path.join(args.out, "MANIFEST"), "w", encoding="utf-8", newline="\n") as fh:
+    with Path(Path(args.out) / "MANIFEST").open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(
             "# sha256 of each fixture file, of the generated tables and of the generator sources; "
             "rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; "
             "checked by tools/check_fixtures.py.\n"
         )
-        files = [(os.path.join(args.out, f), n) for f, n in counts.items()]
+        files = [((Path(args.out) / f), n) for f, n in counts.items()]
         files += [
-            (os.path.join(gen_dir, "primes.rs"), 0),
-            (os.path.join(gen_dir, "sobol.rs"), 0),
-            (os.path.join(root, "tools", "oracle", "oracle.py"), 0),
-            (os.path.join(root, "tools", "oracle", "gen_fixtures.py"), 0),
+            ((Path(gen_dir) / "primes.rs"), 0),
+            ((Path(gen_dir) / "sobol.rs"), 0),
+            ((Path(root) / "tools" / "oracle" / "oracle.py"), 0),
+            ((Path(root) / "tools" / "oracle" / "gen_fixtures.py"), 0),
         ]
         fh.writelines(
-            f"{sha256(path)}  {n}  {os.path.relpath(os.path.abspath(path), root)}\n"
+            f"{sha256(path)}  {n}  {os.path.relpath(Path(path).resolve(), root)}\n"
             for path, n in files
         )
     for f, n in counts.items():
