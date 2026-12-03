@@ -575,7 +575,7 @@ func TestReplayHelpersOnPointAndIntegerRows(t *testing.T) {
 	if _, ok := opt(t, "-"); ok {
 		t.Fatal("opt")
 	}
-	if got := reverseOrder([]int{1, 2, 3, 4}, 2); fmt.Sprint(got) != "[3 4 1 2]" {
+	if got := reverseOrder([]float64{1, 2, 3, 4}, 2); fmt.Sprint(got) != "[3 4 1 2]" {
 		t.Fatal(got)
 	}
 }
