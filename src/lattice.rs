@@ -590,3 +590,16 @@ fn check_embedded_lattice(m_max: u32, generator: &[u64], out_len: usize) -> Resu
     check_lattice(modulus, generator, out_len)?;
     Ok(modulus)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::shifted_numerator;
+
+    #[test]
+    fn shifted_numerator_wraps_at_the_modulus() {
+        // n = 2, M = 2^65. A shift of 1/2 gives D = 2^63 and D * n = 2^64.
+        assert_eq!(shifted_numerator::<f64>(0, 0.5, 2), 1_u128 << 64);
+        // r = 1 gives a = 2^64 = M - b: the sum is M, which is 0 modulo M.
+        assert_eq!(shifted_numerator::<f64>(1, 0.5, 2), 0);
+    }
+}
