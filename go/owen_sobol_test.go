@@ -8,7 +8,6 @@ func TestOwenSobolPointFixtures(t *testing.T) {
 }
 
 func owenPointRows[T Float](t *testing.T) {
-	t.Helper()
 	r := replayPoints[T](t, "owen_sobol_point", func(c *Case) ([]T, error) {
 		out := make([]T, c.Dim)
 		return out, OwenSobolPoint(c.N, c.B, out)
@@ -24,7 +23,6 @@ func TestDigitalShiftSobolPointLmsSobolPointFixtures(t *testing.T) {
 }
 
 func lmsDataRows[T Float](t *testing.T) {
-	t.Helper()
 	tb := dataTable[T](t, "lms_sobol")
 	report := Report{}
 	names := []string{"digital_shift_sobol_point", "lms_sobol_point"}
@@ -61,7 +59,6 @@ func lmsDataRows[T Float](t *testing.T) {
 }
 
 func checkLmsIntegers(t *testing.T, report *Report, g group) {
-	t.Helper()
 	out := make([]uint64, g.c.Dim)
 	for j := range out {
 		out[j] = 7
@@ -147,7 +144,6 @@ func TestLmsSobolPointU64OwenSobolPointOutputValidation(t *testing.T) {
 }
 
 func checkSobolOutputValidation[T Float](t *testing.T) {
-	t.Helper()
 	for _, dim := range []int{0, 1001, 2000, 1000} {
 		for _, f := range []func(uint64, uint64, []T) error{OwenSobolPoint[T], DigitalShiftSobolPoint[T], LmsSobolPoint[T]} {
 			out := make([]T, dim)
