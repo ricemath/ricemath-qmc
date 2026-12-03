@@ -13,3 +13,4 @@ Go lint completed with zero issues (cache writes outside the workspace were unav
 - 2026-12-03T14:22:58Z launcher: no commit for 62 s; 465 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-9f413ab48bfd4d7cbbdc1d10dd6d9c25.md, go/docs_test.go, go/example_test.go.
 The full gate is progressing through existing Rust fixture tests; no failures reported. No further edits are needed pending gate completion, and git diff --check is clean.
 Gate has passed Rust documentation examples, point fixtures and cached Sobol checks; existing star-discrepancy tests are running. New document/example tests remain green with no further code changes.
+All standard Rust and C unit tests and Rust doc tests passed; the generated validation report matches. The gate is now checking the no_std configuration, followed by C and Go checks.
