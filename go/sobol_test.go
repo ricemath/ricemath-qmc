@@ -278,6 +278,7 @@ func interlacedFixtureAlpha(t *testing.T, value uint64) uint32 {
 	t.Helper()
 	if value > math.MaxUint32 {
 		t.Fatal("alpha does not fit uint32", value)
+		return 0
 	}
 	return uint32(value)
 }
