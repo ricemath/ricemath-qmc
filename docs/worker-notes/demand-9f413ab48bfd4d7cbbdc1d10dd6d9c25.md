@@ -15,3 +15,5 @@ The full gate is progressing through existing Rust fixture tests; no failures re
 Gate has passed Rust documentation examples, point fixtures and cached Sobol checks; existing star-discrepancy tests are running. New document/example tests remain green with no further code changes.
 All standard Rust and C unit tests and Rust doc tests passed; the generated validation report matches. The gate is now checking the no_std configuration, followed by C and Go checks.
 No_std unit tests are passing; the existing CBC float32 oracle replay is the current long-running gate check. No changes since the successful focused tests and lint.
+No_std fixture checks continue to pass, including CBC and point/error replays. Waiting for the remaining no_std tests and the final Go steps; implementation and documentation remain unchanged.
+No_std cached Sobol tests passed; remaining star-discrepancy replays are still running. No failures reported by the gate.
