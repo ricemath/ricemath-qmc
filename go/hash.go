@@ -22,5 +22,13 @@ func Mix64(x uint64) uint64 {
 //
 // Errors: none.
 func DimensionSeed(seed uint64, j int) uint64 {
-	return Mix64(seed ^ Mix64(uint64(j)+1))
+	return Mix64(seed ^ Mix64(indexBits(j)+1))
+}
+
+// indexBits is j as a uint64 in two's complement, without an unchecked conversion.
+func indexBits(j int) uint64 {
+	if j >= 0 {
+		return uint64(j)
+	}
+	return ^uint64(-(j + 1))
 }
