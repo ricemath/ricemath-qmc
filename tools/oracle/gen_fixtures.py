@@ -62,7 +62,7 @@ if sys.argv[1:] == ["--refresh-source-hashes"]:
     sys.exit(0)
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).absolute().parent))
 
 np = import_module("numpy")
 oracle = import_module("oracle")
@@ -225,7 +225,7 @@ def table_scrambled(n: int, b: int, seed: int) -> Fraction:
     return Fraction(num, b**J)
 
 
-def np_mix64(x: np.ndarray) -> np.ndarray:
+def np_mix64(x: np.ndarray | np.uint64) -> np.ndarray:
     """Apply the hash with NumPy unsigned arithmetic."""
     with np.errstate(over="ignore"):
         z = x + np.uint64(oracle.GOLDEN)
@@ -1231,7 +1231,7 @@ def main() -> None:
             ((Path(root) / "tools" / "oracle" / "gen_fixtures.py"), 0),
         ]
         fh.writelines(
-            f"{sha256(path)}  {n}  {os.path.relpath(Path(path).resolve(), root)}\n"
+            f"{sha256(path)}  {n}  {os.path.relpath(Path(path).absolute(), root)}\n"
             for path, n in files
         )
     for f, n in counts.items():
