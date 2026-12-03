@@ -2,6 +2,7 @@ package qmc
 
 import (
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
@@ -162,7 +163,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	found := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"discrepancy", "discrepancy_periodic", "halton", "hash", "lattice", "owen", "owen_sobol", "permuted", "radical", "sobol"} {
-		source, err := os.ReadFile("../src/" + module + ".rs")
+		source, err := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
 		requireSobolOK(t, err)
 		prefix, _, _ := strings.Cut(string(source), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(prefix, -1) {
