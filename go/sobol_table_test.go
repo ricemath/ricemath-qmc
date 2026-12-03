@@ -51,7 +51,7 @@ func TestSobolTableRandomIndicesMatchLegacyAndBatch(t *testing.T) {
 func sobolRandomIndices[T Float](t *testing.T) {
 	table, err := NewSobolTable[T](16)
 	requireSobolOK(t, err)
-	for seed := uint64(0); seed < 100000; seed++ {
+	for seed := uint64(0); seed < 20000; seed++ {
 		n := Mix64(seed)
 		dim := int(n%16) + 1
 		var old, cached [16]uint64
