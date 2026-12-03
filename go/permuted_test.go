@@ -71,6 +71,11 @@ func permutedDataRows[T Float](t *testing.T) {
 				err = PermutedHaltonPoint(g.c.N, g.c.B, out)
 			}
 			checkDataGroup(t, &report, g, out, err)
+			for j, o := range g.outputs {
+				if out[j] != T(num(t, o[1])) {
+					t.Fatalf("%s j=%d: route X is not bit exact", g.at, j)
+				}
+			}
 		}
 	}
 	if report.Rows != 5045 || report.ErrorRows != 8 {
