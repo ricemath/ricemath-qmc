@@ -11,9 +11,9 @@ import (
 	"testing"
 )
 
-// dataRows reads tests/data/<name>: the data rows (split at tabs, header and
+// dataRowsOf reads tests/data/<name>: the data rows (split at tabs, header and
 // comments dropped) and the row count declared in the comment header.
-func dataRows[T Float](t *testing.T, base string) ([][]string, int) {
+func dataRowsOf[T Float](t *testing.T, base string) ([][]string, int) {
 	t.Helper()
 	name := base + ".tsv"
 	if is32[T]() {
@@ -244,7 +244,7 @@ func TestPowerOfTwoShiftsTruncateAtTheFixedPointBoundary(t *testing.T) {
 
 // cbcReplay replays cbc.tsv (or cbc_f32.tsv): z rows exactly, e2 rows within k*eps*scale.
 func cbcReplay[T Float](t *testing.T) {
-	rows, declared := dataRows[T](t, "cbc")
+	rows, declared := dataRowsOf[T](t, "cbc")
 	var previous string
 	var out []uint64
 	var result T
@@ -345,7 +345,7 @@ func TestCbcGeneratorValidationIsAtomicAndBoundariesWork(t *testing.T) {
 }
 
 func embeddedReplay[T Float](t *testing.T) {
-	rows, declared := dataRows[T](t, "embedded_lattice")
+	rows, declared := dataRowsOf[T](t, "embedded_lattice")
 	for _, f := range rows {
 		i, _ := intField(t, f[1])
 		m, _ := strconv.ParseUint(f[2], 10, 32)
@@ -423,7 +423,7 @@ func TestEmbeddedPrefixesPeriodAndIntegerAgreement(t *testing.T) {
 }
 
 func criterionReplay[T Float](t *testing.T) {
-	rows, _ := dataRows[T](t, "lattice_criterion")
+	rows, _ := dataRowsOf[T](t, "lattice_criterion")
 	for _, f := range rows {
 		n, _ := intField(t, f[1])
 		got, err := LatticeCriterion(n, parseU64s[T](t, f[2]), parseWeights[T](t, f[3]))
