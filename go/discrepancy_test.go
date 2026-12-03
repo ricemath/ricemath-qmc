@@ -83,7 +83,7 @@ func TestDimZeroAndACoordinateAboveOneAreInvalid(t *testing.T) {
 	}
 }
 
-// replayRow is one data row of tests/data: whitespace-separated fields.
+// dataRows returns the data rows of tests/data/<name>: whitespace-separated fields.
 func dataRows(t *testing.T, name string) [][]string {
 	t.Helper()
 	data, err := os.ReadFile("../tests/data/" + name)

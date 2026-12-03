@@ -327,20 +327,19 @@ func replayIntegers(t *testing.T, function string, f func(*Case) ([]uint64, erro
 	return report
 }
 
-// pointSets returns the point sets of sets.tsv in the type, by name: the points row
-// by row (exact: each value is a float32 value) and the dimension.
-func pointSets[T Float](t testing.TB) map[string]struct {
+// pointSet is a point set of sets.tsv: row-major points and their dimension.
+type pointSet[T Float] struct {
 	Points []T
 	Dim    int
-} {
+}
+
+// pointSets returns the point sets of sets.tsv in the type, by name: the points row
+// by row (exact: each value is a float32 value) and the dimension.
+func pointSets[T Float](t testing.TB) map[string]pointSet[T] {
 	t.Helper()
 	tb := readFile(t, "sets.tsv")
 	cs, cp := tb.col(t, "set"), tb.col(t, "point")
-	type set = struct {
-		Points []T
-		Dim    int
-	}
-	out := map[string]set{}
+	out := map[string]pointSet[T]{}
 	for _, r := range tb.Rows {
 		fields := strings.Split(r[cp], ",")
 		e, ok := out[r[cs]]
