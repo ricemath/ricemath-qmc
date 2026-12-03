@@ -2,6 +2,7 @@ package qmc
 
 import (
 	"github.com/ricemath/ricemath-qmc-rust/go/internal/fixture"
+	"slices"
 	"testing"
 )
 
@@ -103,6 +104,119 @@ func checkDataGroup[T Float](t *testing.T, report *Report, g group, out []T, err
 		failures := checkCoordinate(t, report, g.at, j, float64(out[j]), o, 2*eps[T]())
 		if len(failures) > 0 {
 			t.Fatal(failures)
+		}
+	}
+}
+
+func TestScrambledRadicalInverseStratificationAndSeeds(t *testing.T) {
+	for _, c := range []struct {
+		base uint32
+		seed uint64
+	}{{3, 99}, {5, 7}} {
+		count := uint64(c.base) * uint64(c.base) * uint64(c.base) * uint64(c.base) * uint64(c.base)
+		cells := make([]bool, count)
+		for n := uint64(0); n < count; n++ {
+			v, err := ScrambledRadicalInverse[float64](n, c.base, c.seed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			cell := int(v * float64(count))
+			if cell < 0 || cell >= len(cells) || cells[cell] {
+				t.Fatalf("base=%d n=%d cell=%d", c.base, n, cell)
+			}
+			cells[cell] = true
+		}
+	}
+	a, err := ScrambledRadicalInverse[float64](5, 3, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := ScrambledRadicalInverse[float64](5, 3, 2)
+	if err != nil || a == b {
+		t.Fatalf("seeds: %v %v %v", a, b, err)
+	}
+}
+
+func TestLeapedHaltonPointProductAndErrors(t *testing.T) {
+	for _, n := range []uint64{0, 1, 2, 100, 12345} {
+		for _, leap := range []uint64{1, 409} {
+			var got, want [5]float64
+			if err := LeapedHaltonPoint(n, leap, got[:]); err != nil {
+				t.Fatal(err)
+			}
+			if err := HaltonPoint(n*leap, want[:]); err != nil {
+				t.Fatal(err)
+			}
+			if got != want {
+				t.Fatalf("n=%d leap=%d", n, leap)
+			}
+		}
+	}
+	for _, c := range []struct {
+		n, leap uint64
+		dim     int
+		name    string
+	}{
+		{5, 0, 4, "leap"}, {1, 0, 0, "out"}, {1, 0, 1001, "out"}, {1 << 63, 409, 4, "n"},
+	} {
+		out := make([]float64, c.dim)
+		for j := range out {
+			out[j] = 0.25
+		}
+		if err := LeapedHaltonPoint(c.n, c.leap, out); !errorMatches("invalid:"+c.name, err) {
+			t.Fatalf("%+v: %v", c, err)
+		}
+		for _, v := range out {
+			if v != 0.25 {
+				t.Fatal("output changed")
+			}
+		}
+	}
+}
+
+func TestPermutedHaltonPointLeadingZerosAndDimensionSeeds(t *testing.T) {
+	value, err := PermutedRadicalInverse[float64](0, 2, 0)
+	if err != nil || value == 0 || !inUnitInterval(value) {
+		t.Fatalf("leading zeros: %v %v", value, err)
+	}
+	for _, n := range []uint64{0, 1, 1<<32 + 1, ^uint64(0)} {
+		var out [54]float64
+		if err := PermutedHaltonPoint(n, 1<<63, out[:]); err != nil {
+			t.Fatal(err)
+		}
+		for j, base := range haltonPrimes[:54] {
+			want, err := PermutedRadicalInverse[float64](n, base, DimensionSeed(1<<63, j))
+			if err != nil || out[j] != want || !inUnitInterval(out[j]) {
+				t.Fatalf("n=%d j=%d: %v", n, j, err)
+			}
+		}
+	}
+	var zero [54]float64
+	if err := PermutedHaltonPoint(0, 0, zero[:]); err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range zero {
+		if !inUnitInterval(v) {
+			t.Fatal(v)
+		}
+	}
+}
+
+func TestPermutedRadicalInverseEveryDigitPositionIsBijection(t *testing.T) {
+	for _, base := range haltonPrimes[:54] {
+		for _, seed := range []uint64{0, 1, 1 << 63} {
+			den := u128{0, 1}
+			for pos := uint64(0); den.hi == 0; pos++ {
+				table := digitPermutation(base, seed, pos)
+				digits := table[:base]
+				slices.Sort(digits)
+				for j, v := range digits {
+					if int(v) != j {
+						t.Fatalf("base=%d seed=%d pos=%d", base, seed, pos)
+					}
+				}
+				den = radicalMul(den, uint64(base))
+			}
 		}
 	}
 }

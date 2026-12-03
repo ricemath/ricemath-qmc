@@ -94,3 +94,168 @@ func checkLmsIntegers(t *testing.T, report *Report, g group) {
 		report.XRows++
 	}
 }
+
+func TestOwenSobolPointDimensionSeedsAndDifferentSeeds(t *testing.T) {
+	for _, n := range []uint64{0, 1, 2, 77, 1023, 1 << 40, ^uint64(0)} {
+		for _, seed := range []uint64{0, 5, ^uint64(0)} {
+			var wide [6]float64
+			var narrow [6]float32
+			if err := OwenSobolPoint(n, seed, wide[:]); err != nil {
+				t.Fatal(err)
+			}
+			if err := OwenSobolPoint(n, seed, narrow[:]); err != nil {
+				t.Fatal(err)
+			}
+			for j := range wide {
+				x := scrambledSobolCoordinate(n, j)
+				y := OwenScrambleU64(x, DimensionSeed(seed, j))
+				if wide[j] != unitFromFixed[float64](y) || narrow[j] != unitFromFixed[float32](y) {
+					t.Fatalf("n=%d seed=%d j=%d", n, seed, j)
+				}
+			}
+		}
+		var a, b [4]float64
+		if err := OwenSobolPoint(n, 1, a[:]); err != nil {
+			t.Fatal(err)
+		}
+		if err := OwenSobolPoint(n, 2, b[:]); err != nil {
+			t.Fatal(err)
+		}
+		if a == b {
+			t.Fatalf("same points n=%d", n)
+		}
+	}
+}
+
+func TestLmsSobolPointU64OwenSobolPointOutputValidation(t *testing.T) {
+	checkSobolOutputValidation[float64](t)
+	checkSobolOutputValidation[float32](t)
+	for _, dim := range []int{0, 1001, 2000} {
+		out := make([]uint64, dim)
+		for j := range out {
+			out[j] = 7
+		}
+		if err := LmsSobolPointU64(3, 1, out); !errorMatches("invalid:out", err) {
+			t.Fatal(err)
+		}
+		for _, v := range out {
+			if v != 7 {
+				t.Fatal("changed integer output")
+			}
+		}
+	}
+}
+
+func checkSobolOutputValidation[T Float](t *testing.T) {
+	t.Helper()
+	for _, dim := range []int{0, 1001, 2000, 1000} {
+		for _, f := range []func(uint64, uint64, []T) error{OwenSobolPoint[T], DigitalShiftSobolPoint[T], LmsSobolPoint[T]} {
+			out := make([]T, dim)
+			for j := range out {
+				out[j] = 7
+			}
+			err := f(^uint64(0), ^uint64(0), out)
+			if dim == 1000 {
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, v := range out {
+					if !inUnitInterval(float64(v)) {
+						t.Fatal(v)
+					}
+				}
+			} else {
+				if !errorMatches("invalid:out", err) {
+					t.Fatal(err)
+				}
+				for _, v := range out {
+					if v != 7 {
+						t.Fatal("changed float output")
+					}
+				}
+			}
+		}
+	}
+}
+
+// Net boxes use top bits only; float truncation preserves these at m <= 10.
+func sobolBoxesHold(points [][3]uint64, depths [3]uint, per int) bool {
+	cells := make([]int, 1<<(depths[0]+depths[1]+depths[2]))
+	for _, p := range points {
+		cell := uint64(0)
+		for j, d := range depths {
+			cell <<= d
+			if d > 0 {
+				cell |= p[j] >> (64 - d)
+			}
+		}
+		cells[cell]++
+	}
+	for _, count := range cells {
+		if count != per {
+			return false
+		}
+	}
+	return true
+}
+
+func TestOwenSobolPointScramblingKeepsNetProperty(t *testing.T) {
+	for m := uint(1); m <= 10; m++ {
+		points := make([][3]uint64, 1<<m)
+		for n := range points {
+			var out [3]float64
+			if err := OwenSobolPoint(uint64(n), 5, out[:]); err != nil {
+				t.Fatal(err)
+			}
+			for j, v := range out {
+				points[n][j] = uint64(v * 0x1p64)
+			}
+		}
+		for a := uint(0); a < m; a++ {
+			for b := uint(0); b < m-a; b++ {
+				if !sobolBoxesHold(points, [3]uint{a, b, m - 1 - a - b}, 2) {
+					t.Fatalf("m=%d a=%d b=%d", m, a, b)
+				}
+			}
+		}
+	}
+}
+
+func TestDigitalShiftSobolPointLmsSobolPointStratificationAndNet(t *testing.T) {
+	for _, seed := range []uint64{0, 1, 987654321} {
+		for m := uint(1); m <= 10; m++ {
+			sets := [3][][3]uint64{}
+			for k := range sets {
+				sets[k] = make([][3]uint64, 1<<m)
+			}
+			for n := range sets[0] {
+				var fixed [2]uint64
+				var shifted, linear [2]float64
+				if err := LmsSobolPointU64(uint64(n), seed, fixed[:]); err != nil {
+					t.Fatal(err)
+				}
+				if err := DigitalShiftSobolPoint(uint64(n), seed, shifted[:]); err != nil {
+					t.Fatal(err)
+				}
+				if err := LmsSobolPoint(uint64(n), seed, linear[:]); err != nil {
+					t.Fatal(err)
+				}
+				for j := range fixed {
+					sets[0][n][j] = scrambledSobolCoordinate(uint64(n), j)
+					sets[1][n][j] = uint64(shifted[j] * 0x1p64)
+					sets[2][n][j] = fixed[j]
+					if !inUnitInterval(linear[j]) || !inUnitInterval(shifted[j]) {
+						t.Fatal("outside unit interval")
+					}
+				}
+			}
+			for k := range sets {
+				for a := uint(0); a <= m; a++ {
+					if !sobolBoxesHold(sets[k], [3]uint{a, m - a, 0}, 1) {
+						t.Fatalf("seed=%d m=%d set=%d a=%d", seed, m, k, a)
+					}
+				}
+			}
+		}
+	}
+}
