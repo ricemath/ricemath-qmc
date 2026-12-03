@@ -24,7 +24,7 @@ func ExampleWeightedL2StarDiscrepancySquared() {
 	// docs:end
 
 	// Output:
-	// pending
+	// weighted L2-star squared: 0.3333333333
 }
 
 // exampleFixtureSet reads the represented coordinates, preserving the fixture's
@@ -57,7 +57,7 @@ func ExampleWrapAroundDiscrepancySquared() {
 	}
 	fmt.Printf("wrap-around squared: %.10g\n", squared)
 	// Output:
-	// pending
+	// wrap-around squared: 0.004043314711
 }
 
 func ExampleLatticePoint() {
@@ -67,13 +67,13 @@ func ExampleLatticePoint() {
 	}
 	fmt.Printf("lattice point: %.10g\n", out)
 	// Output:
-	// pending
+	// lattice point: [0 0]
 }
 
 func ExampleOwenScrambleU64() {
 	fmt.Printf("scrambled fixed-point numerator: %d\n", qmc.OwenScrambleU64(0, 0))
 	// Output:
-	// pending
+	// scrambled fixed-point numerator: 2460339124388995611
 }
 
 func Example_errors() {
@@ -87,5 +87,6 @@ func Example_errors() {
 	// docs:end
 
 	// Output:
-	// pending
+	// invalid input: true
+	// base: must be at least 2
 }
