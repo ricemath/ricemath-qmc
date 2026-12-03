@@ -45,8 +45,6 @@ func ScrambledHaltonPoint[T Float](n uint64, seed uint64, out []T) error {
 	return nil
 }
 
-// radicalInverseWide returns the full product's radical inverse, provided its
-// denominator is at most base*2^64. Multiplication is bounded before it occurs.
 func radicalInverseWide(index u128, base uint32) (u128, u128, bool) {
 	b := uint64(base)
 	num, den := u128{}, u128{0, 1}
