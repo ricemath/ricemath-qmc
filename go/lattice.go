@@ -139,11 +139,11 @@ func shiftedNumerator[T Float](r uint64, shift T, nPoints uint64) u128 {
 	hi, lo := bits.Mul64(fixedShift(shift), nPoints)
 	b := u128{hi, lo}
 	a := u128{r, 0}
-	if gap := m.sub(b); a.less(gap) {
+	gap := m.sub(b)
+	if a.less(gap) {
 		return a.add(b)
-	} else {
-		return a.sub(gap)
 	}
+	return a.sub(gap)
 }
 
 // cbcQ returns q(r) = (6 r^2 - 6 r n + n^2) / n^2 in T.
