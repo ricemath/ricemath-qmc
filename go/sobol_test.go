@@ -184,7 +184,11 @@ func TestInterlacedSobolPointUnitIntervalAndMaximumDimensions(t *testing.T) {
 
 func TestSobolPointBadDimensionAndInterlacedSobolPointValidationOrder(t *testing.T) {
 	for _, alpha := range []uint32{0, 1, 2, 3, 4, 5, math.MaxUint32} {
-		for _, dim := range []int{0, MaxDimension/int(max(alpha, 1)) + 1, 1001} {
+		limit := MaxDimension
+		if alpha >= 1 && alpha <= 4 {
+			limit /= int(alpha)
+		}
+		for _, dim := range []int{0, limit + 1, 1001} {
 			checkInterlacedErrors[float64](t, alpha, dim)
 			checkInterlacedErrors[float32](t, alpha, dim)
 		}
