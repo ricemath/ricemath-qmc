@@ -18,7 +18,7 @@ import mpmath
 from mpmath import mp, mpf
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Callable, Iterable, Sequence
 
 DPS = 50
 MASK = (1 << 64) - 1
@@ -329,6 +329,63 @@ def hammersley_point(i: int, N: int, dim: int, t: str) -> list[float]:
 
 
 # ---------------------------------------------------------------- Q9: discrepancies (mpmath)
+def _mpmath_f(method: str, half: mpf) -> Callable[[mpf], mpf] | None:
+    """Select the single-point kernel without changing arithmetic."""
+    if method == "l2_star":
+
+        def f(x: mpf) -> mpf:
+            return 1 - x * x
+
+        return f
+    elif method == "centered":
+
+        def f(x: mpf) -> mpf:
+            return 1 + abs(x - half) / 2 - abs(x - half) ** 2 / 2
+
+        return f
+    elif method == "mixture":
+
+        def f(x: mpf) -> mpf:
+            return mpf(5) / 3 - abs(x - half) / 4 - abs(x - half) ** 2 / 4
+
+        return f
+    return None
+
+
+def _mpmath_g(method: str, half: mpf) -> Callable[[mpf, mpf], mpf]:
+    """Select the pair kernel without changing arithmetic."""
+    if method == "l2_star":
+
+        def g(a: mpf, b: mpf) -> mpf:
+            return 1 - max(a, b)
+
+        return g
+    elif method == "centered":
+
+        def g(a: mpf, b: mpf) -> mpf:
+            return 1 + abs(a - half) / 2 + abs(b - half) / 2 - abs(a - b) / 2
+
+        return g
+    elif method == "wrap_around":
+
+        def g(a: mpf, b: mpf) -> mpf:
+            return mpf(3) / 2 - abs(a - b) * (1 - abs(a - b))
+
+        return g
+    else:
+
+        def g(a: mpf, b: mpf) -> mpf:
+            return (
+                mpf(15) / 8
+                - abs(a - half) / 4
+                - abs(b - half) / 4
+                - 3 * abs(a - b) / 4
+                + abs(a - b) ** 2 / 2
+            )
+
+        return g
+
+
 def discrepancy_terms(
     method: str, pts: Sequence[Sequence[float | Fraction]]
 ) -> tuple[mpf, mpf, mpf]:
@@ -339,42 +396,21 @@ def discrepancy_terms(
     if method == "l2_star":
         c = mpf(1) / 3
 
-        def f(x: mpf) -> mpf:
-            return 1 - x * x
-
         c1 = mpf(2) ** (1 - s)
 
-        def g(a: mpf, b: mpf) -> mpf:
-            return 1 - max(a, b)
     elif method == "centered":
         c, c1 = mpf(13) / 12, mpf(2)
 
-        def f(x: mpf) -> mpf:
-            return 1 + abs(x - half) / 2 - abs(x - half) ** 2 / 2
-
-        def g(a: mpf, b: mpf) -> mpf:
-            return 1 + abs(a - half) / 2 + abs(b - half) / 2 - abs(a - b) / 2
     elif method == "wrap_around":
-        c, c1, f = mpf(4) / 3, mpf(0), None
+        c, c1 = mpf(4) / 3, mpf(0)
 
-        def g(a: mpf, b: mpf) -> mpf:
-            return mpf(3) / 2 - abs(a - b) * (1 - abs(a - b))
     elif method == "mixture":
         c, c1 = mpf(19) / 12, mpf(2)
 
-        def f(x: mpf) -> mpf:
-            return mpf(5) / 3 - abs(x - half) / 4 - abs(x - half) ** 2 / 4
-
-        def g(a: mpf, b: mpf) -> mpf:
-            return (
-                mpf(15) / 8
-                - abs(a - half) / 4
-                - abs(b - half) / 4
-                - 3 * abs(a - b) / 4
-                + abs(a - b) ** 2 / 2
-            )
     else:
         raise ValueError(method)
+    f = _mpmath_f(method, half)
+    g = _mpmath_g(method, half)
     t1 = c**s if method != "wrap_around" else -(c**s)
     s1 = mpf(0)
     if f is not None:
@@ -391,6 +427,63 @@ def discrepancy(method: str, pts: Sequence[Sequence[float | Fraction]]) -> tuple
     """Return the discrepancy squared and the sum of absolute formula terms."""
     t1, second, third = discrepancy_terms(method, pts)
     return t1 - second + third, abs(t1) + abs(second) + abs(third)
+
+
+def _fraction_f(method: str, h: Fraction) -> Callable[[Fraction], Fraction] | None:
+    """Select the single-point kernel without changing arithmetic."""
+    if method == "l2_star":
+
+        def f(x: Fraction) -> Fraction:
+            return 1 - x * x
+
+        return f
+    elif method == "centered":
+
+        def f(x: Fraction) -> Fraction:
+            return 1 + abs(x - h) / 2 - abs(x - h) ** 2 / 2
+
+        return f
+    elif method == "mixture":
+
+        def f(x: Fraction) -> Fraction:
+            return Fraction(5, 3) - abs(x - h) / 4 - abs(x - h) ** 2 / 4
+
+        return f
+    return None
+
+
+def _fraction_g(method: str, h: Fraction) -> Callable[[Fraction, Fraction], Fraction]:
+    """Select the pair kernel without changing arithmetic."""
+    if method == "l2_star":
+
+        def g(a: Fraction, b: Fraction) -> Fraction:
+            return 1 - max(a, b)
+
+        return g
+    elif method == "centered":
+
+        def g(a: Fraction, b: Fraction) -> Fraction:
+            return 1 + abs(a - h) / 2 + abs(b - h) / 2 - abs(a - b) / 2
+
+        return g
+    elif method == "wrap_around":
+
+        def g(a: Fraction, b: Fraction) -> Fraction:
+            return Fraction(3, 2) - abs(a - b) * (1 - abs(a - b))
+
+        return g
+    else:
+
+        def g(a: Fraction, b: Fraction) -> Fraction:
+            return (
+                Fraction(15, 8)
+                - abs(a - h) / 4
+                - abs(b - h) / 4
+                - 3 * abs(a - b) / 4
+                + abs(a - b) ** 2 / 2
+            )
+
+        return g
 
 
 def discrepancy_exact(method: str, pts: Sequence[Sequence[float | Fraction]]) -> Fraction:
@@ -411,39 +504,17 @@ def discrepancy_exact(method: str, pts: Sequence[Sequence[float | Fraction]]) ->
     if method == "l2_star":
         t1, c1 = Fraction(1, 3**s), Fraction(2) ** (1 - s)
 
-        def f(x: Fraction) -> Fraction:
-            return 1 - x * x
-
-        def g(a: Fraction, b: Fraction) -> Fraction:
-            return 1 - max(a, b)
     elif method == "centered":
         t1, c1 = Fraction(13, 12) ** s, Fraction(2)
 
-        def f(x: Fraction) -> Fraction:
-            return 1 + abs(x - h) / 2 - abs(x - h) ** 2 / 2
-
-        def g(a: Fraction, b: Fraction) -> Fraction:
-            return 1 + abs(a - h) / 2 + abs(b - h) / 2 - abs(a - b) / 2
     elif method == "wrap_around":
         t1, c1, f = -(Fraction(4, 3) ** s), Fraction(0), None
 
-        def g(a: Fraction, b: Fraction) -> Fraction:
-            return Fraction(3, 2) - abs(a - b) * (1 - abs(a - b))
     else:
         t1, c1 = Fraction(19, 12) ** s, Fraction(2)
 
-        def f(x: Fraction) -> Fraction:
-            return Fraction(5, 3) - abs(x - h) / 4 - abs(x - h) ** 2 / 4
-
-        def g(a: Fraction, b: Fraction) -> Fraction:
-            return (
-                Fraction(15, 8)
-                - abs(a - h) / 4
-                - abs(b - h) / 4
-                - 3 * abs(a - b) / 4
-                + abs(a - b) ** 2 / 2
-            )
-
+    f = _fraction_f(method, h)
+    g = _fraction_g(method, h)
     s1 = sum((prod(f(x) for x in p) for p in P), Fraction(0)) if f else Fraction(0)
     s2 = sum((prod(g(a, b) for a, b in zip(p, p, strict=False)) for p in P), Fraction(0))
     for i in range(n):
