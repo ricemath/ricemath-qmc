@@ -19,7 +19,14 @@ func haltonRows[T Float](t *testing.T) {
 }
 
 func TestNthPrimeReplays(t *testing.T) {
-	r := replayIntegers(t, "nth_prime", func(c *Case) ([]uint64, error) { p, err := NthPrime(int(c.N)); return []uint64{uint64(p)}, err })
+	r := replayIntegers(t, "nth_prime", func(c *Case) ([]uint64, error) {
+		if c.N > math.MaxInt {
+			t.Fatal("fixture prime index exceeds int")
+			return nil, nil
+		}
+		p, err := NthPrime(int(c.N))
+		return []uint64{uint64(p)}, err
+	})
 	if r != (Report{Rows: 7, ErrorRows: 1}) {
 		t.Fatal(r)
 	}

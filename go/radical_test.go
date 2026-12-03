@@ -10,6 +10,15 @@ import (
 
 var radicalSamples = []uint64{0, 1, 2, 3, 1000, 12345, 1 << 40, (1 << 53) + 1, math.MaxUint64 - 1, math.MaxUint64}
 
+func radicalBase(t testing.TB, c *Case) uint32 {
+	t.Helper()
+	if c.A > math.MaxUint32 {
+		t.Fatal("fixture base exceeds uint32")
+		return 0
+	}
+	return uint32(c.A)
+}
+
 func TestRadicalInverseReplays(t *testing.T) {
 	radicalPointRows[float32](t)
 	radicalPointRows[float64](t)
@@ -22,7 +31,7 @@ func radicalPointRows[T Float](t *testing.T) {
 		call func(*Case) ([]T, error)
 		want Report
 	}{
-		{"radical_inverse", func(c *Case) ([]T, error) { v, err := RadicalInverse[T](c.N, uint32(c.A)); return []T{v}, err }, Report{Rows: 302, ErrorRows: 2, XRows: 300}},
+		{"radical_inverse", func(c *Case) ([]T, error) { v, err := RadicalInverse[T](c.N, radicalBase(t, c)); return []T{v}, err }, Report{Rows: 302, ErrorRows: 2, XRows: 300}},
 		{"van_der_corput", func(c *Case) ([]T, error) { return []T{VanDerCorput[T](c.N)}, nil }, Report{Rows: 30, XRows: 20}},
 		{"unit_from_u64", func(c *Case) ([]T, error) { return []T{UnitFromU64[T](c.N)}, nil }, Report{Rows: 13}},
 	}
@@ -37,7 +46,7 @@ func TestRadicalInverseExactReplays(t *testing.T) {
 	// The shared uint64 replay cannot represent the wide fractions of this API.
 	var report Report
 	for _, g := range groups(t, readFile(t, "integers.tsv"), "radical_inverse_exact") {
-		num, den, err := RadicalInverseExact(g.c.N, uint32(g.c.A))
+		num, den, err := RadicalInverseExact(g.c.N, radicalBase(t, &g.c))
 		if g.hasErr {
 			report.Rows++
 			report.ErrorRows++
