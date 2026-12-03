@@ -2,8 +2,6 @@ package qmc
 
 import "math/bits"
 
-// scrambledSobolDirections derives this crate's own directions from Q8:
-// primitive GF(2) polynomials by degree and value, with odd hash initial values.
 var scrambledSobolDirections = makeScrambledSobolDirections()
 
 func makeScrambledSobolDirections() [MaxDimension][64]uint64 {
