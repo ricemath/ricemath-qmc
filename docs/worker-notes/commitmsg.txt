@@ -1,3 +1,0 @@
-QMC-MUTANTS-1: tests for 7 uncaught mutants, 15 equivalent listed
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
