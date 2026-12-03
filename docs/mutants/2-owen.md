@@ -6,3 +6,8 @@ Not caught before this row: 1; killed by this row: 0; equivalent: 1.
 
 No regression test can distinguish this mutant: identical keys yield identical flip bits,
 outputs, and sequence conversions for every valid input. Production code is unchanged.
+
+The proof covers both boundary depths: at `j = 0` the prefix is zero,
+and at `j = 63` even the largest input has prefix `2^63 - 1`.
+The seed cannot affect the equivalence because both operators supply the same key
+before either hash is evaluated. No additional regression test is applicable.
