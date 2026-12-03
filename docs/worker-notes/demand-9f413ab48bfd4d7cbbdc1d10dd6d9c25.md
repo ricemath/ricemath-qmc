@@ -19,3 +19,4 @@ No_std fixture checks continue to pass, including CBC and point/error replays. W
 No_std cached Sobol tests passed; remaining star-discrepancy replays are still running. No failures reported by the gate.
 Gate stopped at staticcheck because its default external cache is read-only; all preceding Rust/no_std/C and Go build/vet/format checks passed. Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint caches redirected to writable temporary storage.
 The gate rerun uses writable temporary caches and has resumed the existing validation sequence. No source changes were required for the cache restriction.
+Gate rerun remains green through lint and is executing the standard Rust fixture suite again. Documentation and all 207 lines of new Go example/test code are complete.
