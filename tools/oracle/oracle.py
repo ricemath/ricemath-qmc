@@ -134,7 +134,7 @@ def scrambled_radical_inverse_exact(n: int, b: int, seed: int) -> tuple[int, int
         n, d = divmod(n, b)
         a, c = affine(b, seed, i)
         num = num * b + (a * d + c) % b
-    return num, b ** J
+    return num, b**J
 
 
 def scrambled_radical_inverse(n: int, b: int, seed: int, t: str) -> float:
@@ -174,9 +174,13 @@ def shifted_lattice_exact(n: int, N: int, g: int, delta: float) -> tuple[int, in
     return (((n % N) * (g % N)) % N * (1 << 64) + shift_fixed(delta) * N) % M, M
 
 
-def shifted_lattice_point(n: int, N: int, gen: Sequence[int], shift: Sequence[float], t: str) -> list[float]:
+def shifted_lattice_point(
+    n: int, N: int, gen: Sequence[int], shift: Sequence[float], t: str
+) -> list[float]:
     """Return the shifted lattice point, pairing generators and shifts in order."""
-    return [truncate(*shifted_lattice_exact(n, N, g, d), t) for g, d in zip(gen, shift, strict=False)]
+    return [
+        truncate(*shifted_lattice_exact(n, N, g, d), t) for g, d in zip(gen, shift, strict=False)
+    ]
 
 
 # ---------------------------------------------------------------- Q7: nested scrambling, base 2
@@ -313,8 +317,10 @@ def sobol_point(n: int, dim: int, t: str) -> list[float]:
 
 def owen_sobol_point(n: int, dim: int, seed: int, t: str) -> list[float]:
     """Return a Sobol point with coordinate-specific nested binary scrambling."""
-    return [unit_from_u64(owen_scramble_u64(sobol_u64(n, j), dimension_seed(seed, j)), t)
-            for j in range(dim)]
+    return [
+        unit_from_u64(owen_scramble_u64(sobol_u64(n, j), dimension_seed(seed, j)), t)
+        for j in range(dim)
+    ]
 
 
 def hammersley_point(i: int, N: int, dim: int, t: str) -> list[float]:
@@ -323,37 +329,53 @@ def hammersley_point(i: int, N: int, dim: int, t: str) -> list[float]:
 
 
 # ---------------------------------------------------------------- Q9: discrepancies (mpmath)
-def discrepancy_terms(method: str, pts: Sequence[Sequence[float | Fraction]]) -> tuple[mpf, mpf, mpf]:
+def discrepancy_terms(
+    method: str, pts: Sequence[Sequence[float | Fraction]]
+) -> tuple[mpf, mpf, mpf]:
     """(t1, c1 * s1 / n, s2 / n^2) in mpmath; the value is t1 - second + third."""
     n, s = len(pts), len(pts[0])
     P = [[mpf(v) for v in p] for p in pts]
     half = mpf(1) / 2
     if method == "l2_star":
-        c, c1 = mpf(1) / 3, mpf(2) ** (1 - s)
+        c = mpf(1) / 3
+
         def f(x: mpf) -> mpf:
             return 1 - x * x
+
+        c1 = mpf(2) ** (1 - s)
+
         def g(a: mpf, b: mpf) -> mpf:
             return 1 - max(a, b)
     elif method == "centered":
         c, c1 = mpf(13) / 12, mpf(2)
+
         def f(x: mpf) -> mpf:
             return 1 + abs(x - half) / 2 - abs(x - half) ** 2 / 2
+
         def g(a: mpf, b: mpf) -> mpf:
             return 1 + abs(a - half) / 2 + abs(b - half) / 2 - abs(a - b) / 2
     elif method == "wrap_around":
         c, c1, f = mpf(4) / 3, mpf(0), None
+
         def g(a: mpf, b: mpf) -> mpf:
             return mpf(3) / 2 - abs(a - b) * (1 - abs(a - b))
     elif method == "mixture":
         c, c1 = mpf(19) / 12, mpf(2)
+
         def f(x: mpf) -> mpf:
             return mpf(5) / 3 - abs(x - half) / 4 - abs(x - half) ** 2 / 4
+
         def g(a: mpf, b: mpf) -> mpf:
-            return mpf(15) / 8 - abs(a - half) / 4 - abs(b - half) / 4 - 3 * abs(a - b) / 4
-                          + abs(a - b) ** 2 / 2
+            return (
+                mpf(15) / 8
+                - abs(a - half) / 4
+                - abs(b - half) / 4
+                - 3 * abs(a - b) / 4
+                + abs(a - b) ** 2 / 2
+            )
     else:
         raise ValueError(method)
-    t1 = c ** s if method != "wrap_around" else -(c ** s)
+    t1 = c**s if method != "wrap_around" else -(c**s)
     s1 = mpf(0)
     if f is not None:
         for p in P:
@@ -387,28 +409,41 @@ def discrepancy_exact(method: str, pts: Sequence[Sequence[float | Fraction]]) ->
         return r
 
     if method == "l2_star":
-        t1, c1 = Fraction(1, 3 ** s), Fraction(2) ** (1 - s)
+        t1, c1 = Fraction(1, 3**s), Fraction(2) ** (1 - s)
+
         def f(x: Fraction) -> Fraction:
             return 1 - x * x
+
         def g(a: Fraction, b: Fraction) -> Fraction:
             return 1 - max(a, b)
     elif method == "centered":
         t1, c1 = Fraction(13, 12) ** s, Fraction(2)
+
         def f(x: Fraction) -> Fraction:
             return 1 + abs(x - h) / 2 - abs(x - h) ** 2 / 2
+
         def g(a: Fraction, b: Fraction) -> Fraction:
             return 1 + abs(a - h) / 2 + abs(b - h) / 2 - abs(a - b) / 2
     elif method == "wrap_around":
-        t1, c1, f = -Fraction(4, 3) ** s, Fraction(0), None
+        t1, c1, f = -(Fraction(4, 3) ** s), Fraction(0), None
+
         def g(a: Fraction, b: Fraction) -> Fraction:
             return Fraction(3, 2) - abs(a - b) * (1 - abs(a - b))
     else:
         t1, c1 = Fraction(19, 12) ** s, Fraction(2)
+
         def f(x: Fraction) -> Fraction:
             return Fraction(5, 3) - abs(x - h) / 4 - abs(x - h) ** 2 / 4
+
         def g(a: Fraction, b: Fraction) -> Fraction:
-            return Fraction(15, 8) - abs(a - h) / 4 - abs(b - h) / 4 - 3 * abs(a - b) / 4
-                          + abs(a - b) ** 2 / 2
+            return (
+                Fraction(15, 8)
+                - abs(a - h) / 4
+                - abs(b - h) / 4
+                - 3 * abs(a - b) / 4
+                + abs(a - b) ** 2 / 2
+            )
+
     s1 = sum((prod(f(x) for x in p) for p in P), Fraction(0)) if f else Fraction(0)
     s2 = sum((prod(g(a, b) for a, b in zip(p, p, strict=False)) for p in P), Fraction(0))
     for i in range(n):
@@ -438,8 +473,8 @@ def l2_star_by_integral(pts: Sequence[Sequence[float | Fraction]]) -> Fraction:
         for b0, b1 in zip(cuts[1], cuts[1][1:], strict=False):
             cnt = Fraction(sum(1 for p in P if p[0] <= a0 and p[1] <= b0), n)
             # integral of (y1 y2 - cnt)^2 over the cell
-            i_y2 = (a1 ** 3 - a0 ** 3) / 3 * (b1 ** 3 - b0 ** 3) / 3
-            i_y = (a1 ** 2 - a0 ** 2) / 2 * (b1 ** 2 - b0 ** 2) / 2
+            i_y2 = (a1**3 - a0**3) / 3 * (b1**3 - b0**3) / 3
+            i_y = (a1**2 - a0**2) / 2 * (b1**2 - b0**2) / 2
             area = (a1 - a0) * (b1 - b0)
             total += i_y2 - 2 * cnt * i_y + cnt * cnt * area
     return total

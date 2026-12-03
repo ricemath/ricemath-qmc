@@ -8,5 +8,5 @@ b8fb3d12fe232913205c92028f69487694f7cc65493d1181351e8c2aee0875b6  11979  tests/f
 49dc0e6ccef381c6dab56930508711d5a5dda69fbf24642acecb2324f3f66a95  48  tests/fixtures/discrepancy_f32.tsv
 a24fef88b7c1928a2ffedc4cb71fd6244a9f0f36d5808cedf6e2c979655a63cc  0  src/generated/primes.rs
 a4e9c2d11fd5a4fd8224ee5a815f3fe7ef4dc2e9052cbab9a85d9415ab0ab8ff  0  src/generated/sobol.rs
-87ae781465ca2f6871ba8721312642470d74e1aa8e09b89cb93d911006794ef5  0  tools/oracle/oracle.py
+228443ad876ad616a00b37b757b45630b37f4f24fc500ca42102f02d54c06c0e  0  tools/oracle/oracle.py
 f714e5565a0939d64ddda80eb890a391ec70aba38ccee2dc849ece63aaa54def  0  tools/oracle/gen_fixtures.py
