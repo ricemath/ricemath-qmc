@@ -31,7 +31,6 @@ func ScrambledRadicalInverse[T Float](n uint64, base uint32, seed uint64) (T, er
 // ScrambledHaltonPoint writes the dimensionless coordinates in [0, 1) of n:
 // out[j] = ScrambledRadicalInverse(n, p_j, DimensionSeed(seed, j)).
 // Errors: *InvalidInputError named "out" unless len(out) is 1 through 1000.
-// An error leaves out unchanged.
 func ScrambledHaltonPoint[T Float](n uint64, seed uint64, out []T) error {
 	if err := checkOutLen(len(out), MaxDimension); err != nil {
 		return err
@@ -72,7 +71,6 @@ func radicalInverseWide(index u128, base uint32) (u128, u128, bool) {
 // truncated to T, with dimensionless coordinates in [0, 1).
 // Errors: *InvalidInputError checked in order: "out" for dimension outside
 // 1..1000, "leap" for zero, then "n" if a denominator exceeds base*2^64.
-// An error leaves out unchanged, including when the product exceeds uint64.
 func LeapedHaltonPoint[T Float](n uint64, leap uint64, out []T) error {
 	if err := checkOutLen(len(out), MaxDimension); err != nil {
 		return err
@@ -134,7 +132,6 @@ func PermutedRadicalInverse[T Float](n uint64, base uint32, seed uint64) (T, err
 // PermutedHaltonPoint writes out[j] = PermutedRadicalInverse(n, p_j,
 // DimensionSeed(seed, j)), dimensionless in [0, 1), truncated to T.
 // Errors: *InvalidInputError named "out" unless len(out) is 1 through 54.
-// An error leaves out unchanged.
 func PermutedHaltonPoint[T Float](n uint64, seed uint64, out []T) error {
 	if err := checkOutLen(len(out), 54); err != nil {
 		return err
