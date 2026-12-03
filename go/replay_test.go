@@ -283,7 +283,7 @@ func checkCoordinate(t testing.TB, report *Report, at string, j int, y float64, 
 }
 
 // replayPoints replays function in points.tsv or points_f32.tsv and reports the failures.
-func replayPoints[T Float](t *testing.T, function string, f func(*Case) ([]T, error)) Report {
+func replayPoints[T Float](t testing.TB, function string, f func(*Case) ([]T, error)) Report {
 	t.Helper()
 	report, failures := replayPointsCore(t, function, f)
 	finish(t, "points", failures)
@@ -322,7 +322,7 @@ func replayIntegersCore(t testing.TB, function string, f func(*Case) ([]uint64, 
 }
 
 // replayIntegers replays function in integers.tsv and reports the failures.
-func replayIntegers(t *testing.T, function string, f func(*Case) ([]uint64, error)) Report {
+func replayIntegers(t testing.TB, function string, f func(*Case) ([]uint64, error)) Report {
 	t.Helper()
 	report, failures := replayIntegersCore(t, function, f)
 	finish(t, "integers.tsv", failures)
