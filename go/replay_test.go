@@ -93,7 +93,10 @@ type reporter interface {
 	Errorf(format string, args ...any)
 }
 
-type recorder struct{ msg string }
+type recorder struct {
+	testing.TB
+	msg string
+}
 
 func (*recorder) Helper() {}
 func (r *recorder) Errorf(format string, args ...any) {
@@ -557,13 +560,15 @@ func TestReplayGuardRejectsWrongValues(t *testing.T) {
 }
 
 func TestReplayHelpersOnPointAndIntegerRows(t *testing.T) {
-	_, failures := replayPointsCore(t, "van_der_corput", func(*Case) ([]float64, error) { return []float64{0.5}, nil })
-	if len(failures) == 0 {
-		t.Fatal("wrong points passed the replay")
+	points := recorder{TB: t}
+	pointReport := replayPoints(&points, "van_der_corput", func(*Case) ([]float64, error) { return []float64{0.5}, nil })
+	if !strings.HasPrefix(points.msg, "failed rows") || pointReport.Rows == 0 {
+		t.Fatalf("wrong points passed the replay: %+v, %q", pointReport, points.msg)
 	}
-	report, failures := replayIntegersCore(t, "mix64", func(*Case) ([]uint64, error) { return []uint64{1}, nil })
-	if len(failures) == 0 || report.Rows == 0 {
-		t.Fatalf("wrong integers passed the replay: %+v", report)
+	integers := recorder{TB: t}
+	report := replayIntegers(&integers, "mix64", func(*Case) ([]uint64, error) { return []uint64{1}, nil })
+	if !strings.HasPrefix(integers.msg, "failed rows") || report.Rows == 0 {
+		t.Fatalf("wrong integers passed the replay: %+v, %q", report, integers.msg)
 	}
 	if !stratified([]float64{0.1, 0.6}, 2) || stratified([]float64{0.1, 0.2}, 2) || !inUnitInterval(0) || inUnitInterval(1) {
 		t.Fatal("route P helpers")
