@@ -87,8 +87,21 @@ func within(err, bound float64) bool { return err <= bound }
 // eps returns the machine epsilon of T as float64.
 func eps[T Float]() float64 { return toF64(epsilon[T]()) }
 
+// reporter is the part of testing.TB that finish uses.
+type reporter interface {
+	Helper()
+	Errorf(format string, args ...any)
+}
+
+type recorder struct{ msg string }
+
+func (*recorder) Helper() {}
+func (r *recorder) Errorf(format string, args ...any) {
+	r.msg = fmt.Sprintf(format, args...)
+}
+
 // finish reports the failures in one t.Errorf that starts with "failed rows".
-func finish(t testing.TB, file string, failures []string) {
+func finish(t reporter, file string, failures []string) {
 	t.Helper()
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s: %d failed rows:\n%s", file, len(failures), strings.Join(failures, "\n"))
@@ -537,11 +550,10 @@ func TestReplayGuardRejectsWrongValues(t *testing.T) {
 	if len(failures) == 0 {
 		t.Fatal("a result times 1 + 1e-6 passed the replay")
 	}
-	probe := &testing.T{}
-	_ = probe
-	msg := fmt.Sprintf("failed rows: %d", len(failures))
-	if !strings.HasPrefix(msg, "failed rows") {
-		t.Fatal(msg)
+	var rec recorder
+	finish(&rec, "discrepancy.tsv", failures)
+	if !strings.HasPrefix(rec.msg, "failed rows") {
+		t.Fatalf("message %q", rec.msg)
 	}
 }
 
