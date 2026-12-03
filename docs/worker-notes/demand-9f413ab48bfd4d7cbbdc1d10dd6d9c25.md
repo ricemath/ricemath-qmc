@@ -23,3 +23,4 @@ Gate rerun remains green through lint and is executing the standard Rust fixture
 The gate rerun passed the Rust point, discrepancy, error and Sobol fixtures and is finishing standard-mode star-discrepancy tests. No additional implementation work is outstanding.
 Standard-mode tests and the validation report passed on the cache-adjusted rerun. The gate is checking no_std again; the only earlier failure was the read-only external staticcheck cache.
 The no_std CBC replay is still running without failures; it also passed on the first gate run. Waiting for the unchanged gate to reach Go checks with writable caches.
+No_std CBC, discrepancy, point and cached Sobol tests passed again. The gate is finishing the no_std star-discrepancy suite before final C/Go validation.
