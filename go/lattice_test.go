@@ -3,6 +3,7 @@ package qmc
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
 	"slices"
@@ -19,7 +20,7 @@ func dataRowsOf[T Float](t *testing.T, base string) ([][]string, int) {
 	if is32[T]() {
 		name = base + "_f32.tsv"
 	}
-	raw, err := os.ReadFile("../tests/data/" + name)
+	raw, err := fs.ReadFile(os.DirFS("../tests/data"), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -354,7 +355,7 @@ func embeddedReplay[T Float](t *testing.T) {
 		out, ints := slices.Repeat([]T{1}, dim), slices.Repeat([]uint64{math.MaxUint64}, dim)
 		err, errInt := EmbeddedLatticePoint(i, uint32(m), g, out), EmbeddedLatticePointU64(i, uint32(m), g, ints)
 		if f[5] == "error" {
-			if fmt.Sprint(err) != fmt.Sprint(errInt) || !(errorMatches("invalid:"+f[7], err) || errorMatches("length:"+f[7], err)) {
+			if fmt.Sprint(err) != fmt.Sprint(errInt) || (!errorMatches("invalid:"+f[7], err) && !errorMatches("length:"+f[7], err)) {
 				t.Fatalf("%v: %v %v", f, err, errInt)
 			}
 			if !slices.Equal(ints, slices.Repeat([]uint64{math.MaxUint64}, dim)) || !slices.Equal(out, slices.Repeat([]T{1}, dim)) {
