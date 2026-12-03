@@ -94,7 +94,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		output := examples[0].output
 		changed := strings.Replace(doc, "```text\n"+output, "```text\nchanged\n", 1)
 		err := docsExampleMismatch(changed, examples)
-		line := strings.Count(strings.Split(doc, "```text\n")[0], "\n") + 2
+		before, _, _ := strings.Cut(doc, "<!-- expected output of go/example_test.go -->\n```text\n")
+		line := strings.Count(before, "\n") + 3
 		if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("docs/go.md:%d:", line)) {
 			t.Fatalf("changed output should report line %d, got %v", line, err)
 		}
