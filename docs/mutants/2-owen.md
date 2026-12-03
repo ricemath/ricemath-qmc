@@ -11,3 +11,10 @@ The proof covers both boundary depths: at `j = 0` the prefix is zero,
 and at `j = 63` even the largest input has prefix `2^63 - 1`.
 The seed cannot affect the equivalence because both operators supply the same key
 before either hash is evaluated. No additional regression test is applicable.
+
+Validation with cargo-mutants 27.1.0 tested all 18 mutations against
+`tests/owen.rs`, `tests/owen_sobol.rs`, and `tests/doc_examples.rs`:
+16 caught, 1 unviable, and only the equivalent mutation above missed; no timeouts.
+The full-suite mutation run passed its unmutated baseline but was stopped because
+each baseline took 247 seconds; mutation validation used the focused tests instead.
+Both runs used two jobs to respect the repository CPU limit.
