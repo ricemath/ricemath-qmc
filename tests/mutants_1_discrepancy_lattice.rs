@@ -1,7 +1,7 @@
 //! Tests that fix boundary behaviour of the discrepancy, batch and permuted functions.
 
 use ricemath_qmc::discrepancy::star_discrepancy_2d;
-use ricemath_qmc::{halton_points, scrambled_radical_inverse, MAX_DIMENSION};
+use ricemath_qmc::{MAX_DIMENSION, halton_points, scrambled_radical_inverse};
 
 /// One point at `(7/8, 1/2)`: the largest gap is `7/8`, from the open box at `(7/8, 1)`.
 /// That box holds no point, because the x test is strict.
