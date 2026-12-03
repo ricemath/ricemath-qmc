@@ -10,7 +10,7 @@ source = ast.parse(Path("tools/oracle/gen_fixtures.py").read_text())
 helpers = [n for n in source.body if isinstance(n, ast.FunctionDef)
            and n.name in {"density_grid", "output_directory"}]
 namespace = {"U64": (1 << 64) - 1}
-exec("import heapq, os; from itertools import pairwise", namespace)
+exec("import heapq; from itertools import pairwise; from pathlib import Path; import os", namespace)
 exec(compile(ast.Module(body=helpers, type_ignores=[]), "helpers", "exec"), namespace)
 from functools import partial
 grid = partial(namespace["density_grid"], density=10)

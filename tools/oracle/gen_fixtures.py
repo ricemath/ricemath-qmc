@@ -25,13 +25,15 @@ import heapq
 import os
 import sys
 import warnings
-from collections.abc import Callable, Iterator
 from fractions import Fraction
 from functools import partial
 from importlib import import_module
 from itertools import pairwise
 from pathlib import Path
-from typing import Protocol, SupportsFloat
+from typing import TYPE_CHECKING, Protocol, SupportsFloat
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
 
 
 def refresh_source_hashes() -> None:
@@ -178,7 +180,7 @@ class ValidationError(Exception):
     """Signal a disagreement between independent validation routes."""
 
 
-def need(cond: bool, msg: str) -> None:
+def need(cond: object, msg: str) -> None:
     """Require agreement between validation routes."""
     if not cond:
         raise ValidationError(msg)
@@ -749,22 +751,22 @@ def gen_points(P: Points, cases: Rows, density: int = 1) -> None:
         generate(P, grid)
 
 
+def comps(total: int, s: int) -> Iterator[tuple[int, ...]]:
+    """Yield ordered compositions of total into s parts."""
+    if s == 1:
+        yield (total,)
+        return
+    for a in range(total + 1):
+        for r in comps(total - a, s - 1):
+            yield (a, *r)
+
+
 def sobol_net_check() -> None:
     """Check the Sobol net property for route P.
 
     The first 2^m points of the first s coordinates form a (t, m, s)-net in base 2,
     with t = sum of (degree - 1), also after nested scrambling.
     """
-
-    def comps(total: int, s: int) -> Iterator[tuple[int, ...]]:
-        """Yield ordered compositions of total into s parts."""
-        if s == 1:
-            yield (total,)
-            return
-        for a in range(total + 1):
-            for r in comps(total - a, s - 1):
-                yield (a, *r)
-
     for scramble in [False, True]:
         for s in (2, 3, 4):
             t = sum(oracle.SOBOL_POLY[j - 1][0] - 1 for j in range(1, s))
@@ -845,6 +847,27 @@ SCIPY = {"l2_star": "L2-star", "centered": "CD", "wrap_around": "WD", "mixture":
 CONST = {"l2_star": 1 / 3, "centered": 13 / 12, "wrap_around": 4 / 3, "mixture": 19 / 12}
 
 
+def mirror_single_sum(method: str, x: np.ndarray, t: str) -> np.floating:
+    """Accumulate the single sum in the original float operation order."""
+    dt = DT[t]
+    n, s = x.shape
+    one, half = dt(1), dt(0.5)
+    prod1 = np.ones(n, dtype=dt)
+    for k in range(s):
+        v = x[:, k]
+        a = np.abs(v - half)
+        if method == "l2_star":
+            f = one - v * v
+        elif method == "centered":
+            f = one + a * half - a * a * half
+        elif method == "mixture":
+            f = dt(5.0 / 3.0) - a * dt(0.25) - a * a * dt(0.25)
+        else:
+            f = np.ones(n, dtype=dt)
+        prod1 = (prod1 * f).astype(dt)
+    return np.cumsum(prod1, dtype=dt)[-1]
+
+
 def mirror(method: str, pts: list[list[float]], t: str) -> float:
     """Mirror the stated discrepancy method in float type t."""
     dt = DT[t]
@@ -861,20 +884,7 @@ def mirror(method: str, pts: list[list[float]], t: str) -> float:
             c1 = dt(c1 * half)
     else:
         c1 = dt(2)
-    prod1 = np.ones(n, dtype=dt)
-    for k in range(s):
-        v = x[:, k]
-        a = np.abs(v - half)
-        if method == "l2_star":
-            f = one - v * v
-        elif method == "centered":
-            f = one + a * half - a * a * half
-        elif method == "mixture":
-            f = dt(5.0 / 3.0) - a * dt(0.25) - a * a * dt(0.25)
-        else:
-            f = np.ones(n, dtype=dt)
-        prod1 = (prod1 * f).astype(dt)
-    s1 = np.cumsum(prod1, dtype=dt)[-1]
+    s1 = mirror_single_sum(method, x, t)
     prod2 = np.ones((n, n), dtype=dt)
     for k in range(s):
         a_ = x[:, k][:, None]
@@ -965,8 +975,9 @@ def write_primes(path: str | Path) -> None:
         "/// The prime of each Halton coordinate: `PRIMES[j]` is the base of coordinate `j`.",
         "pub(crate) static PRIMES: [u32; 1000] = [",
     ]
-    for i in range(0, 1000, 12):
-        lines.append("    " + " ".join(f"{p}," for p in oracle.PRIMES[i : i + 12]))
+    lines.extend(
+        "    " + " ".join(f"{p}," for p in oracle.PRIMES[i : i + 12]) for i in range(0, 1000, 12)
+    )
     lines.append("];")
     with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
@@ -977,14 +988,26 @@ def write_sobol(path: str | Path) -> None:
     lines = [
         "//! The parameters of the Sobol coordinates 1 to 999 (design point Q8 of `PLAN.md`).",
         "//!",
-        "//! Entry `i` belongs to coordinate `i + 1` (coordinate 0 is the van der Corput sequence and",
-        "//! has no entry). `degree` and `poly` give the primitive polynomial over GF(2) (bit `i` of",
-        "//! `poly` is the coefficient of `x^i`); the polynomials are all primitive polynomials in the",
+        (
+            "//! Entry `i` belongs to coordinate `i + 1` (coordinate 0 is the "
+            "van der Corput sequence and"
+        ),
+        (
+            "//! has no entry). `degree` and `poly` give the primitive "
+            "polynomial over GF(2) (bit `i` of"
+        ),
+        (
+            "//! `poly` is the coefficient of `x^i`); the polynomials are all "
+            "primitive polynomials in the"
+        ),
         "//! order of their degree and then of `poly`. `init` holds `m_1 .. m_degree` (the other",
         "//! entries are 0): `m_k = 2 * (mix64((dimension << 8) | k) mod 2^(k-1)) + 1`. These are",
         "//! NOT the direction numbers of Joe and Kuo.",
         "//!",
-        "//! Written by `tools/oracle/gen_fixtures.py`. Do not edit this file: `tests/fixtures/MANIFEST`",
+        (
+            "//! Written by `tools/oracle/gen_fixtures.py`. Do not edit this "
+            "file: `tests/fixtures/MANIFEST`"
+        ),
         "//! holds its sha256 and the gate checks it.",
         "",
         "/// `(degree, poly, init)` of the Sobol coordinates 1 to 999.",
@@ -1001,9 +1024,10 @@ def write_sobol(path: str | Path) -> None:
 
 # ---------------------------------------------------------------- files
 def write(
-    path: str | Path, versions: str, title: str, columns: list[str], rows: Rows, *, rules: list[str]
+    path: str | Path, header: tuple[str, str], columns: list[str], rows: Rows, rules: list[str]
 ) -> int:
     """Write a fixture header and rows, returning the row count."""
+    versions, title = header
     with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
         fh.write(f"# file: {title}; {len(rows)} rows\n")
@@ -1020,13 +1044,39 @@ def sha256(path: str | Path) -> str:
 
 
 POINT_RULES = [
-    "one row per output coordinate j; error rows have j '-' and the error 'invalid:<name>' (Error::InvalidInput) or 'length:<name>' (Error::LengthMismatch)",
-    "arguments: n (index, x of unit_from_u64, i of hammersley_point, start of halton_points), dim (the length of out, the number of coordinates), a and b (see the function), case (cases.tsv: generator and shift vectors)",
-    "a: base (radical_inverse, scrambled_radical_inverse), leap (leaped_halton_point), n_points (lattice_point, shifted_lattice_point, hammersley_point), the length of out (halton_points); b: seed (scrambled_*, owen_*)",
-    "o: the value of the type, written as the shortest decimal text of the f64 value; it is the largest value of the type that is not above the exact value (design point Q2: truncation, never rounding up, so o < 1)",
-    "exact: the exact value num/den (route O, Python integers); '-' where the row has none (the hash-based scrambling rows)",
+    (
+        "one row per output coordinate j; error rows have j '-' and the "
+        "error 'invalid:<name>' (Error::InvalidInput) or 'length:<name>' "
+        "(Error::LengthMismatch)"
+    ),
+    (
+        "arguments: n (index, x of unit_from_u64, i of hammersley_point, "
+        "start of halton_points), dim (the length of out, the number of "
+        "coordinates), a and b (see the function), case (cases.tsv: "
+        "generator and shift vectors)"
+    ),
+    (
+        "a: base (radical_inverse, scrambled_radical_inverse), leap "
+        "(leaped_halton_point), n_points (lattice_point, "
+        "shifted_lattice_point, hammersley_point), the length of out "
+        "(halton_points); b: seed (scrambled_*, owen_*)"
+    ),
+    (
+        "o: the value of the type, written as the shortest decimal text of "
+        "the f64 value; it is the largest value of the type that is not "
+        "above the exact value (design point Q2: truncation, never rounding "
+        "up, so o < 1)"
+    ),
+    (
+        "exact: the exact value num/den (route O, Python integers); '-' "
+        "where the row has none (the hash-based scrambling rows)"
+    ),
     "ulps 0: route O check y == o bit for bit; route P check: 0 <= y < 1",
-    "x (route X): scipy.stats.qmc (Halton, Sobol d=1 in Gray-code order) or a Python float formula; check |y - x| <= 2 eps of the type; '-': none or dropped (farther than 2^-51 from the exact value)",
+    (
+        "x (route X): scipy.stats.qmc (Halton, Sobol d=1 in Gray-code order) "
+        "or a Python float formula; check |y - x| <= 2 eps of the type; '-': "
+        "none or dropped (farther than 2^-51 from the exact value)"
+    ),
 ]
 
 
@@ -1070,8 +1120,7 @@ def main() -> None:
     counts = {}
     counts["points.tsv"] = write(
         (Path(args.out) / "points.tsv"),
-        versions,
-        "f64 point coordinates",
+        (versions, "f64 point coordinates"),
         pcols,
         P.rows["f64"],
         rules=[
@@ -1081,28 +1130,32 @@ def main() -> None:
     )
     counts["points_f32.tsv"] = write(
         (Path(args.out) / "points_f32.tsv"),
-        versions,
-        "f32 point coordinates (same arguments as points.tsv)",
+        (versions, "f32 point coordinates (same arguments as points.tsv)"),
         pcols,
         P.rows["f32"],
         rules=POINT_RULES,
     )
     counts["integers.tsv"] = write(
         (Path(args.out) / "integers.tsv"),
-        versions,
-        "integer results (u32, u64, u128)",
+        (versions, "integer results (u32, u64, u128)"),
         ["function", "case", "n", "dim", "a", "b", "j", "o", "error"],
         P.ints,
         rules=[
-            "arguments as in points.tsv; korobov_generator: a = multiplier, b = n_points; dimension_seed: n = seed, a = j; nth_prime: n = j; owen_scramble_u64: n = x, b = seed",
+            (
+                "arguments as in points.tsv; korobov_generator: a = multiplier, b = "
+                "n_points; dimension_seed: n = seed, a = j; nth_prime: n = j; "
+                "owen_scramble_u64: n = x, b = seed"
+            ),
             "radical_inverse_exact: j 0 is the numerator, j 1 the denominator",
-            "check: y == o exactly; route O: Python integers; route S: numpy uint64 (nested scrambling), Gray-code order (Sobol)",
+            (
+                "check: y == o exactly; route O: Python integers; route S: numpy "
+                "uint64 (nested scrambling), Gray-code order (Sobol)"
+            ),
         ],
     )
     counts["cases.tsv"] = write(
         (Path(args.out) / "cases.tsv"),
-        versions,
-        "generator and shift vectors",
+        (versions, "generator and shift vectors"),
         ["case", "generator", "shift"],
         cases,
         rules=["generator: u64 values; shift: f64 values that are also f32 values ('-': none)"],
@@ -1114,35 +1167,52 @@ def main() -> None:
     ]
     counts["sets.tsv"] = write(
         (Path(args.out) / "sets.tsv"),
-        versions,
-        "point sets of the discrepancy rows (each value is an f32 value in [0, 1])",
+        (versions, "point sets of the discrepancy rows (each value is an f32 value in [0, 1])"),
         ["set", "i", "point"],
         srows,
         rules=["point: the coordinates, separated by commas"],
     )
     drules = [
-        "the value is the SQUARE of the discrepancy; o: mpmath at 50 digits of the closed form (design point Q9), o_dec: 30 digits",
-        "scale = |t1| + |c1 s1 / n| + |s2 / n^2| (the sizes of the three terms); route O check: |y - o| <= k * eps * scale (eps = 2^-52 or 2^-23)",
-        "k: the smallest power of two >= 4 * (error of the float mirror of the stated method in this type, in units of eps * scale), at least 16",
+        (
+            "the value is the SQUARE of the discrepancy; o: mpmath at 50 digits "
+            "of the closed form (design point Q9), o_dec: 30 digits"
+        ),
+        (
+            "scale = |t1| + |c1 s1 / n| + |s2 / n^2| (the sizes of the three "
+            "terms); route O check: |y - o| <= k * eps * scale (eps = 2^-52 or "
+            "2^-23)"
+        ),
+        (
+            "k: the smallest power of two >= 4 * (error of the float mirror of "
+            "the stated method in this type, in units of eps * scale), at least "
+            "16"
+        ),
         "largest error of the mirror (units of eps * scale): "
         + ", ".join(f"{m} {t} {worst[(m, t)]:.1f}" for m in METHODS for t in TYPES),
-        f"route S: exact rational arithmetic with the symmetric double sum (sets with n * n * dim <= 40000; largest difference to O {os_max:.1e} of scale) and, for L2-star in dimension 1 and 2 with n <= 16, the integral of the local discrepancy",
-        "x (route X): scipy.stats.qmc.discrepancy (float64; L2-star squared, because scipy gives its root); check |y - x| <= k * eps * scale + |x - o|",
+        (
+            "route S: exact rational arithmetic with the symmetric double sum "
+            "(sets with n * n * dim <= 40000; largest difference to O "
+            f"{os_max:.1e} of scale) and, for L2-star in dimension 1 and 2 "
+            "with n <= 16, the integral of the local discrepancy"
+        ),
+        (
+            "x (route X): scipy.stats.qmc.discrepancy (float64; L2-star squared, "
+            "because scipy gives its root); check |y - x| <= k * eps * scale + "
+            "|x - o|"
+        ),
         "inputs: the points of sets.tsv, converted to the type (exact)",
     ]
     dcols = ["function", "set", "n", "dim", "o", "o_dec", "scale", "k", "x"]
     counts["discrepancy.tsv"] = write(
         (Path(args.out) / "discrepancy.tsv"),
-        versions,
-        "f64 discrepancies",
+        (versions, "f64 discrepancies"),
         dcols,
         drows["f64"],
         rules=drules,
     )
     counts["discrepancy_f32.tsv"] = write(
         (Path(args.out) / "discrepancy_f32.tsv"),
-        versions,
-        "f32 discrepancies",
+        (versions, "f32 discrepancies"),
         dcols,
         drows["f32"],
         rules=drules,
