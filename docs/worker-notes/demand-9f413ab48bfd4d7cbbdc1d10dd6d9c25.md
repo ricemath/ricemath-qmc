@@ -14,3 +14,4 @@ Go lint completed with zero issues (cache writes outside the workspace were unav
 The full gate is progressing through existing Rust fixture tests; no failures reported. No further edits are needed pending gate completion, and git diff --check is clean.
 Gate has passed Rust documentation examples, point fixtures and cached Sobol checks; existing star-discrepancy tests are running. New document/example tests remain green with no further code changes.
 All standard Rust and C unit tests and Rust doc tests passed; the generated validation report matches. The gate is now checking the no_std configuration, followed by C and Go checks.
+No_std unit tests are passing; the existing CBC float32 oracle replay is the current long-running gate check. No changes since the successful focused tests and lint.
