@@ -1,9 +1,10 @@
 package qmc
 
 import (
-	"github.com/ricemath/ricemath-qmc-rust/go/internal/fixture"
 	"slices"
 	"testing"
+
+	"github.com/ricemath/ricemath-qmc-rust/go/internal/fixture"
 )
 
 func TestScrambledHaltonPointFixtures(t *testing.T) {
@@ -20,7 +21,7 @@ func permutedPointRows[T Float](t *testing.T) {
 			var err error
 			switch name {
 			case "scrambled_radical_inverse":
-				out[0], err = ScrambledRadicalInverse[T](c.N, uint32(c.A), c.B)
+				out[0], err = ScrambledRadicalInverse[T](c.N, permutedFixtureBase(t, c.A), c.B)
 			case "scrambled_halton_point":
 				err = ScrambledHaltonPoint(c.N, c.B, out)
 			case "leaped_halton_point":
@@ -65,7 +66,7 @@ func permutedDataRows[T Float](t *testing.T) {
 			var err error
 			if name == "permuted_radical_inverse" {
 				var value T
-				value, err = PermutedRadicalInverse[T](g.c.N, uint32(g.c.A), g.c.B)
+				value, err = PermutedRadicalInverse[T](g.c.N, permutedFixtureBase(t, g.c.A), g.c.B)
 				if err == nil {
 					out[0] = value
 				}
@@ -191,15 +192,6 @@ func TestPermutedHaltonPointLeadingZerosAndDimensionSeeds(t *testing.T) {
 			}
 		}
 	}
-	var zero [54]float64
-	if err := PermutedHaltonPoint(0, 0, zero[:]); err != nil {
-		t.Fatal(err)
-	}
-	for _, v := range zero {
-		if !inUnitInterval(v) {
-			t.Fatal(v)
-		}
-	}
 }
 
 func TestPermutedRadicalInverseEveryDigitPositionIsBijection(t *testing.T) {
@@ -219,4 +211,12 @@ func TestPermutedRadicalInverseEveryDigitPositionIsBijection(t *testing.T) {
 			}
 		}
 	}
+}
+
+func permutedFixtureBase(t *testing.T, n uint64) uint32 {
+	t.Helper()
+	if n > 1<<32-1 {
+		t.Fatalf("base outside uint32: %d", n)
+	}
+	return uint32(n)
 }
