@@ -30,5 +30,13 @@ func indexBits(j int) uint64 {
 	if j >= 0 {
 		return uint64(j)
 	}
-	return ^uint64(-(j + 1))
+	return ^nonNegU64(-(j + 1))
+}
+
+// nonNegU64 is n as a uint64 for n >= 0; a negative n gives 0 (never used so).
+func nonNegU64(n int) uint64 {
+	if n >= 0 {
+		return uint64(n)
+	}
+	return 0
 }
