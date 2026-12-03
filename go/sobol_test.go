@@ -50,7 +50,7 @@ func interlacedRows[T Float](t *testing.T) {
 		for j := range out {
 			out[j] = 7
 		}
-		err := InterlacedSobolPoint(g.c.N, uint32(g.c.A), out)
+		err := InterlacedSobolPoint(g.c.N, interlacedFixtureAlpha(t, g.c.A), out)
 		checkDataGroup(t, &report, g, out, err)
 	}
 	if report.Rows != 4321 || report.ErrorRows != 9 {
@@ -66,7 +66,7 @@ func interlacedRows[T Float](t *testing.T) {
 		for j := range out {
 			out[j] = 7
 		}
-		err := InterlacedSobolPointU64(g.c.N, uint32(g.c.A), out)
+		err := InterlacedSobolPointU64(g.c.N, interlacedFixtureAlpha(t, g.c.A), out)
 		if g.hasErr {
 			report.Rows++
 			report.ErrorRows++
@@ -272,4 +272,12 @@ func sobolNetDepths(t *testing.T, points [][4]uint64, dim int, remaining uint, j
 			t.Fatal("net occupancy", depths, count)
 		}
 	}
+}
+
+func interlacedFixtureAlpha(t *testing.T, value uint64) uint32 {
+	t.Helper()
+	if value > math.MaxUint32 {
+		t.Fatal("alpha does not fit uint32", value)
+	}
+	return uint32(value)
 }

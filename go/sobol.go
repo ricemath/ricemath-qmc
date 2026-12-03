@@ -135,7 +135,7 @@ func SobolPointsWith[T Float](table *SobolTable[T], start uint64, count int, out
 	if count == 0 {
 		return nil
 	}
-	if uint64(count-1) > ^uint64(0)-start {
+	if nonNegU64(count-1) > ^uint64(0)-start {
 		return &InvalidInputError{Name: "start", Reason: "the last index must fit in u64"}
 	}
 	var state [MaxDimension]uint64
