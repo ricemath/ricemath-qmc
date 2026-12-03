@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-qmc-rust/go"
 	"github.com/ricemath/ricemath-qmc-rust/go/internal/fixture"
 )
 
