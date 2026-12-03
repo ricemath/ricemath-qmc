@@ -22,3 +22,4 @@ The gate rerun uses writable temporary caches and has resumed the existing valid
 Gate rerun remains green through lint and is executing the standard Rust fixture suite again. Documentation and all 207 lines of new Go example/test code are complete.
 The gate rerun passed the Rust point, discrepancy, error and Sobol fixtures and is finishing standard-mode star-discrepancy tests. No additional implementation work is outstanding.
 Standard-mode tests and the validation report passed on the cache-adjusted rerun. The gate is checking no_std again; the only earlier failure was the read-only external staticcheck cache.
+The no_std CBC replay is still running without failures; it also passed on the first gate run. Waiting for the unchanged gate to reach Go checks with writable caches.
