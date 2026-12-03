@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -86,7 +87,7 @@ func TestDimZeroAndACoordinateAboveOneAreInvalid(t *testing.T) {
 // dataRows returns the data rows of tests/data/<name>: whitespace-separated fields.
 func dataRows(t *testing.T, name string) [][]string {
 	t.Helper()
-	data, err := os.ReadFile("../tests/data/" + name)
+	data, err := os.ReadFile(filepath.Clean("../tests/data/" + name))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -479,5 +480,8 @@ func TestCheckOutLen(t *testing.T) {
 	if checkOutLen(1, 1000) != nil || checkOutLen(1000, 1000) != nil ||
 		!errors.As(checkOutLen(0, 1000), &invalid) || invalid.Name != "out" || checkOutLen(1001, 1000) == nil {
 		t.Fatal(fmt.Sprint("checkOutLen ", checkOutLen(0, 1000)))
+	}
+	if checkOutLen(2, 2) != nil || checkOutLen(3, 2) == nil {
+		t.Fatal("checkOutLen must use the caller's maximum dimension")
 	}
 }

@@ -39,7 +39,7 @@ func weightedDiscrepancy[T Float](points []T, dim int, weights []T, centered boo
 	if err != nil {
 		return 0, err
 	}
-	n := fromU64[T](uint64(count))
+	n := T(count)
 	if len(weights) != dim {
 		return 0, &LengthMismatchError{Name: "weights", Expected: dim, Got: len(weights)}
 	}
@@ -135,7 +135,7 @@ func SymmetricDiscrepancySquared[T Float](points []T, dim int) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	n := fromU64[T](uint64(count))
+	n := T(count)
 	two := fromF64[T](2)
 	t1 := productFromOne(fromF64[T](4.0/3.0), dim)
 	c2 := productFromOne(two, dim)
@@ -158,7 +158,7 @@ func UnanchoredDiscrepancySquared[T Float](points []T, dim int) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	n := fromU64[T](uint64(count))
+	n := T(count)
 	two := fromF64[T](2)
 	t1 := productFromOne(fromF64[T](1.0/12.0), dim)
 	s1, s2 := termSums(points, dim,
@@ -183,7 +183,7 @@ func L2StarDiscrepancySquared[T Float](points []T, dim int) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	n := fromU64[T](uint64(count))
+	n := T(count)
 	t1 := productFromOne(fromF64[T](1.0/3.0), dim)
 	c1 := productFromOne(fromF64[T](0.5), dim-1)
 	s1, s2 := termSums(points, dim,
@@ -206,7 +206,7 @@ func CenteredDiscrepancySquared[T Float](points []T, dim int) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	n := fromU64[T](uint64(count))
+	n := T(count)
 	half := fromF64[T](0.5)
 	t1 := productFromOne(fromF64[T](13.0/12.0), dim)
 	c1 := fromF64[T](2)
@@ -290,7 +290,7 @@ func StarDiscrepancy1d[T Float](points []T, work []T) (T, error) {
 	}
 	copy(sorted, points)
 	slices.Sort(sorted)
-	n := fromU64[T](uint64(count))
+	n := T(count)
 	twice := n + n
 	largest := T(0)
 	for i, x := range sorted {
@@ -332,7 +332,7 @@ func StarDiscrepancy2d[T Float](points []T, work []T) (T, error) {
 	}
 	slices.Sort(xs)
 	slices.Sort(ys)
-	n := fromU64[T](uint64(count))
+	n := T(count)
 	largest := T(0)
 	for _, a := range append(slices.Clone(xs), 1) {
 		for _, b := range append(slices.Clone(ys), 1) {
