@@ -24,3 +24,4 @@ The gate rerun passed the Rust point, discrepancy, error and Sobol fixtures and 
 Standard-mode tests and the validation report passed on the cache-adjusted rerun. The gate is checking no_std again; the only earlier failure was the read-only external staticcheck cache.
 The no_std CBC replay is still running without failures; it also passed on the first gate run. Waiting for the unchanged gate to reach Go checks with writable caches.
 No_std CBC, discrepancy, point and cached Sobol tests passed again. The gate is finishing the no_std star-discrepancy suite before final C/Go validation.
+All no_std tests and 48 Rust doctests passed on rerun. Awaiting final documentation builds, C smoke checks and Go tooling with writable caches.
