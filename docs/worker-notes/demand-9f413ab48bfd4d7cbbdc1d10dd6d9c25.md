@@ -26,3 +26,4 @@ The no_std CBC replay is still running without failures; it also passed on the f
 No_std CBC, discrepancy, point and cached Sobol tests passed again. The gate is finishing the no_std star-discrepancy suite before final C/Go validation.
 All no_std tests and 48 Rust doctests passed on rerun. Awaiting final documentation builds, C smoke checks and Go tooling with writable caches.
 Writable cache paths resolved the environment issue: staticcheck and golangci-lint passed with zero issues. C smoke checks passed (299 checks), and the full Go race suite is running.
+The full Go race suite is still running and has not reported failures. Focused document/example race tests already passed; waiting for the complete suite and cross builds required by the gate.
