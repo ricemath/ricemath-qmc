@@ -13,7 +13,6 @@ func TestScrambledHaltonPointFixtures(t *testing.T) {
 }
 
 func permutedPointRows[T Float](t *testing.T) {
-	t.Helper()
 	rows := 0
 	for _, name := range []string{"scrambled_radical_inverse", "scrambled_halton_point", "leaped_halton_point"} {
 		r := replayPoints[T](t, name, func(c *Case) ([]T, error) {
@@ -37,7 +36,6 @@ func permutedPointRows[T Float](t *testing.T) {
 }
 
 func dataTable[T Float](t *testing.T, name string) table {
-	t.Helper()
 	if is32[T]() {
 		name += "_f32"
 	}
@@ -54,7 +52,6 @@ func TestPermutedHaltonPointFixtures(t *testing.T) {
 }
 
 func permutedDataRows[T Float](t *testing.T) {
-	t.Helper()
 	tb := dataTable[T](t, "permuted_halton")
 	report := Report{}
 	for _, name := range []string{"permuted_radical_inverse", "permuted_halton_point"} {
@@ -83,7 +80,6 @@ func permutedDataRows[T Float](t *testing.T) {
 }
 
 func checkDataGroup[T Float](t *testing.T, report *Report, g group, out []T, err error) {
-	t.Helper()
 	if g.hasErr {
 		report.Rows++
 		report.ErrorRows++
@@ -214,9 +210,9 @@ func TestPermutedRadicalInverseEveryDigitPositionIsBijection(t *testing.T) {
 }
 
 func permutedFixtureBase(t *testing.T, n uint64) uint32 {
-	t.Helper()
 	if n > 1<<32-1 {
 		t.Fatalf("base outside uint32: %d", n)
+		return 0
 	}
 	return uint32(n)
 }
