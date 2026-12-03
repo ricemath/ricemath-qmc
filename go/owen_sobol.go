@@ -4,7 +4,6 @@ import "math/bits"
 
 // scrambledSobolDirections derives this crate's own directions from Q8:
 // primitive GF(2) polynomials by degree and value, with odd hash initial values.
-// This private basis serves the scrambling functions until the plain Sobol port.
 var scrambledSobolDirections = makeScrambledSobolDirections()
 
 func makeScrambledSobolDirections() [MaxDimension][64]uint64 {
@@ -44,7 +43,7 @@ func scrambledPrimitive(poly uint32, degree uint) bool {
 func scrambledDirections(j int, degree uint, poly uint32) [64]uint64 {
 	var m [64]uint64
 	for k := uint(1); k <= degree; k++ {
-		m[k-1] = 2*(Mix64(uint64(j)<<8|uint64(k))%(uint64(1)<<(k-1))) + 1
+		m[k-1] = 2*(Mix64(nonNegU64(j)<<8|uint64(k))%(uint64(1)<<(k-1))) + 1
 	}
 	for k := degree + 1; k <= 64; k++ {
 		earlier := m[k-degree-1]
