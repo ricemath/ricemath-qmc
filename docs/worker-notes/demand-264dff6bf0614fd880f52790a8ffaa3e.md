@@ -24,3 +24,4 @@ Gate remains active with no reported failure; waiting for completion and final f
 Gate remains active with no reported failure; waiting for completion and final focused timing.
 Gate exited 0 and ended with GATE GREEN. Started final standalone pytest for the replay file to measure its actual duration without concurrent gate load.
 - 2026-12-04T21:59:45Z launcher: no commit for 60 s; 848 s elapsed. Files changed so far: docs/worker-notes/demand-264dff6bf0614fd880f52790a8ffaa3e.md, python/tests/test_replay.py.
+Standalone final replay checked 115786 rows: 1 failed, 2 passed in 74.73 s. Coverage and mutation guards pass; missing bindings remain. Cached read-only Sobol tables by dimension to remove redundant initialization without skipping point calls; profiling remaining work next.
