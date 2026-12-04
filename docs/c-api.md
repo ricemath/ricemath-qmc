@@ -170,6 +170,10 @@ return a status code. The full declarations are in
 | discrepancy | `rm_qmc_star_discrepancy_2d` | `const double *points, size_t points_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | discrepancy | `rm_qmc_star_discrepancy_2d_f32` | `const float *points, size_t points_len, float *work, size_t work_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
 
+Permuted Halton supports at most 54 coordinates; its radical inverse accepts the first
+54 prime bases. Digital shift and LMS use the core hash rules. Interlacing accepts
+alpha 1 through 4 and at most floor(1000 / alpha) coordinates.
+
 ## Status codes
 
 | Kind | Macro | Name |

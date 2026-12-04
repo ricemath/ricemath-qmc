@@ -1,12 +1,15 @@
 //! Numbered WebAssembly calls; see docs/wasm.md for the wire format.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_qmc::{Float, discrepancy as d, discrepancy_periodic as p, hash, lattice as l, owen};
+use ricemath_qmc::{
+    Float, discrepancy as d, discrepancy_periodic as p, halton as h, hash, lattice as l, owen,
+    owen_sobol as os, permuted as pm, radical as r, sobol as so, sobol_table::SobolTable,
+};
 use ricemath_qmc_capi as c;
 macro_rules! names {
     ($($name:literal;)*) => {
         /// Function numbers in C export order, with part 2 additions appended.
-        pub const FUNCTION_NAMES: [&CStr; 43] = [$($name),*];
+        pub const FUNCTION_NAMES: [&CStr; 45] = [$($name),*];
     };
 }
 names! {
@@ -24,7 +27,7 @@ names! {
     c"cbc_generator"; c"lattice_criterion"; c"embedded_lattice_point";
     c"radical_inverse_exact"; c"embedded_lattice_point_u64"; c"permuted_radical_inverse";
     c"permuted_halton_point"; c"digital_shift_sobol_point"; c"lms_sobol_point_u64";
-    c"lms_sobol_point";
+    c"lms_sobol_point"; c"interlaced_sobol_point_u64"; c"interlaced_sobol_point";
 }
 /// Malformed wire arguments or a core error with C argument details.
 #[derive(Debug)]
@@ -95,6 +98,19 @@ macro_rules! routes {
     };
 }
 routes! { T, function, args, out;
+    (0, [n, base]) => core_call!(r::radical_inverse::<T>(n.to_bits(), u32::try_from(integer(*base)?).unwrap_or_default()); "n", "base", "out").to_f64();
+    (1, [n]) => r::van_der_corput::<T>(n.to_bits()).to_f64();
+    (2, [x]) => r::unit_from_u64::<T>(x.to_bits()).to_f64();
+    (4, [j]) => f64::from(core_call!(h::nth_prime(integer(*j)?); "j", "out"));
+    (36, [n, base]) => { let (num, den) = core_call!(r::radical_inverse_exact(n.to_bits(), u32::try_from(integer(*base)?).unwrap_or_default()); "n", "base", "out"); for x in [num, den] { out.push(f64::from_bits(u64::try_from(x & u128::from(u64::MAX)).unwrap_or_default())); out.push(f64::from_bits(u64::try_from(x >> 64).unwrap_or_default())); } return Ok(()); };
+    (9 | 38, [n, base, seed]) => { let f = if function == 9 { pm::scrambled_radical_inverse::<T> } else { pm::permuted_radical_inverse::<T> }; core_call!(f(n.to_bits(), u32::try_from(integer(*base)?).unwrap_or_default(), seed.to_bits()); "n", "base", "seed", "out").to_f64() };
+    (8 | 18, [n, len]) => { let mut result = vec![T::ZERO; count(*len)?]; let f = if function == 8 { h::halton_point } else { so::sobol_point }; core_call!(f(n.to_bits(), &mut result); "n", "out", "out_len"); emit(out, result); return Ok(()); };
+    (10..=12 | 39 | 40 | 42, [n, seed, len]) => { let mut result = vec![T::ZERO; count(*len)?]; let f = match function { 10 => pm::scrambled_halton_point, 11 => pm::leaped_halton_point, 12 => os::owen_sobol_point, 39 => pm::permuted_halton_point, 40 => os::digital_shift_sobol_point, _ => os::lms_sobol_point }; f(n.to_bits(), seed.to_bits(), &mut result).map_err(|e| Fault::Core(c::fault_of(&e, &["n", if function == 11 { "leap" } else { "seed" }, "out", "out_len"])))?; emit(out, result); return Ok(()); };
+    (19, [n, len]) => { let mut result = vec![0; count(*len)?]; core_call!(so::sobol_point_u64(n.to_bits(), &mut result); "n", "out", "out_len"); out.extend(result.into_iter().map(f64::from_bits)); return Ok(()); };
+    (41, [n, seed, len]) => { let mut result = vec![0; count(*len)?]; core_call!(os::lms_sobol_point_u64(n.to_bits(), seed.to_bits(), &mut result); "n", "seed", "out", "out_len"); out.extend(result.into_iter().map(f64::from_bits)); return Ok(()); };
+    (43 | 44, [n, alpha, len]) => { let alpha = u32::try_from(integer(*alpha)?).unwrap_or_default(); let len = count(*len)?; if function == 43 { let mut result = vec![0; len]; core_call!(so::interlaced_sobol_point_u64(n.to_bits(), alpha, &mut result); "n", "alpha", "out", "out_len"); out.extend(result.into_iter().map(f64::from_bits)); } else { let mut result = vec![T::ZERO; len]; core_call!(so::interlaced_sobol_point(n.to_bits(), alpha, &mut result); "n", "alpha", "out", "out_len"); emit(out, result); } return Ok(()); };
+    (20 | 21, [dim, n, len]) => { let table = core_call!(SobolTable::<64>::new(integer(*dim)?); "dim"); let len = count(*len)?; if function == 20 { let mut result = vec![0; len]; core_call!(so::sobol_point_u64_with(&table, n.to_bits(), &mut result); "table", "n", "out", "out_len"); out.extend(result.into_iter().map(f64::from_bits)); } else { let mut result = vec![T::ZERO; len]; core_call!(so::sobol_point_with(&table, n.to_bits(), &mut result); "table", "n", "out", "out_len"); emit(out, result); } return Ok(()); };
+    (22, [dim, start, n, len]) => { let table = core_call!(SobolTable::<64>::new(integer(*dim)?); "dim"); let mut result = vec![T::ZERO; count(*len)?]; core_call!(so::sobol_points_with(&table, start.to_bits(), count(*n)?, &mut result); "table", "start", "count", "out", "out_len"); emit(out, result); return Ok(()); };
     (5, [x]) => f64::from_bits(hash::mix64(x.to_bits()));
     (6, [seed, j]) => f64::from_bits(hash::dimension_seed(seed.to_bits(), integer(*j)?));
     (7, [x, seed]) => f64::from_bits(owen::owen_scramble_u64(x.to_bits(), seed.to_bits()));
@@ -198,7 +214,7 @@ export!(
 export!(rm_qmc_wasm_result_ptr() -> u32, address(STATE.with(|s| s.borrow().out.as_ptr())));
 export!(rm_qmc_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or_default()));
 export!(rm_qmc_wasm_error_ptr() -> u32, address(STATE.with(|s| core::ptr::from_ref(&s.borrow().detail))));
-export!(rm_qmc_wasm_function_count() -> u32, 43);
+export!(rm_qmc_wasm_function_count() -> u32, 45);
 export!(
     rm_qmc_wasm_function_name(function: u32) -> u32,
     usize::try_from(function)
@@ -220,7 +236,7 @@ mod tests {
     use super::*;
     #[test]
     fn bad_calls_clear_results() {
-        for function in 0..=43 {
+        for function in 0..=45 {
             STATE.with(|s| {
                 s.borrow_mut().out.push(1.0);
             });
@@ -296,6 +312,110 @@ mod tests {
         check::<T>(35, &[b(5), 6.0, 2.0, b(1), b(3)], &out.map(Float::to_f64));
         l::embedded_lattice_point_u64(5, 6, &g, &mut ints).unwrap();
         check::<T>(37, &[b(5), 6.0, 2.0, b(1), b(3)], &ints.map(b));
+    }
+    fn remaining<T: Float>() {
+        use ricemath_qmc::{
+            halton as h, owen_sobol as os, permuted as pm, radical as r, sobol as so,
+            sobol_table::SobolTable,
+        };
+        let b = f64::from_bits;
+        let n = u64::MAX - 1;
+        let seed = u64::MAX;
+        check::<T>(
+            0,
+            &[b(n), 3.0],
+            &[r::radical_inverse::<T>(n, 3).unwrap().to_f64()],
+        );
+        check::<T>(1, &[b(n)], &[r::van_der_corput::<T>(n).to_f64()]);
+        check::<T>(2, &[b(seed)], &[r::unit_from_u64::<T>(seed).to_f64()]);
+        check::<T>(4, &[999.0], &[f64::from(h::nth_prime(999).unwrap())]);
+        let (num, den) = r::radical_inverse_exact(n, 3).unwrap();
+        let limbs = |x: u128| {
+            [
+                b(u64::try_from(x & u128::from(u64::MAX)).unwrap()),
+                b(u64::try_from(x >> 64).unwrap()),
+            ]
+        };
+        check::<T>(
+            36,
+            &[b(n), 3.0],
+            &[limbs(num)[0], limbs(num)[1], limbs(den)[0], limbs(den)[1]],
+        );
+        let first: fn(u64, u32, u64) -> Result<T, ricemath_qmc::Error> =
+            pm::scrambled_radical_inverse::<T>;
+        for (id, f) in [(9, first), (38, pm::permuted_radical_inverse::<T>)] {
+            check::<T>(
+                id,
+                &[b(n), 3.0, b(seed)],
+                &[f(n, 3, seed).unwrap().to_f64()],
+            );
+        }
+        let mut point = [T::ZERO; 2];
+        let first: fn(u64, &mut [T]) -> Result<(), ricemath_qmc::Error> = h::halton_point::<T>;
+        for (id, f) in [(8, first), (18, so::sobol_point::<T>)] {
+            f(n, &mut point).unwrap();
+            check::<T>(id, &[b(n), 2.0], &point.map(Float::to_f64));
+        }
+        let first: fn(u64, u64, &mut [T]) -> Result<(), ricemath_qmc::Error> =
+            pm::scrambled_halton_point::<T>;
+        for (id, f) in [
+            (10, first),
+            (11, pm::leaped_halton_point::<T>),
+            (12, os::owen_sobol_point::<T>),
+            (39, pm::permuted_halton_point::<T>),
+            (40, os::digital_shift_sobol_point::<T>),
+            (42, os::lms_sobol_point::<T>),
+        ] {
+            f(5, 7, &mut point).unwrap();
+            check::<T>(id, &[b(5), b(7), 2.0], &point.map(Float::to_f64));
+        }
+        let mut fixed = [0; 2];
+        so::sobol_point_u64(n, &mut fixed).unwrap();
+        check::<T>(19, &[b(n), 2.0], &fixed.map(b));
+        os::lms_sobol_point_u64(n, seed, &mut fixed).unwrap();
+        check::<T>(41, &[b(n), b(seed), 2.0], &fixed.map(b));
+        so::interlaced_sobol_point_u64(n, 3, &mut fixed).unwrap();
+        check::<T>(43, &[b(n), 3.0, 2.0], &fixed.map(b));
+        so::interlaced_sobol_point(n, 3, &mut point).unwrap();
+        check::<T>(44, &[b(n), 3.0, 2.0], &point.map(Float::to_f64));
+        let table = SobolTable::<64>::new(2).unwrap();
+        so::sobol_point_u64_with(&table, n, &mut fixed).unwrap();
+        check::<T>(20, &[2.0, b(n), 2.0], &fixed.map(b));
+        so::sobol_point_with(&table, n, &mut point).unwrap();
+        check::<T>(21, &[2.0, b(n), 2.0], &point.map(Float::to_f64));
+        let mut batch = [T::ZERO; 4];
+        so::sobol_points_with(&table, 5, 2, &mut batch).unwrap();
+        check::<T>(22, &[2.0, b(5), 2.0, 4.0], &batch.map(Float::to_f64));
+    }
+    #[test]
+    fn remaining_f64() {
+        remaining::<f64>();
+    }
+    #[test]
+    fn remaining_f32() {
+        remaining::<f32>();
+    }
+    #[test]
+    fn remaining_errors() {
+        failure(0, &[0.0, 1.0], 513, "base");
+        failure(4, &[1000.0], 257, "j");
+        failure(9, &[0.0, 4.0, 0.0], 513, "base");
+        failure(12, &[0.0, 0.0, 0.0], 769, "out");
+        failure(18, &[0.0, 0.0], 513, "out");
+        failure(43, &[0.0, 0.0, 1.0], 513, "alpha");
+        failure(20, &[0.0, 0.0, 1.0], 257, "dim");
+        failure(38, &[0.0, 4.0, 0.0], 513, "base");
+        failure(11, &[0.0, 0.0, 1.0], 513, "leap");
+        failure(21, &[65.0, 0.0, 1.0], 257, "dim");
+        failure(21, &[2.0, 0.0, 3.0], 769, "out");
+        failure(22, &[2.0, 0.0, 2.0, 3.0], 1026, "out");
+        failure(22, &[2.0, f64::from_bits(u64::MAX), 2.0, 4.0], 513, "start");
+        for id in [
+            0, 1, 2, 4, 8, 9, 10, 11, 12, 18, 19, 20, 21, 22, 36, 38, 39, 40, 41, 42, 43, 44,
+        ] {
+            failure(id, &[0.0; 5], 100, "");
+        }
+        failure(45, &[], 100, "");
     }
     #[test]
     fn valid_f64() {
@@ -391,8 +511,8 @@ mod tests {
                 names.push(name);
             }
         }
-        assert_eq!(FUNCTION_NAMES.len(), 43);
-        assert_eq!(names.len(), 38);
+        assert_eq!(FUNCTION_NAMES.len(), 45);
+        assert_eq!(names.len(), 45);
         for (name, actual) in names.iter().zip(FUNCTION_NAMES) {
             assert_eq!(*name, actual.to_str().unwrap());
         }
