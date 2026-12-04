@@ -429,7 +429,10 @@ mod tests {
         let mut covered = BTreeSet::new();
         for (data, single) in [
             (include_str!("../../tests/data/permuted_halton.tsv"), false),
-            (include_str!("../../tests/data/permuted_halton_f32.tsv"), true),
+            (
+                include_str!("../../tests/data/permuted_halton_f32.tsv"),
+                true,
+            ),
             (include_str!("../../tests/data/lms_sobol.tsv"), false),
             (include_str!("../../tests/data/lms_sobol_f32.tsv"), true),
             (include_str!("../../tests/data/interlaced.tsv"), false),
@@ -437,41 +440,135 @@ mod tests {
             (include_str!("../../tests/data/embedded_lattice.tsv"), false),
         ] {
             for r in rows(data) {
-                let key: Vec<_> = r.iter().filter(|(k, _)| matches!(**k, "function" | "n" | "dim" | "a" | "b" | "i" | "m_max" | "generator" | "variant")).collect();
-                if !seen.insert(format!("{single}:{key:?}")) || seen.len() % 8 != shard { continue; }
+                let key: Vec<_> = r
+                    .iter()
+                    .filter(|(k, _)| {
+                        matches!(
+                            **k,
+                            "function"
+                                | "n"
+                                | "dim"
+                                | "a"
+                                | "b"
+                                | "i"
+                                | "m_max"
+                                | "generator"
+                                | "variant"
+                        )
+                    })
+                    .collect();
+                if !seen.insert(format!("{single}:{key:?}")) || seen.len() % 8 != shard {
+                    continue;
+                }
                 let fun = r["function"];
                 match fun {
-                    "embedded_lattice_point_u64" => {
-                        let (i, m, dim) = (integer(&r, "i"), u32::try_from(integer(&r, "m_max")).unwrap(), size(&r, "dim"));
-                        let g: Vec<u64> = list(r["generator"]);
+                    "embedded_lattice_point" => {
+                        let (i, m, dim) = (
+                            integer(&r, "i"),
+                            u32::try_from(integer(&r, "m_max")).unwrap(),
+                            size(&r, "dim"),
+                        );
+                        let g: Vec<u64> = if r["generator"] == "-" {
+                            vec![]
+                        } else {
+                            list(r["generator"])
+                        };
                         let mut expected = vec![0; dim];
-                        let result = q::lattice::embedded_lattice_point_u64(i, m, &g, &mut expected).map(|()| expected);
-                        check(&r, &["i", "m_max", "generator", "generator_len", "out", "out_len"], result, dim, |o, d| {
-                            // SAFETY: input, output and detail are disjoint live slices.
-                            unsafe { rm_qmc_embedded_lattice_point_u64(i, m, g.as_ptr(), g.len(), o.as_mut_ptr(), o.len(), d) }
-                        }, &mut failures);
+                        let result =
+                            q::lattice::embedded_lattice_point_u64(i, m, &g, &mut expected)
+                                .map(|()| expected);
+                        check(
+                            &r,
+                            &["i", "m_max", "generator", "generator_len", "out", "out_len"],
+                            result,
+                            dim,
+                            |o, d| {
+                                // SAFETY: input, output and detail are disjoint live slices.
+                                unsafe {
+                                    rm_qmc_embedded_lattice_point_u64(
+                                        i,
+                                        m,
+                                        g.as_ptr(),
+                                        g.len(),
+                                        o.as_mut_ptr(),
+                                        o.len(),
+                                        d,
+                                    )
+                                }
+                            },
+                            &mut failures,
+                        );
                     }
-                    "lms_sobol_point_u64" | "interlaced_sobol_point_u64" => integers(&r, &mut failures),
-                    "permuted_radical_inverse" | "permuted_halton_point" | "digital_shift_sobol_point" | "lms_sobol_point" | "interlaced_sobol_point" => {
-                        if single { float32(&r, &mut failures); } else { float64(&r, &mut failures); }
+                    "lms_sobol_point_u64" | "interlaced_sobol_point_u64" => {
+                        integers(&r, &mut failures)
                     }
-                    _ => { skipped += 1; continue; }
+                    "permuted_radical_inverse"
+                    | "permuted_halton_point"
+                    | "digital_shift_sobol_point"
+                    | "lms_sobol_point"
+                    | "interlaced_sobol_point" => {
+                        if single {
+                            float32(&r, &mut failures);
+                        } else {
+                            float64(&r, &mut failures);
+                        }
+                    }
+                    _ => {
+                        skipped += 1;
+                        continue;
+                    }
                 }
                 covered.insert(fun);
             }
         }
         assert!(!covered.is_empty());
-        eprintln!("new exports: {} functions replayed; {skipped} rows without exports skipped", covered.len());
-        assert!(failures.is_empty(), "{}", failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+        eprintln!(
+            "new exports: {} functions replayed; {skipped} rows without exports skipped",
+            covered.len()
+        );
+        assert!(
+            failures.is_empty(),
+            "{}",
+            failures
+                .iter()
+                .take(20)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
     }
-    #[test] fn new_replay0() { replay_new(0); }
-    #[test] fn new_replay1() { replay_new(1); }
-    #[test] fn new_replay2() { replay_new(2); }
-    #[test] fn new_replay3() { replay_new(3); }
-    #[test] fn new_replay4() { replay_new(4); }
-    #[test] fn new_replay5() { replay_new(5); }
-    #[test] fn new_replay6() { replay_new(6); }
-    #[test] fn new_replay7() { replay_new(7); }
+    #[test]
+    fn new_replay0() {
+        replay_new(0);
+    }
+    #[test]
+    fn new_replay1() {
+        replay_new(1);
+    }
+    #[test]
+    fn new_replay2() {
+        replay_new(2);
+    }
+    #[test]
+    fn new_replay3() {
+        replay_new(3);
+    }
+    #[test]
+    fn new_replay4() {
+        replay_new(4);
+    }
+    #[test]
+    fn new_replay5() {
+        replay_new(5);
+    }
+    #[test]
+    fn new_replay6() {
+        replay_new(6);
+    }
+    #[test]
+    fn new_replay7() {
+        replay_new(7);
+    }
     fn eligible(r: &Row) -> bool {
         let valid = r.get("error") == Some(&"-") && size(r, "dim") <= 64;
         valid && matches!(r["function"], "sobol_point" | "sobol_point_u64")
