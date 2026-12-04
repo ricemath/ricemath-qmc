@@ -1,8 +1,8 @@
 //! Numbered WebAssembly calls; see docs/wasm.md for the wire format.
+use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_qmc::{Float, discrepancy as d, discrepancy_periodic as p, hash, lattice as l, owen};
 use ricemath_qmc_capi as c;
-use std::cell::RefCell;
 /// Function numbers, in C source export order, with part 2 additions appended.
 pub const FUNCTION_NAMES: [&CStr; 43] = [
     c"radical_inverse",
@@ -63,7 +63,12 @@ fn count(x: f64) -> Result<usize, Fault> {
         return Err(Fault::BadCall("invalid length or integer"));
     }
     // The checked value is an exact integer within the list limit.
-    Ok(x as usize)
+    if x == 0.0 {
+        return Ok(0);
+    }
+    let exponent = u32::try_from((x.to_bits() >> 52) & 2047).unwrap_or_default() - 1023;
+    usize::try_from(((x.to_bits() & ((1 << 52) - 1)) | (1 << 52)) >> (52 - exponent))
+        .map_err(|_| Fault::BadCall("integer overflow"))
 }
 fn floats<T: Float>(s: &[f64]) -> Vec<T> {
     s.iter().map(|v| T::from_f64(*v)).collect()
@@ -78,14 +83,19 @@ fn split(s: &[f64], n: f64) -> Result<(&[f64], &[f64]), Fault> {
 macro_rules! core_call {
     ($expr:expr; $($input:literal),*) => { $expr.map_err(|e| Fault::Core(c::fault_of(&e, &[$($input),*])))? };
 }
+fn bounded(args: &[f64]) -> Result<(), Fault> {
+    if args.len() > LIMIT {
+        Err(Fault::BadCall("list too long"))
+    } else {
+        Ok(())
+    }
+}
 /// Dispatch a numbered call. Integer u64 slots carry bits; other integers are numeric.
 /// # Errors
 /// Returns `BadCall` for malformed lists or unavailable functions; `Core` for core errors.
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    if args.len() > LIMIT {
-        return Err(Fault::BadCall("list too long"));
-    }
+    bounded(args)?;
     let value = match (function, args) {
         (5, [x]) => f64::from_bits(hash::mix64(x.to_bits())),
         (6, [seed, j]) => f64::from_bits(hash::dimension_seed(seed.to_bits(), count(*j)?)),
@@ -235,8 +245,11 @@ pub extern "C" fn rm_qmc_wasm_args(count: u32) -> u32 {
         }
         s.args
             .resize(usize::try_from(count).unwrap_or_default(), 0.0);
-        s.args.as_mut_ptr() as usize as u32
+        address(s.args.as_mut_ptr())
     })
+}
+fn address<T>(ptr: *const T) -> u32 {
+    u32::try_from(ptr as usize & 0xffff_ffff).unwrap_or_default()
 }
 macro_rules! export {
     ($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $body:expr) => {
@@ -250,26 +263,26 @@ export!(
     rm_qmc_wasm_call_f32(function: u32) -> i32,
     run::<f32>(function)
 );
-export!(rm_qmc_wasm_result_ptr() -> u32, STATE.with(|s| s.borrow().out.as_ptr() as usize as u32));
+export!(rm_qmc_wasm_result_ptr() -> u32, address(STATE.with(|s| s.borrow().out.as_ptr())));
 export!(rm_qmc_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or_default()));
-export!(rm_qmc_wasm_error_ptr() -> u32, STATE.with(|s| core::ptr::from_ref(&s.borrow().detail) as usize as u32));
+export!(rm_qmc_wasm_error_ptr() -> u32, address(STATE.with(|s| core::ptr::from_ref(&s.borrow().detail))));
 export!(rm_qmc_wasm_function_count() -> u32, 43);
 export!(
     rm_qmc_wasm_function_name(function: u32) -> u32,
     usize::try_from(function)
         .ok()
         .and_then(|i| FUNCTION_NAMES.get(i))
-        .map_or(0, |n| n.as_ptr() as usize as u32)
+        .map_or(0, address(|n| n.as_ptr()))
 );
 export!(
     rm_qmc_wasm_status_name(status: i32) -> u32,
     if status == 100 {
-        c"bad_call".as_ptr() as usize as u32
+        address(c"bad_call".as_ptr())
     } else {
-        c::rm_qmc_error_kind_name(status) as usize as u32
+        address(c::rm_qmc_error_kind_name(status))
     }
 );
-export!(rm_qmc_wasm_version() -> u32, c::rm_qmc_version() as usize as u32);
+export!(rm_qmc_wasm_version() -> u32, address(c::rm_qmc_version()));
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -280,7 +293,7 @@ mod tests {
                 s.borrow_mut().out.push(1.0);
             });
             assert_eq!(run::<f64>(function), 100);
-            STATE.with(|s| assert!(s.borrow().out.is_empty()));
+            STATE.with(|s| assert_eq!(s.borrow().out.len(), 0));
         }
     }
 }
