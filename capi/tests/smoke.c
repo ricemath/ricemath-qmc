@@ -79,12 +79,75 @@ static void integer_checks(void)
     CALL(rm_qmc_sobol_point_u64_with(&table, 3, cached, 8, NULL)); CHECK(memcmp(direct, cached, sizeof(direct)) == 0);
     CHECK(rm_qmc_sobol_table_init(65, &table, NULL) == 257);
 }
+static void fill(rm_qmc_error_detail *d) { (void)memset(d, 0x5A, sizeof(*d)); }
+static void text_clean(const char *text, size_t len)
+{
+    size_t k = 0; int clean = 1;
+    while (k < len && text[k] != 0) { ++k; }
+    for (size_t i = k; i < len; ++i) { if (text[i] != 0) { clean = 0; } }
+    CHECK(k < len); CHECK(clean);
+}
+static void detail_text(const rm_qmc_error_detail *d, int32_t code, const char *field, const char *reason)
+{
+    const void *field_end = memchr(d->field, 0, sizeof(d->field));
+    const void *reason_end = memchr(d->reason, 0, sizeof(d->reason));
+    CHECK(field_end != NULL); CHECK(reason_end != NULL);
+    if (field_end == NULL || reason_end == NULL) { return; }
+    CHECK(d->code == code); CHECK(strcmp(d->field, field) == 0); CHECK(strcmp(d->reason, reason) == 0);
+    text_clean(d->field, sizeof(d->field)); text_clean(d->reason, sizeof(d->reason));
+}
+static void detail_checks(void)
+{
+    rm_qmc_error_detail d;
+    double out = -1.0; float outf = -1.0f; double pts[3] = {0}; const uint64_t gen[2] = {1, 55};
+    CHECK(sizeof(rm_qmc_error_detail) == 208);
+    CHECK(offsetof(rm_qmc_error_detail, code) == 0); CHECK(offsetof(rm_qmc_error_detail, set) == 4);
+    CHECK(offsetof(rm_qmc_error_detail, expected) == 8); CHECK(offsetof(rm_qmc_error_detail, found) == 16);
+    CHECK(offsetof(rm_qmc_error_detail, index) == 24); CHECK(offsetof(rm_qmc_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_qmc_error_detail, found_value) == 40); CHECK(offsetof(rm_qmc_error_detail, field) == 48);
+    CHECK(offsetof(rm_qmc_error_detail, reason) == 80);
+    CHECK(RM_QMC_DETAIL_EXPECTED == 1); CHECK(RM_QMC_DETAIL_FOUND == 2); CHECK(RM_QMC_DETAIL_INDEX == 4);
+    CHECK(RM_QMC_DETAIL_EXPECTED_VALUE == 8); CHECK(RM_QMC_DETAIL_FOUND_VALUE == 16);
+    fill(&d); CHECK(rm_qmc_radical_inverse(5, 1, &out, &d) == 513);
+    detail_text(&d, 513, "base", "must be at least 2"); CHECK(d.set == 0); CHECK(out == -1.0);
+    fill(&d); CHECK(rm_qmc_radical_inverse_f32(5, 1, &outf, &d) == 513);
+    detail_text(&d, 513, "base", "must be at least 2"); CHECK(d.set == 0); CHECK(outf == -1.0f);
+    fill(&d); CHECK(rm_qmc_lattice_point(3, 89, gen, 2, pts, 3, &d) == 770);
+    detail_text(&d, 770, "generator", ""); CHECK(d.set == (RM_QMC_DETAIL_EXPECTED | RM_QMC_DETAIL_FOUND));
+    CHECK(d.expected == 3); CHECK(d.found == 2);
+    fill(&d); CHECK(rm_qmc_halton_point(5, NULL, 2, &d) == 515);
+    detail_text(&d, 515, "out", "the pointer is null");
+    CHECK(d.set == 0);
+    fill(&d); CHECK(rm_qmc_sobol_table_init(65, &table, &d) == 257);
+    detail_text(&d, 257, "dim", "must be 1 to the maximum dimension and fit the capacity");
+    CHECK(d.set == 0);
+    CHECK(rm_qmc_radical_inverse(5, 1, &out, NULL) == 513);
+    CHECK(out == -1.0);
+    CHECK(rm_qmc_radical_inverse_f32(5, 1, &outf, NULL) == 513);
+    CHECK(outf == -1.0f);
+    CHECK(rm_qmc_lattice_point(3, 89, gen, 2, pts, 3, NULL) == 770);
+    CHECK(rm_qmc_halton_point(5, NULL, 2, NULL) == 515);
+    CHECK(rm_qmc_sobol_table_init(65, &table, NULL) == 257);
+    fill(&d); CHECK(rm_qmc_lattice_point(3, 89, gen, 2, pts, 3, &d) == 770);
+    CALL(rm_qmc_halton_point(5, pts, 2, &d));
+    {
+        const unsigned char *a = (const unsigned char *)&d;
+        int same = 1;
+        for (size_t i = 0; i < sizeof(d); ++i) { if (a[i] != 0) { same = 0; } }
+        CHECK(same);
+        {
+            rm_qmc_error_detail zero;
+            (void)memset(&zero, 0, sizeof(zero));
+            CHECK(memcmp(a, (const unsigned char *)&zero, sizeof(d)) == 0);
+        }
+    }
+}
 int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "length_mismatch",
                                        "null_pointer", "panic", "unknown_error"};
     CALL(rm_qmc_sobol_table_init(8, &table, NULL));
-    test(); test_f32(); integer_checks();
+    test(); test_f32(); integer_checks(); detail_checks();
     CHECK(rm_qmc_error_kind(513) == 1); CHECK(strcmp(rm_qmc_error_kind_name(513), "invalid_input") == 0);
     CHECK(strcmp(rm_qmc_error_kind_name(770), "length_mismatch") == 0);
     for (int32_t i = 0; i < 6; ++i) { CHECK(strcmp(rm_qmc_error_kind_name(i), names[i]) == 0); }
