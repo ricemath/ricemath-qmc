@@ -58,7 +58,7 @@ static void test##S(void) \
     CHECK(rm_qmc_weighted_centered_discrepancy_squared##S(half, 1, 1, zero, 0, &out, NULL) == 1026); \
     CALL(rm_qmc_symmetric_discrepancy_squared##S(zero, 2, 1, &out, NULL)); CHECK(out == (T)(1.0 + 1.0 / 3.0)); \
     CHECK(rm_qmc_symmetric_discrepancy_squared##S(half, 1, 0, &out, NULL) == 769); \
-    CALL(rm_qmc_unanchored_discrepancy_squared##S(half, 1, 1, &out, NULL)); CHECK(out == (T)(1.0 / 12.0)); \
+    CALL(rm_qmc_unanchored_discrepancy_squared##S(zero, 1, 1, &out, NULL)); CHECK(out == (T)(1.0 / 12.0)); \
     CHECK(rm_qmc_unanchored_discrepancy_squared##S(half, 1, 0, &out, NULL) == 769); \
     CALL(rm_qmc_star_discrepancy_1d##S(half, 1, work, 4, &out, NULL)); CHECK(out == (T)0.5); \
     CHECK(rm_qmc_star_discrepancy_1d##S(half, 1, work, 0, &out, NULL) == 770); \
