@@ -20,3 +20,4 @@ No-default-features cached Sobol tests passed; star-discrepancy tests are progre
 - 2026-12-04T19:05:03Z launcher: no commit for 60 s; 870 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-deabcda32ca94e009acc06ee55fa247b.md, tools/gate.sh, wasm/js/example.mjs.
 No-default-features tests, rustdoc warnings check, microcontroller builds, generated C header and 511 C smoke checks passed. Gate has reached Go build/vet; final C and WebAssembly example steps follow Go validation.
 Go build, vet, formatting and static analysis passed with zero issues. Gate is running Go race-detector tests and benchmarks.
+Go race tests remain active without reported errors. Rechecked the final base diff: whitespace checks pass and only task files plus required notes differ.
