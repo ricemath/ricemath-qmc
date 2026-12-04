@@ -51,7 +51,7 @@ static void test##S(void) \
     CALL(rm_qmc_centered_discrepancy_squared##S(half, 1, 1, &out, NULL)); range##S(&out, 1); \
     CALL(rm_qmc_wrap_around_discrepancy_squared##S(half, 1, 1, &out, NULL)); range##S(&out, 1); \
     CALL(rm_qmc_mixture_discrepancy_squared##S(half, 1, 1, &out, NULL)); range##S(&out, 1); \
-    T work[4] = {0}; T zero[2] = {0}; uint64_t vector[2] = {0}; \
+    T work[4] = {0}; const T zero[2] = {0}; uint64_t vector[2] = {0}; \
     CALL(rm_qmc_weighted_l2_star_discrepancy_squared##S(half, 1, 1, zero, 1, &out, NULL)); CHECK(out == 0); \
     CHECK(rm_qmc_weighted_l2_star_discrepancy_squared##S(half, 1, 1, zero, 0, &out, NULL) == 1026); \
     CALL(rm_qmc_weighted_centered_discrepancy_squared##S(half, 1, 1, zero, 1, &out, NULL)); CHECK(out == 0); \
