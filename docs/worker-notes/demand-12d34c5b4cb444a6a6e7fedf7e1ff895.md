@@ -12,3 +12,5 @@ The gate is still running; no failure has been reported. Waiting for the remaini
 The gate is still running; no failure has been reported. Waiting for the remaining required checks.
 The gate is still running; no failure has been reported. Waiting for the remaining required checks.
 The gate is still running; no failure has been reported. Waiting for the remaining required checks.
+The gate remains green through completed checks and continues with no_std and language binding validation.
+The gate remains green through completed checks and continues with no_std and language binding validation.
