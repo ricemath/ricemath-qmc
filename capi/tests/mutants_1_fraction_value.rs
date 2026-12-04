@@ -40,7 +40,12 @@ fn check_detail(d: &capi::RmQmcErrorDetail, code: i32, field: &str, reason: &str
 
 #[test]
 fn exported_fraction_preserves_high_denominator_bits() -> Result<(), Error> {
-    for (index, base) in [(0, 2), (u64::MAX, 2), (u64::MAX, u32::MAX)] {
+    for (index, base) in [
+        (0, 2),
+        (u64::MAX, 2),
+        (u64::MAX, u32::MAX),
+        (u64::MAX - 1, u32::MAX),
+    ] {
         let expected = ricemath_qmc::radical_inverse_exact(index, base)?;
         let mut fraction = capi::fraction_of((u128::MAX, u128::MAX));
         let mut d = detail();
