@@ -1,0 +1,10 @@
+package main;
+use 5.020;
+use strict;
+use warnings;
+use autodie;
+use Test2::V0;
+use Math::RiceMath::Qmc qw(mix64);
+is(mix64(1), 10451216379200822465, 'Given an integer, when mixed, then Rust bits match');
+done_testing();
+1;
