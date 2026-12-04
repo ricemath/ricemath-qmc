@@ -24,3 +24,4 @@ The rerun reached the last no_std discrepancy suite without failure; waiting for
 Writable caches resolved the staticcheck failure; Go linters report zero issues. C99 smoke again passed 384 checks. Go race tests and benchmarks are running.
 Go race tests and benchmarks remain in progress without failure output; all earlier gate steps passed. Waiting for final gate status.
 Go race tests passed (93.750 s) and benchmark execution passed. The gate is now checking its declared cross-platform Go builds.
+Finished: the full gate exited 0 with final line GATE GREEN using writable tool-cache paths. C99 smoke passed 384 checks; C lint and ASan/UBSan passed. The expected/found mutation failed both numeric checks with exit 1 and was fully restored. Only smoke.c has code changes; this required notes file records validation for the launcher commit.
