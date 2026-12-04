@@ -3,6 +3,7 @@
 
 import inspect
 import os
+import struct
 import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -114,6 +115,22 @@ def _repeat(item: tuple[Row, tuple[object, ...]]) -> None:
         assert _outcome(row) == expected, row.label
 
 
+def _table_outcome(dim: int) -> tuple[object, ...]:
+    """Return initialized table words, or the error class, status and name."""
+    try:
+        table = q.sobol_table_init(dim)
+    except q.QmcError as error:
+        return (type(error), error.status, error.name)
+    return tuple(table.storage)
+
+
+def _repeat_table(item: tuple[int, tuple[object, ...]]) -> None:
+    """Initialize independent tables four times and require the serial outcome."""
+    dim, expected = item
+    for _ in range(_REPEATS):
+        assert _table_outcome(dim) == expected, dim
+
+
 def test_threads_match_serial_bits() -> None:
     """Given 8 threads that run every function 4 times, then results match the serial run."""
     path = os.environ.get("RICEMATH_QMC_RESULTS")
@@ -123,14 +140,26 @@ def test_threads_match_serial_bits() -> None:
     rows = [row for row in rows if hasattr(q, row.name + _suffix(row))]
     called = {row.name + _suffix(row) for row in rows}
     exported = {name for name in q.__all__ if inspect.isfunction(getattr(q, name))}
-    assert exported <= called
+    # Table initialization has no standalone R record. Use the dimensions from
+    # cached-table calls, plus both invalid boundaries, with independent storage.
+    dimensions = sorted(
+        {
+            int(struct.unpack("<d", struct.pack("<Q", row.arguments[0]))[0])
+            for row in rows
+            if CALLS[row.name][2] == "table"
+        }
+        | {0, 1, 64, 65}
+    )
+    assert exported <= called | {"sobol_table_init"}
     started = time.monotonic()
     serial = [_outcome(row) for row in rows]
+    tables = [_table_outcome(dim) for dim in dimensions]
     assert any(_is_error(item) for item in serial)
     assert any(not _is_error(item) for item in serial)
     # The C library has no state. Each call makes its own detail struct.
     # ctypes releases the interpreter lock during the C call.
     with ThreadPoolExecutor(max_workers=_WORKERS) as pool:
         list(pool.map(_repeat, zip(rows, serial, strict=True)))
+        list(pool.map(_repeat_table, zip(dimensions, tables, strict=True)))
     elapsed = time.monotonic() - started
     assert elapsed < _LIMIT_S, elapsed
