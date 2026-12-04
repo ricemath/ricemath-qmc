@@ -18,3 +18,4 @@ Gate rerun with writable tool caches is in progress; source checks are unchanged
 C lint and sanitizer smoke passed again; the full rerun is still in existing workspace tests. Waiting for the required GATE GREEN result.
 Workspace oracle tests passed on the rerun; remaining workspace tests continue without failure. Writable cache settings remain local to the gate process.
 All workspace suites, C fixture replay, and C thread tests passed again. The gate rerun is progressing through report verification and no_std coverage.
+Validation report matched again. No_std coverage is running on the unchanged source; awaiting the remaining checks after the cache-path correction.
