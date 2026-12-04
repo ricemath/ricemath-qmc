@@ -155,6 +155,11 @@ The C library `capi/` exposes every function with the bits of the Rust result as
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It is not published; see [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The private JavaScript package wraps the WebAssembly module with f64 and f32 calls for Node and browsers.
+It is not published; see [docs/wasm.md](docs/wasm.md) for building, calling and running the checked example.
+
 ## Licence
 
 Licence: `MIT OR Apache-2.0`, as in [Cargo.toml](Cargo.toml); see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
