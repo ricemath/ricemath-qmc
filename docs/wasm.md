@@ -159,8 +159,7 @@ the `Functions` members against both precision objects, and the private package'
 
 `wasm/examples/fixture_results.rs` includes all 25 TSV files in `tests/fixtures/` and `tests/data/`.
 Each source row produces an `R` line; cases and sets are also exercised as lattice and discrepancy inputs.
-Extra lines cover reusable Sobol tables, batches and embedded integer results. Identical consecutive
-successful native calls reuse their result. Each line contains tab-separated marker, precision, function
+Extra lines cover reusable Sobol tables, batches and embedded integer results. Identical successful native calls within each fixture file reuse their result. Each line contains tab-separated marker, precision, function
 number, source row, argument bits, result bits, status and detail field (`-` means empty).
 Slots are comma-separated 16-digit hex values; f32 results are widened to f64. `END <count>` terminates it.
 The Node replay makes every wire call, compares all bits including NaN payloads, status and field,
