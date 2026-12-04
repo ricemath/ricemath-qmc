@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, `no_std` static library, generated header `capi/include/ricemath_qmc.h`, every function in f64 and f32, a caller-owned Sobol table, not published).
+
 ## 0.1.0 (not yet published)
 
 - Exact radical inverses and conversions: `radical_inverse`, `radical_inverse_exact`,
