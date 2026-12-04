@@ -342,6 +342,32 @@ mod tests {
         }
     }
     #[test]
+    fn abi_recovers_after_malformed_calls() {
+        for invoke in [rm_qmc_wasm_call, rm_qmc_wasm_call_f32] {
+            for (id, args) in [
+                (u32::MAX, vec![]),
+                (5, vec![]),
+                (29, vec![1.0, 2.0]),
+                (31, vec![0.5]),
+                (15, vec![0.0, 0.0, 16_777_217.0]),
+            ] {
+                rm_qmc_wasm_args(1);
+                STATE.with(|s| s.borrow_mut().args = vec![f64::from_bits(u64::MAX)]);
+                assert_eq!(invoke(5), 0);
+                STATE.with(|s| s.borrow_mut().args = args);
+                assert_eq!(invoke(id), RM_QMC_WASM_BAD_CALL);
+                assert_eq!(rm_qmc_wasm_result_len(), 0);
+                STATE.with(|s| assert_eq!(s.borrow().detail.code, RM_QMC_WASM_BAD_CALL));
+                STATE.with(|s| s.borrow_mut().args = vec![f64::from_bits(u64::MAX)]);
+                assert_eq!(invoke(5), 0);
+                STATE.with(|s| {
+                    assert_eq!(s.borrow().detail, empty_detail());
+                    assert_eq!(bits(&s.borrow().out), vec![hash::mix64(u64::MAX)]);
+                });
+            }
+        }
+    }
+    #[test]
     fn names_follow_c_exports() {
         let source = include_str!("../../capi/src/lib.rs")
             .split("#[cfg(test)]")

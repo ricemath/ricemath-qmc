@@ -4,3 +4,4 @@ I will run native WebAssembly tests, the target build when available, and the de
 The launcher owns git writes; all changes will remain on disk for its snapshots.
 The merged tree already implements all 21 calls; native tests and the full gate are running to expose concrete gaps before edits.
 All five native WebAssembly tests pass, including both precisions and all 21 calls. The release WebAssembly build fails because wasm32-unknown-unknown is not installed; no network installation is authorized.
+Added a native ABI regression test for both public precision exports: malformed counts, short split slices, unknown IDs, empty results, and successful recovery with cleared details.
