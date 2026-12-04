@@ -76,6 +76,16 @@ static void test##S(void) \
     CHECK(rm_qmc_lattice_criterion##S(0, generator, 2, zero, 2, &out, NULL) == 257); \
     CALL(rm_qmc_embedded_lattice_point##S(2, 5, generator, 2, point, 2, NULL)); CHECK(point[0] == (T)0.25 && point[1] == (T)0.75); \
     CHECK(rm_qmc_embedded_lattice_point##S(2, 0, generator, 2, point, 2, NULL) == 513); \
+    CALL(rm_qmc_permuted_radical_inverse##S(0, 2, 0, &out, NULL)); CHECK(out == (sizeof(T) == sizeof(float) ? (T)0.9387147426605225 : (T)0.9387147715502676)); \
+    CHECK(rm_qmc_permuted_radical_inverse##S(0, 1, 0, &out, NULL) == 513); \
+    CALL(rm_qmc_permuted_halton_point##S(0, 0, point, 1, NULL)); CHECK(point[0] == (sizeof(T) == sizeof(float) ? (T)0.8548955917358398 : (T)0.8548955994093111)); \
+    CHECK(rm_qmc_permuted_halton_point##S(0, 0, point, 0, NULL) == 769); \
+    CALL(rm_qmc_digital_shift_sobol_point##S(0, 0, point, 1, NULL)); CHECK(point[0] == (sizeof(T) == sizeof(float) ? (T)0.6935120820999146 : (T)0.6935121390102292)); \
+    CHECK(rm_qmc_digital_shift_sobol_point##S(0, 0, point, 0, NULL) == 769); \
+    CALL(rm_qmc_lms_sobol_point##S(0, 0, point, 1, NULL)); CHECK(point[0] == (sizeof(T) == sizeof(float) ? (T)0.6935120820999146 : (T)0.6935121390102292)); \
+    CHECK(rm_qmc_lms_sobol_point##S(0, 0, point, 0, NULL) == 769); \
+    CALL(rm_qmc_interlaced_sobol_point##S(0, 1, point, 1, NULL)); CHECK(point[0] == (T)0.0); \
+    CHECK(rm_qmc_interlaced_sobol_point##S(0, 0, point, 1, NULL) == 513); \
     out = (T)-1; CHECK(rm_qmc_radical_inverse##S(5, 1, &out, NULL) == 513); CHECK(out == (T)-1); \
     CHECK(rm_qmc_lattice_point##S(3, 16, generator, 2, point, 3, NULL) == 770); \
     CHECK(rm_qmc_halton_point##S(5, NULL, 0, NULL) == 515); \
@@ -88,6 +98,13 @@ static void integer_checks(void)
     rm_qmc_fraction fraction = {0, 0, 0, 0};
     uint32_t prime = 0; uint64_t word = 0;
     uint64_t generator[2] = {0}; uint64_t direct[8] = {0}; uint64_t cached[8] = {0};
+    direct[0] = 1; direct[1] = 3;
+    CALL(rm_qmc_embedded_lattice_point_u64(2, 5, direct, 2, cached, 2, NULL)); CHECK(cached[0] == UINT64_C(8));
+    CHECK(rm_qmc_embedded_lattice_point_u64(2, 0, direct, 2, cached, 2, NULL) == 513);
+    CALL(rm_qmc_lms_sobol_point_u64(0, 0, cached, 1, NULL)); CHECK(cached[0] == UINT64_C(12793040940332582595));
+    CHECK(rm_qmc_lms_sobol_point_u64(0, 0, cached, 0, NULL) == 769);
+    CALL(rm_qmc_interlaced_sobol_point_u64(0, 1, cached, 1, NULL)); CHECK(cached[0] == UINT64_C(0));
+    CHECK(rm_qmc_interlaced_sobol_point_u64(0, 0, cached, 1, NULL) == 513);
     CHECK(sizeof(rm_qmc_fraction) == 32);
     CHECK(sizeof(fraction.num_lo) == 8); CHECK(sizeof(fraction.num_hi) == 8);
     CHECK(sizeof(fraction.den_lo) == 8); CHECK(sizeof(fraction.den_hi) == 8);
