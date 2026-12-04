@@ -148,4 +148,13 @@ The literature locators are recorded as `missing`; no page or equation locator i
 - Validation software: mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3 (BSD-3-Clause each). Scipy citations record `read: none` and reference-value use only; its source was not read. See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
 
 Joe and Kuo direction numbers are not used or read; their licence check is pending.
+
+## C library
+
+The C library `capi/` exposes every function with the bits of the Rust result as static and shared libraries, and as a `no_std` static library.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It is not published; see [docs/c-api.md](docs/c-api.md).
+
+## Licence
+
 Licence: `MIT OR Apache-2.0`, as in [Cargo.toml](Cargo.toml); see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
