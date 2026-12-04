@@ -7,7 +7,7 @@
 | 1 | Module ABI and 21 discrepancy, hash, lattice and Owen calls | Implemented |
 | 2 | Radical, Halton, permuted and Sobol numbered calls | Implemented |
 | 3 | JavaScript wrapper | done |
-| 4 | Types and fixture replay in the gate | Pending |
+| 4 | Types and fixture replay in the gate | Implemented |
 | 5 | Wrapper documentation and example | Pending |
 
 ## Module ABI
@@ -48,7 +48,7 @@ expected_value/found_value f64 at 32/40, field UTF-8 bytes[32] at 48,
 and reason UTF-8 bytes[128] at 80. Numeric flags and encoding match the C library.
 
 Function numbers 0 through 42 preserve the original API; interlaced Sobol calls
-are appended at 43 and 44. Names omit `rm_qmc_`. Calls 13 and 14 remain pending.
+are appended at 43 and 44. Names omit `rm_qmc_`.
 Table calls construct a fresh `SobolTable<64>` with the supplied dimension (1 to 64);
 point output lengths may select a nonempty prefix, and batches require count times dim.
 Exact fractions return four u64 bit slots: num_lo, num_hi, den_lo, den_hi.
@@ -68,8 +68,8 @@ Exact fractions return four u64 bit slots: num_lo, num_hi, den_lo, den_hi.
 | 10 | `scrambled_halton_point` | n, seed, out_len | point[] |
 | 11 | `leaped_halton_point` | n, leap, out_len | point[] |
 | 12 | `owen_sobol_point` | n, seed, out_len | point[] |
-| 13 | `hammersley_point` | Pending part 2 | Pending |
-| 14 | `halton_points` | Pending part 2 | Pending |
+| 13 | `hammersley_point` | i, n_points, out_len | point[] |
+| 14 | `halton_points` | start, dim, out_len | points[] |
 | 15 | `korobov_generator` | a, n_points, out_len | u64[] |
 | 16 | `lattice_point` | n, n_points, out_len, generator… | point[] |
 | 17 | `shifted_lattice_point` | n, n_points, out_len, generator_len, generator…, shift… | point[] |
@@ -120,7 +120,7 @@ Exports:
 Each precision object (`f64`, `f32`) has `call(name, args)` and one camelCase member per function.
 `args` is the list of the member arguments in order. An unknown name throws `QmcError` with status 100 and
 makes no call. The members come from one table. A u64 argument is a `BigInt` or an integer number; a u64
-result is a `BigInt`. A list result is a frozen array. Calls 13 and 14 have no member.
+result is a `BigInt`. A list result is a frozen array. 
 
 | Result | Value |
 |---|---|
@@ -130,7 +130,7 @@ result is a `BigInt`. A list result is a frozen array. Calls 13 and 14 have no m
 Members (function name in snake case, as in the table above): `radicalInverse`, `vanDerCorput`,
 `unitFromU64`, `owenVanDerCorput`, `nthPrime`, `mix64`, `dimensionSeed`, `owenScrambleU64`, `haltonPoint`,
 `scrambledRadicalInverse`, `scrambledHaltonPoint`, `leapedHaltonPoint`, `owenSobolPoint`,
-`korobovGenerator`, `latticePoint`, `shiftedLatticePoint`, `sobolPoint`, `sobolPointU64`,
+`hammersleyPoint`, `haltonPoints`, `korobovGenerator`, `latticePoint`, `shiftedLatticePoint`, `sobolPoint`, `sobolPointU64`,
 `sobolPointU64With`, `sobolPointWith`, `sobolPointsWith`, the six `...DiscrepancySquared` functions,
 `weightedL2StarDiscrepancySquared`, `weightedCenteredDiscrepancySquared`, `starDiscrepancy1d`,
 `starDiscrepancy2d`, `cbcGenerator`, `latticeCriterion`, `embeddedLatticePoint`, `radicalInverseExact`,
@@ -149,3 +149,20 @@ try {
   if (e instanceof QmcError) console.log(e.status, e.code, e.input);
 }
 ```
+
+## Tests and proof of equal bits
+
+Run `nice -n 10 tools/gate.sh`. With Node and `wasm32-unknown-unknown` installed, the gate builds
+and copies the module to `target/wasm/`, checks its declarations, and replays the native result stream.
+Missing Node or target prints `SKIPPED:`. The type check compares value exports in both directions,
+the `Functions` members against both precision objects, and the private package's lack of dependencies.
+
+`wasm/examples/fixture_results.rs` includes all 25 TSV files in `tests/fixtures/` and `tests/data/`.
+Each source row produces an `R` line; cases and sets are also exercised as lattice and discrepancy inputs.
+Extra lines cover reusable Sobol tables, batches and embedded integer results. Identical consecutive
+successful native calls reuse their result. Each line contains tab-separated marker, precision, function
+number, source row, argument bits, result bits, status and detail field (`-` means empty).
+Slots are comma-separated 16-digit hex values; f32 results are widened to f64. `END <count>` terminates it.
+The Node replay makes every wire call, compares all bits including NaN payloads, status and field,
+requires every function number and the exact count, then compares three named members with wrapper `call`.
+It checks the module has no imports and prints at most 20 differences before failing.
