@@ -159,26 +159,15 @@ fn arguments<T: Float>(id: u32, r: &Row, cases: &[Row], sets: &[Row]) -> Result<
     })
 }
 fn expected(r: &Row) -> Option<(&str, &str)> {
-    if let Some(error) = get(r, "error").split_once(':') {
-        return Some(error);
+    wire_match! { (get(r,"error").split_once(':'),get(r,"variant"),get(r,"set"),get(r,"weights"));
+        (Some(error),_,_,_) => Some(error);
+        (_,"error",_,_) => Some(("either",get(r,"o")));
+        (_,_,set,_) if !set.starts_with("error_") => None;
+        (_,_,set,"-") => Some(("either",wire_match! {set;
+            "error_dim" => "dim"; "error_work" => "work"; _ => "points";
+        }));
+        _ => Some((get(r,"scale"),get(r,"k")));
     }
-    if get(r, "variant") == "error" {
-        return Some(("either", get(r, "o")));
-    }
-    let set = get(r, "set");
-    if !set.starts_with("error_") {
-        return None;
-    }
-    let field = match set {
-        "error_dim" => "dim",
-        "error_work" => "work",
-        _ => "points",
-    };
-    Some(if get(r, "weights") == "-" {
-        ("either", field)
-    } else {
-        (get(r, "scale"), get(r, "k"))
-    })
 }
 
 fn emit<T: Float>(
