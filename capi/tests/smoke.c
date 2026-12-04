@@ -88,6 +88,10 @@ static void text_clean(const char *text, size_t len)
 }
 static void detail_text(const rm_qmc_error_detail *d, int32_t code, const char *field, const char *reason)
 {
+    const void *field_end = memchr(d->field, 0, sizeof(d->field));
+    const void *reason_end = memchr(d->reason, 0, sizeof(d->reason));
+    CHECK(field_end != NULL); CHECK(reason_end != NULL);
+    if (field_end == NULL || reason_end == NULL) { return; }
     CHECK(d->code == code); CHECK(strcmp(d->field, field) == 0); CHECK(strcmp(d->reason, reason) == 0);
     text_clean(d->field, sizeof(d->field)); text_clean(d->reason, sizeof(d->reason));
 }
