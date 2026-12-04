@@ -15,7 +15,7 @@ The pure Go package ports the 43 public functions checked by
 | 6 | Done |
 | 7 | Done |
 | 8: document and checked examples | Done |
-| 9: cgo package | Planned |
+| 9: cgo package | Done |
 
 ## Use
 
@@ -257,3 +257,47 @@ The remaining checked examples use the first `lattice_point` row in
 `owen_scramble_u64` row in `integers.tsv`, and the first
 `wrap_around_discrepancy_squared` row in `discrepancy.tsv`. The latter reads
 `h16_d2` from `sets.tsv` so its input preserves the fixture quantization.
+
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-qmc-rust/go/cgo` as `qmccgo` to call the
+Rust implementation through the C library. First build its static library from
+the repository root:
+
+```sh
+cargo build --release -p ricemath-qmc-capi
+```
+
+This optional package needs cgo, a C compiler, and the static library at
+`target/release/libricemath_qmc_capi.a`. Float64 functions use the pure Go
+names with concrete float64 arguments; float32 functions add `F32`.
+`SobolTable[T]` owns C directions, with capacity 64, and must be constructed
+with `NewSobolTable[T]`. Errors support `errors.Is` and `errors.As` with the
+pure Go package's error types. Calls carry separate error records and can run
+concurrently; initialized tables can be shared.
+
+The header also exposes Hammersley points and Halton batches, which have no
+pure Go port yet. Their agreement replays are deferred to their porting row.
+The package comment lists the functions available only in pure Go.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`, on
+Intel Xeon E5-2650 v4 @ 2.20GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| WeightedL2StarDiscrepancySquaredGo | 2459 |
+| WeightedL2StarDiscrepancySquaredCgo | 41070 |
+| SobolPointU64Go | 1188 |
+| SobolPointU64Cgo | 21146 |
+
+The weighted benchmark uses the first valid row in
+`tests/data/weighted_discrepancy.tsv`; the fixed-point Sobol benchmark uses
+`tests/fixtures/integers.tsv`. Neither function has a row in `points.tsv`.
+These single-iteration measurements include cold-call overhead and do not
+estimate sustained throughput. Choose pure Go by default for simpler builds
+and these small calls. Choose cgo when the Rust implementation's exact
+floating-point results are required. Both precisions matched all 23,622
+replayed coordinate rows bit for bit, with 44 matching error rows; the
+fixtures do not establish bit identity for every possible arithmetic input.
+With `CGO_ENABLED=0`, only the package documentation builds.
