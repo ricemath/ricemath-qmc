@@ -5,3 +5,5 @@ Keep changes within the assigned Python files and this required work record.
 Qualified the collections annotations through abc, resolving Vulture's unused Sequence finding without changing runtime behavior; direct Vulture and Refurb checks pass.
 Configured Ruff and formatting pass; explicit --select ALL overrides configured exclusions and reports existing Python test assertions and namespace warnings.
 Full Python tests: 114 passed, four failures in part 1 (weighted discrepancy expectations, embedded integer scaling, and empty length-mismatch reason); checking part 2 separately while the project gate runs.
+Part 2 tests pass: 89 tests in 0.12 seconds. Replayed the four part 1 failures with the original HEAD module in memory and confirmed all four predate this change.
+Refurb succeeds on the changed module; scanning all Python reports an existing FURB173 in the out-of-scope part 1 test. The reported structured-report ValueError does not occur in direct Refurb runs.
