@@ -43,11 +43,27 @@ func status(code C.int32_t, d *C.rm_qmc_error_detail, names ...string) error {
 		return fmt.Errorf("qmc C status %s (%d)", C.GoString(C.rm_qmc_error_kind_name(code)), int(code))
 	}
 }
+
+func dimension(dim int) C.size_t {
+	if dim < 0 {
+		return 0
+	}
+	return C.size_t(dim)
+}
+
 func must(err error) {
 	if err != nil {
 		panic(err)
 	}
 }
+
+func scalar[T qmc.Float](f func(unsafe.Pointer, *C.rm_qmc_error_detail) C.int32_t, names ...string) (T, error) {
+	var value T
+	var detail C.rm_qmc_error_detail
+	code := f(unsafe.Pointer(&value), &detail)
+	return value, status(code, &detail, names...)
+}
+func value[T any](v T, err error) T { must(err); return v }
 
 // SobolTable owns immutable C directions for up to 64 dimensions. Construct before use.
 type SobolTable[T qmc.Float] struct {
@@ -91,50 +107,44 @@ func fractionPart(hi, lo C.uint64_t) *big.Int {
 
 // RadicalInverse calls the C implementation of RadicalInverse; see package qmc for its input rules.
 func RadicalInverse(n uint64, base uint32) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_radical_inverse(C.uint64_t(n), C.uint32_t(base), &result, &d), &d, "n", "base", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_radical_inverse(C.uint64_t(n), C.uint32_t(base), (*C.double)(out), d)
+	}, "n", "base", "out")
 }
 
 // RadicalInverseF32 calls the C implementation of RadicalInverse; see package qmc for its input rules.
 func RadicalInverseF32(n uint64, base uint32) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_radical_inverse_f32(C.uint64_t(n), C.uint32_t(base), &result, &d), &d, "n", "base", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_radical_inverse_f32(C.uint64_t(n), C.uint32_t(base), (*C.float)(out), d)
+	}, "n", "base", "out")
 }
 
 // VanDerCorput calls the C implementation of VanDerCorput; see package qmc for its input rules.
 func VanDerCorput(n uint64) float64 {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	must(status(C.rm_qmc_van_der_corput(C.uint64_t(n), &result, &d), &d, "n", "out"))
-	return float64(result)
+	return value(scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_van_der_corput(C.uint64_t(n), (*C.double)(out), d)
+	}, "n", "out"))
 }
 
 // VanDerCorputF32 calls the C implementation of VanDerCorput; see package qmc for its input rules.
 func VanDerCorputF32(n uint64) float32 {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	must(status(C.rm_qmc_van_der_corput_f32(C.uint64_t(n), &result, &d), &d, "n", "out"))
-	return float32(result)
+	return value(scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_van_der_corput_f32(C.uint64_t(n), (*C.float)(out), d)
+	}, "n", "out"))
 }
 
 // UnitFromU64 calls the C implementation of UnitFromU64; see package qmc for its input rules.
 func UnitFromU64(x uint64) float64 {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	must(status(C.rm_qmc_unit_from_u64(C.uint64_t(x), &result, &d), &d, "x", "out"))
-	return float64(result)
+	return value(scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_unit_from_u64(C.uint64_t(x), (*C.double)(out), d)
+	}, "x", "out"))
 }
 
 // UnitFromU64F32 calls the C implementation of UnitFromU64; see package qmc for its input rules.
 func UnitFromU64F32(x uint64) float32 {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	must(status(C.rm_qmc_unit_from_u64_f32(C.uint64_t(x), &result, &d), &d, "x", "out"))
-	return float32(result)
+	return value(scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_unit_from_u64_f32(C.uint64_t(x), (*C.float)(out), d)
+	}, "x", "out"))
 }
 
 // NthPrime calls the C implementation of NthPrime; see package qmc for its input rules.
@@ -175,18 +185,16 @@ func DimensionSeed(seed uint64, j int) uint64 {
 
 // OwenVanDerCorput calls the C implementation of OwenVanDerCorput; see package qmc for its input rules.
 func OwenVanDerCorput(n uint64, seed uint64) float64 {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	must(status(C.rm_qmc_owen_van_der_corput(C.uint64_t(n), C.uint64_t(seed), &result, &d), &d, "n", "seed", "out"))
-	return float64(result)
+	return value(scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_owen_van_der_corput(C.uint64_t(n), C.uint64_t(seed), (*C.double)(out), d)
+	}, "n", "seed", "out"))
 }
 
 // OwenVanDerCorputF32 calls the C implementation of OwenVanDerCorput; see package qmc for its input rules.
 func OwenVanDerCorputF32(n uint64, seed uint64) float32 {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	must(status(C.rm_qmc_owen_van_der_corput_f32(C.uint64_t(n), C.uint64_t(seed), &result, &d), &d, "n", "seed", "out"))
-	return float32(result)
+	return value(scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_owen_van_der_corput_f32(C.uint64_t(n), C.uint64_t(seed), (*C.float)(out), d)
+	}, "n", "seed", "out"))
 }
 
 // OwenScrambleU64 calls the C implementation of OwenScrambleU64; see package qmc for its input rules.
@@ -199,18 +207,16 @@ func OwenScrambleU64(x uint64, seed uint64) uint64 {
 
 // ScrambledRadicalInverse calls the C implementation of ScrambledRadicalInverse; see package qmc for its input rules.
 func ScrambledRadicalInverse(n uint64, base uint32, seed uint64) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_scrambled_radical_inverse(C.uint64_t(n), C.uint32_t(base), C.uint64_t(seed), &result, &d), &d, "n", "base", "seed", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_scrambled_radical_inverse(C.uint64_t(n), C.uint32_t(base), C.uint64_t(seed), (*C.double)(out), d)
+	}, "n", "base", "seed", "out")
 }
 
 // ScrambledRadicalInverseF32 calls the C implementation of ScrambledRadicalInverse; see package qmc for its input rules.
 func ScrambledRadicalInverseF32(n uint64, base uint32, seed uint64) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_scrambled_radical_inverse_f32(C.uint64_t(n), C.uint32_t(base), C.uint64_t(seed), &result, &d), &d, "n", "base", "seed", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_scrambled_radical_inverse_f32(C.uint64_t(n), C.uint32_t(base), C.uint64_t(seed), (*C.float)(out), d)
+	}, "n", "base", "seed", "out")
 }
 
 // ScrambledHaltonPoint calls the C implementation of ScrambledHaltonPoint; see package qmc for its input rules.
@@ -281,34 +287,30 @@ func ShiftedLatticePointF32(n uint64, nPoints uint64, generator []uint64, shift 
 
 // CbcGenerator calls the C implementation of CbcGenerator; see package qmc for its input rules.
 func CbcGenerator(nPoints uint64, weights []float64, out []uint64, work []float64) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_cbc_generator(C.uint64_t(nPoints), (*C.double)(ptr(weights)), C.size_t(len(weights)), (*C.uint64_t)(ptr(out)), C.size_t(len(out)), (*C.double)(ptr(work)), C.size_t(len(work)), &result, &d), &d, "n_points", "weights", "weights_len", "out", "out_len", "work", "work_len", "criterion")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_cbc_generator(C.uint64_t(nPoints), (*C.double)(ptr(weights)), C.size_t(len(weights)), (*C.uint64_t)(ptr(out)), C.size_t(len(out)), (*C.double)(ptr(work)), C.size_t(len(work)), (*C.double)(out), d)
+	}, "n_points", "weights", "weights_len", "out", "out_len", "work", "work_len", "criterion")
 }
 
 // CbcGeneratorF32 calls the C implementation of CbcGenerator; see package qmc for its input rules.
 func CbcGeneratorF32(nPoints uint64, weights []float32, out []uint64, work []float32) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_cbc_generator_f32(C.uint64_t(nPoints), (*C.float)(ptr(weights)), C.size_t(len(weights)), (*C.uint64_t)(ptr(out)), C.size_t(len(out)), (*C.float)(ptr(work)), C.size_t(len(work)), &result, &d), &d, "n_points", "weights", "weights_len", "out", "out_len", "work", "work_len", "criterion")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_cbc_generator_f32(C.uint64_t(nPoints), (*C.float)(ptr(weights)), C.size_t(len(weights)), (*C.uint64_t)(ptr(out)), C.size_t(len(out)), (*C.float)(ptr(work)), C.size_t(len(work)), (*C.float)(out), d)
+	}, "n_points", "weights", "weights_len", "out", "out_len", "work", "work_len", "criterion")
 }
 
 // LatticeCriterion calls the C implementation of LatticeCriterion; see package qmc for its input rules.
 func LatticeCriterion(nPoints uint64, generator []uint64, weights []float64) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_lattice_criterion(C.uint64_t(nPoints), (*C.uint64_t)(ptr(generator)), C.size_t(len(generator)), (*C.double)(ptr(weights)), C.size_t(len(weights)), &result, &d), &d, "n_points", "generator", "generator_len", "weights", "weights_len", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_lattice_criterion(C.uint64_t(nPoints), (*C.uint64_t)(ptr(generator)), C.size_t(len(generator)), (*C.double)(ptr(weights)), C.size_t(len(weights)), (*C.double)(out), d)
+	}, "n_points", "generator", "generator_len", "weights", "weights_len", "out")
 }
 
 // LatticeCriterionF32 calls the C implementation of LatticeCriterion; see package qmc for its input rules.
 func LatticeCriterionF32(nPoints uint64, generator []uint64, weights []float32) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_lattice_criterion_f32(C.uint64_t(nPoints), (*C.uint64_t)(ptr(generator)), C.size_t(len(generator)), (*C.float)(ptr(weights)), C.size_t(len(weights)), &result, &d), &d, "n_points", "generator", "generator_len", "weights", "weights_len", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_lattice_criterion_f32(C.uint64_t(nPoints), (*C.uint64_t)(ptr(generator)), C.size_t(len(generator)), (*C.float)(ptr(weights)), C.size_t(len(weights)), (*C.float)(out), d)
+	}, "n_points", "generator", "generator_len", "weights", "weights_len", "out")
 }
 
 // EmbeddedLatticePoint calls the C implementation of EmbeddedLatticePoint; see package qmc for its input rules.
@@ -399,160 +401,140 @@ func SobolPointsWithF32(table *SobolTable[float32], start uint64, count int, out
 
 // L2StarDiscrepancySquared calls the C implementation of L2StarDiscrepancySquared; see package qmc for its input rules.
 func L2StarDiscrepancySquared(points []float64, dim int) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_l2_star_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_l2_star_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.double)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // L2StarDiscrepancySquaredF32 calls the C implementation of L2StarDiscrepancySquared; see package qmc for its input rules.
 func L2StarDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_l2_star_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_l2_star_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.float)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // CenteredDiscrepancySquared calls the C implementation of CenteredDiscrepancySquared; see package qmc for its input rules.
 func CenteredDiscrepancySquared(points []float64, dim int) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_centered_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_centered_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.double)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // CenteredDiscrepancySquaredF32 calls the C implementation of CenteredDiscrepancySquared; see package qmc for its input rules.
 func CenteredDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_centered_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_centered_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.float)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // WrapAroundDiscrepancySquared calls the C implementation of WrapAroundDiscrepancySquared; see package qmc for its input rules.
 func WrapAroundDiscrepancySquared(points []float64, dim int) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_wrap_around_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_wrap_around_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.double)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // WrapAroundDiscrepancySquaredF32 calls the C implementation of WrapAroundDiscrepancySquared; see package qmc for its input rules.
 func WrapAroundDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_wrap_around_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_wrap_around_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.float)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // MixtureDiscrepancySquared calls the C implementation of MixtureDiscrepancySquared; see package qmc for its input rules.
 func MixtureDiscrepancySquared(points []float64, dim int) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_mixture_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_mixture_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.double)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // MixtureDiscrepancySquaredF32 calls the C implementation of MixtureDiscrepancySquared; see package qmc for its input rules.
 func MixtureDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_mixture_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_mixture_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.float)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // SymmetricDiscrepancySquared calls the C implementation of SymmetricDiscrepancySquared; see package qmc for its input rules.
 func SymmetricDiscrepancySquared(points []float64, dim int) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_symmetric_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_symmetric_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.double)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // SymmetricDiscrepancySquaredF32 calls the C implementation of SymmetricDiscrepancySquared; see package qmc for its input rules.
 func SymmetricDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_symmetric_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_symmetric_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.float)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // UnanchoredDiscrepancySquared calls the C implementation of UnanchoredDiscrepancySquared; see package qmc for its input rules.
 func UnanchoredDiscrepancySquared(points []float64, dim int) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_unanchored_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_unanchored_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.double)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // UnanchoredDiscrepancySquaredF32 calls the C implementation of UnanchoredDiscrepancySquared; see package qmc for its input rules.
 func UnanchoredDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_unanchored_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), C.size_t(dim), &result, &d), &d, "points", "points_len", "dim", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_unanchored_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.float)(out), d)
+	}, "points", "points_len", "dim", "out")
 }
 
 // WeightedL2StarDiscrepancySquared calls the C implementation of WeightedL2StarDiscrepancySquared; see package qmc for its input rules.
 func WeightedL2StarDiscrepancySquared(points []float64, dim int, weights []float64) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_weighted_l2_star_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), C.size_t(dim), (*C.double)(ptr(weights)), C.size_t(len(weights)), &result, &d), &d, "points", "points_len", "dim", "weights", "weights_len", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_weighted_l2_star_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.double)(ptr(weights)), C.size_t(len(weights)), (*C.double)(out), d)
+	}, "points", "points_len", "dim", "weights", "weights_len", "out")
 }
 
 // WeightedL2StarDiscrepancySquaredF32 calls the C implementation of WeightedL2StarDiscrepancySquared; see package qmc for its input rules.
 func WeightedL2StarDiscrepancySquaredF32(points []float32, dim int, weights []float32) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_weighted_l2_star_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), C.size_t(dim), (*C.float)(ptr(weights)), C.size_t(len(weights)), &result, &d), &d, "points", "points_len", "dim", "weights", "weights_len", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_weighted_l2_star_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.float)(ptr(weights)), C.size_t(len(weights)), (*C.float)(out), d)
+	}, "points", "points_len", "dim", "weights", "weights_len", "out")
 }
 
 // WeightedCenteredDiscrepancySquared calls the C implementation of WeightedCenteredDiscrepancySquared; see package qmc for its input rules.
 func WeightedCenteredDiscrepancySquared(points []float64, dim int, weights []float64) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_weighted_centered_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), C.size_t(dim), (*C.double)(ptr(weights)), C.size_t(len(weights)), &result, &d), &d, "points", "points_len", "dim", "weights", "weights_len", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_weighted_centered_discrepancy_squared((*C.double)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.double)(ptr(weights)), C.size_t(len(weights)), (*C.double)(out), d)
+	}, "points", "points_len", "dim", "weights", "weights_len", "out")
 }
 
 // WeightedCenteredDiscrepancySquaredF32 calls the C implementation of WeightedCenteredDiscrepancySquared; see package qmc for its input rules.
 func WeightedCenteredDiscrepancySquaredF32(points []float32, dim int, weights []float32) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_weighted_centered_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), C.size_t(dim), (*C.float)(ptr(weights)), C.size_t(len(weights)), &result, &d), &d, "points", "points_len", "dim", "weights", "weights_len", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_weighted_centered_discrepancy_squared_f32((*C.float)(ptr(points)), C.size_t(len(points)), dimension(dim), (*C.float)(ptr(weights)), C.size_t(len(weights)), (*C.float)(out), d)
+	}, "points", "points_len", "dim", "weights", "weights_len", "out")
 }
 
 // StarDiscrepancy1d calls the C implementation of StarDiscrepancy1d; see package qmc for its input rules.
 func StarDiscrepancy1d(points []float64, work []float64) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_star_discrepancy_1d((*C.double)(ptr(points)), C.size_t(len(points)), (*C.double)(ptr(work)), C.size_t(len(work)), &result, &d), &d, "points", "points_len", "work", "work_len", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_star_discrepancy_1d((*C.double)(ptr(points)), C.size_t(len(points)), (*C.double)(ptr(work)), C.size_t(len(work)), (*C.double)(out), d)
+	}, "points", "points_len", "work", "work_len", "out")
 }
 
 // StarDiscrepancy1dF32 calls the C implementation of StarDiscrepancy1d; see package qmc for its input rules.
 func StarDiscrepancy1dF32(points []float32, work []float32) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_star_discrepancy_1d_f32((*C.float)(ptr(points)), C.size_t(len(points)), (*C.float)(ptr(work)), C.size_t(len(work)), &result, &d), &d, "points", "points_len", "work", "work_len", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_star_discrepancy_1d_f32((*C.float)(ptr(points)), C.size_t(len(points)), (*C.float)(ptr(work)), C.size_t(len(work)), (*C.float)(out), d)
+	}, "points", "points_len", "work", "work_len", "out")
 }
 
 // StarDiscrepancy2d calls the C implementation of StarDiscrepancy2d; see package qmc for its input rules.
 func StarDiscrepancy2d(points []float64, work []float64) (float64, error) {
-	var d C.rm_qmc_error_detail
-	var result C.double
-	err := status(C.rm_qmc_star_discrepancy_2d((*C.double)(ptr(points)), C.size_t(len(points)), (*C.double)(ptr(work)), C.size_t(len(work)), &result, &d), &d, "points", "points_len", "work", "work_len", "out")
-	return float64(result), err
+	return scalar[float64](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_star_discrepancy_2d((*C.double)(ptr(points)), C.size_t(len(points)), (*C.double)(ptr(work)), C.size_t(len(work)), (*C.double)(out), d)
+	}, "points", "points_len", "work", "work_len", "out")
 }
 
 // StarDiscrepancy2dF32 calls the C implementation of StarDiscrepancy2d; see package qmc for its input rules.
 func StarDiscrepancy2dF32(points []float32, work []float32) (float32, error) {
-	var d C.rm_qmc_error_detail
-	var result C.float
-	err := status(C.rm_qmc_star_discrepancy_2d_f32((*C.float)(ptr(points)), C.size_t(len(points)), (*C.float)(ptr(work)), C.size_t(len(work)), &result, &d), &d, "points", "points_len", "work", "work_len", "out")
-	return float32(result), err
+	return scalar[float32](func(out unsafe.Pointer, d *C.rm_qmc_error_detail) C.int32_t {
+		return C.rm_qmc_star_discrepancy_2d_f32((*C.float)(ptr(points)), C.size_t(len(points)), (*C.float)(ptr(work)), C.size_t(len(work)), (*C.float)(out), d)
+	}, "points", "points_len", "work", "work_len", "out")
 }
