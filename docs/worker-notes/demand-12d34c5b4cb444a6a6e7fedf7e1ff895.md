@@ -8,3 +8,4 @@ Full Python tests: 114 passed, four failures in part 1 (weighted discrepancy exp
 Part 2 tests pass: 89 tests in 0.12 seconds. Replayed the four part 1 failures with the original HEAD module in memory and confirmed all four predate this change.
 Refurb succeeds on the changed module; scanning all Python reports an existing FURB173 in the out-of-scope part 1 test. The reported structured-report ValueError does not occur in direct Refurb runs.
 The project gate has passed fixture provenance, specs, documentation, formatting, Clippy, and language lint steps; core test execution is continuing without failures so far.
+Repeated changed-module Vulture and Refurb plus configured Ruff and formatting checks: all pass. The gate completed the core and C library unit suites and is now replaying C fixtures.
