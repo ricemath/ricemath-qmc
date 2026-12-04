@@ -57,3 +57,8 @@ that shorter deadline while running the existing fixture replays concurrently
 with the gate. They pass in the first full run and in the focused run; the
 disjoint-bit proof above establishes equivalence independently of timing.
 No additional MISSED mutant is reported by either full run.
+
+`tools/gate.sh` exits 0 and ends with `GATE GREEN` when run with
+`XDG_CACHE_HOME="$PWD/target/cache"` and
+`GOLANGCI_LINT_CACHE="$PWD/target/cache/golangci-lint"`; these redirect
+otherwise read-only lint caches into the ignored build directory.
