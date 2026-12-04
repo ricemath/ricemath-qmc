@@ -1,3 +1,4 @@
 # Worker notes: demand-0fb0c49c67ea4de48b7ebffc89f9e70e
 
 - 2026-12-04T15:24:13Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/wasm.md, wasm/js/package.json, wasm/js/qmc.d.ts, wasm/js/qmc.js.
+- 2026-12-04T15:25:13Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-0fb0c49c67ea4de48b7ebffc89f9e70e.md, wasm/js/package.json, wasm/js/qmc.d.ts, wasm/js/qmc.js.
