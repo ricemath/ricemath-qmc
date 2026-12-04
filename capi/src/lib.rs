@@ -670,7 +670,9 @@ macro_rules! buffer_result {
     ($inputs:ident, $call:expr, $out:ident) => {
         run($out, $inputs.len() - 1, $inputs, || $call)
     };
-    ($inputs:ident, $call:expr) => { caught(|| $call, $inputs) };
+    ($inputs:ident, $call:expr) => {
+        caught(|| $call, $inputs)
+    };
 }
 macro_rules! buffer_fn {
     ($doc:literal, $name:ident, $core:path, ($($arg:ident: $ty:ty),*),
@@ -697,8 +699,18 @@ macro_rules! buffer_fn {
         }
     };
 }
-float_disc!("Compute the symmetric discrepancy squared.", rm_qmc_symmetric_discrepancy_squared, rm_qmc_symmetric_discrepancy_squared_f32, ricemath_qmc::discrepancy::symmetric_discrepancy_squared);
-float_disc!("Compute the unanchored discrepancy squared.", rm_qmc_unanchored_discrepancy_squared, rm_qmc_unanchored_discrepancy_squared_f32, ricemath_qmc::discrepancy::unanchored_discrepancy_squared);
+float_disc!(
+    "Compute the symmetric discrepancy squared.",
+    rm_qmc_symmetric_discrepancy_squared,
+    rm_qmc_symmetric_discrepancy_squared_f32,
+    ricemath_qmc::discrepancy::symmetric_discrepancy_squared
+);
+float_disc!(
+    "Compute the unanchored discrepancy squared.",
+    rm_qmc_unanchored_discrepancy_squared,
+    rm_qmc_unanchored_discrepancy_squared_f32,
+    ricemath_qmc::discrepancy::unanchored_discrepancy_squared
+);
 buffer_fn!("Call core weighted_l2_star_discrepancy_squared with caller-owned buffers.", rm_qmc_weighted_l2_star_discrepancy_squared, ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared, (points: *const f64, points_len: usize, dim: usize, weights: *const f64, weights_len: usize, out: *mut f64), (read points points_len, read weights weights_len), (points, dim, weights), (out));
 buffer_fn!("Call core weighted_l2_star_discrepancy_squared with caller-owned buffers.", rm_qmc_weighted_l2_star_discrepancy_squared_f32, ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared, (points: *const f32, points_len: usize, dim: usize, weights: *const f32, weights_len: usize, out: *mut f32), (read points points_len, read weights weights_len), (points, dim, weights), (out));
 buffer_fn!("Call core weighted_centered_discrepancy_squared with caller-owned buffers.", rm_qmc_weighted_centered_discrepancy_squared, ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared, (points: *const f64, points_len: usize, dim: usize, weights: *const f64, weights_len: usize, out: *mut f64), (read points points_len, read weights weights_len), (points, dim, weights), (out));
