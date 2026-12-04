@@ -28,5 +28,5 @@ __all__ = [
     "SobolTable",
     "UnknownError",
 ]
-__all__.extend(_functions.FUNCTIONS)
+__all__ += list(_functions.FUNCTIONS)
 __all__.sort()
