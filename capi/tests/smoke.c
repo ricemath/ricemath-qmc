@@ -126,6 +126,11 @@ static void detail_checks(void)
         int same = 1;
         for (size_t i = 0; i < sizeof(d); ++i) { if (a[i] != 0) { same = 0; } }
         CHECK(same);
+        {
+            rm_qmc_error_detail zero;
+            (void)memset(&zero, 0, sizeof(zero));
+            CHECK(memcmp(&d, &zero, sizeof(d)) == 0);
+        }
     }
 }
 int main(void)
