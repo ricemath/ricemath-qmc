@@ -40,6 +40,11 @@ static void test##S(void) \
     CALL(rm_qmc_owen_van_der_corput##S(5, 7, &out, NULL)); range##S(&out, 1); \
     CALL(rm_qmc_scrambled_radical_inverse##S(5, 3, 7, &out, NULL)); range##S(&out, 1); \
     CALL(rm_qmc_scrambled_halton_point##S(5, 7, point, 2, NULL)); range##S(point, 2); \
+    CALL(rm_qmc_permuted_radical_inverse##S(5, 3, 7, &out, NULL)); range##S(&out, 1); \
+    CALL(rm_qmc_permuted_halton_point##S(5, 7, point, 2, NULL)); range##S(point, 2); \
+    CALL(rm_qmc_digital_shift_sobol_point##S(5, 7, point, 2, NULL)); range##S(point, 2); \
+    CALL(rm_qmc_lms_sobol_point##S(5, 7, point, 2, NULL)); range##S(point, 2); \
+    CALL(rm_qmc_interlaced_sobol_point##S(5, 3, point, 2, NULL)); range##S(point, 2); \
     CALL(rm_qmc_leaped_halton_point##S(5, 3, point, 2, NULL)); range##S(point, 2); \
     CALL(rm_qmc_owen_sobol_point##S(5, 7, point, 2, NULL)); range##S(point, 2); \
     CALL(rm_qmc_hammersley_point##S(5, 16, point, 2, NULL)); range##S(point, 2); \
@@ -97,6 +102,8 @@ static void integer_checks(void)
     CALL(rm_qmc_owen_scramble_u64(1, 7, &word, NULL)); CALL(rm_qmc_korobov_generator(3, 16, generator, 2, NULL));
     CALL(rm_qmc_embedded_lattice_point_u64(2, 5, generator, 2, direct, 2, NULL));
     CHECK(direct[0] == 8 && direct[1] == 24);
+    CALL(rm_qmc_lms_sobol_point_u64(5, 7, direct, 2, NULL));
+    CALL(rm_qmc_interlaced_sobol_point_u64(5, 3, direct, 2, NULL));
     CALL(rm_qmc_sobol_point_u64(3, direct, 8, NULL));
     CALL(rm_qmc_sobol_point_u64_with(&table, 3, cached, 8, NULL)); CHECK(memcmp(direct, cached, sizeof(direct)) == 0);
     CHECK(rm_qmc_sobol_table_init(65, &table, NULL) == 257);
