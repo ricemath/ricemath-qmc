@@ -112,6 +112,8 @@ static void integer_checks(void)
     CALL(rm_qmc_nth_prime(3, &prime, NULL)); CHECK(prime == 7);
     CALL(rm_qmc_mix64(1, &word, NULL)); CALL(rm_qmc_dimension_seed(7, 2, &word, NULL));
     CALL(rm_qmc_owen_scramble_u64(1, 7, &word, NULL)); CALL(rm_qmc_korobov_generator(3, 16, generator, 2, NULL));
+    CALL(rm_qmc_embedded_lattice_point_u64(2, 5, generator, 2, direct, 2, NULL));
+    CHECK(direct[0] == 8 && direct[1] == 24);
     CALL(rm_qmc_sobol_point_u64(3, direct, 8, NULL));
     CALL(rm_qmc_sobol_point_u64_with(&table, 3, cached, 8, NULL)); CHECK(memcmp(direct, cached, sizeof(direct)) == 0);
     CHECK(rm_qmc_sobol_table_init(65, &table, NULL) == 257);
