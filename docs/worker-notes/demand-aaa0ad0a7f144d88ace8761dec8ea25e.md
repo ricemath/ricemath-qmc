@@ -7,3 +7,4 @@ Diff whitespace checks and the real workflow pin check pass. Only two SKIPPED me
 - 2026-12-04T17:24:37Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release-ci.yml, docs/worker-notes/demand-aaa0ad0a7f144d88ace8761dec8ea25e.md, tools/gate.sh.
 Workspace tests continue to pass, including oracle, discrepancy, Sobol, and replay checks. No code changes are needed from verification so far; waiting for the remaining gate stages.
 - 2026-12-04T17:26:08Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release-ci.yml, docs/worker-notes/demand-aaa0ad0a7f144d88ace8761dec8ea25e.md, tools/gate.sh.
+Full gate remains in progress; latest test output is recorded in the session, with no failure requiring a code change. Continuing to wait for the gate result.
