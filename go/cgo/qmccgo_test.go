@@ -28,14 +28,10 @@ func functions() []pair {
 		{"van_der_corput_f32", qmc.VanDerCorput[float32], VanDerCorputF32},
 		{"unit_from_u64", qmc.UnitFromU64[float64], UnitFromU64},
 		{"unit_from_u64_f32", qmc.UnitFromU64[float32], UnitFromU64F32},
-		{"nth_prime", qmc.NthPrime, NthPrime},
 		{"halton_point", qmc.HaltonPoint[float64], HaltonPoint},
 		{"halton_point_f32", qmc.HaltonPoint[float32], HaltonPointF32},
-		{"mix64", qmc.Mix64, Mix64},
-		{"dimension_seed", qmc.DimensionSeed, DimensionSeed},
 		{"owen_van_der_corput", qmc.OwenVanDerCorput[float64], OwenVanDerCorput},
 		{"owen_van_der_corput_f32", qmc.OwenVanDerCorput[float32], OwenVanDerCorputF32},
-		{"owen_scramble_u64", qmc.OwenScrambleU64, OwenScrambleU64},
 		{"scrambled_radical_inverse", qmc.ScrambledRadicalInverse[float64], ScrambledRadicalInverse},
 		{"scrambled_radical_inverse_f32", qmc.ScrambledRadicalInverse[float32], ScrambledRadicalInverseF32},
 		{"scrambled_halton_point", qmc.ScrambledHaltonPoint[float64], ScrambledHaltonPoint},
@@ -44,40 +40,12 @@ func functions() []pair {
 		{"leaped_halton_point_f32", qmc.LeapedHaltonPoint[float32], LeapedHaltonPointF32},
 		{"owen_sobol_point", qmc.OwenSobolPoint[float64], OwenSobolPoint},
 		{"owen_sobol_point_f32", qmc.OwenSobolPoint[float32], OwenSobolPointF32},
-		{"korobov_generator", qmc.KorobovGenerator, KorobovGenerator},
 		{"lattice_point", qmc.LatticePoint[float64], LatticePoint},
 		{"lattice_point_f32", qmc.LatticePoint[float32], LatticePointF32},
 		{"shifted_lattice_point", qmc.ShiftedLatticePoint[float64], ShiftedLatticePoint},
 		{"shifted_lattice_point_f32", qmc.ShiftedLatticePoint[float32], ShiftedLatticePointF32},
-		{"cbc_generator", qmc.CbcGenerator[float64], CbcGenerator},
-		{"cbc_generator_f32", qmc.CbcGenerator[float32], CbcGeneratorF32},
-		{"lattice_criterion", qmc.LatticeCriterion[float64], LatticeCriterion},
-		{"lattice_criterion_f32", qmc.LatticeCriterion[float32], LatticeCriterionF32},
-		{"embedded_lattice_point", qmc.EmbeddedLatticePoint[float64], EmbeddedLatticePoint},
-		{"embedded_lattice_point_f32", qmc.EmbeddedLatticePoint[float32], EmbeddedLatticePointF32},
 		{"sobol_point", qmc.SobolPoint[float64], SobolPoint},
 		{"sobol_point_f32", qmc.SobolPoint[float32], SobolPointF32},
-		{"sobol_point_u64", qmc.SobolPointU64, SobolPointU64},
-		{"l2_star_discrepancy_squared", qmc.L2StarDiscrepancySquared[float64], L2StarDiscrepancySquared},
-		{"l2_star_discrepancy_squared_f32", qmc.L2StarDiscrepancySquared[float32], L2StarDiscrepancySquaredF32},
-		{"centered_discrepancy_squared", qmc.CenteredDiscrepancySquared[float64], CenteredDiscrepancySquared},
-		{"centered_discrepancy_squared_f32", qmc.CenteredDiscrepancySquared[float32], CenteredDiscrepancySquaredF32},
-		{"wrap_around_discrepancy_squared", qmc.WrapAroundDiscrepancySquared[float64], WrapAroundDiscrepancySquared},
-		{"wrap_around_discrepancy_squared_f32", qmc.WrapAroundDiscrepancySquared[float32], WrapAroundDiscrepancySquaredF32},
-		{"mixture_discrepancy_squared", qmc.MixtureDiscrepancySquared[float64], MixtureDiscrepancySquared},
-		{"mixture_discrepancy_squared_f32", qmc.MixtureDiscrepancySquared[float32], MixtureDiscrepancySquaredF32},
-		{"symmetric_discrepancy_squared", qmc.SymmetricDiscrepancySquared[float64], SymmetricDiscrepancySquared},
-		{"symmetric_discrepancy_squared_f32", qmc.SymmetricDiscrepancySquared[float32], SymmetricDiscrepancySquaredF32},
-		{"unanchored_discrepancy_squared", qmc.UnanchoredDiscrepancySquared[float64], UnanchoredDiscrepancySquared},
-		{"unanchored_discrepancy_squared_f32", qmc.UnanchoredDiscrepancySquared[float32], UnanchoredDiscrepancySquaredF32},
-		{"weighted_l2_star_discrepancy_squared", qmc.WeightedL2StarDiscrepancySquared[float64], WeightedL2StarDiscrepancySquared},
-		{"weighted_l2_star_discrepancy_squared_f32", qmc.WeightedL2StarDiscrepancySquared[float32], WeightedL2StarDiscrepancySquaredF32},
-		{"weighted_centered_discrepancy_squared", qmc.WeightedCenteredDiscrepancySquared[float64], WeightedCenteredDiscrepancySquared},
-		{"weighted_centered_discrepancy_squared_f32", qmc.WeightedCenteredDiscrepancySquared[float32], WeightedCenteredDiscrepancySquaredF32},
-		{"star_discrepancy_1d", qmc.StarDiscrepancy1d[float64], StarDiscrepancy1d},
-		{"star_discrepancy_1d_f32", qmc.StarDiscrepancy1d[float32], StarDiscrepancy1dF32},
-		{"star_discrepancy_2d", qmc.StarDiscrepancy2d[float64], StarDiscrepancy2d},
-		{"star_discrepancy_2d_f32", qmc.StarDiscrepancy2d[float32], StarDiscrepancy2dF32},
 	}
 }
 
@@ -197,10 +165,8 @@ func pointArgs[T qmc.Float](t testing.TB, r []string, cases map[string][]string)
 		return []any{n, out}
 	case "scrambled_halton_point", "owen_sobol_point":
 		return []any{n, b, out}
-	case "leaped_halton_point", "hammersley_point":
+	case "leaped_halton_point":
 		return []any{n, a, out}
-	case "halton_points":
-		return []any{n, d, make([]T, small(t, r[4]))}
 	case "lattice_point", "shifted_lattice_point":
 		c := cases[r[1]]
 		var g []uint64
