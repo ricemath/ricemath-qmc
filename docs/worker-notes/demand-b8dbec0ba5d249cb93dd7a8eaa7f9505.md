@@ -10,3 +10,4 @@ Split integer tests to meet cognitive-complexity limits and moved the unsafe-cal
 Rust lint checks now pass with no new exceptions. C lint rejected identical branches for an exact zero smoke value; simplified that comparison. Eight new replay shards passed in 10.15 seconds before the embedded-integer addition; final gate rerun underway.
 Rust/C lint checks pass without new exceptions; the full gate has reached workspace tests. The existing CBC replay cases dominate package test time; all new typed unit tests and initial replay shards passed.
 Gate still running workspace build/tests; no further source edits are needed at this stage. Waiting for the required checks before handoff.
+Gate core tests are passing so far; continuing through the full test matrix. All requested APIs are present, with float twins and one export for each integer-only API per existing convention.
