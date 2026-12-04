@@ -84,10 +84,16 @@ unit_from_u64 = _functions.FUNCTIONS["unit_from_u64"]
 unit_from_u64_f32 = _functions.FUNCTIONS["unit_from_u64_f32"]
 van_der_corput = _functions.FUNCTIONS["van_der_corput"]
 van_der_corput_f32 = _functions.FUNCTIONS["van_der_corput_f32"]
-weighted_centered_discrepancy_squared = _functions.FUNCTIONS["weighted_centered_discrepancy_squared"]
-weighted_centered_discrepancy_squared_f32 = _functions.FUNCTIONS["weighted_centered_discrepancy_squared_f32"]
+weighted_centered_discrepancy_squared = _functions.FUNCTIONS[
+    "weighted_centered_discrepancy_squared"
+]
+weighted_centered_discrepancy_squared_f32 = _functions.FUNCTIONS[
+    "weighted_centered_discrepancy_squared_f32"
+]
 weighted_l2_star_discrepancy_squared = _functions.FUNCTIONS["weighted_l2_star_discrepancy_squared"]
-weighted_l2_star_discrepancy_squared_f32 = _functions.FUNCTIONS["weighted_l2_star_discrepancy_squared_f32"]
+weighted_l2_star_discrepancy_squared_f32 = _functions.FUNCTIONS[
+    "weighted_l2_star_discrepancy_squared_f32"
+]
 wrap_around_discrepancy_squared = _functions.FUNCTIONS["wrap_around_discrepancy_squared"]
 wrap_around_discrepancy_squared_f32 = _functions.FUNCTIONS["wrap_around_discrepancy_squared_f32"]
 __version__ = _functions.VERSION
