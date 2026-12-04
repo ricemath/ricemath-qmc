@@ -55,6 +55,34 @@ is( [ map { $error->$_() } qw(position field reason expected found) ],
 is( $out, [9], 'Errors preserve the caller output' );
 Math::RiceMath::Qmc::sobol_points_with( $table, 18446744073709551615, 0, [] );
 pass('Given zero count at the last index, when a batch runs, then it succeeds');
+
+for my $dim ( 0, 65 ) {
+    my $failure = dies { Math::RiceMath::Qmc::sobol_table_init($dim) };
+    isa_ok( $failure, ['Math::RiceMath::Qmc::Error::InvalidInput'] );
+    is( [ map { $failure->$_() } qw(status position field reason) ],
+        [ 257, 0, 'dim', 'must be 1 to the maximum dimension and fit the capacity' ],
+        'Given an invalid table dimension, when constructed, then C details survive'
+    );
+}
+for my $dim ( 1, 64 ) {
+    my $owned = Math::RiceMath::Qmc::sobol_table_init($dim);
+    for my $suffix ( q{}, '_f32' ) {
+        my $cached = [ (0) x $dim ];
+        my $direct = [ (0) x $dim ];
+        Math::RiceMath::Qmc->can( 'sobol_point_with' . $suffix )->( $owned, 7, $cached );
+        Math::RiceMath::Qmc->can( 'sobol_point' . $suffix )->( 7, $direct );
+        is( $cached, $direct,
+            'Given a table at either dimension boundary, when used, then direct points match' );
+    }
+}
+my $prefix = [0];
+Math::RiceMath::Qmc::sobol_point_u64_with( $table, 1, $prefix );
+my $full = [ 0, 0, 0 ];
+Math::RiceMath::Qmc::sobol_point_u64_with( $table, 1, $full );
+is( $prefix,
+    [ $full->[0] ],
+    'Given a reused table, when a prefix is requested, then its first coordinate matches'
+);
 open my $pod, '<', 'perl/lib/Math/RiceMath/Qmc.pm';
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
