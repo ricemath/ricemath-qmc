@@ -180,11 +180,9 @@ fn emit<T: Float>(
     let mut out = Vec::new();
     let key: Vec<_> = args.iter().map(|x| x.to_bits()).collect();
     let cached = CACHE.with(|c| c.borrow().get(&(id, key.clone())).cloned());
-    let result = if cached.is_some() {
-        Ok(())
-    } else {
-        call::<T>(id, args, &mut out)
-    };
+    let result = cached
+        .as_ref()
+        .map_or_else(|| call::<T>(id, args, &mut out), |_| Ok(()));
     let (status, field) = wire_match! { result;
         Ok(()) => { assert!(want.is_none(),"{case}: expected {want:?}"); (0,"-") };
         Err(Fault::BadCall(reason)) => return Err(format!("{case}: BadCall {id}: {reason}").into());
@@ -225,12 +223,8 @@ fn replay<T: Float>(
     let mut count = 0;
     for (i, r) in rows(text).iter().enumerate() {
         let name = get(r, "function");
-        let id = u32::try_from(
-            FUNCTION_NAMES
-                .iter()
-                .position(|n| n.to_str() == Ok(name))
-                .ok_or_else(|| format!("unknown function {name}"))?,
-        )?;
+        let position = FUNCTION_NAMES.iter().position(|n| n.to_str() == Ok(name));
+        let id = u32::try_from(position.ok_or_else(|| format!("unknown function {name}"))?)?;
         let label = format!("{file}:{}", i + 1);
         let args = arguments::<T>(id, r, cases, sets)?;
         emit::<T>(writer, id, &label, &args, expected(r))?;
