@@ -6,53 +6,29 @@ use Exporter qw(import);
 use Math::RiceMath::Qmc::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
-my @functions = (
-    [   'weighted_l2_star_discrepancy_squared', 'rm_qmc_weighted_l2_star_discrepancy_squared',
-        'points:f[] dim:z weights:f[]',         'f'
-    ],
-    [   'weighted_centered_discrepancy_squared', 'rm_qmc_weighted_centered_discrepancy_squared',
-        'points:f[] dim:z weights:f[]',          'f'
-    ],
-    [   'symmetric_discrepancy_squared', 'rm_qmc_symmetric_discrepancy_squared',
-        'points:f[] dim:z',              'f'
-    ],
-    [   'unanchored_discrepancy_squared', 'rm_qmc_unanchored_discrepancy_squared',
-        'points:f[] dim:z',               'f'
-    ],
-    [   'l2_star_discrepancy_squared', 'rm_qmc_l2_star_discrepancy_squared', 'points:f[] dim:z',
-        'f'
-    ],
-    [   'centered_discrepancy_squared', 'rm_qmc_centered_discrepancy_squared',
-        'points:f[] dim:z',             'f'
-    ],
-    [   'wrap_around_discrepancy_squared', 'rm_qmc_wrap_around_discrepancy_squared',
-        'points:f[] dim:z',                'f'
-    ],
-    [   'mixture_discrepancy_squared', 'rm_qmc_mixture_discrepancy_squared', 'points:f[] dim:z',
-        'f'
-    ],
-    [ 'star_discrepancy_1d', 'rm_qmc_star_discrepancy_1d', 'points:f[] work:f[]',          'f' ],
-    [ 'star_discrepancy_2d', 'rm_qmc_star_discrepancy_2d', 'points:f[] work:f[]',          'f' ],
-    [ 'mix64',               'rm_qmc_mix64',               'x:u',                          'u' ],
-    [ 'dimension_seed',      'rm_qmc_dimension_seed',      'seed:u j:z',                   'u' ],
-    [ 'lattice_point',     'rm_qmc_lattice_point', 'n:u n_points:u generator:u[] out:f[]', 'void' ],
-    [ 'korobov_generator', 'rm_qmc_korobov_generator', 'a:u n_points:u out:u[]',           'void' ],
-    [   'shifted_lattice_point',                          'rm_qmc_shifted_lattice_point',
-        'n:u n_points:u generator:u[] shift:f[] out:f[]', 'void'
-    ],
-    [ 'cbc_generator', 'rm_qmc_cbc_generator', 'n_points:u weights:f[] out:u[] work:f[]', 'f' ],
-    [   'lattice_criterion', 'rm_qmc_lattice_criterion', 'n_points:u generator:u[] weights:f[]',
-        'f'
-    ],
-    [   'embedded_lattice_point',            'rm_qmc_embedded_lattice_point',
-        'i:u m_max:b generator:u[] out:f[]', 'void'
-    ],
-    [   'embedded_lattice_point_u64',        'rm_qmc_embedded_lattice_point_u64',
-        'i:u m_max:b generator:u[] out:u[]', 'void'
-    ],
-    [ 'owen_scramble_u64',   'rm_qmc_owen_scramble_u64',   'x:u seed:u', 'u' ],
-    [ 'owen_van_der_corput', 'rm_qmc_owen_van_der_corput', 'n:u seed:u', 'f' ],
-);
+my @functions = map { [ split /[|]/xms, $_ ] } split /\n/xms, <<'FUNCTIONS';
+weighted_l2_star_discrepancy_squared|rm_qmc_weighted_l2_star_discrepancy_squared|points:f[] dim:z weights:f[]|f
+weighted_centered_discrepancy_squared|rm_qmc_weighted_centered_discrepancy_squared|points:f[] dim:z weights:f[]|f
+symmetric_discrepancy_squared|rm_qmc_symmetric_discrepancy_squared|points:f[] dim:z|f
+unanchored_discrepancy_squared|rm_qmc_unanchored_discrepancy_squared|points:f[] dim:z|f
+l2_star_discrepancy_squared|rm_qmc_l2_star_discrepancy_squared|points:f[] dim:z|f
+centered_discrepancy_squared|rm_qmc_centered_discrepancy_squared|points:f[] dim:z|f
+wrap_around_discrepancy_squared|rm_qmc_wrap_around_discrepancy_squared|points:f[] dim:z|f
+mixture_discrepancy_squared|rm_qmc_mixture_discrepancy_squared|points:f[] dim:z|f
+star_discrepancy_1d|rm_qmc_star_discrepancy_1d|points:f[] work:f[]|f
+star_discrepancy_2d|rm_qmc_star_discrepancy_2d|points:f[] work:f[]|f
+mix64|rm_qmc_mix64|x:u|u
+dimension_seed|rm_qmc_dimension_seed|seed:u j:z|u
+lattice_point|rm_qmc_lattice_point|n:u n_points:u generator:u[] out:f[]|void
+korobov_generator|rm_qmc_korobov_generator|a:u n_points:u out:u[]|void
+shifted_lattice_point|rm_qmc_shifted_lattice_point|n:u n_points:u generator:u[] shift:f[] out:f[]|void
+cbc_generator|rm_qmc_cbc_generator|n_points:u weights:f[] out:u[] work:f[]|f
+lattice_criterion|rm_qmc_lattice_criterion|n_points:u generator:u[] weights:f[]|f
+embedded_lattice_point|rm_qmc_embedded_lattice_point|i:u m_max:b generator:u[] out:f[]|void
+embedded_lattice_point_u64|rm_qmc_embedded_lattice_point_u64|i:u m_max:b generator:u[] out:u[]|void
+owen_scramble_u64|rm_qmc_owen_scramble_u64|x:u seed:u|u
+owen_van_der_corput|rm_qmc_owen_van_der_corput|n:u seed:u|f
+FUNCTIONS
 
 for my $row (@functions) {
     my ( $name, $cname, $args, $result ) = @{$row};
