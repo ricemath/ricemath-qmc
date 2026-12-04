@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Tests of part 1 of the ctypes package: loader, errors and 21 functions with their f32 twins."""
 
