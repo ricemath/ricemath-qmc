@@ -135,11 +135,7 @@ return a status code. The full declarations are in
 | lattice | `rm_qmc_lattice_criterion_f32` | `uint64_t n_points, const uint64_t *generator, size_t generator_len, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | lattice | `rm_qmc_embedded_lattice_point` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: point coordinates |
 | lattice | `rm_qmc_embedded_lattice_point_f32` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: point coordinates |
-<<<<<<< HEAD
-| lattice | `rm_qmc_embedded_lattice_point_u64` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array |
-=======
-| lattice | `rm_qmc_embedded_lattice_point_u64` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: numerators with denominator `2^m_max` |
->>>>>>> a9aa5b125627af5293942ade51a5fd9bb4717a12
+| lattice | `rm_qmc_embedded_lattice_point_u64` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array of numerators with denominator `2^m_max` |
 | sobol | `rm_qmc_sobol_point` | `uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
 | sobol | `rm_qmc_sobol_point_f32` | `uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | sobol | `rm_qmc_sobol_point_u64` | `uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array |
