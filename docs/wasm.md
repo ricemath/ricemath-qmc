@@ -120,7 +120,7 @@ Exports:
 Each precision object (`f64`, `f32`) has `call(name, args)` and one camelCase member per function.
 `args` is the list of the member arguments in order. An unknown name throws `QmcError` with status 100 and
 makes no call. The members come from one table. A u64 argument is a `BigInt` or an integer number; a u64
-result is a `BigInt`. A list result is a frozen array. 
+result is a `BigInt`. A list result is a frozen array.
 
 | Result | Value |
 |---|---|
