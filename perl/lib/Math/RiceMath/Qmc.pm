@@ -31,12 +31,12 @@ my @functions = (
  );
 for my $row (@functions) {
     my ($name, $cname, $args, $result) = @{$row};
-    for my $suffix (q{}, ($args =~ /f|:/xms && ($args =~ /f/xms || $result eq 'f') ? '_f32' : ())) {
+    for my $suffix (q{}, ($args =~ /:f/xms || $result eq 'f' ? '_f32' : ())) {
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install public subs from the ABI table.
         no strict 'refs';
-        *{$public} = Math::RiceMath::Qmc::FFI->bind($cname . $suffix, $args, $result, length $suffix);
+        *{$public} = Math::RiceMath::Qmc::FFI->binding($cname . $suffix, $args, $result, length $suffix);
     }
 }
 1;
