@@ -235,7 +235,6 @@ def test_every_function_covered() -> None:
     assert seen == set(names), f"functions without replay rows: {set(names) - seen}"
 
 
-
 def test_comparison_rejects_changed_expectations() -> None:
     """Given a valid record, when bits, status or field change, then comparison rejects it."""
     records = replay_rows()
@@ -243,7 +242,8 @@ def test_comparison_rejects_changed_expectations() -> None:
         row = next(records)
     finally:
         records.close()
-    assert row.status == 0 and row.results, "first replay row must be a successful value"
+    assert row.status == 0, "first replay row must succeed"
+    assert row.results, "first replay row must return a value"
     assert compare_call(row) is None
     changed = (row.results[0] ^ 1, *row.results[1:])
     assert compare_call(replace(row, results=changed)) is not None
