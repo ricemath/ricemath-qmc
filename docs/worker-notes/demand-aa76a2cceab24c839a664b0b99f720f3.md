@@ -8,3 +8,5 @@ Generated all reference cases by calling the Rust core and confirmed the complet
 Fixed the crash by declaring the detail record as a pointer in Platypus. All 74 numerical cases now pass; corrected error expectations to C argument positions and stripped null padding from fixed text fields.
 All numerical, error-detail, and POD checks pass. Added null-output coverage for infallible hash/Owen exports, a missing-library subprocess check, and empty-slice validation; the full gate is running.
 Deferred native loading to the first call so LibraryNotFound remains a catchable object. Focused Perl coverage now passes 142 assertions, including all functions and the loader failure path.
+The complete Perl suite passes in under one second and all Perl lint/POD checks pass. Checking shutdown warnings from load-only use while the gate completes the existing Rust/C replay suite.
+Repeated the full Perl suite: 156 assertions pass; compile, tidy, critic, and POD checks are clean. Changes remain within the five named Perl files and this mandated note, below the 400-added-line limit.
