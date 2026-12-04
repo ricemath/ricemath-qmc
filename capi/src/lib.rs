@@ -748,6 +748,19 @@ pub unsafe extern "C" fn rm_qmc_radical_inverse_exact(
 mod tests {
     use super::*;
     use core::{ffi::CStr, mem::offset_of, ptr};
+    #[test]
+    fn copy_text_empty_and_short_zeroed_buffers() {
+        copy_text("é", &mut []);
+        let mut one = [0];
+        copy_text("é", &mut one);
+        assert_eq!(one, [0]);
+        let mut short = [0; 2];
+        copy_text("é", &mut short);
+        assert_eq!(short, [0; 2]);
+        let mut exact = [0; 3];
+        copy_text("éx", &mut exact);
+        assert_eq!(exact.map(|c| c.to_ne_bytes()[0]), [0xc3, 0xa9, 0]);
+    }
     macro_rules! status {
         ($f:ident($($a:expr),* $(,)?) => $code:expr) => {
             // SAFETY: each test supplies exclusive aligned local storage or a checked null pointer.
