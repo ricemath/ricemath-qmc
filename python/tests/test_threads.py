@@ -48,11 +48,11 @@ def _value_bits(result: object, output: str) -> tuple[int, ...]:
         assert isinstance(result, q.CbcGenerator)
         return (*result.generator, float_bits(result.criterion))
     values = tuple(result) if isinstance(result, list | tuple) else (result,)
-    if output == "float":
-        return tuple(
-            float_bits(value if isinstance(value, float) else float(value)) for value in values
-        )
-    return tuple(int(value) for value in values)
+    bits: list[int] = []
+    for value in values:
+        assert isinstance(value, int | float)
+        bits.append(float_bits(value) if output == "float" else int(value))
+    return tuple(bits)
 
 
 def _outcome(row: Row) -> tuple[object, ...]:
@@ -102,7 +102,7 @@ def _selected_lines(path: str, names: list[str]) -> list[str]:
                 continue
             seen.add(key)
             successes[(precision, names[int(number)])].append(line)
-    chosen = list(errors)
+    chosen = errors.copy()
     for (_precision, name), lines in successes.items():
         chosen.extend(_spaced(lines, _SLOW_CAP) if name in _SLOW else lines)
     return chosen
@@ -139,7 +139,7 @@ def test_threads_match_serial_bits() -> None:
     rows = [decode_line(line, names) for line in _selected_lines(path, names)]
     rows = [row for row in rows if hasattr(q, row.name + _suffix(row))]
     called = {row.name + _suffix(row) for row in rows}
-    exported = {name for name in q.__all__ if inspect.isfunction(getattr(q, name))}
+    exported = {name for name in vars(q)["__all__"] if inspect.isfunction(getattr(q, name))}
     # Table initialization has no standalone R record. Use the dimensions from
     # cached-table calls, plus both invalid boundaries, with independent storage.
     dimensions = sorted(
