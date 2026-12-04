@@ -33,3 +33,4 @@ The gate rerun is active with its cache directed to target/cache; waiting for va
 The gate rerun is active with its cache directed to target/cache; waiting for validation while preserving the completed implementation and ABI regression test.
 The gate rerun is active with its cache directed to target/cache; waiting for validation while preserving the completed implementation and ABI regression test.
 The gate rerun is active with its cache directed to target/cache; waiting for validation while preserving the completed implementation and ABI regression test.
+Finished: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh exited 0 with final line GATE GREEN; Go race tests, lints, cross-builds, and C examples passed. All six native WASM tests pass. Only target-build/import-list/size verification remains unavailable because wasm32-unknown-unknown is not installed. No production-code, fixture, or pinned-API behavior changes were required.
