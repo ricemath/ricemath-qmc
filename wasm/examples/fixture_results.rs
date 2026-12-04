@@ -41,7 +41,6 @@ fn list(s: &str, bits: bool) -> Result<Vec<f64>> {
         })
         .collect()
 }
-// The wire schema keeps each scalar route next to its function numbers.
 macro_rules! wire_match {
     ($id:expr; $($pattern:pat $(if $guard:expr)? => $body:expr;)*) => { match $id { $($pattern $(if $guard)? => $body,)* } };
 }
@@ -229,7 +228,6 @@ fn replay<T: Float>(
         let args = arguments::<T>(id, r, cases, sets)?;
         emit::<T>(writer, id, &label, &args, expected(r))?;
         count += 1;
-        // Reuse eligible fixture inputs to cover the reusable-table entry points.
         if matches!(id, 18 | 19) && (1..=64).contains(&num(r, "dim")?) && expected(r).is_none() {
             let mut table = vec![numeric(num(r, "dim")?)?];
             table.extend(&args);
