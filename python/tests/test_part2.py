@@ -150,7 +150,10 @@ CASES = [
     (
         "sobol_points_with",
         ("table", 18446744073709551614, 2, 6),
-        "3fdfffffffffffff 3fe0000000000000 3fb0550000555555 3fefffffffffffff 3bf0000000000000 3fe20aa0000aaaaa",
+        (
+            "3fdfffffffffffff 3fe0000000000000 3fb0550000555555 "
+            "3fefffffffffffff 3bf0000000000000 3fe20aa0000aaaaa"
+        ),
         "3effffff 3f000000 3d82a800 3f7fffff 1f800000 3f105500",
     ),
 ]
@@ -174,51 +177,36 @@ def test_core_bits(name: str, args: tuple, double: str, single: str, suffix: str
 
 
 ERRORS = [
-    ("radical_inverse", (1, 1), 513, "base", "must be at least 2", 1),
-    ("nth_prime", (1000,), 257, "j", "must be below MAX_DIMENSION", 0),
+    ("radical_inverse", (1, 1), (513, "base", "must be at least 2", 1)),
+    ("nth_prime", (1000,), (257, "j", "must be below MAX_DIMENSION", 0)),
     (
         "scrambled_radical_inverse",
         (1, 4, 7),
-        513,
-        "base",
-        "must be one of the first 1000 primes",
-        1,
+        (513, "base", "must be one of the first 1000 primes", 1),
     ),
-    ("owen_sobol_point", (1, 7, 0), 769, "out", "dimension must be 1 to MAX_DIMENSION", 2),
+    (
+        "owen_sobol_point",
+        (1, 7, 0),
+        (769, "out", "the length (the dimension) must be 1 to the maximum dimension", 2),
+    ),
     (
         "interlaced_sobol_point",
         (1, 0, 3),
-        513,
-        "alpha",
-        "the interlacing factor must be 1 to 4",
-        1,
+        (513, "alpha", "the interlacing factor must be 1 to 4", 1),
     ),
 ]
 
 
-@pytest.mark.parametrize(("name", "args", "status", "field", "reason", "position"), ERRORS)
+@pytest.mark.parametrize(("name", "args", "expected"), ERRORS)
 @pytest.mark.parametrize("suffix", ["", "_f32"])
-def test_error_details(
-    name: str,
-    args: tuple,
-    status: int,
-    field: str,
-    reason: str,
-    position: int,
-    suffix: str,
-) -> None:
+def test_error_details(name: str, args: tuple, expected: tuple, suffix: str) -> None:
     """Given invalid inputs, when called, then preserve the C class, status and details."""
     if name == "nth_prime" and suffix:
         return
     with pytest.raises(q.InvalidInputError) as raised:
         getattr(q, name + suffix)(*args)
     error = raised.value
-    assert (error.status, error.name, error.reason, error.position) == (
-        status,
-        field,
-        reason,
-        position,
-    )
+    assert (error.status, error.name, error.reason, error.position) == expected
     assert error.kind == q.Kind.INVALID_INPUT
     assert error.kind_name == "invalid_input"
     assert error.expected is None
