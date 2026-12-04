@@ -8,7 +8,7 @@ const m = await load(module), e = m.exports;
 const seen = new Set(), cache = new Map();
 let source;
 let count = 0, end, differences = 0;
-const fail = (message) => { if (differences++ < 20) console.error(message); };
+const fail = (message) => { console.error(message); if (++differences === 20) process.exit(1); };
 const slots = (s) => s === "-" ? [] : s.split(",").map((x) => {
   assert.match(x, /^[0-9a-f]{16}$/); return BigInt(`0x${x}`);
 });
