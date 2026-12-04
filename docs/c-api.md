@@ -231,6 +231,7 @@ strings: never free or modify them. `rm_qmc_version` reports the core version.
 only the C standard library and this header. Build and run from the root:
 
 ```sh
+mkdir -p target/capi
 cc -std=c99 -I capi/include capi/examples/example.c target/release/libricemath_qmc_capi.a -ldl -lpthread -lm -o target/capi/example
 target/capi/example
 ```

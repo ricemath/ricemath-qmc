@@ -5,3 +5,4 @@ Record validation results and added gate time here for the launcher commit; do n
 Added comparison step first; compilation fails as expected before example exists. Header and C boundary checked; README lacks a Licence heading, so add it with the requested section without changing existing lines.
 Example output captured from execution. Static/shared comparisons pass; changed first expected number, confirmed nonzero exit with diff, restored document. Simulated missing cc: skip and GATE GREEN pass. Added gate step measured 0.442 seconds (for launcher commit message).
 Full gate found clang-tidy complexity and declaration readability errors in the new example. Replaced call-check macro with a static helper and split declarations; rerun C lint and full gate next.
+Focused clang-tidy now passes. Verified the documentation table covers all 52 header exports and the example is under 60 lines; full gate has passed C lint and entered Rust tests.
