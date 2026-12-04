@@ -12,3 +12,4 @@ Full gate remains in progress; latest test output is recorded in the session, wi
 Full gate remains in progress; latest test output is recorded in the session, with no failure requiring a code change. Continuing to wait for the gate result.
 Full gate remains in progress; latest test output is recorded in the session, with no failure requiring a code change. Continuing to wait for the gate result.
 Full gate remains in progress; latest test output is recorded in the session, with no failure requiring a code change. Continuing to wait for the gate result.
+Full gate passed Rust/std/no_std, docs, embedded builds, C smoke, and Go build/vet/format checks, then staticcheck could not write its default cache outside the sandbox. Rerunning with XDG_CACHE_HOME inside target/ and the existing Go build cache retained; no source change or skipped check.
