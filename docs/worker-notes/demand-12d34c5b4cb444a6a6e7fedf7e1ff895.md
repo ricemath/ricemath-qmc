@@ -9,3 +9,4 @@ Part 2 tests pass: 89 tests in 0.12 seconds. Replayed the four part 1 failures w
 Refurb succeeds on the changed module; scanning all Python reports an existing FURB173 in the out-of-scope part 1 test. The reported structured-report ValueError does not occur in direct Refurb runs.
 The project gate has passed fixture provenance, specs, documentation, formatting, Clippy, and language lint steps; core test execution is continuing without failures so far.
 Repeated changed-module Vulture and Refurb plus configured Ruff and formatting checks: all pass. The gate completed the core and C library unit suites and is now replaying C fixtures.
+C fixture replay continues with successful f32 and f64 cases; no new code changes are needed for the reported findings.
