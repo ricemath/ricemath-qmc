@@ -26,6 +26,29 @@ class CbcGenerator:
 # name: Python parameter names in C order. A slice is one parameter; the length of an output or
 # work buffer is one parameter; a single output and the detail are not parameters.
 _TABLE = {
+    "radical_inverse_exact": ("n", "base"),
+    "radical_inverse": ("n", "base"),
+    "van_der_corput": ("n",),
+    "unit_from_u64": ("x",),
+    "nth_prime": ("j",),
+    "halton_point": ("n", "out"),
+    "scrambled_radical_inverse": ("n", "base", "seed"),
+    "scrambled_halton_point": ("n", "seed", "out"),
+    "leaped_halton_point": ("n", "leap", "out"),
+    "permuted_radical_inverse": ("n", "base", "seed"),
+    "permuted_halton_point": ("n", "seed", "out"),
+    "owen_sobol_point": ("n", "seed", "out"),
+    "digital_shift_sobol_point": ("n", "seed", "out"),
+    "lms_sobol_point_u64": ("n", "seed", "out"),
+    "lms_sobol_point": ("n", "seed", "out"),
+    "sobol_point_u64": ("n", "out"),
+    "sobol_point": ("n", "out"),
+    "interlaced_sobol_point_u64": ("n", "alpha", "out"),
+    "interlaced_sobol_point": ("n", "alpha", "out"),
+    "sobol_table_init": ("dim",),
+    "sobol_point_u64_with": ("table", "n", "out"),
+    "sobol_point_with": ("table", "n", "out"),
+    "sobol_points_with": ("table", "start", "count", "out"),
     "weighted_l2_star_discrepancy_squared": ("points", "dim", "weights"),
     "weighted_centered_discrepancy_squared": ("points", "dim", "weights"),
     "symmetric_discrepancy_squared": ("points", "dim"),
@@ -83,10 +106,19 @@ def _invoke(name: str, args: tuple[object, ...]) -> object:
     detail = _native.Detail()
     function.argtypes = [*argtypes, ctypes.c_void_p]
     check(function(*c_args, ctypes.byref(detail)), detail, _LIB)
-    results = [list(o) if isinstance(o, ctypes.Array) else o.value for o in outputs]
+    results = [_result(o) for o in outputs]
     if name.startswith("cbc_generator"):
         return CbcGenerator(generator=results[0], criterion=results[1])
     return results[0]
+
+
+def _result(output: Any) -> object:
+    """Convert C outputs to Python values, keeping table storage alive for later calls."""
+    if isinstance(output, _native.Fraction):
+        return (output.num_hi << 64 | output.num_lo, output.den_hi << 64 | output.den_lo)
+    if isinstance(output, _native.SobolTable):
+        return output
+    return list(output) if isinstance(output, ctypes.Array) else output.value
 
 
 def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:

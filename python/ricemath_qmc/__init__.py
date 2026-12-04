@@ -12,7 +12,7 @@ from ._errors import (
     UnknownError,
 )
 from ._functions import CbcGenerator
-from ._native import LibraryNotFoundError
+from ._native import LibraryNotFoundError, SobolTable
 
 globals().update(_functions.FUNCTIONS)
 __version__ = _functions.VERSION
@@ -26,6 +26,7 @@ __all__ = sorted(
         "NullPointerError",
         "PanicError",
         "QmcError",
+        "SobolTable",
         "UnknownError",
     }
     | set(_functions.FUNCTIONS),
