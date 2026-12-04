@@ -10,3 +10,4 @@ The existing cbc_generator oracle_f32 test passed (suite 83.56 s); subsequent wo
 - 2026-12-04T06:18:27Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: capi/tests/smoke.c, docs/worker-notes/demand-a8f1e57f3abe43b39b9b0e1640bb154c.md.
 The full gate is still running existing workspace tests without a reported failure; waiting for completion before handing off.
 Workspace tests and validation-report comparison passed. The gate is now exercising no_std tests, including the existing long-running oracle cases.
+No_std tests continue without failures; waiting for the remaining gate steps, including the final C99 smoke run.
