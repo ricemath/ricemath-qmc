@@ -12,3 +12,4 @@ Rust/C lint checks pass without new exceptions; the full gate has reached worksp
 Gate still running workspace build/tests; no further source edits are needed at this stage. Waiting for the required checks before handoff.
 Gate core tests are passing so far; continuing through the full test matrix. All requested APIs are present, with float twins and one export for each integer-only API per existing convention.
 Existing CBC oracle tests remain the long-running gate step, with no failures. Compacted test macro invocations using the established replay-table style to keep the change below the 400-line limit.
+Corrected item-macro brace syntax after compacting tests; rerunning focused lint validation while the gate continues through existing core oracle coverage.
