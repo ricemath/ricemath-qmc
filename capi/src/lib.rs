@@ -745,6 +745,13 @@ pub unsafe extern "C" fn rm_qmc_radical_inverse_exact(
     )
 }
 buffer_fn!("Write embedded lattice numerators.", rm_qmc_embedded_lattice_point_u64, ricemath_qmc::lattice::embedded_lattice_point_u64, (i: u64, m_max: u32, generator: *const u64, generator_len: usize, out: *mut u64, out_len: usize), (read generator generator_len, write out out_len), (i, m_max, generator, out), ());
+float_fn!("Call core `permuted_radical_inverse` with caller-owned output.", rm_qmc_permuted_radical_inverse, rm_qmc_permuted_radical_inverse_f32, ricemath_qmc::permuted::permuted_radical_inverse, (n: u64, base: u32, seed: u64));
+float_point!("Call core `permuted_halton_point` with caller-owned output.", rm_qmc_permuted_halton_point, rm_qmc_permuted_halton_point_f32, ricemath_qmc::permuted::permuted_halton_point, (n: u64, seed: u64));
+float_point!("Call core `digital_shift_sobol_point` with caller-owned output.", rm_qmc_digital_shift_sobol_point, rm_qmc_digital_shift_sobol_point_f32, ricemath_qmc::owen_sobol::digital_shift_sobol_point, (n: u64, seed: u64));
+int_point!("Call core `lms_sobol_point_u64` with caller-owned output.", rm_qmc_lms_sobol_point_u64, ricemath_qmc::owen_sobol::lms_sobol_point_u64, (n: u64, seed: u64));
+float_point!("Call core `lms_sobol_point` with caller-owned output.", rm_qmc_lms_sobol_point, rm_qmc_lms_sobol_point_f32, ricemath_qmc::owen_sobol::lms_sobol_point, (n: u64, seed: u64));
+int_point!("Call core `interlaced_sobol_point_u64` with caller-owned output.", rm_qmc_interlaced_sobol_point_u64, ricemath_qmc::sobol::interlaced_sobol_point_u64, (n: u64, alpha: u32));
+float_point!("Call core `interlaced_sobol_point` with caller-owned output.", rm_qmc_interlaced_sobol_point, rm_qmc_interlaced_sobol_point_f32, ricemath_qmc::sobol::interlaced_sobol_point, (n: u64, alpha: u32));
 #[cfg(test)]
 mod tests {
     use super::*;
