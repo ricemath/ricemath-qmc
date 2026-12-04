@@ -20,3 +20,4 @@ Full C API package tests passed: 105 replay tests plus unit, thread and doc test
 - 2026-12-04T12:34:56Z launcher: no commit for 60 s; 728 s elapsed. Files changed so far: capi/include/ricemath_qmc.h, capi/src/lib.rs, capi/tests/replay.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-b8dbec0ba5d249cb93dd7a8eaa7f9505.md.
 Required gate remains under observation; completed tests have passed, and remaining matrix checks are still running.
 Required gate remains under observation; completed tests have passed, and remaining matrix checks are still running.
+Required gate remains under observation; completed tests have passed, and remaining matrix checks are still running.
