@@ -10,3 +10,4 @@ Refurb succeeds on the changed module; scanning all Python reports an existing F
 The project gate has passed fixture provenance, specs, documentation, formatting, Clippy, and language lint steps; core test execution is continuing without failures so far.
 Repeated changed-module Vulture and Refurb plus configured Ruff and formatting checks: all pass. The gate completed the core and C library unit suites and is now replaying C fixtures.
 C fixture replay continues with successful f32 and f64 cases; no new code changes are needed for the reported findings.
+- 2026-12-04T21:11:07Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/worker-notes/demand-12d34c5b4cb444a6a6e7fedf7e1ff895.md, python/ricemath_qmc/__init__.py, python/ricemath_qmc/__init__.pyi, python/ricemath_qmc/_functions.py, python/tests/test_part2.py.
