@@ -65,7 +65,7 @@ for my $name (qw(mix64 owen_scramble_u64)) {
 {
     local $ENV{RICEMATH_QMC_LIB} = '/missing/ricemath-qmc-library';
     open my $child, '-|', $^X, '-Iperl/lib', '-e',
-        'eval { require Math::RiceMath::Qmc }; print ref($@), qq{ $@};';
+        'eval { require Math::RiceMath::Qmc; Math::RiceMath::Qmc::mix64(0) }; print ref($@), qq{ $@};';
     my $message = do { local $/ = undef; <$child> };
     close $child;
     like(

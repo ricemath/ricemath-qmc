@@ -22,17 +22,22 @@ use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use File::Basename        qw(dirname);
 use File::Spec;
 use Math::RiceMath::Qmc::Error;
-my $root = dirname(
-    dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
-my $default = File::Spec->catfile( $root, 'target', 'release',
-    'libricemath_qmc_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
-my $path = $ENV{RICEMATH_QMC_LIB} // $default;
-Math::RiceMath::Qmc::Error->library_not_found(
-    "C library missing: RICEMATH_QMC_LIB ($path); repository default ($default)")
-    if !-f $path;
-my $ffi = FFI::Platypus->new( api => 2 );
-$ffi->lib($path);
-$ffi->type( 'record(Math::RiceMath::Qmc::FFI::Detail)*' => 'detail' );
+my $ffi;
+
+sub library {
+    my $root = dirname(
+        dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
+    my $default = File::Spec->catfile( $root, 'target', 'release',
+        'libricemath_qmc_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
+    my $path = $ENV{RICEMATH_QMC_LIB} // $default;
+    Math::RiceMath::Qmc::Error->library_not_found(
+        "C library missing: RICEMATH_QMC_LIB ($path); repository default ($default)")
+        if !-f $path;
+    my $library = FFI::Platypus->new( api => 2 );
+    $library->lib($path);
+    $library->type( 'record(Math::RiceMath::Qmc::FFI::Detail)*' => 'detail' );
+    return $library;
+}
 my %types = ( u => 'uint64', z => 'size_t', b => 'uint32', f => 'double' );
 my %pack  = ( u => 'Q', f => 'd' );
 
@@ -46,8 +51,12 @@ sub binding {
         push @abi, $type =~ /\[\]/xms ? ( 'opaque', 'size_t' ) : $native{$type};
     }
     push @abi, 'opaque' if $result ne 'void';
-    my $function = $ffi->function( $cname => [ @abi, 'detail' ] => 'sint32' );
-    return sub { return invoke( $function, \@tokens, $result, $single, @_ ) };
+    my $function;
+    return sub {
+        $ffi      //= library();
+        $function //= $ffi->function( $cname => [ @abi, 'detail' ] => 'sint32' );
+        return invoke( $function, \@tokens, $result, $single, @_ );
+    };
 }
 
 sub invoke {

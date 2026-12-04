@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-require Math::RiceMath::Qmc::FFI;
+use Math::RiceMath::Qmc::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @functions = map { [ split /[|]/xms, $_ ] } split /\n/xms, <<'FUNCTIONS';
