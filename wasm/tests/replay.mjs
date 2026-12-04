@@ -13,15 +13,16 @@ const slots = (s) => s === "-" ? [] : s.split(",").map((x) => {
   assert.match(x, /^[0-9a-f]{16}$/); return BigInt(`0x${x}`);
 });
 // Keep u64 and NaN payloads in integer views across the wire.
-function call(type, id, args, key) {
+function call(type, id, encoded, key) {
   if (cache.has(key)) return cache.get(key);
+  const args = slots(encoded);
   const address = e.rm_qmc_wasm_args(args.length);
   let view = new DataView(e.memory.buffer);
   args.forEach((bits, k) => view.setBigUint64(address + 8 * k, bits, true));
   const status = (type === "f64" ? e.rm_qmc_wasm_call : e.rm_qmc_wasm_call_f32)(id);
   view = new DataView(e.memory.buffer);
   const base = e.rm_qmc_wasm_result_ptr();
-  const result = Array.from({ length: e.rm_qmc_wasm_result_len() }, (_, k) => view.getBigUint64(base + 8 * k, true));
+  const result = Array.from({ length: e.rm_qmc_wasm_result_len() }, (_, k) => view.getBigUint64(base + 8 * k, true).toString(16).padStart(16, "0")).join(",") || "-";
   const fieldBytes = new Uint8Array(e.memory.buffer, e.rm_qmc_wasm_error_ptr() + 48, 32);
   const field = new TextDecoder().decode(fieldBytes.subarray(0, fieldBytes.indexOf(0) < 0 ? 32 : fieldBytes.indexOf(0))) || "-";
   const got = { status, result, field };
@@ -40,8 +41,8 @@ for await (const line of createInterface({ input: createReadStream(process.argv[
   seen.add(id); count++;
   const file = label.split(":")[0];
   if (source !== file) { cache.clear(); source = file; }
-  const got = call(type, id, slots(args), `${type}:${id}:${args}`);
-  try { assert.deepEqual(got, { status: Number(status), result: slots(results), field }); }
+  const got = call(type, id, args, `${type}:${id}:${args}`);
+  try { assert.deepEqual(got, { status: Number(status), result: results, field }); }
   catch { fail(`${label} ${type} ${m.functionNames[id]}: ${JSON.stringify(got, (_, x) => typeof x === "bigint" ? x.toString(16) : x)}`); }
 }
 assert.equal(count, end, "row count differs from END");
