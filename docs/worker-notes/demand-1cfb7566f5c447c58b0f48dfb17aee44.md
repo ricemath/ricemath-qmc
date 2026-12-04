@@ -16,3 +16,4 @@ Gate stopped at existing Go staticcheck: its cache under the user cache director
 Gate retry with writable cache locations passed lint and is rerunning the required workspace tests. No repository configuration or task scope changed for the sandbox workaround.
 Gate retry workspace tests continue passing, including cached Sobol properties; existing star discrepancy tests are still running. Waiting for the unchanged gate to finish.
 - 2026-12-04T02:29:55Z launcher: no commit for 60 s; 1791 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, capi/examples/example.c, docs/c-api.md, docs/worker-notes/demand-1cfb7566f5c447c58b0f48dfb17aee44.md, tools/gate.sh.
+Retry passed all workspace tests, C replay/thread tests, and report comparison again. no_std host suite is in its existing slow oracle test; no failures reported.
