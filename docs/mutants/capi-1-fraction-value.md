@@ -43,3 +43,9 @@ non-equivalent survivors. It also verifies reconstruction of a high numerator
 from the core result at `u64::MAX - 1` in base `u32::MAX`.
 The four integration tests complete together in less than one second, and the
 private helper test completes in less than one second.
+
+The first full `capi/src/lib.rs` run tests 74 mutants: 61 caught, 10
+unviable, the two equivalent XOR mutants missed, and the documented
+`copy_text` division mutation timed out after the automatically selected
+906 seconds. Its nonzero mutation-runner exit status reflects those expected
+survivors and timeout, not a failure of the unmutated tests.
