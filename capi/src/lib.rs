@@ -829,8 +829,8 @@ mod tests {
             }
         };
     }
-    new_float_tests! { new_exports_f64, f64, rm_qmc_permuted_radical_inverse, rm_qmc_permuted_halton_point, rm_qmc_digital_shift_sobol_point, rm_qmc_lms_sobol_point, rm_qmc_interlaced_sobol_point };
-    new_float_tests! { new_exports_f32, f32, rm_qmc_permuted_radical_inverse_f32, rm_qmc_permuted_halton_point_f32, rm_qmc_digital_shift_sobol_point_f32, rm_qmc_lms_sobol_point_f32, rm_qmc_interlaced_sobol_point_f32 };
+    new_float_tests! { new_exports_f64, f64, rm_qmc_permuted_radical_inverse, rm_qmc_permuted_halton_point, rm_qmc_digital_shift_sobol_point, rm_qmc_lms_sobol_point, rm_qmc_interlaced_sobol_point }
+    new_float_tests! { new_exports_f32, f32, rm_qmc_permuted_radical_inverse_f32, rm_qmc_permuted_halton_point_f32, rm_qmc_digital_shift_sobol_point_f32, rm_qmc_lms_sobol_point_f32, rm_qmc_interlaced_sobol_point_f32 }
     #[test]
     fn new_exports_u64() {
         use ricemath_qmc::{owen_sobol as o, sobol as s};
