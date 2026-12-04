@@ -183,8 +183,11 @@ while calls are in progress. The wrapper stores no last-error state.
 function four times against serial outcomes. Arguments come from the Rust
 core's R records in `RICEMATH_QMC_RESULTS`. Repeated identical arguments are
 deduplicated; expensive CBC and 2-d star-discrepancy success rows are spaced
-samples. Every distinct error is retained. The test checks result bits and
-error class, status and name, with a 20-second call-time limit.
+samples. Every distinct error is retained. Table initialization is checked separately
+using the R-record table dimensions and invalid boundary dimensions; each
+thread creates independent storage and compares all initialized words. The
+test checks result bits and error class, status and name, with a 20-second
+call-time limit.
 
 ## Equal bits
 
