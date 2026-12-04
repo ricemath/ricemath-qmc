@@ -16,3 +16,4 @@ Corrected item-macro brace syntax after compacting tests; rerunning focused lint
 - 2026-12-04T12:32:24Z launcher: no commit for 60 s; 576 s elapsed. Files changed so far: capi/include/ricemath_qmc.h, capi/src/lib.rs, capi/tests/replay.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-b8dbec0ba5d249cb93dd7a8eaa7f9505.md.
 Focused clippy passes after compacting tests. Gate passed core CBC oracle coverage and is progressing through the remaining core suites; no failures so far.
 Final new unit tests pass (four groups, 0.06 seconds); generated header check passes. Gate passed core lattice, permuted, LMS/interlaced and cached Sobol suites and continues through discrepancy tests.
+Full C API package tests passed: 105 replay tests plus unit, thread and doc tests. All eight new replay shards passed, including embedded integer numerators. Gate continues through its workspace matrix.
