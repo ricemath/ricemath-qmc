@@ -106,8 +106,8 @@ return a status code. The full declarations are in
 | permuted | `rm_qmc_scrambled_halton_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | permuted | `rm_qmc_leaped_halton_point` | `uint64_t n, uint64_t leap, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
 | permuted | `rm_qmc_leaped_halton_point_f32` | `uint64_t n, uint64_t leap, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
-| permuted | `rm_qmc_owen_sobol_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
-| permuted | `rm_qmc_owen_sobol_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
+| owen_sobol | `rm_qmc_owen_sobol_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
+| owen_sobol | `rm_qmc_owen_sobol_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | batch | `rm_qmc_hammersley_point` | `uint64_t i, uint64_t n_points, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
 | batch | `rm_qmc_hammersley_point_f32` | `uint64_t i, uint64_t n_points, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | batch | `rm_qmc_halton_points` | `uint64_t start, size_t dim, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
@@ -240,3 +240,18 @@ compares each run with this captured output:
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+van_der_corput(1) = 0.5
+van_der_corput(2) = 0.25
+van_der_corput(3) = 0.75
+radical_inverse_exact(5, 3) = 7/9
+halton_point(5) = 0.625 0.77777777777777768 0.039999999999999994
+halton_point_f32(5) = 0.625 0.777777731 0.0399999991
+sobol_point(0) = 0 0 0
+sobol_point(1) = 0.5 0.5 0.5
+sobol_point(2) = 0.25 0.75 0.25
+sobol_point(3) = 0.75 0.25 0.75
+l2_star_discrepancy_squared = 0.047687671802662035
+lattice_point(3, 89) = 0.033707865168539325 0.8539325842696629
+radical_inverse(5, 1): code=513 kind=1 position=1 name=invalid_input
+field=base
+```
