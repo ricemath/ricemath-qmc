@@ -172,37 +172,28 @@ fn arguments<T: Float>(id: u32, r: &Row, cases: &[Row], sets: &[Row]) -> Result<
     })
 }
 fn expected(r: &Row) -> Option<(&str, &str)> {
-    if let Some((kind, field)) = get(r, "error").split_once(':') {
-        return Some((kind, field));
+    if let Some(error) = get(r, "error").split_once(':') {
+        return Some(error);
     }
     if get(r, "variant") == "error" {
-        return Some((
-            if get(r, "k") == "length" {
-                "length"
-            } else {
-                "either"
-            },
-            get(r, "o"),
-        ));
+        return Some(("either", get(r, "o")));
     }
-    if get(r, "set").starts_with("error_") {
-        return Some(if get(r, "weights") == "-" {
-            (
-                "either",
-                if get(r, "set") == "error_work" {
-                    "work"
-                } else if get(r, "set") == "error_dim" {
-                    "dim"
-                } else {
-                    "points"
-                },
-            )
-        } else {
-            (get(r, "scale"), get(r, "k"))
-        });
+    let set = get(r, "set");
+    if !set.starts_with("error_") {
+        return None;
     }
-    None
+    let field = match set {
+        "error_dim" => "dim",
+        "error_work" => "work",
+        _ => "points",
+    };
+    Some(if get(r, "weights") == "-" {
+        ("either", field)
+    } else {
+        (get(r, "scale"), get(r, "k"))
+    })
 }
+
 fn emit<T: Float>(
     writer: &mut impl Write,
     id: u32,
@@ -250,11 +241,7 @@ fn emit<T: Float>(
             (detail.code, field)
         }
     };
-    let precision = if T::MANTISSA_DIGITS == 53 {
-        "f64"
-    } else {
-        "f32"
-    };
+    let precision = core::mem::size_of::<T>() * 8;
     let hex = |s: &[f64]| {
         if s.is_empty() {
             "-".to_owned()
@@ -267,7 +254,7 @@ fn emit<T: Float>(
     };
     writeln!(
         writer,
-        "R\t{precision}\t{id}\t{case}\t{}\t{}\t{status}\t{field}",
+        "R\tf{precision}\t{id}\t{case}\t{}\t{}\t{status}\t{field}",
         hex(args),
         hex(&out)
     )?;
