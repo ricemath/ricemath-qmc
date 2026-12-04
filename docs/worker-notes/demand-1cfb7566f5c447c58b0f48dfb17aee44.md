@@ -7,3 +7,4 @@ Example output captured from execution. Static/shared comparisons pass; changed 
 Full gate found clang-tidy complexity and declaration readability errors in the new example. Replaced call-check macro with a static helper and split declarations; rerun C lint and full gate next.
 Focused clang-tidy now passes. Verified the documentation table covers all 52 header exports and the example is under 60 lines; full gate has passed C lint and entered Rust tests.
 Full gate passed C lint and is running existing Rust tests. Added mkdir to the documented example command so it works after a clean cargo build; README section spacing checked.
+Existing Rust suites continue passing, including documentation links and README examples. No code or expected output changed after lint fixes; waiting for remaining gate stages.
