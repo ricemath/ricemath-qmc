@@ -761,7 +761,7 @@ mod tests {
         };
     }
     macro_rules! buffer_case {
-        ($t:ty, $f:ident, ($($arg:expr),*), $expected:expr, ($($bad:expr),*), $code:expr, $field:literal, $null:expr) => {{
+        ($t:ty, $f:ident, ($($arg:expr),*), $expected:expr, ($($bad:expr),*), $code:expr, $field:literal, $null:expr, $output:literal) => {{
             let mut out: $t = -1.0;
             scalar!(out, $f($($arg),*) => $expected.unwrap());
             out = -1.0;
@@ -776,7 +776,7 @@ mod tests {
             // SAFETY: inputs are live local buffers; the null output is checked before use.
             assert_eq!(unsafe { $f($($arg,)* ptr::null_mut(), &raw mut d) }, $null);
             assert_eq!(d.code, $null);
-            check_text(&d.field, if $field == "n_points" && $null == 2051 { "criterion" } else { "out" });
+            check_text(&d.field, $output);
         }};
     }
     macro_rules! buffer_tests {
@@ -788,12 +788,12 @@ mod tests {
                 let weights: [$t; 2] = [1.0, 0.25];
                 let g = [1, 3];
                 let mut work: [$t; 4] = [0.0; 4];
-                buffer_case!($t, $wl, (p.as_ptr(), 2, 2, weights.as_ptr(), 2), d::weighted_l2_star_discrepancy_squared(&p, 2, &weights), (p.as_ptr(), 2, 2, weights.as_ptr(), 1), 1026, "weights", 1539);
-                buffer_case!($t, $wc, (p.as_ptr(), 2, 2, weights.as_ptr(), 2), d::weighted_centered_discrepancy_squared(&p, 2, &weights), (p.as_ptr(), 2, 2, weights.as_ptr(), 1), 1026, "weights", 1539);
-                buffer_case!($t, $sy, (p.as_ptr(), 2, 2), d::symmetric_discrepancy_squared(&p, 2), (p.as_ptr(), 2, 0), 769, "dim", 1027);
-                buffer_case!($t, $un, (p.as_ptr(), 2, 2), d::unanchored_discrepancy_squared(&p, 2), (p.as_ptr(), 2, 0), 769, "dim", 1027);
-                buffer_case!($t, $s1, (p.as_ptr(), 2, work.as_mut_ptr(), 4), d::star_discrepancy_1d(&p, &mut [0.0; 4]), (p.as_ptr(), 2, work.as_mut_ptr(), 0), 770, "work", 1283);
-                buffer_case!($t, $s2, (p.as_ptr(), 2, work.as_mut_ptr(), 4), d::star_discrepancy_2d(&p, &mut [0.0; 4]), (p.as_ptr(), 2, work.as_mut_ptr(), 0), 770, "work", 1283);
+                buffer_case!($t, $wl, (p.as_ptr(), 2, 2, weights.as_ptr(), 2), d::weighted_l2_star_discrepancy_squared(&p, 2, &weights), (p.as_ptr(), 2, 2, weights.as_ptr(), 1), 1026, "weights", 1539, "out");
+                buffer_case!($t, $wc, (p.as_ptr(), 2, 2, weights.as_ptr(), 2), d::weighted_centered_discrepancy_squared(&p, 2, &weights), (p.as_ptr(), 2, 2, weights.as_ptr(), 1), 1026, "weights", 1539, "out");
+                buffer_case!($t, $sy, (p.as_ptr(), 2, 2), d::symmetric_discrepancy_squared(&p, 2), (p.as_ptr(), 2, 0), 769, "dim", 1027, "out");
+                buffer_case!($t, $un, (p.as_ptr(), 2, 2), d::unanchored_discrepancy_squared(&p, 2), (p.as_ptr(), 2, 0), 769, "dim", 1027, "out");
+                buffer_case!($t, $s1, (p.as_ptr(), 2, work.as_mut_ptr(), 4), d::star_discrepancy_1d(&p, &mut [0.0; 4]), (p.as_ptr(), 2, work.as_mut_ptr(), 0), 770, "work", 1283, "out");
+                buffer_case!($t, $s2, (p.as_ptr(), 2, work.as_mut_ptr(), 4), d::star_discrepancy_2d(&p, &mut [0.0; 4]), (p.as_ptr(), 2, work.as_mut_ptr(), 0), 770, "work", 1283, "out");
                 status!($wl(ptr::null(), 0, 2, weights.as_ptr(), 2, ptr::null_mut()) => 259);
                 status!($wc(p.as_ptr(), 2, 2, ptr::null(), 0, ptr::null_mut()) => 1027);
                 status!($sy(ptr::null(), 0, 2, ptr::null_mut()) => 259);
@@ -802,7 +802,7 @@ mod tests {
                 status!($s2(p.as_ptr(), 2, ptr::null_mut(), 0, ptr::null_mut()) => 771);
                 let mut vector = [99; 2];
                 let mut expected = [0; 2];
-                buffer_case!($t, $cbc, (4, weights.as_ptr(), 2, vector.as_mut_ptr(), 2, work.as_mut_ptr(), 4), l::cbc_generator(4, &weights, &mut expected, &mut [0.0; 4]), (0, weights.as_ptr(), 2, vector.as_mut_ptr(), 2, work.as_mut_ptr(), 4), 257, "n_points", 2051);
+                buffer_case!($t, $cbc, (4, weights.as_ptr(), 2, vector.as_mut_ptr(), 2, work.as_mut_ptr(), 4), l::cbc_generator(4, &weights, &mut expected, &mut [0.0; 4]), (0, weights.as_ptr(), 2, vector.as_mut_ptr(), 2, work.as_mut_ptr(), 4), 257, "n_points", 2051, "criterion");
                 assert_eq!(vector, expected);
                 vector.fill(99);
                 work.fill(-1.0);
@@ -816,7 +816,7 @@ mod tests {
                 assert_eq!(vector, [99; 2]);
                 assert!(work.iter().all(|v| v.to_bits() == (-<$t as ricemath_qmc::Float>::ONE).to_bits()));
                 assert_eq!(rejected.to_bits(), (-<$t as ricemath_qmc::Float>::ONE).to_bits());
-                buffer_case!($t, $criterion, (4, g.as_ptr(), 2, weights.as_ptr(), 2), l::lattice_criterion(4, &g, &weights), (0, g.as_ptr(), 2, weights.as_ptr(), 2), 257, "n_points", 1539);
+                buffer_case!($t, $criterion, (4, g.as_ptr(), 2, weights.as_ptr(), 2), l::lattice_criterion(4, &g, &weights), (0, g.as_ptr(), 2, weights.as_ptr(), 2), 257, "n_points", 1539, "out");
                 let mut score: $t = -1.0;
                 status!($cbc(4, weights.as_ptr(), 2, ptr::null_mut(), 2, work.as_mut_ptr(), 4, &raw mut score) => 1027);
                 status!($criterion(4, ptr::null(), 0, weights.as_ptr(), 2, &raw mut score) => 515);
