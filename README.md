@@ -160,6 +160,11 @@ It is not published; see [docs/c-api.md](docs/c-api.md).
 The private JavaScript package wraps the WebAssembly module with f64 and f32 calls for Node and browsers.
 It is not published; see [docs/wasm.md](docs/wasm.md) for building, calling and running the checked example.
 
+## Python
+
+The Python package `python/ricemath_qmc` calls the C library through ctypes.
+It is not published; see [docs/python.md](docs/python.md).
+
 ## Licence
 
 Licence: `MIT OR Apache-2.0`, as in [Cargo.toml](Cargo.toml); see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).

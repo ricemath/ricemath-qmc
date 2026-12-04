@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python package `python/ricemath_qmc` (ctypes over the C library, checked example, not published); see [docs/python.md](docs/python.md).
+
 - WebAssembly module and private JavaScript wrapper with f64 and f32 calls, type declarations, fixture replay and a checked example; see [docs/wasm.md](docs/wasm.md) (not published).
 
 - C library `capi/` (static and shared library, `no_std` static library, generated header `capi/include/ricemath_qmc.h`, every function in f64 and f32, a caller-owned Sobol table, not published).
