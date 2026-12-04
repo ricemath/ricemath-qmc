@@ -821,92 +821,21 @@ mod tests {
             #[test]
             fn $name() {
                 use ricemath_qmc::{owen_sobol as o, permuted as p, sobol as s};
-                buffer_case!(
-                    $t,
-                    $rad,
-                    (0, 2, 0),
-                    p::permuted_radical_inverse::<$t>(0, 2, 0),
-                    (0, 1, 0),
-                    513,
-                    "base",
-                    1027,
-                    "out"
-                );
-                new_point_case!(
-                    $t,
-                    $halton,
-                    p::permuted_halton_point,
-                    (0, 0),
-                    (0, 0),
-                    0,
-                    769,
-                    "out"
-                );
-                new_point_case!(
-                    $t,
-                    $shift,
-                    o::digital_shift_sobol_point,
-                    (0, 0),
-                    (0, 0),
-                    0,
-                    769,
-                    "out"
-                );
-                new_point_case!($t, $lms, o::lms_sobol_point, (0, 0), (0, 0), 0, 769, "out");
-                new_point_case!(
-                    $t,
-                    $inter,
-                    s::interlaced_sobol_point,
-                    (1, 2),
-                    (1, 0),
-                    2,
-                    513,
-                    "alpha"
-                );
+                buffer_case! { $t, $rad, (0, 2, 0), p::permuted_radical_inverse::<$t>(0, 2, 0), (0, 1, 0), 513, "base", 1027, "out" };
+                new_point_case! { $t, $halton, p::permuted_halton_point, (0, 0), (0, 0), 0, 769, "out" };
+                new_point_case! { $t, $shift, o::digital_shift_sobol_point, (0, 0), (0, 0), 0, 769, "out" };
+                new_point_case! { $t, $lms, o::lms_sobol_point, (0, 0), (0, 0), 0, 769, "out" };
+                new_point_case! { $t, $inter, s::interlaced_sobol_point, (1, 2), (1, 0), 2, 513, "alpha" };
             }
         };
     }
-    new_float_tests!(
-        new_exports_f64,
-        f64,
-        rm_qmc_permuted_radical_inverse,
-        rm_qmc_permuted_halton_point,
-        rm_qmc_digital_shift_sobol_point,
-        rm_qmc_lms_sobol_point,
-        rm_qmc_interlaced_sobol_point
-    );
-    new_float_tests!(
-        new_exports_f32,
-        f32,
-        rm_qmc_permuted_radical_inverse_f32,
-        rm_qmc_permuted_halton_point_f32,
-        rm_qmc_digital_shift_sobol_point_f32,
-        rm_qmc_lms_sobol_point_f32,
-        rm_qmc_interlaced_sobol_point_f32
-    );
+    new_float_tests! { new_exports_f64, f64, rm_qmc_permuted_radical_inverse, rm_qmc_permuted_halton_point, rm_qmc_digital_shift_sobol_point, rm_qmc_lms_sobol_point, rm_qmc_interlaced_sobol_point };
+    new_float_tests! { new_exports_f32, f32, rm_qmc_permuted_radical_inverse_f32, rm_qmc_permuted_halton_point_f32, rm_qmc_digital_shift_sobol_point_f32, rm_qmc_lms_sobol_point_f32, rm_qmc_interlaced_sobol_point_f32 };
     #[test]
     fn new_exports_u64() {
         use ricemath_qmc::{owen_sobol as o, sobol as s};
-        new_point_case!(
-            u64,
-            rm_qmc_lms_sobol_point_u64,
-            o::lms_sobol_point_u64,
-            (0, 0),
-            (0, 0),
-            0,
-            769,
-            "out"
-        );
-        new_point_case!(
-            u64,
-            rm_qmc_interlaced_sobol_point_u64,
-            s::interlaced_sobol_point_u64,
-            (1, 2),
-            (1, 0),
-            2,
-            513,
-            "alpha"
-        );
+        new_point_case! { u64, rm_qmc_lms_sobol_point_u64, o::lms_sobol_point_u64, (0, 0), (0, 0), 0, 769, "out" };
+        new_point_case! { u64, rm_qmc_interlaced_sobol_point_u64, s::interlaced_sobol_point_u64, (1, 2), (1, 0), 2, 513, "alpha" };
     }
     #[test]
     fn new_embedded_integer() {
