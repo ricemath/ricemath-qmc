@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """The public functions, made from one table through one factory."""
 
 import ctypes

@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
 """Tests of part 1 of the ctypes package: loader, errors and 21 functions with their f32 twins."""
 
 import ast
@@ -10,7 +12,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_qmc as q
 
 ROOT = Path(__file__).resolve().parents[2]
