@@ -354,7 +354,7 @@ mod tests {
                             else { r.get("weights").filter(|s| !s.is_empty() && **s != "-").map_or_else(Vec::new, |s| list(s)) };
                         let g: Vec<u64> = r.get("generator").filter(|s| !s.is_empty() && **s != "-").map_or_else(Vec::new, |s| list(s));
                         let n = integer(&r, "n_points");
-                        let key = format!("{fun}:{set}:{dim}:{n}:{w:?}:{g:?}:{}:{}:{}", integer(&r, "i"), integer(&r, "m_max"), integer(&r, "n"));
+                        let key = format!("{fun}:{set}:{dim}:{n}:{w:?}:{g:?}:{}:{}:{}", integer(&r, "i"), integer(&r, "m_max"), r.get("n").copied().unwrap_or("-"));
                         if !seen.insert(key) { continue; }
                         match fun {
                             "weighted_l2_star_discrepancy_squared" => scalar_check!(r, failures, q::discrepancy::weighted_l2_star_discrepancy_squared(&p, dim, &w), $wl, (p.as_ptr(), p.len(), dim, w.as_ptr(), w.len()), &["points", "points_len", "dim", "weights", "weights_len", "out"]),
