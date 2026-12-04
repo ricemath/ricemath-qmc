@@ -32,3 +32,14 @@ short, and exact multibyte buffers, always using the helper's zeroed-buffer
 contract. The timeout mutant must be stopped by the mutation runner.
 
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1 bytes)
+
+## Verification
+
+With cargo-mutants 27.1.0, the focused run selecting `fraction_value|with_table`
+and running only `--test mutants_1_fraction_value` tests 13 mutants:
+11 are caught and only the two equivalent XOR mutations are missed.
+This directly verifies that the new integration tests kill all three assigned
+non-equivalent survivors. It also verifies reconstruction of a high numerator
+from the core result at `u64::MAX - 1` in base `u32::MAX`.
+The four integration tests complete together in less than one second, and the
+private helper test completes in less than one second.
