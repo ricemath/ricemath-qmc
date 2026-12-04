@@ -101,18 +101,34 @@ exit 73`);
   }
 
   // Given release metadata, exercise the exact gate step against real and altered copies.
-  for (const filled of [null, 'CITATION.cff', '.zenodo.json']) {
-    test(`release files: ${filled ? `filled doi in ${filled} fails` : 'real files pass'}`, (t) => {
+  const releaseCases = [
+    ['real files pass', null, null, 0],
+    ['filled doi in CITATION.cff fails', 'CITATION.cff', 'doi', 1],
+    ['filled doi in .zenodo.json fails', '.zenodo.json', 'doi', 1],
+    ['filled publication date fails', '.zenodo.json', 'publication_date', 1],
+    ['filled creator orcid fails', '.zenodo.json', 'orcid', 1],
+    ['filled citation orcid fails', 'CITATION.cff', 'orcid', 1],
+    ['filled citation release date fails', 'CITATION.cff', 'date-released', 1],
+    ['explicit empty citation fields pass', 'CITATION.cff', 'empty', 0],
+    ['null citation doi fails', 'CITATION.cff', 'null', 1],
+    ['mismatched title fails', '.zenodo.json', 'title', 1],
+    ['incorrect license fails', '.zenodo.json', 'license', 1],
+  ];
+  for (const [name, changed, field, status] of releaseCases) {
+    test(`release files: ${name}`, (t) => {
       const root = temporary(t);
       for (const name of ['CITATION.cff', '.zenodo.json']) {
         let contents = readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8');
-        if (name === filled) {
+        if (name === changed) {
           if (name === '.zenodo.json') {
             const metadata = JSON.parse(contents);
-            metadata.doi = 'filled';
+            if (field === 'orcid') metadata.creators[0].orcid = 'filled';
+            else metadata[field] = 'filled';
             contents = JSON.stringify(metadata);
+          } else if (field === 'empty') {
+            contents += '\norcid: ""\ndoi: ""\ndate-released: ""\n';
           } else {
-            contents += '\ndoi: "filled"\n';
+            contents += `\n${field === 'null' ? 'doi' : field}: ${field === 'null' ? 'null' : '"filled"'}\n`;
           }
         }
         writeFileSync(join(root, name), contents);
@@ -125,10 +141,22 @@ exit 73`);
         cwd: root, encoding: 'utf8', timeout: 5000,
       });
       assert.ifError(result.error);
-      assert.equal(result.status, filled ? 1 : 0, result.stdout + result.stderr);
-      if (filled) assert.match(result.stderr, /doi must be empty/);
+      assert.equal(result.status, status, result.stdout + result.stderr);
+      if (status) assert.match(result.stderr, /release files:/);
     });
   }
+
+  test('gate workflow runs setup, prerequisites, and gate on push and pull request', () => {
+    const workflow = readFileSync(new URL('ci.yml', import.meta.url), 'utf8');
+    assert.match(workflow, /^name: gate$/m);
+    assert.match(workflow, /^on: \[push, pull_request\]$/m);
+    assert.match(workflow, /permissions:\n  contents: read\n/);
+    assert.match(workflow, /runs-on: ubuntu-24\.04/);
+    assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+    assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+    assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n\s+- run: nice -n 10 tools\/gate\.sh/);
+    checkWorkflows(fileURLToPath(new URL('.', import.meta.url)));
+  });
 
   for (const lintStatus of [0, 7]) {
     test(`Go lint waits for another runner and preserves exit status ${lintStatus}`, (t) => {
