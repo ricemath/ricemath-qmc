@@ -220,26 +220,18 @@ mod tests {
             STATE.with(|s| assert_eq!(s.borrow().out.len(), 0));
         }
     }
+    fn bits(values: &[f64]) -> Vec<u64> {
+        values.iter().map(|x| x.to_bits()).collect()
+    }
     fn check<T: Float>(id: u32, args: &[f64], expected: &[f64]) {
         let mut out = vec![9.0];
         call::<T>(id, args, &mut out).unwrap();
-        assert_eq!(
-            out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
-            expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
-            "function {id}"
-        );
+        assert_eq!(bits(&out), bits(expected), "function {id}");
         STATE.with(|s| s.borrow_mut().args = args.to_vec());
         assert_eq!(run::<T>(id), 0);
         STATE.with(|s| {
             assert_eq!(s.borrow().detail, empty_detail());
-            assert_eq!(
-                s.borrow()
-                    .out
-                    .iter()
-                    .map(|x| x.to_bits())
-                    .collect::<Vec<_>>(),
-                out.iter().map(|x| x.to_bits()).collect::<Vec<_>>()
-            );
+            assert_eq!(bits(&s.borrow().out), bits(&out));
         });
     }
     fn valid<T: Float>() {
@@ -305,37 +297,35 @@ mod tests {
     fn valid_f32() {
         valid::<f32>();
     }
+    fn failure(id: u32, args: &[f64], code: i32, field: &str) {
+        for f in [run::<f64>, run::<f32>] {
+            STATE.with(|s| s.borrow_mut().args = args.to_vec());
+            assert_eq!(f(id), code);
+            STATE.with(|s| {
+                let s = s.borrow();
+                assert_eq!(s.out.len(), 0);
+                assert_eq!(s.detail.code, code);
+                let bytes: Vec<_> = s
+                    .detail
+                    .field
+                    .iter()
+                    .take(field.len())
+                    .map(|v| v.to_ne_bytes()[0])
+                    .collect();
+                assert_eq!(bytes, field.as_bytes());
+            });
+        }
+    }
     #[test]
     fn errors_and_limits() {
-        for (id, args, code, field) in [
-            (23, vec![0.0, 0.5], 769, "dim"),
-            (25, vec![0.0, 0.5], 769, "dim"),
-            (
-                16,
-                vec![f64::from_bits(1), 0.0, 1.0, f64::from_bits(1)],
-                513,
-                "n_points",
-            ),
-        ] {
-            for f in [run::<f64>, run::<f32>] {
-                STATE.with(|s| s.borrow_mut().args.clone_from(&args));
-                assert_eq!(f(id), code);
-                STATE.with(|s| {
-                    let s = s.borrow();
-                    assert_eq!(s.out.len(), 0);
-                    assert_eq!(s.detail.code, code);
-                    assert_eq!(
-                        s.detail
-                            .field
-                            .iter()
-                            .take(field.len())
-                            .map(|v| v.to_ne_bytes()[0])
-                            .collect::<Vec<_>>(),
-                        field.as_bytes()
-                    );
-                });
-            }
-        }
+        failure(23, &[0.0, 0.5], 769, "dim");
+        failure(25, &[0.0, 0.5], 769, "dim");
+        failure(
+            16,
+            &[f64::from_bits(1), 0.0, 1.0, f64::from_bits(1)],
+            513,
+            "n_points",
+        );
         assert_eq!(rm_qmc_wasm_args(16_777_217), 0);
         assert_eq!(run::<f64>(5), 100);
         rm_qmc_wasm_args(0);
