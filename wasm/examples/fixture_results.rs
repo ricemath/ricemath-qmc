@@ -7,8 +7,8 @@ use std::{
     io::{self, Write},
 };
 type Row = BTreeMap<&'static str, &'static str>;
-type Cached = (u32, Vec<u64>, Vec<f64>);
-std::thread_local! { static LAST: core::cell::RefCell<Option<Cached>> = const { core::cell::RefCell::new(None) }; }
+type Cached = BTreeMap<(u32, Vec<u64>), Vec<f64>>;
+std::thread_local! { static CACHE: core::cell::RefCell<Cached> = const { core::cell::RefCell::new(BTreeMap::new()) }; }
 type Result<T> = core::result::Result<T, Box<dyn Error>>;
 fn rows(text: &'static str) -> Vec<Row> {
     let mut lines = text
@@ -190,12 +190,7 @@ fn emit<T: Float>(
 ) -> Result<()> {
     let mut out = Vec::new();
     let key: Vec<_> = args.iter().map(|x| x.to_bits()).collect();
-    let cached = LAST.with(|c| {
-        wire_match! { &*c.borrow();
-            Some((n,k,v)) if *n==id && *k==key => Some(v.clone());
-            _ => None;
-        }
-    });
+    let cached = CACHE.with(|c| c.borrow().get(&(id, key.clone())).cloned());
     let result = if let Some(v) = cached {
         out = v;
         Ok(())
@@ -203,7 +198,7 @@ fn emit<T: Float>(
         call::<T>(id, args, &mut out)
     };
     let (status, field) = wire_match! { result;
-        Ok(()) => { assert!(want.is_none(),"{case}: expected {want:?}"); LAST.with(|c| *c.borrow_mut()=Some((id,key,out.clone()))); (0,"-") };
+        Ok(()) => { assert!(want.is_none(),"{case}: expected {want:?}"); CACHE.with(|c| c.borrow_mut().insert((id,key),out.clone())); (0,"-") };
         Err(Fault::BadCall(reason)) => return Err(format!("{case}: BadCall {id}: {reason}").into());
         Err(Fault::Core(f)) => {
             let detail=f.detail();
@@ -239,7 +234,7 @@ fn replay<T: Float>(
     cases: &[Row],
     sets: &[Row],
 ) -> Result<usize> {
-    LAST.with(|c| *c.borrow_mut() = None);
+    CACHE.with(|c| c.borrow_mut().clear());
     let mut count = 0;
     for (i, r) in rows(text).iter().enumerate() {
         let name = get(r, "function");
