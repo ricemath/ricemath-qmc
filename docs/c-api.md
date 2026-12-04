@@ -47,13 +47,16 @@ No additional library dependency is needed by the Rust core.
 The name is `rm_qmc_<function>` for f64 (`double`), with `_f32` appended
 for f32 (`float`). Integer functions have one export. Rust arguments retain
 their order; each slice becomes a pointer and an element count (`size_t`).
-Caller-owned work buffers retain their Rust argument positions. CBC appends its scalar `criterion` output after `work, work_len`. Other functions append `out`, or `out, out_len` for a point or array, then `detail`.
+Caller-owned work buffers retain their Rust argument positions. CBC appends
+its scalar `criterion` output after `work, work_len`. Other functions append
+`out`, or `out, out_len` for a point or array, then `detail`.
 Every such export returns an `int32_t` code, including wrappers for infallible
 Rust functions. The three code/version helpers return values directly.
 
 `RM_QMC_MAX_DIMENSION` is 1000. Point coordinates are dimensionless and in
 `[0, 1)`, truncated from exact fractions. Fixed-point `uint64_t` coordinates
-represent the integer divided by `2^64`. The functions ending in `_squared` return the square; star discrepancy returns the discrepancy itself. Discrepancies
+represent the integer divided by `2^64`. Functions ending in `_squared` return
+the square; star discrepancy returns the discrepancy itself. Discrepancies
 accept coordinates in `[0, 1]`, and have no dimension or point-count cap.
 
 `rm_qmc_fraction` is 32 bytes: four `uint64_t` members `num_lo`, `num_hi`,
