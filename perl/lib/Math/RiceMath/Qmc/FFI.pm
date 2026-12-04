@@ -35,6 +35,7 @@ sub bind {
         push @abi, $type =~ /\[\]/xms ? ('opaque', 'size_t') : $native{$type};
     }
     push @abi, 'opaque' if $result ne 'void';
+    warn "ABI $cname: @abi\n" if $cname =~ /dimension_seed/xms;
     my $function = $ffi->function($cname => [@abi, 'detail'] => 'sint32');
     return sub { return invoke($function, \@tokens, $result, $single, @_) };
 }
@@ -58,6 +59,7 @@ sub invoke {
     my $output = pack $format{$result eq 'u' ? 'u' : 'f'}, 0;
     if ($result ne 'void') { my ($pointer) = scalar_to_buffer($output); push @abi, $pointer; }
     my $detail = Math::RiceMath::Qmc::FFI::Detail->new;
+    warn "CALL @abi output=" . length($output) . " detail=" . length(${$detail}) . "\n" if @args == 2 && $tokens->[0] eq "seed:u";
     my $status = $function->call(@abi, $detail);
     Math::RiceMath::Qmc::Error->throw($detail) if $status;
     for my $copy (@copies) {
