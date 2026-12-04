@@ -100,6 +100,36 @@ exit 73`);
     });
   }
 
+  // Given release metadata, exercise the exact gate step against real and altered copies.
+  for (const filled of [null, 'CITATION.cff', '.zenodo.json']) {
+    test(`release files: ${filled ? `filled doi in ${filled} fails` : 'real files pass'}`, (t) => {
+      const root = temporary(t);
+      for (const name of ['CITATION.cff', '.zenodo.json']) {
+        let contents = readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8');
+        if (name === filled) {
+          if (name === '.zenodo.json') {
+            const metadata = JSON.parse(contents);
+            metadata.doi = 'filled';
+            contents = JSON.stringify(metadata);
+          } else {
+            contents += '\ndoi: "filled"\n';
+          }
+        }
+        writeFileSync(join(root, name), contents);
+      }
+      const source = readFileSync(gate, 'utf8');
+      const marker = 'step "release files: CITATION.cff and .zenodo.json"\n';
+      assert.ok(source.includes(marker), 'gate must validate release files');
+      const command = source.split(marker)[1].split('\nstep ')[0];
+      const result = spawnSync('/bin/bash', ['-ec', command], {
+        cwd: root, encoding: 'utf8', timeout: 5000,
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, filled ? 1 : 0, result.stdout + result.stderr);
+      if (filled) assert.match(result.stderr, /doi must be empty/);
+    });
+  }
+
   for (const lintStatus of [0, 7]) {
     test(`Go lint waits for another runner and preserves exit status ${lintStatus}`, (t) => {
       const root = temporary(t);
