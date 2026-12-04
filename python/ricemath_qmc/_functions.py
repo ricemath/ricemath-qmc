@@ -112,7 +112,7 @@ def _invoke(name: str, args: tuple[object, ...]) -> object:
     return results[0]
 
 
-def _result(output: Any) -> object:
+def _result(output: ctypes.Array | ctypes._SimpleCData | ctypes.Structure) -> object:
     """Convert C outputs to Python values, keeping table storage alive for later calls."""
     if isinstance(output, _native.Fraction):
         return (output.num_hi << 64 | output.num_lo, output.den_hi << 64 | output.den_lo)
