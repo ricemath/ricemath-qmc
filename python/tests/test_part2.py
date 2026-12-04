@@ -159,12 +159,12 @@ CASES = [
 ]
 
 
-@pytest.mark.parametrize(("name", "args", "double", "single"), CASES)
-@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize(
+    ("name", "args", "double", "single", "suffix"),
+    [(*case, suffix) for case in CASES for suffix in (["", "_f32"] if case[3] else [""])],
+)
 def test_core_bits(name: str, args: tuple, double: str, single: str, suffix: str) -> None:
     """Given valid inputs, when called, then return the captured Rust bits."""
-    if suffix and not single:
-        return  # Integer and exact exports have no f32 twin in the C API.
     if args[0] == "table":
         args = (q.sobol_table_init(3), *args[1:])
     result = getattr(q, name + suffix)(*args)
@@ -197,12 +197,16 @@ ERRORS = [
 ]
 
 
-@pytest.mark.parametrize(("name", "args", "expected"), ERRORS)
-@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize(
+    ("name", "args", "expected", "suffix"),
+    [
+        (*case, suffix)
+        for case in ERRORS
+        for suffix in ([""] if case[0] == "nth_prime" else ["", "_f32"])
+    ],
+)
 def test_error_details(name: str, args: tuple, expected: tuple, suffix: str) -> None:
     """Given invalid inputs, when called, then preserve the C class, status and details."""
-    if name == "nth_prime" and suffix:
-        return
     with pytest.raises(q.InvalidInputError) as raised:
         getattr(q, name + suffix)(*args)
     error = raised.value
