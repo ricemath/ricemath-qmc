@@ -16,3 +16,4 @@ No_std tests, docs, generated-header verification, and final C99 smoke passed (3
 The gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in target/ so tool caches are writable.
 Gate rerun with writable tool caches is in progress; source checks are unchanged and no source fix was required for the environment failure.
 C lint and sanitizer smoke passed again; the full rerun is still in existing workspace tests. Waiting for the required GATE GREEN result.
+Workspace oracle tests passed on the rerun; remaining workspace tests continue without failure. Writable cache settings remain local to the gate process.
