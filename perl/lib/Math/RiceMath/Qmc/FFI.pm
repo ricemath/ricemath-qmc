@@ -21,6 +21,13 @@ sub initialize {
     return record_layout_1(qw(uint64 num_lo uint64 num_hi uint64 den_lo uint64 den_hi));
 }
 
+package Math::RiceMath::Qmc::FFI::Table;
+use FFI::Platypus::Record;
+
+sub initialize {
+    return record_layout_1( 'uint64[4097]' => '_storage' );
+}
+
 package Math::RiceMath::Qmc::FFI;
 use Carp qw(croak);
 use FFI::Platypus 2.00;
@@ -43,11 +50,15 @@ sub library {
     $library->lib($path);
     Math::RiceMath::Qmc::FFI::Detail::initialize();
     Math::RiceMath::Qmc::FFI::Fraction::initialize();
-    $library->type( 'record(Math::RiceMath::Qmc::FFI::Detail)*' => 'detail' );
+    Math::RiceMath::Qmc::FFI::Table::initialize();
+    $library->type( 'record(Math::RiceMath::Qmc::FFI::Detail)*'   => 'detail' );
+    $library->type( 'record(Math::RiceMath::Qmc::FFI::Fraction)*' => 'fraction' );
+    $library->type( 'record(Math::RiceMath::Qmc::FFI::Table)*'    => 'table' );
     return $library;
 }
-my %types = ( u => 'uint64', z => 'size_t', b => 'uint32', f => 'double' );
-my %pack  = ( u => 'Q', f => 'd' );
+my %types   = ( u => 'uint64',   z => 'size_t', b => 'uint32', f => 'double', t => 'table' );
+my %pack    = ( u => 'Q',        b => 'L', f => 'd' );
+my %records = ( r => 'Fraction', t => 'Table' );
 
 sub binding {
     my ( $class, $cname, $signature, $result, $single ) = @_;
@@ -58,7 +69,7 @@ sub binding {
         my ( $name, $type ) = split /:/xms, $token;
         push @abi, $type =~ /\[\]/xms ? ( 'opaque', 'size_t' ) : $native{$type};
     }
-    push @abi, 'opaque' if $result ne 'void';
+    push @abi, $records{$result} ? lc $records{$result} : 'opaque' if $result ne 'void';
     my $function;
     return sub {
         $ffi      //= library();
@@ -83,8 +94,15 @@ sub invoke {
         push @abi, $pointer, scalar @{$array};
         push @copies, [ $array, $#buffers, $fmt ] if $name eq 'out' || $name eq 'work';
     }
-    my $output = pack $format{ $result eq 'u' ? 'u' : 'f' }, 0;
-    if ( $result ne 'void' ) { my ($pointer) = scalar_to_buffer($output); push @abi, $pointer; }
+    my $record_class = $records{$result};
+    my $output
+        = $record_class
+        ? ( 'Math::RiceMath::Qmc::FFI::' . $record_class )->new
+        : pack $format{ $result eq 'void' ? 'f' : $result }, 0;
+    if ( $result ne 'void' ) {
+        my ($pointer) = $record_class ? ($output) : scalar_to_buffer($output);
+        push @abi, $pointer;
+    }
     my $detail = Math::RiceMath::Qmc::FFI::Detail->new;
     my $status = $function->call( @abi, $detail );
     Math::RiceMath::Qmc::Error->throw($detail) if $status;
@@ -93,7 +111,8 @@ sub invoke {
         @{$array} = unpack "$fmt*", substr $buffers[$index], 0,
             scalar( @{$array} ) * length( pack $fmt, 0 );
     }
-    return if $result eq 'void';
+    return         if $result eq 'void';
+    return $output if $record_class;
     return unpack $format{$result}, $output;
 }
 1;
