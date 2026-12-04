@@ -5,3 +5,4 @@ The inherited smoke test already covers the requested ABI, values, text padding,
 Focused C99 smoke passed with 384 checks. Swapping fault_of expected/found made exactly d.expected == 3 and d.found == 2 fail (exit 1); restored capi/src/lib.rs byte for byte. Next: full gate.
 The gate passed C lint v1, including the sanitizer smoke execution; workspace tests are building. Diff checks show no retained library-source mutation.
 Workspace tests remain in the existing cbc_generator suite; no failure has been reported. Waiting for the required full gate to finish.
+- 2026-12-04T06:16:56Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: capi/tests/smoke.c, docs/worker-notes/demand-a8f1e57f3abe43b39b9b0e1640bb154c.md.
