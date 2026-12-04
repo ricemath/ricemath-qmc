@@ -4,15 +4,57 @@
 
 | Part | Content | Status |
 |---|---|---|
-| 1 | Module ABI and 21 discrepancy, hash, lattice and Owen calls | Implemented |
-| 2 | Radical, Halton, permuted and Sobol numbered calls | Implemented |
+| 1 | Module ABI and 21 discrepancy, hash, lattice and Owen calls | done |
+| 2 | Radical, Halton, permuted and Sobol numbered calls | done |
 | 3 | JavaScript wrapper | done |
-| 4 | Types and fixture replay in the gate | Implemented |
-| 5 | Wrapper documentation and example | Pending |
+| 4 | Types and fixture replay in the gate | done |
+| 5 | Wrapper documentation and example | done |
+
+## Build
+
+The owner installs the Rust target once with `rustup target add wasm32-unknown-unknown`.
+From the repository root, build offline:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-qmc-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_qmc_wasm.wasm`.
+No package installation or binding generator is needed.
+
+## Use from Node
+
+Use Node 22 and import the local ES module. `load` accepts bytes, not a path or URL;
+read the built module before calling it. From the repository root:
+
+```js
+import { readFileSync } from "node:fs";
+import { load } from "./wasm/js/qmc.js";
+
+const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_qmc_wasm.wasm"));
+console.log(m.f64.vanDerCorput(5n));
+```
+
+Choose `m.f64` or `m.f32`, then call a camelCase member listed below.
+Use `BigInt` for u64 arguments to preserve all 64 bits; u64 results are `BigInt`.
+The [example](#example) shows point arrays and handling `QmcError`.
+
+## Rules
+
+- Use one module instance per thread (or JavaScript worker). Each instance owns mutable argument,
+  result and error buffers; calls on an instance must be sequential.
+- The WebAssembly import list is empty: instantiate with `{}`. The wrapper has no imports or network
+  access; the Node example imports only `node:fs` and the local wrapper.
+- The `f32` calls round float inputs to f32 and return f32 results widened to JavaScript numbers.
+  Point coordinates truncate exact fractions in the chosen precision, so they stay below 1.
+- The argument buffer and each list length are limited to 16,777,216 values. Scalar controls and
+  inserted length prefixes also occupy argument slots. Core dimension and shape limits still apply.
+  Malformed calls and excessive lengths throw `QmcError` with status 100 (`bad_call`).
+- A panic traps as a `WebAssembly.RuntimeError`; it is not a `QmcError` status.
+- The package `@ricemath/qmc` is private and is not published. Use the local wrapper and built module.
 
 ## Module ABI
 
-Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-qmc-wasm`.
 The module has no imports and uses a plain C ABI, without wasm-bindgen.
 All addresses and counts are u32; addresses are byte offsets into exported `memory`.
 
@@ -33,7 +75,7 @@ allocation can grow memory. Arguments, results and error storage belong to the m
 copy them before the next allocation or call. Strings are static and null terminated.
 The f32 call rounds every float input to f32 and widens float results to f64.
 Every u64 input/output uses its bit pattern in an f64 slot, even for small integers;
-use a DataView or BigUint64Array, not numeric conversion. A future wrapper exposes BigInt.
+use a DataView or BigUint64Array, not numeric conversion. The wrapper exposes BigInt.
 Other integers are exact nonnegative numeric values; lengths are at most 16777216.
 The table gives the wire order: scalar controls precede slices, `…` means the remainder,
 and a length prefix separates adjacent slices. Scratch and output buffers are allocated
@@ -137,17 +179,27 @@ Members (function name in snake case, as in the table above): `radicalInverse`, 
 `embeddedLatticePointU64`, `permutedRadicalInverse`, `permutedHaltonPoint`, `digitalShiftSobolPoint`,
 `lmsSobolPointU64`, `lmsSobolPoint`, `interlacedSobolPointU64` and `interlacedSobolPoint`.
 
-```js
-import { readFileSync } from "node:fs";
-import { load, QmcError } from "./wasm/js/qmc.js";
+## Example
 
-const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_qmc_wasm.wasm"));
-console.log(m.f64.vanDerCorput(5n), m.f64.haltonPoint(3n, 2));
-try {
-  m.f64.radicalInverse(1n, 1);
-} catch (e) {
-  if (e instanceof QmcError) console.log(e.status, e.code, e.input);
-}
+[wasm/js/example.mjs](../wasm/js/example.mjs) calls five members from different modules,
+including an f32 point, then prints the status, code, input and reason of a domain error.
+Every result comes from the WebAssembly module. Run from the repository root after building:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_qmc_wasm.wasm
+```
+
+The gate runs this example and compares its output with the captured block below.
+With Node or the Rust target absent, the WebAssembly steps print `SKIPPED:`.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+vanDerCorput: 0.625
+haltonPoint (f32): 0.625 0.7777777314186096 0.03999999910593033
+latticePoint: 0.033707865168539325 0.8539325842696629
+centeredDiscrepancySquared: 0.02083333333333326
+mix64: 16294208416658607535
+error: status=513 code=invalid_input input=base reason=must be at least 2
 ```
 
 ## Tests and proof of equal bits
