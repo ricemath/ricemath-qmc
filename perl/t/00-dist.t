@@ -5,10 +5,13 @@ use strict;
 use warnings;
 use autodie;
 
-use Test2::V0;
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($Bin);
+
+# Load at runtime so the syntax gate also works without the optional test dependency.
+require Test2::V0;
+Test2::V0->import();
 
 my $dist     = File::Spec->catdir( $Bin, q{..} );
 my $manifest = File::Spec->catfile( $dist, 'MANIFEST' );
@@ -57,6 +60,6 @@ if ($loaded) {
     is( $Math::RiceMath::Qmc::VERSION, $version,
         'Given Cargo.toml, when compared, then the Perl version matches' );
 }
-done_testing;
+done_testing();
 
 1;
