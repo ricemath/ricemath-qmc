@@ -93,7 +93,7 @@ static void detail_text(const rm_qmc_error_detail *d, int32_t code, const char *
 }
 static void detail_checks(void)
 {
-    rm_qmc_error_detail d; const rm_qmc_error_detail zero = {0, 0, 0, 0, 0, 0, 0, {0}, {0}};
+    rm_qmc_error_detail d;
     double out = -1.0; float outf = -1.0f; double pts[3] = {0}; const uint64_t gen[2] = {1, 55};
     CHECK(sizeof(rm_qmc_error_detail) == 208);
     CHECK(offsetof(rm_qmc_error_detail, code) == 0); CHECK(offsetof(rm_qmc_error_detail, set) == 4);
@@ -122,9 +122,9 @@ static void detail_checks(void)
     fill(&d); CHECK(rm_qmc_lattice_point(3, 89, gen, 2, pts, 3, &d) == 770);
     CALL(rm_qmc_halton_point(5, pts, 2, &d));
     {
-        const unsigned char *a = (const unsigned char *)&d; const unsigned char *z = (const unsigned char *)&zero;
+        const unsigned char *a = (const unsigned char *)&d;
         int same = 1;
-        for (size_t i = 0; i < sizeof(d); ++i) { if (a[i] != z[i]) { same = 0; } }
+        for (size_t i = 0; i < sizeof(d); ++i) { if (a[i] != 0) { same = 0; } }
         CHECK(same);
     }
 }
