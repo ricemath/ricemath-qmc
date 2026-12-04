@@ -49,3 +49,11 @@ unviable, the two equivalent XOR mutants missed, and the documented
 `copy_text` division mutation timed out after the automatically selected
 906 seconds. Its nonzero mutation-runner exit status reflects those expected
 survivors and timeout, not a failure of the unmutated tests.
+
+The second full run uses `--timeout 240 --jobserver-tasks 2` to bound the
+known infinite loop. It again tests 74 mutants: 61 caught, 10 unviable, and
+three timeouts. Besides `copy_text`, the two equivalent XOR mutations reach
+that shorter deadline while running the existing fixture replays concurrently
+with the gate. They pass in the first full run and in the focused run; the
+disjoint-bit proof above establishes equivalence independently of timing.
+No additional MISSED mutant is reported by either full run.
