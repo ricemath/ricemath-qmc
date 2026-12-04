@@ -415,22 +415,22 @@ func StarDiscrepancy2dF32(points, work []float32) (float32, error) {
 	return numeric[float32](C.rm_qmc_star_discrepancy_2d_f32, 33, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), p1: ptr(work), u1: C.uint64_t(len(work))}, "points", "points_len", "work", "work_len", "out")
 }
 
-// HammersleyPoint calls Rust through C; input rules match qmc.
+// HammersleyPoint calls the C Hammersley point function.
 func HammersleyPoint(i, nPoints uint64, out []float64) error {
 	return point(C.rm_qmc_hammersley_point, 14, C.cg_args{u0: C.uint64_t(i), u1: C.uint64_t(nPoints), p0: ptr(out), u2: C.uint64_t(len(out))}, "i", "n_points", "out", "out_len")
 }
 
-// HammersleyPointF32 calls Rust through C; input rules match qmc.
+// HammersleyPointF32 calls the C float32 Hammersley point function.
 func HammersleyPointF32(i, nPoints uint64, out []float32) error {
 	return point(C.rm_qmc_hammersley_point_f32, 15, C.cg_args{u0: C.uint64_t(i), u1: C.uint64_t(nPoints), p0: ptr(out), u2: C.uint64_t(len(out))}, "i", "n_points", "out", "out_len")
 }
 
-// HaltonPoints calls Rust through C; input rules match qmc.
+// HaltonPoints fills a Halton batch through C.
 func HaltonPoints(start uint64, dim int, out []float64) error {
 	return point(C.rm_qmc_halton_points, 34, C.cg_args{u0: C.uint64_t(start), u1: C.uint64_t(max(dim, 0)), p0: ptr(out), u2: C.uint64_t(len(out))}, "start", "dim", "out", "out_len")
 }
 
-// HaltonPointsF32 calls Rust through C; input rules match qmc.
+// HaltonPointsF32 fills a float32 Halton batch through C.
 func HaltonPointsF32(start uint64, dim int, out []float32) error {
 	return point(C.rm_qmc_halton_points_f32, 35, C.cg_args{u0: C.uint64_t(start), u1: C.uint64_t(max(dim, 0)), p0: ptr(out), u2: C.uint64_t(len(out))}, "start", "dim", "out", "out_len")
 }
