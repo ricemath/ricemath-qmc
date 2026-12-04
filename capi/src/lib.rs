@@ -886,7 +886,7 @@ mod tests {
     );
     #[test]
     fn new_exports_u64() {
-        use ricemath_qmc::{lattice as l, owen_sobol as o, sobol as s};
+        use ricemath_qmc::{owen_sobol as o, sobol as s};
         new_point_case!(
             u64,
             rm_qmc_lms_sobol_point_u64,
@@ -907,6 +907,10 @@ mod tests {
             513,
             "alpha"
         );
+    }
+    #[test]
+    fn new_embedded_integer() {
+        use ricemath_qmc::lattice as l;
         let g = [1, 3];
         let mut expected = [0; 2];
         l::embedded_lattice_point_u64(2, 5, &g, &mut expected).unwrap();
@@ -914,8 +918,8 @@ mod tests {
         status!(rm_qmc_embedded_lattice_point_u64(2, 5, g.as_ptr(), 2, out.as_mut_ptr(), 2) => 0);
         assert_eq!(out, expected);
         let mut d = dirty_detail();
-        // SAFETY: input, output and detail are disjoint local storage.
-        assert_eq!(
+        let code =
+            // SAFETY: input, output and detail are disjoint local storage.
             unsafe {
                 rm_qmc_embedded_lattice_point_u64(
                     2,
@@ -926,9 +930,8 @@ mod tests {
                     2,
                     &raw mut d,
                 )
-            },
-            513
-        );
+            };
+        assert_eq!(code, 513);
         assert_eq!(d.code, 513);
         check_text(&d.field, "m_max");
         assert_eq!(out, expected);

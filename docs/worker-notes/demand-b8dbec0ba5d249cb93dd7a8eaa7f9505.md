@@ -5,3 +5,4 @@ Run the focused C API tests and the declared project gate; keep all edits in the
 Confirmed all eight core signatures and existing error/pointer macros; integer-only APIs follow the documented single-export convention. Adding unit tests before wrappers.
 New unit tests failed on missing exports before implementation, then all three typed groups passed after adding wrappers. Header regenerated without generator changes; adding replay and C smoke coverage next.
 Added all eight APIs to replay coverage, including embedded integer numerators from the embedded fixture inputs. C smoke references were extracted from generated tables; documentation lists all 13 new symbols. Focused full-package tests and gate are running.
+First gate found a replay helper above the 80-line clippy limit and a missing semicolon. Split out embedded-integer replay and fixed the semicolon without lint exceptions; rerunning the gate.
