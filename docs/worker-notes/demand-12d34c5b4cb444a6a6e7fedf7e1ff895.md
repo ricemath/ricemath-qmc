@@ -2,3 +2,4 @@ I will inspect the existing Python bindings and fix the reported static typing f
 I will keep changes within the named Python files and this required work note.
 I will run focused Python validation and the repository gate, then record the outcome.
 The findings involve dynamic export sorting and object-typed C output conversion; I will preserve runtime behavior with explicit exports and typed result casts.
+Focused execution passed all part 2 cases; the broader suite has four failures in unchanged part 1 tests. Refurb reports only an existing part 1 environment-dictionary suggestion.
