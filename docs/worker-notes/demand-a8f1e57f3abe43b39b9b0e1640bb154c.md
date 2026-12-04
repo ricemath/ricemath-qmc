@@ -21,3 +21,4 @@ All workspace suites, C fixture replay, and C thread tests passed again. The gat
 Validation report matched again. No_std coverage is running on the unchanged source; awaiting the remaining checks after the cache-path correction.
 No_std oracle tests passed again. Remaining existing no_std suites are running; task changes remain limited to smoke checks and required worker notes.
 The rerun reached the last no_std discrepancy suite without failure; waiting for final C and Go checks with writable caches.
+Writable caches resolved the staticcheck failure; Go linters report zero issues. C99 smoke again passed 384 checks. Go race tests and benchmarks are running.
