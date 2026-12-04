@@ -351,10 +351,10 @@ mod tests {
                         else if !set.is_empty() { generated_points(set.split(':').next().unwrap(), size(&r, "n"), dim) }
                         else { vec![] };
                         let w: Vec<$t> = if weighted && set.starts_with("error_") { vec![r["weights"].parse().unwrap(); r["x"].parse().unwrap()] }
-                            else { r.get("weights").map_or_else(Vec::new, |s| list(s)) };
+                            else { r.get("weights").filter(|s| !s.is_empty() && **s != "-").map_or_else(Vec::new, |s| list(s)) };
                         let g: Vec<u64> = r.get("generator").filter(|s| !s.is_empty() && **s != "-").map_or_else(Vec::new, |s| list(s));
                         let n = integer(&r, "n_points");
-                        let key = format!("{fun}:{set}:{dim}:{n}:{:?}:{:?}:{}", w, g, integer(&r, "i"));
+                        let key = format!("{fun}:{set}:{dim}:{n}:{w:?}:{g:?}:{}:{}:{}", integer(&r, "i"), integer(&r, "m_max"), integer(&r, "n"));
                         if !seen.insert(key) { continue; }
                         match fun {
                             "weighted_l2_star_discrepancy_squared" => scalar_check!(r, failures, q::discrepancy::weighted_l2_star_discrepancy_squared(&p, dim, &w), $wl, (p.as_ptr(), p.len(), dim, w.as_ptr(), w.len()), &["points", "points_len", "dim", "weights", "weights_len", "out"]),
@@ -364,7 +364,8 @@ mod tests {
                             "star_discrepancy_1d" | "star_discrepancy_2d" => {
                                 let len = if set == "error_work" { 0 } else { p.len() };
                                 let mut work = vec![0.0; len];
-                                let (core, c) = if dim == 1 { (q::discrepancy::star_discrepancy_1d::<$t>, $s1) } else { (q::discrepancy::star_discrepancy_2d::<$t>, $s2) };
+                                let core: fn(&[$t], &mut [$t]) -> Result<$t, Error> = if dim == 1 { q::discrepancy::star_discrepancy_1d } else { q::discrepancy::star_discrepancy_2d };
+                                let c: unsafe extern "C" fn(*const $t, usize, *mut $t, usize, *mut $t, *mut RmQmcErrorDetail) -> i32 = if dim == 1 { $s1 } else { $s2 };
                                 scalar_check!(r, failures, core(&p, &mut vec![0.0; len]), c, (p.as_ptr(), p.len(), work.as_mut_ptr(), len), &["points", "points_len", "work", "work_len", "out"]);
                             },
                             "lattice_criterion" => scalar_check!(r, failures, q::lattice::lattice_criterion(n, &g, &w), $criterion, (n, g.as_ptr(), g.len(), w.as_ptr(), w.len()), &["n_points", "generator", "generator_len", "weights", "weights_len", "out"]),
