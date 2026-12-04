@@ -75,7 +75,7 @@ def test_python_doc_has_sections_and_names_every_export() -> None:
     assert "RICEMATH_QMC_LIB" in doc
     assert "cargo build" in doc
     api = doc.split("## API", 1)[1].split("\n## ", 1)[0]
-    for name in q.__all__:
+    for name in vars(q)["__all__"]:
         assert f"`{name}`" in api, name
 
 
