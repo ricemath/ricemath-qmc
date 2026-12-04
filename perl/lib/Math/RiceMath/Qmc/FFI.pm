@@ -22,10 +22,10 @@ Math::RiceMath::Qmc::Error->library_not_found(
     "C library missing: RICEMATH_QMC_LIB ($path); repository default ($default)") if !-f $path;
 my $ffi = FFI::Platypus->new(api => 2);
 $ffi->lib($path);
-$ffi->type('record(Math::RiceMath::Qmc::FFI::Detail)' => 'detail');
+$ffi->type('record(Math::RiceMath::Qmc::FFI::Detail)*' => 'detail');
 my %types = (u => 'uint64', z => 'size_t', b => 'uint32', f => 'double');
 my %pack = (u => 'Q', f => 'd');
-sub bind {
+sub binding {
     my ($class, $cname, $signature, $result, $single) = @_;
     my @tokens = split /[ ]/xms, $signature;
     my %native = (%types, f => $single ? 'float' : 'double');
@@ -35,7 +35,6 @@ sub bind {
         push @abi, $type =~ /\[\]/xms ? ('opaque', 'size_t') : $native{$type};
     }
     push @abi, 'opaque' if $result ne 'void';
-    warn "ABI $cname: @abi\n" if $cname =~ /dimension_seed/xms;
     my $function = $ffi->function($cname => [@abi, 'detail'] => 'sint32');
     return sub { return invoke($function, \@tokens, $result, $single, @_) };
 }
@@ -51,15 +50,13 @@ sub invoke {
         die "$name must be an array reference\n" if ref $array ne 'ARRAY';
         my $fmt = $format{substr $type, 0, 1};
         push @buffers, pack "$fmt*", @{$array} ? @{$array} : (0);
-        push @abi, scalar_to_buffer($buffers[-1]), scalar @{$array};
-        # scalar_to_buffer returns a pointer and a byte length; retain only the pointer.
-        splice @abi, -2, 1;
+        my ($pointer) = scalar_to_buffer($buffers[-1]);
+        push @abi, $pointer, scalar @{$array};
         push @copies, [$array, $#buffers, $fmt] if $name eq 'out' || $name eq 'work';
     }
     my $output = pack $format{$result eq 'u' ? 'u' : 'f'}, 0;
     if ($result ne 'void') { my ($pointer) = scalar_to_buffer($output); push @abi, $pointer; }
     my $detail = Math::RiceMath::Qmc::FFI::Detail->new;
-    warn "CALL @abi output=" . length($output) . " detail=" . length(${$detail}) . "\n" if @args == 2 && $tokens->[0] eq "seed:u";
     my $status = $function->call(@abi, $detail);
     Math::RiceMath::Qmc::Error->throw($detail) if $status;
     for my $copy (@copies) {
