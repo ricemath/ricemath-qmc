@@ -41,6 +41,10 @@ fn list(s: &str, bits: bool) -> Result<Vec<f64>> {
         })
         .collect()
 }
+// The wire schema keeps each scalar route next to its function numbers.
+macro_rules! wire_match {
+    ($id:expr; $($pattern:pat => $body:expr;)*) => { match $id { $($pattern => $body,)* } };
+}
 fn generated<T: Float>(set: &str, n: u64, dim: usize) -> Result<Vec<f64>> {
     let mut out = vec![T::ZERO; usize::try_from(n)? * dim];
     let g: Vec<_> = (0..dim)
@@ -49,23 +53,18 @@ fn generated<T: Float>(set: &str, n: u64, dim: usize) -> Result<Vec<f64>> {
     let mut seed = 42_u32;
     for (i, row) in out.chunks_mut(dim).enumerate() {
         let i = u64::try_from(i)?;
-        match set {
-            "halton" => q::halton_point(i, row)?,
-            "sobol" => q::sobol_point(i, row)?,
-            "hammersley" => q::hammersley_point(i, n, row)?,
-            "lattice" => q::lattice_point(i, n, &g, row)?,
-            "vdc" => row.fill(q::van_der_corput(i)),
-            "equal" => row.fill(T::HALF),
-            "one" => row.fill(T::ONE),
-            "zero" => {}
-            "corners" => row.fill(if i % 2 == 0 { T::ZERO } else { T::ONE }),
-            "uniform" => {
-                for x in row {
-                    seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-                    *x = T::from_u64(u64::from(seed >> 16)) / T::from_f64(65_536.0);
-                }
-            }
-            _ => return Err(format!("unknown set {set}").into()),
+        wire_match! { set;
+            "halton" => q::halton_point(i,row)?;
+            "sobol" => q::sobol_point(i,row)?;
+            "hammersley" => q::hammersley_point(i,n,row)?;
+            "lattice" => q::lattice_point(i,n,&g,row)?;
+            "vdc" => row.fill(q::van_der_corput(i));
+            "equal" => row.fill(T::HALF);
+            "one" => row.fill(T::ONE);
+            "zero" => {};
+            "corners" => row.fill(if i%2==0 {T::ZERO} else {T::ONE});
+            "uniform" => for x in row {seed=seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);*x=T::from_u64(u64::from(seed>>16))/T::from_f64(65_536.0);};
+            _ => return Err(format!("unknown set {set}").into());
         }
     }
     Ok(out.into_iter().map(Float::to_f64).collect())
@@ -99,10 +98,6 @@ fn points<T: Float>(r: &Row, dim: u64, sets: &[Row]) -> Result<Vec<f64>> {
     }
     generated::<T>(set.split(':').next().unwrap_or_default(), num(r, "n")?, dim)
 }
-// The wire schema keeps each scalar route next to its function numbers.
-macro_rules! wire_match {
-    ($id:expr; $($pattern:pat => $body:expr;)*) => { match $id { $($pattern => $body,)* } };
-}
 fn discrepancy_args<T: Float>(id: u32, r: &Row, sets: &[Row]) -> Result<Vec<f64>> {
     let set = get(r, "set");
     let dim = if set == "error_dim" {
@@ -135,23 +130,16 @@ fn discrepancy_args<T: Float>(id: u32, r: &Row, sets: &[Row]) -> Result<Vec<f64>
     Ok(v)
 }
 fn arguments<T: Float>(id: u32, r: &Row, cases: &[Row], sets: &[Row]) -> Result<Vec<f64>> {
-    let (n, a, b, dim) = (
-        if (23..=32).contains(&id) {
-            0
-        } else {
-            num(r, "n")?
-        },
-        num(r, "a")?,
-        num(r, "b")?,
-        num(r, "dim")?,
-    );
+    if (23..=32).contains(&id) {
+        return discrepancy_args::<T>(id, r, sets);
+    }
+    let n = num(r, "n")?;
+    let (a, b, dim) = (num(r, "a")?, num(r, "b")?, num(r, "dim")?);
     let u = f64::from_bits;
     let d = numeric(dim)?;
     let case = cases.iter().find(|c| get(c, "case") == get(r, "case"));
-    let g = list(
-        case.map_or(get(r, "generator"), |c| get(c, "generator")),
-        true,
-    )?;
+    let source = case.map_or(get(r, "generator"), |c| get(c, "generator"));
+    let g = list(source, true)?;
     Ok(wire_match! { id;
         0 | 6 | 36 => vec![u(n), numeric(a)?];
         1 | 2 | 5 => vec![u(n)];
@@ -167,7 +155,6 @@ fn arguments<T: Float>(id: u32, r: &Row, cases: &[Row], sets: &[Row]) -> Result<
         16 | 17 => { let mut v=vec![u(n),u(a),d]; if id==17 {v.push(numeric(u64::try_from(g.len())?)?);} v.extend(g); if id==17 {v.extend(list(case.map_or("-",|c| get(c,"shift")),false)?);} v };
         35 | 37 => { let mut v=vec![u(num(r,"i")?),numeric(num(r,"m_max")?)?,d];v.extend(g);v };
         33 | 34 => { let w=list(get(r,"weights"),false)?;let n=num(r,"n_points")?; let mut v=vec![u(n),numeric(u64::try_from(if id==33 {w.len()} else {g.len()})?)?];if id==33 {v.push(numeric(n.min(1<<20))?);} else {v.extend(g);} v.extend(w);v };
-        23..=32 => discrepancy_args::<T>(id,r,sets)?;
         _ => return Err(format!("unmapped function {id}").into());
     })
 }
@@ -241,7 +228,7 @@ fn emit<T: Float>(
             (detail.code, field)
         }
     };
-    let precision = core::mem::size_of::<T>() * 8;
+    let precision = size_of::<T>() * 8;
     let hex = |s: &[f64]| {
         if s.is_empty() {
             "-".to_owned()
