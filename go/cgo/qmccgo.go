@@ -55,9 +55,7 @@ func ptr[T any](s []T) unsafe.Pointer {
 	return unsafe.Pointer(&s[0])
 }
 
-func numeric[T interface {
-	~float32 | ~float64 | ~uint64 | ~uint32
-}](fn unsafe.Pointer, shape C.int, a C.cg_args, names ...string) (T, error) {
+func numeric[T interface{ qmc.Float | uint64 | uint32 }](fn unsafe.Pointer, shape C.int, a C.cg_args, names ...string) (T, error) {
 	var result T
 	err := run(fn, shape, a, unsafe.Pointer(&result), names...)
 	return result, err
