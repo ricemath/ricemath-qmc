@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | Module ABI and 21 discrepancy, hash, lattice and Owen calls | Implemented |
 | 2 | Radical, Halton, permuted and Sobol numbered calls | Implemented |
-| 3 | JavaScript wrapper | Pending |
+| 3 | JavaScript wrapper | done |
 | 4 | Types and fixture replay in the gate | Pending |
 | 5 | Wrapper documentation and example | Pending |
 
@@ -100,3 +100,52 @@ Exact fractions return four u64 bit slots: num_lo, num_hi, den_lo, den_hi.
 | 42 | `lms_sobol_point` | n, seed, out_len | point[] |
 | 43 | `interlaced_sobol_point_u64` | n, alpha, out_len | u64[] |
 | 44 | `interlaced_sobol_point` | n, alpha, out_len | point[] |
+
+## JavaScript wrapper
+
+`wasm/js/qmc.js` is an ES module for Node 22 and browsers. It has no import, no `require` and no network
+access, and it computes nothing: every number comes from the module. `wasm/js/qmc.d.ts` holds the
+declarations and `wasm/js/package.json` names the package `@ricemath/qmc` (private).
+
+Exports:
+
+- `STATUS`: frozen object with the C kinds (`OK` 0, `INVALID_INPUT` 1, `LENGTH_MISMATCH` 2,
+  `NULL_POINTER` 3, `PANIC` 4, `UNKNOWN_ERROR` 5) and `BAD_CALL` 100.
+- `QmcError`: extends `Error`; members `status` (full code), `code` (kind name), `input` (the field of the
+  error record) and `reason`.
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It resolves to a
+  frozen object with exactly `version`, `exports`, `functionNames`, `f64` and `f32`. A function number is
+  the index of its name in `functionNames`.
+
+Each precision object (`f64`, `f32`) has `call(name, args)` and one camelCase member per function.
+`args` is the list of the member arguments in order. An unknown name throws `QmcError` with status 100 and
+makes no call. The members come from one table. A u64 argument is a `BigInt` or an integer number; a u64
+result is a `BigInt`. A list result is a frozen array. Calls 13 and 14 have no member.
+
+| Result | Value |
+|---|---|
+| `radicalInverseExact` | frozen `{ num_lo, num_hi, den_lo, den_hi }` of `BigInt` |
+| `cbcGenerator` | frozen `{ generator, criterion }` |
+
+Members (function name in snake case, as in the table above): `radicalInverse`, `vanDerCorput`,
+`unitFromU64`, `owenVanDerCorput`, `nthPrime`, `mix64`, `dimensionSeed`, `owenScrambleU64`, `haltonPoint`,
+`scrambledRadicalInverse`, `scrambledHaltonPoint`, `leapedHaltonPoint`, `owenSobolPoint`,
+`korobovGenerator`, `latticePoint`, `shiftedLatticePoint`, `sobolPoint`, `sobolPointU64`,
+`sobolPointU64With`, `sobolPointWith`, `sobolPointsWith`, the six `...DiscrepancySquared` functions,
+`weightedL2StarDiscrepancySquared`, `weightedCenteredDiscrepancySquared`, `starDiscrepancy1d`,
+`starDiscrepancy2d`, `cbcGenerator`, `latticeCriterion`, `embeddedLatticePoint`, `radicalInverseExact`,
+`embeddedLatticePointU64`, `permutedRadicalInverse`, `permutedHaltonPoint`, `digitalShiftSobolPoint`,
+`lmsSobolPointU64`, `lmsSobolPoint`, `interlacedSobolPointU64` and `interlacedSobolPoint`.
+
+```js
+import { readFileSync } from "node:fs";
+import { load, QmcError } from "./wasm/js/qmc.js";
+
+const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_qmc_wasm.wasm"));
+console.log(m.f64.vanDerCorput(5n), m.f64.haltonPoint(3n, 2));
+try {
+  m.f64.radicalInverse(1n, 1);
+} catch (e) {
+  if (e instanceof QmcError) console.log(e.status, e.code, e.input);
+}
+```
