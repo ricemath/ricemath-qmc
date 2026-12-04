@@ -101,12 +101,13 @@ func status(code C.int32_t, d *C.rm_qmc_error_detail, names ...string) error {
 // SobolTable owns immutable C directions for up to 64 dimensions. Construct before use.
 type SobolTable[T qmc.Float] struct {
 	data *C.rm_qmc_sobol_table
+	dim  int
 }
 
 // NewSobolTable creates a caller-owned C table for the requested dimension.
 func NewSobolTable[T qmc.Float](dim int) (*SobolTable[T], error) {
 	var d C.rm_qmc_error_detail
-	table := &SobolTable[T]{data: new(C.rm_qmc_sobol_table)}
+	table := &SobolTable[T]{data: new(C.rm_qmc_sobol_table), dim: dim}
 	err := status(C.rm_qmc_sobol_table_init(C.size_t(dim), table.data, &d), &d, "dim", "out")
 	if err != nil {
 		return nil, err
@@ -473,7 +474,7 @@ func SobolPointsWith(table *SobolTable[float64], start uint64, count int, out []
 	if err != nil {
 		return err
 	}
-	if count < 0 {
+	if count < 0 || count > int(^uint(0)>>1)/table.dim {
 		return &qmc.InvalidInputError{Name: "count", Reason: "count times dimension must fit in usize"}
 	}
 	return status(C.rm_qmc_sobol_points_with(ctable, C.uint64_t(start), C.size_t(count), (*C.double)(ptr(out)), C.size_t(len(out)), &d), &d, "table", "start", "count", "out", "out_len")
@@ -486,7 +487,7 @@ func SobolPointsWithF32(table *SobolTable[float32], start uint64, count int, out
 	if err != nil {
 		return err
 	}
-	if count < 0 {
+	if count < 0 || count > int(^uint(0)>>1)/table.dim {
 		return &qmc.InvalidInputError{Name: "count", Reason: "count times dimension must fit in usize"}
 	}
 	return status(C.rm_qmc_sobol_points_with_f32(ctable, C.uint64_t(start), C.size_t(count), (*C.float)(ptr(out)), C.size_t(len(out)), &d), &d, "table", "start", "count", "out", "out_len")

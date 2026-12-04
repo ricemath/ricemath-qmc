@@ -56,6 +56,7 @@ func checked[T any](t testing.TB, v T, err error) T {
 	}
 	return v
 }
+
 func read(t testing.TB, path string) *fixture.Table {
 	t.Helper()
 	v, err := fixture.Read("../../tests/" + path)
