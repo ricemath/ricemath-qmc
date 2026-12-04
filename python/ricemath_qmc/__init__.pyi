@@ -1,10 +1,9 @@
-"""Types of the public functions."""
+# Copyright (c) 2026 Kevin J. Rice
 
 import dataclasses
 from collections.abc import Sequence
 
 __version__: str
-__all__: list[str]
 
 @dataclasses.dataclass(frozen=True)
 class CbcGenerator:
@@ -40,16 +39,16 @@ class PanicError(QmcError, ArithmeticError): ...
 class UnknownError(QmcError, RuntimeError): ...
 
 def weighted_l2_star_discrepancy_squared(
-    points: Sequence[float], dim: int, weights: Sequence[float]
+    points: Sequence[float], dim: int, weights: Sequence[float],
 ) -> float: ...
 def weighted_l2_star_discrepancy_squared_f32(
-    points: Sequence[float], dim: int, weights: Sequence[float]
+    points: Sequence[float], dim: int, weights: Sequence[float],
 ) -> float: ...
 def weighted_centered_discrepancy_squared(
-    points: Sequence[float], dim: int, weights: Sequence[float]
+    points: Sequence[float], dim: int, weights: Sequence[float],
 ) -> float: ...
 def weighted_centered_discrepancy_squared_f32(
-    points: Sequence[float], dim: int, weights: Sequence[float]
+    points: Sequence[float], dim: int, weights: Sequence[float],
 ) -> float: ...
 def symmetric_discrepancy_squared(points: Sequence[float], dim: int) -> float: ...
 def symmetric_discrepancy_squared_f32(points: Sequence[float], dim: int) -> float: ...
@@ -73,29 +72,29 @@ def lattice_point(n: int, n_points: int, generator: Sequence[int], out: int) -> 
 def lattice_point_f32(n: int, n_points: int, generator: Sequence[int], out: int) -> list[float]: ...
 def korobov_generator(a: int, n_points: int, out: int) -> list[int]: ...
 def shifted_lattice_point(
-    n: int, n_points: int, generator: Sequence[int], shift: Sequence[float], out: int
+    n: int, n_points: int, generator: Sequence[int], shift: Sequence[float], out: int,
 ) -> list[float]: ...
 def shifted_lattice_point_f32(
-    n: int, n_points: int, generator: Sequence[int], shift: Sequence[float], out: int
+    n: int, n_points: int, generator: Sequence[int], shift: Sequence[float], out: int,
 ) -> list[float]: ...
 def cbc_generator(n_points: int, weights: Sequence[float], out: int, work: int) -> CbcGenerator: ...
 def cbc_generator_f32(
-    n_points: int, weights: Sequence[float], out: int, work: int
+    n_points: int, weights: Sequence[float], out: int, work: int,
 ) -> CbcGenerator: ...
 def lattice_criterion(
-    n_points: int, generator: Sequence[int], weights: Sequence[float]
+    n_points: int, generator: Sequence[int], weights: Sequence[float],
 ) -> float: ...
 def lattice_criterion_f32(
-    n_points: int, generator: Sequence[int], weights: Sequence[float]
+    n_points: int, generator: Sequence[int], weights: Sequence[float],
 ) -> float: ...
 def embedded_lattice_point(
-    i: int, m_max: int, generator: Sequence[int], out: int
+    i: int, m_max: int, generator: Sequence[int], out: int,
 ) -> list[float]: ...
 def embedded_lattice_point_f32(
-    i: int, m_max: int, generator: Sequence[int], out: int
+    i: int, m_max: int, generator: Sequence[int], out: int,
 ) -> list[float]: ...
 def embedded_lattice_point_u64(
-    i: int, m_max: int, generator: Sequence[int], out: int
+    i: int, m_max: int, generator: Sequence[int], out: int,
 ) -> list[int]: ...
 def owen_scramble_u64(x: int, seed: int) -> int: ...
 def owen_van_der_corput(n: int, seed: int) -> float: ...

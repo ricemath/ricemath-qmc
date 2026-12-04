@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """ricemath_qmc: ctypes bindings over the C library of the QMC crate."""
 
 from . import _functions
@@ -15,15 +16,17 @@ from ._native import LibraryNotFoundError
 
 globals().update(_functions.FUNCTIONS)
 __version__ = _functions.VERSION
-__all__ = [
-    "CbcGenerator",
-    "InvalidInputError",
-    "Kind",
-    "LengthMismatchError",
-    "LibraryNotFoundError",
-    "NullPointerError",
-    "PanicError",
-    "QmcError",
-    "UnknownError",
-    *_functions.FUNCTIONS,
-]
+__all__ = sorted(
+    {
+        "CbcGenerator",
+        "InvalidInputError",
+        "Kind",
+        "LengthMismatchError",
+        "LibraryNotFoundError",
+        "NullPointerError",
+        "PanicError",
+        "QmcError",
+        "UnknownError",
+    }
+    | set(_functions.FUNCTIONS),
+)

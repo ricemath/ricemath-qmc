@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Errors raised for the status codes of the C library."""
 
 import ctypes
@@ -5,6 +6,7 @@ import enum
 
 from ._native import Detail
 
+_POSITION_BASE = 256
 _FIELDS = (
     (1, "expected"),
     (2, "found"),
@@ -34,7 +36,7 @@ class QmcError(Exception):
         self.kind_name = kind_name
         self.name = detail.field.decode("utf-8", "replace")
         self.reason = detail.reason.decode("utf-8", "replace")
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >= _POSITION_BASE else None
         for bit, field in _FIELDS:
             setattr(self, field, getattr(detail, field) if detail.set & bit else None)
         super().__init__(f"{kind_name}: {self.name}: {self.reason}")
