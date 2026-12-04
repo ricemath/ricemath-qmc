@@ -43,7 +43,7 @@ fn list(s: &str, bits: bool) -> Result<Vec<f64>> {
 }
 // The wire schema keeps each scalar route next to its function numbers.
 macro_rules! wire_match {
-    ($id:expr; $($pattern:pat => $body:expr;)*) => { match $id { $($pattern => $body,)* } };
+    ($id:expr; $($pattern:pat $(if $guard:expr)? => $body:expr;)*) => { match $id { $($pattern $(if $guard)? => $body,)* } };
 }
 fn generated<T: Float>(set: &str, n: u64, dim: usize) -> Result<Vec<f64>> {
     let mut out = vec![T::ZERO; usize::try_from(n)? * dim];
@@ -191,10 +191,10 @@ fn emit<T: Float>(
     let mut out = Vec::new();
     let key: Vec<_> = args.iter().map(|x| x.to_bits()).collect();
     let cached = LAST.with(|c| {
-        c.borrow()
-            .as_ref()
-            .filter(|(n, k, _)| *n == id && *k == key)
-            .map(|(_, _, v)| v.clone())
+        wire_match! { &*c.borrow();
+            Some((n,k,v)) if *n==id && *k==key => Some(v.clone());
+            _ => None;
+        }
     });
     let result = if let Some(v) = cached {
         out = v;
@@ -202,31 +202,16 @@ fn emit<T: Float>(
     } else {
         call::<T>(id, args, &mut out)
     };
-    let (status, field) = match result {
-        Ok(()) => {
-            assert!(want.is_none(), "{case}: expected {want:?}");
-            LAST.with(|c| *c.borrow_mut() = Some((id, key, out.clone())));
-            (0, "-")
-        }
-        Err(Fault::BadCall(reason)) => return Err(format!("{case}: BadCall {id}: {reason}").into()),
+    let (status, field) = wire_match! { result;
+        Ok(()) => { assert!(want.is_none(),"{case}: expected {want:?}"); LAST.with(|c| *c.borrow_mut()=Some((id,key,out.clone()))); (0,"-") };
+        Err(Fault::BadCall(reason)) => return Err(format!("{case}: BadCall {id}: {reason}").into());
         Err(Fault::Core(f)) => {
-            let detail = f.detail();
-            let actual = detail
-                .field
-                .iter()
-                .map(|x| x.to_ne_bytes()[0])
-                .take_while(|x| *x != 0)
-                .collect::<Vec<_>>();
-            let (kind, field) = want.ok_or_else(|| format!("{case}: unexpected {f:?}"))?;
-            assert!(
-                actual == field.as_bytes()
-                    && (kind == "either"
-                        || detail.code % 256 == if kind == "length" { 2 } else { 1 }),
-                "{case}: expected {want:?}, got {f:?}"
-            );
-            out.clear();
-            (detail.code, field)
-        }
+            let detail=f.detail();
+            let actual=detail.field.iter().map(|x|x.to_ne_bytes()[0]).take_while(|x|*x!=0).collect::<Vec<_>>();
+            let (kind,field)=want.ok_or_else(||format!("{case}: unexpected {f:?}"))?;
+            assert!(actual==field.as_bytes() && (kind=="either" || detail.code%256==if kind=="length" {2} else {1}),"{case}: expected {want:?}, got {f:?}");
+            out.clear(); (detail.code,field)
+        };
     };
     let precision = size_of::<T>() * 8;
     let hex = |s: &[f64]| {
