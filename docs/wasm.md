@@ -152,17 +152,15 @@ try {
 
 ## Tests and proof of equal bits
 
-Run `nice -n 10 tools/gate.sh`. With Node and `wasm32-unknown-unknown` installed, the gate builds
-and copies the module to `target/wasm/`, checks its declarations, and replays the native result stream.
-Missing Node or target prints `SKIPPED:`. The type check compares value exports in both directions,
-the `Functions` members against both precision objects, and the private package's lack of dependencies.
+Run `nice -n 10 tools/gate.sh`. With Node and `wasm32-unknown-unknown`, it builds and copies the module
+into `target/wasm/`; otherwise the step prints `SKIPPED:`. The type check compares value exports and
+`Functions` members in both directions, and checks that the package is private with no dependencies.
 
-`wasm/examples/fixture_results.rs` includes all 25 TSV files in `tests/fixtures/` and `tests/data/`.
-Each source row produces an `R` line; cases and sets are also exercised as lattice and discrepancy inputs.
-Extra lines cover reusable Sobol tables, batches and embedded integer results. Identical successful native calls within each fixture file reuse their result. Each line contains tab-separated marker, precision, function
-number, source row, argument bits, result bits, status and detail field (`-` means empty).
-Slots are comma-separated 16-digit hex values; f32 results are widened to f64. `END <count>` terminates it.
-The Node replay compares every line including NaN payloads, status and field; it caches identical successful
-wire calls per source file to keep tests under one minute. It
-requires every function number and the exact count, then compares three named members with wrapper `call`.
-It checks the module has no imports and prints at most 20 differences before failing.
+The native example includes all 25 TSV files under `tests/fixtures/` and `tests/data/`, with an `R` line
+per row. Cases and sets also supply lattice and discrepancy calls; extra lines cover tables and integers.
+Tab-separated fields are `R`, precision, function number, source row, arguments, results, status and field.
+Slots are comma-separated 16-digit hex values (`-` means empty); f32 results widen to f64. `END <count>`
+terminates the stream. Both scripts reuse successful identical calls per file to keep tests under a minute.
+Node compares every line's bits (including NaN payloads), status and field, requires all function numbers
+and the exact count, rejects module imports, and prints at most 20 differences. It also compares three
+named members against wrapper `call`. The native command uses an optimized development build.
