@@ -286,10 +286,10 @@ Intel Xeon E5-2650 v4 @ 2.20GHz:
 
 | Benchmark | ns/op |
 |---|---:|
-| WeightedL2StarDiscrepancySquaredGo | 1374 |
-| WeightedL2StarDiscrepancySquaredCgo | 22549 |
-| SobolPointU64Go | 540 |
-| SobolPointU64Cgo | 15241 |
+| WeightedL2StarDiscrepancySquaredGo | 2459 |
+| WeightedL2StarDiscrepancySquaredCgo | 41070 |
+| SobolPointU64Go | 1188 |
+| SobolPointU64Cgo | 21146 |
 
 The weighted benchmark uses the first valid row in
 `tests/data/weighted_discrepancy.tsv`; the fixed-point Sobol benchmark uses
