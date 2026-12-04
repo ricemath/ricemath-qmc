@@ -6,3 +6,4 @@ Read replay dispatch and Python signatures; gate currently has no Python step, s
 Added the replay table and importable decoding/comparison helpers; the initial pytest run fails as required with RICEMATH_QMC_RESULTS named when unset. Building the core replay input next.
 Ruff lint and formatting pass. Generated Rust replay input and started all Python tests plus the gate; existing part 1 tests show failures, awaiting the full replay result before diagnosing scope.
 The complete Python run exposes failures and replay runtime needs attention. Checking input size and reducing coverage-only parsing while keeping every replay call.
+First complete Python run: 115 passed, 5 failed in 53.68 s, including missing hammersley_point in the package and four existing part 1 assertion failures. Replay now accumulates missing-function diagnostics and uses the reference JavaScript's per-source successful-call cache; errors always call again.
