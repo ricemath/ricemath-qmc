@@ -4,3 +4,5 @@ Add a runnable Node example and compare its output with the document in the gate
 Verify the changed-output failure, restore the document, and run the project gate.
 The launcher owns commits; record validation and any limits here for its commit message.
 Added the gate comparison first and confirmed it fails while example.mjs is absent; implementing the five-call example and documentation next.
+Example comparison and syntax checks pass. Mutation check: changed documented vanDerCorput output from 0.625 to 0.626; the gate example step failed with diff exit 1, then restored the block and confirmed success. Include this try in the launcher commit message.
+Full gate is running; prerequisite tests, fixture manifest, specs, function documentation and formatting have passed. The launcher has already snapshotted the task edits; reviewing against the earlier base next.
