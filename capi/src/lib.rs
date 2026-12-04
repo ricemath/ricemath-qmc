@@ -744,6 +744,7 @@ pub unsafe extern "C" fn rm_qmc_radical_inverse_exact(
         detail,
     )
 }
+buffer_fn!("Write embedded lattice numerators.", rm_qmc_embedded_lattice_point_u64, ricemath_qmc::lattice::embedded_lattice_point_u64, (i: u64, m_max: u32, generator: *const u64, generator_len: usize, out: *mut u64, out_len: usize), (read generator generator_len, write out out_len), (i, m_max, generator, out), ());
 #[cfg(test)]
 mod tests {
     use super::*;
