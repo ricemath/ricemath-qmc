@@ -5,7 +5,7 @@
 | Part | Content | Status |
 |---|---|---|
 | 1 | Module ABI and 21 discrepancy, hash, lattice and Owen calls | Implemented |
-| 2 | Remaining numbered calls | Pending |
+| 2 | Radical, Halton, permuted and Sobol numbered calls | Implemented |
 | 3 | JavaScript wrapper | Pending |
 | 4 | Types and fixture replay in the gate | Pending |
 | 5 | Wrapper documentation and example | Pending |
@@ -22,7 +22,7 @@ All addresses and counts are u32; addresses are byte offsets into exported `memo
 | `rm_qmc_wasm_call`, `rm_qmc_wasm_call_f32` | function number | i32 status |
 | `rm_qmc_wasm_result_ptr`, `rm_qmc_wasm_result_len` | none | Result address, slot count |
 | `rm_qmc_wasm_error_ptr` | none | Error record address |
-| `rm_qmc_wasm_function_count` | none | 43 |
+| `rm_qmc_wasm_function_count` | none | 45 |
 | `rm_qmc_wasm_function_name` | function number | Static C string address; zero for unknown |
 | `rm_qmc_wasm_status_name` | status | Static C string address |
 | `rm_qmc_wasm_version` | none | Static C string address |
@@ -47,36 +47,37 @@ code i32 at 0, set u32 at 4, expected/found/index u64 at 8/16/24,
 expected_value/found_value f64 at 32/40, field UTF-8 bytes[32] at 48,
 and reason UTF-8 bytes[128] at 80. Numeric flags and encoding match the C library.
 
-Function numbers follow first C source exports, ignoring f32 duplicates, code helpers
-and table initialization (part 2 will construct tables for its calls). The last five
-names reserve part 2 exports; interlaced Sobol additions after the pinned API are excluded.
-Names omit `rm_qmc_`. Pending calls return 100.
+Function numbers 0 through 42 preserve the original API; interlaced Sobol calls
+are appended at 43 and 44. Names omit `rm_qmc_`. Calls 13 and 14 remain pending.
+Table calls construct a fresh `SobolTable<64>` with the supplied dimension (1 to 64);
+point output lengths may select a nonempty prefix, and batches require count times dim.
+Exact fractions return four u64 bit slots: num_lo, num_hi, den_lo, den_hi.
 
 | Number | Function | Argument slots | Result slots |
 |---|---|---|---|
-| 0 | `radical_inverse` | Pending part 2 | Pending |
-| 1 | `van_der_corput` | Pending part 2 | Pending |
-| 2 | `unit_from_u64` | Pending part 2 | Pending |
+| 0 | `radical_inverse` | n, base | value |
+| 1 | `van_der_corput` | n | value |
+| 2 | `unit_from_u64` | x | value |
 | 3 | `owen_van_der_corput` | n, seed | value |
-| 4 | `nth_prime` | Pending part 2 | Pending |
+| 4 | `nth_prime` | j | prime (numeric u32) |
 | 5 | `mix64` | x | u64 |
 | 6 | `dimension_seed` | seed, j | u64 |
 | 7 | `owen_scramble_u64` | x, seed | u64 |
-| 8 | `halton_point` | Pending part 2 | Pending |
-| 9 | `scrambled_radical_inverse` | Pending part 2 | Pending |
-| 10 | `scrambled_halton_point` | Pending part 2 | Pending |
-| 11 | `leaped_halton_point` | Pending part 2 | Pending |
-| 12 | `owen_sobol_point` | Pending part 2 | Pending |
+| 8 | `halton_point` | n, out_len | point[] |
+| 9 | `scrambled_radical_inverse` | n, base, seed | value |
+| 10 | `scrambled_halton_point` | n, seed, out_len | point[] |
+| 11 | `leaped_halton_point` | n, leap, out_len | point[] |
+| 12 | `owen_sobol_point` | n, seed, out_len | point[] |
 | 13 | `hammersley_point` | Pending part 2 | Pending |
 | 14 | `halton_points` | Pending part 2 | Pending |
 | 15 | `korobov_generator` | a, n_points, out_len | u64[] |
 | 16 | `lattice_point` | n, n_points, out_len, generator… | point[] |
 | 17 | `shifted_lattice_point` | n, n_points, out_len, generator_len, generator…, shift… | point[] |
-| 18 | `sobol_point` | Pending part 2 | Pending |
-| 19 | `sobol_point_u64` | Pending part 2 | Pending |
-| 20 | `sobol_point_u64_with` | Pending part 2 | Pending |
-| 21 | `sobol_point_with` | Pending part 2 | Pending |
-| 22 | `sobol_points_with` | Pending part 2 | Pending |
+| 18 | `sobol_point` | n, out_len | point[] |
+| 19 | `sobol_point_u64` | n, out_len | u64[] |
+| 20 | `sobol_point_u64_with` | dim, n, out_len | u64[] |
+| 21 | `sobol_point_with` | dim, n, out_len | point[] |
+| 22 | `sobol_points_with` | dim, start, count, out_len | point[] |
 | 23 | `l2_star_discrepancy_squared` | dim, points… | value |
 | 24 | `centered_discrepancy_squared` | dim, points… | value |
 | 25 | `wrap_around_discrepancy_squared` | dim, points… | value |
@@ -90,10 +91,12 @@ Names omit `rm_qmc_`. Pending calls return 100.
 | 33 | `cbc_generator` | n_points, out_len, work_len, weights… | generator u64[], criterion |
 | 34 | `lattice_criterion` | n_points, generator_len, generator…, weights… | value |
 | 35 | `embedded_lattice_point` | i, m_max, out_len, generator… | point[] |
-| 36 | `radical_inverse_exact` | Pending part 2 | Pending |
+| 36 | `radical_inverse_exact` | n, base | num_lo, num_hi, den_lo, den_hi (u64) |
 | 37 | `embedded_lattice_point_u64` | i, m_max, out_len, generator… | u64[] |
-| 38 | `permuted_radical_inverse` | Pending part 2 | Pending |
-| 39 | `permuted_halton_point` | Pending part 2 | Pending |
-| 40 | `digital_shift_sobol_point` | Pending part 2 | Pending |
-| 41 | `lms_sobol_point_u64` | Pending part 2 | Pending |
-| 42 | `lms_sobol_point` | Pending part 2 | Pending |
+| 38 | `permuted_radical_inverse` | n, base, seed | value |
+| 39 | `permuted_halton_point` | n, seed, out_len | point[] |
+| 40 | `digital_shift_sobol_point` | n, seed, out_len | point[] |
+| 41 | `lms_sobol_point_u64` | n, seed, out_len | u64[] |
+| 42 | `lms_sobol_point` | n, seed, out_len | point[] |
+| 43 | `interlaced_sobol_point_u64` | n, alpha, out_len | u64[] |
+| 44 | `interlaced_sobol_point` | n, alpha, out_len | point[] |

@@ -156,6 +156,22 @@ return a status code. The full declarations are in
 | discrepancy | `rm_qmc_star_discrepancy_1d_f32` | `const float *points, size_t points_len, float *work, size_t work_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | discrepancy | `rm_qmc_star_discrepancy_2d` | `const double *points, size_t points_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | discrepancy | `rm_qmc_star_discrepancy_2d_f32` | `const float *points, size_t points_len, float *work, size_t work_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| permuted | `rm_qmc_permuted_radical_inverse` | `uint64_t n, uint32_t base, uint64_t seed, double *out, rm_qmc_error_detail *detail` | `out`: double value |
+| permuted | `rm_qmc_permuted_radical_inverse_f32` | `uint64_t n, uint32_t base, uint64_t seed, float *out, rm_qmc_error_detail *detail` | `out`: float value |
+| permuted | `rm_qmc_permuted_halton_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
+| permuted | `rm_qmc_permuted_halton_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
+| owen_sobol | `rm_qmc_digital_shift_sobol_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
+| owen_sobol | `rm_qmc_digital_shift_sobol_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
+| owen_sobol | `rm_qmc_lms_sobol_point_u64` | `uint64_t n, uint64_t seed, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array |
+| owen_sobol | `rm_qmc_lms_sobol_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
+| owen_sobol | `rm_qmc_lms_sobol_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
+| sobol | `rm_qmc_interlaced_sobol_point_u64` | `uint64_t n, uint32_t alpha, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array |
+| sobol | `rm_qmc_interlaced_sobol_point` | `uint64_t n, uint32_t alpha, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
+| sobol | `rm_qmc_interlaced_sobol_point_f32` | `uint64_t n, uint32_t alpha, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
+
+Permuted Halton supports at most 54 coordinates; its radical inverse accepts the first
+54 prime bases. Digital shift and LMS use the core hash rules. Interlacing accepts
+alpha 1 through 4 and at most floor(1000 / alpha) coordinates.
 
 ## Status codes
 
