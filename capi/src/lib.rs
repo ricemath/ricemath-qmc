@@ -744,7 +744,7 @@ pub unsafe extern "C" fn rm_qmc_radical_inverse_exact(
         detail,
     )
 }
-buffer_fn!("Write embedded lattice numerators.", rm_qmc_embedded_lattice_point_u64, ricemath_qmc::lattice::embedded_lattice_point_u64, (i: u64, m_max: u32, generator: *const u64, generator_len: usize, out: *mut u64, out_len: usize), (read generator generator_len, write out out_len), (i, m_max, generator, out), ());
+buffer_fn!("Write embedded lattice integer numerators.", rm_qmc_embedded_lattice_point_u64, ricemath_qmc::lattice::embedded_lattice_point_u64, (i: u64, m_max: u32, generator: *const u64, generator_len: usize, out: *mut u64, out_len: usize), (read generator generator_len, write out out_len), (i, m_max, generator, out), ());
 float_fn!("Call core `permuted_radical_inverse` with caller-owned output.", rm_qmc_permuted_radical_inverse, rm_qmc_permuted_radical_inverse_f32, ricemath_qmc::permuted::permuted_radical_inverse, (n: u64, base: u32, seed: u64));
 float_point!("Call core `permuted_halton_point` with caller-owned output.", rm_qmc_permuted_halton_point, rm_qmc_permuted_halton_point_f32, ricemath_qmc::permuted::permuted_halton_point, (n: u64, seed: u64));
 float_point!("Call core `digital_shift_sobol_point` with caller-owned output.", rm_qmc_digital_shift_sobol_point, rm_qmc_digital_shift_sobol_point_f32, ricemath_qmc::owen_sobol::digital_shift_sobol_point, (n: u64, seed: u64));
@@ -799,6 +799,87 @@ mod tests {
             assert_eq!(d.code, $null);
             check_text(&d.field, $output);
         }};
+    }
+    macro_rules! new_bits {
+        (u64, $v:expr) => {
+            $v
+        };
+        ($t:ident, $v:expr) => {
+            $v.map(<$t>::to_bits)
+        };
+    }
+    // Given valid core inputs, C outputs match bits; rejected calls preserve storage.
+    macro_rules! new_point_case {
+        ($t:ident, $c:ident, $core:path, ($($arg:expr),*), ($($bad:expr),*), $len:expr, $code:expr, $field:literal) => {{
+            let mut expected = [<$t>::default(); 2];
+            $core($($arg,)* &mut expected).unwrap();
+            let mut out = [<$t>::default(); 2];
+            status!($c($($arg,)* out.as_mut_ptr(), 2) => 0);
+            assert_eq!(new_bits!($t, out), new_bits!($t, expected));
+            let marker = out;
+            let mut d = dirty_detail();
+            // SAFETY: output and detail are disjoint aligned local storage.
+            assert_eq!(unsafe { $c($($bad,)* out.as_mut_ptr(), $len, &raw mut d) }, $code);
+            assert_eq!(d.code, $code);
+            check_text(&d.field, $field);
+            assert_eq!(new_bits!($t, out), new_bits!($t, marker));
+            // SAFETY: null output is rejected before use; detail is exclusive local storage.
+            assert_eq!(unsafe { $c($($arg,)* ptr::null_mut(), 2, &raw mut d) }, 771);
+            assert_eq!(d.code, 771);
+            check_text(&d.field, "out");
+        }};
+    }
+    macro_rules! new_float_tests {
+        ($name:ident, $t:ident, $rad:ident, $halton:ident, $shift:ident, $lms:ident, $inter:ident) => {
+            #[test]
+            fn $name() {
+                use ricemath_qmc::{owen_sobol as o, permuted as p, sobol as s};
+                buffer_case! { $t, $rad, (0, 2, 0), p::permuted_radical_inverse::<$t>(0, 2, 0), (0, 1, 0), 513, "base", 1027, "out" };
+                new_point_case! { $t, $halton, p::permuted_halton_point, (0, 0), (0, 0), 0, 769, "out" };
+                new_point_case! { $t, $shift, o::digital_shift_sobol_point, (0, 0), (0, 0), 0, 769, "out" };
+                new_point_case! { $t, $lms, o::lms_sobol_point, (0, 0), (0, 0), 0, 769, "out" };
+                new_point_case! { $t, $inter, s::interlaced_sobol_point, (1, 2), (1, 0), 2, 513, "alpha" };
+            }
+        };
+    }
+    new_float_tests! { new_exports_f64, f64, rm_qmc_permuted_radical_inverse, rm_qmc_permuted_halton_point, rm_qmc_digital_shift_sobol_point, rm_qmc_lms_sobol_point, rm_qmc_interlaced_sobol_point }
+    new_float_tests! { new_exports_f32, f32, rm_qmc_permuted_radical_inverse_f32, rm_qmc_permuted_halton_point_f32, rm_qmc_digital_shift_sobol_point_f32, rm_qmc_lms_sobol_point_f32, rm_qmc_interlaced_sobol_point_f32 }
+    #[test]
+    fn new_exports_u64() {
+        use ricemath_qmc::{owen_sobol as o, sobol as s};
+        new_point_case! { u64, rm_qmc_lms_sobol_point_u64, o::lms_sobol_point_u64, (0, 0), (0, 0), 0, 769, "out" };
+        new_point_case! { u64, rm_qmc_interlaced_sobol_point_u64, s::interlaced_sobol_point_u64, (1, 2), (1, 0), 2, 513, "alpha" };
+    }
+    #[test]
+    fn new_embedded_integer() {
+        use ricemath_qmc::lattice as l;
+        let g = [1, 3];
+        let mut expected = [0; 2];
+        l::embedded_lattice_point_u64(2, 5, &g, &mut expected).unwrap();
+        let mut out = [0; 2];
+        status!(rm_qmc_embedded_lattice_point_u64(2, 5, g.as_ptr(), 2, out.as_mut_ptr(), 2) => 0);
+        assert_eq!(out, expected);
+        let mut d = dirty_detail();
+        let code =
+            // SAFETY: input, output and detail are disjoint local storage.
+            unsafe {
+                rm_qmc_embedded_lattice_point_u64(
+                    2,
+                    0,
+                    g.as_ptr(),
+                    2,
+                    out.as_mut_ptr(),
+                    2,
+                    &raw mut d,
+                )
+            };
+        assert_eq!(code, 513);
+        assert_eq!(d.code, 513);
+        check_text(&d.field, "m_max");
+        assert_eq!(out, expected);
+        status!(rm_qmc_embedded_lattice_point_u64(2, 5, g.as_ptr(), 2, ptr::null_mut(), 2) => 1283);
+        status!(rm_qmc_embedded_lattice_point_u64(2, 5, ptr::null(), 2, out.as_mut_ptr(), 2) => 771);
+        assert_eq!(out, expected);
     }
     macro_rules! buffer_tests {
         ($test:ident, $t:ty; $wl:ident, $wc:ident, $sy:ident, $un:ident, $s1:ident, $s2:ident, $cbc:ident, $criterion:ident, $embedded:ident) => {

@@ -55,7 +55,8 @@ Rust functions. The three code/version helpers return values directly.
 
 `RM_QMC_MAX_DIMENSION` is 1000. Point coordinates are dimensionless and in
 `[0, 1)`, truncated from exact fractions. Fixed-point `uint64_t` coordinates
-represent the integer divided by `2^64`. Functions ending in `_squared` return
+represent the integer divided by `2^64`, except embedded lattice numerators,
+whose denominator is `2^m_max`. Functions ending in `_squared` return
 the square; star discrepancy returns the discrepancy itself. Discrepancies
 accept coordinates in `[0, 1]`, and have no dimension or point-count cap.
 
@@ -135,7 +136,7 @@ return a status code. The full declarations are in
 | lattice | `rm_qmc_lattice_criterion_f32` | `uint64_t n_points, const uint64_t *generator, size_t generator_len, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | lattice | `rm_qmc_embedded_lattice_point` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: point coordinates |
 | lattice | `rm_qmc_embedded_lattice_point_f32` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: point coordinates |
-| lattice | `rm_qmc_embedded_lattice_point_u64` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: numerators with denominator `2^m_max` |
+| lattice | `rm_qmc_embedded_lattice_point_u64` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array of numerators with denominator `2^m_max` |
 | sobol | `rm_qmc_sobol_point` | `uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
 | sobol | `rm_qmc_sobol_point_f32` | `uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | sobol | `rm_qmc_sobol_point_u64` | `uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array |
