@@ -8,7 +8,7 @@ use warnings;
 use FFI::Platypus::Record;
 
 sub initialize {
-    record_layout_1(
+    return record_layout_1(
         qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
             double expected_value double found_value string(32) field string(128) reason)
     );
