@@ -143,14 +143,14 @@ return a status code. The full declarations are in
 | discrepancy | `rm_qmc_wrap_around_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail` | `out`: float value |
 | discrepancy | `rm_qmc_mixture_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail` | `out`: double value |
 | discrepancy | `rm_qmc_mixture_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail` | `out`: float value |
-| discrepancy | `rm_qmc_weighted_l2_star_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, const double *weights, size_t weights_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
-| discrepancy | `rm_qmc_weighted_l2_star_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
-| discrepancy | `rm_qmc_weighted_centered_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, const double *weights, size_t weights_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
-| discrepancy | `rm_qmc_weighted_centered_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | discrepancy | `rm_qmc_symmetric_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | discrepancy | `rm_qmc_symmetric_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | discrepancy | `rm_qmc_unanchored_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | discrepancy | `rm_qmc_unanchored_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_weighted_l2_star_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, const double *weights, size_t weights_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_weighted_l2_star_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_weighted_centered_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, const double *weights, size_t weights_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_weighted_centered_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | discrepancy | `rm_qmc_star_discrepancy_1d` | `const double *points, size_t points_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | discrepancy | `rm_qmc_star_discrepancy_1d_f32` | `const float *points, size_t points_len, float *work, size_t work_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | discrepancy | `rm_qmc_star_discrepancy_2d` | `const double *points, size_t points_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
