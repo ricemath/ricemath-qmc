@@ -24,3 +24,4 @@ Go race tests remain active without reported errors. Rechecked the final base di
 - 2026-12-04T19:08:36Z launcher: no commit for 60 s; 1084 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-deabcda32ca94e009acc06ee55fa247b.md, tools/gate.sh, wasm/js/example.mjs.
 The full gate is still in the existing Go race-test step; no failure output has appeared. Continuing the authorized gate run without changing task files.
 Go race tests and benchmarks passed. Gate is performing Go cross builds before the C documentation example and WebAssembly types/replay/example checks.
+Go cross builds and both C documentation-example comparisons passed. WebAssembly build and type checks passed; native fixture generation/replay is active ahead of the new example comparison.
