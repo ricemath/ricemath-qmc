@@ -47,6 +47,8 @@ const TABLE = [
   ["scrambledHaltonPoint", "scrambled_halton_point", "n:u,seed:u,outLen:i", "P"],
   ["leapedHaltonPoint", "leaped_halton_point", "n:u,leap:u,outLen:i", "P"],
   ["owenSobolPoint", "owen_sobol_point", "n:u,seed:u,outLen:i", "P"],
+  ["hammersleyPoint", "hammersley_point", "i:u,nPoints:u,outLen:i", "P"],
+  ["haltonPoints", "halton_points", "start:u,dim:i,outLen:i", "P"],
   ["korobovGenerator", "korobov_generator", "a:u,nPoints:u,outLen:i", "U"],
   ["latticePoint", "lattice_point", "n:u,nPoints:u,outLen:i,generator:U", "P"],
   ["shiftedLatticePoint", "shifted_lattice_point", "n:u,nPoints:u,outLen:i,#generator,generator:U,shift:F", "P"],
