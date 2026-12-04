@@ -1,0 +1,37 @@
+Previously not caught: 2; killed by this row: 0; equivalent: 2.
+
+Locations refer to `capi/src/lib.rs` at the start of this row.
+
+| Location | Mutation | Checkable reason |
+|---|---|---|
+| `fraction_value`, line 201, column 30 | Numerator `\|` to `^` | Equivalent: `num_lo` converts from `u64` into bits 0–63 of `u128`, while `num_hi` converts from `u64` and shifts into bits 64–127, so the operands never share a set bit and OR equals XOR for every input. |
+| `fraction_value`, line 202, column 30 | Denominator `\|` to `^` | Equivalent: `den_lo` converts from `u64` into bits 0–63 of `u128`, while `den_hi` converts from `u64` and shifts into bits 64–127, so the operands never share a set bit and OR equals XOR for every input. |
+
+These identities hold for every combination of the four C integer halves,
+including zero and `u64::MAX`; no test can kill either mutation.
+No new test is needed for an equivalent mutation. Existing coverage in
+`capi/tests/mutants_1_fraction_value.rs` compares exported fractions and their
+reconstruction against `ricemath_qmc::radical_inverse_exact`, including a high
+numerator and a denominator of `2^64`.
+
+## Timeout
+
+At `copy_text`, line 125, column 13, changing `len -= 1` to `len /= 1`
+removes progress whenever the selected length splits a UTF-8 character:
+`len` stays constant and `is_char_boundary(len)` stays false, with no
+iteration limit or other exit. The real loop strictly decreases `len` and
+must stop at a character boundary, at latest zero, within its initial
+length in iterations. This is a fault of the mutation, not the real code.
+No production change is made.
+
+Existing `tests::copy_text_empty_and_short_zeroed_buffers` in
+`capi/src/lib.rs` exercises a two-byte buffer with `"é"`, where the initial
+length is one, and
+`detail_text_truncates_before_split_utf8_and_keeps_final_nul` in
+`capi/tests/mutants_1_fraction_value.rs` exercises the actual detail capacities.
+The mutation runner must enforce a timeout for this nonterminating mutant;
+the unmutated tests finish in less than a second.
+
+## Verification
+
+Verification results will be recorded after the mutation and gate runs.
