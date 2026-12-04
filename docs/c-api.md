@@ -55,7 +55,8 @@ Rust functions. The three code/version helpers return values directly.
 
 `RM_QMC_MAX_DIMENSION` is 1000. Point coordinates are dimensionless and in
 `[0, 1)`, truncated from exact fractions. Fixed-point `uint64_t` coordinates
-represent the integer divided by `2^64`. Functions ending in `_squared` return
+represent the integer divided by `2^64`, except embedded lattice numerators,
+whose denominator is `2^m_max`. Functions ending in `_squared` return
 the square; star discrepancy returns the discrepancy itself. Discrepancies
 accept coordinates in `[0, 1]`, and have no dimension or point-count cap.
 
