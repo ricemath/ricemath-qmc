@@ -16,7 +16,10 @@ sub initialize {
 
 package Math::RiceMath::Qmc::FFI::Fraction;
 use FFI::Platypus::Record;
-sub initialize { record_layout_1(qw(uint64 num_lo uint64 num_hi uint64 den_lo uint64 den_hi)); }
+
+sub initialize {
+    return record_layout_1(qw(uint64 num_lo uint64 num_hi uint64 den_lo uint64 den_hi));
+}
 
 package Math::RiceMath::Qmc::FFI;
 use Carp qw(croak);
