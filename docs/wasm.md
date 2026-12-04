@@ -39,7 +39,7 @@ The table gives the wire order: scalar controls precede slices, `…` means the 
 and a length prefix separates adjacent slices. Scratch and output buffers are allocated
 internally; only meaningful outputs are returned. CBC returns its generator then criterion.
 
-Status is 0 on success, the [C error code](c-api.md#error-codes) on core failure,
+Status is 0 on success, the [C error code](c-api.md) on core failure,
 or 100 (`bad_call`) for malformed counts, unknown/unavailable calls or oversized lists.
 Failures empty the result list. Successful calls clear the error record.
 The error record is the C `rm_qmc_error_detail`: 208 bytes, alignment 8;
