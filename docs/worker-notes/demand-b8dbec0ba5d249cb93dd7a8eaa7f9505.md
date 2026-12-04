@@ -6,3 +6,4 @@ Confirmed all eight core signatures and existing error/pointer macros; integer-o
 New unit tests failed on missing exports before implementation, then all three typed groups passed after adding wrappers. Header regenerated without generator changes; adding replay and C smoke coverage next.
 Added all eight APIs to replay coverage, including embedded integer numerators from the embedded fixture inputs. C smoke references were extracted from generated tables; documentation lists all 13 new symbols. Focused full-package tests and gate are running.
 First gate found a replay helper above the 80-line clippy limit and a missing semicolon. Split out embedded-integer replay and fixed the semicolon without lint exceptions; rerunning the gate.
+Split integer tests to meet cognitive-complexity limits and moved the unsafe-call safety comment onto the formatted operation. Existing package replay includes expensive CBC cases; new export unit tests remain fast.
