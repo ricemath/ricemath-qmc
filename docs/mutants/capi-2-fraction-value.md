@@ -34,4 +34,24 @@ the unmutated tests finish in less than a second.
 
 ## Verification
 
-Verification results will be recorded after the mutation and gate runs.
+Using cargo-mutants 27.1.0, the first debug full-suite attempt found 74
+candidates but stopped when its unmodified fixture replay exceeded the
+120-second test deadline; it did not test any mutations. The retry uses
+`--profile release --timeout 120` and retains the full C test suite.
+Both this route and an additional unit/regression route reproduce the
+`copy_text` division timeout.
+
+The additional route selects all 74 candidates with:
+
+```sh
+CARGO_NET_OFFLINE=true nice -n 10 cargo mutants \
+  -p ricemath-qmc-capi -f capi/src/lib.rs --no-shuffle \
+  -j 2 --jobserver-tasks 2 --timeout 30 \
+  -o target/mutants-capi-2-regression -- --lib --test mutants_1_fraction_value
+```
+
+Two workers follow the repository CPU limit. The full fixture suite remains
+covered by the broad release scan and the configured project gate.
+The four existing C regression tests and the private short-buffer test
+pass in 0.00 seconds in focused debug runs.
+Final mutation summaries and the gate result are pending.
