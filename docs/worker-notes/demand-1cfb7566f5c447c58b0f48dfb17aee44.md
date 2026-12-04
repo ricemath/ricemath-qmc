@@ -14,3 +14,4 @@ no_std host tests are still running the existing cbc_generator oracle_f32 test; 
 no_std host tests and doctests passed; Rust docs passed; thumbv7em-none-eabihf core and C static-library builds passed. Generated header check and C smoke test (299 checks) passed; gate now on existing Go checks.
 Gate stopped at existing Go staticcheck: its cache under the user cache directory is read-only in this sandbox. Rerun unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/capi/cache; this changes only process environment, not repository configuration.
 Gate retry with writable cache locations passed lint and is rerunning the required workspace tests. No repository configuration or task scope changed for the sandbox workaround.
+Gate retry workspace tests continue passing, including cached Sobol properties; existing star discrepancy tests are still running. Waiting for the unchanged gate to finish.
