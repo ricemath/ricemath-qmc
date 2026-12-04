@@ -70,9 +70,8 @@ fn count(x: f64) -> Result<usize, Fault> {
     usize::try_from(((x.to_bits() & ((1 << 52) - 1)) | (1 << 52)) >> (52 - exponent))
         .map_err(|_| Fault::BadCall("integer overflow"))
 }
-fn emit<T: Float>(out: &mut Vec<f64>, result: Vec<T>) -> Result<(), Fault> {
+fn emit<T: Float>(out: &mut Vec<f64>, result: Vec<T>) {
     out.extend(result.into_iter().map(Float::to_f64));
-    Ok(())
 }
 fn floats<T: Float>(s: &[f64]) -> Vec<T> {
     s.iter().map(|v| T::from_f64(*v)).collect()
@@ -155,13 +154,15 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
                 }
                 core_call!(l::embedded_lattice_point(n.to_bits(), m, &g, &mut result); "i", "m_max", "generator", "generator_len", "out", "out_len");
             }
-            return emit(out, result);
+            emit(out, result);
+            return Ok(());
         }
         (17, [n, size, len, g_len, rest @ ..]) => {
             let (g, shift) = split(rest, *g_len)?;
             let mut result = vec![T::ZERO; count(*len)?];
             core_call!(l::shifted_lattice_point(n.to_bits(), size.to_bits(), &integers(g), &floats(shift), &mut result); "n", "n_points", "generator", "generator_len", "shift", "shift_len", "out", "out_len");
-            return emit(out, result);
+            emit(out, result);
+            return Ok(());
         }
         (33, [n, len, work_len, weights @ ..]) => {
             let mut result = vec![0; count(*len)?];
@@ -320,123 +321,73 @@ mod tests {
             );
         });
     }
-    macro_rules! valid {
-        ($t:ty) => {{
-            let b = f64::from_bits;
-            let p: [$t; 2] = [0.123456789, 0.876543211];
-            let w: [$t; 2] = [0.123456789, 0.876543211];
-            let g = [1, 3];
-            macro_rules! scalar {
-                ($id:expr, $args:expr, $core:expr) => {
-                    check::<$t>($id, $args, &[$core.unwrap().to_f64()]);
-                };
-            }
-            scalar!(
-                23,
-                &[2.0, 0.123456789, 0.876543211],
-                d::l2_star_discrepancy_squared(&p, 2)
-            );
-            scalar!(
-                24,
-                &[2.0, 0.123456789, 0.876543211],
-                d::centered_discrepancy_squared(&p, 2)
-            );
-            scalar!(
-                25,
-                &[2.0, 0.123456789, 0.876543211],
-                p::wrap_around_discrepancy_squared(&p, 2)
-            );
-            scalar!(
-                26,
-                &[2.0, 0.123456789, 0.876543211],
-                p::mixture_discrepancy_squared(&p, 2)
-            );
-            scalar!(
-                27,
-                &[2.0, 0.123456789, 0.876543211],
-                d::symmetric_discrepancy_squared(&p, 2)
-            );
-            scalar!(
-                28,
-                &[2.0, 0.123456789, 0.876543211],
-                d::unanchored_discrepancy_squared(&p, 2)
-            );
-            scalar!(
-                29,
-                &[2.0, 2.0, 0.123456789, 0.876543211, 0.123456789, 0.876543211],
-                d::weighted_l2_star_discrepancy_squared(&p, 2, &w)
-            );
-            scalar!(
-                30,
-                &[2.0, 2.0, 0.123456789, 0.876543211, 0.123456789, 0.876543211],
-                d::weighted_centered_discrepancy_squared(&p, 2, &w)
-            );
-            scalar!(
-                31,
-                &[2.0, 0.123456789, 0.876543211],
-                d::star_discrepancy_1d(&p, &mut [0.0; 2])
-            );
-            scalar!(
-                32,
-                &[2.0, 0.123456789, 0.876543211],
-                d::star_discrepancy_2d(&p, &mut [0.0; 2])
-            );
-            check::<$t>(5, &[b(u64::MAX)], &[b(hash::mix64(u64::MAX))]);
-            check::<$t>(
-                6,
-                &[b(u64::MAX), 5.0],
-                &[b(hash::dimension_seed(u64::MAX, 5))],
-            );
-            check::<$t>(
-                7,
-                &[b(u64::MAX), b(7)],
-                &[b(owen::owen_scramble_u64(u64::MAX, 7))],
-            );
-            check::<$t>(
-                3,
-                &[b(u64::MAX), b(7)],
-                &[owen::owen_van_der_corput::<$t>(u64::MAX, 7).to_f64()],
-            );
-            let mut ints = [0; 2];
-            l::korobov_generator(3, 16, &mut ints).unwrap();
-            check::<$t>(15, &[b(3), b(16), 2.0], &ints.map(b));
-            let mut out: [$t; 2] = [0.0; 2];
-            l::lattice_point(u64::MAX, 16, &g, &mut out).unwrap();
-            check::<$t>(
-                16,
-                &[b(u64::MAX), b(16), 2.0, b(1), b(3)],
-                &out.map(Float::to_f64),
-            );
-            l::shifted_lattice_point(5, 16, &g, &w, &mut out).unwrap();
-            check::<$t>(
-                17,
-                &[b(5), b(16), 2.0, 2.0, b(1), b(3), 0.123456789, 0.876543211],
-                &out.map(Float::to_f64),
-            );
-            scalar!(
-                34,
-                &[b(4), 2.0, b(1), b(3), 0.123456789, 0.876543211],
-                l::lattice_criterion(4, &g, &w)
-            );
-            let score = l::cbc_generator(4, &w, &mut ints, &mut [0.0; 4]).unwrap();
-            check::<$t>(
-                33,
-                &[b(4), 2.0, 4.0, 0.123456789, 0.876543211],
-                &[b(ints[0]), b(ints[1]), score.to_f64()],
-            );
-            l::embedded_lattice_point(5, 6, &g, &mut out).unwrap();
-            check::<$t>(35, &[b(5), 6.0, 2.0, b(1), b(3)], &out.map(Float::to_f64));
-            l::embedded_lattice_point_u64(5, 6, &g, &mut ints).unwrap();
-            check::<$t>(37, &[b(5), 6.0, 2.0, b(1), b(3)], &ints.map(b));
-        }};
+    fn valid<T: Float>() {
+        let b = f64::from_bits;
+        let wire = [0.123456789, 0.876543211];
+        let p = floats::<T>(&wire);
+        let w = p.clone();
+        let g = [1, 3];
+        let args = [2.0, wire[0], wire[1]];
+        for (id, f) in [
+            (23, d::l2_star_discrepancy_squared::<T>),
+            (24, d::centered_discrepancy_squared),
+            (25, p::wrap_around_discrepancy_squared),
+            (26, p::mixture_discrepancy_squared),
+            (27, d::symmetric_discrepancy_squared),
+            (28, d::unanchored_discrepancy_squared),
+        ] {
+            check::<T>(id, &args, &[f(&p, 2).unwrap().to_f64()]);
+        }
+        let weighted = [2.0, 2.0, wire[0], wire[1], wire[0], wire[1]];
+        for (id, f) in [
+            (29, d::weighted_l2_star_discrepancy_squared::<T>),
+            (30, d::weighted_centered_discrepancy_squared),
+        ] {
+            check::<T>(id, &weighted, &[f(&p, 2, &w).unwrap().to_f64()]);
+        }
+        for (id, f) in [
+            (31, d::star_discrepancy_1d::<T>),
+            (32, d::star_discrepancy_2d),
+        ] {
+            check::<T>(id, &args, &[f(&p, &mut [T::ZERO; 2]).unwrap().to_f64()]);
+        }
+        let big = b(u64::MAX);
+        check::<T>(5, &[big], &[b(hash::mix64(u64::MAX))]);
+        check::<T>(6, &[big, 5.0], &[b(hash::dimension_seed(u64::MAX, 5))]);
+        check::<T>(7, &[big, b(7)], &[b(owen::owen_scramble_u64(u64::MAX, 7))]);
+        let vdc = owen::owen_van_der_corput::<T>(u64::MAX, 7).to_f64();
+        check::<T>(3, &[big, b(7)], &[vdc]);
+        let mut ints = [0; 2];
+        l::korobov_generator(3, 16, &mut ints).unwrap();
+        check::<T>(15, &[b(3), b(16), 2.0], &ints.map(b));
+        let mut out = [T::ZERO; 2];
+        l::lattice_point(u64::MAX, 16, &g, &mut out).unwrap();
+        check::<T>(16, &[big, b(16), 2.0, b(1), b(3)], &out.map(Float::to_f64));
+        l::shifted_lattice_point(5, 16, &g, &w, &mut out).unwrap();
+        let shifted = [b(5), b(16), 2.0, 2.0, b(1), b(3), wire[0], wire[1]];
+        check::<T>(17, &shifted, &out.map(Float::to_f64));
+        let criterion = l::lattice_criterion(4, &g, &w).unwrap().to_f64();
+        check::<T>(34, &[b(4), 2.0, b(1), b(3), wire[0], wire[1]], &[criterion]);
+        let score = l::cbc_generator(4, &w, &mut ints, &mut [T::ZERO; 4])
+            .unwrap()
+            .to_f64();
+        check::<T>(
+            33,
+            &[b(4), 2.0, 4.0, wire[0], wire[1]],
+            &[b(ints[0]), b(ints[1]), score],
+        );
+        l::embedded_lattice_point(5, 6, &g, &mut out).unwrap();
+        check::<T>(35, &[b(5), 6.0, 2.0, b(1), b(3)], &out.map(Float::to_f64));
+        l::embedded_lattice_point_u64(5, 6, &g, &mut ints).unwrap();
+        check::<T>(37, &[b(5), 6.0, 2.0, b(1), b(3)], &ints.map(b));
     }
     #[test]
     fn valid_f64() {
-        valid!(f64);
+        valid::<f64>();
     }
     #[test]
     fn valid_f32() {
-        valid!(f32);
+        valid::<f32>();
     }
     #[test]
     fn errors_and_limits() {
