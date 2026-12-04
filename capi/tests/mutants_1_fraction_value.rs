@@ -20,7 +20,7 @@ fn check_status(code: i32, expected: i32, name: &str) {
     assert_eq!(capi::rm_qmc_error_kind(code), expected & 255);
     // SAFETY: the export returns a static null-terminated string.
     let actual = unsafe { CStr::from_ptr(capi::rm_qmc_error_kind_name(code)) };
-    assert_eq!(actual.to_str().unwrap(), name);
+    assert_eq!(actual.to_bytes(), name.as_bytes());
 }
 
 fn check_detail(d: &capi::RmQmcErrorDetail, code: i32, field: &str, reason: &str) {
@@ -30,15 +30,18 @@ fn check_detail(d: &capi::RmQmcErrorDetail, code: i32, field: &str, reason: &str
     assert_eq!(d.found_value.to_bits(), 0);
     for (actual, expected) in [(&d.field[..], field), (&d.reason[..], reason)] {
         let bytes: Vec<u8> = actual.iter().map(|c| c.to_ne_bytes()[0]).collect();
-        assert_eq!(&bytes[..expected.len()], expected.as_bytes());
-        assert!(bytes[expected.len()..].iter().all(|byte| *byte == 0));
+        assert!(
+            bytes.iter().copied().eq(expected
+                .bytes()
+                .chain(core::iter::repeat_n(0, bytes.len() - expected.len())))
+        );
     }
 }
 
 #[test]
-fn exported_fraction_preserves_high_denominator_bits() {
+fn exported_fraction_preserves_high_denominator_bits() -> Result<(), Error> {
     for (index, base) in [(0, 2), (u64::MAX, 2), (u64::MAX, u32::MAX)] {
-        let expected = ricemath_qmc::radical_inverse_exact(index, base).unwrap();
+        let expected = ricemath_qmc::radical_inverse_exact(index, base)?;
         let mut fraction = capi::fraction_of((u128::MAX, u128::MAX));
         let mut d = detail();
         // SAFETY: fraction and detail are separate aligned writable local objects.
@@ -50,6 +53,7 @@ fn exported_fraction_preserves_high_denominator_bits() {
         assert_eq!(fraction, capi::fraction_of(expected));
         assert_eq!(capi::fraction_value(&fraction), expected);
     }
+    Ok(())
 }
 
 #[test]
@@ -72,7 +76,7 @@ fn kind_names_decode_every_kind_with_argument_bits() {
 }
 
 #[test]
-fn cached_exports_identify_null_output_at_each_argument_position() {
+fn cached_exports_identify_null_output_at_each_argument_position() -> Result<(), Error> {
     let mut storage = MaybeUninit::<capi::RmQmcSobolTable>::uninit();
     let mut d = detail();
     // SAFETY: storage and detail are separate aligned writable local objects.
@@ -99,9 +103,9 @@ fn cached_exports_identify_null_output_at_each_argument_position() {
     null_output!(rm_qmc_sobol_points_with, (0, 1), 1027);
     null_output!(rm_qmc_sobol_points_with_f32, (0, 1), 1027);
 
-    let core_table = SobolTable::<64>::new(2).unwrap();
+    let core_table = SobolTable::<64>::new(2)?;
     let mut expected = [0.0_f64; 2];
-    ricemath_qmc::sobol_point_with(&core_table, u64::MAX, &mut expected).unwrap();
+    ricemath_qmc::sobol_point_with(&core_table, u64::MAX, &mut expected)?;
     let mut out = [-1.0_f64; 2];
     // SAFETY: table is initialized; output and detail are separate writable local objects.
     let code = unsafe {
@@ -110,6 +114,7 @@ fn cached_exports_identify_null_output_at_each_argument_position() {
     check_status(code, 0, "ok");
     check_detail(&d, 0, "", "");
     assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
+    Ok(())
 }
 
 #[test]
@@ -121,6 +126,12 @@ fn detail_text_truncates_before_split_utf8_and_keeps_final_nul() {
         "123456",
         "€"
     );
+    const EXACT_FIELD: &str = "123456789012345678901234567890x";
+    const EXACT_REASON: &str = concat!(
+        "123456789012345678901234567890123456789012345678901234567890",
+        "123456789012345678901234567890123456789012345678901234567890",
+        "123456x"
+    );
     let fault = capi::fault_of(
         &Error::InvalidInput {
             name: FIELD,
@@ -129,12 +140,11 @@ fn detail_text_truncates_before_split_utf8_and_keeps_final_nul() {
         &[FIELD],
     );
     let d = fault.detail();
-    check_detail(&d, 257, &FIELD[..30], &REASON[..126]);
-    const EXACT_FIELD: &str = "123456789012345678901234567890x";
-    const EXACT_REASON: &str = concat!(
-        "123456789012345678901234567890123456789012345678901234567890",
-        "123456789012345678901234567890123456789012345678901234567890",
-        "123456x"
+    check_detail(
+        &d,
+        257,
+        FIELD.trim_end_matches('é'),
+        REASON.trim_end_matches('€'),
     );
     let exact = capi::fault_of(
         &Error::InvalidInput {
