@@ -5,7 +5,7 @@ import os
 import re
 import struct
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import ricemath_qmc as q
@@ -221,7 +221,9 @@ def test_fixture_rows_replay() -> None:
         count += 1
         if difference is not None and len(differences) < 10:
             differences.append(difference)
-    assert not differences, "first ten replay differences:\n" + "\n".join(differences)
+    assert not differences, (
+        f"{count} fixture rows checked; first ten replay differences:\n" + "\n".join(differences)
+    )
     print(f"Python replay: {count} fixture rows with equal bits")
 
 
@@ -231,3 +233,19 @@ def test_every_function_covered() -> None:
     assert set(names) == set(CALLS), "replay table differs from the core function catalog"
     seen = {row.name for row in replay_rows()}
     assert seen == set(names), f"functions without replay rows: {set(names) - seen}"
+
+
+
+def test_comparison_rejects_changed_expectations() -> None:
+    """Given a valid record, when bits, status or field change, then comparison rejects it."""
+    records = replay_rows()
+    try:
+        row = next(records)
+    finally:
+        records.close()
+    assert row.status == 0 and row.results, "first replay row must be a successful value"
+    assert compare_call(row) is None
+    changed = (row.results[0] ^ 1, *row.results[1:])
+    assert compare_call(replace(row, results=changed)) is not None
+    assert compare_call(replace(row, status=1)) is not None
+    assert compare_call(replace(row, field="changed")) is not None
