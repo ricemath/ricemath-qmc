@@ -90,10 +90,11 @@ func small(t testing.TB, s string) int {
 
 func base(t testing.TB, n uint64) uint32 {
 	t.Helper()
-	if n > math.MaxUint32 {
-		t.Fatal("base overflow")
+	if n <= math.MaxUint32 {
+		return uint32(n)
 	}
-	return uint32(n)
+	t.Fatal("base overflow")
+	return 0
 }
 
 func errorKey(err error) string {
@@ -223,12 +224,12 @@ func TestPointAgreement(t *testing.T) { pointReplay[float64](t, ""); pointReplay
 
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
-	for g := 0; g < 8; g++ {
+	for g := uint64(0); g < 8; g++ {
 		wg.Add(1)
-		go func(g int) {
+		go func(g uint64) {
 			defer wg.Done()
 			for n := 0; n < 50; n++ {
-				base := base(t, uint64(g))
+				base := base(t, g)
 				x, e := RadicalInverse(uint64(n), base)
 				y, f := qmc.RadicalInverse[float64](uint64(n), base)
 				if x != y || errorKey(e) != errorKey(f) {

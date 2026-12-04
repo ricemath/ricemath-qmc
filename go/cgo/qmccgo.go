@@ -9,7 +9,8 @@ package qmccgo
 // Each shape casts to the exact function signature declared in the header.
 typedef struct { uint64_t u0,u1,u2,u3,u4; void *p0,*p1,*p2; } cg_args;
 #define CG_PAIR(K,PARAMS,ARGS) case K: { typedef double real; return ((int32_t (*) PARAMS)fn) ARGS; } case K+1: { typedef float real; return ((int32_t (*) PARAMS)fn) ARGS; }
-static int32_t cg_call(void *fn, int shape, cg_args a, void *result, rm_qmc_error_detail *d) {
+static int32_t cg_call(void *fn, int shape, uint64_t u0,uint64_t u1,uint64_t u2,uint64_t u3,uint64_t u4,void *p0,void *p1,void *p2,void *result,rm_qmc_error_detail *d) {
+ cg_args a={u0,u1,u2,u3,u4,p0,p1,p2};
  switch(shape) {
  CG_PAIR(0,(uint64_t,uint32_t,real *,rm_qmc_error_detail *),((uint64_t)a.u0,(uint32_t)a.u1,result,d))
  CG_PAIR(2,(uint64_t,real *,rm_qmc_error_detail *),((uint64_t)a.u0,result,d))
@@ -66,13 +67,13 @@ func numeric[T interface {
 }](fn unsafe.Pointer, shape C.int, a C.cg_args, names ...string) (T, error) {
 	var result T
 	var detail C.rm_qmc_error_detail
-	code := C.cg_call(fn, shape, a, unsafe.Pointer(&result), &detail)
+	code := C.cg_call(fn, shape, a.u0, a.u1, a.u2, a.u3, a.u4, a.p0, a.p1, a.p2, unsafe.Pointer(&result), &detail)
 	return result, status(code, &detail, names...)
 }
 
 func point(fn unsafe.Pointer, shape C.int, a C.cg_args, names ...string) error {
 	var detail C.rm_qmc_error_detail
-	return status(C.cg_call(fn, shape, a, nil, &detail), &detail, names...)
+	return status(C.cg_call(fn, shape, a.u0, a.u1, a.u2, a.u3, a.u4, a.p0, a.p1, a.p2, nil, &detail), &detail, names...)
 }
 
 func value[T any](v T, err error) T {
