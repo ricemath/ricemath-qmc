@@ -16,18 +16,17 @@ from ._native import LibraryNotFoundError, SobolTable
 
 globals().update(_functions.FUNCTIONS)
 __version__ = _functions.VERSION
-__all__ = sorted(
-    {
-        "CbcGenerator",
-        "InvalidInputError",
-        "Kind",
-        "LengthMismatchError",
-        "LibraryNotFoundError",
-        "NullPointerError",
-        "PanicError",
-        "QmcError",
-        "SobolTable",
-        "UnknownError",
-    }
-    | set(_functions.FUNCTIONS),
-)
+__all__ = [
+    "CbcGenerator",
+    "InvalidInputError",
+    "Kind",
+    "LengthMismatchError",
+    "LibraryNotFoundError",
+    "NullPointerError",
+    "PanicError",
+    "QmcError",
+    "SobolTable",
+    "UnknownError",
+]
+__all__.extend(_functions.FUNCTIONS)
+__all__.sort()
