@@ -14,3 +14,4 @@ The gate has passed standard Rust/C tests and is running no_std validation. Isol
 Moved record initialization alongside native library initialization; this removes the Test2 runtime-load shutdown warnings. The full Perl suite passes cleanly, with all 156 assertions intact.
 Final record initialization passes critic and the complete Perl suite. No functional edits remain; waiting for the full project gate, including Go and WebAssembly checks.
 All implementation and focused checks are finished. The gate session is still active but has produced no new output during the latest polls; preserving it and waiting for its final status.
+- 2026-12-04T21:44:33Z launcher: no commit for 60 s; 725 s elapsed. Files changed so far: docs/worker-notes/demand-aa76a2cceab24c839a664b0b99f720f3.md, perl/MANIFEST, perl/lib/Math/RiceMath/Qmc.pm, perl/lib/Math/RiceMath/Qmc/Error.pm, perl/lib/Math/RiceMath/Qmc/FFI.pm, perl/t/02-part2.t.
