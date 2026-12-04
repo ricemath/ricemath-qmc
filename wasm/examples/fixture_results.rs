@@ -216,6 +216,11 @@ fn emit<T: Float>(
             (detail.code, field)
         }
     };
+    let precision = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
     let hex = |s: &[f64]| {
         if s.is_empty() {
             "-".to_owned()
@@ -228,8 +233,7 @@ fn emit<T: Float>(
     };
     writeln!(
         writer,
-        "R\tf{}\t{id}\t{case}\t{}\t{}\t{status}\t{field}",
-        T::MANTISSA_DIGITS + if T::MANTISSA_DIGITS == 53 { 11 } else { 8 },
+        "R\t{precision}\t{id}\t{case}\t{}\t{}\t{status}\t{field}",
         hex(args),
         hex(&out)
     )?;
@@ -251,35 +255,25 @@ fn replay<T: Float>(
                 .position(|n| n.to_str() == Ok(name))
                 .ok_or_else(|| format!("unknown function {name}"))?,
         )?;
+        let label = format!("{file}:{}", i + 1);
         let args = arguments::<T>(id, r, cases, sets)?;
-        emit::<T>(writer, id, &format!("{file}:{}", i + 1), &args, expected(r))?;
+        emit::<T>(writer, id, &label, &args, expected(r))?;
         count += 1;
         // Reuse eligible fixture inputs to cover the reusable-table entry points.
         if matches!(id, 18 | 19) && (1..=64).contains(&num(r, "dim")?) && expected(r).is_none() {
             let mut table = vec![numeric(num(r, "dim")?)?];
             table.extend(&args);
-            emit::<T>(
-                writer,
-                if id == 18 { 21 } else { 20 },
-                &format!("{file}:{}:table", i + 1),
-                &table,
-                None,
-            )?;
+            let table_id = if id == 18 { 21 } else { 20 };
+            emit::<T>(writer, table_id, &label, &table, None)?;
             count += 1;
             if id == 18 {
                 table.insert(2, 1.0);
-                emit::<T>(writer, 22, &format!("{file}:{}:batch", i + 1), &table, None)?;
+                emit::<T>(writer, 22, &label, &table, None)?;
                 count += 1;
             }
         }
         if id == 35 {
-            emit::<T>(
-                writer,
-                37,
-                &format!("{file}:{}:integer", i + 1),
-                &args,
-                expected(r),
-            )?;
+            emit::<T>(writer, 37, &label, &args, expected(r))?;
             count += 1;
         }
     }
@@ -290,37 +284,24 @@ fn main() -> Result<()> {
     let sets = rows(include_str!("../../tests/fixtures/sets.tsv"));
     let mut writer = io::BufWriter::new(io::stdout().lock());
     let mut count = 0;
+    let u = f64::from_bits;
     macro_rules! files { ($t:ty; $($path:literal),* $(,)?) => { $(count+=replay::<$t>(&mut writer,$path,include_str!(concat!("../../tests/",$path)),&cases,&sets)?;)* }; }
     files!(f64; "fixtures/points.tsv","fixtures/integers.tsv","fixtures/discrepancy.tsv","data/cbc.tsv","data/embedded_lattice.tsv","data/interlaced.tsv","data/lattice_criterion.tsv","data/lms_sobol.tsv","data/permuted_halton.tsv","data/star.tsv","data/symmetric_unanchored.tsv","data/weighted_discrepancy.tsv");
     files!(f32; "fixtures/points_f32.tsv","fixtures/discrepancy_f32.tsv","data/cbc_f32.tsv","data/embedded_lattice_f32.tsv","data/interlaced_f32.tsv","data/lattice_criterion_f32.tsv","data/lms_sobol_f32.tsv","data/permuted_halton_f32.tsv","data/star_f32.tsv","data/symmetric_unanchored_f32.tsv","data/weighted_discrepancy_f32.tsv");
     for (i, r) in cases.iter().enumerate() {
         let g = list(get(r, "generator"), true)?;
-        let mut args = vec![
-            f64::from_bits(0),
-            f64::from_bits(1),
-            numeric(u64::try_from(g.len())?)?,
-        ];
+        let mut args = vec![u(0), u(1), numeric(u64::try_from(g.len())?)?];
         args.extend(g);
-        emit::<f64>(
-            &mut writer,
-            16,
-            &format!("fixtures/cases.tsv:{}", i + 1),
-            &args,
-            None,
-        )?;
+        let label = format!("fixtures/cases.tsv:{}", i + 1);
+        emit::<f64>(&mut writer, 16, &label, &args, None)?;
         count += 1;
     }
     for (i, r) in sets.iter().enumerate() {
         let p = list(get(r, "point"), false)?;
         let mut args = vec![numeric(u64::try_from(p.len())?)?];
         args.extend(p);
-        emit::<f64>(
-            &mut writer,
-            23,
-            &format!("fixtures/sets.tsv:{}", i + 1),
-            &args,
-            None,
-        )?;
+        let label = format!("fixtures/sets.tsv:{}", i + 1);
+        emit::<f64>(&mut writer, 23, &label, &args, None)?;
         count += 1;
     }
     writeln!(writer, "END {count}")?;
