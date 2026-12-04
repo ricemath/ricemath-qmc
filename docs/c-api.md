@@ -47,13 +47,16 @@ No additional library dependency is needed by the Rust core.
 The name is `rm_qmc_<function>` for f64 (`double`), with `_f32` appended
 for f32 (`float`). Integer functions have one export. Rust arguments retain
 their order; each slice becomes a pointer and an element count (`size_t`).
-Then come `out`, or `out, out_len` for a point or array, and finally `detail`.
+Caller-owned work buffers retain their Rust argument positions. CBC appends
+its scalar `criterion` output after `work, work_len`. Other functions append
+`out`, or `out, out_len` for a point or array, then `detail`.
 Every such export returns an `int32_t` code, including wrappers for infallible
 Rust functions. The three code/version helpers return values directly.
 
 `RM_QMC_MAX_DIMENSION` is 1000. Point coordinates are dimensionless and in
 `[0, 1)`, truncated from exact fractions. Fixed-point `uint64_t` coordinates
-represent the integer divided by `2^64`. Discrepancies return the square,
+represent the integer divided by `2^64`. Functions ending in `_squared` return
+the square; star discrepancy returns the discrepancy itself. Discrepancies
 accept coordinates in `[0, 1]`, and have no dimension or point-count cap.
 
 `rm_qmc_fraction` is 32 bytes: four `uint64_t` members `num_lo`, `num_hi`,
@@ -117,6 +120,12 @@ return a status code. The full declarations are in
 | lattice | `rm_qmc_lattice_point_f32` | `uint64_t n, uint64_t n_points, const uint64_t *generator, size_t generator_len, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | lattice | `rm_qmc_shifted_lattice_point` | `uint64_t n, uint64_t n_points, const uint64_t *generator, size_t generator_len, const double *shift, size_t shift_len, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
 | lattice | `rm_qmc_shifted_lattice_point_f32` | `uint64_t n, uint64_t n_points, const uint64_t *generator, size_t generator_len, const float *shift, size_t shift_len, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
+| lattice | `rm_qmc_cbc_generator` | `uint64_t n_points, const double *weights, size_t weights_len, uint64_t *out, size_t out_len, double *work, size_t work_len, double *criterion, rm_qmc_error_detail *detail` | `out`: generator; `work`: scratch; `criterion`: scalar |
+| lattice | `rm_qmc_cbc_generator_f32` | `uint64_t n_points, const float *weights, size_t weights_len, uint64_t *out, size_t out_len, float *work, size_t work_len, float *criterion, rm_qmc_error_detail *detail` | `out`: generator; `work`: scratch; `criterion`: scalar |
+| lattice | `rm_qmc_lattice_criterion` | `uint64_t n_points, const uint64_t *generator, size_t generator_len, const double *weights, size_t weights_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| lattice | `rm_qmc_lattice_criterion_f32` | `uint64_t n_points, const uint64_t *generator, size_t generator_len, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| lattice | `rm_qmc_embedded_lattice_point` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: point coordinates |
+| lattice | `rm_qmc_embedded_lattice_point_f32` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: point coordinates |
 | sobol | `rm_qmc_sobol_point` | `uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
 | sobol | `rm_qmc_sobol_point_f32` | `uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | sobol | `rm_qmc_sobol_point_u64` | `uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array |
@@ -134,6 +143,18 @@ return a status code. The full declarations are in
 | discrepancy | `rm_qmc_wrap_around_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail` | `out`: float value |
 | discrepancy | `rm_qmc_mixture_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail` | `out`: double value |
 | discrepancy | `rm_qmc_mixture_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail` | `out`: float value |
+| discrepancy | `rm_qmc_symmetric_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_symmetric_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_unanchored_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_unanchored_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_weighted_l2_star_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, const double *weights, size_t weights_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_weighted_l2_star_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_weighted_centered_discrepancy_squared` | `const double *points, size_t points_len, size_t dim, const double *weights, size_t weights_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_weighted_centered_discrepancy_squared_f32` | `const float *points, size_t points_len, size_t dim, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_star_discrepancy_1d` | `const double *points, size_t points_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_star_discrepancy_1d_f32` | `const float *points, size_t points_len, float *work, size_t work_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_star_discrepancy_2d` | `const double *points, size_t points_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail` | `out`: scalar |
+| discrepancy | `rm_qmc_star_discrepancy_2d_f32` | `const float *points, size_t points_len, float *work, size_t work_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
 
 ## Status codes
 
