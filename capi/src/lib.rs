@@ -788,8 +788,12 @@ mod tests {
         }};
     }
     macro_rules! new_bits {
-        (u64, $v:expr) => { $v };
-        ($t:ident, $v:expr) => { $v.map(<$t>::to_bits) };
+        (u64, $v:expr) => {
+            $v
+        };
+        ($t:ident, $v:expr) => {
+            $v.map(<$t>::to_bits)
+        };
     }
     // Given valid core inputs, C outputs match bits; rejected calls preserve storage.
     macro_rules! new_point_case {
@@ -817,21 +821,92 @@ mod tests {
             #[test]
             fn $name() {
                 use ricemath_qmc::{owen_sobol as o, permuted as p, sobol as s};
-                buffer_case!($t, $rad, (0, 2, 0), p::permuted_radical_inverse::<$t>(0, 2, 0), (0, 1, 0), 513, "base", 1027, "out");
-                new_point_case!($t, $halton, p::permuted_halton_point, (0, 0), (0, 0), 0, 769, "out");
-                new_point_case!($t, $shift, o::digital_shift_sobol_point, (0, 0), (0, 0), 0, 769, "out");
+                buffer_case!(
+                    $t,
+                    $rad,
+                    (0, 2, 0),
+                    p::permuted_radical_inverse::<$t>(0, 2, 0),
+                    (0, 1, 0),
+                    513,
+                    "base",
+                    1027,
+                    "out"
+                );
+                new_point_case!(
+                    $t,
+                    $halton,
+                    p::permuted_halton_point,
+                    (0, 0),
+                    (0, 0),
+                    0,
+                    769,
+                    "out"
+                );
+                new_point_case!(
+                    $t,
+                    $shift,
+                    o::digital_shift_sobol_point,
+                    (0, 0),
+                    (0, 0),
+                    0,
+                    769,
+                    "out"
+                );
                 new_point_case!($t, $lms, o::lms_sobol_point, (0, 0), (0, 0), 0, 769, "out");
-                new_point_case!($t, $inter, s::interlaced_sobol_point, (1, 2), (1, 0), 2, 513, "alpha");
+                new_point_case!(
+                    $t,
+                    $inter,
+                    s::interlaced_sobol_point,
+                    (1, 2),
+                    (1, 0),
+                    2,
+                    513,
+                    "alpha"
+                );
             }
         };
     }
-    new_float_tests!(new_exports_f64, f64, rm_qmc_permuted_radical_inverse, rm_qmc_permuted_halton_point, rm_qmc_digital_shift_sobol_point, rm_qmc_lms_sobol_point, rm_qmc_interlaced_sobol_point);
-    new_float_tests!(new_exports_f32, f32, rm_qmc_permuted_radical_inverse_f32, rm_qmc_permuted_halton_point_f32, rm_qmc_digital_shift_sobol_point_f32, rm_qmc_lms_sobol_point_f32, rm_qmc_interlaced_sobol_point_f32);
+    new_float_tests!(
+        new_exports_f64,
+        f64,
+        rm_qmc_permuted_radical_inverse,
+        rm_qmc_permuted_halton_point,
+        rm_qmc_digital_shift_sobol_point,
+        rm_qmc_lms_sobol_point,
+        rm_qmc_interlaced_sobol_point
+    );
+    new_float_tests!(
+        new_exports_f32,
+        f32,
+        rm_qmc_permuted_radical_inverse_f32,
+        rm_qmc_permuted_halton_point_f32,
+        rm_qmc_digital_shift_sobol_point_f32,
+        rm_qmc_lms_sobol_point_f32,
+        rm_qmc_interlaced_sobol_point_f32
+    );
     #[test]
     fn new_exports_u64() {
         use ricemath_qmc::{lattice as l, owen_sobol as o, sobol as s};
-        new_point_case!(u64, rm_qmc_lms_sobol_point_u64, o::lms_sobol_point_u64, (0, 0), (0, 0), 0, 769, "out");
-        new_point_case!(u64, rm_qmc_interlaced_sobol_point_u64, s::interlaced_sobol_point_u64, (1, 2), (1, 0), 2, 513, "alpha");
+        new_point_case!(
+            u64,
+            rm_qmc_lms_sobol_point_u64,
+            o::lms_sobol_point_u64,
+            (0, 0),
+            (0, 0),
+            0,
+            769,
+            "out"
+        );
+        new_point_case!(
+            u64,
+            rm_qmc_interlaced_sobol_point_u64,
+            s::interlaced_sobol_point_u64,
+            (1, 2),
+            (1, 0),
+            2,
+            513,
+            "alpha"
+        );
         let g = [1, 3];
         let mut expected = [0; 2];
         l::embedded_lattice_point_u64(2, 5, &g, &mut expected).unwrap();
@@ -840,7 +915,20 @@ mod tests {
         assert_eq!(out, expected);
         let mut d = dirty_detail();
         // SAFETY: input, output and detail are disjoint local storage.
-        assert_eq!(unsafe { rm_qmc_embedded_lattice_point_u64(2, 0, g.as_ptr(), 2, out.as_mut_ptr(), 2, &raw mut d) }, 513);
+        assert_eq!(
+            unsafe {
+                rm_qmc_embedded_lattice_point_u64(
+                    2,
+                    0,
+                    g.as_ptr(),
+                    2,
+                    out.as_mut_ptr(),
+                    2,
+                    &raw mut d,
+                )
+            },
+            513
+        );
         assert_eq!(d.code, 513);
         check_text(&d.field, "m_max");
         assert_eq!(out, expected);
