@@ -3,3 +3,4 @@ I will preserve the existing replay behavior and limit code changes to python/te
 I will run the focused Python checks and fixture replay, then the declared project gate.
 This required work record will capture results and any remaining limitations.
 Fixed integer slice bounds, callable annotation, and generator return type; pyright reports zero errors and baseline ruff passes. Python suite and project gate are running; investigating four failures reported by existing Python tests.
+The full Python suite checked 115786 replay rows in 63.33 seconds overall: 116 passed and 5 failed. Replay fails because public hammersley_point is absent; four existing part1 tests also fail. Confirmed the unset-results-variable test fails with RICEMATH_QMC_RESULTS in its message. No binding changes are authorized by this row.
