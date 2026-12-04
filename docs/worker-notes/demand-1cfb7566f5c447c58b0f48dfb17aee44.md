@@ -10,3 +10,4 @@ Full gate passed C lint and is running existing Rust tests. Added mkdir to the d
 Existing Rust suites continue passing, including documentation links and README examples. No code or expected output changed after lint fixes; waiting for remaining gate stages.
 Workspace Rust tests, C fixture replay, C thread test, doctests, and validation report comparison pass. Gate now builds and tests no_std host mode; no task code changes remain.
 - 2026-12-04T02:24:51Z launcher: no commit for 60 s; 1487 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, capi/examples/example.c, docs/c-api.md, docs/worker-notes/demand-1cfb7566f5c447c58b0f48dfb17aee44.md, tools/gate.sh.
+no_std host tests are still running the existing cbc_generator oracle_f32 test; no failures reported. New example comparisons remain below one second; waiting for the required complete gate.
