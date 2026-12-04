@@ -1,6 +1,6 @@
 //! Numbered WebAssembly calls; see docs/wasm.md for the wire format.
 use core::ffi::CStr;
-use ricemath_qmc::{Float, discrepancy as d, discrepancy_periodic as p, lattice as l, hash, owen};
+use ricemath_qmc::{Float, discrepancy as d, discrepancy_periodic as p, hash, lattice as l, owen};
 use ricemath_qmc_capi as c;
 use std::cell::RefCell;
 /// Function numbers, in C source export order, with part 2 additions appended.
@@ -65,10 +65,15 @@ fn count(x: f64) -> Result<usize, Fault> {
     // The checked value is an exact integer within the list limit.
     Ok(x as usize)
 }
-fn floats<T: Float>(s: &[f64]) -> Vec<T> { s.iter().map(|v| T::from_f64(*v)).collect() }
-fn integers(s: &[f64]) -> Vec<u64> { s.iter().map(|v| v.to_bits()).collect() }
+fn floats<T: Float>(s: &[f64]) -> Vec<T> {
+    s.iter().map(|v| T::from_f64(*v)).collect()
+}
+fn integers(s: &[f64]) -> Vec<u64> {
+    s.iter().map(|v| v.to_bits()).collect()
+}
 fn split(s: &[f64], n: f64) -> Result<(&[f64], &[f64]), Fault> {
-    s.split_at_checked(count(n)?).ok_or(Fault::BadCall("short slice"))
+    s.split_at_checked(count(n)?)
+        .ok_or(Fault::BadCall("short slice"))
 }
 macro_rules! core_call {
     ($expr:expr; $($input:literal),*) => { $expr.map_err(|e| Fault::Core(c::fault_of(&e, &[$($input),*])))? };
@@ -78,81 +83,137 @@ macro_rules! core_call {
 /// Returns `BadCall` for malformed lists or unavailable functions; `Core` for core errors.
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    if args.len() > LIMIT { return Err(Fault::BadCall("list too long")); }
+    if args.len() > LIMIT {
+        return Err(Fault::BadCall("list too long"));
+    }
     let value = match (function, args) {
         (5, [x]) => f64::from_bits(hash::mix64(x.to_bits())),
         (6, [seed, j]) => f64::from_bits(hash::dimension_seed(seed.to_bits(), count(*j)?)),
         (7, [x, seed]) => f64::from_bits(owen::owen_scramble_u64(x.to_bits(), seed.to_bits())),
         (3, [n, seed]) => owen::owen_van_der_corput::<T>(n.to_bits(), seed.to_bits()).to_f64(),
-        (24..=29, [dim, points @ ..]) => {
-            let f = match function { 24 => d::l2_star_discrepancy_squared, 25 => d::centered_discrepancy_squared, 26 => p::wrap_around_discrepancy_squared, 27 => p::mixture_discrepancy_squared, 28 => d::symmetric_discrepancy_squared, _ => d::unanchored_discrepancy_squared };
-            core_call!(f(&floats::<T>(points), count(*dim)?); "points", "points_len", "dim", "out").to_f64()
+        (23..=28, [dim, points @ ..]) => {
+            let f = match function {
+                23 => d::l2_star_discrepancy_squared,
+                24 => d::centered_discrepancy_squared,
+                25 => p::wrap_around_discrepancy_squared,
+                26 => p::mixture_discrepancy_squared,
+                27 => d::symmetric_discrepancy_squared,
+                _ => d::unanchored_discrepancy_squared,
+            };
+            core_call!(f(&floats::<T>(points), count(*dim)?); "points", "points_len", "dim", "out")
+                .to_f64()
         }
-        (30..=31, [dim, len, rest @ ..]) => {
+        (29..=30, [dim, len, rest @ ..]) => {
             let (points, weights) = split(rest, *len)?;
-            let f = if function == 30 { d::weighted_l2_star_discrepancy_squared } else { d::weighted_centered_discrepancy_squared };
+            let f = if function == 29 {
+                d::weighted_l2_star_discrepancy_squared
+            } else {
+                d::weighted_centered_discrepancy_squared
+            };
             core_call!(f(&floats::<T>(points), count(*dim)?, &floats(weights)); "points", "points_len", "dim", "weights", "weights_len", "out").to_f64()
         }
-        (32..=33, [work_len, points @ ..]) => {
-            let f = if function == 32 { d::star_discrepancy_1d } else { d::star_discrepancy_2d };
+        (31..=32, [work_len, points @ ..]) => {
+            let f = if function == 31 {
+                d::star_discrepancy_1d
+            } else {
+                d::star_discrepancy_2d
+            };
             core_call!(f(&floats::<T>(points), &mut vec![T::ZERO; count(*work_len)?]); "points", "points_len", "work", "work_len", "out").to_f64()
         }
         (15, [a, n, len]) => {
             let mut result = vec![0; count(*len)?];
             core_call!(l::korobov_generator(a.to_bits(), n.to_bits(), &mut result); "a", "n_points", "out", "out_len");
-            out.extend(result.into_iter().map(f64::from_bits)); return Ok(());
+            out.extend(result.into_iter().map(f64::from_bits));
+            return Ok(());
         }
-        (16 | 36 | 38, [n, size, len, generator @ ..]) => {
+        (16 | 35 | 37, [n, size, len, generator @ ..]) => {
             let g = integers(generator);
             let mut result = vec![T::ZERO; count(*len)?];
-            if function == 16 { core_call!(l::lattice_point(n.to_bits(), size.to_bits(), &g, &mut result); "n", "n_points", "generator", "generator_len", "out", "out_len"); }
-            else {
+            if function == 16 {
+                core_call!(l::lattice_point(n.to_bits(), size.to_bits(), &g, &mut result); "n", "n_points", "generator", "generator_len", "out", "out_len");
+            } else {
                 let m = u32::try_from(count(*size)?).map_err(|_| Fault::BadCall("m_max"))?;
-                if function == 38 {
+                if function == 37 {
                     let mut result = vec![0; result.len()];
                     core_call!(l::embedded_lattice_point_u64(n.to_bits(), m, &g, &mut result); "i", "m_max", "generator", "generator_len", "out", "out_len");
-                    out.extend(result.into_iter().map(f64::from_bits)); return Ok(());
+                    out.extend(result.into_iter().map(f64::from_bits));
+                    return Ok(());
                 }
                 core_call!(l::embedded_lattice_point(n.to_bits(), m, &g, &mut result); "i", "m_max", "generator", "generator_len", "out", "out_len");
             }
-            out.extend(result.into_iter().map(Float::to_f64)); return Ok(());
+            out.extend(result.into_iter().map(Float::to_f64));
+            return Ok(());
         }
         (17, [n, size, len, g_len, rest @ ..]) => {
             let (g, shift) = split(rest, *g_len)?;
             let mut result = vec![T::ZERO; count(*len)?];
             core_call!(l::shifted_lattice_point(n.to_bits(), size.to_bits(), &integers(g), &floats(shift), &mut result); "n", "n_points", "generator", "generator_len", "shift", "shift_len", "out", "out_len");
-            out.extend(result.into_iter().map(Float::to_f64)); return Ok(());
+            out.extend(result.into_iter().map(Float::to_f64));
+            return Ok(());
         }
-        (34, [n, len, work_len, weights @ ..]) => {
+        (33, [n, len, work_len, weights @ ..]) => {
             let mut result = vec![0; count(*len)?];
             let score = core_call!(l::cbc_generator(n.to_bits(), &floats::<T>(weights), &mut result, &mut vec![T::ZERO; count(*work_len)?]); "n_points", "weights", "weights_len", "out", "out_len", "work", "work_len", "criterion");
-            out.extend(result.into_iter().map(f64::from_bits)); out.push(score.to_f64()); return Ok(());
+            out.extend(result.into_iter().map(f64::from_bits));
+            out.push(score.to_f64());
+            return Ok(());
         }
-        (35, [n, len, rest @ ..]) => {
+        (34, [n, len, rest @ ..]) => {
             let (g, weights) = split(rest, *len)?;
             core_call!(l::lattice_criterion(n.to_bits(), &integers(g), &floats::<T>(weights)); "n_points", "generator", "generator_len", "weights", "weights_len", "out").to_f64()
         }
         _ => return Err(Fault::BadCall("unknown function or wrong argument count")),
     };
-    out.push(value); Ok(())
+    out.push(value);
+    Ok(())
 }
 fn empty_detail() -> c::RmQmcErrorDetail {
-    c::RmQmcErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+    c::RmQmcErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
 }
-struct State { args: Vec<f64>, out: Vec<f64>, detail: c::RmQmcErrorDetail, ready: bool }
+struct State {
+    args: Vec<f64>,
+    out: Vec<f64>,
+    detail: c::RmQmcErrorDetail,
+    ready: bool,
+}
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: empty_detail(), ready: true }); }
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|s| {
         let mut s = s.borrow_mut();
-        let State { args, out, detail, ready } = &mut *s;
-        out.clear(); *detail = empty_detail();
-        let result = if *ready { call::<T>(function, args, out) } else { Err(Fault::BadCall("list too long")) };
+        let State {
+            args,
+            out,
+            detail,
+            ready,
+        } = &mut *s;
+        out.clear();
+        *detail = empty_detail();
+        let result = if *ready {
+            call::<T>(function, args, out)
+        } else {
+            Err(Fault::BadCall("list too long"))
+        };
         match result {
             Ok(()) => 0,
-            Err(Fault::Core(fault)) => { *detail = fault.detail(); detail.code }
+            Err(Fault::Core(fault)) => {
+                *detail = fault.detail();
+                detail.code
+            }
             Err(Fault::BadCall(reason)) => {
                 detail.code = RM_QMC_WASM_BAD_CALL;
-                for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes()) { *slot = core::ffi::c_char::from_ne_bytes([byte]); }
+                for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes()) {
+                    *slot = core::ffi::c_char::from_ne_bytes([byte]);
+                }
                 detail.code
             }
         }
@@ -164,10 +225,16 @@ pub const RM_QMC_WASM_BAD_CALL: i32 = 100;
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_qmc_wasm_args(count: u32) -> u32 {
     STATE.with(|s| {
-        let mut s = s.borrow_mut(); s.out.clear(); s.detail = empty_detail();
+        let mut s = s.borrow_mut();
+        s.out.clear();
+        s.detail = empty_detail();
         s.ready = usize::try_from(count).is_ok_and(|n| n <= LIMIT);
-        if !s.ready { s.args.clear(); return 0; }
-        s.args.resize(usize::try_from(count).unwrap_or_default(), 0.0);
+        if !s.ready {
+            s.args.clear();
+            return 0;
+        }
+        s.args
+            .resize(usize::try_from(count).unwrap_or_default(), 0.0);
         s.args.as_mut_ptr() as usize as u32
     })
 }
@@ -179,13 +246,29 @@ macro_rules! export {
     };
 }
 export!(rm_qmc_wasm_call(function: u32) -> i32, run::<f64>(function));
-export!(rm_qmc_wasm_call_f32(function: u32) -> i32, run::<f32>(function));
+export!(
+    rm_qmc_wasm_call_f32(function: u32) -> i32,
+    run::<f32>(function)
+);
 export!(rm_qmc_wasm_result_ptr() -> u32, STATE.with(|s| s.borrow().out.as_ptr() as usize as u32));
 export!(rm_qmc_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or_default()));
 export!(rm_qmc_wasm_error_ptr() -> u32, STATE.with(|s| core::ptr::from_ref(&s.borrow().detail) as usize as u32));
 export!(rm_qmc_wasm_function_count() -> u32, 43);
-export!(rm_qmc_wasm_function_name(function: u32) -> u32, usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |n| n.as_ptr() as usize as u32));
-export!(rm_qmc_wasm_status_name(status: i32) -> u32, if status == 100 { c"bad_call".as_ptr() as usize as u32 } else { c::rm_qmc_error_kind_name(status) as usize as u32 });
+export!(
+    rm_qmc_wasm_function_name(function: u32) -> u32,
+    usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i))
+        .map_or(0, |n| n.as_ptr() as usize as u32)
+);
+export!(
+    rm_qmc_wasm_status_name(status: i32) -> u32,
+    if status == 100 {
+        c"bad_call".as_ptr() as usize as u32
+    } else {
+        c::rm_qmc_error_kind_name(status) as usize as u32
+    }
+);
 export!(rm_qmc_wasm_version() -> u32, c::rm_qmc_version() as usize as u32);
 #[cfg(test)]
 mod tests {
@@ -193,7 +276,9 @@ mod tests {
     #[test]
     fn bad_calls_clear_results() {
         for function in 0..=43 {
-            STATE.with(|s| { s.borrow_mut().out.push(1.0); });
+            STATE.with(|s| {
+                s.borrow_mut().out.push(1.0);
+            });
             assert_eq!(run::<f64>(function), 100);
             STATE.with(|s| assert!(s.borrow().out.is_empty()));
         }
