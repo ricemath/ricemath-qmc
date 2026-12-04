@@ -421,6 +421,42 @@ mod tests {
     }
     extended_replay!(extended_f64, f64, ""; rm_qmc_weighted_l2_star_discrepancy_squared, rm_qmc_weighted_centered_discrepancy_squared, rm_qmc_symmetric_discrepancy_squared, rm_qmc_unanchored_discrepancy_squared, rm_qmc_star_discrepancy_1d, rm_qmc_star_discrepancy_2d, rm_qmc_cbc_generator, rm_qmc_lattice_criterion, rm_qmc_embedded_lattice_point);
     extended_replay!(extended_f32, f32, "_f32"; rm_qmc_weighted_l2_star_discrepancy_squared_f32, rm_qmc_weighted_centered_discrepancy_squared_f32, rm_qmc_symmetric_discrepancy_squared_f32, rm_qmc_unanchored_discrepancy_squared_f32, rm_qmc_star_discrepancy_1d_f32, rm_qmc_star_discrepancy_2d_f32, rm_qmc_cbc_generator_f32, rm_qmc_lattice_criterion_f32, rm_qmc_embedded_lattice_point_f32);
+    fn replay_embedded_integer(r: &Row, failures: &mut Vec<String>) {
+        let (i, m, dim) = (
+            integer(r, "i"),
+            u32::try_from(integer(r, "m_max")).unwrap(),
+            size(r, "dim"),
+        );
+        let g: Vec<u64> = if r["generator"] == "-" {
+            vec![]
+        } else {
+            list(r["generator"])
+        };
+        let mut expected = vec![0; dim];
+        let result =
+            q::lattice::embedded_lattice_point_u64(i, m, &g, &mut expected).map(|()| expected);
+        check(
+            r,
+            &["i", "m_max", "generator", "generator_len", "out", "out_len"],
+            result,
+            dim,
+            |o, d| {
+                // SAFETY: input, output and detail are disjoint live slices.
+                unsafe {
+                    rm_qmc_embedded_lattice_point_u64(
+                        i,
+                        m,
+                        g.as_ptr(),
+                        g.len(),
+                        o.as_mut_ptr(),
+                        o.len(),
+                        d,
+                    )
+                }
+            },
+            failures,
+        );
+    }
     // Replay each distinct call once per precision, including errors; unrelated rows stay skipped.
     fn replay_new(shard: usize) {
         let mut failures = Vec::new();
@@ -463,44 +499,10 @@ mod tests {
                 let fun = r["function"];
                 match fun {
                     "embedded_lattice_point" => {
-                        let (i, m, dim) = (
-                            integer(&r, "i"),
-                            u32::try_from(integer(&r, "m_max")).unwrap(),
-                            size(&r, "dim"),
-                        );
-                        let g: Vec<u64> = if r["generator"] == "-" {
-                            vec![]
-                        } else {
-                            list(r["generator"])
-                        };
-                        let mut expected = vec![0; dim];
-                        let result =
-                            q::lattice::embedded_lattice_point_u64(i, m, &g, &mut expected)
-                                .map(|()| expected);
-                        check(
-                            &r,
-                            &["i", "m_max", "generator", "generator_len", "out", "out_len"],
-                            result,
-                            dim,
-                            |o, d| {
-                                // SAFETY: input, output and detail are disjoint live slices.
-                                unsafe {
-                                    rm_qmc_embedded_lattice_point_u64(
-                                        i,
-                                        m,
-                                        g.as_ptr(),
-                                        g.len(),
-                                        o.as_mut_ptr(),
-                                        o.len(),
-                                        d,
-                                    )
-                                }
-                            },
-                            &mut failures,
-                        );
+                        replay_embedded_integer(&r, &mut failures);
                     }
                     "lms_sobol_point_u64" | "interlaced_sobol_point_u64" => {
-                        integers(&r, &mut failures)
+                        integers(&r, &mut failures);
                     }
                     "permuted_radical_inverse"
                     | "permuted_halton_point"
