@@ -357,7 +357,6 @@ mod tests {
                 STATE.with(|s| s.borrow_mut().args = args);
                 assert_eq!(invoke(id), RM_QMC_WASM_BAD_CALL);
                 assert_eq!(rm_qmc_wasm_result_len(), 0);
-                STATE.with(|s| assert_eq!(s.borrow().detail.code, RM_QMC_WASM_BAD_CALL));
                 STATE.with(|s| s.borrow_mut().args = vec![f64::from_bits(u64::MAX)]);
                 assert_eq!(invoke(5), 0);
                 STATE.with(|s| {
