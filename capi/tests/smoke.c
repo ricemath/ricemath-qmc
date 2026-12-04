@@ -122,7 +122,9 @@ static void detail_checks(void)
     detail_text(&d, 257, "dim", "must be 1 to the maximum dimension and fit the capacity");
     CHECK(d.set == 0);
     CHECK(rm_qmc_radical_inverse(5, 1, &out, NULL) == 513);
+    CHECK(out == -1.0);
     CHECK(rm_qmc_radical_inverse_f32(5, 1, &outf, NULL) == 513);
+    CHECK(outf == -1.0f);
     CHECK(rm_qmc_lattice_point(3, 89, gen, 2, pts, 3, NULL) == 770);
     CHECK(rm_qmc_halton_point(5, NULL, 2, NULL) == 515);
     CHECK(rm_qmc_sobol_table_init(65, &table, NULL) == 257);
