@@ -49,7 +49,7 @@ random permutation of each digit and the generalized Halton permutations of the 
 lattice rules with searched generating vectors (component-by-component construction) and embedded lattice
 sequences; higher-order digital nets (interlacing); the star discrepancy (the sup norm); a random number
 generator interface; Latin hypercube sampling (it belongs to `ricemath-sampling`, STAT-3); the Python package
-(its own repository), calculator pages, a C ABI and other languages, the platform matrix of the owner decision
+(its own repository), calculator pages, other languages, the platform matrix of the owner decision
 of 2026-11-28.
 
 ## Design points
@@ -114,6 +114,7 @@ owner then decides on a new generator run.
 | OWEN-SCRAMBLED-SOBOL | `owen_sobol`: 1 function | Sobol row, nested scrambling row |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for every public function in f64 and f32, Sobol table, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec files and creates its own test file, so the seven
 rows without a dependency run in parallel without conflicts.
