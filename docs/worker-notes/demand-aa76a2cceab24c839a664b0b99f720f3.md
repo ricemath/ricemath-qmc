@@ -4,3 +4,4 @@ Keep changes within the named Perl files plus this required worker note.
 Verify failing tests first, then focused Perl checks and the project gate.
 Read the C ABI and Perl gate; integer functions have no f32 exports. Checking local Perl dependencies before writing the initial failing tests.
 The first Perl test fails on the missing export as expected. Built the C library and prepared a Rust-core reference runner to generate comparison bits without hand-entered values.
+Generated all reference cases by calling the Rust core and confirmed the complete test fails on the base. Initial bindings pass discrepancy and hash cases; investigating a native crash in the first lattice output buffer.
