@@ -54,4 +54,11 @@ Two workers follow the repository CPU limit. The full fixture suite remains
 covered by the broad release scan and the configured project gate.
 The four existing C regression tests and the private short-buffer test
 pass in 0.00 seconds in focused debug runs.
-Final mutation summaries and the gate result are pending.
+The unit/regression scan completed all 74 candidates in nine minutes:
+61 caught, 10 unviable, two missed, and one timeout. Its only MISSED entries
+are the two equivalent `fraction_value` mutations listed above; its timeout
+is the documented `copy_text` mutation. Exit status 3 reflects these expected
+misses and timeout, rather than a failure of unmodified tests.
+The debug `cargo test --offline --locked -j 2 --workspace` step passed,
+including all 105 C fixture replay tests.
+The broad release scan and final gate checks are still running.
