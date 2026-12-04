@@ -12,3 +12,4 @@ The first workspace pass has completed core tests and C unit/detail checks; C fi
 - 2026-12-04T14:01:27Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: capi/src/lib.rs, capi/tests/mutants_1_fraction_value.rs, docs/go.md, docs/mutants/capi-1-fraction-value.md, docs/worker-notes/demand-2abbf657aa664e6cbf215c8055b69776.md, docs/worker-notes/demand-d7cef6665bac4477abac5e58b55482fe.md, go/cgo/doc.go, go/cgo/qmccgo.go, go/cgo/qmccgo_test.go, wasm/src/lib.rs.
 The full gate remains active in fixture/test validation; waiting for its result without changing the implementation or protected paths.
 The full gate remains active in fixture/test validation; waiting for its result without changing the implementation or protected paths.
+The full gate remains active in fixture/test validation; waiting for its result without changing the implementation or protected paths.
