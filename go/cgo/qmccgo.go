@@ -55,13 +55,6 @@ func ptr[T any](s []T) unsafe.Pointer {
 	return unsafe.Pointer(&s[0])
 }
 
-func dimension(dim int) int {
-	if dim < 0 {
-		return 0
-	}
-	return dim
-}
-
 func numeric[T interface {
 	~float32 | ~float64 | ~uint64 | ~uint32
 }](fn unsafe.Pointer, shape C.int, a C.cg_args, names ...string) (T, error) {
@@ -325,82 +318,82 @@ func SobolPointU64(n uint64, out []uint64) error {
 
 // L2StarDiscrepancySquared calls Rust through C; input rules match qmc.
 func L2StarDiscrepancySquared(points []float64, dim int) (float64, error) {
-	return numeric[float64](C.rm_qmc_l2_star_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float64](C.rm_qmc_l2_star_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // L2StarDiscrepancySquaredF32 calls Rust through C; input rules match qmc.
 func L2StarDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	return numeric[float32](C.rm_qmc_l2_star_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float32](C.rm_qmc_l2_star_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // CenteredDiscrepancySquared calls Rust through C; input rules match qmc.
 func CenteredDiscrepancySquared(points []float64, dim int) (float64, error) {
-	return numeric[float64](C.rm_qmc_centered_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float64](C.rm_qmc_centered_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // CenteredDiscrepancySquaredF32 calls Rust through C; input rules match qmc.
 func CenteredDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	return numeric[float32](C.rm_qmc_centered_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float32](C.rm_qmc_centered_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // WrapAroundDiscrepancySquared calls Rust through C; input rules match qmc.
 func WrapAroundDiscrepancySquared(points []float64, dim int) (float64, error) {
-	return numeric[float64](C.rm_qmc_wrap_around_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float64](C.rm_qmc_wrap_around_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // WrapAroundDiscrepancySquaredF32 calls Rust through C; input rules match qmc.
 func WrapAroundDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	return numeric[float32](C.rm_qmc_wrap_around_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float32](C.rm_qmc_wrap_around_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // MixtureDiscrepancySquared calls Rust through C; input rules match qmc.
 func MixtureDiscrepancySquared(points []float64, dim int) (float64, error) {
-	return numeric[float64](C.rm_qmc_mixture_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float64](C.rm_qmc_mixture_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // MixtureDiscrepancySquaredF32 calls Rust through C; input rules match qmc.
 func MixtureDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	return numeric[float32](C.rm_qmc_mixture_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float32](C.rm_qmc_mixture_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // SymmetricDiscrepancySquared calls Rust through C; input rules match qmc.
 func SymmetricDiscrepancySquared(points []float64, dim int) (float64, error) {
-	return numeric[float64](C.rm_qmc_symmetric_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float64](C.rm_qmc_symmetric_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // SymmetricDiscrepancySquaredF32 calls Rust through C; input rules match qmc.
 func SymmetricDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	return numeric[float32](C.rm_qmc_symmetric_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float32](C.rm_qmc_symmetric_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // UnanchoredDiscrepancySquared calls Rust through C; input rules match qmc.
 func UnanchoredDiscrepancySquared(points []float64, dim int) (float64, error) {
-	return numeric[float64](C.rm_qmc_unanchored_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float64](C.rm_qmc_unanchored_discrepancy_squared, 28, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // UnanchoredDiscrepancySquaredF32 calls Rust through C; input rules match qmc.
 func UnanchoredDiscrepancySquaredF32(points []float32, dim int) (float32, error) {
-	return numeric[float32](C.rm_qmc_unanchored_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim))}, "points", "points_len", "dim", "out")
+	return numeric[float32](C.rm_qmc_unanchored_discrepancy_squared_f32, 29, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0))}, "points", "points_len", "dim", "out")
 }
 
 // WeightedL2StarDiscrepancySquared calls Rust through C; input rules match qmc.
 func WeightedL2StarDiscrepancySquared(points []float64, dim int, weights []float64) (float64, error) {
-	return numeric[float64](C.rm_qmc_weighted_l2_star_discrepancy_squared, 30, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim)), p1: ptr(weights), u2: C.uint64_t(len(weights))}, "points", "points_len", "dim", "weights", "weights_len", "out")
+	return numeric[float64](C.rm_qmc_weighted_l2_star_discrepancy_squared, 30, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0)), p1: ptr(weights), u2: C.uint64_t(len(weights))}, "points", "points_len", "dim", "weights", "weights_len", "out")
 }
 
 // WeightedL2StarDiscrepancySquaredF32 calls Rust through C; input rules match qmc.
 func WeightedL2StarDiscrepancySquaredF32(points []float32, dim int, weights []float32) (float32, error) {
-	return numeric[float32](C.rm_qmc_weighted_l2_star_discrepancy_squared_f32, 31, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim)), p1: ptr(weights), u2: C.uint64_t(len(weights))}, "points", "points_len", "dim", "weights", "weights_len", "out")
+	return numeric[float32](C.rm_qmc_weighted_l2_star_discrepancy_squared_f32, 31, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0)), p1: ptr(weights), u2: C.uint64_t(len(weights))}, "points", "points_len", "dim", "weights", "weights_len", "out")
 }
 
 // WeightedCenteredDiscrepancySquared calls Rust through C; input rules match qmc.
 func WeightedCenteredDiscrepancySquared(points []float64, dim int, weights []float64) (float64, error) {
-	return numeric[float64](C.rm_qmc_weighted_centered_discrepancy_squared, 30, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim)), p1: ptr(weights), u2: C.uint64_t(len(weights))}, "points", "points_len", "dim", "weights", "weights_len", "out")
+	return numeric[float64](C.rm_qmc_weighted_centered_discrepancy_squared, 30, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0)), p1: ptr(weights), u2: C.uint64_t(len(weights))}, "points", "points_len", "dim", "weights", "weights_len", "out")
 }
 
 // WeightedCenteredDiscrepancySquaredF32 calls Rust through C; input rules match qmc.
 func WeightedCenteredDiscrepancySquaredF32(points []float32, dim int, weights []float32) (float32, error) {
-	return numeric[float32](C.rm_qmc_weighted_centered_discrepancy_squared_f32, 31, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(dimension(dim)), p1: ptr(weights), u2: C.uint64_t(len(weights))}, "points", "points_len", "dim", "weights", "weights_len", "out")
+	return numeric[float32](C.rm_qmc_weighted_centered_discrepancy_squared_f32, 31, C.cg_args{p0: ptr(points), u0: C.uint64_t(len(points)), u1: C.uint64_t(max(dim, 0)), p1: ptr(weights), u2: C.uint64_t(len(weights))}, "points", "points_len", "dim", "weights", "weights_len", "out")
 }
 
 // StarDiscrepancy1d calls Rust through C; input rules match qmc.
@@ -435,12 +428,12 @@ func HammersleyPointF32(i, nPoints uint64, out []float32) error {
 
 // HaltonPoints calls Rust through C; input rules match qmc.
 func HaltonPoints(start uint64, dim int, out []float64) error {
-	return point(C.rm_qmc_halton_points, 34, C.cg_args{u0: C.uint64_t(start), u1: C.uint64_t(dimension(dim)), p0: ptr(out), u2: C.uint64_t(len(out))}, "start", "dim", "out", "out_len")
+	return point(C.rm_qmc_halton_points, 34, C.cg_args{u0: C.uint64_t(start), u1: C.uint64_t(max(dim, 0)), p0: ptr(out), u2: C.uint64_t(len(out))}, "start", "dim", "out", "out_len")
 }
 
 // HaltonPointsF32 calls Rust through C; input rules match qmc.
 func HaltonPointsF32(start uint64, dim int, out []float32) error {
-	return point(C.rm_qmc_halton_points_f32, 35, C.cg_args{u0: C.uint64_t(start), u1: C.uint64_t(dimension(dim)), p0: ptr(out), u2: C.uint64_t(len(out))}, "start", "dim", "out", "out_len")
+	return point(C.rm_qmc_halton_points_f32, 35, C.cg_args{u0: C.uint64_t(start), u1: C.uint64_t(max(dim, 0)), p0: ptr(out), u2: C.uint64_t(len(out))}, "start", "dim", "out", "out_len")
 }
 
 // SobolPointU64With calls the C implementation of SobolPointU64With; see package qmc for its input rules.

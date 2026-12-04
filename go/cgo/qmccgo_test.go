@@ -49,22 +49,23 @@ func functions() []pair {
 	}
 }
 
-func read(t testing.TB, path string) *fixture.Table {
+func checked[T any](t testing.TB, v T, err error) T {
 	t.Helper()
-	tb, err := fixture.Read("../../tests/" + path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return tb
+	return v
+}
+func read(t testing.TB, path string) *fixture.Table {
+	t.Helper()
+	v, err := fixture.Read("../../tests/" + path)
+	return checked(t, v, err)
 }
 
 func number(t testing.TB, s string) float64 {
 	t.Helper()
 	v, err := strconv.ParseFloat(s, 64)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return v
+	return checked(t, v, err)
 }
 
 func integer(t testing.TB, s string) uint64 {
@@ -73,10 +74,7 @@ func integer(t testing.TB, s string) uint64 {
 		return 0
 	}
 	v, err := strconv.ParseUint(s, 10, 64)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return v
+	return checked(t, v, err)
 }
 
 func small(t testing.TB, s string) int {
