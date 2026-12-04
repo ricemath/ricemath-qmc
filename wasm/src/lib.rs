@@ -2,8 +2,8 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_qmc::{
-    Float, batch, discrepancy as d, discrepancy_periodic as p, halton as h, hash, lattice as l, owen,
-    owen_sobol as os, permuted as pm, radical as r, sobol as so, sobol_table::SobolTable,
+    Float, batch, discrepancy as d, discrepancy_periodic as p, halton as h, hash, lattice as l,
+    owen, owen_sobol as os, permuted as pm, radical as r, sobol as so, sobol_table::SobolTable,
 };
 use ricemath_qmc_capi as c;
 macro_rules! names {
