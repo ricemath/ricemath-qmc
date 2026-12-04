@@ -15,3 +15,4 @@ C fixture replay continues through existing f32 CBC and star-discrepancy cases w
 C replay passed the extended f32/f64 cases and reached the remaining fixture groups. Full gate remains active with no reported failure.
 - 2026-12-04T19:01:30Z launcher: no commit for 64 s; 658 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-deabcda32ca94e009acc06ee55fa247b.md, tools/gate.sh, wasm/js/example.mjs.
 Workspace tests, all 105 C replay tests, C threading, WebAssembly unit tests, doc tests and validation-report comparison passed. Gate now runs no-default-features tests on the host.
+No-default-features CBC and discrepancy fixture tests passed; cached Sobol tests are running. The full gate has reported no failures.
