@@ -79,7 +79,7 @@ static void test##S(void) \
     CHECK(rm_qmc_digital_shift_sobol_point##S(0, 0, point, 0, NULL) == 769); \
     CALL(rm_qmc_lms_sobol_point##S(0, 0, point, 1, NULL)); CHECK(point[0] == (sizeof(T) == sizeof(float) ? (T)0.6935120820999146 : (T)0.6935121390102292)); \
     CHECK(rm_qmc_lms_sobol_point##S(0, 0, point, 0, NULL) == 769); \
-    CALL(rm_qmc_interlaced_sobol_point##S(0, 1, point, 1, NULL)); CHECK(point[0] == (sizeof(T) == sizeof(float) ? (T)0.0 : (T)0.0)); \
+    CALL(rm_qmc_interlaced_sobol_point##S(0, 1, point, 1, NULL)); CHECK(point[0] == (T)0.0); \
     CHECK(rm_qmc_interlaced_sobol_point##S(0, 0, point, 1, NULL) == 513); \
     out = (T)-1; CHECK(rm_qmc_radical_inverse##S(5, 1, &out, NULL) == 513); CHECK(out == (T)-1); \
     CHECK(rm_qmc_lattice_point##S(3, 16, generator, 2, point, 3, NULL) == 770); \
