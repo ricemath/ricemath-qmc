@@ -13,3 +13,4 @@ Workspace tests and validation-report comparison passed. The gate is now exercis
 No_std tests continue without failures; waiting for the remaining gate steps, including the final C99 smoke run.
 No_std oracle tests passed; remaining existing discrepancy suites are running with no failure reported. No further edits are needed.
 No_std tests, docs, generated-header verification, and final C99 smoke passed (384 checks). Microcontroller builds were skipped because the target is absent; Go lint/tests are the remaining gate steps.
+The gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in target/ so tool caches are writable.
