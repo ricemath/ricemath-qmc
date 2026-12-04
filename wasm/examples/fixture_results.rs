@@ -7,7 +7,7 @@ use std::{
     io::{self, Write},
 };
 type Row = BTreeMap<&'static str, &'static str>;
-type Cached = BTreeMap<(u32, Vec<u64>), Vec<f64>>;
+type Cached = BTreeMap<(u32, Vec<u64>), String>;
 std::thread_local! { static CACHE: core::cell::RefCell<Cached> = const { core::cell::RefCell::new(BTreeMap::new()) }; }
 type Result<T> = core::result::Result<T, Box<dyn Error>>;
 fn rows(text: &'static str) -> Vec<Row> {
@@ -180,14 +180,13 @@ fn emit<T: Float>(
     let mut out = Vec::new();
     let key: Vec<_> = args.iter().map(|x| x.to_bits()).collect();
     let cached = CACHE.with(|c| c.borrow().get(&(id, key.clone())).cloned());
-    let result = if let Some(v) = cached {
-        out = v;
+    let result = if cached.is_some() {
         Ok(())
     } else {
         call::<T>(id, args, &mut out)
     };
     let (status, field) = wire_match! { result;
-        Ok(()) => { assert!(want.is_none(),"{case}: expected {want:?}"); CACHE.with(|c| c.borrow_mut().insert((id,key),out.clone())); (0,"-") };
+        Ok(()) => { assert!(want.is_none(),"{case}: expected {want:?}"); (0,"-") };
         Err(Fault::BadCall(reason)) => return Err(format!("{case}: BadCall {id}: {reason}").into());
         Err(Fault::Core(f)) => {
             let detail=f.detail();
@@ -208,11 +207,15 @@ fn emit<T: Float>(
                 .join(",")
         }
     };
+    let output = cached.unwrap_or_else(|| hex(&out));
+    if status == 0 {
+        CACHE.with(|c| c.borrow_mut().insert((id, key), output.clone()));
+    }
     writeln!(
         writer,
         "R\tf{precision}\t{id}\t{case}\t{}\t{}\t{status}\t{field}",
         hex(args),
-        hex(&out)
+        output
     )?;
     Ok(())
 }
