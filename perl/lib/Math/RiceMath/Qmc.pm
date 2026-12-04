@@ -28,6 +28,29 @@ embedded_lattice_point|rm_qmc_embedded_lattice_point|i:u m_max:b generator:u[] o
 embedded_lattice_point_u64|rm_qmc_embedded_lattice_point_u64|i:u m_max:b generator:u[] out:u[]|void
 owen_scramble_u64|rm_qmc_owen_scramble_u64|x:u seed:u|u
 owen_van_der_corput|rm_qmc_owen_van_der_corput|n:u seed:u|f
+radical_inverse_exact|rm_qmc_radical_inverse_exact|n:u base:b|r
+radical_inverse|rm_qmc_radical_inverse|n:u base:b|f
+van_der_corput|rm_qmc_van_der_corput|n:u|f
+unit_from_u64|rm_qmc_unit_from_u64|x:u|f
+nth_prime|rm_qmc_nth_prime|j:z|b
+halton_point|rm_qmc_halton_point|n:u out:f[]|void
+scrambled_radical_inverse|rm_qmc_scrambled_radical_inverse|n:u base:b seed:u|f
+scrambled_halton_point|rm_qmc_scrambled_halton_point|n:u seed:u out:f[]|void
+leaped_halton_point|rm_qmc_leaped_halton_point|n:u leap:u out:f[]|void
+permuted_radical_inverse|rm_qmc_permuted_radical_inverse|n:u base:b seed:u|f
+permuted_halton_point|rm_qmc_permuted_halton_point|n:u seed:u out:f[]|void
+owen_sobol_point|rm_qmc_owen_sobol_point|n:u seed:u out:f[]|void
+digital_shift_sobol_point|rm_qmc_digital_shift_sobol_point|n:u seed:u out:f[]|void
+lms_sobol_point_u64|rm_qmc_lms_sobol_point_u64|n:u seed:u out:u[]|void
+lms_sobol_point|rm_qmc_lms_sobol_point|n:u seed:u out:f[]|void
+sobol_point_u64|rm_qmc_sobol_point_u64|n:u out:u[]|void
+sobol_point|rm_qmc_sobol_point|n:u out:f[]|void
+interlaced_sobol_point_u64|rm_qmc_interlaced_sobol_point_u64|n:u alpha:b out:u[]|void
+interlaced_sobol_point|rm_qmc_interlaced_sobol_point|n:u alpha:b out:f[]|void
+sobol_point_u64_with|rm_qmc_sobol_point_u64_with|table:t n:u out:u[]|void
+sobol_point_with|rm_qmc_sobol_point_with|table:t n:u out:f[]|void
+sobol_points_with|rm_qmc_sobol_points_with|table:t start:u count:z out:f[]|void
+sobol_table_init|rm_qmc_sobol_table_init|dim:z|t
 FUNCTIONS
 
 for my $row (@functions) {
@@ -105,6 +128,62 @@ name ends in _f32. Discrepancy points are row-major coordinates in [0, 1].
 =item owen_scramble_u64(x, seed)
 
 =item owen_van_der_corput(n, seed), owen_van_der_corput_f32(n, seed)
+
+=item radical_inverse_exact(n, base)
+
+=item radical_inverse(n, base), radical_inverse_f32(n, base)
+
+=item van_der_corput(n), van_der_corput_f32(n)
+
+=item unit_from_u64(x), unit_from_u64_f32(x)
+
+=item nth_prime(j)
+
+=item halton_point(n, out), halton_point_f32(n, out)
+
+=item scrambled_radical_inverse(n, base, seed), scrambled_radical_inverse_f32(n, base, seed)
+
+=item scrambled_halton_point(n, seed, out), scrambled_halton_point_f32(n, seed, out)
+
+=item leaped_halton_point(n, leap, out), leaped_halton_point_f32(n, leap, out)
+
+=item permuted_radical_inverse(n, base, seed), permuted_radical_inverse_f32(n, base, seed)
+
+=item permuted_halton_point(n, seed, out), permuted_halton_point_f32(n, seed, out)
+
+=item owen_sobol_point(n, seed, out), owen_sobol_point_f32(n, seed, out)
+
+=item digital_shift_sobol_point(n, seed, out), digital_shift_sobol_point_f32(n, seed, out)
+
+=item lms_sobol_point_u64(n, seed, out)
+
+=item lms_sobol_point(n, seed, out), lms_sobol_point_f32(n, seed, out)
+
+=item sobol_point_u64(n, out)
+
+=item sobol_point(n, out), sobol_point_f32(n, out)
+
+=item interlaced_sobol_point_u64(n, alpha, out)
+
+=item interlaced_sobol_point(n, alpha, out), interlaced_sobol_point_f32(n, alpha, out)
+
+=item sobol_point_u64_with(table, n, out)
+
+=item sobol_point_with(table, n, out), sobol_point_with_f32(table, n, out)
+
+=item sobol_points_with(table, start, count, out), sobol_points_with_f32(table, start, count, out)
+
+=item sobol_table_init(dim)
+
+radical_inverse_exact returns a Fraction record with num_lo, num_hi, den_lo and
+den_hi accessors: each integer is lo + 2^64 * hi. nth_prime uses a zero-based
+index. sobol_table_init(dim) returns an owned table for 1 through 64 dimensions;
+pass it unchanged to the *_with functions. Single points may use a coordinate
+prefix; batches require count times the table dimension outputs in row order.
+Tables can be reused across calls. Fixed-point outputs represent x / 2^64.
+Permuted Halton accepts the first 54 prime bases and at most 54 coordinates.
+Interlacing accepts alpha 1 through 4. Sobol uses the crate's own direction
+numbers; its high-dimensional quality is not tuned.
 
 =back
 
