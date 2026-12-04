@@ -99,6 +99,9 @@ fn bounded(args: &[f64]) -> Result<(), Fault> {
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
     bounded(args)?;
+    dispatch::<T>(function, args, out)
+}
+fn dispatch<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let value = match (function, args) {
         (5, [x]) => f64::from_bits(hash::mix64(x.to_bits())),
         (6, [seed, j]) => f64::from_bits(hash::dimension_seed(seed.to_bits(), count(*j)?)),
@@ -323,13 +326,17 @@ mod tests {
     }
     fn valid<T: Float>() {
         let b = f64::from_bits;
-        let wire = [0.123456789, 0.876543211];
+        let wire = [0.123_456_789, 0.876_543_211];
         let p = floats::<T>(&wire);
         let w = p.clone();
         let g = [1, 3];
         let args = [2.0, wire[0], wire[1]];
         for (id, f) in [
-            (23, d::l2_star_discrepancy_squared::<T>),
+            (
+                23,
+                d::l2_star_discrepancy_squared::<T>
+                    as fn(&[T], usize) -> Result<T, ricemath_qmc::Error>,
+            ),
             (24, d::centered_discrepancy_squared),
             (25, p::wrap_around_discrepancy_squared),
             (26, p::mixture_discrepancy_squared),
@@ -340,13 +347,20 @@ mod tests {
         }
         let weighted = [2.0, 2.0, wire[0], wire[1], wire[0], wire[1]];
         for (id, f) in [
-            (29, d::weighted_l2_star_discrepancy_squared::<T>),
+            (
+                29,
+                d::weighted_l2_star_discrepancy_squared::<T>
+                    as fn(&[T], usize, &[T]) -> Result<T, ricemath_qmc::Error>,
+            ),
             (30, d::weighted_centered_discrepancy_squared),
         ] {
             check::<T>(id, &weighted, &[f(&p, 2, &w).unwrap().to_f64()]);
         }
         for (id, f) in [
-            (31, d::star_discrepancy_1d::<T>),
+            (
+                31,
+                d::star_discrepancy_1d::<T> as fn(&[T], &mut [T]) -> Result<T, ricemath_qmc::Error>,
+            ),
             (32, d::star_discrepancy_2d),
         ] {
             check::<T>(id, &args, &[f(&p, &mut [T::ZERO; 2]).unwrap().to_f64()]);
