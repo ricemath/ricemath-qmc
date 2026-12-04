@@ -54,6 +54,8 @@ export interface Functions {
   scrambledHaltonPoint(n: U64, seed: U64, outLen: number): readonly number[];
   leapedHaltonPoint(n: U64, leap: U64, outLen: number): readonly number[];
   owenSobolPoint(n: U64, seed: U64, outLen: number): readonly number[];
+  hammersleyPoint(i: U64, nPoints: U64, outLen: number): readonly number[];
+  haltonPoints(start: U64, dim: number, outLen: number): readonly number[];
   korobovGenerator(a: U64, nPoints: U64, outLen: number): readonly bigint[];
   latticePoint(n: U64, nPoints: U64, outLen: number, generator: readonly U64[]): readonly number[];
   shiftedLatticePoint(n: U64, nPoints: U64, outLen: number, generator: readonly U64[], shift: readonly number[]): readonly number[];
