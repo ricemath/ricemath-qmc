@@ -118,14 +118,31 @@ fn detail_text_truncates_before_split_utf8_and_keeps_final_nul() {
     const REASON: &str = concat!(
         "123456789012345678901234567890123456789012345678901234567890",
         "123456789012345678901234567890123456789012345678901234567890",
-        "123456", "€"
+        "123456",
+        "€"
     );
-    let fault = capi::fault_of(&Error::InvalidInput { name: FIELD, reason: REASON }, &[FIELD]);
+    let fault = capi::fault_of(
+        &Error::InvalidInput {
+            name: FIELD,
+            reason: REASON,
+        },
+        &[FIELD],
+    );
     let d = fault.detail();
     check_detail(&d, 257, &FIELD[..30], &REASON[..126]);
+    const EXACT_FIELD: &str = "123456789012345678901234567890x";
+    const EXACT_REASON: &str = concat!(
+        "123456789012345678901234567890123456789012345678901234567890",
+        "123456789012345678901234567890123456789012345678901234567890",
+        "123456x"
+    );
     let exact = capi::fault_of(
-        &Error::InvalidInput { name: &FIELD[..31 - 1], reason: &REASON[..127 - 1] },
+        &Error::InvalidInput {
+            name: EXACT_FIELD,
+            reason: EXACT_REASON,
+        },
         &[],
-    ).detail();
-    check_detail(&exact, 1, &FIELD[..30], &REASON[..126]);
+    )
+    .detail();
+    check_detail(&exact, 1, EXACT_FIELD, EXACT_REASON);
 }
