@@ -13,3 +13,4 @@ All 115786 rows were checked; full Python step: 115 passed, 5 failed in 96.82 s 
 Gate remains active through the C fixture replay. No protected implementation changes were made to hide package omissions; next validation is a standalone replay timing after the gate completes.
 Gate still in progress with no reported failure; awaiting completion before the final focused pytest timing.
 Gate still in progress with no reported failure; awaiting completion before the final focused pytest timing.
+Gate still in progress with no reported failure; awaiting completion before the final focused pytest timing.
