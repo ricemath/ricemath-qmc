@@ -1,9 +1,9 @@
 //! Native wire results for cross-language fixture replay.
+use core::error::Error;
 use ricemath_qmc::{self as q, Float};
 use ricemath_qmc_wasm::{FUNCTION_NAMES, Fault, call};
 use std::{
     collections::BTreeMap,
-    error::Error,
     io::{self, Write},
 };
 type Row = BTreeMap<&'static str, &'static str>;
@@ -97,6 +97,41 @@ fn points<T: Float>(r: &Row, dim: u64, sets: &[Row]) -> Result<Vec<f64>> {
     }
     generated::<T>(set.split(':').next().unwrap_or_default(), num(r, "n")?, dim)
 }
+// The wire schema keeps each scalar route next to its function numbers.
+macro_rules! wire_match {
+    ($id:expr; $($pattern:pat => $body:expr;)*) => { match $id { $($pattern => $body,)* } };
+}
+fn discrepancy_args<T: Float>(id: u32, r: &Row, sets: &[Row]) -> Result<Vec<f64>> {
+    let set = get(r, "set");
+    let dim = if set == "error_dim" {
+        0
+    } else if get(r, "dim") != "-" {
+        num(r, "dim")?
+    } else if let Some((_, s)) = set.split_once(':') {
+        s.parse()?
+    } else {
+        1 + u64::from(id != 31)
+    };
+    let p = points::<T>(r, dim, sets)?;
+    let len = numeric(u64::try_from(p.len())?)?;
+    let mut v = vec![if id >= 31 {
+        if set == "error_work" { 0.0 } else { len }
+    } else {
+        numeric(dim)?
+    }];
+    if id == 29 || id == 30 {
+        v.push(len);
+    }
+    v.extend(p);
+    if id == 29 || id == 30 {
+        v.extend(if set.starts_with("error_") {
+            vec![get(r, "weights").parse()?; get(r, "x").parse()?]
+        } else {
+            list(get(r, "weights"), false)?
+        });
+    }
+    Ok(v)
+}
 fn arguments<T: Float>(id: u32, r: &Row, cases: &[Row], sets: &[Row]) -> Result<Vec<f64>> {
     let (n, a, b, dim) = (num(r, "n")?, num(r, "a")?, num(r, "b")?, num(r, "dim")?);
     let u = f64::from_bits;
@@ -106,88 +141,24 @@ fn arguments<T: Float>(id: u32, r: &Row, cases: &[Row], sets: &[Row]) -> Result<
         case.map_or(get(r, "generator"), |c| get(c, "generator")),
         true,
     )?;
-    let args = match id {
-        0 | 36 => vec![u(n), numeric(a)?],
-        1 | 2 | 5 => vec![u(n)],
-        4 => vec![numeric(n)?],
-        3 | 7 => vec![u(n), u(b)],
-        6 => vec![u(n), numeric(a)?],
-        9 | 38 => vec![u(n), numeric(a)?, u(b)],
-        8 | 18 | 19 => vec![u(n), d],
-        10 | 12 | 39 => vec![u(n), u(b), d],
-        11 => vec![u(n), u(a), d],
-        40..=44 => vec![u(n), if id >= 43 { numeric(a)? } else { u(a) }, d],
-        13 => vec![u(n), u(a), d],
-        14 => vec![u(n), d, numeric(a)?],
-        15 => vec![u(n), u(b), numeric(a)?],
-        16 | 17 => {
-            let mut v = vec![u(n), u(a), d];
-            if id == 17 {
-                v.push(numeric(u64::try_from(g.len())?)?);
-            }
-            v.extend(g);
-            if id == 17 {
-                v.extend(list(case.map_or("-", |c| get(c, "shift")), false)?);
-            }
-            v
-        }
-        35 | 37 => {
-            let mut v = vec![u(num(r, "i")?), numeric(num(r, "m_max")?)?, d];
-            v.extend(g);
-            v
-        }
-        33 | 34 => {
-            let w = list(get(r, "weights"), false)?;
-            let n = num(r, "n_points")?;
-            let mut v = vec![
-                u(n),
-                numeric(u64::try_from(if id == 33 { w.len() } else { g.len() })?)?,
-            ];
-            if id == 33 {
-                v.push(numeric(n.min(1 << 20))?);
-            } else {
-                v.extend(g);
-            }
-            v.extend(w);
-            v
-        }
-        23..=32 => {
-            let set = get(r, "set");
-            let mut dim = if get(r, "dim") != "-" {
-                dim
-            } else if let Some((_, s)) = set.split_once(':') {
-                s.parse()?
-            } else if id == 31 {
-                1
-            } else {
-                2
-            };
-            if set == "error_dim" {
-                dim = 0;
-            }
-            let p = points::<T>(r, dim, sets)?;
-            let len = numeric(u64::try_from(p.len())?)?;
-            let mut v = vec![if id >= 31 {
-                if set == "error_work" { 0.0 } else { len }
-            } else {
-                numeric(dim)?
-            }];
-            if id == 29 || id == 30 {
-                v.push(len);
-            }
-            v.extend(p);
-            if id == 29 || id == 30 {
-                v.extend(if set.starts_with("error_") {
-                    vec![get(r, "weights").parse()?; get(r, "x").parse()?]
-                } else {
-                    list(get(r, "weights"), false)?
-                });
-            }
-            v
-        }
-        _ => return Err(format!("unmapped function {id}").into()),
-    };
-    Ok(args)
+    Ok(wire_match! { id;
+        0 | 6 | 36 => vec![u(n), numeric(a)?];
+        1 | 2 | 5 => vec![u(n)];
+        4 => vec![numeric(n)?];
+        3 | 7 => vec![u(n),u(b)];
+        9 | 38 => vec![u(n),numeric(a)?,u(b)];
+        8 | 18 | 19 => vec![u(n),d];
+        10 | 12 | 39 => vec![u(n),u(b),d];
+        11 | 13 => vec![u(n),u(a),d];
+        40..=44 => vec![u(n),if id >= 43 {numeric(a)?} else {u(a)},d];
+        14 => vec![u(n),d,numeric(a)?];
+        15 => vec![u(n),u(b),numeric(a)?];
+        16 | 17 => { let mut v=vec![u(n),u(a),d]; if id==17 {v.push(numeric(u64::try_from(g.len())?)?);} v.extend(g); if id==17 {v.extend(list(case.map_or("-",|c| get(c,"shift")),false)?);} v };
+        35 | 37 => { let mut v=vec![u(num(r,"i")?),numeric(num(r,"m_max")?)?,d];v.extend(g);v };
+        33 | 34 => { let w=list(get(r,"weights"),false)?;let n=num(r,"n_points")?; let mut v=vec![u(n),numeric(u64::try_from(if id==33 {w.len()} else {g.len()})?)?];if id==33 {v.push(numeric(n.min(1<<20))?);} else {v.extend(g);} v.extend(w);v };
+        23..=32 => discrepancy_args::<T>(id,r,sets)?;
+        _ => return Err(format!("unmapped function {id}").into());
+    })
 }
 fn expected(r: &Row) -> Option<(&str, &str)> {
     if let Some((kind, field)) = get(r, "error").split_once(':') {
@@ -204,10 +175,10 @@ fn expected(r: &Row) -> Option<(&str, &str)> {
         ));
     }
     if get(r, "set").starts_with("error_") {
-        return Some(if get(r, "weights") != "-" {
-            (get(r, "scale"), get(r, "k"))
-        } else {
+        return Some(if get(r, "weights") == "-" {
             ("either", get(r, "k"))
+        } else {
+            (get(r, "scale"), get(r, "k"))
         });
     }
     None
