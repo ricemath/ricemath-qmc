@@ -18,3 +18,4 @@ Gate retry workspace tests continue passing, including cached Sobol properties; 
 - 2026-12-04T02:29:55Z launcher: no commit for 60 s; 1791 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, capi/examples/example.c, docs/c-api.md, docs/worker-notes/demand-1cfb7566f5c447c58b0f48dfb17aee44.md, tools/gate.sh.
 Retry passed all workspace tests, C replay/thread tests, and report comparison again. no_std host suite is in its existing slow oracle test; no failures reported.
 Retry no_std oracle and Sobol property tests pass. Remaining no_std star-discrepancy cases continue passing; waiting for Go lint with the writable-cache override and the final example step.
+Writable cache workaround succeeded: Go staticcheck and golangci-lint pass with zero issues. Rust/no_std/C/header/docs/firmware steps passed again; Go race tests and benchmarks are running.
