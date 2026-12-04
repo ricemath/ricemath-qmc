@@ -170,7 +170,7 @@ else
   mkdir -p target/wasm
   cp target/wasm32-unknown-unknown/release/ricemath_qmc_wasm.wasm target/wasm/
   node wasm/tests/check-types.mjs
-  cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  CARGO_PROFILE_DEV_OPT_LEVEL=2 cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
   node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 fi
 
