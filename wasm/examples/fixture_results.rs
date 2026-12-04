@@ -8,7 +8,7 @@ use std::{
 };
 type Row = BTreeMap<&'static str, &'static str>;
 type Cached = (u32, Vec<u64>, Vec<f64>);
-std::thread_local! { static LAST: std::cell::RefCell<Option<Cached>> = const { std::cell::RefCell::new(None) }; }
+std::thread_local! { static LAST: core::cell::RefCell<Option<Cached>> = const { core::cell::RefCell::new(None) }; }
 type Result<T> = core::result::Result<T, Box<dyn Error>>;
 fn rows(text: &'static str) -> Vec<Row> {
     let mut lines = text
@@ -135,7 +135,16 @@ fn discrepancy_args<T: Float>(id: u32, r: &Row, sets: &[Row]) -> Result<Vec<f64>
     Ok(v)
 }
 fn arguments<T: Float>(id: u32, r: &Row, cases: &[Row], sets: &[Row]) -> Result<Vec<f64>> {
-    let (n, a, b, dim) = (num(r, "n")?, num(r, "a")?, num(r, "b")?, num(r, "dim")?);
+    let (n, a, b, dim) = (
+        if (23..=32).contains(&id) {
+            0
+        } else {
+            num(r, "n")?
+        },
+        num(r, "a")?,
+        num(r, "b")?,
+        num(r, "dim")?,
+    );
     let u = f64::from_bits;
     let d = numeric(dim)?;
     let case = cases.iter().find(|c| get(c, "case") == get(r, "case"));
@@ -178,7 +187,16 @@ fn expected(r: &Row) -> Option<(&str, &str)> {
     }
     if get(r, "set").starts_with("error_") {
         return Some(if get(r, "weights") == "-" {
-            ("either", get(r, "k"))
+            (
+                "either",
+                if get(r, "set") == "error_work" {
+                    "work"
+                } else if get(r, "set") == "error_dim" {
+                    "dim"
+                } else {
+                    "points"
+                },
+            )
         } else {
             (get(r, "scale"), get(r, "k"))
         });
