@@ -15,37 +15,32 @@ import (
 	"github.com/ricemath/ricemath-qmc-rust/go/internal/fixture"
 )
 
-type pair struct {
-	name      string
-	goFn, cFn any
-}
-
-func functions() []pair {
-	return []pair{
-		{"radical_inverse", qmc.RadicalInverse[float64], RadicalInverse},
-		{"radical_inverse_f32", qmc.RadicalInverse[float32], RadicalInverseF32},
-		{"van_der_corput", qmc.VanDerCorput[float64], VanDerCorput},
-		{"van_der_corput_f32", qmc.VanDerCorput[float32], VanDerCorputF32},
-		{"unit_from_u64", qmc.UnitFromU64[float64], UnitFromU64},
-		{"unit_from_u64_f32", qmc.UnitFromU64[float32], UnitFromU64F32},
-		{"halton_point", qmc.HaltonPoint[float64], HaltonPoint},
-		{"halton_point_f32", qmc.HaltonPoint[float32], HaltonPointF32},
-		{"owen_van_der_corput", qmc.OwenVanDerCorput[float64], OwenVanDerCorput},
-		{"owen_van_der_corput_f32", qmc.OwenVanDerCorput[float32], OwenVanDerCorputF32},
-		{"scrambled_radical_inverse", qmc.ScrambledRadicalInverse[float64], ScrambledRadicalInverse},
-		{"scrambled_radical_inverse_f32", qmc.ScrambledRadicalInverse[float32], ScrambledRadicalInverseF32},
-		{"scrambled_halton_point", qmc.ScrambledHaltonPoint[float64], ScrambledHaltonPoint},
-		{"scrambled_halton_point_f32", qmc.ScrambledHaltonPoint[float32], ScrambledHaltonPointF32},
-		{"leaped_halton_point", qmc.LeapedHaltonPoint[float64], LeapedHaltonPoint},
-		{"leaped_halton_point_f32", qmc.LeapedHaltonPoint[float32], LeapedHaltonPointF32},
-		{"owen_sobol_point", qmc.OwenSobolPoint[float64], OwenSobolPoint},
-		{"owen_sobol_point_f32", qmc.OwenSobolPoint[float32], OwenSobolPointF32},
-		{"lattice_point", qmc.LatticePoint[float64], LatticePoint},
-		{"lattice_point_f32", qmc.LatticePoint[float32], LatticePointF32},
-		{"shifted_lattice_point", qmc.ShiftedLatticePoint[float64], ShiftedLatticePoint},
-		{"shifted_lattice_point_f32", qmc.ShiftedLatticePoint[float32], ShiftedLatticePointF32},
-		{"sobol_point", qmc.SobolPoint[float64], SobolPoint},
-		{"sobol_point_f32", qmc.SobolPoint[float32], SobolPointF32},
+func functions() map[string][2]any {
+	return map[string][2]any{
+		"radical_inverse":               {qmc.RadicalInverse[float64], RadicalInverse},
+		"radical_inverse_f32":           {qmc.RadicalInverse[float32], RadicalInverseF32},
+		"van_der_corput":                {qmc.VanDerCorput[float64], VanDerCorput},
+		"van_der_corput_f32":            {qmc.VanDerCorput[float32], VanDerCorputF32},
+		"unit_from_u64":                 {qmc.UnitFromU64[float64], UnitFromU64},
+		"unit_from_u64_f32":             {qmc.UnitFromU64[float32], UnitFromU64F32},
+		"halton_point":                  {qmc.HaltonPoint[float64], HaltonPoint},
+		"halton_point_f32":              {qmc.HaltonPoint[float32], HaltonPointF32},
+		"owen_van_der_corput":           {qmc.OwenVanDerCorput[float64], OwenVanDerCorput},
+		"owen_van_der_corput_f32":       {qmc.OwenVanDerCorput[float32], OwenVanDerCorputF32},
+		"scrambled_radical_inverse":     {qmc.ScrambledRadicalInverse[float64], ScrambledRadicalInverse},
+		"scrambled_radical_inverse_f32": {qmc.ScrambledRadicalInverse[float32], ScrambledRadicalInverseF32},
+		"scrambled_halton_point":        {qmc.ScrambledHaltonPoint[float64], ScrambledHaltonPoint},
+		"scrambled_halton_point_f32":    {qmc.ScrambledHaltonPoint[float32], ScrambledHaltonPointF32},
+		"leaped_halton_point":           {qmc.LeapedHaltonPoint[float64], LeapedHaltonPoint},
+		"leaped_halton_point_f32":       {qmc.LeapedHaltonPoint[float32], LeapedHaltonPointF32},
+		"owen_sobol_point":              {qmc.OwenSobolPoint[float64], OwenSobolPoint},
+		"owen_sobol_point_f32":          {qmc.OwenSobolPoint[float32], OwenSobolPointF32},
+		"lattice_point":                 {qmc.LatticePoint[float64], LatticePoint},
+		"lattice_point_f32":             {qmc.LatticePoint[float32], LatticePointF32},
+		"shifted_lattice_point":         {qmc.ShiftedLatticePoint[float64], ShiftedLatticePoint},
+		"shifted_lattice_point_f32":     {qmc.ShiftedLatticePoint[float32], ShiftedLatticePointF32},
+		"sobol_point":                   {qmc.SobolPoint[float64], SobolPoint},
+		"sobol_point_f32":               {qmc.SobolPoint[float32], SobolPointF32},
 	}
 }
 
@@ -178,10 +173,7 @@ func pointReplay[T qmc.Float](t *testing.T, suffix string) {
 	for _, r := range read(t, "fixtures/cases.tsv").Rows {
 		cases[r[0]] = r
 	}
-	pairs := map[string]pair{}
-	for _, p := range functions() {
-		pairs[p.name] = p
-	}
+	pairs := functions()
 	equal, values, errs := 0, 0, 0
 	var pure, via []T
 	var pe, ce error
@@ -194,8 +186,8 @@ func pointReplay[T qmc.Float](t *testing.T, suffix string) {
 			t.Fatalf("missing wrapper %s", r[0]+suffix)
 		}
 		if r[6] == "0" || r[6] == "-" {
-			pure, pe = invoke[T](p.goFn, pointArgs[T](t, r, cases))
-			via, ce = invoke[T](p.cFn, pointArgs[T](t, r, cases))
+			pure, pe = invoke[T](p[0], pointArgs[T](t, r, cases))
+			via, ce = invoke[T](p[1], pointArgs[T](t, r, cases))
 		}
 		if r[11] != "-" {
 			errs++
