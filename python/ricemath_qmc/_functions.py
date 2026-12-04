@@ -4,8 +4,8 @@
 import ctypes
 import dataclasses
 import inspect
-from collections.abc import Callable
-from typing import Any
+from collections.abc import Callable, Sequence
+from typing import Any, cast
 
 from . import _native
 from ._errors import check
@@ -91,14 +91,18 @@ def _invoke(name: str, args: tuple[object, ...]) -> object:
         ctype = _native.ELEMENTS[element or real]
         argtypes.append(ctypes.c_void_p)
         if role == "ins" and element == "tbl":
-            c_args.append(ctypes.byref(next(values)))
+            c_args.append(ctypes.byref(cast("_native.SobolTable", next(values))))
         elif role == "out":
             holder = ctype()
             outputs.append(holder)
             c_args.append(ctypes.byref(holder))
         else:
             data = next(values)
-            buffer = (ctype * len(data))(*data) if role == "ins" else (ctype * data)()
+            if role == "ins":
+                data = cast("Sequence[int | float]", data)
+                buffer = (ctype * len(data))(*data)
+            else:
+                buffer = (ctype * cast("int", data))()
             if role == "outs":
                 outputs.append(buffer)
             argtypes.append(ctypes.c_size_t)
@@ -108,7 +112,10 @@ def _invoke(name: str, args: tuple[object, ...]) -> object:
     check(function(*c_args, ctypes.byref(detail)), detail, _LIB)
     results = [_result(o) for o in outputs]
     if name.startswith("cbc_generator"):
-        return CbcGenerator(generator=results[0], criterion=results[1])
+        return CbcGenerator(
+            generator=cast("list[int]", results[0]),
+            criterion=cast("float", results[1]),
+        )
     return results[0]
 
 
