@@ -159,15 +159,87 @@ CASES = [
 @pytest.mark.parametrize(("name", "args", "double", "single"), CASES)
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_core_bits(name: str, args: tuple, double: str, single: str, suffix: str) -> None:
-    """Given valid inputs, when called, then each binding returns the captured Rust bits."""
+    """Given valid inputs, when called, then return the captured Rust bits."""
     if suffix and not single:
         return  # Integer and exact exports have no f32 twin in the C API.
     if args[0] == "table":
         args = (q.sobol_table_init(3), *args[1:])
     result = getattr(q, name + suffix)(*args)
-    values = result if isinstance(result, (tuple, list)) else [result]
+    values = list(result) if isinstance(result, (tuple, list)) else [result]
     expected = [int(v, 16) for v in (single if suffix else double).split()]
     if single:
         real, uint = ("<f", "<I") if suffix else ("<d", "<Q")
         values = [struct.unpack(uint, struct.pack(real, v))[0] for v in values]
     assert values == expected
+
+
+ERRORS = [
+    ("radical_inverse", (1, 1), 513, "base", "must be at least 2", 1),
+    ("nth_prime", (1000,), 257, "j", "must be below MAX_DIMENSION", 0),
+    (
+        "scrambled_radical_inverse",
+        (1, 4, 7),
+        513,
+        "base",
+        "must be one of the first 1000 primes",
+        1,
+    ),
+    ("owen_sobol_point", (1, 7, 0), 769, "out", "dimension must be 1 to MAX_DIMENSION", 2),
+    (
+        "interlaced_sobol_point",
+        (1, 0, 3),
+        513,
+        "alpha",
+        "the interlacing factor must be 1 to 4",
+        1,
+    ),
+]
+
+
+@pytest.mark.parametrize(("name", "args", "status", "field", "reason", "position"), ERRORS)
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_error_details(
+    name: str,
+    args: tuple,
+    status: int,
+    field: str,
+    reason: str,
+    position: int,
+    suffix: str,
+) -> None:
+    """Given invalid inputs, when called, then preserve the C class, status and details."""
+    if name == "nth_prime" and suffix:
+        return
+    with pytest.raises(q.InvalidInputError) as raised:
+        getattr(q, name + suffix)(*args)
+    error = raised.value
+    assert (error.status, error.name, error.reason, error.position) == (
+        status,
+        field,
+        reason,
+        position,
+    )
+    assert error.kind == q.Kind.INVALID_INPUT
+    assert error.kind_name == "invalid_input"
+    assert error.expected is None
+    assert error.found is None
+
+
+@pytest.mark.parametrize("dim", [1, 64])
+def test_table_capacity(dim: int) -> None:
+    """Given boundary dimensions, when initialized, then table and legacy points agree."""
+    table = q.sobol_table_init(dim)
+    assert isinstance(table, q.SobolTable)
+    assert q.sobol_point_u64_with(table, 17, dim) == q.sobol_point_u64(17, dim)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_batch_length_error(suffix: str) -> None:
+    """Given a short batch buffer, when called, then report C length details per call."""
+    table = q.sobol_table_init(3)
+    with pytest.raises(q.LengthMismatchError) as raised:
+        getattr(q, "sobol_points_with" + suffix)(table, 0, 2, 5)
+    error = raised.value
+    assert (error.status, error.name, error.reason, error.position) == (1026, "out", "", 3)
+    assert (error.expected, error.found) == (6, 5)
+    assert getattr(q, "sobol_points_with" + suffix)(table, 0, 0, 0) == []
