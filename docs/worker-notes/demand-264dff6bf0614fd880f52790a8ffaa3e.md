@@ -8,3 +8,4 @@ Static checks remain clean with the repository ruff configuration. The gate has 
 - 2026-12-04T22:06:23Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-264dff6bf0614fd880f52790a8ffaa3e.md, python/tests/test_replay.py.
 Focused replay: 115786 rows; 1 failed and 2 passed in 74.85 seconds overall. Individual replay took 41.24 seconds and coverage 33.54 seconds. Missing hammersley_point remains the replay failure. Gate passed workspace/C replay and is running no_std checks.
 Gate passed no_std tests, rustdoc, microcontroller builds, C smoke checks and Go static checks; Go race tests are running. No further source edits are needed for the reported lint findings.
+Go race tests remain active without new output; waiting for the declared gate to complete. Python binding failures are recorded without changes outside the authorized replay test.
