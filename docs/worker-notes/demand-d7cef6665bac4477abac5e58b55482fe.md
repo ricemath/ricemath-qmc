@@ -8,3 +8,4 @@ Added a native ABI regression test for both public precision exports: malformed 
 All six focused tests pass in 0.01 seconds and WebAssembly clippy passes with warnings denied. The gate is still running the existing workspace tests; no production-code defect has surfaced.
 The final regression test and clippy rerun pass; formatting and whitespace checks pass. The gate is awaiting the existing CBC oracle replay; all implementation files remain unchanged apart from the added ABI test.
 The existing CBC replay passed in 96 seconds; the gate has continued through discrepancy, point, documentation-example, and Sobol tests without failure. Waiting for the remaining gate stages.
+The first workspace pass has completed core tests and C unit/detail checks; C fixture replay is now running. No required C export is missing for this row, so no C/header/docs regeneration is needed.
