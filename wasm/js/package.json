@@ -1,0 +1,15 @@
+{
+  "name": "@ricemath/qmc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "qmc.js",
+  "types": "qmc.d.ts",
+  "exports": {
+    ".": {
+      "types": "./qmc.d.ts",
+      "default": "./qmc.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
