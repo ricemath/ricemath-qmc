@@ -109,8 +109,17 @@ return a status code. The full declarations are in
 | permuted | `rm_qmc_scrambled_halton_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | permuted | `rm_qmc_leaped_halton_point` | `uint64_t n, uint64_t leap, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
 | permuted | `rm_qmc_leaped_halton_point_f32` | `uint64_t n, uint64_t leap, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
+| permuted | `rm_qmc_permuted_radical_inverse` | `uint64_t n, uint32_t base, uint64_t seed, double *out, rm_qmc_error_detail *detail` | `out`: double value |
+| permuted | `rm_qmc_permuted_radical_inverse_f32` | `uint64_t n, uint32_t base, uint64_t seed, float *out, rm_qmc_error_detail *detail` | `out`: float value |
+| permuted | `rm_qmc_permuted_halton_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
+| permuted | `rm_qmc_permuted_halton_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | owen_sobol | `rm_qmc_owen_sobol_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
 | owen_sobol | `rm_qmc_owen_sobol_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
+| owen_sobol | `rm_qmc_digital_shift_sobol_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
+| owen_sobol | `rm_qmc_digital_shift_sobol_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
+| owen_sobol | `rm_qmc_lms_sobol_point_u64` | `uint64_t n, uint64_t seed, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array |
+| owen_sobol | `rm_qmc_lms_sobol_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
+| owen_sobol | `rm_qmc_lms_sobol_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | batch | `rm_qmc_hammersley_point` | `uint64_t i, uint64_t n_points, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
 | batch | `rm_qmc_hammersley_point_f32` | `uint64_t i, uint64_t n_points, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | batch | `rm_qmc_halton_points` | `uint64_t start, size_t dim, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
@@ -126,22 +135,13 @@ return a status code. The full declarations are in
 | lattice | `rm_qmc_lattice_criterion_f32` | `uint64_t n_points, const uint64_t *generator, size_t generator_len, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail` | `out`: scalar |
 | lattice | `rm_qmc_embedded_lattice_point` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: point coordinates |
 | lattice | `rm_qmc_embedded_lattice_point_f32` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: point coordinates |
-| lattice | `rm_qmc_embedded_lattice_point_u64` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| permuted | `rm_qmc_permuted_radical_inverse` | `uint64_t n, uint32_t base, uint64_t seed, double *out, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| permuted | `rm_qmc_permuted_radical_inverse_f32` | `uint64_t n, uint32_t base, uint64_t seed, float *out, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| permuted | `rm_qmc_permuted_halton_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| permuted | `rm_qmc_permuted_halton_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| owen_sobol | `rm_qmc_digital_shift_sobol_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| owen_sobol | `rm_qmc_digital_shift_sobol_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| owen_sobol | `rm_qmc_lms_sobol_point_u64` | `uint64_t n, uint64_t seed, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| owen_sobol | `rm_qmc_lms_sobol_point` | `uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| owen_sobol | `rm_qmc_lms_sobol_point_f32` | `uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| sobol | `rm_qmc_interlaced_sobol_point_u64` | `uint64_t n, uint32_t alpha, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| sobol | `rm_qmc_interlaced_sobol_point` | `uint64_t n, uint32_t alpha, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: caller-owned output |
-| sobol | `rm_qmc_interlaced_sobol_point_f32` | `uint64_t n, uint32_t alpha, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: caller-owned output |
+| lattice | `rm_qmc_embedded_lattice_point_u64` | `uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array |
 | sobol | `rm_qmc_sobol_point` | `uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
 | sobol | `rm_qmc_sobol_point_f32` | `uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | sobol | `rm_qmc_sobol_point_u64` | `uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array |
+| sobol | `rm_qmc_interlaced_sobol_point_u64` | `uint64_t n, uint32_t alpha, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array |
+| sobol | `rm_qmc_interlaced_sobol_point` | `uint64_t n, uint32_t alpha, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
+| sobol | `rm_qmc_interlaced_sobol_point_f32` | `uint64_t n, uint32_t alpha, float *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: float array |
 | sobol table | `rm_qmc_sobol_table_init` | `size_t dim, rm_qmc_sobol_table *out, rm_qmc_error_detail *detail` | `out`: rm_qmc_sobol_table value |
 | sobol table | `rm_qmc_sobol_point_u64_with` | `const rm_qmc_sobol_table *table, uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: uint64_t array |
 | sobol table | `rm_qmc_sobol_point_with` | `const rm_qmc_sobol_table *table, uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail` | `out`: double array |
