@@ -162,15 +162,33 @@ def call_arguments(row: Row) -> list:
     return args
 
 
-def compare_call(row: Row) -> str | None:
+def compare_call(row: Row, cache: dict | None = None) -> str | None:
     """Call the package once; return a diagnostic only when the row differs."""
     output = CALLS[row.name][3]
     suffix = "_f32" if row.precision == "f32" and output in {"float", "cbc"} else ""
     # nth_prime is a numeric wire result but has no f32 twin.
     if row.name == "nth_prime":
         suffix = ""
+    function = getattr(q, row.name + suffix, None)
+    if function is None:
+        return f"{row.label} {row.precision}: package function {row.name + suffix} is missing"
+    key = (row.precision, row.name, row.arguments)
+    if cache is not None and key in cache:
+        actual = cache[key]
+    else:
+        actual = call_result(row, function, output)
+        if cache is not None and actual[0] == 0:
+            cache[key] = actual
+    expected = (row.status, row.results, row.field)
+    if actual != expected:
+        return f"{row.label} {row.precision} {row.name}: got {actual}, expected {expected}"
+    return None
+
+
+def call_result(row: Row, function: object, output: str) -> tuple:
+    """Return the wire outcome of one package call, including expected core failures."""
     try:
-        result = getattr(q, row.name + suffix)(*call_arguments(row))
+        result = function(*call_arguments(row))
     except q.QmcError as error:
         actual = (error.status, (), error.name)
     else:
@@ -183,18 +201,23 @@ def compare_call(row: Row) -> str | None:
             if output == "float":
                 values = tuple(float_bits(v) for v in values)
         actual = (0, values, "-")
-    expected = (row.status, row.results, row.field)
-    if actual != expected:
-        return f"{row.label} {row.precision} {row.name}: got {actual}, expected {expected}"
-    return None
+    return actual
 
 
 def test_fixture_rows_replay() -> None:
     """Given core records, when replayed, then every call has equal bits and error details."""
     differences = []
     count = 0
+    source = None
+    cache = {}
     for row in replay_rows():
-        difference = compare_call(row)
+        file = row.label.split(":", 1)[0]
+        if file != source:
+            cache.clear()
+            source = file
+        # Like the JavaScript replay, reuse successful identical calls within each source file.
+        # Errors always call the package again so a prior error cannot hide stale detail fields.
+        difference = compare_call(row, cache)
         count += 1
         if difference is not None and len(differences) < 10:
             differences.append(difference)
