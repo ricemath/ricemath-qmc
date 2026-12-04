@@ -2,3 +2,4 @@ Implement the requested Perl FFI loader, error records, and table-driven functio
 Read the repository rules and C ABI before writing tests and bindings.
 Keep changes within the named Perl files plus this required worker note.
 Verify failing tests first, then focused Perl checks and the project gate.
+Read the C ABI and Perl gate; integer functions have no f32 exports. Checking local Perl dependencies before writing the initial failing tests.
