@@ -5,3 +5,4 @@ The findings involve dynamic export sorting and object-typed C output conversion
 Focused execution passed all part 2 cases; the broader suite has four failures in unchanged part 1 tests. Refurb reports only an existing part 1 environment-dictionary suggestion.
 Explicit function assignments and a literal export list retain the factory while making exports visible to static analysis; focused part 2 and CBC validation are being rerun.
 Pyright now reports zero errors and zero warnings; all 89 part 2 tests and the CBC regression pass. Runtime exports match the factory exactly. The project gate is running.
+Configured Ruff lint and formatting pass; strict --select ALL additionally reports existing test assertions/namespace rules. Refurb passes on both changed files. The gate continues through Rust validation.
