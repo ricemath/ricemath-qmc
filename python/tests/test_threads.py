@@ -41,9 +41,7 @@ def _value_bits(result: object, output: str) -> tuple[int, ...]:
     if output == "fraction":
         assert isinstance(result, tuple)
         return tuple(
-            part
-            for value in result
-            for part in (int(value) & ((1 << 64) - 1), int(value) >> 64)
+            part for value in result for part in (int(value) & ((1 << 64) - 1), int(value) >> 64)
         )
     if output == "cbc":
         assert isinstance(result, q.CbcGenerator)
@@ -130,7 +128,8 @@ def test_threads_match_serial_bits() -> None:
     serial = [_outcome(row) for row in rows]
     assert any(_is_error(item) for item in serial)
     assert any(not _is_error(item) for item in serial)
-    # The C library has no state. Each call makes its own detail struct, and ctypes releases the lock.
+    # The C library has no state. Each call makes its own detail struct.
+    # ctypes releases the interpreter lock during the C call.
     with ThreadPoolExecutor(max_workers=_WORKERS) as pool:
         list(pool.map(_repeat, zip(rows, serial, strict=True)))
     elapsed = time.monotonic() - started

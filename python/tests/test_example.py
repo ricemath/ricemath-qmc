@@ -40,7 +40,7 @@ def test_example_output_matches_python_and_c_blocks() -> None:
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT / "python")
     run = subprocess.run(
-        [sys.executable, str(EXAMPLE)],
+        [sys.executable, "python/examples/example.py"],
         check=False,
         capture_output=True,
         text=True,
