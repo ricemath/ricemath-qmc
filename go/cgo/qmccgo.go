@@ -8,44 +8,30 @@ package qmccgo
 #include "ricemath_qmc.h"
 // Each shape casts to the exact function signature declared in the header.
 typedef struct { uint64_t u0,u1,u2,u3,u4; void *p0,*p1,*p2; } cg_args;
+#define CG_PAIR(K,PARAMS,ARGS) case K: { typedef double real; return ((int32_t (*) PARAMS)fn) ARGS; } case K+1: { typedef float real; return ((int32_t (*) PARAMS)fn) ARGS; }
 static int32_t cg_call(void *fn, int shape, cg_args a, void *result, rm_qmc_error_detail *d) {
  switch(shape) {
- case 0: return ((int32_t (*)(uint64_t,uint32_t,double *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint32_t)a.u1,result,d);
- case 1: return ((int32_t (*)(uint64_t,uint32_t,float *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint32_t)a.u1,result,d);
- case 2: return ((int32_t (*)(uint64_t,double *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,result,d);
- case 3: return ((int32_t (*)(uint64_t,float *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,result,d);
+ CG_PAIR(0,(uint64_t,uint32_t,real *,rm_qmc_error_detail *),((uint64_t)a.u0,(uint32_t)a.u1,result,d))
+ CG_PAIR(2,(uint64_t,real *,rm_qmc_error_detail *),((uint64_t)a.u0,result,d))
  case 4: return ((int32_t (*)(size_t,uint32_t *,rm_qmc_error_detail *))fn)((size_t)a.u0,result,d);
- case 5: return ((int32_t (*)(uint64_t,double *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,a.p0,(size_t)a.u1,d);
- case 6: return ((int32_t (*)(uint64_t,float *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,a.p0,(size_t)a.u1,d);
+ CG_PAIR(5,(uint64_t,real *,size_t,rm_qmc_error_detail *),((uint64_t)a.u0,a.p0,(size_t)a.u1,d))
  case 7: return ((int32_t (*)(uint64_t,uint64_t *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,result,d);
  case 8: return ((int32_t (*)(uint64_t,size_t,uint64_t *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(size_t)a.u1,result,d);
- case 9: return ((int32_t (*)(uint64_t,uint64_t,double *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint64_t)a.u1,result,d);
- case 10: return ((int32_t (*)(uint64_t,uint64_t,float *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint64_t)a.u1,result,d);
+ CG_PAIR(9,(uint64_t,uint64_t,real *,rm_qmc_error_detail *),((uint64_t)a.u0,(uint64_t)a.u1,result,d))
  case 11: return ((int32_t (*)(uint64_t,uint64_t,uint64_t *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint64_t)a.u1,result,d);
- case 12: return ((int32_t (*)(uint64_t,uint32_t,uint64_t,double *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint32_t)a.u1,(uint64_t)a.u2,result,d);
- case 13: return ((int32_t (*)(uint64_t,uint32_t,uint64_t,float *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint32_t)a.u1,(uint64_t)a.u2,result,d);
- case 14: return ((int32_t (*)(uint64_t,uint64_t,double *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint64_t)a.u1,a.p0,(size_t)a.u2,d);
- case 15: return ((int32_t (*)(uint64_t,uint64_t,float *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint64_t)a.u1,a.p0,(size_t)a.u2,d);
+ CG_PAIR(12,(uint64_t,uint32_t,uint64_t,real *,rm_qmc_error_detail *),((uint64_t)a.u0,(uint32_t)a.u1,(uint64_t)a.u2,result,d))
+ CG_PAIR(14,(uint64_t,uint64_t,real *,size_t,rm_qmc_error_detail *),((uint64_t)a.u0,(uint64_t)a.u1,a.p0,(size_t)a.u2,d))
  case 16: return ((int32_t (*)(uint64_t,uint64_t,uint64_t *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint64_t)a.u1,a.p0,(size_t)a.u2,d);
- case 17: return ((int32_t (*)(uint64_t,uint64_t,const uint64_t *,size_t,double *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint64_t)a.u1,a.p0,(size_t)a.u2,a.p1,(size_t)a.u3,d);
- case 18: return ((int32_t (*)(uint64_t,uint64_t,const uint64_t *,size_t,float *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint64_t)a.u1,a.p0,(size_t)a.u2,a.p1,(size_t)a.u3,d);
- case 19: return ((int32_t (*)(uint64_t,uint64_t,const uint64_t *,size_t,const double *,size_t,double *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint64_t)a.u1,a.p0,(size_t)a.u2,a.p1,(size_t)a.u3,a.p2,(size_t)a.u4,d);
- case 20: return ((int32_t (*)(uint64_t,uint64_t,const uint64_t *,size_t,const float *,size_t,float *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint64_t)a.u1,a.p0,(size_t)a.u2,a.p1,(size_t)a.u3,a.p2,(size_t)a.u4,d);
- case 21: return ((int32_t (*)(uint64_t,const double *,size_t,uint64_t *,size_t,double *,size_t,double *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,a.p0,(size_t)a.u1,a.p1,(size_t)a.u2,a.p2,(size_t)a.u3,result,d);
- case 22: return ((int32_t (*)(uint64_t,const float *,size_t,uint64_t *,size_t,float *,size_t,float *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,a.p0,(size_t)a.u1,a.p1,(size_t)a.u2,a.p2,(size_t)a.u3,result,d);
- case 23: return ((int32_t (*)(uint64_t,const uint64_t *,size_t,const double *,size_t,double *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,a.p0,(size_t)a.u1,a.p1,(size_t)a.u2,result,d);
- case 24: return ((int32_t (*)(uint64_t,const uint64_t *,size_t,const float *,size_t,float *,rm_qmc_error_detail *))fn)((uint64_t)a.u0,a.p0,(size_t)a.u1,a.p1,(size_t)a.u2,result,d);
- case 25: return ((int32_t (*)(uint64_t,uint32_t,const uint64_t *,size_t,double *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint32_t)a.u1,a.p0,(size_t)a.u2,a.p1,(size_t)a.u3,d);
- case 26: return ((int32_t (*)(uint64_t,uint32_t,const uint64_t *,size_t,float *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(uint32_t)a.u1,a.p0,(size_t)a.u2,a.p1,(size_t)a.u3,d);
+ CG_PAIR(17,(uint64_t,uint64_t,const uint64_t *,size_t,real *,size_t,rm_qmc_error_detail *),((uint64_t)a.u0,(uint64_t)a.u1,a.p0,(size_t)a.u2,a.p1,(size_t)a.u3,d))
+ CG_PAIR(19,(uint64_t,uint64_t,const uint64_t *,size_t,const real *,size_t,real *,size_t,rm_qmc_error_detail *),((uint64_t)a.u0,(uint64_t)a.u1,a.p0,(size_t)a.u2,a.p1,(size_t)a.u3,a.p2,(size_t)a.u4,d))
+ CG_PAIR(21,(uint64_t,const real *,size_t,uint64_t *,size_t,real *,size_t,real *,rm_qmc_error_detail *),((uint64_t)a.u0,a.p0,(size_t)a.u1,a.p1,(size_t)a.u2,a.p2,(size_t)a.u3,result,d))
+ CG_PAIR(23,(uint64_t,const uint64_t *,size_t,const real *,size_t,real *,rm_qmc_error_detail *),((uint64_t)a.u0,a.p0,(size_t)a.u1,a.p1,(size_t)a.u2,result,d))
+ CG_PAIR(25,(uint64_t,uint32_t,const uint64_t *,size_t,real *,size_t,rm_qmc_error_detail *),((uint64_t)a.u0,(uint32_t)a.u1,a.p0,(size_t)a.u2,a.p1,(size_t)a.u3,d))
  case 27: return ((int32_t (*)(uint64_t,uint64_t *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,a.p0,(size_t)a.u1,d);
- case 28: return ((int32_t (*)(const double *,size_t,size_t,double *,rm_qmc_error_detail *))fn)(a.p0,(size_t)a.u0,(size_t)a.u1,result,d);
- case 29: return ((int32_t (*)(const float *,size_t,size_t,float *,rm_qmc_error_detail *))fn)(a.p0,(size_t)a.u0,(size_t)a.u1,result,d);
- case 30: return ((int32_t (*)(const double *,size_t,size_t,const double *,size_t,double *,rm_qmc_error_detail *))fn)(a.p0,(size_t)a.u0,(size_t)a.u1,a.p1,(size_t)a.u2,result,d);
- case 31: return ((int32_t (*)(const float *,size_t,size_t,const float *,size_t,float *,rm_qmc_error_detail *))fn)(a.p0,(size_t)a.u0,(size_t)a.u1,a.p1,(size_t)a.u2,result,d);
- case 32: return ((int32_t (*)(const double *,size_t,double *,size_t,double *,rm_qmc_error_detail *))fn)(a.p0,(size_t)a.u0,a.p1,(size_t)a.u1,result,d);
- case 33: return ((int32_t (*)(const float *,size_t,float *,size_t,float *,rm_qmc_error_detail *))fn)(a.p0,(size_t)a.u0,a.p1,(size_t)a.u1,result,d);
- case 34: return ((int32_t (*)(uint64_t,size_t,double *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(size_t)a.u1,a.p0,(size_t)a.u2,d);
- case 35: return ((int32_t (*)(uint64_t,size_t,float *,size_t,rm_qmc_error_detail *))fn)((uint64_t)a.u0,(size_t)a.u1,a.p0,(size_t)a.u2,d);
+ CG_PAIR(28,(const real *,size_t,size_t,real *,rm_qmc_error_detail *),(a.p0,(size_t)a.u0,(size_t)a.u1,result,d))
+ CG_PAIR(30,(const real *,size_t,size_t,const real *,size_t,real *,rm_qmc_error_detail *),(a.p0,(size_t)a.u0,(size_t)a.u1,a.p1,(size_t)a.u2,result,d))
+ CG_PAIR(32,(const real *,size_t,real *,size_t,real *,rm_qmc_error_detail *),(a.p0,(size_t)a.u0,a.p1,(size_t)a.u1,result,d))
+ CG_PAIR(34,(uint64_t,size_t,real *,size_t,rm_qmc_error_detail *),((uint64_t)a.u0,(size_t)a.u1,a.p0,(size_t)a.u2,d))
  default: return RM_QMC_UNKNOWN_ERROR;
  }
 }
@@ -67,12 +53,14 @@ func ptr[T any](s []T) unsafe.Pointer {
 	}
 	return unsafe.Pointer(&s[0])
 }
+
 func dimension(dim int) int {
 	if dim < 0 {
 		return 0
 	}
 	return dim
 }
+
 func numeric[T interface {
 	~float32 | ~float64 | ~uint64 | ~uint32
 }](fn unsafe.Pointer, shape C.int, a C.cg_args, names ...string) (T, error) {
@@ -86,12 +74,14 @@ func point(fn unsafe.Pointer, shape C.int, a C.cg_args, names ...string) error {
 	var detail C.rm_qmc_error_detail
 	return status(C.cg_call(fn, shape, a, nil, &detail), &detail, names...)
 }
+
 func value[T any](v T, err error) T {
 	if err != nil {
 		panic(err)
 	}
 	return v
 }
+
 func status(code C.int32_t, d *C.rm_qmc_error_detail, names ...string) error {
 	if code == 0 {
 		return nil
@@ -113,27 +103,25 @@ func status(code C.int32_t, d *C.rm_qmc_error_detail, names ...string) error {
 
 // SobolTable owns immutable C directions for up to 64 dimensions. Construct before use.
 type SobolTable[T qmc.Float] struct {
-	data  C.rm_qmc_sobol_table
-	valid bool
+	data *C.rm_qmc_sobol_table
 }
 
 // NewSobolTable creates a caller-owned C table for the requested dimension.
 func NewSobolTable[T qmc.Float](dim int) (*SobolTable[T], error) {
 	var d C.rm_qmc_error_detail
-	table := new(SobolTable[T])
-	err := status(C.rm_qmc_sobol_table_init(C.size_t(dim), &table.data, &d), &d, "dim", "out")
+	table := &SobolTable[T]{data: new(C.rm_qmc_sobol_table)}
+	err := status(C.rm_qmc_sobol_table_init(C.size_t(dim), table.data, &d), &d, "dim", "out")
 	if err != nil {
 		return nil, err
 	}
-	table.valid = true
 	return table, nil
 }
 
 func tableData[T qmc.Float](table *SobolTable[T]) (*C.rm_qmc_sobol_table, error) {
-	if table == nil || !table.valid {
+	if table == nil || table.data == nil {
 		return nil, &qmc.InvalidInputError{Name: "table", Reason: "construct with NewSobolTable"}
 	}
-	return &table.data, nil
+	return table.data, nil
 }
 
 // RadicalInverseExact returns independently owned exact numerator and denominator.

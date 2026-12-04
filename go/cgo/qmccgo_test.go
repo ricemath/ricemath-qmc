@@ -111,33 +111,17 @@ func errorKey(err error) string {
 	return err.Error()
 }
 
-func invoke(fn any, args []any) ([]float64, error) {
-	f := reflect.ValueOf(fn)
+func invoke[T qmc.Float](fn any, args []any) ([]T, error) {
 	in := make([]reflect.Value, len(args))
 	for i, a := range args {
-		in[i] = reflect.ValueOf(a).Convert(f.Type().In(i))
+		in[i] = reflect.ValueOf(a)
 	}
-	result := f.Call(in)
-	var err error
-	var out []float64
-	for _, v := range result {
-		if v.Type().Implements(reflect.TypeFor[error]()) {
-			if !v.IsNil() {
-				err = v.Interface().(error)
-			}
-		} else if v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64 {
-			out = append(out, v.Convert(reflect.TypeFor[float64]()).Float())
-		}
+	result := reflect.ValueOf(fn).Call(in)
+	err, _ := result[len(result)-1].Interface().(error)
+	if result[0].Kind() == reflect.Float32 || result[0].Kind() == reflect.Float64 {
+		return []T{result[0].Interface().(T)}, err
 	}
-	if len(out) == 0 && len(args) > 0 {
-		v := in[len(in)-1]
-		if v.Kind() == reflect.Slice {
-			for j := 0; j < v.Len(); j++ {
-				out = append(out, v.Index(j).Convert(reflect.TypeFor[float64]()).Float())
-			}
-		}
-	}
-	return out, err
+	return args[len(args)-1].([]T), err
 }
 
 func floats[T qmc.Float](s []float64) []T {
@@ -199,7 +183,7 @@ func pointReplay[T qmc.Float](t *testing.T, suffix string) {
 		pairs[p.name] = p
 	}
 	equal, values, errs := 0, 0, 0
-	var pure, via []float64
+	var pure, via []T
 	var pe, ce error
 	for _, r := range tb.Rows {
 		p, ok := pairs[r[0]+suffix]
@@ -210,8 +194,8 @@ func pointReplay[T qmc.Float](t *testing.T, suffix string) {
 			t.Fatalf("missing wrapper %s", r[0]+suffix)
 		}
 		if r[6] == "0" || r[6] == "-" {
-			pure, pe = invoke(p.goFn, pointArgs[T](t, r, cases))
-			via, ce = invoke(p.cFn, pointArgs[T](t, r, cases))
+			pure, pe = invoke[T](p.goFn, pointArgs[T](t, r, cases))
+			via, ce = invoke[T](p.cFn, pointArgs[T](t, r, cases))
 		}
 		if r[11] != "-" {
 			errs++
@@ -224,7 +208,7 @@ func pointReplay[T qmc.Float](t *testing.T, suffix string) {
 		if pe != nil || ce != nil || j >= len(pure) || j >= len(via) {
 			t.Fatalf("%v: %v / %v", r, pe, ce)
 		}
-		x, y := pure[j], via[j]
+		x, y := float64(pure[j]), float64(via[j])
 		values++
 		if math.Float64bits(x) == math.Float64bits(y) {
 			equal++
