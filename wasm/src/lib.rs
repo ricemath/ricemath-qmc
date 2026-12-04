@@ -1,7 +1,10 @@
 //! Numbered WebAssembly calls; see docs/wasm.md for the wire format.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_qmc::{Float, discrepancy as d, discrepancy_periodic as p, halton as h, hash, lattice as l, owen, owen_sobol as os, permuted as pm, radical as r, sobol as so, sobol_table::SobolTable};
+use ricemath_qmc::{
+    Float, discrepancy as d, discrepancy_periodic as p, halton as h, hash, lattice as l, owen,
+    owen_sobol as os, permuted as pm, radical as r, sobol as so, sobol_table::SobolTable,
+};
 use ricemath_qmc_capi as c;
 macro_rules! names {
     ($($name:literal;)*) => {
@@ -311,26 +314,58 @@ mod tests {
         check::<T>(37, &[b(5), 6.0, 2.0, b(1), b(3)], &ints.map(b));
     }
     fn remaining<T: Float>() {
-        use ricemath_qmc::{halton as h, owen_sobol as os, permuted as pm, radical as r, sobol as so, sobol_table::SobolTable};
+        use ricemath_qmc::{
+            halton as h, owen_sobol as os, permuted as pm, radical as r, sobol as so,
+            sobol_table::SobolTable,
+        };
         let b = f64::from_bits;
         let n = u64::MAX - 1;
         let seed = u64::MAX;
-        check::<T>(0, &[b(n), 3.0], &[r::radical_inverse::<T>(n, 3).unwrap().to_f64()]);
+        check::<T>(
+            0,
+            &[b(n), 3.0],
+            &[r::radical_inverse::<T>(n, 3).unwrap().to_f64()],
+        );
         check::<T>(1, &[b(n)], &[r::van_der_corput::<T>(n).to_f64()]);
         check::<T>(2, &[b(seed)], &[r::unit_from_u64::<T>(seed).to_f64()]);
         check::<T>(4, &[999.0], &[f64::from(h::nth_prime(999).unwrap())]);
         let (num, den) = r::radical_inverse_exact(n, 3).unwrap();
-        let limbs = |x: u128| [b(u64::try_from(x & u128::from(u64::MAX)).unwrap()), b(u64::try_from(x >> 64).unwrap())];
-        check::<T>(36, &[b(n), 3.0], &[limbs(num)[0], limbs(num)[1], limbs(den)[0], limbs(den)[1]]);
-        for (id, f) in [(9, pm::scrambled_radical_inverse::<T> as fn(u64, u32, u64) -> Result<T, ricemath_qmc::Error>), (38, pm::permuted_radical_inverse::<T>)] {
-            check::<T>(id, &[b(n), 3.0, b(seed)], &[f(n, 3, seed).unwrap().to_f64()]);
+        let limbs = |x: u128| {
+            [
+                b(u64::try_from(x & u128::from(u64::MAX)).unwrap()),
+                b(u64::try_from(x >> 64).unwrap()),
+            ]
+        };
+        check::<T>(
+            36,
+            &[b(n), 3.0],
+            &[limbs(num)[0], limbs(num)[1], limbs(den)[0], limbs(den)[1]],
+        );
+        let first: fn(u64, u32, u64) -> Result<T, ricemath_qmc::Error> =
+            pm::scrambled_radical_inverse::<T>;
+        for (id, f) in [(9, first), (38, pm::permuted_radical_inverse::<T>)] {
+            check::<T>(
+                id,
+                &[b(n), 3.0, b(seed)],
+                &[f(n, 3, seed).unwrap().to_f64()],
+            );
         }
         let mut point = [T::ZERO; 2];
-        for (id, f) in [(8, h::halton_point::<T> as fn(u64, &mut [T]) -> Result<(), ricemath_qmc::Error>), (18, so::sobol_point::<T>)] {
+        let first: fn(u64, &mut [T]) -> Result<(), ricemath_qmc::Error> = h::halton_point::<T>;
+        for (id, f) in [(8, first), (18, so::sobol_point::<T>)] {
             f(n, &mut point).unwrap();
             check::<T>(id, &[b(n), 2.0], &point.map(Float::to_f64));
         }
-        for (id, f) in [(10, pm::scrambled_halton_point::<T> as fn(u64, u64, &mut [T]) -> Result<(), ricemath_qmc::Error>), (11, pm::leaped_halton_point::<T>), (12, os::owen_sobol_point::<T>), (39, pm::permuted_halton_point::<T>), (40, os::digital_shift_sobol_point::<T>), (42, os::lms_sobol_point::<T>)] {
+        let first: fn(u64, u64, &mut [T]) -> Result<(), ricemath_qmc::Error> =
+            pm::scrambled_halton_point::<T>;
+        for (id, f) in [
+            (10, first),
+            (11, pm::leaped_halton_point::<T>),
+            (12, os::owen_sobol_point::<T>),
+            (39, pm::permuted_halton_point::<T>),
+            (40, os::digital_shift_sobol_point::<T>),
+            (42, os::lms_sobol_point::<T>),
+        ] {
             f(5, 7, &mut point).unwrap();
             check::<T>(id, &[b(5), b(7), 2.0], &point.map(Float::to_f64));
         }
@@ -353,9 +388,13 @@ mod tests {
         check::<T>(22, &[2.0, b(5), 2.0, 4.0], &batch.map(Float::to_f64));
     }
     #[test]
-    fn remaining_f64() { remaining::<f64>(); }
+    fn remaining_f64() {
+        remaining::<f64>();
+    }
     #[test]
-    fn remaining_f32() { remaining::<f32>(); }
+    fn remaining_f32() {
+        remaining::<f32>();
+    }
     #[test]
     fn remaining_errors() {
         failure(0, &[0.0, 1.0], 513, "base");
