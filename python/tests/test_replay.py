@@ -6,6 +6,7 @@ import re
 import struct
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from pathlib import Path
 
 import ricemath_qmc as q
@@ -129,6 +130,12 @@ def float_bits(value: float) -> int:
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+@lru_cache(maxsize=64)
+def sobol_table(dim: int) -> q.SobolTable:
+    """Reuse read-only tables; every point record still calls its public point function."""
+    return q.sobol_table_init(dim)
+
+
 def call_arguments(row: Row) -> list:
     """Translate the wire layout to the public package's argument layout."""
     raw, numeric, layout, _ = CALLS[row.name]
@@ -156,7 +163,7 @@ def call_arguments(row: Row) -> list:
     elif layout == "cbc":
         args = [args[0], args[3:], args[1], args[2]]
     elif layout == "table":
-        args = [q.sobol_table_init(args[0]), *args[1:]]
+        args = [sobol_table(args[0]), *args[1:]]
     else:
         assert layout == "direct", layout
     return args
