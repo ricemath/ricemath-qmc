@@ -82,6 +82,7 @@ int32_t rm_qmc_lattice_criterion(uint64_t n_points, const uint64_t *generator, s
 int32_t rm_qmc_lattice_criterion_f32(uint64_t n_points, const uint64_t *generator, size_t generator_len, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail);
 int32_t rm_qmc_embedded_lattice_point(uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, double *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_embedded_lattice_point_f32(uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, float *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_embedded_lattice_point_u64(uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);
 /* sobol */
 int32_t rm_qmc_sobol_point(uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point_f32(uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail);
