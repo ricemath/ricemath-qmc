@@ -97,10 +97,9 @@ fn exported_fraction_matches_core_for_both_halves() -> Result<(), Error> {
 fn radical_inverse_exact_rejects_null_output_and_base_below_two() {
     let marker = capi::fraction_of((u128::MAX, 1));
     let mut fraction = marker;
-    let mut detail = dirty_detail();
     for base in [0, 1] {
         fraction = marker;
-        detail = dirty_detail();
+        let mut detail = dirty_detail();
         // SAFETY: fraction and detail are separate aligned writable local objects.
         let code = unsafe {
             capi::rm_qmc_radical_inverse_exact(5, base, &raw mut fraction, &raw mut detail)
@@ -110,7 +109,7 @@ fn radical_inverse_exact_rejects_null_output_and_base_below_two() {
         check_detail(&detail, expected, "base", "must be at least 2");
         assert_eq!(fraction, marker);
     }
-    detail = dirty_detail();
+    let mut detail = dirty_detail();
     // SAFETY: detail is an aligned writable local object and the output pointer is null.
     let code =
         unsafe { capi::rm_qmc_radical_inverse_exact(0, 2, ptr::null_mut(), &raw mut detail) };
@@ -162,8 +161,10 @@ fn survivor_note_lists_equivalent_joins_and_the_unbounded_timeout() {
         assert!(line.contains("column 30"), "{line}");
         assert!(line.contains("to `^`"), "{line}");
         assert!(line.contains("fraction_value"), "{line}");
-        assert!(line.trim_end().ends_with('.'), "{line}");
-        assert_eq!(line.matches('.').count(), 1, "{line}");
+        let reason = line.split("Equivalent:").nth(1).unwrap_or_default();
+        let reason = reason.trim().trim_end_matches('|').trim();
+        assert!(reason.ends_with('.'), "{reason}");
+        assert_eq!(reason.matches('.').count(), 1, "{reason}");
     }
     assert_eq!(equivalent_rows, 2);
     assert!(NOTE.contains("line 201, column 30"), "{NOTE}");
