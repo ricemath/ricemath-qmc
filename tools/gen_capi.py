@@ -60,6 +60,11 @@ def macro_exports(text: str) -> tuple[str, list[str]]:
     """Expand one supported macro invocation into concrete signatures."""
     kind, rest = re.findall(
         r'^(\w+)!\(\s*"(?:[^"\\]|\\.)*",\s*(.*?)\s*\);\Z', text, re.DOTALL)[0]
+    if kind == "buffer_fn":
+        name, core = rest.split(", ricemath_qmc::", 1)
+        module = core.split("::", 1)[0]
+        args = re.search(r"\(([^()]*)\)", core)[1]
+        return module, [signature(name, args + ", detail: *mut RmQmcErrorDetail", "i32")]
     names, core = rest.split("ricemath_qmc::", 1)
     names = [name.strip() for name in names.rstrip(", ").split(",")]
     module, tail = core.split("::", 1)

@@ -51,6 +51,26 @@ static void test##S(void) \
     CALL(rm_qmc_centered_discrepancy_squared##S(half, 1, 1, &out, NULL)); range##S(&out, 1); \
     CALL(rm_qmc_wrap_around_discrepancy_squared##S(half, 1, 1, &out, NULL)); range##S(&out, 1); \
     CALL(rm_qmc_mixture_discrepancy_squared##S(half, 1, 1, &out, NULL)); range##S(&out, 1); \
+    T work[4] = {0}; const T zero[2] = {0}; uint64_t vector[2] = {0}; \
+    CALL(rm_qmc_weighted_l2_star_discrepancy_squared##S(half, 1, 1, zero, 1, &out, NULL)); CHECK(out == 0); \
+    CHECK(rm_qmc_weighted_l2_star_discrepancy_squared##S(half, 1, 1, zero, 0, &out, NULL) == 1026); \
+    CALL(rm_qmc_weighted_centered_discrepancy_squared##S(half, 1, 1, zero, 1, &out, NULL)); CHECK(out == 0); \
+    CHECK(rm_qmc_weighted_centered_discrepancy_squared##S(half, 1, 1, zero, 0, &out, NULL) == 1026); \
+    CALL(rm_qmc_symmetric_discrepancy_squared##S(zero, 2, 1, &out, NULL)); CHECK(out == (T)(1.0 + 1.0 / 3.0)); \
+    CHECK(rm_qmc_symmetric_discrepancy_squared##S(half, 1, 0, &out, NULL) == 769); \
+    CALL(rm_qmc_unanchored_discrepancy_squared##S(zero, 1, 1, &out, NULL)); CHECK(out == (T)(1.0 / 12.0)); \
+    CHECK(rm_qmc_unanchored_discrepancy_squared##S(half, 1, 0, &out, NULL) == 769); \
+    CALL(rm_qmc_star_discrepancy_1d##S(half, 1, work, 4, &out, NULL)); CHECK(out == (T)0.5); \
+    CHECK(rm_qmc_star_discrepancy_1d##S(half, 1, work, 0, &out, NULL) == 770); \
+    CALL(rm_qmc_star_discrepancy_2d##S(zero, 2, work, 4, &out, NULL)); CHECK(out == 1); \
+    CHECK(rm_qmc_star_discrepancy_2d##S(zero, 2, work, 0, &out, NULL) == 770); \
+    CALL(rm_qmc_cbc_generator##S(4, zero, 2, vector, 2, work, 4, &out, NULL)); CHECK(out == 0); \
+    CHECK(vector[0] == 1 && vector[1] == 1); \
+    CHECK(rm_qmc_cbc_generator##S(0, zero, 2, vector, 2, work, 4, &out, NULL) == 257); \
+    CALL(rm_qmc_lattice_criterion##S(4, generator, 2, zero, 2, &out, NULL)); CHECK(out == 0); \
+    CHECK(rm_qmc_lattice_criterion##S(0, generator, 2, zero, 2, &out, NULL) == 257); \
+    CALL(rm_qmc_embedded_lattice_point##S(2, 5, generator, 2, point, 2, NULL)); CHECK(point[0] == (T)0.25 && point[1] == (T)0.75); \
+    CHECK(rm_qmc_embedded_lattice_point##S(2, 0, generator, 2, point, 2, NULL) == 513); \
     out = (T)-1; CHECK(rm_qmc_radical_inverse##S(5, 1, &out, NULL) == 513); CHECK(out == (T)-1); \
     CHECK(rm_qmc_lattice_point##S(3, 16, generator, 2, point, 3, NULL) == 770); \
     CHECK(rm_qmc_halton_point##S(5, NULL, 0, NULL) == 515); \
