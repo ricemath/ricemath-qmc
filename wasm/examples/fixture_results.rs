@@ -197,16 +197,21 @@ fn emit<T: Float>(
         };
     };
     let precision = size_of::<T>() * 8;
-    let hex = |s: &[f64]| wire_match! { s;
-        [] => "-".to_owned();
-        values => values.iter().map(|x|format!("{:016x}",x.to_bits())).collect::<Vec<_>>().join(",");
+    let hex = |s: &[f64]| {
+        wire_match! { s;
+            [] => "-".to_owned();
+            values => values.iter().map(|x|format!("{:016x}",x.to_bits())).collect::<Vec<_>>().join(",");
+        }
     };
     let output = cached.unwrap_or_else(|| hex(&out));
     if status == 0 {
         CACHE.with(|c| c.borrow_mut().insert((id, key), output.clone()));
     }
-    let inputs=hex(args);
-    writeln!(writer,"R\tf{precision}\t{id}\t{case}\t{inputs}\t{output}\t{status}\t{field}")?;
+    let inputs = hex(args);
+    writeln!(
+        writer,
+        "R\tf{precision}\t{id}\t{case}\t{inputs}\t{output}\t{status}\t{field}"
+    )?;
     Ok(())
 }
 fn replay<T: Float>(
