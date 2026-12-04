@@ -16,3 +16,4 @@ The full gate remains active in fixture/test validation; waiting for its result 
 The full gate remains active in fixture/test validation; waiting for its result without changing the implementation or protected paths.
 The full gate remains active in fixture/test validation; waiting for its result without changing the implementation or protected paths.
 The full gate remains active in fixture/test validation; waiting for its result without changing the implementation or protected paths.
+The first gate passed Rust/std/no_std/doc checks and 442 C smoke checks, then failed because staticcheck's default cache is read-only. Rerunning with XDG_CACHE_HOME in ignored target/cache; no source or gate change is needed.
