@@ -20,3 +20,4 @@ Retry passed all workspace tests, C replay/thread tests, and report comparison a
 Retry no_std oracle and Sobol property tests pass. Remaining no_std star-discrepancy cases continue passing; waiting for Go lint with the writable-cache override and the final example step.
 Writable cache workaround succeeded: Go staticcheck and golangci-lint pass with zero issues. Rust/no_std/C/header/docs/firmware steps passed again; Go race tests and benchmarks are running.
 Go race tests passed (94.470 seconds) and benchmark invocation passed. Gate now cross-builds the existing target matrix before the final static/shared documentation example comparison.
+- 2026-12-04T02:34:30Z launcher: no commit for 61 s; 2066 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, capi/examples/example.c, docs/c-api.md, docs/worker-notes/demand-1cfb7566f5c447c58b0f48dfb17aee44.md, tools/gate.sh.
