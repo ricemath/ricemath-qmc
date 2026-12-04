@@ -1,0 +1,4 @@
+Implement the assigned Python fixture replay tests in python/tests/test_replay.py.
+Read repository rules and the Rust/JavaScript replay contract before writing helpers.
+Verify missing-input failure, coverage, bit equality and structured errors with focused checks.
+Run the declared gate and record replay counts and pytest duration for the launcher.
