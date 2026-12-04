@@ -228,4 +228,63 @@ else
   diff -u target/wasm/example.expected target/wasm/example.out
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in "${PERL_FILES[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" = *.pm ]]; then
+    if pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$pod_output"
+    else
+      printf '%s\n' "$pod_output" >&2
+      fail "podchecker failed: $f"
+    fi
+    if printf '%s\n' "$pod_output" | grep -Eq '^[[:space:]]*\*\*\* (ERROR|WARNING)'; then
+      fail "podchecker reported an error or warning: $f"
+    fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Enforce the exception format even when perlcritic is unavailable.
+perl -ne '
+  if (/\#\#\s*no\s+critic\b/xms
+      && !/\#\# [ ] no [ ] critic [ ] \(
+          [A-Za-z]\w*(?:::\w+)+
+          (?:[ ,]+[A-Za-z]\w*(?:::\w+)+)*
+          \) [ ] -- [ ] \S/xms) {
+    die "Invalid no critic exception at $ARGV line $.\n";
+  }
+  close ARGV if eof;
+' "${PERL_FILES[@]}"
+if command -v perlcritic >/dev/null 2>&1; then
+  perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
+else
+  echo "SKIPPED: perlcritic is not installed"
+fi
+
+step "Perl: perltidy -st shows no change"
+if command -v perltidy >/dev/null 2>&1; then
+  for f in "${PERL_FILES[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+else
+  echo "SKIPPED: perltidy is not installed"
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Test2::V0 is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-qmc-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
