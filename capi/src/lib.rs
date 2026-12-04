@@ -112,8 +112,8 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
             got,
         } => {
             fault.field = name;
-            fault.expected = u64::try_from(*got).ok();
-            fault.found = u64::try_from(*expected).ok();
+            fault.expected = u64::try_from(*expected).ok();
+            fault.found = u64::try_from(*got).ok();
         }
         _ => {}
     }
