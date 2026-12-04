@@ -772,7 +772,11 @@ mod tests {
             assert_eq!(d.code, $code);
             check_text(&d.field, $field);
             assert_eq!(out.to_bits(), (-<$t as ricemath_qmc::Float>::ONE).to_bits());
-            status!($f($($arg,)* ptr::null_mut()) => $null);
+            d = dirty_detail();
+            // SAFETY: inputs are live local buffers; the null output is checked before use.
+            assert_eq!(unsafe { $f($($arg,)* ptr::null_mut(), &raw mut d) }, $null);
+            assert_eq!(d.code, $null);
+            check_text(&d.field, if $field == "n_points" && $null == 2051 { "criterion" } else { "out" });
         }};
     }
     macro_rules! buffer_tests {
@@ -800,6 +804,18 @@ mod tests {
                 let mut expected = [0; 2];
                 buffer_case!($t, $cbc, (4, weights.as_ptr(), 2, vector.as_mut_ptr(), 2, work.as_mut_ptr(), 4), l::cbc_generator(4, &weights, &mut expected, &mut [0.0; 4]), (0, weights.as_ptr(), 2, vector.as_mut_ptr(), 2, work.as_mut_ptr(), 4), 257, "n_points", 2051);
                 assert_eq!(vector, expected);
+                vector.fill(99);
+                work.fill(-1.0);
+                let mut rejected: $t = -1.0;
+                let mut fault = dirty_detail();
+                // SAFETY: buffers and detail are disjoint aligned local storage.
+                assert_eq!(unsafe { $cbc(4, weights.as_ptr(), 2, vector.as_mut_ptr(), 1, work.as_mut_ptr(), 4, &raw mut rejected, &raw mut fault) }, 1026);
+                assert_eq!(fault.code, 1026);
+                check_text(&fault.field, "out");
+                assert_eq!((fault.expected, fault.found), (2, 1));
+                assert_eq!(vector, [99; 2]);
+                assert!(work.iter().all(|v| v.to_bits() == (-<$t as ricemath_qmc::Float>::ONE).to_bits()));
+                assert_eq!(rejected.to_bits(), (-<$t as ricemath_qmc::Float>::ONE).to_bits());
                 buffer_case!($t, $criterion, (4, g.as_ptr(), 2, weights.as_ptr(), 2), l::lattice_criterion(4, &g, &weights), (0, g.as_ptr(), 2, weights.as_ptr(), 2), 257, "n_points", 1539);
                 let mut score: $t = -1.0;
                 status!($cbc(4, weights.as_ptr(), 2, ptr::null_mut(), 2, work.as_mut_ptr(), 4, &raw mut score) => 1027);
