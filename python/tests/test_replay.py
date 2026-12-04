@@ -4,7 +4,7 @@
 import os
 import re
 import struct
-from collections.abc import Iterator
+from collections.abc import Callable, Generator
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
@@ -104,7 +104,7 @@ def decode_line(line: str, names: list[str]) -> Row:
     return Row(precision, names[index], label, slots(arguments), slots(results), int(status), field)
 
 
-def replay_rows() -> Iterator[Row]:
+def replay_rows() -> Generator[Row, None, None]:
     """Read all records and require a final END matching the number of R records."""
     path = os.environ.get("RICEMATH_QMC_RESULTS")
     assert path, "RICEMATH_QMC_RESULTS must name the Rust core fixture_results.tsv"
@@ -150,15 +150,15 @@ def call_arguments(row: Row) -> list:
     if layout == "generator":
         args = [*args[:2], list(bits[3:]), args[2]]
     elif layout == "shifted":
-        stop = 4 + args[3]
+        stop = 4 + int(args[3])
         args = [*args[:2], list(bits[4:stop]), args[stop:], args[2]]
     elif layout == "criterion":
-        stop = 2 + args[1]
+        stop = 2 + int(args[1])
         args = [args[0], list(bits[2:stop]), args[stop:]]
     elif layout == "points":
         args = [args[1:], args[0]]
     elif layout == "weighted":
-        stop = 2 + args[1]
+        stop = 2 + int(args[1])
         args = [args[2:stop], args[0], args[stop:]]
     elif layout == "cbc":
         args = [args[0], args[3:], args[1], args[2]]
@@ -192,7 +192,7 @@ def compare_call(row: Row, cache: dict | None = None) -> str | None:
     return None
 
 
-def call_result(row: Row, function: object, output: str) -> tuple:
+def call_result(row: Row, function: Callable, output: str) -> tuple:
     """Return the wire outcome of one package call, including expected core failures."""
     try:
         result = function(*call_arguments(row))
