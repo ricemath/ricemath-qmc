@@ -655,6 +655,64 @@ float_disc!(
     rm_qmc_mixture_discrepancy_squared_f32,
     ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared
 );
+// Buffer exports share pointer validation and preserve the core argument order.
+macro_rules! buffer_slice {
+    (read, $ptr:ident, $len:ident) => {
+        // SAFETY: all nulls were checked; the caller guarantees aligned readable storage.
+        unsafe { core::slice::from_raw_parts($ptr, $len) }
+    };
+    (write, $ptr:ident, $len:ident) => {
+        // SAFETY: all nulls were checked; the caller guarantees exclusive aligned storage.
+        unsafe { core::slice::from_raw_parts_mut($ptr, $len) }
+    };
+}
+macro_rules! buffer_result {
+    ($inputs:ident, $call:expr, $out:ident) => {
+        run($out, $inputs.len() - 1, $inputs, || $call)
+    };
+    ($inputs:ident, $call:expr) => { caught(|| $call, $inputs) };
+}
+macro_rules! buffer_fn {
+    ($doc:literal, $name:ident, $core:path, ($($arg:ident: $ty:ty),*),
+     ($($mode:ident $ptr:ident $len:ident),*), ($($call:ident),*), ($($out:ident)?)) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Every pointer is null or aligned storage for its stated element count in one allocation,
+        /// at most `isize::MAX` bytes, also at length zero. Inputs are readable; mutable buffers
+        /// and scalar outputs are exclusive and writable, overlapping no other argument.
+        /// `detail` is null or aligned exclusive writable storage for one struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $ty,)* detail: *mut RmQmcErrorDetail) -> i32 {
+            let inputs = &[$(stringify!($arg)),*];
+            let result = (|| {
+                for (name, null) in [$( (stringify!($ptr), $ptr.is_null()), )* $( (stringify!($out), $out.is_null()), )?] {
+                    if null {
+                        return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                    }
+                }
+                $(let $ptr = buffer_slice!($mode, $ptr, $len);)*
+                buffer_result!(inputs, $core($($call),*) $(, $out)?)
+            })();
+            finish(result, detail)
+        }
+    };
+}
+float_disc!("Compute the symmetric discrepancy squared.", rm_qmc_symmetric_discrepancy_squared, rm_qmc_symmetric_discrepancy_squared_f32, ricemath_qmc::discrepancy::symmetric_discrepancy_squared);
+float_disc!("Compute the unanchored discrepancy squared.", rm_qmc_unanchored_discrepancy_squared, rm_qmc_unanchored_discrepancy_squared_f32, ricemath_qmc::discrepancy::unanchored_discrepancy_squared);
+buffer_fn!("Call core weighted_l2_star_discrepancy_squared with caller-owned buffers.", rm_qmc_weighted_l2_star_discrepancy_squared, ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared, (points: *const f64, points_len: usize, dim: usize, weights: *const f64, weights_len: usize, out: *mut f64), (read points points_len, read weights weights_len), (points, dim, weights), (out));
+buffer_fn!("Call core weighted_l2_star_discrepancy_squared with caller-owned buffers.", rm_qmc_weighted_l2_star_discrepancy_squared_f32, ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared, (points: *const f32, points_len: usize, dim: usize, weights: *const f32, weights_len: usize, out: *mut f32), (read points points_len, read weights weights_len), (points, dim, weights), (out));
+buffer_fn!("Call core weighted_centered_discrepancy_squared with caller-owned buffers.", rm_qmc_weighted_centered_discrepancy_squared, ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared, (points: *const f64, points_len: usize, dim: usize, weights: *const f64, weights_len: usize, out: *mut f64), (read points points_len, read weights weights_len), (points, dim, weights), (out));
+buffer_fn!("Call core weighted_centered_discrepancy_squared with caller-owned buffers.", rm_qmc_weighted_centered_discrepancy_squared_f32, ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared, (points: *const f32, points_len: usize, dim: usize, weights: *const f32, weights_len: usize, out: *mut f32), (read points points_len, read weights weights_len), (points, dim, weights), (out));
+buffer_fn!("Call core star_discrepancy_1d with caller-owned buffers.", rm_qmc_star_discrepancy_1d, ricemath_qmc::discrepancy::star_discrepancy_1d, (points: *const f64, points_len: usize, work: *mut f64, work_len: usize, out: *mut f64), (read points points_len, write work work_len), (points, work), (out));
+buffer_fn!("Call core star_discrepancy_1d with caller-owned buffers.", rm_qmc_star_discrepancy_1d_f32, ricemath_qmc::discrepancy::star_discrepancy_1d, (points: *const f32, points_len: usize, work: *mut f32, work_len: usize, out: *mut f32), (read points points_len, write work work_len), (points, work), (out));
+buffer_fn!("Call core star_discrepancy_2d with caller-owned buffers.", rm_qmc_star_discrepancy_2d, ricemath_qmc::discrepancy::star_discrepancy_2d, (points: *const f64, points_len: usize, work: *mut f64, work_len: usize, out: *mut f64), (read points points_len, write work work_len), (points, work), (out));
+buffer_fn!("Call core star_discrepancy_2d with caller-owned buffers.", rm_qmc_star_discrepancy_2d_f32, ricemath_qmc::discrepancy::star_discrepancy_2d, (points: *const f32, points_len: usize, work: *mut f32, work_len: usize, out: *mut f32), (read points points_len, write work work_len), (points, work), (out));
+buffer_fn!("Call core cbc_generator with caller-owned buffers.", rm_qmc_cbc_generator, ricemath_qmc::lattice::cbc_generator, (n_points: u64, weights: *const f64, weights_len: usize, out: *mut u64, out_len: usize, work: *mut f64, work_len: usize, criterion: *mut f64), (read weights weights_len, write out out_len, write work work_len), (n_points, weights, out, work), (criterion));
+buffer_fn!("Call core cbc_generator with caller-owned buffers.", rm_qmc_cbc_generator_f32, ricemath_qmc::lattice::cbc_generator, (n_points: u64, weights: *const f32, weights_len: usize, out: *mut u64, out_len: usize, work: *mut f32, work_len: usize, criterion: *mut f32), (read weights weights_len, write out out_len, write work work_len), (n_points, weights, out, work), (criterion));
+buffer_fn!("Call core lattice_criterion with caller-owned buffers.", rm_qmc_lattice_criterion, ricemath_qmc::lattice::lattice_criterion, (n_points: u64, generator: *const u64, generator_len: usize, weights: *const f64, weights_len: usize, out: *mut f64), (read generator generator_len, read weights weights_len), (n_points, generator, weights), (out));
+buffer_fn!("Call core lattice_criterion with caller-owned buffers.", rm_qmc_lattice_criterion_f32, ricemath_qmc::lattice::lattice_criterion, (n_points: u64, generator: *const u64, generator_len: usize, weights: *const f32, weights_len: usize, out: *mut f32), (read generator generator_len, read weights weights_len), (n_points, generator, weights), (out));
+buffer_fn!("Call core embedded_lattice_point with caller-owned buffers.", rm_qmc_embedded_lattice_point, ricemath_qmc::lattice::embedded_lattice_point, (i: u64, m_max: u32, generator: *const u64, generator_len: usize, out: *mut f64, out_len: usize), (read generator generator_len, write out out_len), (i, m_max, generator, out), ());
+buffer_fn!("Call core embedded_lattice_point with caller-owned buffers.", rm_qmc_embedded_lattice_point_f32, ricemath_qmc::lattice::embedded_lattice_point, (i: u64, m_max: u32, generator: *const u64, generator_len: usize, out: *mut f32, out_len: usize), (read generator generator_len, write out out_len), (i, m_max, generator, out), ());
 /// Compute the exact radical inverse fraction.
 /// # Safety
 /// `out` must be null or aligned and exclusively writable for one fraction.
