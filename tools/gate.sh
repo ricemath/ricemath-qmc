@@ -108,6 +108,8 @@ cargo rustc --offline --locked $J --release -p ricemath-qmc-capi --lib --crate-t
 test -s target/thumbv7em-none-eabihf/release/libricemath_qmc_capi.a
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+# Keep lint caches writable and separate for each checkout.
+export XDG_CACHE_HOME="$PWD/target/gate-cache"
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

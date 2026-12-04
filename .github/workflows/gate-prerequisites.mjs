@@ -104,17 +104,20 @@ exit 73`);
     test(`Go lint waits for another runner and preserves exit status ${lintStatus}`, (t) => {
       const root = temporary(t);
       mkdirSync(join(root, 'go'));
-      const command = readFileSync(gate, 'utf8').split('\n')
-        .find((line) => line.includes('(cd go && golangci-lint run '));
+      const lines = readFileSync(gate, 'utf8').split('\n');
+      const command = lines.find((line) => line.includes('(cd go && golangci-lint run '));
+      const cache = lines.find((line) => line.startsWith('export XDG_CACHE_HOME='));
       assert.ok(command, 'gate must run golangci-lint');
+      assert.ok(cache, 'gate must use a writable cache in this checkout');
       writeFileSync(join(root, 'golangci-lint'), `#!/bin/bash
+if [[ "$XDG_CACHE_HOME" != '${root}/target/gate-cache' ]]; then exit 8; fi
 if [[ "$*" != 'run --allow-serial-runners ./...' ]]; then
   echo 'parallel golangci-lint is running' >&2
   exit 3
 fi
 exit ${lintStatus}
 `, { mode: 0o755 });
-      const result = spawnSync('/bin/bash', ['-euc', command], {
+      const result = spawnSync('/bin/bash', ['-ec', `${cache}\n${command}`], {
         cwd: root, env: { PATH: root }, encoding: 'utf8', timeout: 5000,
       });
       assert.ifError(result.error);
