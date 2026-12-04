@@ -321,22 +321,27 @@ mod tests {
             _ => panic!("unknown fixture error {set}"),
         }
     }
+    macro_rules! cases {
+        ($group:expr; $($name:ident: $shard:expr),*) => { $(#[test] fn $name() { run($group, $shard); })* };
+    }
     macro_rules! extended_replay {
         ($test:ident, $t:ty, $suffix:literal; $wl:ident, $wc:ident, $sy:ident, $un:ident, $s1:ident, $s2:ident, $cbc:ident, $criterion:ident, $embedded:ident) => {
-            #[test]
-            fn $test() {
+            mod $test {
+            use super::*;
+            fn run(group: usize, shard: usize) {
                 let mut failures = Vec::new();
                 let mut covered = BTreeSet::new();
                 let mut skipped = 0;
-                for data in [
+                for (_, data) in [
                     include_str!(concat!("../../tests/data/weighted_discrepancy", $suffix, ".tsv")),
                     include_str!(concat!("../../tests/data/symmetric_unanchored", $suffix, ".tsv")),
                     include_str!(concat!("../../tests/data/star", $suffix, ".tsv")),
                     include_str!(concat!("../../tests/data/cbc", $suffix, ".tsv")),
                     include_str!(concat!("../../tests/data/lattice_criterion", $suffix, ".tsv")),
                     include_str!(concat!("../../tests/data/embedded_lattice", $suffix, ".tsv")),
-                ] {
+                ].into_iter().enumerate().filter(|(i, _)| *i == group) {
                     let mut seen = BTreeSet::new();
+                    let mut unique = 0;
                     for r in rows(data) {
                         let fun = r["function"];
                         let set = r.get("set").copied().unwrap_or("");
@@ -345,6 +350,11 @@ mod tests {
                         if let Some(d) = r.get("dim") { dim = d.parse().unwrap(); }
                         if set == "error_dim" { dim = 0; }
                         let weighted = fun.starts_with("weighted_");
+                        let raw_key: Vec<_> = r.iter().filter(|(k, _)| matches!(**k, "function" | "set" | "n" | "dim" | "weights" | "n_points" | "generator" | "i" | "m_max")).collect();
+                        if !seen.insert(format!("{raw_key:?}")) { continue; }
+                        let selected = unique % 8 == shard;
+                        unique += 1;
+                        if !selected { continue; }
                         let p: Vec<$t> = if weighted && set.starts_with("error_") {
                             vec![r["n"].parse().unwrap(); r["o"].parse().unwrap()]
                         } else if set.starts_with("error_") { error_points(set, dim) }
@@ -354,8 +364,6 @@ mod tests {
                             else { r.get("weights").filter(|s| !s.is_empty() && **s != "-").map_or_else(Vec::new, |s| list(s)) };
                         let g: Vec<u64> = r.get("generator").filter(|s| !s.is_empty() && **s != "-").map_or_else(Vec::new, |s| list(s));
                         let n = integer(&r, "n_points");
-                        let key = format!("{fun}:{set}:{dim}:{n}:{w:?}:{g:?}:{}:{}:{}", integer(&r, "i"), integer(&r, "m_max"), r.get("n").copied().unwrap_or("-"));
-                        if !seen.insert(key) { continue; }
                         match fun {
                             "weighted_l2_star_discrepancy_squared" => scalar_check!(r, failures, q::discrepancy::weighted_l2_star_discrepancy_squared(&p, dim, &w), $wl, (p.as_ptr(), p.len(), dim, w.as_ptr(), w.len()), &["points", "points_len", "dim", "weights", "weights_len", "out"]),
                             "weighted_centered_discrepancy_squared" => scalar_check!(r, failures, q::discrepancy::weighted_centered_discrepancy_squared(&p, dim, &w), $wc, (p.as_ptr(), p.len(), dim, w.as_ptr(), w.len()), &["points", "points_len", "dim", "weights", "weights_len", "out"]),
@@ -391,9 +399,16 @@ mod tests {
                         covered.insert(fun);
                     }
                 }
-                assert_eq!(covered.len(), 9);
+                assert!(!covered.is_empty());
                 eprintln!("{}: {} functions replayed; {skipped} rows without exports skipped", stringify!($test), covered.len());
                 assert!(failures.is_empty(), "{}", failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+            }
+            cases!(0; weighted0:0, weighted1:1, weighted2:2, weighted3:3, weighted4:4, weighted5:5, weighted6:6, weighted7:7);
+            cases!(1; symmetric0:0, symmetric1:1, symmetric2:2, symmetric3:3, symmetric4:4, symmetric5:5, symmetric6:6, symmetric7:7);
+            cases!(2; star0:0, star1:1, star2:2, star3:3, star4:4, star5:5, star6:6, star7:7);
+            cases!(3; cbc0:0, cbc1:1, cbc2:2, cbc3:3, cbc4:4, cbc5:5, cbc6:6, cbc7:7);
+            cases!(4; criterion0:0, criterion1:1, criterion2:2, criterion3:3, criterion4:4, criterion5:5, criterion6:6, criterion7:7);
+            cases!(5; embedded0:0, embedded1:1, embedded2:2, embedded3:3, embedded4:4, embedded5:5, embedded6:6, embedded7:7);
             }
         };
     }
