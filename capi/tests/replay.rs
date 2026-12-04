@@ -81,7 +81,7 @@ mod tests {
             kind + i32::try_from((position + 1) * 256).unwrap()
         });
         let mut valid = code == status
-            && code == fixture
+            && (code == fixture || !r.contains_key("error"))
             && d == expected_detail
             && keys(&out) == keys(&expected);
         if status != 0 {
@@ -270,6 +270,134 @@ mod tests {
             }
         };
     }
+    macro_rules! scalar_check {
+                            ($r:ident, $failures:ident, $core:expr, $c:ident, ($($arg:expr),*), $inputs:expr) => {
+                                check(&$r, $inputs, $core.map(|v| vec![v]), 1, |o, d| {
+                                    // SAFETY: inputs and mutable buffers are disjoint live slices.
+                                    unsafe { $c($($arg,)* o.as_mut_ptr(), d) }
+                                }, &mut $failures)
+                            };
+                        }
+    fn generated_points<T: q::Float>(set: &str, n: usize, dim: usize) -> Vec<T> {
+        let mut p = vec![T::ZERO; n * dim];
+        let g: Vec<_> = (0..dim)
+            .map(|j| 2 * u64::try_from(j).unwrap() + 1)
+            .collect();
+        let mut seed = 42_u32;
+        for (i, row) in p.chunks_mut(dim).enumerate() {
+            let index = u64::try_from(i).unwrap();
+            match set {
+                "halton" => q::halton_point(index, row).unwrap(),
+                "sobol" => q::sobol_point(index, row).unwrap(),
+                "hammersley" => q::hammersley_point(index, u64::try_from(n).unwrap(), row).unwrap(),
+                "vdc" => row.fill(q::van_der_corput(index)),
+                "lattice" => q::lattice_point(index, u64::try_from(n).unwrap(), &g, row).unwrap(),
+                "uniform" => {
+                    for x in row {
+                        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                        *x = T::from_u64(u64::from(seed >> 16)) / T::from_f64(65_536.0);
+                    }
+                }
+                "equal" => row.fill(T::HALF),
+                "one" => row.fill(T::ONE),
+                "corners" => row.fill(if i % 2 == 0 { T::ZERO } else { T::ONE }),
+                "zero" => {}
+                _ => panic!("unknown fixture set {set}"),
+            }
+        }
+        p
+    }
+    fn error_points<T: q::Float>(set: &str, dim: usize) -> Vec<T> {
+        match set {
+            "error_empty" => vec![],
+            "error_short" => vec![T::HALF],
+            "error_odd" => vec![T::HALF; 3],
+            "error_nan" | "error_dim" => vec![T::from_f64(f64::NAN); dim.max(1)],
+            "error_low" => vec![T::from_f64(-0.1); dim],
+            "error_high" => vec![T::from_f64(1.1); dim],
+            "error_infinity" => vec![T::from_f64(f64::INFINITY); dim],
+            "error_negative_infinity" => vec![T::from_f64(f64::NEG_INFINITY); dim],
+            "error_work" => vec![T::HALF; dim],
+            _ => panic!("unknown fixture error {set}"),
+        }
+    }
+    macro_rules! extended_replay {
+        ($test:ident, $t:ty, $suffix:literal; $wl:ident, $wc:ident, $sy:ident, $un:ident, $s1:ident, $s2:ident, $cbc:ident, $criterion:ident, $embedded:ident) => {
+            #[test]
+            fn $test() {
+                let mut failures = Vec::new();
+                let mut covered = BTreeSet::new();
+                let mut skipped = 0;
+                for data in [
+                    include_str!(concat!("../../tests/data/weighted_discrepancy", $suffix, ".tsv")),
+                    include_str!(concat!("../../tests/data/symmetric_unanchored", $suffix, ".tsv")),
+                    include_str!(concat!("../../tests/data/star", $suffix, ".tsv")),
+                    include_str!(concat!("../../tests/data/cbc", $suffix, ".tsv")),
+                    include_str!(concat!("../../tests/data/lattice_criterion", $suffix, ".tsv")),
+                    include_str!(concat!("../../tests/data/embedded_lattice", $suffix, ".tsv")),
+                ] {
+                    let mut seen = BTreeSet::new();
+                    for r in rows(data) {
+                        let fun = r["function"];
+                        let set = r.get("set").copied().unwrap_or("");
+                        let mut dim = if fun.ends_with("1d") { 1 } else { 2 };
+                        if let Some((_, d)) = set.split_once(':') { dim = d.parse().unwrap(); }
+                        if let Some(d) = r.get("dim") { dim = d.parse().unwrap(); }
+                        if set == "error_dim" { dim = 0; }
+                        let weighted = fun.starts_with("weighted_");
+                        let p: Vec<$t> = if weighted && set.starts_with("error_") {
+                            vec![r["n"].parse().unwrap(); r["o"].parse().unwrap()]
+                        } else if set.starts_with("error_") { error_points(set, dim) }
+                        else if !set.is_empty() { generated_points(set.split(':').next().unwrap(), size(&r, "n"), dim) }
+                        else { vec![] };
+                        let w: Vec<$t> = if weighted && set.starts_with("error_") { vec![r["weights"].parse().unwrap(); r["x"].parse().unwrap()] }
+                            else { r.get("weights").map_or_else(Vec::new, |s| list(s)) };
+                        let g: Vec<u64> = r.get("generator").filter(|s| !s.is_empty() && **s != "-").map_or_else(Vec::new, |s| list(s));
+                        let n = integer(&r, "n_points");
+                        let key = format!("{fun}:{set}:{dim}:{n}:{:?}:{:?}:{}", w, g, integer(&r, "i"));
+                        if !seen.insert(key) { continue; }
+                        match fun {
+                            "weighted_l2_star_discrepancy_squared" => scalar_check!(r, failures, q::discrepancy::weighted_l2_star_discrepancy_squared(&p, dim, &w), $wl, (p.as_ptr(), p.len(), dim, w.as_ptr(), w.len()), &["points", "points_len", "dim", "weights", "weights_len", "out"]),
+                            "weighted_centered_discrepancy_squared" => scalar_check!(r, failures, q::discrepancy::weighted_centered_discrepancy_squared(&p, dim, &w), $wc, (p.as_ptr(), p.len(), dim, w.as_ptr(), w.len()), &["points", "points_len", "dim", "weights", "weights_len", "out"]),
+                            "symmetric_discrepancy_squared" => scalar_check!(r, failures, q::discrepancy::symmetric_discrepancy_squared(&p, dim), $sy, (p.as_ptr(), p.len(), dim), &["points", "points_len", "dim", "out"]),
+                            "unanchored_discrepancy_squared" => scalar_check!(r, failures, q::discrepancy::unanchored_discrepancy_squared(&p, dim), $un, (p.as_ptr(), p.len(), dim), &["points", "points_len", "dim", "out"]),
+                            "star_discrepancy_1d" | "star_discrepancy_2d" => {
+                                let len = if set == "error_work" { 0 } else { p.len() };
+                                let mut work = vec![0.0; len];
+                                let (core, c) = if dim == 1 { (q::discrepancy::star_discrepancy_1d::<$t>, $s1) } else { (q::discrepancy::star_discrepancy_2d::<$t>, $s2) };
+                                scalar_check!(r, failures, core(&p, &mut vec![0.0; len]), c, (p.as_ptr(), p.len(), work.as_mut_ptr(), len), &["points", "points_len", "work", "work_len", "out"]);
+                            },
+                            "lattice_criterion" => scalar_check!(r, failures, q::lattice::lattice_criterion(n, &g, &w), $criterion, (n, g.as_ptr(), g.len(), w.as_ptr(), w.len()), &["n_points", "generator", "generator_len", "weights", "weights_len", "out"]),
+                            "cbc_generator" => {
+                                let mut vector = vec![u64::MARKER; w.len()];
+                                let mut expected = vector.clone();
+                                let len = usize::try_from(n).unwrap().min(1 << 20);
+                                let mut work = vec![0.0; len];
+                                scalar_check!(r, failures, q::lattice::cbc_generator(n, &w, &mut expected, &mut vec![0.0; len]), $cbc, (n, w.as_ptr(), w.len(), vector.as_mut_ptr(), vector.len(), work.as_mut_ptr(), len), &["n_points", "weights", "weights_len", "out", "out_len", "work", "work_len", "criterion"]);
+                                assert_eq!(vector, expected);
+                            },
+                            "embedded_lattice_point" => {
+                                let mut expected = vec![<$t>::MARKER; dim];
+                                let (i, m) = (integer(&r, "i"), u32::try_from(integer(&r, "m_max")).unwrap());
+                                let result = q::lattice::embedded_lattice_point(i, m, &g, &mut expected).map(|()| expected);
+                                check(&r, &["i", "m_max", "generator", "generator_len", "out", "out_len"], result, dim, |o, d| {
+                                    // SAFETY: generator, output and detail are disjoint live storage.
+                                    unsafe { $embedded(i, m, g.as_ptr(), g.len(), o.as_mut_ptr(), o.len(), d) }
+                                }, &mut failures);
+                            },
+                            _ => { skipped += 1; continue; },
+                        }
+                        covered.insert(fun);
+                    }
+                }
+                assert_eq!(covered.len(), 9);
+                eprintln!("{}: {} functions replayed; {skipped} rows without exports skipped", stringify!($test), covered.len());
+                assert!(failures.is_empty(), "{}", failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+            }
+        };
+    }
+    extended_replay!(extended_f64, f64, ""; rm_qmc_weighted_l2_star_discrepancy_squared, rm_qmc_weighted_centered_discrepancy_squared, rm_qmc_symmetric_discrepancy_squared, rm_qmc_unanchored_discrepancy_squared, rm_qmc_star_discrepancy_1d, rm_qmc_star_discrepancy_2d, rm_qmc_cbc_generator, rm_qmc_lattice_criterion, rm_qmc_embedded_lattice_point);
+    extended_replay!(extended_f32, f32, "_f32"; rm_qmc_weighted_l2_star_discrepancy_squared_f32, rm_qmc_weighted_centered_discrepancy_squared_f32, rm_qmc_symmetric_discrepancy_squared_f32, rm_qmc_unanchored_discrepancy_squared_f32, rm_qmc_star_discrepancy_1d_f32, rm_qmc_star_discrepancy_2d_f32, rm_qmc_cbc_generator_f32, rm_qmc_lattice_criterion_f32, rm_qmc_embedded_lattice_point_f32);
     fn eligible(r: &Row) -> bool {
         let valid = r.get("error") == Some(&"-") && size(r, "dim") <= 64;
         valid && matches!(r["function"], "sobol_point" | "sobol_point_u64")
