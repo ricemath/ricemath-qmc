@@ -4,7 +4,7 @@
 import ctypes
 import dataclasses
 import inspect
-from collections.abc import Callable, Sequence
+from collections import abc
 from typing import Any, cast
 
 from . import _native
@@ -99,7 +99,7 @@ def _invoke(name: str, args: tuple[object, ...]) -> object:
         else:
             data = next(values)
             if role == "ins":
-                data = cast("Sequence[int | float]", data)
+                data = cast("abc.Sequence[int | float]", data)
                 buffer = (ctype * len(data))(*data)
             else:
                 buffer = (ctype * cast("int", data))()
@@ -128,7 +128,7 @@ def _result(output: ctypes.Array | ctypes._SimpleCData | ctypes.Structure) -> ob
     return list(output) if isinstance(output, ctypes.Array) else output.value
 
 
-def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
+def _make(name: str, params: tuple[str, ...]) -> abc.Callable[..., object]:
     """Return the public function `name` with the parameters `params`."""
 
     def function(*args: object) -> object:
