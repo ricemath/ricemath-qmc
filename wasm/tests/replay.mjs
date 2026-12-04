@@ -5,14 +5,16 @@ import { load } from "../js/qmc.js";
 const module = await WebAssembly.compile(readFileSync(process.argv[3] ?? "target/wasm/ricemath_qmc_wasm.wasm"));
 assert.deepEqual(WebAssembly.Module.imports(module), [], "module must have no imports");
 const m = await load(module), e = m.exports;
-const seen = new Set();
+const seen = new Set(), cache = new Map();
+let source;
 let count = 0, end, differences = 0;
 const fail = (message) => { if (differences++ < 20) console.error(message); };
 const slots = (s) => s === "-" ? [] : s.split(",").map((x) => {
   assert.match(x, /^[0-9a-f]{16}$/); return BigInt(`0x${x}`);
 });
 // Keep u64 and NaN payloads in integer views across the wire.
-function call(type, id, args) {
+function call(type, id, args, key) {
+  if (cache.has(key)) return cache.get(key);
   const address = e.rm_qmc_wasm_args(args.length);
   let view = new DataView(e.memory.buffer);
   args.forEach((bits, k) => view.setBigUint64(address + 8 * k, bits, true));
@@ -22,7 +24,9 @@ function call(type, id, args) {
   const result = Array.from({ length: e.rm_qmc_wasm_result_len() }, (_, k) => view.getBigUint64(base + 8 * k, true));
   const fieldBytes = new Uint8Array(e.memory.buffer, e.rm_qmc_wasm_error_ptr() + 48, 32);
   const field = new TextDecoder().decode(fieldBytes.subarray(0, fieldBytes.indexOf(0) < 0 ? 32 : fieldBytes.indexOf(0))) || "-";
-  return { status, result, field };
+  const got = { status, result, field };
+  if (status === 0) cache.set(key, got);
+  return got;
 }
 for await (const line of createInterface({ input: createReadStream(process.argv[2] ?? "target/wasm/fixture_results.tsv"), crlfDelay: Infinity })) {
   assert.equal(end, undefined, "data after END");
@@ -34,7 +38,9 @@ for await (const line of createInterface({ input: createReadStream(process.argv[
   const id = Number(number);
   assert(Number.isInteger(id) && id >= 0 && id < m.functionNames.length);
   seen.add(id); count++;
-  const got = call(type, id, slots(args));
+  const file = label.split(":")[0];
+  if (source !== file) { cache.clear(); source = file; }
+  const got = call(type, id, slots(args), `${type}:${id}:${args}`);
   try { assert.deepEqual(got, { status: Number(status), result: slots(results), field }); }
   catch { fail(`${label} ${type} ${m.functionNames[id]}: ${JSON.stringify(got, (_, x) => typeof x === "bigint" ? x.toString(16) : x)}`); }
 }

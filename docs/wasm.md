@@ -162,6 +162,7 @@ Each source row produces an `R` line; cases and sets are also exercised as latti
 Extra lines cover reusable Sobol tables, batches and embedded integer results. Identical successful native calls within each fixture file reuse their result. Each line contains tab-separated marker, precision, function
 number, source row, argument bits, result bits, status and detail field (`-` means empty).
 Slots are comma-separated 16-digit hex values; f32 results are widened to f64. `END <count>` terminates it.
-The Node replay makes every wire call, compares all bits including NaN payloads, status and field,
+The Node replay compares every line including NaN payloads, status and field; it caches identical successful
+wire calls per source file to keep tests under one minute. It
 requires every function number and the exact count, then compares three named members with wrapper `call`.
 It checks the module has no imports and prints at most 20 differences before failing.
