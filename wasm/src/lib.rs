@@ -2,7 +2,7 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_qmc::{
-    Float, discrepancy as d, discrepancy_periodic as p, halton as h, hash, lattice as l, owen,
+    Float, batch, discrepancy as d, discrepancy_periodic as p, halton as h, hash, lattice as l, owen,
     owen_sobol as os, permuted as pm, radical as r, sobol as so, sobol_table::SobolTable,
 };
 use ricemath_qmc_capi as c;
@@ -118,6 +118,8 @@ routes! { T, function, args, out;
     (23..=28, [dim, points @ ..]) => { let f = match function { 23 => d::l2_star_discrepancy_squared, 24 => d::centered_discrepancy_squared, 25 => p::wrap_around_discrepancy_squared, 26 => p::mixture_discrepancy_squared, 27 => d::symmetric_discrepancy_squared, _ => d::unanchored_discrepancy_squared, }; core_call!(f(&floats::<T>(points), integer(*dim)?); "points", "points_len", "dim", "out") .to_f64() };
     (29..=30, [dim, len, rest @ ..]) => { let (points, weights) = split(rest, *len)?; let f = if function == 29 { d::weighted_l2_star_discrepancy_squared } else { d::weighted_centered_discrepancy_squared }; core_call!(f(&floats::<T>(points), integer(*dim)?, &floats(weights)); "points", "points_len", "dim", "weights", "weights_len", "out").to_f64() };
     (31..=32, [work_len, points @ ..]) => { let f = if function == 31 { d::star_discrepancy_1d } else { d::star_discrepancy_2d }; core_call!(f(&floats::<T>(points), &mut vec![T::ZERO; count(*work_len)?]); "points", "points_len", "work", "work_len", "out").to_f64() };
+    (13, [i, n, len]) => { let mut result = vec![T::ZERO; count(*len)?]; core_call!(batch::hammersley_point(i.to_bits(), n.to_bits(), &mut result); "i", "n_points", "out", "out_len"); emit(out, result); return Ok(()); };
+    (14, [start, dim, len]) => { let mut result = vec![T::ZERO; count(*len)?]; core_call!(batch::halton_points(start.to_bits(), integer(*dim)?, &mut result); "start", "dim", "out", "out_len"); emit(out, result); return Ok(()); };
     (15, [a, n, len]) => { let mut result = vec![0; count(*len)?]; core_call!(l::korobov_generator(a.to_bits(), n.to_bits(), &mut result); "a", "n_points", "out", "out_len"); out.extend(result.into_iter().map(f64::from_bits)); return Ok(()); };
     (16 | 35 | 37, [n, size, len, generator @ ..]) => { let g = integers(generator); let mut result = vec![T::ZERO; count(*len)?]; if function == 16 { core_call!(l::lattice_point(n.to_bits(), size.to_bits(), &g, &mut result); "n", "n_points", "generator", "generator_len", "out", "out_len"); } else { let m = u32::try_from(integer(*size)?).map_err(|_| Fault::BadCall("m_max"))?; if function == 37 { let mut result = vec![0; result.len()]; core_call!(l::embedded_lattice_point_u64(n.to_bits(), m, &g, &mut result); "i", "m_max", "generator", "generator_len", "out", "out_len"); out.extend(result.into_iter().map(f64::from_bits)); return Ok(()); } core_call!(l::embedded_lattice_point(n.to_bits(), m, &g, &mut result); "i", "m_max", "generator", "generator_len", "out", "out_len"); } emit(out, result); return Ok(()); };
     (17, [n, size, len, g_len, rest @ ..]) => { let (g, shift) = split(rest, *g_len)?; let mut result = vec![T::ZERO; count(*len)?]; core_call!(l::shifted_lattice_point(n.to_bits(), size.to_bits(), &integers(g), &floats(shift), &mut result); "n", "n_points", "generator", "generator_len", "shift", "shift_len", "out", "out_len"); emit(out, result); return Ok(()); };
