@@ -322,15 +322,15 @@ mod tests {
         let (num, den) = r::radical_inverse_exact(n, 3).unwrap();
         let limbs = |x: u128| [b(u64::try_from(x & u128::from(u64::MAX)).unwrap()), b(u64::try_from(x >> 64).unwrap())];
         check::<T>(36, &[b(n), 3.0], &[limbs(num)[0], limbs(num)[1], limbs(den)[0], limbs(den)[1]]);
-        for (id, f) in [(9, pm::scrambled_radical_inverse::<T>), (38, pm::permuted_radical_inverse::<T>)] {
+        for (id, f) in [(9, pm::scrambled_radical_inverse::<T> as fn(u64, u32, u64) -> Result<T, ricemath_qmc::Error>), (38, pm::permuted_radical_inverse::<T>)] {
             check::<T>(id, &[b(n), 3.0, b(seed)], &[f(n, 3, seed).unwrap().to_f64()]);
         }
         let mut point = [T::ZERO; 2];
-        for (id, f) in [(8, h::halton_point::<T>), (18, so::sobol_point::<T>)] {
+        for (id, f) in [(8, h::halton_point::<T> as fn(u64, &mut [T]) -> Result<(), ricemath_qmc::Error>), (18, so::sobol_point::<T>)] {
             f(n, &mut point).unwrap();
             check::<T>(id, &[b(n), 2.0], &point.map(Float::to_f64));
         }
-        for (id, f) in [(10, pm::scrambled_halton_point::<T>), (11, pm::leaped_halton_point::<T>), (12, os::owen_sobol_point::<T>), (39, pm::permuted_halton_point::<T>), (40, os::digital_shift_sobol_point::<T>), (42, os::lms_sobol_point::<T>)] {
+        for (id, f) in [(10, pm::scrambled_halton_point::<T> as fn(u64, u64, &mut [T]) -> Result<(), ricemath_qmc::Error>), (11, pm::leaped_halton_point::<T>), (12, os::owen_sobol_point::<T>), (39, pm::permuted_halton_point::<T>), (40, os::digital_shift_sobol_point::<T>), (42, os::lms_sobol_point::<T>)] {
             f(5, 7, &mut point).unwrap();
             check::<T>(id, &[b(5), b(7), 2.0], &point.map(Float::to_f64));
         }
