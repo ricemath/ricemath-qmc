@@ -66,7 +66,8 @@ func numeric[T interface {
 	~float32 | ~float64 | ~uint64 | ~uint32
 }](fn unsafe.Pointer, shape C.int, a C.cg_args, names ...string) (T, error) {
 	var result T
-	return result, run(fn, shape, a, unsafe.Pointer(&result), names...)
+	err := run(fn, shape, a, unsafe.Pointer(&result), names...)
+	return result, err
 }
 
 func point(fn unsafe.Pointer, shape C.int, a C.cg_args, names ...string) error {
