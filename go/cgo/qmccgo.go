@@ -66,14 +66,16 @@ func numeric[T interface {
 	~float32 | ~float64 | ~uint64 | ~uint32
 }](fn unsafe.Pointer, shape C.int, a C.cg_args, names ...string) (T, error) {
 	var result T
-	var detail C.rm_qmc_error_detail
-	code := C.cg_call(fn, shape, a.u0, a.u1, a.u2, a.u3, a.u4, a.p0, a.p1, a.p2, unsafe.Pointer(&result), &detail)
-	return result, status(code, &detail, names...)
+	return result, run(fn, shape, a, unsafe.Pointer(&result), names...)
 }
 
 func point(fn unsafe.Pointer, shape C.int, a C.cg_args, names ...string) error {
+	return run(fn, shape, a, nil, names...)
+}
+
+func run(fn unsafe.Pointer, shape C.int, a C.cg_args, result unsafe.Pointer, names ...string) error {
 	var detail C.rm_qmc_error_detail
-	return status(C.cg_call(fn, shape, a.u0, a.u1, a.u2, a.u3, a.u4, a.p0, a.p1, a.p2, nil, &detail), &detail, names...)
+	return status(C.cg_call(fn, shape, a.u0, a.u1, a.u2, a.u3, a.u4, a.p0, a.p1, a.p2, result, &detail), &detail, names...)
 }
 
 func value[T any](v T, err error) T {
