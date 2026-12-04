@@ -6,14 +6,17 @@ use 5.020;
 use strict;
 use warnings;
 use FFI::Platypus::Record;
-record_layout_1(
-    qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
-        double expected_value double found_value string(32) field string(128) reason)
-);
+
+sub initialize {
+    record_layout_1(
+        qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
+            double expected_value double found_value string(32) field string(128) reason)
+    );
+}
 
 package Math::RiceMath::Qmc::FFI::Fraction;
 use FFI::Platypus::Record;
-record_layout_1(qw(uint64 num_lo uint64 num_hi uint64 den_lo uint64 den_hi));
+sub initialize { record_layout_1(qw(uint64 num_lo uint64 num_hi uint64 den_lo uint64 den_hi)); }
 
 package Math::RiceMath::Qmc::FFI;
 use Carp qw(croak);
@@ -35,6 +38,8 @@ sub library {
         if !-f $path;
     my $library = FFI::Platypus->new( api => 2 );
     $library->lib($path);
+    Math::RiceMath::Qmc::FFI::Detail::initialize();
+    Math::RiceMath::Qmc::FFI::Fraction::initialize();
     $library->type( 'record(Math::RiceMath::Qmc::FFI::Detail)*' => 'detail' );
     return $library;
 }
