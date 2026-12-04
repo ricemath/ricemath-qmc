@@ -100,6 +100,28 @@ exit 73`);
     });
   }
 
+  for (const lintStatus of [0, 7]) {
+    test(`Go lint waits for another runner and preserves exit status ${lintStatus}`, (t) => {
+      const root = temporary(t);
+      mkdirSync(join(root, 'go'));
+      const command = readFileSync(gate, 'utf8').split('\n')
+        .find((line) => line.includes('(cd go && golangci-lint run '));
+      assert.ok(command, 'gate must run golangci-lint');
+      writeFileSync(join(root, 'golangci-lint'), `#!/bin/bash
+if [[ "$*" != 'run --allow-serial-runners ./...' ]]; then
+  echo 'parallel golangci-lint is running' >&2
+  exit 3
+fi
+exit ${lintStatus}
+`, { mode: 0o755 });
+      const result = spawnSync('/bin/bash', ['-euc', command], {
+        cwd: root, env: { PATH: root }, encoding: 'utf8', timeout: 5000,
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, lintStatus, result.stderr);
+    });
+  }
+
   for (const [name, line, status] of [
     ['unpinned action', '      - uses: actions/checkout@v4', 1],
     ['pinned action', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2', 0],
