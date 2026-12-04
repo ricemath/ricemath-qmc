@@ -160,6 +160,11 @@ mod tests {
             scalar! { r, f, $t, radical::unit_from_u64::<$t> [Ok], pick!($t, rm_qmc_unit_from_u64, rm_qmc_unit_from_u64_f32), (x = n) };
             scalar! { r, f, $t, owen::owen_van_der_corput::<$t> [Ok], pick!($t, rm_qmc_owen_van_der_corput, rm_qmc_owen_van_der_corput_f32), (n = n, seed = b) };
             scalar! { r, f, $t, permuted::scrambled_radical_inverse::<$t> [core::convert::identity], pick!($t,  rm_qmc_scrambled_radical_inverse, rm_qmc_scrambled_radical_inverse_f32 ), (n = n, base = u32::try_from(a).unwrap(), seed = b) };
+            scalar! { r, f, $t, permuted::permuted_radical_inverse::<$t> [core::convert::identity], pick!($t, rm_qmc_permuted_radical_inverse, rm_qmc_permuted_radical_inverse_f32), (n = n, base = u32::try_from(a).unwrap(), seed = b) };
+            point! { r, f, $t, permuted::permuted_halton_point, pick!($t, rm_qmc_permuted_halton_point, rm_qmc_permuted_halton_point_f32), dim, (n = n, seed = b) };
+            point! { r, f, $t, owen_sobol::digital_shift_sobol_point, pick!($t, rm_qmc_digital_shift_sobol_point, rm_qmc_digital_shift_sobol_point_f32), dim, (n = n, seed = a) };
+            point! { r, f, $t, owen_sobol::lms_sobol_point, pick!($t, rm_qmc_lms_sobol_point, rm_qmc_lms_sobol_point_f32), dim, (n = n, seed = a) };
+            point! { r, f, $t, sobol::interlaced_sobol_point, pick!($t, rm_qmc_interlaced_sobol_point, rm_qmc_interlaced_sobol_point_f32), dim, (n = n, alpha = u32::try_from(a).unwrap()) };
             point! { r, f, $t, halton::halton_point, pick!($t, rm_qmc_halton_point, rm_qmc_halton_point_f32), dim, (n = n) };
             point! { r, f, $t, permuted::scrambled_halton_point, pick!($t,  rm_qmc_scrambled_halton_point, rm_qmc_scrambled_halton_point_f32 ), dim, (n = n, seed = b) };
             point! { r, f, $t, permuted::leaped_halton_point, pick!($t, rm_qmc_leaped_halton_point, rm_qmc_leaped_halton_point_f32), dim, (n = n, leap = a) };
@@ -186,6 +191,8 @@ mod tests {
     floats!(float32, f32);
     fn integers(r: &Row, f: &mut Vec<String>) {
         let (n, a, b) = (integer(r, "n"), integer(r, "a"), integer(r, "b"));
+        point! { r, f, u64, owen_sobol::lms_sobol_point_u64, rm_qmc_lms_sobol_point_u64, size(r, "dim"), (n = n, seed = a) };
+        point! { r, f, u64, sobol::interlaced_sobol_point_u64, rm_qmc_interlaced_sobol_point_u64, size(r, "dim"), (n = n, alpha = u32::try_from(a).unwrap()) };
         scalar! { r, f, u64, hash::mix64 [Ok], rm_qmc_mix64, (x = n) };
         scalar! { r, f, u64, hash::dimension_seed [Ok], rm_qmc_dimension_seed, (seed = n, j = usize::try_from(a).unwrap()) };
         scalar! { r, f, u64, owen::owen_scramble_u64 [Ok], rm_qmc_owen_scramble_u64, (x = n, seed = b) };
@@ -414,6 +421,57 @@ mod tests {
     }
     extended_replay!(extended_f64, f64, ""; rm_qmc_weighted_l2_star_discrepancy_squared, rm_qmc_weighted_centered_discrepancy_squared, rm_qmc_symmetric_discrepancy_squared, rm_qmc_unanchored_discrepancy_squared, rm_qmc_star_discrepancy_1d, rm_qmc_star_discrepancy_2d, rm_qmc_cbc_generator, rm_qmc_lattice_criterion, rm_qmc_embedded_lattice_point);
     extended_replay!(extended_f32, f32, "_f32"; rm_qmc_weighted_l2_star_discrepancy_squared_f32, rm_qmc_weighted_centered_discrepancy_squared_f32, rm_qmc_symmetric_discrepancy_squared_f32, rm_qmc_unanchored_discrepancy_squared_f32, rm_qmc_star_discrepancy_1d_f32, rm_qmc_star_discrepancy_2d_f32, rm_qmc_cbc_generator_f32, rm_qmc_lattice_criterion_f32, rm_qmc_embedded_lattice_point_f32);
+    // Replay each distinct call once per precision, including errors; unrelated rows stay skipped.
+    fn replay_new(shard: usize) {
+        let mut failures = Vec::new();
+        let mut seen = BTreeSet::new();
+        let mut skipped = 0;
+        let mut covered = BTreeSet::new();
+        for (data, single) in [
+            (include_str!("../../tests/data/permuted_halton.tsv"), false),
+            (include_str!("../../tests/data/permuted_halton_f32.tsv"), true),
+            (include_str!("../../tests/data/lms_sobol.tsv"), false),
+            (include_str!("../../tests/data/lms_sobol_f32.tsv"), true),
+            (include_str!("../../tests/data/interlaced.tsv"), false),
+            (include_str!("../../tests/data/interlaced_f32.tsv"), true),
+            (include_str!("../../tests/data/embedded_lattice.tsv"), false),
+        ] {
+            for r in rows(data) {
+                let key: Vec<_> = r.iter().filter(|(k, _)| matches!(**k, "function" | "n" | "dim" | "a" | "b" | "i" | "m_max" | "generator" | "variant")).collect();
+                if !seen.insert(format!("{single}:{key:?}")) || seen.len() % 8 != shard { continue; }
+                let fun = r["function"];
+                match fun {
+                    "embedded_lattice_point_u64" => {
+                        let (i, m, dim) = (integer(&r, "i"), u32::try_from(integer(&r, "m_max")).unwrap(), size(&r, "dim"));
+                        let g: Vec<u64> = list(r["generator"]);
+                        let mut expected = vec![0; dim];
+                        let result = q::lattice::embedded_lattice_point_u64(i, m, &g, &mut expected).map(|()| expected);
+                        check(&r, &["i", "m_max", "generator", "generator_len", "out", "out_len"], result, dim, |o, d| {
+                            // SAFETY: input, output and detail are disjoint live slices.
+                            unsafe { rm_qmc_embedded_lattice_point_u64(i, m, g.as_ptr(), g.len(), o.as_mut_ptr(), o.len(), d) }
+                        }, &mut failures);
+                    }
+                    "lms_sobol_point_u64" | "interlaced_sobol_point_u64" => integers(&r, &mut failures),
+                    "permuted_radical_inverse" | "permuted_halton_point" | "digital_shift_sobol_point" | "lms_sobol_point" | "interlaced_sobol_point" => {
+                        if single { float32(&r, &mut failures); } else { float64(&r, &mut failures); }
+                    }
+                    _ => { skipped += 1; continue; }
+                }
+                covered.insert(fun);
+            }
+        }
+        assert!(!covered.is_empty());
+        eprintln!("new exports: {} functions replayed; {skipped} rows without exports skipped", covered.len());
+        assert!(failures.is_empty(), "{}", failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+    }
+    #[test] fn new_replay0() { replay_new(0); }
+    #[test] fn new_replay1() { replay_new(1); }
+    #[test] fn new_replay2() { replay_new(2); }
+    #[test] fn new_replay3() { replay_new(3); }
+    #[test] fn new_replay4() { replay_new(4); }
+    #[test] fn new_replay5() { replay_new(5); }
+    #[test] fn new_replay6() { replay_new(6); }
+    #[test] fn new_replay7() { replay_new(7); }
     fn eligible(r: &Row) -> bool {
         let valid = r.get("error") == Some(&"-") && size(r, "dim") <= 64;
         valid && matches!(r["function"], "sobol_point" | "sobol_point_u64")
