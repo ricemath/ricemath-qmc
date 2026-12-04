@@ -19,3 +19,4 @@ No-default-features CBC and discrepancy fixture tests passed; cached Sobol tests
 No-default-features cached Sobol tests passed; star-discrepancy tests are progressing. Awaiting documentation, target builds, Go validation and final WebAssembly gate steps.
 - 2026-12-04T19:05:03Z launcher: no commit for 60 s; 870 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-deabcda32ca94e009acc06ee55fa247b.md, tools/gate.sh, wasm/js/example.mjs.
 No-default-features tests, rustdoc warnings check, microcontroller builds, generated C header and 511 C smoke checks passed. Gate has reached Go build/vet; final C and WebAssembly example steps follow Go validation.
+Go build, vet, formatting and static analysis passed with zero issues. Gate is running Go race-detector tests and benchmarks.
