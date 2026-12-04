@@ -82,7 +82,8 @@ static void integer_checks(void)
 static void fill(rm_qmc_error_detail *d) { (void)memset(d, 0x5A, sizeof(*d)); }
 static void text_clean(const char *text, size_t len)
 {
-    size_t k = strlen(text); int clean = 1;
+    size_t k = 0; int clean = 1;
+    while (k < len && text[k] != 0) { ++k; }
     for (size_t i = k; i < len; ++i) { if (text[i] != 0) { clean = 0; } }
     CHECK(k < len); CHECK(clean);
 }
@@ -116,8 +117,10 @@ static void detail_checks(void)
     CHECK(d.expected == 3); CHECK(d.found == 2);
     fill(&d); CHECK(rm_qmc_halton_point(5, NULL, 2, &d) == 515);
     detail_text(&d, 515, "out", "the pointer is null");
+    CHECK(d.set == 0);
     fill(&d); CHECK(rm_qmc_sobol_table_init(65, &table, &d) == 257);
     detail_text(&d, 257, "dim", "must be 1 to the maximum dimension and fit the capacity");
+    CHECK(d.set == 0);
     CHECK(rm_qmc_radical_inverse(5, 1, &out, NULL) == 513);
     CHECK(rm_qmc_radical_inverse_f32(5, 1, &outf, NULL) == 513);
     CHECK(rm_qmc_lattice_point(3, 89, gen, 2, pts, 3, NULL) == 770);
