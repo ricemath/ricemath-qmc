@@ -11,3 +11,4 @@ The gate is running Rust tests (cbc_generator currently active); no failures rep
 The existing CBC oracle test completed successfully (90.10 s for its test binary); subsequent Rust tests continue to pass. No code changes or expanded scope were needed.
 Rust workspace gate validation has reached the existing star-discrepancy tests after passing cached Sobol tests. Waiting for the remaining standard checks; task files remain final.
 Core Rust tests and C boundary unit tests passed; C fixture replay is in progress. The new example output and intentional mismatch rejection have both been verified.
+C fixture replay continues through existing f32 CBC and star-discrepancy cases without failures; no task edits remain pending.
