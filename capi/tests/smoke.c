@@ -129,7 +129,7 @@ static void detail_checks(void)
         {
             rm_qmc_error_detail zero;
             (void)memset(&zero, 0, sizeof(zero));
-            CHECK(memcmp(&d, &zero, sizeof(d)) == 0);
+            CHECK(memcmp(a, (const unsigned char *)&zero, sizeof(d)) == 0);
         }
     }
 }
