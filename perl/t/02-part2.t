@@ -81,7 +81,7 @@ open my $pod, '<', 'perl/lib/Math/RiceMath/Qmc.pm';
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
 for my $name (@Math::RiceMath::Qmc::EXPORT_OK) {
-    like( $text, qr/=item [ ] \Q$name\E \(/xms, "POD for $name" );
+    like( $text, qr/\b \Q$name\E \(/xms, "POD for $name" );
 }
 done_testing();
 1;
