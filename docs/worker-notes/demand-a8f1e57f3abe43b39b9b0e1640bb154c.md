@@ -19,3 +19,4 @@ C lint and sanitizer smoke passed again; the full rerun is still in existing wor
 Workspace oracle tests passed on the rerun; remaining workspace tests continue without failure. Writable cache settings remain local to the gate process.
 All workspace suites, C fixture replay, and C thread tests passed again. The gate rerun is progressing through report verification and no_std coverage.
 Validation report matched again. No_std coverage is running on the unchanged source; awaiting the remaining checks after the cache-path correction.
+No_std oracle tests passed again. Remaining existing no_std suites are running; task changes remain limited to smoke checks and required worker notes.
