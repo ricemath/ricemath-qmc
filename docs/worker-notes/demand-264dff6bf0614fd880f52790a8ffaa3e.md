@@ -8,3 +8,4 @@ Ruff lint and formatting pass. Generated Rust replay input and started all Pytho
 The complete Python run exposes failures and replay runtime needs attention. Checking input size and reducing coverage-only parsing while keeping every replay call.
 First complete Python run: 115 passed, 5 failed in 53.68 s, including missing hammersley_point in the package and four existing part 1 assertion failures. Replay now accumulates missing-function diagnostics and uses the reference JavaScript's per-source successful-call cache; errors always call again.
 Replay file contains 115786 R rows across all 45 core functions. Test file is 233 lines; only the assigned test and required worker notes have changed. Gate continues through Rust tests.
+Full replay is still running after the initial point rows; unique expensive calls may exceed the requested runtime. Keep the test strict and inspect the final failures and duration rather than skip fixture rows.
