@@ -22,3 +22,4 @@ Gate remains active with no reported failure; waiting for completion and final f
 Gate remains active with no reported failure; waiting for completion and final focused timing.
 Gate remains active with no reported failure; waiting for completion and final focused timing.
 Gate remains active with no reported failure; waiting for completion and final focused timing.
+Gate exited 0 and ended with GATE GREEN. Started final standalone pytest for the replay file to measure its actual duration without concurrent gate load.
