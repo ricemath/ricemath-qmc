@@ -31,3 +31,4 @@ Required gate remains under observation; completed tests have passed, and remain
 Gate passed all Rust/no_std/doc/header checks and 479 C smoke checks, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ to give tools writable temporary cache storage.
 Full gate rerun uses a writable tool cache; watching for any remaining validation failure before handoff.
 Full gate rerun uses a writable tool cache; watching for any remaining validation failure before handoff.
+Full gate rerun uses a writable tool cache; watching for any remaining validation failure before handoff.
