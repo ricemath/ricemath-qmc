@@ -70,6 +70,10 @@ fn count(x: f64) -> Result<usize, Fault> {
     usize::try_from(((x.to_bits() & ((1 << 52) - 1)) | (1 << 52)) >> (52 - exponent))
         .map_err(|_| Fault::BadCall("integer overflow"))
 }
+fn emit<T: Float>(out: &mut Vec<f64>, result: Vec<T>) -> Result<(), Fault> {
+    out.extend(result.into_iter().map(Float::to_f64));
+    Ok(())
+}
 fn floats<T: Float>(s: &[f64]) -> Vec<T> {
     s.iter().map(|v| T::from_f64(*v)).collect()
 }
@@ -151,15 +155,13 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
                 }
                 core_call!(l::embedded_lattice_point(n.to_bits(), m, &g, &mut result); "i", "m_max", "generator", "generator_len", "out", "out_len");
             }
-            out.extend(result.into_iter().map(Float::to_f64));
-            return Ok(());
+            return emit(out, result);
         }
         (17, [n, size, len, g_len, rest @ ..]) => {
             let (g, shift) = split(rest, *g_len)?;
             let mut result = vec![T::ZERO; count(*len)?];
             core_call!(l::shifted_lattice_point(n.to_bits(), size.to_bits(), &integers(g), &floats(shift), &mut result); "n", "n_points", "generator", "generator_len", "shift", "shift_len", "out", "out_len");
-            out.extend(result.into_iter().map(Float::to_f64));
-            return Ok(());
+            return emit(out, result);
         }
         (33, [n, len, work_len, weights @ ..]) => {
             let mut result = vec![0; count(*len)?];
@@ -272,7 +274,7 @@ export!(
     usize::try_from(function)
         .ok()
         .and_then(|i| FUNCTION_NAMES.get(i))
-        .map_or(0, address(|n| n.as_ptr()))
+        .map_or(0, |n| address(n.as_ptr()))
 );
 export!(
     rm_qmc_wasm_status_name(status: i32) -> u32,
@@ -294,6 +296,215 @@ mod tests {
             });
             assert_eq!(run::<f64>(function), 100);
             STATE.with(|s| assert_eq!(s.borrow().out.len(), 0));
+        }
+    }
+    fn check<T: Float>(id: u32, args: &[f64], expected: &[f64]) {
+        let mut out = vec![9.0];
+        call::<T>(id, args, &mut out).unwrap();
+        assert_eq!(
+            out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+            expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+            "function {id}"
+        );
+        STATE.with(|s| s.borrow_mut().args = args.to_vec());
+        assert_eq!(run::<T>(id), 0);
+        STATE.with(|s| {
+            assert_eq!(s.borrow().detail, empty_detail());
+            assert_eq!(
+                s.borrow()
+                    .out
+                    .iter()
+                    .map(|x| x.to_bits())
+                    .collect::<Vec<_>>(),
+                out.iter().map(|x| x.to_bits()).collect::<Vec<_>>()
+            );
+        });
+    }
+    macro_rules! valid {
+        ($t:ty) => {{
+            let b = f64::from_bits;
+            let p: [$t; 2] = [0.123456789, 0.876543211];
+            let w: [$t; 2] = [0.123456789, 0.876543211];
+            let g = [1, 3];
+            macro_rules! scalar {
+                ($id:expr, $args:expr, $core:expr) => {
+                    check::<$t>($id, $args, &[$core.unwrap().to_f64()]);
+                };
+            }
+            scalar!(
+                23,
+                &[2.0, 0.123456789, 0.876543211],
+                d::l2_star_discrepancy_squared(&p, 2)
+            );
+            scalar!(
+                24,
+                &[2.0, 0.123456789, 0.876543211],
+                d::centered_discrepancy_squared(&p, 2)
+            );
+            scalar!(
+                25,
+                &[2.0, 0.123456789, 0.876543211],
+                p::wrap_around_discrepancy_squared(&p, 2)
+            );
+            scalar!(
+                26,
+                &[2.0, 0.123456789, 0.876543211],
+                p::mixture_discrepancy_squared(&p, 2)
+            );
+            scalar!(
+                27,
+                &[2.0, 0.123456789, 0.876543211],
+                d::symmetric_discrepancy_squared(&p, 2)
+            );
+            scalar!(
+                28,
+                &[2.0, 0.123456789, 0.876543211],
+                d::unanchored_discrepancy_squared(&p, 2)
+            );
+            scalar!(
+                29,
+                &[2.0, 2.0, 0.123456789, 0.876543211, 0.123456789, 0.876543211],
+                d::weighted_l2_star_discrepancy_squared(&p, 2, &w)
+            );
+            scalar!(
+                30,
+                &[2.0, 2.0, 0.123456789, 0.876543211, 0.123456789, 0.876543211],
+                d::weighted_centered_discrepancy_squared(&p, 2, &w)
+            );
+            scalar!(
+                31,
+                &[2.0, 0.123456789, 0.876543211],
+                d::star_discrepancy_1d(&p, &mut [0.0; 2])
+            );
+            scalar!(
+                32,
+                &[2.0, 0.123456789, 0.876543211],
+                d::star_discrepancy_2d(&p, &mut [0.0; 2])
+            );
+            check::<$t>(5, &[b(u64::MAX)], &[b(hash::mix64(u64::MAX))]);
+            check::<$t>(
+                6,
+                &[b(u64::MAX), 5.0],
+                &[b(hash::dimension_seed(u64::MAX, 5))],
+            );
+            check::<$t>(
+                7,
+                &[b(u64::MAX), b(7)],
+                &[b(owen::owen_scramble_u64(u64::MAX, 7))],
+            );
+            check::<$t>(
+                3,
+                &[b(u64::MAX), b(7)],
+                &[owen::owen_van_der_corput::<$t>(u64::MAX, 7).to_f64()],
+            );
+            let mut ints = [0; 2];
+            l::korobov_generator(3, 16, &mut ints).unwrap();
+            check::<$t>(15, &[b(3), b(16), 2.0], &ints.map(b));
+            let mut out: [$t; 2] = [0.0; 2];
+            l::lattice_point(u64::MAX, 16, &g, &mut out).unwrap();
+            check::<$t>(
+                16,
+                &[b(u64::MAX), b(16), 2.0, b(1), b(3)],
+                &out.map(Float::to_f64),
+            );
+            l::shifted_lattice_point(5, 16, &g, &w, &mut out).unwrap();
+            check::<$t>(
+                17,
+                &[b(5), b(16), 2.0, 2.0, b(1), b(3), 0.123456789, 0.876543211],
+                &out.map(Float::to_f64),
+            );
+            scalar!(
+                34,
+                &[b(4), 2.0, b(1), b(3), 0.123456789, 0.876543211],
+                l::lattice_criterion(4, &g, &w)
+            );
+            let score = l::cbc_generator(4, &w, &mut ints, &mut [0.0; 4]).unwrap();
+            check::<$t>(
+                33,
+                &[b(4), 2.0, 4.0, 0.123456789, 0.876543211],
+                &[b(ints[0]), b(ints[1]), score.to_f64()],
+            );
+            l::embedded_lattice_point(5, 6, &g, &mut out).unwrap();
+            check::<$t>(35, &[b(5), 6.0, 2.0, b(1), b(3)], &out.map(Float::to_f64));
+            l::embedded_lattice_point_u64(5, 6, &g, &mut ints).unwrap();
+            check::<$t>(37, &[b(5), 6.0, 2.0, b(1), b(3)], &ints.map(b));
+        }};
+    }
+    #[test]
+    fn valid_f64() {
+        valid!(f64);
+    }
+    #[test]
+    fn valid_f32() {
+        valid!(f32);
+    }
+    #[test]
+    fn errors_and_limits() {
+        for (id, args, code, field) in [
+            (23, vec![0.0, 0.5], 769, "dim"),
+            (25, vec![0.0, 0.5], 769, "dim"),
+            (
+                16,
+                vec![f64::from_bits(1), 0.0, 1.0, f64::from_bits(1)],
+                513,
+                "n_points",
+            ),
+        ] {
+            for f in [run::<f64>, run::<f32>] {
+                STATE.with(|s| s.borrow_mut().args.clone_from(&args));
+                assert_eq!(f(id), code);
+                STATE.with(|s| {
+                    let s = s.borrow();
+                    assert_eq!(s.out.len(), 0);
+                    assert_eq!(s.detail.code, code);
+                    assert_eq!(
+                        s.detail
+                            .field
+                            .iter()
+                            .take(field.len())
+                            .map(|v| v.to_ne_bytes()[0])
+                            .collect::<Vec<_>>(),
+                        field.as_bytes()
+                    );
+                });
+            }
+        }
+        assert_eq!(rm_qmc_wasm_args(16_777_217), 0);
+        assert_eq!(run::<f64>(5), 100);
+        rm_qmc_wasm_args(0);
+        for args in [&[f64::NAN][..], &[-1.0], &[0.5], &[f64::INFINITY]] {
+            assert!(call::<f64>(23, args, &mut Vec::new()).is_err());
+        }
+    }
+    #[test]
+    fn names_follow_c_exports() {
+        let source = include_str!("../../capi/src/lib.rs")
+            .split("#[cfg(test)]")
+            .next()
+            .unwrap();
+        let mut names = Vec::new();
+        for tail in source.split("rm_qmc_").skip(1) {
+            let name = tail
+                .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                .next()
+                .unwrap();
+            if !name.ends_with("_f32")
+                && ![
+                    "error_kind",
+                    "error_kind_name",
+                    "version",
+                    "sobol_table_init",
+                ]
+                .contains(&name)
+                && !names.contains(&name)
+            {
+                names.push(name);
+            }
+        }
+        assert_eq!(FUNCTION_NAMES.len(), 43);
+        assert_eq!(names.len(), 38);
+        for (name, actual) in names.iter().zip(FUNCTION_NAMES) {
+            assert_eq!(*name, actual.to_str().unwrap());
         }
     }
 }
