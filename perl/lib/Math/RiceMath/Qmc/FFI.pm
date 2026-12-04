@@ -69,7 +69,7 @@ sub binding {
         my ( $name, $type ) = split /:/xms, $token;
         push @abi, $type =~ /\[\]/xms ? ( 'opaque', 'size_t' ) : $native{$type};
     }
-    push @abi, $record_classs{$result} ? lc $record_classs{$result} : 'opaque' if $result ne 'void';
+    push @abi, $records{$result} ? lc $records{$result} : 'opaque' if $result ne 'void';
     my $function;
     return sub {
         $ffi      //= library();
@@ -94,7 +94,7 @@ sub invoke {
         push @abi, $pointer, scalar @{$array};
         push @copies, [ $array, $#buffers, $fmt ] if $name eq 'out' || $name eq 'work';
     }
-    my $record_class = $record_classs{$result};
+    my $record_class = $records{$result};
     my $output
         = $record_class
         ? ( 'Math::RiceMath::Qmc::FFI::' . $record_class )->new
