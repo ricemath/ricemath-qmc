@@ -690,6 +690,59 @@ mod tests {
             assert_eq!($out.to_bits(), $expected.to_bits());
         };
     }
+    macro_rules! buffer_case {
+        ($t:ty, $f:ident, ($($arg:expr),*), $expected:expr, ($($bad:expr),*), $code:expr, $field:literal, $null:expr) => {{
+            let mut out: $t = -1.0;
+            scalar!(out, $f($($arg),*) => $expected.unwrap());
+            out = -1.0;
+            let mut d = dirty_detail();
+            // SAFETY: all inputs are local slices; output and detail are exclusive local storage.
+            let code = unsafe { $f($($bad,)* &raw mut out, &raw mut d) };
+            assert_eq!(code, $code);
+            assert_eq!(d.code, $code);
+            check_text(&d.field, $field);
+            assert_eq!(out.to_bits(), (-<$t as ricemath_qmc::Float>::ONE).to_bits());
+            status!($f($($arg,)* ptr::null_mut()) => $null);
+        }};
+    }
+    macro_rules! buffer_tests {
+        ($test:ident, $t:ty; $wl:ident, $wc:ident, $sy:ident, $un:ident, $s1:ident, $s2:ident, $cbc:ident, $criterion:ident, $embedded:ident) => {
+            #[test]
+            fn $test() {
+                use ricemath_qmc::{discrepancy as d, lattice as l};
+                let p: [$t; 2] = [0.5, 0.5];
+                let weights: [$t; 2] = [1.0, 0.25];
+                let g = [1, 3];
+                let mut work: [$t; 4] = [0.0; 4];
+                buffer_case!($t, $wl, (p.as_ptr(), 2, 2, weights.as_ptr(), 2), d::weighted_l2_star_discrepancy_squared(&p, 2, &weights), (p.as_ptr(), 2, 2, weights.as_ptr(), 1), 1282, "weights", 1539);
+                buffer_case!($t, $wc, (p.as_ptr(), 2, 2, weights.as_ptr(), 2), d::weighted_centered_discrepancy_squared(&p, 2, &weights), (p.as_ptr(), 2, 2, weights.as_ptr(), 1), 1282, "weights", 1539);
+                buffer_case!($t, $sy, (p.as_ptr(), 2, 2), d::symmetric_discrepancy_squared(&p, 2), (p.as_ptr(), 2, 0), 769, "dim", 1027);
+                buffer_case!($t, $un, (p.as_ptr(), 2, 2), d::unanchored_discrepancy_squared(&p, 2), (p.as_ptr(), 2, 0), 769, "dim", 1027);
+                buffer_case!($t, $s1, (p.as_ptr(), 2, work.as_mut_ptr(), 4), d::star_discrepancy_1d(&p, &mut [0.0; 4]), (p.as_ptr(), 2, work.as_mut_ptr(), 0), 770, "work", 1283);
+                buffer_case!($t, $s2, (p.as_ptr(), 2, work.as_mut_ptr(), 4), d::star_discrepancy_2d(&p, &mut [0.0; 4]), (p.as_ptr(), 2, work.as_mut_ptr(), 0), 770, "work", 1283);
+                let mut vector = [99; 2];
+                let mut expected = [0; 2];
+                buffer_case!($t, $cbc, (4, weights.as_ptr(), 2, vector.as_mut_ptr(), 2, work.as_mut_ptr(), 4), l::cbc_generator(4, &weights, &mut expected, &mut [0.0; 4]), (0, weights.as_ptr(), 2, vector.as_mut_ptr(), 2, work.as_mut_ptr(), 4), 257, "n_points", 2051);
+                assert_eq!(vector, expected);
+                buffer_case!($t, $criterion, (4, g.as_ptr(), 2, weights.as_ptr(), 2), l::lattice_criterion(4, &g, &weights), (0, g.as_ptr(), 2, weights.as_ptr(), 2), 257, "n_points", 1539);
+                let mut actual: [$t; 2] = [-1.0; 2];
+                let mut point: [$t; 2] = [0.0; 2];
+                l::embedded_lattice_point(2, 5, &g, &mut point).unwrap();
+                status!($embedded(2, 5, g.as_ptr(), 2, actual.as_mut_ptr(), 2) => 0);
+                for (a, b) in actual.iter().zip(point) { assert_eq!(a.to_bits(), b.to_bits()); }
+                actual = [-1.0; 2];
+                let mut detail = dirty_detail();
+                // SAFETY: slices and detail are live aligned local storage with no overlap.
+                assert_eq!(unsafe { $embedded(2, 0, g.as_ptr(), 2, actual.as_mut_ptr(), 2, &raw mut detail) }, 513);
+                check_text(&detail.field, "m_max");
+                assert_eq!(detail.code, 513);
+                assert!(actual.iter().all(|v| v.to_bits() == (-<$t as ricemath_qmc::Float>::ONE).to_bits()));
+                status!($embedded(2, 5, g.as_ptr(), 2, ptr::null_mut(), 2) => 1283);
+            }
+        };
+    }
+    buffer_tests!(buffers_f64, f64; rm_qmc_weighted_l2_star_discrepancy_squared, rm_qmc_weighted_centered_discrepancy_squared, rm_qmc_symmetric_discrepancy_squared, rm_qmc_unanchored_discrepancy_squared, rm_qmc_star_discrepancy_1d, rm_qmc_star_discrepancy_2d, rm_qmc_cbc_generator, rm_qmc_lattice_criterion, rm_qmc_embedded_lattice_point);
+    buffer_tests!(buffers_f32, f32; rm_qmc_weighted_l2_star_discrepancy_squared_f32, rm_qmc_weighted_centered_discrepancy_squared_f32, rm_qmc_symmetric_discrepancy_squared_f32, rm_qmc_unanchored_discrepancy_squared_f32, rm_qmc_star_discrepancy_1d_f32, rm_qmc_star_discrepancy_2d_f32, rm_qmc_cbc_generator_f32, rm_qmc_lattice_criterion_f32, rm_qmc_embedded_lattice_point_f32);
     macro_rules! float_tests {
         ($test:ident, $t:ty; $rad:ident, $vdc:ident, $unit:ident, $owen:ident, $halton:ident) => {
             #[test]
