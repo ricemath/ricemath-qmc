@@ -62,9 +62,18 @@ int32_t rm_qmc_scrambled_halton_point(uint64_t n, uint64_t seed, double *out, si
 int32_t rm_qmc_scrambled_halton_point_f32(uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_leaped_halton_point(uint64_t n, uint64_t leap, double *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_leaped_halton_point_f32(uint64_t n, uint64_t leap, float *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_permuted_radical_inverse(uint64_t n, uint32_t base, uint64_t seed, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_permuted_radical_inverse_f32(uint64_t n, uint32_t base, uint64_t seed, float *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_permuted_halton_point(uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_permuted_halton_point_f32(uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail);
 /* owen-sobol */
 int32_t rm_qmc_owen_sobol_point(uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_owen_sobol_point_f32(uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_digital_shift_sobol_point(uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_digital_shift_sobol_point_f32(uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_lms_sobol_point_u64(uint64_t n, uint64_t seed, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_lms_sobol_point(uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_lms_sobol_point_f32(uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail);
 /* batch */
 int32_t rm_qmc_hammersley_point(uint64_t i, uint64_t n_points, double *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_hammersley_point_f32(uint64_t i, uint64_t n_points, float *out, size_t out_len, rm_qmc_error_detail *detail);
@@ -87,6 +96,9 @@ int32_t rm_qmc_embedded_lattice_point_u64(uint64_t i, uint32_t m_max, const uint
 int32_t rm_qmc_sobol_point(uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point_f32(uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point_u64(uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_interlaced_sobol_point_u64(uint64_t n, uint32_t alpha, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_interlaced_sobol_point(uint64_t n, uint32_t alpha, double *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_interlaced_sobol_point_f32(uint64_t n, uint32_t alpha, float *out, size_t out_len, rm_qmc_error_detail *detail);
 /* sobol table */
 int32_t rm_qmc_sobol_table_init(size_t dim, rm_qmc_sobol_table *out, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point_u64_with(const rm_qmc_sobol_table *table, uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);
