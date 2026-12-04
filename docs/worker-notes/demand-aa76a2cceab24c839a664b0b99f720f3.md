@@ -7,3 +7,4 @@ The first Perl test fails on the missing export as expected. Built the C library
 Generated all reference cases by calling the Rust core and confirmed the complete test fails on the base. Initial bindings pass discrepancy and hash cases; investigating a native crash in the first lattice output buffer.
 Fixed the crash by declaring the detail record as a pointer in Platypus. All 74 numerical cases now pass; corrected error expectations to C argument positions and stripped null padding from fixed text fields.
 All numerical, error-detail, and POD checks pass. Added null-output coverage for infallible hash/Owen exports, a missing-library subprocess check, and empty-slice validation; the full gate is running.
+Deferred native loading to the first call so LibraryNotFound remains a catchable object. Focused Perl coverage now passes 142 assertions, including all functions and the loader failure path.
