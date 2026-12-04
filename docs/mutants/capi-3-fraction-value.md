@@ -14,3 +14,9 @@ Locations refer to `capi/src/lib.rs` at the start of this row.
 `copy_text`, line 125, column 13, `-=` to `/=`: the mutated loop has no loop limit, because `len /= 1` leaves `len` unchanged whenever the cut splits a UTF-8 character, while the real `len -= 1` decreases `len` until a character boundary and stops at latest at zero.
 
 The real loop is bounded by its starting length. The mutation is not a fault in the real code, and this row does not change `capi/src/`. `tests::copy_text_empty_and_short_zeroed_buffers` in `capi/src/lib.rs` enters the loop with `"é"` and a two-byte buffer. `detail_text_truncates_before_split_utf8_and_keeps_final_nul` in `capi/tests/mutants_1_fraction_value.rs` enters it through error-detail text. The mutation runner must stop that nonterminating mutant with its timeout. The unmutated tests finish in less than a second.
+
+## Verification
+
+cargo-mutants 27.1.0 examined every mutant of `fraction_value` and `copy_text` (14 mutants) using the package unit tests plus `mutants_1_fraction_value` and `mutants_3_fraction_value`. The unmutated baseline passed in 6 seconds of build and 0 seconds of test. The run caught 11 mutants, missed 2, and timed out 1, in 3 minutes. The missed mutants are the two XOR replacements in the table above. The timeout is `copy_text` line 125, `-=` to `/=`, stopped after 120 seconds of test. Exit status 3 is those expected misses and that timeout.
+
+The four new tests finish in 0.00 seconds. `cargo clippy --offline --locked -j 2 -p ricemath-qmc-capi --all-targets -- -D warnings` reports no warnings. No line of `capi/src/` is changed.
