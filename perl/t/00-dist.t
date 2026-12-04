@@ -1,3 +1,5 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
@@ -8,20 +10,22 @@ use File::Find qw(find);
 use File::Spec;
 use FindBin qw($Bin);
 
-my $dist = File::Spec->catdir( $Bin, q{..} );
+my $dist     = File::Spec->catdir( $Bin, q{..} );
 my $manifest = File::Spec->catfile( $dist, 'MANIFEST' );
 ok( -f $manifest, 'Given the dist, when inspected, then MANIFEST exists' );
 
 my @listed;
 if ( -f $manifest ) {
     open my $handle, '<', $manifest;
-    @listed = map { chomp; $_ } <$handle>;
+    while ( my $line = <$handle> ) {
+        chomp $line;
+        push @listed, $line;
+    }
     close $handle;
 }
 my @actual;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             push @actual, File::Spec->abs2rel( $File::Find::name, $dist );
@@ -29,8 +33,10 @@ find(
     },
     $dist
 );
-is( [ sort @listed ], [ sort @actual ],
-    'Given dist files, when compared, then MANIFEST lists exactly every file' );
+is( [ sort @listed ],
+    [ sort @actual ],
+    'Given dist files, when compared, then MANIFEST lists exactly every file'
+);
 for my $file (@listed) {
     ok( -f File::Spec->catfile( $dist, $file ), "MANIFEST entry exists: $file" );
 }
@@ -52,3 +58,5 @@ if ($loaded) {
         'Given Cargo.toml, when compared, then the Perl version matches' );
 }
 done_testing;
+
+1;
