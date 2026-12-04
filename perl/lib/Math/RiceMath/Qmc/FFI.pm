@@ -69,7 +69,7 @@ sub binding {
         my ( $name, $type ) = split /:/xms, $token;
         push @abi, $type =~ /\[\]/xms ? ( 'opaque', 'size_t' ) : $native{$type};
     }
-    push @abi, $records{$result} ? lc $records{$result} : 'opaque' if $result ne 'void';
+    push @abi, $record_classs{$result} ? lc $record_classs{$result} : 'opaque' if $result ne 'void';
     my $function;
     return sub {
         $ffi      //= library();
@@ -94,13 +94,13 @@ sub invoke {
         push @abi, $pointer, scalar @{$array};
         push @copies, [ $array, $#buffers, $fmt ] if $name eq 'out' || $name eq 'work';
     }
-    my $record = $records{$result};
+    my $record_class = $record_classs{$result};
     my $output
-        = $record
-        ? ( 'Math::RiceMath::Qmc::FFI::' . $record )->new
+        = $record_class
+        ? ( 'Math::RiceMath::Qmc::FFI::' . $record_class )->new
         : pack $format{ $result eq 'void' ? 'f' : $result }, 0;
     if ( $result ne 'void' ) {
-        my ($pointer) = $record ? ($output) : scalar_to_buffer($output);
+        my ($pointer) = $record_class ? ($output) : scalar_to_buffer($output);
         push @abi, $pointer;
     }
     my $detail = Math::RiceMath::Qmc::FFI::Detail->new;
@@ -112,7 +112,7 @@ sub invoke {
             scalar( @{$array} ) * length( pack $fmt, 0 );
     }
     return         if $result eq 'void';
-    return $output if $record;
+    return $output if $record_class;
     return unpack $format{$result}, $output;
 }
 1;
