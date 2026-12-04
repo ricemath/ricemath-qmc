@@ -55,7 +55,7 @@ Math::RiceMath::Qmc - Quasi-Monte Carlo functions through the RiceMath C library
 
 =head1 DESCRIPTION
 
-Slices are array references. Functions update out and work on success. Point and
+The native library loads on the first call. Slices are array references. Functions update out and work on success. Point and
 integer generator functions return no value; CBC returns its criterion. Other
 functions return a scalar. Floating functions use double precision unless their
 name ends in _f32. Discrepancy points are row-major coordinates in [0, 1].
@@ -64,79 +64,47 @@ name ends in _f32. Discrepancy points are row-major coordinates in [0, 1].
 
 =over 4
 
-=item weighted_l2_star_discrepancy_squared(points, dim, weights)
+=item weighted_l2_star_discrepancy_squared(points, dim, weights), weighted_l2_star_discrepancy_squared_f32(points, dim, weights)
 
-=item weighted_l2_star_discrepancy_squared_f32(points, dim, weights)
+=item weighted_centered_discrepancy_squared(points, dim, weights), weighted_centered_discrepancy_squared_f32(points, dim, weights)
 
-=item weighted_centered_discrepancy_squared(points, dim, weights)
+=item symmetric_discrepancy_squared(points, dim), symmetric_discrepancy_squared_f32(points, dim)
 
-=item weighted_centered_discrepancy_squared_f32(points, dim, weights)
+=item unanchored_discrepancy_squared(points, dim), unanchored_discrepancy_squared_f32(points, dim)
 
-=item symmetric_discrepancy_squared(points, dim)
+=item l2_star_discrepancy_squared(points, dim), l2_star_discrepancy_squared_f32(points, dim)
 
-=item symmetric_discrepancy_squared_f32(points, dim)
+=item centered_discrepancy_squared(points, dim), centered_discrepancy_squared_f32(points, dim)
 
-=item unanchored_discrepancy_squared(points, dim)
+=item wrap_around_discrepancy_squared(points, dim), wrap_around_discrepancy_squared_f32(points, dim)
 
-=item unanchored_discrepancy_squared_f32(points, dim)
+=item mixture_discrepancy_squared(points, dim), mixture_discrepancy_squared_f32(points, dim)
 
-=item l2_star_discrepancy_squared(points, dim)
+=item star_discrepancy_1d(points, work), star_discrepancy_1d_f32(points, work)
 
-=item l2_star_discrepancy_squared_f32(points, dim)
-
-=item centered_discrepancy_squared(points, dim)
-
-=item centered_discrepancy_squared_f32(points, dim)
-
-=item wrap_around_discrepancy_squared(points, dim)
-
-=item wrap_around_discrepancy_squared_f32(points, dim)
-
-=item mixture_discrepancy_squared(points, dim)
-
-=item mixture_discrepancy_squared_f32(points, dim)
-
-=item star_discrepancy_1d(points, work)
-
-=item star_discrepancy_1d_f32(points, work)
-
-=item star_discrepancy_2d(points, work)
-
-=item star_discrepancy_2d_f32(points, work)
+=item star_discrepancy_2d(points, work), star_discrepancy_2d_f32(points, work)
 
 =item mix64(x)
 
 =item dimension_seed(seed, j)
 
-=item lattice_point(n, n_points, generator, out)
-
-=item lattice_point_f32(n, n_points, generator, out)
+=item lattice_point(n, n_points, generator, out), lattice_point_f32(n, n_points, generator, out)
 
 =item korobov_generator(a, n_points, out)
 
-=item shifted_lattice_point(n, n_points, generator, shift, out)
+=item shifted_lattice_point(n, n_points, generator, shift, out), shifted_lattice_point_f32(n, n_points, generator, shift, out)
 
-=item shifted_lattice_point_f32(n, n_points, generator, shift, out)
+=item cbc_generator(n_points, weights, out, work), cbc_generator_f32(n_points, weights, out, work)
 
-=item cbc_generator(n_points, weights, out, work)
+=item lattice_criterion(n_points, generator, weights), lattice_criterion_f32(n_points, generator, weights)
 
-=item cbc_generator_f32(n_points, weights, out, work)
-
-=item lattice_criterion(n_points, generator, weights)
-
-=item lattice_criterion_f32(n_points, generator, weights)
-
-=item embedded_lattice_point(i, m_max, generator, out)
-
-=item embedded_lattice_point_f32(i, m_max, generator, out)
+=item embedded_lattice_point(i, m_max, generator, out), embedded_lattice_point_f32(i, m_max, generator, out)
 
 =item embedded_lattice_point_u64(i, m_max, generator, out)
 
 =item owen_scramble_u64(x, seed)
 
-=item owen_van_der_corput(n, seed)
-
-=item owen_van_der_corput_f32(n, seed)
+=item owen_van_der_corput(n, seed), owen_van_der_corput_f32(n, seed)
 
 =back
 
