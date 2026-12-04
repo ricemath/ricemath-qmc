@@ -1,12 +1,12 @@
 //! Numbered WebAssembly calls; see docs/wasm.md for the wire format.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_qmc::{Float, discrepancy as d, discrepancy_periodic as p, hash, lattice as l, owen};
+use ricemath_qmc::{Float, discrepancy as d, discrepancy_periodic as p, halton as h, hash, lattice as l, owen, owen_sobol as os, permuted as pm, radical as r, sobol as so, sobol_table::SobolTable};
 use ricemath_qmc_capi as c;
 macro_rules! names {
     ($($name:literal;)*) => {
         /// Function numbers in C export order, with part 2 additions appended.
-        pub const FUNCTION_NAMES: [&CStr; 43] = [$($name),*];
+        pub const FUNCTION_NAMES: [&CStr; 45] = [$($name),*];
     };
 }
 names! {
@@ -24,7 +24,7 @@ names! {
     c"cbc_generator"; c"lattice_criterion"; c"embedded_lattice_point";
     c"radical_inverse_exact"; c"embedded_lattice_point_u64"; c"permuted_radical_inverse";
     c"permuted_halton_point"; c"digital_shift_sobol_point"; c"lms_sobol_point_u64";
-    c"lms_sobol_point";
+    c"lms_sobol_point"; c"interlaced_sobol_point_u64"; c"interlaced_sobol_point";
 }
 /// Malformed wire arguments or a core error with C argument details.
 #[derive(Debug)]
@@ -95,6 +95,19 @@ macro_rules! routes {
     };
 }
 routes! { T, function, args, out;
+    (0, [n, base]) => core_call!(r::radical_inverse::<T>(n.to_bits(), u32::try_from(integer(*base)?).unwrap_or_default()); "n", "base", "out").to_f64();
+    (1, [n]) => r::van_der_corput::<T>(n.to_bits()).to_f64();
+    (2, [x]) => r::unit_from_u64::<T>(x.to_bits()).to_f64();
+    (4, [j]) => f64::from(core_call!(h::nth_prime(integer(*j)?); "j", "out"));
+    (36, [n, base]) => { let (num, den) = core_call!(r::radical_inverse_exact(n.to_bits(), u32::try_from(integer(*base)?).unwrap_or_default()); "n", "base", "out"); for x in [num, den] { out.push(f64::from_bits(u64::try_from(x & u128::from(u64::MAX)).unwrap_or_default())); out.push(f64::from_bits(u64::try_from(x >> 64).unwrap_or_default())); } return Ok(()); };
+    (9 | 38, [n, base, seed]) => { let f = if function == 9 { pm::scrambled_radical_inverse::<T> } else { pm::permuted_radical_inverse::<T> }; core_call!(f(n.to_bits(), u32::try_from(integer(*base)?).unwrap_or_default(), seed.to_bits()); "n", "base", "seed", "out").to_f64() };
+    (8 | 18, [n, len]) => { let mut result = vec![T::ZERO; count(*len)?]; let f = if function == 8 { h::halton_point } else { so::sobol_point }; core_call!(f(n.to_bits(), &mut result); "n", "out", "out_len"); emit(out, result); return Ok(()); };
+    (10..=12 | 39 | 40 | 42, [n, seed, len]) => { let mut result = vec![T::ZERO; count(*len)?]; let f = match function { 10 => pm::scrambled_halton_point, 11 => pm::leaped_halton_point, 12 => os::owen_sobol_point, 39 => pm::permuted_halton_point, 40 => os::digital_shift_sobol_point, _ => os::lms_sobol_point }; f(n.to_bits(), seed.to_bits(), &mut result).map_err(|e| Fault::Core(c::fault_of(&e, &["n", if function == 11 { "leap" } else { "seed" }, "out", "out_len"])))?; emit(out, result); return Ok(()); };
+    (19, [n, len]) => { let mut result = vec![0; count(*len)?]; core_call!(so::sobol_point_u64(n.to_bits(), &mut result); "n", "out", "out_len"); out.extend(result.into_iter().map(f64::from_bits)); return Ok(()); };
+    (41, [n, seed, len]) => { let mut result = vec![0; count(*len)?]; core_call!(os::lms_sobol_point_u64(n.to_bits(), seed.to_bits(), &mut result); "n", "seed", "out", "out_len"); out.extend(result.into_iter().map(f64::from_bits)); return Ok(()); };
+    (43 | 44, [n, alpha, len]) => { let alpha = u32::try_from(integer(*alpha)?).unwrap_or_default(); let len = count(*len)?; if function == 43 { let mut result = vec![0; len]; core_call!(so::interlaced_sobol_point_u64(n.to_bits(), alpha, &mut result); "n", "alpha", "out", "out_len"); out.extend(result.into_iter().map(f64::from_bits)); } else { let mut result = vec![T::ZERO; len]; core_call!(so::interlaced_sobol_point(n.to_bits(), alpha, &mut result); "n", "alpha", "out", "out_len"); emit(out, result); } return Ok(()); };
+    (20 | 21, [dim, n, len]) => { let table = core_call!(SobolTable::<64>::new(integer(*dim)?); "dim"); let len = count(*len)?; if function == 20 { let mut result = vec![0; len]; core_call!(so::sobol_point_u64_with(&table, n.to_bits(), &mut result); "table", "n", "out", "out_len"); out.extend(result.into_iter().map(f64::from_bits)); } else { let mut result = vec![T::ZERO; len]; core_call!(so::sobol_point_with(&table, n.to_bits(), &mut result); "table", "n", "out", "out_len"); emit(out, result); } return Ok(()); };
+    (22, [dim, start, n, len]) => { let table = core_call!(SobolTable::<64>::new(integer(*dim)?); "dim"); let mut result = vec![T::ZERO; count(*len)?]; core_call!(so::sobol_points_with(&table, start.to_bits(), count(*n)?, &mut result); "table", "start", "count", "out", "out_len"); emit(out, result); return Ok(()); };
     (5, [x]) => f64::from_bits(hash::mix64(x.to_bits()));
     (6, [seed, j]) => f64::from_bits(hash::dimension_seed(seed.to_bits(), integer(*j)?));
     (7, [x, seed]) => f64::from_bits(owen::owen_scramble_u64(x.to_bits(), seed.to_bits()));
@@ -198,7 +211,7 @@ export!(
 export!(rm_qmc_wasm_result_ptr() -> u32, address(STATE.with(|s| s.borrow().out.as_ptr())));
 export!(rm_qmc_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or_default()));
 export!(rm_qmc_wasm_error_ptr() -> u32, address(STATE.with(|s| core::ptr::from_ref(&s.borrow().detail))));
-export!(rm_qmc_wasm_function_count() -> u32, 43);
+export!(rm_qmc_wasm_function_count() -> u32, 45);
 export!(
     rm_qmc_wasm_function_name(function: u32) -> u32,
     usize::try_from(function)
@@ -447,8 +460,8 @@ mod tests {
                 names.push(name);
             }
         }
-        assert_eq!(FUNCTION_NAMES.len(), 43);
-        assert_eq!(names.len(), 38);
+        assert_eq!(FUNCTION_NAMES.len(), 45);
+        assert_eq!(names.len(), 45);
         for (name, actual) in names.iter().zip(FUNCTION_NAMES) {
             assert_eq!(*name, actual.to_str().unwrap());
         }
