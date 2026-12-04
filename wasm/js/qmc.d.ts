@@ -40,6 +40,7 @@ export interface CbcResult {
 }
 
 export interface Functions {
+  call(name: string, args: readonly unknown[]): unknown;
   radicalInverse(n: U64, base: number): number;
   vanDerCorput(n: U64): number;
   unitFromU64(x: U64): number;
@@ -86,9 +87,7 @@ export interface Functions {
 }
 
 /** Precision object: `call` by function name, plus one member per function. */
-export interface Precision extends Functions {
-  call(name: string, args: readonly unknown[]): unknown;
-}
+export type Precision = Functions;
 
 export interface Module {
   readonly version: string;
