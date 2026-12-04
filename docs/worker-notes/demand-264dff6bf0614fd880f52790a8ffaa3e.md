@@ -12,3 +12,4 @@ Full replay is still running after the initial point rows; unique expensive call
 All 115786 rows were checked; full Python step: 115 passed, 5 failed in 96.82 s while gate ran concurrently. Replay fails on missing Hammersley bindings; other failures are existing part 1 assertions. Added a passing helper guard test rejecting changed bits, status and field. Will measure focused runtime after gate stops competing for CPU.
 Gate remains active through the C fixture replay. No protected implementation changes were made to hide package omissions; next validation is a standalone replay timing after the gate completes.
 Gate still in progress with no reported failure; awaiting completion before the final focused pytest timing.
+Gate still in progress with no reported failure; awaiting completion before the final focused pytest timing.
