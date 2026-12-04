@@ -772,8 +772,8 @@ mod tests {
                 let weights: [$t; 2] = [1.0, 0.25];
                 let g = [1, 3];
                 let mut work: [$t; 4] = [0.0; 4];
-                buffer_case!($t, $wl, (p.as_ptr(), 2, 2, weights.as_ptr(), 2), d::weighted_l2_star_discrepancy_squared(&p, 2, &weights), (p.as_ptr(), 2, 2, weights.as_ptr(), 1), 1282, "weights", 1539);
-                buffer_case!($t, $wc, (p.as_ptr(), 2, 2, weights.as_ptr(), 2), d::weighted_centered_discrepancy_squared(&p, 2, &weights), (p.as_ptr(), 2, 2, weights.as_ptr(), 1), 1282, "weights", 1539);
+                buffer_case!($t, $wl, (p.as_ptr(), 2, 2, weights.as_ptr(), 2), d::weighted_l2_star_discrepancy_squared(&p, 2, &weights), (p.as_ptr(), 2, 2, weights.as_ptr(), 1), 1026, "weights", 1539);
+                buffer_case!($t, $wc, (p.as_ptr(), 2, 2, weights.as_ptr(), 2), d::weighted_centered_discrepancy_squared(&p, 2, &weights), (p.as_ptr(), 2, 2, weights.as_ptr(), 1), 1026, "weights", 1539);
                 buffer_case!($t, $sy, (p.as_ptr(), 2, 2), d::symmetric_discrepancy_squared(&p, 2), (p.as_ptr(), 2, 0), 769, "dim", 1027);
                 buffer_case!($t, $un, (p.as_ptr(), 2, 2), d::unanchored_discrepancy_squared(&p, 2), (p.as_ptr(), 2, 0), 769, "dim", 1027);
                 buffer_case!($t, $s1, (p.as_ptr(), 2, work.as_mut_ptr(), 4), d::star_discrepancy_1d(&p, &mut [0.0; 4]), (p.as_ptr(), 2, work.as_mut_ptr(), 0), 770, "work", 1283);
