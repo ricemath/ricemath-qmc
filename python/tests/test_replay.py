@@ -141,23 +141,24 @@ def call_arguments(row: Row) -> list:
         assert args[i] == int(args[i]), f"noninteger slot {i}: {row.label}"
         args[i] = int(args[i])
     if layout == "generator":
-        return [*args[:2], list(bits[3:]), args[2]]
-    if layout == "shifted":
+        args = [*args[:2], list(bits[3:]), args[2]]
+    elif layout == "shifted":
         stop = 4 + args[3]
-        return [*args[:2], list(bits[4:stop]), args[stop:], args[2]]
-    if layout == "criterion":
+        args = [*args[:2], list(bits[4:stop]), args[stop:], args[2]]
+    elif layout == "criterion":
         stop = 2 + args[1]
-        return [args[0], list(bits[2:stop]), args[stop:]]
-    if layout == "points":
-        return [args[1:], args[0]]
-    if layout == "weighted":
+        args = [args[0], list(bits[2:stop]), args[stop:]]
+    elif layout == "points":
+        args = [args[1:], args[0]]
+    elif layout == "weighted":
         stop = 2 + args[1]
-        return [args[2:stop], args[0], args[stop:]]
-    if layout == "cbc":
-        return [args[0], args[3:], args[1], args[2]]
-    if layout == "table":
-        return [q.sobol_table_init(args[0]), *args[1:]]
-    assert layout == "direct", layout
+        args = [args[2:stop], args[0], args[stop:]]
+    elif layout == "cbc":
+        args = [args[0], args[3:], args[1], args[2]]
+    elif layout == "table":
+        args = [q.sobol_table_init(args[0]), *args[1:]]
+    else:
+        assert layout == "direct", layout
     return args
 
 
