@@ -23,3 +23,4 @@ No_std oracle tests passed again. Remaining existing no_std suites are running; 
 The rerun reached the last no_std discrepancy suite without failure; waiting for final C and Go checks with writable caches.
 Writable caches resolved the staticcheck failure; Go linters report zero issues. C99 smoke again passed 384 checks. Go race tests and benchmarks are running.
 Go race tests and benchmarks remain in progress without failure output; all earlier gate steps passed. Waiting for final gate status.
+Go race tests passed (93.750 s) and benchmark execution passed. The gate is now checking its declared cross-platform Go builds.
