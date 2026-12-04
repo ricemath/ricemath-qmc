@@ -4,8 +4,8 @@
 import ctypes
 import dataclasses
 import inspect
-from collections.abc import Callable
-from typing import Any
+from collections import abc
+from typing import Any, cast
 
 from . import _native
 from ._errors import check
@@ -26,6 +26,29 @@ class CbcGenerator:
 # name: Python parameter names in C order. A slice is one parameter; the length of an output or
 # work buffer is one parameter; a single output and the detail are not parameters.
 _TABLE = {
+    "radical_inverse_exact": ("n", "base"),
+    "radical_inverse": ("n", "base"),
+    "van_der_corput": ("n",),
+    "unit_from_u64": ("x",),
+    "nth_prime": ("j",),
+    "halton_point": ("n", "out"),
+    "scrambled_radical_inverse": ("n", "base", "seed"),
+    "scrambled_halton_point": ("n", "seed", "out"),
+    "leaped_halton_point": ("n", "leap", "out"),
+    "permuted_radical_inverse": ("n", "base", "seed"),
+    "permuted_halton_point": ("n", "seed", "out"),
+    "owen_sobol_point": ("n", "seed", "out"),
+    "digital_shift_sobol_point": ("n", "seed", "out"),
+    "lms_sobol_point_u64": ("n", "seed", "out"),
+    "lms_sobol_point": ("n", "seed", "out"),
+    "sobol_point_u64": ("n", "out"),
+    "sobol_point": ("n", "out"),
+    "interlaced_sobol_point_u64": ("n", "alpha", "out"),
+    "interlaced_sobol_point": ("n", "alpha", "out"),
+    "sobol_table_init": ("dim",),
+    "sobol_point_u64_with": ("table", "n", "out"),
+    "sobol_point_with": ("table", "n", "out"),
+    "sobol_points_with": ("table", "start", "count", "out"),
     "weighted_l2_star_discrepancy_squared": ("points", "dim", "weights"),
     "weighted_centered_discrepancy_squared": ("points", "dim", "weights"),
     "symmetric_discrepancy_squared": ("points", "dim"),
@@ -68,14 +91,18 @@ def _invoke(name: str, args: tuple[object, ...]) -> object:
         ctype = _native.ELEMENTS[element or real]
         argtypes.append(ctypes.c_void_p)
         if role == "ins" and element == "tbl":
-            c_args.append(ctypes.byref(next(values)))
+            c_args.append(ctypes.byref(cast("_native.SobolTable", next(values))))
         elif role == "out":
             holder = ctype()
             outputs.append(holder)
             c_args.append(ctypes.byref(holder))
         else:
             data = next(values)
-            buffer = (ctype * len(data))(*data) if role == "ins" else (ctype * data)()
+            if role == "ins":
+                data = cast("abc.Sequence[int | float]", data)
+                buffer = (ctype * len(data))(*data)
+            else:
+                buffer = (ctype * cast("int", data))()
             if role == "outs":
                 outputs.append(buffer)
             argtypes.append(ctypes.c_size_t)
@@ -83,13 +110,25 @@ def _invoke(name: str, args: tuple[object, ...]) -> object:
     detail = _native.Detail()
     function.argtypes = [*argtypes, ctypes.c_void_p]
     check(function(*c_args, ctypes.byref(detail)), detail, _LIB)
-    results = [list(o) if isinstance(o, ctypes.Array) else o.value for o in outputs]
+    results = [_result(o) for o in outputs]
     if name.startswith("cbc_generator"):
-        return CbcGenerator(generator=results[0], criterion=results[1])
+        return CbcGenerator(
+            generator=cast("list[int]", results[0]),
+            criterion=cast("float", results[1]),
+        )
     return results[0]
 
 
-def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
+def _result(output: ctypes.Array | ctypes._SimpleCData | ctypes.Structure) -> object:
+    """Convert C outputs to Python values, keeping table storage alive for later calls."""
+    if isinstance(output, _native.Fraction):
+        return (output.num_hi << 64 | output.num_lo, output.den_hi << 64 | output.den_lo)
+    if isinstance(output, _native.SobolTable):
+        return output
+    return list(output) if isinstance(output, ctypes.Array) else output.value
+
+
+def _make(name: str, params: tuple[str, ...]) -> abc.Callable[..., object]:
     """Return the public function `name` with the parameters `params`."""
 
     def function(*args: object) -> object:
