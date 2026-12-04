@@ -9,3 +9,4 @@ Static checks remain clean with the repository ruff configuration. The gate has 
 Focused replay: 115786 rows; 1 failed and 2 passed in 74.85 seconds overall. Individual replay took 41.24 seconds and coverage 33.54 seconds. Missing hammersley_point remains the replay failure. Gate passed workspace/C replay and is running no_std checks.
 Gate passed no_std tests, rustdoc, microcontroller builds, C smoke checks and Go static checks; Go race tests are running. No further source edits are needed for the reported lint findings.
 Go race tests remain active without new output; waiting for the declared gate to complete. Python binding failures are recorded without changes outside the authorized replay test.
+Go race tests and cross builds passed; WebAssembly replay matched 115786 fixture rows bit for bit. Gate has reached the final Perl tests.
