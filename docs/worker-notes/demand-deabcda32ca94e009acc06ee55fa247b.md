@@ -25,3 +25,4 @@ Go race tests remain active without reported errors. Rechecked the final base di
 The full gate is still in the existing Go race-test step; no failure output has appeared. Continuing the authorized gate run without changing task files.
 Go race tests and benchmarks passed. Gate is performing Go cross builds before the C documentation example and WebAssembly types/replay/example checks.
 Go cross builds and both C documentation-example comparisons passed. WebAssembly build and type checks passed; native fixture generation/replay is active ahead of the new example comparison.
+COMPLETE: nice -n 10 tools/gate.sh exited 0 with final line GATE GREEN; WebAssembly replay matched 115786 fixture rows bit for bit and the new documentation-example comparison passed. Required mismatch try is recorded above for the launcher commit message. No git writes, publishing, network access or protected source edits were performed.
