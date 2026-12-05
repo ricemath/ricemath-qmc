@@ -30,7 +30,10 @@ func dataRowsOf[T Float](t *testing.T, base string) ([][]string, int) {
 		switch {
 		case strings.HasPrefix(line, "#"):
 			if _, tail, ok := strings.Cut(line, "rows "); ok && declared < 0 {
-				declared, _ = strconv.Atoi(tail)
+				declared, err = strconv.Atoi(tail)
+				if err != nil {
+					t.Fatal(err)
+				}
 			}
 		case !strings.HasPrefix(line, "function"):
 			rows = append(rows, strings.Split(line, "\t"))
@@ -140,11 +143,15 @@ func TestTheFibonacciRuleIsStratified(t *testing.T) {
 		for n := range uint64(89) {
 			if is64 {
 				p := make([]float64, 2)
-				_ = LatticePoint(n, 89, []uint64{1, 55}, p)
+				if err := LatticePoint(n, 89, []uint64{1, 55}, p); err != nil {
+					t.Fatal(err)
+				}
 				out = append(out, p[coord])
 			} else {
 				p := make([]float32, 2)
-				_ = LatticePoint(n, 89, []uint64{1, 55}, p)
+				if err := LatticePoint(n, 89, []uint64{1, 55}, p); err != nil {
+					t.Fatal(err)
+				}
 				out = append(out, float64(p[coord]))
 			}
 		}
@@ -176,10 +183,14 @@ func TestKorobovStepsMultiplyModuloN(t *testing.T) {
 
 func TestAZeroShiftMatchesTheLatticePoint(t *testing.T) {
 	generator := make([]uint64, 8)
-	_ = KorobovGenerator(76, 1021, generator)
+	if err := KorobovGenerator(76, 1021, generator); err != nil {
+		t.Fatal(err)
+	}
 	for _, n := range []uint64{0, 1, 500, math.MaxUint64} {
 		plain, shifted := make([]float64, 8), make([]float64, 8)
-		_ = LatticePoint(n, 1021, generator, plain)
+		if err := LatticePoint(n, 1021, generator, plain); err != nil {
+			t.Fatal(err)
+		}
 		for _, zero := range []float64{0, math.Copysign(0, -1)} {
 			shift := slices.Repeat([]float64{zero}, 8)
 			if err := ShiftedLatticePoint(n, 1021, generator, shift, shifted); err != nil || !slices.Equal(plain, shifted) {
@@ -192,8 +203,12 @@ func TestAZeroShiftMatchesTheLatticePoint(t *testing.T) {
 func TestThePointHasPeriodN(t *testing.T) {
 	for _, n := range []uint64{0, 7, 88} {
 		a, b := make([]float64, 2), make([]float64, 2)
-		_ = LatticePoint(n, 89, []uint64{1, 55}, a)
-		_ = LatticePoint(n+89, 89, []uint64{1, 55}, b)
+		if err := LatticePoint(n, 89, []uint64{1, 55}, a); err != nil {
+			t.Fatal(err)
+		}
+		if err := LatticePoint(n+89, 89, []uint64{1, 55}, b); err != nil {
+			t.Fatal(err)
+		}
 		if !slices.Equal(a, b) {
 			t.Fatalf("n %d", n)
 		}
@@ -264,7 +279,7 @@ func cbcReplay[T Float](t *testing.T) {
 				t.Fatalf("%v: got %v", f, err)
 			}
 		case "z":
-			j, _ := strconv.Atoi(f[4])
+			j := mustInt(t, f[4])
 			if want, _ := intField(t, f[5]); out[j] != want {
 				t.Fatalf("%v: got %d", f, out[j])
 			}
@@ -297,7 +312,9 @@ func TestCbcGeneratorDirectCoordinatesAndZeroWeights(t *testing.T) {
 		var sum float64
 		for k := range n {
 			point := make([]float64, 4)
-			_ = LatticePoint(k, n, out, point)
+			if err := LatticePoint(k, n, out, point); err != nil {
+				t.Fatal(err)
+			}
 			product := 1.0
 			for j, x := range point {
 				product *= 1 + float64(weights[j]*(6*x*x-6*x+1))
@@ -349,9 +366,12 @@ func embeddedReplay[T Float](t *testing.T) {
 	rows, declared := dataRowsOf[T](t, "embedded_lattice")
 	for _, f := range rows {
 		i, _ := intField(t, f[1])
-		m, _ := strconv.ParseUint(f[2], 10, 32)
+		m, err := strconv.ParseUint(f[2], 10, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
 		g := parseU64s[T](t, f[3])
-		dim, _ := strconv.Atoi(f[4])
+		dim := mustInt(t, f[4])
 		out, ints := slices.Repeat([]T{1}, dim), slices.Repeat([]uint64{math.MaxUint64}, dim)
 		err, errInt := EmbeddedLatticePoint(i, uint32(m), g, out), EmbeddedLatticePointU64(i, uint32(m), g, ints)
 		if f[5] == "error" {
@@ -363,7 +383,7 @@ func embeddedReplay[T Float](t *testing.T) {
 			}
 			continue
 		}
-		j, _ := strconv.Atoi(f[6])
+		j := mustInt(t, f[6])
 		want, _ := intField(t, f[9])
 		if err != nil || errInt != nil || ints[j] != want {
 			t.Fatalf("%v: %v %v %d", f, err, errInt, ints[j])
@@ -393,10 +413,18 @@ func embeddedProperties[T Float](t *testing.T) {
 			for i := range uint64(1) << m {
 				point, periodic, plain := make([]T, 8), make([]T, 8), make([]T, 8)
 				ints, repeated := make([]uint64, 8), make([]uint64, 8)
-				_ = EmbeddedLatticePoint(i, mMax, g, point)
-				_ = EmbeddedLatticePoint(i+1<<mMax, mMax, g, periodic)
-				_ = EmbeddedLatticePointU64(i, mMax, g, ints)
-				_ = EmbeddedLatticePointU64(i+1<<mMax, mMax, g, repeated)
+				if err := EmbeddedLatticePoint(i, mMax, g, point); err != nil {
+					t.Fatal(err)
+				}
+				if err := EmbeddedLatticePoint(i+1<<mMax, mMax, g, periodic); err != nil {
+					t.Fatal(err)
+				}
+				if err := EmbeddedLatticePointU64(i, mMax, g, ints); err != nil {
+					t.Fatal(err)
+				}
+				if err := EmbeddedLatticePointU64(i+1<<mMax, mMax, g, repeated); err != nil {
+					t.Fatal(err)
+				}
 				if !slices.Equal(point, periodic) || !slices.Equal(ints, repeated) {
 					t.Fatalf("m_max %d, i %d: not periodic", mMax, i)
 				}
@@ -406,7 +434,9 @@ func embeddedProperties[T Float](t *testing.T) {
 						t.Fatalf("m_max %d, i %d, j %d: %v vs %v", mMax, i, j, v, exact)
 					}
 				}
-				_ = LatticePoint(i, 1<<m, g, plain)
+				if err := LatticePoint(i, 1<<m, g, plain); err != nil {
+					t.Fatal(err)
+				}
 				embedded, rule = append(embedded, fmt.Sprint(point)), append(rule, fmt.Sprint(plain))
 			}
 			slices.Sort(embedded)
@@ -463,10 +493,10 @@ func TestCbcAgreementPropertiesAndErrors(t *testing.T) {
 		if err != nil || math.Abs(actual-expected) > 2*0x1p-52*math.Max(math.Abs(expected), 1) || actual < -8*0x1p-52 {
 			t.Fatalf("n %d: %v %v %v", n, actual, expected, err)
 		}
-		if zero, _ := LatticeCriterion(n, vector, make([]float64, 3)); math.Float64bits(zero) != 0 {
+		if zero, err := LatticeCriterion(n, vector, make([]float64, 3)); err != nil || math.Float64bits(zero) != 0 {
 			t.Fatalf("n %d: zero weights give %v", n, zero)
 		}
-		if larger, _ := LatticeCriterion(n, vector, []float64{2, 0.25, 0}); larger+64*0x1p-52 < actual {
+		if larger, err := LatticeCriterion(n, vector, []float64{2, 0.25, 0}); err != nil || larger+64*0x1p-52 < actual {
 			t.Fatalf("n %d: larger weights lower the criterion", n)
 		}
 	}
