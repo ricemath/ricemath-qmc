@@ -42,3 +42,12 @@ CARGO_NET_OFFLINE=true CARGO_PROFILE_TEST_OPT_LEVEL=2 nice -n 10 \
 
 The full project gate uses `CARGO_PROFILE_TEST_OPT_LEVEL=2 nice -n 10 tools/gate.sh`
 with every gate step and its original test selection retained.
+
+Completed focused sweep: 89 mutants tested; 85 caught, 1 missed (the equivalent
+mutation in the table), and 3 timeouts (the audited updates above).
+The mutation tool returned status 3 for those findings.
+
+The optimized gate passed all prerequisite, fixture, specification, documentation,
+formatting and lint checks, the complete std workspace tests (including C fixture
+replay and doctests), and validation-report comparison. At the last check it
+was compiling the no_std tests; its final `GATE GREEN` result is not yet verified.
