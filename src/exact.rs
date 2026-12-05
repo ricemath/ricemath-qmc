@@ -65,4 +65,12 @@ mod tests {
         assert!(truncate_ratio::<f64>(den - 1, den) < 1.0);
         assert_eq!(truncate_ratio::<f32>(1, den), f32::from_bits(1 << 21));
     }
+
+    #[test]
+    fn subnormal_ratio_truncates_at_the_least_position() {
+        // In units of 2^-149, 1 / (3 * 2^126) is 2^23 / 3.
+        // Integer division independently gives the largest representable value below it.
+        let units = (1_u32 << 23) / 3;
+        assert_eq!(truncate_ratio::<f32>(1, 3_u128 << 126).to_bits(), units);
+    }
 }
