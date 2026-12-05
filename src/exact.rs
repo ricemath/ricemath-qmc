@@ -72,5 +72,11 @@ mod tests {
         // Integer division independently gives the largest representable value below it.
         let units = (1_u32 << 23) / 3;
         assert_eq!(truncate_ratio::<f32>(1, 3_u128 << 126).to_bits(), units);
+        // Perturb that denominator so the discarded fraction exceeds half a
+        // subnormal unit: 2^149 / den = 2^46 / (3 * 2^23 - 1).
+        let divisor = (3_u64 << 23) - 1;
+        let units = u32::try_from((1_u64 << 46) / divisor).unwrap();
+        let den = u128::from(divisor) << 103;
+        assert_eq!(truncate_ratio::<f32>(1, den).to_bits(), units);
     }
 }
