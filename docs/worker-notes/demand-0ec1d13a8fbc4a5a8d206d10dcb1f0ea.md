@@ -6,3 +6,4 @@ The initial Go lint run is still compiling/analyzing; baseline entries for these
 Initial golangci-lint completed with 0 issues. The task explicitly skips sites already fixed; all five files also have no lint suppressions and no baseline entries. I will make no source or baseline changes and validate the existing result.
 Focused Go fixture, permutation, Sobol, interlacing, and docs tests passed (0.979 s). The gate has passed fixture integrity, specs, docs, formatting, Clippy, and lint-standard validation; C lint is running.
 The C, JavaScript, Python, and shell lint stages passed. Workspace Rust tests are compiling; no code, API, fixture, or baseline change has been necessary.
+The workspace Rust tests are progressing through the existing CBC generator tests. Focused tests and all lint checks completed so far pass; the full gate is still running.
