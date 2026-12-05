@@ -59,5 +59,5 @@ The complete gate was run against an unchanged copy under `target/` to bypass a
 held build lock, with optimized test builds. Lint, full Rust workspace tests,
 validation-report equality, full no_std tests, documentation, microcontroller
 builds and C library checks passed. The hard session limit required stopping
-at the Go build/vet stage; the remaining gate stages and its final GATE GREEN
+during Go staticcheck/golangci-lint, after Go build/vet and formatting passed; the remaining gate stages and its final GATE GREEN
 are unverified. No gate failure was reported before interruption.
