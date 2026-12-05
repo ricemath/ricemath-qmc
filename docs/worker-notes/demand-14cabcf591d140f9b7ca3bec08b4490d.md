@@ -35,3 +35,4 @@ The optimized gate passed prerequisites, fixtures, specs, formatting and all lin
 - 2026-12-05T09:11:30Z launcher: no commit for 63 s; 1418 s elapsed. Files changed so far: docs/mutants/4-sobol.md, docs/worker-notes/demand-14cabcf591d140f9b7ca3bec08b4490d.md.
 Still awaiting the remaining mutation trials and optimized full gate; all completed trials at the previous checkpoint were caught. No further test or production change is justified by the equivalent mutation.
 No new mutation outcomes at the last checkpoint (37 caught); the ongoing trials and optimized gate are still active. Waiting rather than changing the proven-equivalent code or adding a redundant test.
+Reproduced coordinate line 63 timeouts for &= to |= and subtraction to addition (113-second test limits). Both match the explicit fixed-point counterexamples already documented; the third reported timeout trial remains in progress.
