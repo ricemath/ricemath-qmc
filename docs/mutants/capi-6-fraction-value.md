@@ -35,3 +35,7 @@ The required second full pass tested 74 mutations: 2 missed, 61 caught,
 the numerator and denominator XOR mutations in the table; the timeout was
 `copy_text` changing `-=` to `/=` (608 seconds). No additional MISSED entries
 were reported. Unviable results are not counted as killed.
+
+The complete project gate passed with exit status 0 and final line
+`GATE GREEN`, including the workspace tests, no-std checks and C, Go,
+WebAssembly and Perl validation.
