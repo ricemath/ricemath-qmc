@@ -7,7 +7,6 @@
 //! natural order (not Gray code). The first `2^m` points of the first `s` coordinates are
 //! a `(t, m, s)`-net in base 2.
 
-
 use crate::error::{Error, check_out_len};
 use crate::exact::unit_from_fixed;
 use crate::float::Float;
@@ -25,28 +24,32 @@ pub(crate) fn direction_numbers(j: usize) -> [u64; 64] {
     if j == 0 {
         m.fill(1);
     } else {
-        let (degree, poly, init) = crate::sobol_table::SOBOL[j - 1];
+        let (degree, poly, init) = *crate::sobol_table::SOBOL
+            .get(j - 1)
+            .unwrap_or(&(0, 0, [0; 13]));
         let s = usize::from(degree);
-        for (index, &init_k) in init.iter().take(s).enumerate() {
-            m[index] = u64::from(init_k);
+        for (slot, &init_k) in m.iter_mut().zip(init.iter()).take(s) {
+            *slot = u64::from(init_k);
         }
         for k in (s + 1)..=64 {
-            let earlier = m[k - s - 1];
+            let earlier = m.get(k - s - 1).copied().unwrap_or_default();
             // `m_(k-s) < 2^(k-s)`, so `m_(k-s) << s` stays below `2^k` and fits in `u64`.
             let mut value = earlier ^ (earlier << s);
             for i in 1..s {
                 if (u32::from(poly) >> (s - i)) & 1 == 1 {
-                    value ^= m[k - i - 1] << i;
+                    value ^= m.get(k - i - 1).copied().unwrap_or_default() << i;
                 }
             }
             debug_assert_eq!(value & 1, 1);
             debug_assert!(k == 64 || value < (1_u64 << k));
-            m[k - 1] = value;
+            if let Some(slot) = m.get_mut(k - 1) {
+                *slot = value;
+            }
         }
     }
     let mut v = [0_u64; 64];
-    for (index, v_k) in v.iter_mut().enumerate() {
-        *v_k = m[index] << (63 - index);
+    for (index, (v_k, m_k)) in v.iter_mut().zip(m).enumerate() {
+        *v_k = m_k << (63 - index);
     }
     v
 }
@@ -56,7 +59,10 @@ fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
     let mut x = 0;
     let mut bits = n;
     while bits != 0 {
-        x ^= directions[bits.trailing_zeros() as usize];
+        x ^= directions
+            .get(bits.trailing_zeros() as usize)
+            .copied()
+            .unwrap_or_default();
         bits &= bits - 1;
     }
     x

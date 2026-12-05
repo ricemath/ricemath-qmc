@@ -6,7 +6,6 @@
 //! operation here is exact or correctly rounded in IEEE 754 arithmetic, so a function gives
 //! the same bits on every platform.
 
-
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
@@ -63,8 +62,67 @@ pub trait Float:
     fn times_pow2_neg(self, k: u32) -> Self;
 }
 
+// Round an unsigned significand to nearest, breaking ties toward an even low bit.
+fn rounded_shift(value: u64, shift: u32) -> u64 {
+    if shift == 0 {
+        return value;
+    }
+    if shift >= 64 {
+        return u64::from(shift == 64 && value > (1_u64 << 63));
+    }
+    let high = value >> shift;
+    let low = value & ((1_u64 << shift) - 1);
+    let half = 1_u64 << (shift - 1);
+    high + u64::from(low > half || (low == half && high & 1 != 0))
+}
+
+// Encode the nearest IEEE value of an integer. A carry from rounding advances the exponent.
+fn integer_bits(value: u64, fraction_bits: u32, bias: u32) -> u64 {
+    if value == 0 {
+        return 0;
+    }
+    let exponent = 63 - value.leading_zeros();
+    let significand = if exponent > fraction_bits {
+        rounded_shift(value, exponent - fraction_bits)
+    } else {
+        value << (fraction_bits - exponent)
+    };
+    (u64::from(exponent + bias) << fraction_bits) + significand - (1_u64 << fraction_bits)
+}
+
+fn integer_f32(value: u64) -> f32 {
+    f32::from_bits(u32::try_from(integer_bits(value, 23, 127)).unwrap_or_default())
+}
+
+fn integer_f64(value: u64) -> f64 {
+    f64::from_bits(integer_bits(value, 52, 1023))
+}
+
+// Narrow the significand once, including subnormal, overflow, and signed-zero cases.
+fn narrow_f64(value: f64) -> f32 {
+    let bits = value.to_bits();
+    let sign = (bits >> 32) & (1_u64 << 31);
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & ((1_u64 << 52) - 1);
+    let magnitude = if exponent == 0x7ff {
+        if fraction == 0 {
+            0x7f80_0000
+        } else {
+            0x7fc0_0000 | (fraction >> 29)
+        }
+    } else if exponent >= 1151 {
+        0x7f80_0000
+    } else if exponent >= 897 {
+        ((exponent - 897) << 23) + rounded_shift((1_u64 << 52) | fraction, 29)
+    } else {
+        let shift = u32::try_from(926 - exponent).unwrap_or_default();
+        rounded_shift((1_u64 << 52) | fraction, shift)
+    };
+    f32::from_bits(u32::try_from(sign | magnitude).unwrap_or_default())
+}
+
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $least:expr) => {
+    ($t:ty, $bits:ty, $least:expr, $integer:ident, $from_f64:expr) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
@@ -75,15 +133,15 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_u64(v: u64) -> Self {
-                v as $t
+                $integer(v)
             }
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as $t
+                ($from_f64)(v)
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                f64::from(self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -100,21 +158,25 @@ macro_rules! impl_float {
             #[inline]
             fn times_pow2_neg(self, k: u32) -> Self {
                 // 2^-60 is a normal value of both types.
-                const STEP: $t = 1.0 / (1_u64 << 60) as $t;
+                const STEP: $t = 1.0
+                    / <$t>::from_bits(
+                        (60 + (if $least == 149 { 127 } else { 1023 }))
+                            << (<$t>::MANTISSA_DIGITS - 1),
+                    );
                 let mut v = self;
                 let mut k = k;
                 while k > 60 {
                     v *= STEP;
                     k -= 60;
                 }
-                v * (1.0 / (1_u64 << k) as $t)
+                v * (1.0 / $integer(1_u64 << k))
             }
         }
     };
 }
 
-impl_float!(f32, u32, 149);
-impl_float!(f64, u64, 1074);
+impl_float!(f32, u32, 149, integer_f32, narrow_f64);
+impl_float!(f64, u64, 1074, integer_f64, |v| v);
 
 #[cfg(test)]
 
@@ -135,8 +197,8 @@ mod tests {
         assert_eq!(Float::abs(-0.0_f64).to_bits(), 0);
         assert_eq!(Float::abs(-2.5_f32), 2.5);
         assert_eq!(
-            <f64 as Float>::HALF + <f64 as Float>::HALF,
-            <f64 as Float>::ONE
+            (<f64 as Float>::HALF + <f64 as Float>::HALF).to_bits(),
+            <f64 as Float>::ONE.to_bits()
         );
     }
 
