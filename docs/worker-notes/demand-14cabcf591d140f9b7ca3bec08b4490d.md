@@ -11,3 +11,4 @@ The optimized sweep found the same 89 candidates and uses a separate target outp
 Both long-running checks are still active; the gate has entered workspace test execution and no failing test has been reported. Awaiting mutation baseline results before deciding whether the survivor table needs additional entries.
 The gate remains in pre-existing CBC oracle tests (one exceeds 60 seconds); the optimized mutation baseline has not completed yet. I am checking available mutation test-selection controls in case the whole-suite baseline exceeds the session budget.
 - 2026-12-05T08:53:28Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: docs/mutants/4-sobol.md, docs/worker-notes/demand-14cabcf591d140f9b7ca3bec08b4490d.md.
+No new failures are reported by either long-running check; the full mutation baseline and gate continue. The only tracked deliverables remain the required worker notes and mutation audit document.
