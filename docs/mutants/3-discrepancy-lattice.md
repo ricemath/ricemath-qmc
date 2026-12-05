@@ -48,3 +48,9 @@ Validation: cargo-mutants 27.1.0 tested the twenty listed mutations together wit
 missed, exactly the thirteen equivalence rows above. The focused original-code
 suite and Clippy pass. The unrestricted campaign includes 769 mutations; its
 first unoptimized baseline took 455 seconds before testing individual mutations.
+The unrestricted before/after campaigns were started and interrupted for the
+session time limit; the optimized after baseline alone took 246 seconds to build
+and 114 seconds to test. Their complete 769-case results remain unverified.
+The final two-seed permutation test was separately rerun against its mutation
+and still caught it; its original-code suite takes less than one second in
+both default and no-default-features modes.
