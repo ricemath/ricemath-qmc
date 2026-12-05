@@ -50,7 +50,10 @@ fn exported_exact_fraction_matches_core_at_integer_boundaries() -> Result<(), Er
             status(code, 0, 0, "ok");
             assert_eq!(capi::fraction_value(&out), expected);
             assert_eq!(detail.code, 0);
-            assert_eq!((detail.set, detail.expected, detail.found, detail.index), (0, 0, 0, 0));
+            assert_eq!(
+                (detail.set, detail.expected, detail.found, detail.index),
+                (0, 0, 0, 0)
+            );
             assert_eq!(detail.expected_value.to_bits(), 0);
             assert_eq!(detail.found_value.to_bits(), 0);
             assert_eq!(detail.field, [0; 32]);
@@ -80,6 +83,7 @@ fn exported_exact_fraction_errors_preserve_output() {
         assert_eq!(out, marker);
     }
     // SAFETY: null output and optional null detail are supported and checked by the export.
-    let code = unsafe { capi::rm_qmc_radical_inverse_exact(0, 2, ptr::null_mut(), ptr::null_mut()) };
+    let code =
+        unsafe { capi::rm_qmc_radical_inverse_exact(0, 2, ptr::null_mut(), ptr::null_mut()) };
     status(code, 771, 3, "null_pointer");
 }
