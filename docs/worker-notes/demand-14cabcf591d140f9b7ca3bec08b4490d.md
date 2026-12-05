@@ -13,3 +13,4 @@ The gate remains in pre-existing CBC oracle tests (one exceeds 60 seconds); the 
 - 2026-12-05T08:53:28Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: docs/mutants/4-sobol.md, docs/worker-notes/demand-14cabcf591d140f9b7ca3bec08b4490d.md.
 No new failures are reported by either long-running check; the full mutation baseline and gate continue. The only tracked deliverables remain the required worker notes and mutation audit document.
 Periodic check: observing the mutation sweep and full gate through their process output; waiting for their completion before final validation of the audit. No production or fixture files have been changed.
+The optimized whole-package mutation baseline passed (115 seconds build, 57 seconds tests). Repeating that test baseline for 89 mutations would exceed the session budget, so the sweep now keeps all 89 mutations but selects the five focused Sobol integration suites; the independent full gate continues unchanged.
