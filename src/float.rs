@@ -81,7 +81,7 @@ fn integer_bits(value: u64, fraction_bits: u32, bias: u32) -> u64 {
     if value == 0 {
         return 0;
     }
-    let exponent = 63 - value.leading_zeros();
+    let exponent = value.ilog2();
     let significand = if exponent > fraction_bits {
         rounded_shift(value, exponent - fraction_bits)
     } else {
@@ -122,7 +122,7 @@ fn narrow_f64(value: f64) -> f32 {
 }
 
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $least:expr, $integer:ident, $from_f64:expr) => {
+    ($t:ty, $bits:ty, $least:expr, $bias:expr, $integer:ident, $from_f64:expr) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
@@ -158,11 +158,7 @@ macro_rules! impl_float {
             #[inline]
             fn times_pow2_neg(self, k: u32) -> Self {
                 // 2^-60 is a normal value of both types.
-                const STEP: $t = 1.0
-                    / <$t>::from_bits(
-                        (60 + (if $least == 149 { 127 } else { 1023 }))
-                            << (<$t>::MANTISSA_DIGITS - 1),
-                    );
+                const STEP: $t = 1.0 / <$t>::from_bits((60 + $bias) << (<$t>::MANTISSA_DIGITS - 1));
                 let mut v = self;
                 let mut k = k;
                 while k > 60 {
@@ -175,11 +171,10 @@ macro_rules! impl_float {
     };
 }
 
-impl_float!(f32, u32, 149, integer_f32, narrow_f64);
-impl_float!(f64, u64, 1074, integer_f64, |v| v);
+impl_float!(f32, u32, 149, 127, integer_f32, narrow_f64);
+impl_float!(f64, u64, 1074, 1023, integer_f64, |v| v);
 
 #[cfg(test)]
-
 mod tests {
     use super::Float;
 
@@ -200,6 +195,86 @@ mod tests {
             (<f64 as Float>::HALF + <f64 as Float>::HALF).to_bits(),
             <f64 as Float>::ONE.to_bits()
         );
+    }
+
+    #[test]
+    fn integer_conversions_round_ties_and_carries() {
+        for power in 24..64 {
+            let center = 1_u64 << power;
+            let exact = f32::from_bits((power + 127) << 23);
+            assert_eq!(<f32 as Float>::from_u64(center).to_bits(), exact.to_bits());
+            let half = 1_u64 << (power - 24);
+            assert_eq!(
+                <f32 as Float>::from_u64(center + half).to_bits(),
+                exact.to_bits()
+            );
+            assert_eq!(
+                <f32 as Float>::from_u64(center + half + 1).to_bits(),
+                exact.to_bits() + 1
+            );
+        }
+        for power in 53..64 {
+            let center = 1_u64 << power;
+            let exact = f64::from_bits((u64::from(power) + 1023) << 52);
+            let half = 1_u64 << (power - 53);
+            assert_eq!(
+                <f64 as Float>::from_u64(center + half).to_bits(),
+                exact.to_bits()
+            );
+            assert_eq!(
+                <f64 as Float>::from_u64(center + half + 1).to_bits(),
+                exact.to_bits() + 1
+            );
+        }
+        assert_eq!(
+            <f32 as Float>::from_u64(u64::MAX).to_bits(),
+            f32::from_bits((64 + 127) << 23).to_bits()
+        );
+        assert_eq!(
+            <f64 as Float>::from_u64(u64::MAX).to_bits(),
+            f64::from_bits((64 + 1023) << 52).to_bits()
+        );
+    }
+
+    #[test]
+    fn narrowing_round_trips_and_rounds_midpoints_to_even() {
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, (1 << 22) - 1, (1 << 23) - 2] {
+                let bits = (exponent << 23) | fraction;
+                let lower = f64::from(f32::from_bits(bits));
+                let upper = f64::from(f32::from_bits(bits + 1));
+                let midpoint = (lower + upper) / 2.0;
+                let even = bits + (bits & 1);
+                for sign in [1.0, -1.0] {
+                    assert_eq!(
+                        <f32 as Float>::from_f64(sign * lower).to_bits(),
+                        (if sign > 0.0 { bits } else { bits | (1 << 31) })
+                    );
+                    let expected = even | if sign > 0.0 { 0 } else { 1 << 31 };
+                    assert_eq!(
+                        <f32 as Float>::from_f64(sign * midpoint).to_bits(),
+                        expected
+                    );
+                    let sign_bit = if sign > 0.0 { 0 } else { 1 << 31 };
+                    assert_eq!(
+                        <f32 as Float>::from_f64(sign * f64::from_bits(midpoint.to_bits() + 1))
+                            .to_bits(),
+                        (bits + 1) | sign_bit
+                    );
+                    assert_eq!(
+                        <f32 as Float>::from_f64(sign * f64::from_bits(midpoint.to_bits() - 1))
+                            .to_bits(),
+                        bits | sign_bit
+                    );
+                }
+            }
+        }
+        for value in [f64::INFINITY, f64::NEG_INFINITY, f64::MAX, -f64::MAX] {
+            let result = <f32 as Float>::from_f64(value);
+            assert!(!Float::is_finite(result));
+            assert_eq!(result.to_bits() >> 31 != 0, value.is_sign_negative());
+        }
+        assert!(Float::is_nan(<f32 as Float>::from_f64(f64::NAN)));
     }
 
     #[test]
