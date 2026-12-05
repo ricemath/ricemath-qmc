@@ -29,6 +29,25 @@ export class QmcError extends Error {
   }
 }
 
+/**
+ * @typedef {{name: string, kind: string}} Argument
+ * @typedef {{member: string, name: string, args: Argument[], result: string}} Entry
+ * @typedef {[string, unknown]} Slot
+ * @typedef {WebAssembly.Exports & {
+ *   memory: WebAssembly.Memory,
+ *   rm_qmc_wasm_error_ptr: () => number,
+ *   rm_qmc_wasm_status_name: (status: number) => number,
+ *   rm_qmc_wasm_args: (length: number) => number,
+ *   rm_qmc_wasm_result_ptr: () => number,
+ *   rm_qmc_wasm_result_len: () => number,
+ *   rm_qmc_wasm_function_count: () => number,
+ *   rm_qmc_wasm_function_name: (index: number) => number,
+ *   rm_qmc_wasm_version: () => number,
+ *   rm_qmc_wasm_call: (index: number) => number,
+ *   rm_qmc_wasm_call_f32: (index: number) => number
+ * }} QmcExports
+ */
+
 // Argument kinds: u = u64 (BigInt or integer), i = integer, f = float, F = float list,
 // U = u64 list, "#name" = length of the list `name`. Result kinds: f float, i integer, u u64,
 // P float list, U u64 list, X exact fraction, C generator and criterion.
@@ -90,41 +109,72 @@ const TABLE = [
   }),
 }));
 
+/**
+ * @param {DataView} view
+ * @param {number} offset
+ * @param {number} size
+ */
 const text = (view, offset, size) => {
   const bytes = new Uint8Array(view.buffer, view.byteOffset + offset, size);
   const end = bytes.indexOf(0);
   return new TextDecoder().decode(end < 0 ? bytes : bytes.subarray(0, end));
 };
 
+/** @param {string} reason */
 const bad = (reason) => new QmcError(STATUS.BAD_CALL, "bad_call", "", reason);
 
-/** Make the precision object over one call export. */
+/**
+ * Make the precision object over one call export.
+ * @param {QmcExports} exports
+ * @param {readonly string[]} functionNames
+ * @param {(index: number) => number} callExport
+ */
 function precision(exports, functionNames, callExport) {
   // A view is made after each export call: the memory can grow.
   const view = () => new DataView(exports.memory.buffer);
+  /** @param {number} address */
   const cstring = (address) => text(view(), address, exports.memory.buffer.byteLength - address);
+  /** @param {number} status */
   const fail = (status) => {
     const v = view();
     const base = exports.rm_qmc_wasm_error_ptr();
     const name = cstring(exports.rm_qmc_wasm_status_name(status));
     throw new QmcError(status, name, text(v, base + 48, 32), text(v, base + 80, 128));
   };
+  /**
+   * @param {Entry} entry
+   * @param {readonly unknown[]} values
+   */
   const slots = (entry, values) => {
     const given = entry.args.filter((a) => a.kind !== "#");
     if (!Array.isArray(values) || values.length !== given.length) throw bad("wrong argument count");
     const named = new Map(given.map((a, k) => [a.name, values[k]]));
+    /** @type {Slot[]} */
     const out = [];
     for (const a of entry.args) {
-      if (a.kind === "#") out.push(["i", named.get(a.name).length]);
+      if (a.kind === "#") out.push(["i", /** @type {readonly unknown[]} */ (named.get(a.name)).length]);
       else if (a.kind === "F" || a.kind === "U") {
-        for (const x of named.get(a.name)) out.push([a.kind === "F" ? "f" : "u", x]);
+        for (const x of /** @type {readonly unknown[]} */ (named.get(a.name))) out.push([a.kind === "F" ? "f" : "u", x]);
       } else out.push([a.kind, named.get(a.name)]);
     }
     return out;
   };
+  /**
+   * @param {string} kind
+   * @param {DataView} v
+   * @param {number} base
+   * @param {number} n
+   */
   const decode = (kind, v, base, n) => {
+    /** @param {number} k */
     const f = (k) => v.getFloat64(base + 8 * k, true);
+    /** @param {number} k */
     const u = (k) => v.getBigUint64(base + 8 * k, true);
+    /**
+     * @template T
+     * @param {(index: number) => T} g
+     * @param {number} size
+     */
     const all = (g, size) => Object.freeze(Array.from({ length: size }, (_, k) => g(k)));
     switch (kind) {
       case "f":
@@ -142,13 +192,17 @@ function precision(exports, functionNames, callExport) {
         return Object.freeze({ generator: all(u, n - 1), criterion: f(n - 1) });
     }
   };
+  /**
+   * @param {Entry} entry
+   * @param {readonly unknown[]} values
+   */
   const run = (entry, values) => {
     const list = slots(entry, values);
     const address = exports.rm_qmc_wasm_args(list.length);
     if (address === 0 && list.length > 0) throw bad("list too long");
     const w = view();
     list.forEach(([kind, x], k) => {
-      if (kind === "u") w.setBigUint64(address + 8 * k, BigInt.asUintN(64, BigInt(x)), true);
+      if (kind === "u") w.setBigUint64(address + 8 * k, BigInt.asUintN(64, BigInt(/** @type {number | bigint | string | boolean} */ (x))), true);
       else w.setFloat64(address + 8 * k, Number(x), true);
     });
     const status = callExport(functionNames.indexOf(entry.name));
@@ -156,7 +210,14 @@ function precision(exports, functionNames, callExport) {
     return decode(entry.result, view(), exports.rm_qmc_wasm_result_ptr(), exports.rm_qmc_wasm_result_len());
   };
   const byName = new Map(TABLE.map((e) => [e.name, e]));
+  /** @type {Record<string,
+   *   ((...args: unknown[]) => unknown) | ((name: string, args: readonly unknown[]) => unknown)
+   * >} */
   const object = {
+    /**
+     * @param {string} name
+     * @param {readonly unknown[]} args
+     */
     call(name, args) {
       const entry = byName.get(name);
       if (entry === undefined || !functionNames.includes(name)) throw bad(`unknown function name: ${name}`);
@@ -173,9 +234,13 @@ function precision(exports, functionNames, callExport) {
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: object, f32: object}>}
  */
 export async function load(source) {
-  const made = await WebAssembly.instantiate(source, {});
-  const instance = made.instance ?? made;
-  const exports = instance.exports;
+  const made = /** @type {WebAssembly.WebAssemblyInstantiatedSource | WebAssembly.Instance} */ (
+    await WebAssembly.instantiate(source, {})
+  );
+  const instance = /** @type {WebAssembly.WebAssemblyInstantiatedSource} */ (made).instance
+    ?? /** @type {WebAssembly.Instance} */ (made);
+  const exports = /** @type {QmcExports} */ (instance.exports);
+  /** @param {number} address */
   const read = (address) =>
     text(new DataView(exports.memory.buffer), address, exports.memory.buffer.byteLength - address);
   const names = [];
