@@ -21,3 +21,4 @@ The full gate has reached reusable Sobol-table tests with all earlier workspace 
 Waiting on the existing long reusable-table regression in the gate and on the focused mutation baseline. No failed checks have been reported and the equivalence and timeout proofs are unchanged.
 The focused mutation baseline passed (208 seconds build, 22 seconds tests), and mutation trials have started. The whole-project gate passed reusable-table tests and continues to the remaining workspace suites.
 The mutation sweep has begun recording caught mutants in its structured outcomes; no missed mutation has been reported yet. The gate continues through existing star-discrepancy regressions without a failure.
+- 2026-12-05T09:03:13Z launcher: no commit for 60 s; 921 s elapsed. Files changed so far: docs/mutants/4-sobol.md, docs/worker-notes/demand-14cabcf591d140f9b7ca3bec08b4490d.md.
