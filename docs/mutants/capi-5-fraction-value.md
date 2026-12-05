@@ -30,3 +30,11 @@ The first requested full 74-mutant command passed its unmutated baseline
 (8 seconds build, 146 seconds tests) and selected an automatic 731-second
 per-mutant timeout. It was interrupted at a 240-second command bound before
 reporting any mutant outcome; this does not establish full-file coverage.
+
+The requested full command was run again with `CARGO_PROFILE_TEST_OPT_LEVEL=3`
+and `CARGO_BUILD_JOBS=2`; its baseline passed (70 seconds build, 40 seconds
+tests), and its automatic test timeout was 201 seconds. The command reached
+a 600-second wall-clock bound before completing all 74 mutations.
+Its completed outcomes were 31 caught, 4 unviable,
+1 timeout and 0 missed; the timeout was the listed `copy_text` division.
+These bounded full runs do not establish full-file mutation coverage.
