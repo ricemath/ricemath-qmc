@@ -114,7 +114,7 @@ func invoke[T qmc.Float](t testing.TB, fn any, args []any) ([]T, error) {
 	}
 	result := reflect.ValueOf(fn).Call(in)
 	var err error
-	if value := result[len(result)-1]; !value.IsNil() {
+	if value := result[len(result)-1]; value.Type().Implements(reflect.TypeFor[error]()) && !value.IsNil() {
 		var ok bool
 		err, ok = value.Interface().(error)
 		if !ok {
