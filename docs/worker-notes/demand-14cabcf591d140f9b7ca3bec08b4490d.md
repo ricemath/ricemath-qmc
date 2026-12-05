@@ -19,3 +19,4 @@ The focused mutation sweep is running with all source mutations retained, optimi
 The gate passed the long CBC tests and has passed the discrepancy, interlaced Sobol, ordinary Sobol-related, and existing mutation regression suites so far. The full-source focused mutation sweep remains in progress.
 The full gate has reached reusable Sobol-table tests with all earlier workspace tests passing. The focused mutation run is still building its baseline; there are no further edits to make until it reports survivors.
 Waiting on the existing long reusable-table regression in the gate and on the focused mutation baseline. No failed checks have been reported and the equivalence and timeout proofs are unchanged.
+The focused mutation baseline passed (208 seconds build, 22 seconds tests), and mutation trials have started. The whole-project gate passed reusable-table tests and continues to the remaining workspace suites.
