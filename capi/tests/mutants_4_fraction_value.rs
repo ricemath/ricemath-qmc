@@ -1,4 +1,4 @@
-//! Fraction reconstruction boundaries and UTF-8 error-detail truncation.
+//! Fraction reconstruction boundaries and exported exact-fraction errors.
 use core::{ffi::CStr, ptr};
 use ricemath_qmc::Error;
 use ricemath_qmc_capi as capi;
@@ -71,8 +71,16 @@ fn exported_exact_fraction_errors_preserve_output() {
     for base in [0, 1] {
         let mut out = marker;
         let error = ricemath_qmc::radical_inverse_exact(u64::MAX, base).unwrap_err();
-        let mut detail = capi::fault_of(&error, &["n", "base", "out"]).detail();
-        let expected = detail;
+        let expected = capi::fault_of(&error, &["n", "base", "out"]).detail();
+        let mut detail = capi::fault_of(
+            &Error::LengthMismatch {
+                name: "dirty",
+                expected: 99,
+                got: 98,
+            },
+            &["dirty"],
+        )
+        .detail();
         // SAFETY: output and detail are separate aligned writable local objects.
         let code = unsafe {
             capi::rm_qmc_radical_inverse_exact(u64::MAX, base, &raw mut out, &raw mut detail)
