@@ -30,7 +30,9 @@ func lmsDataRows[T Float](t *testing.T) {
 		names = append(names, "lms_sobol_point_u64")
 	}
 	for _, name := range names {
-		for _, g := range groups(t, tb, name) {
+		grouped := groups(t, tb, name)
+		for i := range grouped {
+			g := &grouped[i]
 			if name == "lms_sobol_point_u64" {
 				checkLmsIntegers(t, &report, g)
 				continue
@@ -45,7 +47,7 @@ func lmsDataRows[T Float](t *testing.T) {
 			} else {
 				err = DigitalShiftSobolPoint(g.c.N, g.c.A, out)
 			}
-			checkDataGroup(t, &report, g, out, err)
+			checkDataGroup(t, &report, *g, out, err)
 		}
 	}
 	want, errors := 9711, 9
@@ -58,7 +60,7 @@ func lmsDataRows[T Float](t *testing.T) {
 	t.Logf("%s: %+v", tb.name, report)
 }
 
-func checkLmsIntegers(t *testing.T, report *Report, g group) {
+func checkLmsIntegers(t *testing.T, report *Report, g *group) {
 	out := make([]uint64, g.c.Dim)
 	for j := range out {
 		out[j] = 7

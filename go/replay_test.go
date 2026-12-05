@@ -232,12 +232,12 @@ func inUnitInterval(y float64) bool { return y >= 0 && y < 1 }
 //   - Route X: where the row has an x, |y - x| <= 2 * eps.
 //   - Route P: 0 <= y < 1.
 //   - An error row must give that error.
-func replayPointsCore[T Float](t testing.TB, function string, f func(*Case) ([]T, error)) (Report, []string) {
+func replayPointsCore[T Float](t testing.TB, function string, f func(*Case) ([]T, error)) (report Report, failures []string) {
 	t.Helper()
 	tb := readTable[T](t, "points")
-	var report Report
-	var failures []string
-	for _, g := range groups(t, tb, function) {
+	grouped := groups(t, tb, function)
+	for i := range grouped {
+		g := &grouped[i]
 		got, err := f(&g.c)
 		if g.hasErr {
 			report.Rows++
@@ -294,12 +294,12 @@ func replayPoints[T Float](t testing.TB, function string, f func(*Case) ([]T, er
 // replayIntegersCore replays every row of function in integers.tsv through f, which
 // returns the integer outputs. Route O: each output equals o exactly; an error row must
 // give its error.
-func replayIntegersCore(t testing.TB, function string, f func(*Case) ([]uint64, error)) (Report, []string) {
+func replayIntegersCore(t testing.TB, function string, f func(*Case) ([]uint64, error)) (report Report, failures []string) {
 	t.Helper()
 	tb := readFile(t, "integers.tsv")
-	var report Report
-	var failures []string
-	for _, g := range groups(t, tb, function) {
+	grouped := groups(t, tb, function)
+	for i := range grouped {
+		g := &grouped[i]
 		got, err := f(&g.c)
 		if g.hasErr {
 			report.Rows++
@@ -378,14 +378,12 @@ func reverseOrder[T Float](points []T, dim int) []T {
 //     order (within 2 * k * eps * scale).
 //   - Input checks: dim = 0 gives InvalidInput "dim"; an empty slice, a length that is
 //     not a multiple of dim, a NaN, -0.5 and 1.5 as a coordinate give InvalidInput "points".
-func replayDiscrepancyCore[T Float](t testing.TB, function string, f func([]T, int) (T, error)) (Report, []string) {
+func replayDiscrepancyCore[T Float](t testing.TB, function string, f func([]T, int) (T, error)) (report Report, failures []string) {
 	t.Helper()
 	tb := readTable[T](t, "discrepancy")
 	sets := pointSets[T](t)
 	cf, cs, co := tb.col(t, "function"), tb.col(t, "set"), tb.col(t, "o")
 	csc, ck, cx := tb.col(t, "scale"), tb.col(t, "k"), tb.col(t, "x")
-	var report Report
-	var failures []string
 	for _, r := range tb.Rows {
 		if r[cf] != function {
 			continue

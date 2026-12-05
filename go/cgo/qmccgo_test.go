@@ -273,17 +273,18 @@ func benchmarkWeighted(b *testing.B, run func([]float64, int, []float64) (float6
 func benchmarkSobol(b *testing.B, run func(uint64, []uint64) error) {
 	tb := read(b, "fixtures/integers.tsv")
 	for _, r := range tb.Rows {
-		if r[0] == "sobol_point_u64" && r[8] == "-" {
-			n := integer(b, r[2])
-			out := make([]uint64, small(b, r[3]))
-			b.ResetTimer()
-			for i := 0; i < b.N; i++ {
-				if err := run(n, out); err != nil {
-					b.Fatal(err)
-				}
-			}
-			return
+		if r[0] != "sobol_point_u64" || r[8] != "-" {
+			continue
 		}
+		n := integer(b, r[2])
+		out := make([]uint64, small(b, r[3]))
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			if err := run(n, out); err != nil {
+				b.Fatal(err)
+			}
+		}
+		return
 	}
 	b.Fatal("no Sobol row")
 }

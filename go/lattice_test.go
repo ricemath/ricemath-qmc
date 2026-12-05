@@ -14,7 +14,7 @@ import (
 
 // dataRowsOf reads tests/data/<name>: the data rows (split at tabs, header and
 // comments dropped) and the row count declared in the comment header.
-func dataRowsOf[T Float](t *testing.T, base string) ([][]string, int) {
+func dataRowsOf[T Float](t *testing.T, base string) (rows [][]string, declared int) {
 	t.Helper()
 	name := base + ".tsv"
 	if is32[T]() {
@@ -24,8 +24,7 @@ func dataRowsOf[T Float](t *testing.T, base string) ([][]string, int) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	declared := -1
-	var rows [][]string
+	declared = -1
 	for _, line := range strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n") {
 		switch {
 		case strings.HasPrefix(line, "#"):
