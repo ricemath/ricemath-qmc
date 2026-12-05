@@ -103,11 +103,11 @@ fn star_work_preserves_two_equal_zero_bits() {
 #[test]
 fn cbc_keeps_earlier_candidate_at_tolerance_boundary() {
     use ricemath_qmc::lattice::cbc_generator;
-    let weights = [10279.0_f64 / 72057594037927936.0, 1.0];
+    let weights = [1161.0_f64 / 72057594037927936.0, 1.0];
     let mut vector = [0; 2];
-    let mut work = [0.0; 11];
-    cbc_generator(11, &weights, &mut vector, &mut work).unwrap();
-    assert_eq!(vector, [1, 2]);
+    let mut work = [0.0; 13];
+    cbc_generator(13, &weights, &mut vector, &mut work).unwrap();
+    assert_eq!(vector, [1, 1]);
 }
 
 /// Given a lattice coordinate and shift summing exactly to one, modulo one
