@@ -20,18 +20,21 @@ use crate::halton::MAX_DIMENSION;
 /// `m_k = m_(k-s) ^ (m_(k-s) << s) ^` the XOR of `m_(k-i) << i` over every `i` in
 /// `1 .. s-1` whose bit `s - i` of `p` is set.
 pub(crate) fn direction_numbers(j: usize) -> [u64; 64] {
+    debug_assert!(j < MAX_DIMENSION);
     let mut m = [0_u64; 64];
     if j == 0 {
         m.fill(1);
     } else {
-        let (degree, poly, init) = *crate::sobol_table::SOBOL
-            .get(j - 1)
-            .unwrap_or(&(0, 0, [0; 13]));
+        // Every caller validates the dimension before requesting directions.
+        let Some(&(degree, poly, init)) = crate::sobol_table::SOBOL.get(j - 1) else {
+            return m;
+        };
         let s = usize::from(degree);
         for (slot, &init_k) in m.iter_mut().zip(init.iter()).take(s) {
             *slot = u64::from(init_k);
         }
         for k in (s + 1)..=64 {
+            // The generated degree is 1..=13; all recurrence indices are below k <= 64.
             let earlier = m.get(k - s - 1).copied().unwrap_or_default();
             // `m_(k-s) < 2^(k-s)`, so `m_(k-s) << s` stays below `2^k` and fits in `u64`.
             let mut value = earlier ^ (earlier << s);
@@ -59,6 +62,7 @@ fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
     let mut x = 0;
     let mut bits = n;
     while bits != 0 {
+        // Nonzero bits have a trailing-zero count in 0..64.
         x ^= directions
             .get(bits.trailing_zeros() as usize)
             .copied()
