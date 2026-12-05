@@ -25,3 +25,8 @@ and ran `--test mutants_5_fraction_value` with a ten-second test timeout.
 The baseline passed; both XOR mutations were MISSED and the division mutation
 was TIMEOUT, as predicted. All three new tests pass in 0.00 seconds on the
 unmutated code, and focused clippy and formatting checks pass.
+
+The first requested full 74-mutant command passed its unmutated baseline
+(8 seconds build, 146 seconds tests) and selected an automatic 731-second
+per-mutant timeout. It was interrupted at a 240-second command bound before
+reporting any mutant outcome; this does not establish full-file coverage.
