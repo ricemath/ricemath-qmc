@@ -211,7 +211,7 @@ func weightedProperties[T Float](t *testing.T, c []string, p, w []T, dim int, y,
 	centered := c[0] == "weighted_centered_discrepancy_squared"
 	increased := append([]T(nil), w...)
 	increased[0]++
-	if v, _ := run(p, dim, increased); !(toF64(v) >= y-4*bound) {
+	if v, err := run(p, dim, increased); err != nil || !(toF64(v) >= y-4*bound) {
 		t.Errorf("%v: monotone in the first weight", c)
 	}
 	allOne := true
@@ -219,7 +219,7 @@ func weightedProperties[T Float](t *testing.T, c []string, p, w []T, dim int, y,
 		allOne = allOne && g == 1
 	}
 	if allOne && centered {
-		if v, _ := CenteredDiscrepancySquared(p, dim); !(math.Abs(y-toF64(v)) <= 4*bound) {
+		if v, err := CenteredDiscrepancySquared(p, dim); err != nil || !(math.Abs(y-toF64(v)) <= 4*bound) {
 			t.Errorf("%v: unit weights", c)
 		}
 	}
@@ -230,14 +230,18 @@ func weightedProperties[T Float](t *testing.T, c []string, p, w []T, dim int, y,
 	projected := make([]T, dim)
 	projected[0] = w[0]
 	var d T
+	var err error
 	if centered {
-		d, _ = CenteredDiscrepancySquared(first, 1)
+		d, err = CenteredDiscrepancySquared(first, 1)
 	} else {
-		d, _ = L2StarDiscrepancySquared(first, 1)
+		d, err = L2StarDiscrepancySquared(first, 1)
+	}
+	if err != nil {
+		t.Fatal(err)
 	}
 	want := toF64(d) * toF64(w[0])
 	tolerance := 256 * eps[T]() * (1 + toF64(w[0]))
-	if v, _ := run(p, dim, projected); !(math.Abs(toF64(v)-want) <= tolerance) {
+	if v, err := run(p, dim, projected); err != nil || !(math.Abs(toF64(v)-want) <= tolerance) {
 		t.Errorf("%v: projection", c)
 	}
 }
@@ -329,7 +333,10 @@ func replaySymmetricUnanchored[T Float](t *testing.T, file string) {
 			for i, x := range p {
 				reflected[i] = 1 - x
 			}
-			z, _ := run(reflected, dim)
+			z, err := run(reflected, dim)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if !(math.Abs(toF64(y)-toF64(z)) <= 2*bound) {
 				t.Errorf("reflection: %v: %v vs %v", c, y, z)
 			}
@@ -422,7 +429,10 @@ func replayStar[T Float](t *testing.T, file, set string) {
 		if err != nil || work[len(p)] != 1 || !(math.Abs(toF64(d)-o) <= bound) {
 			t.Errorf("%v: %v %v", c, d, err)
 		}
-		l2, _ := L2StarDiscrepancySquared(p, dim)
+		l2, err := L2StarDiscrepancySquared(p, dim)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if !(toF64(d)*toF64(d)+bound >= toF64(l2)) {
 			t.Errorf("%v: star below the L2 star", c)
 		}
