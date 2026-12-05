@@ -6,3 +6,4 @@ The focused C integration test passed in 0.00 seconds; formatting passed, and th
 Focused Clippy passed; the mutation baseline passed (3 seconds build, 51 seconds tests), and the full gate is progressing.
 Workspace Clippy and C lint passed; the gate has reached workspace tests. A transient sandbox quota error blocked one attempted note append.
 The focused test and equivalence documentation are complete; monitoring the complete workspace test and mutation runs without changing production code.
+Both long-running verification commands are still active; no source changes or additional tests are needed for the two equivalent mutations.
