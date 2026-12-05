@@ -7,7 +7,7 @@ The regression suite is `tests/mutants_3_discrepancy_lattice.rs`, plus a private
 |---|---|---|
 | `discrepancy.rs:495`, `star_discrepancy_1d` | `<` to `<=` | At equality the gap is zero, and either sign of zero leaves the positive final discrepancy unchanged. |
 | `discrepancy.rs:496`, `star_discrepancy_1d` | `>` to `>=` | Assigning an equal absolute gap leaves the maximum unchanged. |
-| `discrepancy.rs:566`, `star_discrepancy_2d` | `>` to `>=` | Assigning an equal gap leaves the positive maximum unchanged (the closed box of a point attaining both coordinate maxima has positive excess unless both maxima are one, when an open boundary box has positive excess). |
+| `discrepancy.rs:566`, `star_discrepancy_2d` | `>` to `>=` | Equal nonzero gaps have the same bits, and the final (1, 1) box supplies positive-zero or positive gaps that normalize any zero-sign tie. |
 | `discrepancy.rs:589`, `sort_coordinates` | `>` to `<` | After the first branch the comparator still returns Less exactly when `a < b`, and Rust's unstable sort consumes only that predicate. |
 | `discrepancy.rs:589`, `sort_coordinates` | `>` to `==` | Changing Greater to Equal or Equal to Greater does not change the Less predicate consumed by Rust's unstable sort. |
 | `discrepancy.rs:589`, `sort_coordinates` | `>` to `>=` | Equality returns Greater instead of Equal, leaving the Less predicate consumed by Rust's unstable sort unchanged. |
