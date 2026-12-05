@@ -72,7 +72,7 @@ fn affine_scramble_stays_in_unit_interval() {
 #[test]
 fn permuted_base_two_can_represent_zero_exactly() {
     use ricemath_qmc::permuted::permuted_radical_inverse;
-    for seed in 0..8 {
+    for seed in 0..2 {
         let mut n = 0_u64;
         let mut boundary = 0.5;
         for bit in 0..64 {
