@@ -110,3 +110,79 @@ fn midpoints_and_single_point() {
     let d = star_discrepancy_2d(&[0.5, 0.5], &mut [0.0; 2]).unwrap();
     assert!((d - 3.0 / 4.0).abs() < f64::EPSILON);
 }
+
+/// Given the largest replay inputs, when their discrepancies are computed, then
+/// each Hammersley and lattice calculation finishes within five seconds.
+#[test]
+fn largest_cross_replay_inputs_finish_promptly() {
+    for set in ["hammersley", "lattice"] {
+        let p = points::<f64>(set, 128, 2);
+        let mut work = vec![0.0; p.len()];
+        let start = std::time::Instant::now();
+        let result = star_discrepancy_2d(&p, &mut work).unwrap();
+        assert!(
+            start.elapsed() < core::time::Duration::from_secs(5),
+            "{set}"
+        );
+        assert!(result.is_finite());
+    }
+}
+
+fn brute_force_2d<T: Float>(points: &[T]) -> T {
+    let count = T::from_u64(u64::try_from(points.len() / 2).unwrap());
+    let mut largest = T::ZERO;
+    for a in points.iter().step_by(2).copied().chain([T::ONE]) {
+        for b in points.iter().skip(1).step_by(2).copied().chain([T::ONE]) {
+            let mut open = 0;
+            let mut closed = 0;
+            for p in points.chunks_exact(2) {
+                open += u64::from(p[0] < a && p[1] < b);
+                closed += u64::from(p[0] <= a && p[1] <= b);
+            }
+            let volume = a * b;
+            for gap in [
+                T::from_u64(closed) / count - volume,
+                volume - T::from_u64(open) / count,
+            ] {
+                if gap > largest {
+                    largest = gap;
+                }
+            }
+        }
+    }
+    largest
+}
+
+/// Given tied coordinates, boundary points and both signed zeros, when counting
+/// rectangles by sorted prefixes, then the result retains the brute-force bits.
+#[test]
+fn prefix_counts_preserve_brute_force_bits() {
+    fn check<T: Float>() {
+        for set in ["hammersley", "lattice", "halton", "sobol", "equal", "zero"] {
+            for n in 1..=12 {
+                let mut p = points::<T>(set, n, 2);
+                p.extend([T::ZERO, T::ONE, T::ONE, T::ZERO]);
+                p.extend([T::from_f64(-0.0), T::HALF, T::HALF, T::ONE]);
+                let original = p.clone();
+                let mut work = vec![T::ONE; p.len() + 2];
+                let actual = star_discrepancy_2d(&p, &mut work).unwrap();
+                assert_eq!(
+                    actual.to_f64().to_bits(),
+                    brute_force_2d(&p).to_f64().to_bits()
+                );
+                assert_eq!(work[p.len()..], [T::ONE; 2]);
+                assert_eq!(p, original);
+                p.reverse();
+                assert_eq!(
+                    star_discrepancy_2d(&p, &mut work)
+                        .unwrap()
+                        .to_f64()
+                        .to_bits(),
+                    brute_force_2d(&p).to_f64().to_bits()
+                );
+            }
+        }
+    }
+    check::<f32>();
+    check::<f64>();
+}
