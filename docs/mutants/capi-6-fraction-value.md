@@ -20,3 +20,12 @@ The existing unit test `tests::copy_text_empty_and_short_zeroed_buffers`
 reaches this case with `"é"` and a two-byte zeroed output buffer.
 The real decrement reaches a character boundary in at most three iterations
 because UTF-8 characters have at most four bytes. Production code is unchanged.
+
+## Validation
+
+The first full cargo-mutants 27.1.0 pass tested 74 mutations: 19 caught,
+54 unviable, one timeout, and no MISSED results (exit status 3).
+Unviable results establish no coverage; equivalence of the two listed joins
+rests on the disjoint-bit proofs above.
+The focused integration test passed in 0.00 seconds, as did formatting and
+focused Clippy with warnings denied.

@@ -10,3 +10,4 @@ Both long-running verification commands are still active; no source changes or a
 Workspace unit and early integration tests passed; the mutation runner has not yet emitted final MISSED or TIMEOUT lines.
 The workspace suite continues to pass, including core boundary and fixture tests; waiting for the mutation summary and later gate stages.
 First mutation pass finished: 74 tested, 19 caught, 54 unviable, one copy_text timeout, no MISSED; coverage conclusions for unviable mutations remain limited.
+Started the required second full mutation pass and recorded the first pass without treating unviable results as killed mutants; workspace C API tests pass so far.
