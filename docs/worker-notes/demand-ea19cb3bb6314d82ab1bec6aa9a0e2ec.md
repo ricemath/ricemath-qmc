@@ -2,3 +2,5 @@ I will inspect the fraction-value and text-copy helpers under the repository sou
 I will add tests for observable faults and document mutants that are equivalent.
 I will keep production code unchanged and run focused tests followed by the project gate.
 The two fraction mutations have disjoint operands and are equivalent; added the proof and a C/core boundary test, and identified the unbounded mutated text-copy loop.
+The focused C integration test passed in 0.00 seconds; formatting passed, and the complete gate and mutation audit are running.
+Focused Clippy passed; the mutation baseline passed (3 seconds build, 51 seconds tests), and the full gate is progressing.
