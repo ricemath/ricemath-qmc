@@ -112,10 +112,10 @@ fn midpoints_and_single_point() {
 }
 
 /// Given the largest replay inputs, when their discrepancies are computed, then
-/// each Hammersley and lattice calculation finishes within five seconds.
+/// each calculation, including equal and Halton, finishes within five seconds.
 #[test]
 fn largest_cross_replay_inputs_finish_promptly() {
-    for set in ["hammersley", "lattice"] {
+    for set in ["hammersley", "lattice", "equal", "halton"] {
         let p = points::<f64>(set, 128, 2);
         let mut work = vec![0.0; p.len()];
         let start = std::time::Instant::now();
@@ -185,4 +185,18 @@ fn prefix_counts_preserve_brute_force_bits() {
     }
     check::<f32>();
     check::<f64>();
+}
+
+/// Given many repeated x boundaries, when their strips are evaluated, then
+/// the result keeps the brute-force bits without repeating the same strip work.
+#[test]
+fn repeated_x_boundaries_finish_promptly() {
+    let small = [0.5_f64, 0.0, 0.5, 0.5, 0.5, 1.0];
+    let expected = brute_force_2d(&small).to_bits();
+    let points = small.repeat(4096);
+    let mut work = vec![0.0; points.len()];
+    let start = std::time::Instant::now();
+    let actual = star_discrepancy_2d(&points, &mut work).unwrap();
+    assert!(start.elapsed() < core::time::Duration::from_secs(5));
+    assert_eq!(actual.to_bits(), expected);
 }

@@ -506,13 +506,14 @@ pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
 /// y-coordinate grid plus `{1}`, returns the maximum of
 /// `closed(a,b)/n - a*b` and `a*b - open(a,b)/n`. Closed counts both coordinates
 /// with `<=`; open uses `<`. For each x boundary, the first `2n` work slots
-/// hold sorted y coordinates for the open and closed x strips. Sorted ranks
-/// count their y prefixes. Work is O(n^2 log n), with no allocation.
+/// hold sorted y coordinates for the open and closed x strips. Each distinct
+/// x boundary extends the strips by sorted insertion; sorted ranks count their
+/// y prefixes. Work is O(n^2), with no allocation.
 ///
 /// # Usage
 ///
 /// Pass interleaved `(x, y)` points and a work slice of at least `2n` slots.
-/// Use it for small point sets; the cost is O(n^2 log n).
+/// Use it for small point sets; the cost is O(n^2).
 ///
 /// # Errors
 ///
@@ -538,42 +539,42 @@ pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
     let (open_ys, closed_ys) = work.split_at_mut(n);
     let count = T::from_u64(n as u64);
     let mut largest = T::ZERO;
-    // The maximum is independent of candidate order. Keep every original boundary,
-    // including duplicates and 1, and keep the arithmetic for each box unchanged.
-    for a in points
+    // Sweep distinct x boundaries in increasing order. Each y is inserted once;
+    // the previous closed strip becomes the next open strip, including all ties.
+    let mut a = points
         .iter()
         .step_by(2)
         .copied()
-        .chain(core::iter::once(T::ONE))
-    {
-        let (mut open_len, mut closed_len) = (0, 0);
-        let mut open_slots = open_ys.iter_mut();
-        let mut closed_slots = closed_ys.iter_mut();
+        .fold(T::ONE, |a, x| if x < a { x } else { a });
+    let (mut open_len, mut closed_len) = (0, 0);
+    loop {
+        let mut next = T::ONE;
         for p in points.chunks_exact(2) {
             if let [x, y] = p {
-                // Each strip contains at most n points, so its n slots suffice.
-                if *x < a {
-                    if let Some(slot) = open_slots.next() {
+                if *x == a {
+                    // Validation guarantees at most n insertions in n slots.
+                    let (sorted, rest) = closed_ys.split_at_mut(closed_len);
+                    let rank = sorted.partition_point(|v| *v <= *y);
+                    if let Some(slot) = rest.first_mut() {
                         *slot = *y;
-                        open_len += 1;
                     }
-                }
-                if *x <= a {
-                    if let Some(slot) = closed_slots.next() {
-                        *slot = *y;
-                        closed_len += 1;
+                    closed_len += 1;
+                    if let Some(prefix) = closed_ys.get_mut(..closed_len) {
+                        if let Some(tail) = prefix.get_mut(rank..) {
+                            tail.rotate_right(1);
+                        }
                     }
+                } else if *x > a && *x < next {
+                    next = *x;
                 }
             }
         }
-        let (open_ys, _) = open_ys.split_at_mut(open_len);
-        let (closed_ys, _) = closed_ys.split_at_mut(closed_len);
-        sort_coordinates(open_ys);
-        sort_coordinates(closed_ys);
+        let (open_strip, _) = open_ys.split_at(open_len);
+        let (closed_strip, _) = closed_ys.split_at(closed_len);
         // Between successive strip coordinates the count is constant. The closed
         // gap is largest at the left endpoint; the open gap at the right endpoint.
         // Thus only strip coordinates and 1 can maximize either gap on the full grid.
-        let mut closed = closed_ys.iter().enumerate().peekable();
+        let mut closed = closed_strip.iter().enumerate().peekable();
         while let Some((i, &b)) = closed.next() {
             if closed.peek().is_some_and(|(_, next)| **next == b) {
                 continue;
@@ -585,7 +586,7 @@ pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
             }
         }
         let mut previous = None;
-        for (i, &b) in open_ys.iter().enumerate() {
+        for (i, &b) in open_strip.iter().enumerate() {
             if previous == Some(b) {
                 continue;
             }
@@ -596,7 +597,7 @@ pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
                 largest = gap;
             }
         }
-        let open = open_ys.partition_point(|y| *y < T::ONE) as u64;
+        let open = open_strip.partition_point(|y| *y < T::ONE) as u64;
         let volume = a * T::ONE;
         for gap in [
             T::from_u64(closed_len as u64) / count - volume,
@@ -606,6 +607,12 @@ pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
                 largest = gap;
             }
         }
+        if a == T::ONE {
+            break;
+        }
+        open_ys.copy_from_slice(closed_ys);
+        open_len = closed_len;
+        a = next;
     }
     Ok(largest)
 }
