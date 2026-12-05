@@ -18,3 +18,10 @@ characters truncated to the 31-byte field capacity start inside a character
 and loop forever. The new `detail_truncates_four_byte_characters_and_preserves_final_nul`
 test exercises this path via `fault_of(...).detail()`. Production code is unchanged;
 there is no defect in the original loop.
+
+Validation with cargo-mutants 27.1.0 selected the three listed mutations using
+`--re 'replace [|] with \^ in fraction_value|replace -= with /= in copy_text'`
+and ran `--test mutants_5_fraction_value` with a ten-second test timeout.
+The baseline passed; both XOR mutations were MISSED and the division mutation
+was TIMEOUT, as predicted. All three new tests pass in 0.00 seconds on the
+unmutated code, and focused clippy and formatting checks pass.
