@@ -547,20 +547,27 @@ pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
         .chain(core::iter::once(T::ONE))
     {
         let (mut open_len, mut closed_len) = (0, 0);
+        let mut open_slots = open_ys.iter_mut();
+        let mut closed_slots = closed_ys.iter_mut();
         for p in points.chunks_exact(2) {
             if let [x, y] = p {
+                // Each strip contains at most n points, so its n slots suffice.
                 if *x < a {
-                    open_ys[open_len] = *y;
-                    open_len += 1;
+                    if let Some(slot) = open_slots.next() {
+                        *slot = *y;
+                        open_len += 1;
+                    }
                 }
                 if *x <= a {
-                    closed_ys[closed_len] = *y;
-                    closed_len += 1;
+                    if let Some(slot) = closed_slots.next() {
+                        *slot = *y;
+                        closed_len += 1;
+                    }
                 }
             }
         }
-        let open_ys = &mut open_ys[..open_len];
-        let closed_ys = &mut closed_ys[..closed_len];
+        let (open_ys, _) = open_ys.split_at_mut(open_len);
+        let (closed_ys, _) = closed_ys.split_at_mut(closed_len);
         sort_coordinates(open_ys);
         sort_coordinates(closed_ys);
         for b in points
