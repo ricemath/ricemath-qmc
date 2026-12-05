@@ -224,7 +224,7 @@ function precision(exports, functionNames, callExport) {
       return run(entry, args);
     },
   };
-  for (const entry of TABLE) object[entry.member] = (...args) => run(entry, args);
+  for (const entry of TABLE) object[entry.member] = /** @param {...unknown} args */ (...args) => run(entry, args);
   return Object.freeze(object);
 }
 
