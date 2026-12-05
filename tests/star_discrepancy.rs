@@ -120,7 +120,10 @@ fn largest_cross_replay_inputs_finish_promptly() {
         let mut work = vec![0.0; p.len()];
         let start = std::time::Instant::now();
         let result = star_discrepancy_2d(&p, &mut work).unwrap();
-        assert!(start.elapsed() < core::time::Duration::from_secs(5), "{set}");
+        assert!(
+            start.elapsed() < core::time::Duration::from_secs(5),
+            "{set}"
+        );
         assert!(result.is_finite());
     }
 }
