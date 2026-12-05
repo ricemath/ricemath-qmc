@@ -1,0 +1,20 @@
+Previously not caught: 2; killed by this row: 0; equivalent: 2.
+
+| Location | Mutation | Reason |
+|---|---|---|
+| `capi/src/lib.rs:201`, column 30, `fraction_value` numerator | `\|` to `^` | The widened `num_lo: u64` occupies only bits 0–63 and `u128::from(num_hi) << 64` occupies only bits 64–127, so the operands have no common set bit and OR equals XOR for every input. |
+| `capi/src/lib.rs:202`, column 30, `fraction_value` denominator | `\|` to `^` | The widened `den_lo: u64` occupies only bits 0–63 and `u128::from(den_hi) << 64` occupies only bits 64–127, so the operands have no common set bit and OR equals XOR for every input. |
+
+No test can kill these equivalent mutants. The new integration tests compare
+exported exact fractions against the core at every index-bit boundary, check
+four-byte UTF-8 truncation and terminators in error details, and check every
+exported error kind and name with argument bits present.
+
+The TIMEOUT mutation at `capi/src/lib.rs:125`, column 13, `copy_text`, changes
+`len -= 1` to `len /= 1`. The original loop decreases a nonnegative byte index
+until it reaches a UTF-8 boundary, with zero always a boundary. The mutant
+leaves the index unchanged and has no loop limit: for example, eight four-byte
+characters truncated to the 31-byte field capacity start inside a character
+and loop forever. The new `detail_truncates_four_byte_characters_and_preserves_final_nul`
+test exercises this path via `fault_of(...).detail()`. Production code is unchanged;
+there is no defect in the original loop.
