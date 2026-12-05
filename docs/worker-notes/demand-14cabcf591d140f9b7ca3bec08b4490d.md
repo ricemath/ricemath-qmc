@@ -10,3 +10,4 @@ All 28 focused tests passed. The existing reusable-table test took 65 seconds in
 The optimized sweep found the same 89 candidates and uses a separate target output directory because the interrupted run retained its output lock. The full gate is running workspace tests after passing the lint checks.
 Both long-running checks are still active; the gate has entered workspace test execution and no failing test has been reported. Awaiting mutation baseline results before deciding whether the survivor table needs additional entries.
 The gate remains in pre-existing CBC oracle tests (one exceeds 60 seconds); the optimized mutation baseline has not completed yet. I am checking available mutation test-selection controls in case the whole-suite baseline exceeds the session budget.
+- 2026-12-05T08:53:28Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: docs/mutants/4-sobol.md, docs/worker-notes/demand-14cabcf591d140f9b7ca3bec08b4490d.md.
