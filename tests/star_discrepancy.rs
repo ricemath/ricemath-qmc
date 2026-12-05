@@ -110,3 +110,17 @@ fn midpoints_and_single_point() {
     let d = star_discrepancy_2d(&[0.5, 0.5], &mut [0.0; 2]).unwrap();
     assert!((d - 3.0 / 4.0).abs() < f64::EPSILON);
 }
+
+/// Given the largest replay inputs, when their discrepancies are computed, then
+/// each Hammersley and lattice calculation finishes within five seconds.
+#[test]
+fn largest_cross_replay_inputs_finish_promptly() {
+    for set in ["hammersley", "lattice"] {
+        let p = points::<f64>(set, 128, 2);
+        let mut work = vec![0.0; p.len()];
+        let start = std::time::Instant::now();
+        let result = star_discrepancy_2d(&p, &mut work).unwrap();
+        assert!(start.elapsed() < std::time::Duration::from_secs(5), "{set}");
+        assert!(result.is_finite());
+    }
+}
