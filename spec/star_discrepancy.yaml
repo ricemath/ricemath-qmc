@@ -9,7 +9,7 @@ signatures: |
 summary: "Star discrepancy (supremum norm), exact over the coordinate grid in dimensions one and two"
 fixture: ../data/star.tsv star_discrepancy_2d
 formula: "1-D: 1/(2n) + max_i |x_(i) - (2i-1)/(2n)|; 2-D: max_{a,b} max(closed(a,b)/n-a*b, a*b-open(a,b)/n), grid coordinates plus 1"
-range_note: "Nonempty points in [0,1], no NaN; 2-D interleaved with even length; work at least points.len(); validate points before work. O(n log n) in 1-D, O(n^3) in 2-D; no allocation."
+range_note: "Nonempty points in [0,1], no NaN; 2-D interleaved with even length; work at least points.len(); validate points before work. O(n log n) in 1-D, O(n^2 log n) in 2-D; no allocation."
 notes: "Owner correction: closed uses <= in both coordinates, open uses < in both coordinates. The initial task reversed these counts; the corrected formula gives 3/4 for the single point (1/2,1/2). Both oracle and float mirrors use the correction."
 citations:
   - source: "The definitions supplied for this row; no external source text read"
