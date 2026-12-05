@@ -31,3 +31,7 @@ of tests) before interruption because its automatic per-mutant timeout was
 1,728 seconds. A full rerun with optimized test builds and a 120-second bound
 timed out in its unmutated baseline, before testing any mutation. Consequently,
 these runs do not establish the outcome of all 74 mutations.
+
+The gate passed workspace and no_std tests, lint checks, C checks, Go race tests
+and cross builds, and WebAssembly replay. It was interrupted at the session
+limit during the final Perl tests; `GATE GREEN` was not observed.
