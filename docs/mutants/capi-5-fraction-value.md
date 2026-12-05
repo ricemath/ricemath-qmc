@@ -43,3 +43,7 @@ A final optimized full run also passed its baseline (79 seconds build,
 40 seconds tests). It was stopped to reserve CPU and session time for the
 required gate after 17 completed outcomes (14 caught, three unviable,
 zero missed). It adds no full-file coverage claim.
+
+`nice -n 10 tools/gate.sh` exited 0 with final line `GATE GREEN`.
+Its workspace run passed all three new tests in 0.00 seconds; no production
+source, fixtures, dependency declarations or existing tests were changed.
