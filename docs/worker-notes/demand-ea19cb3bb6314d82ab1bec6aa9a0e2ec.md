@@ -4,3 +4,4 @@ I will keep production code unchanged and run focused tests followed by the proj
 The two fraction mutations have disjoint operands and are equivalent; added the proof and a C/core boundary test, and identified the unbounded mutated text-copy loop.
 The focused C integration test passed in 0.00 seconds; formatting passed, and the complete gate and mutation audit are running.
 Focused Clippy passed; the mutation baseline passed (3 seconds build, 51 seconds tests), and the full gate is progressing.
+Workspace Clippy and C lint passed; the gate has reached workspace tests. A transient sandbox quota error blocked one attempted note append.
