@@ -23,3 +23,4 @@ The focused mutation baseline passed (208 seconds build, 22 seconds tests), and 
 The mutation sweep has begun recording caught mutants in its structured outcomes; no missed mutation has been reported yet. The gate continues through existing star-discrepancy regressions without a failure.
 - 2026-12-05T09:03:13Z launcher: no commit for 60 s; 921 s elapsed. Files changed so far: docs/mutants/4-sobol.md, docs/worker-notes/demand-14cabcf591d140f9b7ca3bec08b4490d.md.
 More existing star-discrepancy tests passed in the gate; the mutation sweep has caught its completed trials so far and has not reported an additional survivor. Continuing both checks without source edits.
+- 2026-12-05T09:04:47Z launcher: no commit for 61 s; 1014 s elapsed. Files changed so far: docs/mutants/4-sobol.md, docs/worker-notes/demand-14cabcf591d140f9b7ca3bec08b4490d.md.
