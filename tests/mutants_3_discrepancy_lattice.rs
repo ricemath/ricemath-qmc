@@ -103,7 +103,7 @@ fn star_work_preserves_two_equal_zero_bits() {
 #[test]
 fn cbc_keeps_earlier_candidate_at_tolerance_boundary() {
     use ricemath_qmc::lattice::cbc_generator;
-    let weights = [1161.0_f64 / 72057594037927936.0, 1.0];
+    let weights = [1161.0_f64 / f64::from_bits((1023 + 56) << 52), 1.0];
     let mut vector = [0; 2];
     let mut work = [0.0; 13];
     cbc_generator(13, &weights, &mut vector, &mut work).unwrap();
