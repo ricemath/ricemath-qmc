@@ -52,3 +52,33 @@ fn lattice_criterion_reduces_generator_modulo_point_count() {
         assert_eq!(lattice_criterion(2, &[g], &[1.0_f32]).unwrap(), 0.25);
     }
 }
+
+/// Given the affine base-2 map, every result is in its declared unit interval.
+#[test]
+fn affine_scramble_stays_in_unit_interval() {
+    for seed in 0..8 {
+        for n in [0, 1, u64::MAX] {
+            let value = ricemath_qmc::scrambled_radical_inverse::<f64>(n, 2, seed).unwrap();
+            assert!((0.0..1.0).contains(&value));
+        }
+    }
+}
+
+/// Given independent binary digit permutations, choose the input in the first
+/// half of each successive stratum; after 64 choices its exact output is zero.
+#[test]
+fn permuted_base_two_can_represent_zero_exactly() {
+    use ricemath_qmc::permuted::permuted_radical_inverse;
+    for seed in 0..8 {
+        let mut n = 0_u64;
+        let mut boundary = 0.5;
+        for bit in 0..64 {
+            if permuted_radical_inverse::<f64>(n, 2, seed).unwrap() >= boundary {
+                n ^= 1_u64 << bit;
+            }
+            boundary *= 0.5;
+        }
+        assert_eq!(permuted_radical_inverse::<f64>(n, 2, seed).unwrap(), 0.0);
+        assert_eq!(permuted_radical_inverse::<f32>(n, 2, seed).unwrap(), 0.0);
+    }
+}
