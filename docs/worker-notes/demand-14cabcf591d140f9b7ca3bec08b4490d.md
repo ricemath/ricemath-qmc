@@ -41,3 +41,4 @@ All three reported coordinate timeouts reproduced; current focused totals are 44
 Checked whitespace and confirmed src/sobol.rs has no working-tree diff; only the audit and required worker notes are changed. Awaiting the remaining mutation trials and completion of the optimized gate.
 The reported interlace OR-to-XOR survivor reproduced exactly and is covered by the equivalence proof. At the previous checkpoint, 54 of 89 trials had completed: 50 caught, one equivalent survivor, and the three known timeouts.
 - 2026-12-05T09:18:46Z launcher: no commit for 60 s; 1853 s elapsed. Files changed so far: docs/mutants/4-sobol.md, docs/worker-notes/demand-14cabcf591d140f9b7ca3bec08b4490d.md.
+The focused sweep reached 59 completed trials at the last checkpoint with exactly the expected equivalent survivor and three timeout cases. The full optimized gate remains in its workspace compilation stage; no source edits or failing checks have appeared.
