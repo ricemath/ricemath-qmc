@@ -22,3 +22,23 @@ All three reported mutations are on line 63:
 
 These are failures of progress introduced by mutation, not defects in the
 original loop; no production fix is made in this tests-only row.
+
+## Validation method
+
+The 28 existing tests in the ordinary, interlaced, reusable-table, Owen and LMS
+Sobol integration suites passed in the default test profile.
+The full-package optimized mutation baseline also passed.
+
+Mutation workers are limited to two by the repository CPU rule.
+To avoid repeating unrelated expensive discrepancy and CBC tests for each
+mutation, the source-wide sweep uses optimized tests and the five Sobol suites:
+
+```sh
+CARGO_NET_OFFLINE=true CARGO_PROFILE_TEST_OPT_LEVEL=2 nice -n 10 \
+  cargo mutants -p ricemath-qmc -f src/sobol.rs --no-shuffle -j 2 \
+  -o target/mutants-sobol-focused -- --test sobol --test interlaced_sobol \
+  --test sobol_table --test owen_sobol --test lms_sobol
+```
+
+The full project gate uses `CARGO_PROFILE_TEST_OPT_LEVEL=2 nice -n 10 tools/gate.sh`
+with every gate step and its original test selection retained.
