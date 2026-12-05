@@ -213,7 +213,7 @@ mod tests {
                 exact.to_bits() + 1
             );
         }
-        for power in 53..64 {
+        for power in 53_u32..64 {
             let center = 1_u64 << power;
             let exact = f64::from_bits((u64::from(power) + 1023) << 52);
             let half = 1_u64 << (power - 53);
@@ -272,7 +272,7 @@ mod tests {
         for value in [f64::INFINITY, f64::NEG_INFINITY, f64::MAX, -f64::MAX] {
             let result = <f32 as Float>::from_f64(value);
             assert!(!Float::is_finite(result));
-            assert_eq!(result.to_bits() >> 31 != 0, value.is_sign_negative());
+            assert_eq!(result.to_bits() >> 31 != 0, value.to_bits() >> 63 != 0);
         }
         assert!(Float::is_nan(<f32 as Float>::from_f64(f64::NAN)));
     }
