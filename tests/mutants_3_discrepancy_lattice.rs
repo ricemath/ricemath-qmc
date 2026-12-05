@@ -109,3 +109,12 @@ fn cbc_keeps_earlier_candidate_at_tolerance_boundary() {
     cbc_generator(11, &weights, &mut vector, &mut work).unwrap();
     assert_eq!(vector, [1, 2]);
 }
+
+/// Given a lattice coordinate and shift summing exactly to one, modulo one
+/// returns positive zero rather than the unreduced numerator at the boundary.
+#[test]
+fn shifted_lattice_exact_wrap_returns_zero() {
+    let mut out = [1.0_f64];
+    ricemath_qmc::shifted_lattice_point(1, 2, &[1], &[0.5], &mut out).unwrap();
+    assert_eq!(out.map(f64::to_bits), [0.0_f64.to_bits()]);
+}
