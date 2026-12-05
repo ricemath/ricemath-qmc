@@ -33,3 +33,5 @@ The complete gate passed with its final line GATE GREEN; the requested final gat
 - 2026-12-05T12:08:47Z launcher: no commit for 60 s; 1292 s elapsed. Files changed so far: capi/tests/mutants_6_fraction_value.rs, docs/mutants/capi-6-fraction-value.md, docs/worker-notes/demand-ea19cb3bb6314d82ab1bec6aa9a0e2ec.md.
 Final gate monitoring: the first complete gate is green, the repeated workspace tests pass, and a base comparison confirms no C production-source changes.
 Final gate monitoring: the first complete gate is green, the repeated workspace tests pass, and a base comparison confirms no C production-source changes.
+Final gate monitoring: the first complete gate is green, the repeated workspace tests pass, and a base comparison confirms no C production-source changes.
+Finished: the final gate after the second mutation pass exited 0 with GATE GREEN; both equivalent survivors and the unbounded copy_text mutant are documented, and production code is unchanged.
