@@ -505,13 +505,14 @@ pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
 /// Over every `a` in the x-coordinate grid plus `{1}` and every `b` in the
 /// y-coordinate grid plus `{1}`, returns the maximum of
 /// `closed(a,b)/n - a*b` and `a*b - open(a,b)/n`. Closed counts both coordinates
-/// with `<=`; open uses `<`. The first `2n` work slots hold sorted x and y
-/// coordinates. Work is O(n^3), with no allocation.
+/// with `<=`; open uses `<`. For each x boundary, the first `2n` work slots
+/// hold sorted y coordinates for the open and closed x strips. Binary searches
+/// count their y prefixes. Work is O(n^2 log n), with no allocation.
 ///
 /// # Usage
 ///
 /// Pass interleaved `(x, y)` points and a work slice of at least `2n` slots.
-/// Use it for small point sets only, because the cost grows with n cubed.
+/// Use it for small point sets; the cost is O(n^2 log n).
 ///
 /// # Errors
 ///
@@ -534,30 +535,43 @@ pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
 pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, Error> {
     let n = point_count(points, 2)?;
     let work = star_work(work, points.len())?;
-    let (xs, ys) = work.split_at_mut(n);
-    for ((x, y), p) in xs.iter_mut().zip(ys.iter_mut()).zip(points.chunks_exact(2)) {
-        if let [a, b] = p {
-            *x = *a;
-            *y = *b;
-        }
-    }
-    sort_coordinates(xs);
-    sort_coordinates(ys);
+    let (open_ys, closed_ys) = work.split_at_mut(n);
     let count = T::from_u64(n as u64);
     let mut largest = T::ZERO;
-    for &a in xs.iter().chain(core::iter::once(&T::ONE)) {
-        for &b in ys.iter().chain(core::iter::once(&T::ONE)) {
-            let (mut open, mut closed) = (0_u64, 0_u64);
-            for p in points.chunks_exact(2) {
-                if let [x, y] = p {
-                    if *x < a && *y < b {
-                        open += 1;
-                    }
-                    if *x <= a && *y <= b {
-                        closed += 1;
-                    }
+    // The maximum is independent of candidate order. Keep every original boundary,
+    // including duplicates and 1, and keep the arithmetic for each box unchanged.
+    for a in points
+        .iter()
+        .step_by(2)
+        .copied()
+        .chain(core::iter::once(T::ONE))
+    {
+        let (mut open_len, mut closed_len) = (0, 0);
+        for p in points.chunks_exact(2) {
+            if let [x, y] = p {
+                if *x < a {
+                    open_ys[open_len] = *y;
+                    open_len += 1;
+                }
+                if *x <= a {
+                    closed_ys[closed_len] = *y;
+                    closed_len += 1;
                 }
             }
+        }
+        let open_ys = &mut open_ys[..open_len];
+        let closed_ys = &mut closed_ys[..closed_len];
+        sort_coordinates(open_ys);
+        sort_coordinates(closed_ys);
+        for b in points
+            .iter()
+            .skip(1)
+            .step_by(2)
+            .copied()
+            .chain(core::iter::once(T::ONE))
+        {
+            let open = open_ys.partition_point(|y| *y < b) as u64;
+            let closed = closed_ys.partition_point(|y| *y <= b) as u64;
             let volume = a * b;
             for gap in [
                 T::from_u64(closed) / count - volume,
