@@ -506,7 +506,7 @@ pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
 /// y-coordinate grid plus `{1}`, returns the maximum of
 /// `closed(a,b)/n - a*b` and `a*b - open(a,b)/n`. Closed counts both coordinates
 /// with `<=`; open uses `<`. For each x boundary, the first `2n` work slots
-/// hold sorted y coordinates for the open and closed x strips. Binary searches
+/// hold sorted y coordinates for the open and closed x strips. Sorted ranks
 /// count their y prefixes. Work is O(n^2 log n), with no allocation.
 ///
 /// # Usage
@@ -570,23 +570,40 @@ pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
         let (closed_ys, _) = closed_ys.split_at_mut(closed_len);
         sort_coordinates(open_ys);
         sort_coordinates(closed_ys);
-        for b in points
-            .iter()
-            .skip(1)
-            .step_by(2)
-            .copied()
-            .chain(core::iter::once(T::ONE))
-        {
-            let open = open_ys.partition_point(|y| *y < b) as u64;
-            let closed = closed_ys.partition_point(|y| *y <= b) as u64;
+        // Between successive strip coordinates the count is constant. The closed
+        // gap is largest at the left endpoint; the open gap at the right endpoint.
+        // Thus only strip coordinates and 1 can maximize either gap on the full grid.
+        let mut closed = closed_ys.iter().enumerate().peekable();
+        while let Some((i, &b)) = closed.next() {
+            if closed.peek().is_some_and(|(_, next)| **next == b) {
+                continue;
+            }
             let volume = a * b;
-            for gap in [
-                T::from_u64(closed) / count - volume,
-                volume - T::from_u64(open) / count,
-            ] {
-                if gap > largest {
-                    largest = gap;
-                }
+            let gap = T::from_u64((i + 1) as u64) / count - volume;
+            if gap > largest {
+                largest = gap;
+            }
+        }
+        let mut previous = None;
+        for (i, &b) in open_ys.iter().enumerate() {
+            if previous == Some(b) {
+                continue;
+            }
+            previous = Some(b);
+            let volume = a * b;
+            let gap = volume - T::from_u64(i as u64) / count;
+            if gap > largest {
+                largest = gap;
+            }
+        }
+        let open = open_ys.partition_point(|y| *y < T::ONE) as u64;
+        let volume = a * T::ONE;
+        for gap in [
+            T::from_u64(closed_len as u64) / count - volume,
+            volume - T::from_u64(open) / count,
+        ] {
+            if gap > largest {
+                largest = gap;
             }
         }
     }
