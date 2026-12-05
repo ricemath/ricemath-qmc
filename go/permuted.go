@@ -45,9 +45,9 @@ func ScrambledHaltonPoint[T Float](n, seed uint64, out []T) error {
 	return nil
 }
 
-func radicalInverseWide(index u128, base uint32) (u128, u128, bool) {
+func radicalInverseWide(index u128, base uint32) (num, den u128, ok bool) {
 	b := uint64(base)
-	num, den := u128{}, u128{0, 1}
+	num, den = u128{}, u128{0, 1}
 	limit := u128{b, 0}
 	for index != (u128{}) {
 		qhi, rem := index.hi/b, index.hi%b
