@@ -42,3 +42,9 @@ Timeout review:
 | `lattice.rs:329`, `cbc_generator` | `/` to `*` | The candidate range changes from `1..=n_points / 2` to `1..=n_points * 2`; validation bounds n_points by 2^20, so the range is finite, although quadratic scoring can become expensive. |
 
 No production defect or newly unbounded loop was identified. Production source was not changed.
+
+Validation: cargo-mutants 27.1.0 tested the twenty listed mutations together with
+`--lib --test mutants_3_discrepancy_lattice`: seven were caught and thirteen were
+missed, exactly the thirteen equivalence rows above. The focused original-code
+suite and Clippy pass. The unrestricted campaign includes 769 mutations; its
+first unoptimized baseline took 455 seconds before testing individual mutations.
