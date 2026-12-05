@@ -38,7 +38,10 @@ fn lattice_criterion_dimension_limit() {
     let over = vec![1; MAX_DIMENSION + 1];
     assert!(matches!(
         lattice_criterion::<f64>(2, &over, &[]),
-        Err(Error::InvalidInput { name: "generator", .. })
+        Err(Error::InvalidInput {
+            name: "generator",
+            ..
+        })
     ));
 }
 
