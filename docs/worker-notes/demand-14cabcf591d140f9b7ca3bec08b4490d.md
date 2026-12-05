@@ -26,3 +26,4 @@ More existing star-discrepancy tests passed in the gate; the mutation sweep has 
 - 2026-12-05T09:04:47Z launcher: no commit for 61 s; 1014 s elapsed. Files changed so far: docs/mutants/4-sobol.md, docs/worker-notes/demand-14cabcf591d140f9b7ca3bec08b4490d.md.
 Six focused mutation trials are caught with no survivors reported; the older interrupted optimized sweep also retains completed results. The gate passed the Sobol and van der Corput star-discrepancy cases and continues.
 All eight star-discrepancy tests passed; the full gate has reached C-binding unit tests. Continuing the source-wide focused mutation sweep, with no additional survivor reported so far.
+Twenty focused mutants were caught at the previous checkpoint; no survivors or timeouts had been reported. C-binding unit and regression tests passed, and the gate is replaying C fixtures, including existing CBC cases.
