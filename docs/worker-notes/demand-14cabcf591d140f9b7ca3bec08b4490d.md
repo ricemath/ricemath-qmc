@@ -3,3 +3,5 @@ I will add tests only if a reported mutation changes observable behavior, and do
 I will inspect the timeout loops for bounds without changing production code.
 I will run focused checks and the declared gate, keeping changes within the assigned paths.
 The sole reported survivor is equivalent because the fold operands have disjoint set bits; documented the proof and nonterminating examples for all three timeout mutations. The first mutation command needed target/ created; retry is running with two workers per the CPU rule.
+The focused Sobol and interlacing fixture/property tests are passing so far; the mutation tool found 89 mutations in the current file, and the project gate has started. No new regression test is warranted for the equivalent OR/XOR change.
+Interlacing, LMS Sobol, ordinary Sobol, and Owen Sobol suites passed; reusable-table tests are still running. The gate has passed prerequisites, fixture checks, specs, documentation checks, and formatting.
