@@ -50,4 +50,5 @@ The mutation tool returned status 3 for those findings.
 The optimized gate passed all prerequisite, fixture, specification, documentation,
 formatting and lint checks, the complete std workspace tests (including C fixture
 replay and doctests), and validation-report comparison. At the last check it
-was compiling the no_std tests; its final `GATE GREEN` result is not yet verified.
+had completed the no_std build and started its tests; the remaining gate steps
+and final `GATE GREEN` result could not be verified before the session deadline.
