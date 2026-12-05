@@ -39,3 +39,4 @@ Reproduced coordinate line 63 timeouts for &= to |= and subtraction to addition 
 The latest completed sweep outcomes remain caught mutations plus the known nonterminating-loop timeouts; no missed mutation has been reported. The optimized gate continues compiling the full workspace tests.
 All three reported coordinate timeouts reproduced; current focused totals are 44 caught and 3 timeouts. Added the exact validation commands and their optimization/test-selection differences to the audit document so the runtime adjustments are reviewable.
 Checked whitespace and confirmed src/sobol.rs has no working-tree diff; only the audit and required worker notes are changed. Awaiting the remaining mutation trials and completion of the optimized gate.
+The reported interlace OR-to-XOR survivor reproduced exactly and is covered by the equivalence proof. At the previous checkpoint, 54 of 89 trials had completed: 50 caught, one equivalent survivor, and the three known timeouts.
