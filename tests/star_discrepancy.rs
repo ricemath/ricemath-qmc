@@ -124,3 +124,62 @@ fn largest_cross_replay_inputs_finish_promptly() {
         assert!(result.is_finite());
     }
 }
+
+fn brute_force_2d<T: Float>(points: &[T]) -> T {
+    let count = T::from_u64(u64::try_from(points.len() / 2).unwrap());
+    let mut largest = T::ZERO;
+    for a in points.iter().step_by(2).copied().chain([T::ONE]) {
+        for b in points.iter().skip(1).step_by(2).copied().chain([T::ONE]) {
+            let mut open = 0;
+            let mut closed = 0;
+            for p in points.chunks_exact(2) {
+                open += u64::from(p[0] < a && p[1] < b);
+                closed += u64::from(p[0] <= a && p[1] <= b);
+            }
+            let volume = a * b;
+            for gap in [
+                T::from_u64(closed) / count - volume,
+                volume - T::from_u64(open) / count,
+            ] {
+                if gap > largest {
+                    largest = gap;
+                }
+            }
+        }
+    }
+    largest
+}
+
+/// Given tied coordinates, boundary points and both signed zeros, when counting
+/// rectangles by sorted prefixes, then the result retains the brute-force bits.
+#[test]
+fn prefix_counts_preserve_brute_force_bits() {
+    fn check<T: Float>() {
+        for set in ["hammersley", "lattice", "halton", "sobol", "equal", "zero"] {
+            for n in 1..=12 {
+                let mut p = points::<T>(set, n, 2);
+                p.extend([T::ZERO, T::ONE, T::ONE, T::ZERO]);
+                p.extend([T::from_f64(-0.0), T::HALF, T::HALF, T::ONE]);
+                let original = p.clone();
+                let mut work = vec![T::ONE; p.len() + 2];
+                let actual = star_discrepancy_2d(&p, &mut work).unwrap();
+                assert_eq!(
+                    actual.to_f64().to_bits(),
+                    brute_force_2d(&p).to_f64().to_bits()
+                );
+                assert_eq!(work[p.len()..], [T::ONE; 2]);
+                assert_eq!(p, original);
+                p.reverse();
+                assert_eq!(
+                    star_discrepancy_2d(&p, &mut work)
+                        .unwrap()
+                        .to_f64()
+                        .to_bits(),
+                    brute_force_2d(&p).to_f64().to_bits()
+                );
+            }
+        }
+    }
+    check::<f32>();
+    check::<f64>();
+}
