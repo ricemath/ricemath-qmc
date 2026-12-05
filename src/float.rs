@@ -91,6 +91,7 @@ fn integer_bits(value: u64, fraction_bits: u32, bias: u32) -> u64 {
 }
 
 fn integer_f32(value: u64) -> f32 {
+    // Integer inputs have unbiased exponents at most 64, so the encoding fits u32.
     f32::from_bits(u32::try_from(integer_bits(value, 23, 127)).unwrap_or_default())
 }
 
@@ -115,9 +116,11 @@ fn narrow_f64(value: f64) -> f32 {
     } else if exponent >= 897 {
         ((exponent - 897) << 23) + rounded_shift((1_u64 << 52) | fraction, 29)
     } else {
+        // Here exponent < 897, so the shift is in 30..=926.
         let shift = u32::try_from(926 - exponent).unwrap_or_default();
         rounded_shift((1_u64 << 52) | fraction, shift)
     };
+    // The sign and magnitude occupy only the 32 bits of the target encoding.
     f32::from_bits(u32::try_from(sign | magnitude).unwrap_or_default())
 }
 
@@ -243,7 +246,7 @@ mod tests {
                 let bits = (exponent << 23) | fraction;
                 let lower = f64::from(f32::from_bits(bits));
                 let upper = f64::from(f32::from_bits(bits + 1));
-                let midpoint = (lower + upper) / 2.0;
+                let midpoint = f64::midpoint(lower, upper);
                 let even = bits + (bits & 1);
                 for sign in [1.0, -1.0] {
                     assert_eq!(
