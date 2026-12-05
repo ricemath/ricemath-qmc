@@ -20,3 +20,4 @@ The gate passed the long CBC tests and has passed the discrepancy, interlaced So
 The full gate has reached reusable Sobol-table tests with all earlier workspace tests passing. The focused mutation run is still building its baseline; there are no further edits to make until it reports survivors.
 Waiting on the existing long reusable-table regression in the gate and on the focused mutation baseline. No failed checks have been reported and the equivalence and timeout proofs are unchanged.
 The focused mutation baseline passed (208 seconds build, 22 seconds tests), and mutation trials have started. The whole-project gate passed reusable-table tests and continues to the remaining workspace suites.
+The mutation sweep has begun recording caught mutants in its structured outcomes; no missed mutation has been reported yet. The gate continues through existing star-discrepancy regressions without a failure.
