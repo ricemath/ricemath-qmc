@@ -17,3 +17,4 @@ The optimized whole-package mutation baseline passed (115 seconds build, 57 seco
 The focused mutation sweep is running with all source mutations retained, optimized tests, and two workers. The whole-package optimized baseline already passed; waiting for the default-profile project gate and focused mutation outcomes.
 - 2026-12-05T08:57:33Z launcher: no commit for 60 s; 581 s elapsed. Files changed so far: docs/mutants/4-sobol.md, docs/worker-notes/demand-14cabcf591d140f9b7ca3bec08b4490d.md.
 The gate passed the long CBC tests and has passed the discrepancy, interlaced Sobol, ordinary Sobol-related, and existing mutation regression suites so far. The full-source focused mutation sweep remains in progress.
+The full gate has reached reusable Sobol-table tests with all earlier workspace tests passing. The focused mutation run is still building its baseline; there are no further edits to make until it reports survivors.
