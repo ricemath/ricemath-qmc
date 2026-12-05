@@ -85,3 +85,27 @@ fn permuted_base_two_can_represent_zero_exactly() {
         assert_eq!(permuted_radical_inverse::<f32>(n, 2, seed).unwrap(), 0.0);
     }
 }
+
+/// Given equal signed zeros in two work slots, the comparator leaves their bits
+/// in input order; treating equality as Less swaps the observable workspace bits.
+#[test]
+fn star_work_preserves_two_equal_zero_bits() {
+    let mut work = [1.0_f64; 2];
+    assert_eq!(star_discrepancy_1d(&[-0.0, 0.0], &mut work).unwrap(), 1.0);
+    assert_eq!(
+        work.map(f64::to_bits),
+        [(-0.0_f64).to_bits(), 0.0_f64.to_bits()]
+    );
+}
+
+/// Given a CBC candidate exactly on the tolerance boundary, strict improvement
+/// keeps the earlier generator; the small dyadic weight makes that tie observable.
+#[test]
+fn cbc_keeps_earlier_candidate_at_tolerance_boundary() {
+    use ricemath_qmc::lattice::cbc_generator;
+    let weights = [10279.0_f64 / 72057594037927936.0, 1.0];
+    let mut vector = [0; 2];
+    let mut work = [0.0; 11];
+    cbc_generator(11, &weights, &mut vector, &mut work).unwrap();
+    assert_eq!(vector, [1, 2]);
+}
