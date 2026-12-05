@@ -29,3 +29,9 @@ Unviable results establish no coverage; equivalence of the two listed joins
 rests on the disjoint-bit proofs above.
 The focused integration test passed in 0.00 seconds, as did formatting and
 focused Clippy with warnings denied.
+
+The required second full pass tested 74 mutations: 2 missed, 61 caught,
+10 unviable, and one timeout (exit status 3). Its MISSED entries were exactly
+the numerator and denominator XOR mutations in the table; the timeout was
+`copy_text` changing `-=` to `/=` (608 seconds). No additional MISSED entries
+were reported. Unviable results are not counted as killed.
