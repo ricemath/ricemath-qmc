@@ -2,10 +2,6 @@
 //!
 //! Coordinates are exact integer fractions truncated to the output type (design points
 //! Q2 and Q4 of `PLAN.md`). Both functions validate inputs before changing the output.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::error::{Error, check_out_len};
 use crate::exact::truncate_ratio;
@@ -129,8 +125,12 @@ pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Resul
             reason: "must be below n_points",
         });
     }
-    out[0] = truncate_ratio(u128::from(i), u128::from(n_points));
-    for (o, &base) in out[1..].iter_mut().zip(PRIMES.iter()) {
+    let (first, tail) = out.split_first_mut().ok_or(Error::InvalidInput {
+        name: "out",
+        reason: "must be 1 to the maximum dimension",
+    })?;
+    *first = truncate_ratio(u128::from(i), u128::from(n_points));
+    for (o, &base) in tail.iter_mut().zip(PRIMES.iter()) {
         let (num, den) = digits_reversed(i, base);
         *o = truncate_ratio(num, den);
     }
