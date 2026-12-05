@@ -279,7 +279,7 @@ func termSums[T Float](points []T, dim int, f func(T) T, g func(a, b T) T) (s1, 
 // Errors: *InvalidInputError "points" (empty, NaN or a coordinate outside
 // [0, 1]), then *LengthMismatchError "work" (fewer than n slots). An error
 // leaves work unchanged.
-func StarDiscrepancy1d[T Float](points []T, work []T) (T, error) {
+func StarDiscrepancy1d[T Float](points, work []T) (T, error) {
 	count, err := pointCount(points, 1)
 	if err != nil {
 		return 0, err
@@ -317,7 +317,7 @@ func StarDiscrepancy1d[T Float](points []T, work []T) (T, error) {
 // Errors: *InvalidInputError "points" (empty, odd length, NaN or a coordinate
 // outside [0, 1]), then *LengthMismatchError "work" (fewer than 2n slots). An
 // error leaves work unchanged.
-func StarDiscrepancy2d[T Float](points []T, work []T) (T, error) {
+func StarDiscrepancy2d[T Float](points, work []T) (T, error) {
 	count, err := pointCount(points, 2)
 	if err != nil {
 		return 0, err

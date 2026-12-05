@@ -72,7 +72,7 @@ func scrambledSobolCoordinate(n uint64, j int) uint64 {
 // truncated to T, where x_j is the natural-order Sobol coordinate of n using
 // this crate's own direction numbers. Coordinates are dimensionless in [0, 1).
 // Errors: *InvalidInputError named "out" unless len(out) is 1 through 1000.
-func OwenSobolPoint[T Float](n uint64, seed uint64, out []T) error {
+func OwenSobolPoint[T Float](n, seed uint64, out []T) error {
 	if err := checkOutLen(len(out), MaxDimension); err != nil {
 		return err
 	}
@@ -87,7 +87,7 @@ func OwenSobolPoint[T Float](n uint64, seed uint64, out []T) error {
 // truncated to T, where x_j is this crate's natural-order Sobol coordinate.
 // Coordinates are dimensionless in [0, 1); the shift preserves the net property.
 // Errors: *InvalidInputError named "out" unless len(out) is 1 through 1000.
-func DigitalShiftSobolPoint[T Float](n uint64, seed uint64, out []T) error {
+func DigitalShiftSobolPoint[T Float](n, seed uint64, out []T) error {
 	if err := checkOutLen(len(out), MaxDimension); err != nil {
 		return err
 	}
@@ -117,7 +117,7 @@ func linearMatrixScramble(x, seed uint64) uint64 {
 // Each output is a fixed-point numerator in units of 2^-64; x_j is this crate's
 // natural-order Sobol coordinate. The triangular matrix preserves the net property.
 // Errors: *InvalidInputError named "out" unless len(out) is 1 through 1000.
-func LmsSobolPointU64(n uint64, seed uint64, out []uint64) error {
+func LmsSobolPointU64(n, seed uint64, out []uint64) error {
 	if err := checkOutLen(len(out), MaxDimension); err != nil {
 		return err
 	}
@@ -131,7 +131,7 @@ func LmsSobolPointU64(n uint64, seed uint64, out []uint64) error {
 // LmsSobolPoint writes LmsSobolPointU64(n, seed)/2^64 truncated to T,
 // giving dimensionless coordinates in [0, 1) with the same net property.
 // Errors: *InvalidInputError named "out" unless len(out) is 1 through 1000.
-func LmsSobolPoint[T Float](n uint64, seed uint64, out []T) error {
+func LmsSobolPoint[T Float](n, seed uint64, out []T) error {
 	if err := checkOutLen(len(out), MaxDimension); err != nil {
 		return err
 	}

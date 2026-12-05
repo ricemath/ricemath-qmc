@@ -9,7 +9,7 @@ import "math/bits"
 // This is a bijection, not a cryptographic hash.
 //
 // Errors: none; all inputs and seeds are valid.
-func OwenScrambleU64(x uint64, seed uint64) uint64 {
+func OwenScrambleU64(x, seed uint64) uint64 {
 	y := x
 	for j := uint(0); j < 64; j++ {
 		var prefix uint64
@@ -28,6 +28,6 @@ func OwenScrambleU64(x uint64, seed uint64) uint64 {
 // across the sequence; index zero need not give zero.
 //
 // Errors: none; all indices and seeds are valid.
-func OwenVanDerCorput[T Float](n uint64, seed uint64) T {
+func OwenVanDerCorput[T Float](n, seed uint64) T {
 	return unitFromFixed[T](OwenScrambleU64(bits.Reverse64(n), seed))
 }

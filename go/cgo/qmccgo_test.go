@@ -106,17 +106,33 @@ func errorKey(err error) string {
 	return err.Error()
 }
 
-func invoke[T qmc.Float](fn any, args []any) ([]T, error) {
+func invoke[T qmc.Float](t testing.TB, fn any, args []any) ([]T, error) {
+	t.Helper()
 	in := make([]reflect.Value, len(args))
 	for i, a := range args {
 		in[i] = reflect.ValueOf(a)
 	}
 	result := reflect.ValueOf(fn).Call(in)
-	err, _ := result[len(result)-1].Interface().(error)
-	if result[0].Kind() == reflect.Float32 || result[0].Kind() == reflect.Float64 {
-		return []T{result[0].Interface().(T)}, err
+	var err error
+	if value := result[len(result)-1]; !value.IsNil() {
+		var ok bool
+		err, ok = value.Interface().(error)
+		if !ok {
+			t.Fatal("function result does not implement error")
+		}
 	}
-	return args[len(args)-1].([]T), err
+	if result[0].Kind() == reflect.Float32 || result[0].Kind() == reflect.Float64 {
+		value, ok := result[0].Interface().(T)
+		if !ok {
+			t.Fatal("function result has the wrong float type")
+		}
+		return []T{value}, err
+	}
+	out, ok := args[len(args)-1].([]T)
+	if !ok {
+		t.Fatal("function output has the wrong slice type")
+	}
+	return out, err
 }
 
 func floats[T qmc.Float](s []float64) []T {
@@ -186,8 +202,8 @@ func pointReplay[T qmc.Float](t *testing.T, suffix string) {
 			t.Fatalf("missing wrapper %s", r[0]+suffix)
 		}
 		if r[6] == "0" || r[6] == "-" {
-			pure, pe = invoke[T](p[0], pointArgs[T](t, r, cases))
-			via, ce = invoke[T](p[1], pointArgs[T](t, r, cases))
+			pure, pe = invoke[T](t, p[0], pointArgs[T](t, r, cases))
+			via, ce = invoke[T](t, p[1], pointArgs[T](t, r, cases))
 		}
 		if r[11] != "-" {
 			errs++
