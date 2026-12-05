@@ -41,5 +41,5 @@ These bounded full runs do not establish full-file mutation coverage.
 
 A final optimized full run also passed its baseline (79 seconds build,
 40 seconds tests). It was stopped to reserve CPU and session time for the
-required gate after ten completed outcomes (eight caught, two unviable,
+required gate after 17 completed outcomes (14 caught, three unviable,
 zero missed). It adds no full-file coverage claim.
