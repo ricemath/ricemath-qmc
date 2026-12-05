@@ -36,3 +36,4 @@ The optimized gate passed prerequisites, fixtures, specs, formatting and all lin
 Still awaiting the remaining mutation trials and optimized full gate; all completed trials at the previous checkpoint were caught. No further test or production change is justified by the equivalent mutation.
 No new mutation outcomes at the last checkpoint (37 caught); the ongoing trials and optimized gate are still active. Waiting rather than changing the proven-equivalent code or adding a redundant test.
 Reproduced coordinate line 63 timeouts for &= to |= and subtraction to addition (113-second test limits). Both match the explicit fixed-point counterexamples already documented; the third reported timeout trial remains in progress.
+The latest completed sweep outcomes remain caught mutations plus the known nonterminating-loop timeouts; no missed mutation has been reported. The optimized gate continues compiling the full workspace tests.
