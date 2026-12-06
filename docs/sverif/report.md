@@ -50,7 +50,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D3.1 | SKIPPED | F1: module replays cover many boundary errors; complete 33-spec, both-sides matrix not established. |
 | D3.2 | SKIPPED | F1: tests/batch.rs and embedded_lattice.rs check precedence; two competing-invalid calls per spec not established. |
 | D3.3 | SKIPPED | F1: R explicitly tests Halton 0,1,1000,1001 for both types; universal point-function matrix remains unverified. |
-| D3.4 | no | F3: R verifies valid radical bases and invalid 0/1. Scrambled radical bases need not be among the first 1000 primes; spec/scrambled_radical_inverse.yaml allows prime bases. |
+| D3.4 | yes | R verifies valid radical bases and invalid 0/1; tests/permuted.rs and spec/scrambled_halton.yaml check rejection outside the first 1000 primes. |
 | D3.5 | SKIPPED | F1: R covers the five indices for radical_inverse; not every full-u64 point function against fresh O. |
 | D3.6 | yes | R given_range_ends_when_called_then_values_and_error_fields_hold checks f32 predecessor-of-one bits. |
 | D3.7 | no | F3: impossible input premise: u64 index and u32 base give nonzero radical fractions above 2^-96, above both types' subnormal ranges. |
@@ -138,7 +138,7 @@ C kind-name decoding is checked separately. Fresh binding agreement and complete
 F2 — **B**, D6.1, D6.2, D6.6: documentation is incomplete or stale. Proof: L reports required sections present,
 but read the precision/citation omissions and the PLAN.md Later list named in the table. No source implementation is changed.
 
-F3 — **B**, D1.8, D2.14, D3.4, D3.7, D4.15, D5.1: verification statements conflict with repository definitions or counts.
+F3 — **B**, D1.8, D2.14, D3.7, D4.15, D5.1: verification statements conflict with repository definitions or counts.
 Examples: natural-order Sobol uses n, while a scipy Gray-order comparison needs index conversion; a nonzero radical fraction has
 u128 denominator below base*2^64 < 2^96 and numerator at least one, so this domain cannot produce subnormal results.
 For unit-weight two-dimensional L2-star, the product-weighted formula contains the one-dimensional subset contributions as well as
