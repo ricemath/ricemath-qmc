@@ -28,6 +28,17 @@ is unchanged; no defect in the original code was found.
 
 ## Validation
 
-Validation results will be recorded after the focused tests, mutation runs
-and project gate complete. Optimized Cargo dev and test profiles are used
-to keep the unchanged numerical fixture tests within the session budget.
+Both new tests pass in 0.00 seconds with ordinary unoptimized profiles.
+Formatting and Clippy with warnings as errors pass. The gate passed all
+workspace tests, all no_std host tests, documentation checks, the validation
+report comparison, microcontroller builds, generated-header checks, C smoke
+checks, and Go build, formatting and static analysis (zero issues).
+
+The exact cargo-mutants 27.1.0 command passed its unmodified baseline
+(25 seconds build, 61 seconds test). It reproduced the text-copy timeout
+(119 seconds build, 307 seconds test) and reported the numerator OR-to-XOR
+join as MISSED (115 seconds build, 191 seconds test); that survivor is
+covered by the proof above. Mutation testing and the gate are still running.
+Optimized Cargo dev and test profiles, with debug information and incremental
+compilation disabled, keep the unchanged numerical fixture tests within the
+session budget. No checks or tests are excluded.
