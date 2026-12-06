@@ -18,3 +18,4 @@ no_std host compilation succeeded; its test suite is running the existing CBC or
 no_std CBC oracle test remains active past 60 seconds without failures; waiting for gate completion, with no source edits.
 Full gate still runs the no_std oracle case; no failures reported and no remaining implementation work. Continuing validation within the session budget.
 no_std oracle case and all five affected test modules passed. Gate is finishing the remaining Rust checks before the cross-language steps.
+no_std tests, warning-free docs, microcontroller builds, generated C header check, and C smoke test passed. Gate now runs Go checks.
