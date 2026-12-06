@@ -12,11 +12,8 @@ const _: fn(&[f64], u64) -> bool = common::stratified;
 const _: fn(&[u64], usize, u32, u32) -> bool = common::is_net_base2;
 type PointReplay = fn(&common::Case) -> Result<Vec<f64>, Error>;
 type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, Error>;
-type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, Error>;
 const _: fn(&str, PointReplay) -> common::Report = common::replay_points::<f64, PointReplay>;
 const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
-const _: fn(&str, DiscrepancyReplay) -> common::Report =
-    common::replay_discrepancy::<f64, DiscrepancyReplay>;
 const _: fn(&common::Case) = |c| {
     let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
 };

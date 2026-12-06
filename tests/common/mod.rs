@@ -487,7 +487,8 @@ pub(crate) fn replay_discrepancy<T: Float, F: Fn(&[T], usize) -> Result<T, Error
 /// truncation of design point Q2 puts an exact multiple (for example `1/3`) just below it.
 pub(crate) fn stratified(values: &[f64], count: u64) -> bool {
     let mut seen = vec![false; required(usize::try_from(count).ok(), "count")];
-    let n = f64::from_u64(count);
+    // Parse independently of the crate conversion code used by point functions.
+    let n = required(count.to_string().parse::<f64>().ok(), "count as f64");
     u64::try_from(values.len()).unwrap_or(u64::MAX) == count
         && values.iter().all(|&v| {
             let x = v * n;
@@ -546,10 +547,17 @@ pub(crate) fn is_net_base2(points: &[u64], dim: usize, m: u32, t: u32) -> bool {
     }
 }
 
-// Propagate fixture errors with the same owned payload as aggregated replay failures.
-// The caller can catch the failure without invoking the process-wide panic hook.
+// Tests catch fixture failures as panics. The report executable emits the diagnostic
+// and fails before it can write a successful report when fixture data is malformed.
 fn fixture_failure(message: String) -> ! {
-    std::panic::resume_unwind(Box::new(message))
+    #[cfg(test)]
+    panic!("{message}");
+    #[cfg(not(test))]
+    {
+        use std::io::Write;
+        let _ = writeln!(std::io::stderr().lock(), "{message}");
+        std::process::exit(1)
+    }
 }
 
 fn required<T>(value: Option<T>, message: &str) -> T {
@@ -561,6 +569,11 @@ fn entry<T>(values: &[T], index: usize) -> &T {
 }
 
 fn write_report(file: &str, function: &str, report: Report) {
-    use std::io::Write;
-    assert!(writeln!(std::io::stderr().lock(), "{file} {function}: {report:?}").is_ok());
+    #[cfg(test)]
+    eprintln!("{file} {function}: {report:?}");
+    #[cfg(not(test))]
+    {
+        use std::io::Write;
+        assert!(writeln!(std::io::stderr().lock(), "{file} {function}: {report:?}").is_ok());
+    }
 }
