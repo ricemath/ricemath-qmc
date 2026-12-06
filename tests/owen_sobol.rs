@@ -1,7 +1,19 @@
 //! Scrambled Sobol fixture replays (routes O and X) and route P properties.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
+
+// Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&common::Case) -> Vec<f64> = common::Case::shift_of::<f64>;
+const _: fn(&common::Case) -> u64 = common::Case::a;
+type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, Error>;
+const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
+const _: fn(&[f64], u64) -> bool = common::stratified;
+type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, Error>;
+const _: fn(&str, DiscrepancyReplay) -> common::Report =
+    common::replay_discrepancy::<f64, DiscrepancyReplay>;
+const _: fn(&common::Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
 
 use ricemath_qmc::Error;
 use ricemath_qmc::hash::dimension_seed;
