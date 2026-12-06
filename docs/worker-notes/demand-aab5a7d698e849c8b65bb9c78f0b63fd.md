@@ -34,3 +34,4 @@ The 600-second full repeat also timed out in unchanged CBC fixture replay after 
 Both repeat baseline limitations are documented. Waiting for the original mutation classifications and gate result; no additional edits are necessary for the equivalent survivors.
 Original run confirmed the listed copy_text /= mutation as TIMEOUT after 1086 seconds of testing. Only the two equivalent fraction joins remain in that run; gate validation continues.
 Gate CBC oracle tests passed after 947.70 seconds; default gate would repeat them in no_std mode beyond the session budget. Restarted the unchanged gate with optimized test builds and debug/incremental output disabled; all checks remain enabled.
+Documented the gate restart and its environment precisely; all checks stay enabled. Original mutant timeout is recorded, and its two equivalent cases are still running.

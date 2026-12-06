@@ -41,5 +41,13 @@ that attempt likewise tested no mutants. Its output is under
 `target/mutants-capi-8-repeat-complete`. Neither baseline timeout is evidence
 of a surviving mutation.
 
-The project gate is running. Its result and completed mutation summaries
-will be recorded here before handoff.
+The default-profile project gate passed the CBC oracle tests in 947.70
+seconds and continued passing subsequent tests; it was interrupted to avoid
+repeating that cost in no_std mode within the session limit. The unchanged
+gate is being rerun with `CARGO_PROFILE_DEV_OPT_LEVEL=2`,
+`CARGO_PROFILE_TEST_OPT_LEVEL=2`, both profile debug levels set to zero,
+and `CARGO_INCREMENTAL=0`; no gate checks are disabled.
+
+The original full mutation run has confirmed the listed `copy_text`
+TIMEOUT after 1086 seconds of testing; its two fraction cases are still
+running. Final summaries will be recorded before handoff.
