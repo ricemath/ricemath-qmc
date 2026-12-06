@@ -12,3 +12,4 @@ The existing CBC oracle test passed after 155 seconds; workspace fixture and pro
 Core Rust tests and C API unit tests passed; gate is executing the C fixture replay suite. Source and baseline changes remain final.
 C fixture replay continues through existing CBC cases with no failures; waiting for the full project gate rather than changing its checks.
 Additional C CBC fixture cases passed; gate remains active with no failures. Continuing to wait for the mandated complete gate.
+All C CBC replay cases passed in both precisions; the remaining C replays are running with no failures.
