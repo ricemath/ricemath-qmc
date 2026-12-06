@@ -30,3 +30,4 @@ Still awaiting the active existing tests and mutation jobs; focused regression, 
 Original run now has 71 of 74 complete: 61 caught and 10 unviable. The remaining three correspond in count to the two equivalent joins and known timeout; awaiting the runner's final classifications.
 The final three original mutation cases and existing f32 CBC gate test remain active; no additional test failures or source changes have occurred.
 The 600-second full repeat also timed out in unchanged CBC fixture replay after its 63-second build, testing no mutants. Recorded this limitation; the original run and gate remain active with less competing CPU work now.
+- 2026-12-06T11:10:30Z launcher: no commit for 61 s; 1390 s elapsed. Files changed so far: capi/tests/mutants_8_fraction_value.rs, docs/mutants/capi-8-fraction-value.md, docs/worker-notes/demand-aab5a7d698e849c8b65bb9c78f0b63fd.md.
