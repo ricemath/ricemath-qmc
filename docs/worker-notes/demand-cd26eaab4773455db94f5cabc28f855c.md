@@ -32,3 +32,4 @@ The gate's final Perl stage is still generating its reference-results file witho
 Reference generation for the final Perl prove run remains active. No new failure or source change; retaining the existing acceptance tests and awaiting GATE GREEN.
 Final prove run passed 00-dist.t, 02-part2.t and 03-part3.t. The full fixture replay test is now running alone as the last gate test.
 Full tools/gate.sh exited 0 and ended GATE GREEN. Its prove run passed all 4 files and 397 tests in 63 aggregate wallclock seconds (36.00 CPU seconds); checking 10-replay.t alone to verify its individual one-minute bound.
+Completed: isolated 10-replay.t passed all 11 tests in 34 wallclock seconds, replaying 115786 R lines with zero differences. Full gate exited 0 with final line GATE GREEN; full prove was 4 files/397 tests/63 seconds. Only the Replay.pm POD repair and required work notes were authored in this continuation; git diff --check passes.
