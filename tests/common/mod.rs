@@ -178,16 +178,16 @@ fn cases() -> HashMap<String, (Vec<u64>, Vec<f64>)> {
     t.rows
         .iter()
         .map(|r| {
-            let generator = at(r, g)
+            let generator = entry(r, g)
                 .split(',')
                 .map(|v| required(int(v), "generator"))
                 .collect();
-            let shift = if at(r, s) == "-" {
+            let shift = if entry(r, s) == "-" {
                 Vec::new()
             } else {
-                at(r, s).split(',').map(num).collect()
+                entry(r, s).split(',').map(num).collect()
             };
-            (at(r, c).clone(), (generator, shift))
+            (entry(r, c).clone(), (generator, shift))
         })
         .collect()
 }
@@ -212,38 +212,38 @@ fn groups(t: &Table, function: &str, x_col: Option<usize>) -> Vec<Group> {
     );
     let all_cases = cases();
     let mut out: Vec<Group> = Vec::new();
-    for r in t.rows.iter().filter(|r| at(r, cf) == function) {
-        let key = [at(r, cc), at(r, cn), at(r, cd), at(r, ca), at(r, cb)];
-        let first = at(r, cj) == "-" || at(r, cj) == "0";
+    for r in t.rows.iter().filter(|r| entry(r, cf) == function) {
+        let key = [entry(r, cc), entry(r, cn), entry(r, cd), entry(r, ca), entry(r, cb)];
+        let first = entry(r, cj) == "-" || entry(r, cj) == "0";
         if first {
-            let (generator, shift) = if at(r, cc) == "-" {
+            let (generator, shift) = if entry(r, cc) == "-" {
                 (Vec::new(), Vec::new())
             } else {
-                required(all_cases.get(at(r, cc)), "unknown case").clone()
+                required(all_cases.get(entry(r, cc)), "unknown case").clone()
             };
             out.push(Group {
                 case: Case {
-                    case: at(r, cc).clone(),
-                    n: int(at(r, cn)).unwrap_or(0),
-                    dim: required(at(r, cd).parse().ok(), "dim"),
-                    a: int(at(r, ca)),
-                    b: int(at(r, cb)),
+                    case: entry(r, cc).clone(),
+                    n: int(entry(r, cn)).unwrap_or(0),
+                    dim: required(entry(r, cd).parse().ok(), "dim"),
+                    a: int(entry(r, ca)),
+                    b: int(entry(r, cb)),
                     generator,
                     shift,
                 },
                 at: format!(
                     "{} {function} case={} n={} dim={} a={} b={}",
-                    t.name, at(&key, 0), at(&key, 1), at(&key, 2), at(&key, 3), at(&key, 4)
+                    t.name, entry(&key, 0), entry(&key, 1), entry(&key, 2), entry(&key, 3), entry(&key, 4)
                 ),
-                error: (at(r, ce) != "-").then(|| at(r, ce).clone()),
+                error: (entry(r, ce) != "-").then(|| entry(r, ce).clone()),
                 outputs: Vec::new(),
             });
         }
         let g = required(out.last_mut(), "a group starts with j 0 or -");
         if g.error.is_none() {
-            assert_eq!(at(r, cj), g.outputs.len().to_string(), "{}: j order", g.at);
-            let x = x_col.map_or_else(|| "-".to_string(), |c| at(r, c).clone());
-            g.outputs.push((at(r, co).clone(), x));
+            assert_eq!(*entry(r, cj), g.outputs.len().to_string(), "{}: j order", g.at);
+            let x = x_col.map_or_else(|| "-".to_string(), |c| entry(r, c).clone());
+            g.outputs.push((entry(r, co).clone(), x));
         }
     }
     assert!(!out.is_empty(), "{}: no rows of {function}", t.name);
@@ -372,9 +372,9 @@ pub(crate) fn point_sets<T: Float>() -> HashMap<String, (Vec<T>, usize)> {
     let (cs, cp) = (t.col("set"), t.col("point"));
     let mut out: HashMap<String, (Vec<T>, usize)> = HashMap::new();
     for r in &t.rows {
-        let p: Vec<T> = at(r, cp).split(',').map(|v| T::from_f64(num(v))).collect();
-        let e = out.entry(at(r, cs).clone()).or_insert((Vec::new(), p.len()));
-        assert_eq!(e.1, p.len(), "sets.tsv {}: dimension", at(r, cs));
+        let p: Vec<T> = entry(r, cp).split(',').map(|v| T::from_f64(num(v))).collect();
+        let e = out.entry(entry(r, cs).clone()).or_insert((Vec::new(), p.len()));
+        assert_eq!(e.1, p.len(), "sets.tsv {}: dimension", entry(r, cs));
         e.0.extend(p);
     }
     out
@@ -405,11 +405,11 @@ pub(crate) fn replay_discrepancy<T: Float, F: Fn(&[T], usize) -> Result<T, Error
     );
     let mut report = Report::default();
     let mut failures = Vec::new();
-    for r in t.rows.iter().filter(|r| at(r, cf) == function) {
+    for r in t.rows.iter().filter(|r| entry(r, cf) == function) {
         report.rows += 1;
-        let at = format!("{} {function} {}", t.name, at(r, cs));
-        let (points, dim) = required(sets.get(at(r, cs)), "unknown set");
-        let (o, scale, k) = (num(at(r, co)), num(at(r, csc)), num(at(r, ck)));
+        let at = format!("{} {function} {}", t.name, entry(r, cs));
+        let (points, dim) = required(sets.get(entry(r, cs)), "unknown set");
+        let (o, scale, k) = (num(entry(r, co)), num(entry(r, csc)), num(entry(r, ck)));
         let unit = eps::<T>() * scale;
         let y = match f(points, *dim) {
             Ok(y) => y.to_f64(),
@@ -425,7 +425,7 @@ pub(crate) fn replay_discrepancy<T: Float, F: Fn(&[T], usize) -> Result<T, Error
                 (y - o).abs() / unit
             ));
         }
-        if let Some(x) = opt(at(r, cx)) {
+        if let Some(x) = opt(entry(r, cx)) {
             report.x_rows += 1;
             if !within((y - x).abs(), k * unit + (x - o).abs()) {
                 failures.push(format!("{at}: route X: got {y:e}, scipy {x:e}"));
@@ -530,7 +530,7 @@ fn required<T>(value: Option<T>, message: &str) -> T {
     value.unwrap_or_else(|| fixture_failure(message.to_owned()))
 }
 
-fn at<T>(values: &[T], index: usize) -> &T {
+fn entry<T>(values: &[T], index: usize) -> &T {
     required(values.get(index), "fixture column index out of range")
 }
 
