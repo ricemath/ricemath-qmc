@@ -79,9 +79,9 @@ sub slots {
     return [ map { unpack 'Q>', pack 'H*', $_ } @hex ];
 }
 
-sub float_value { return unpack 'd<', pack 'Q<', $_[0]; }
-sub float_bits  { return unpack 'Q<', pack 'd<', $_[0]; }
-sub hex_bits    { return unpack 'H*', pack 'Q>', $_[0]; }
+sub float_value { my ($value) = @_; return unpack 'd<', pack 'Q<', $value; }
+sub float_bits { my ($value) = @_; return unpack 'Q<', pack 'd<', $value; }
+sub hex_bits { my ($value) = @_; return unpack 'H*', pack 'Q>', $value; }
 
 sub decode {
     my ( $line, $names ) = @_;
@@ -144,6 +144,7 @@ sub arguments {
         $args[-1] = [ (0) x $args[-1] ];
     }
     elsif ( $layout eq 'point' ) { $args[-1] = [ (0) x $args[-1] ]; }
+    $args[-1] = [ (0) x $args[-1] ] if $layout eq 'generator' || $layout eq 'shifted';
     return \@args;
 }
 
