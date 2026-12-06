@@ -41,3 +41,4 @@ All Perl sources pass perlcritic. Independent formatting and full Perl tests are
 All Perl sources pass perlcritic and perltidy; the dist and first two API test files pass. Fixture replay and the complete gate retry are still running.
 All six Perl test files passed: 502 assertions, including fixture replay, docs and tarball tests. All Perl lint and formatting checks passed. The full gate retry passed C replay and is running no_std tests.
 About five minutes remain. All task code, docs, lint and 502 Perl assertions are complete and passing; waiting for the full retry, whose no_std CBC oracle test is still active.
+The retry passed no_std CBC tests and reached remaining Sobol checks. All task-specific validation is passing; full-gate completion remains pending.
