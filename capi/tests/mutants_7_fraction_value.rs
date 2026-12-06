@@ -44,12 +44,7 @@ fn exported_fraction_crosses_the_denominator_half_boundary() -> Result<(), Error
             assert_eq!(u128::from(out.num_hi), expected.0 >> 64);
             assert_eq!(u128::from(out.den_lo), expected.1 & u128::from(u64::MAX));
             assert_eq!(u128::from(out.den_hi), expected.1 >> 64);
-            assert_eq!((detail.code, detail.set), (0, 0));
-            assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
-            assert_eq!(detail.expected_value.to_bits(), 0);
-            assert_eq!(detail.found_value.to_bits(), 0);
-            assert_eq!(detail.field, [0; 32]);
-            assert_eq!(detail.reason, [0; 128]);
+            assert_cleared_detail(&detail);
             if n == power - 1 {
                 assert_eq!(out.den_hi, 0);
             } else if n >= power {
@@ -58,4 +53,13 @@ fn exported_fraction_crosses_the_denominator_half_boundary() -> Result<(), Error
         }
     }
     Ok(())
+}
+
+fn assert_cleared_detail(detail: &capi::RmQmcErrorDetail) {
+    assert_eq!((detail.code, detail.set), (0, 0));
+    assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
+    assert_eq!(detail.expected_value.to_bits(), 0);
+    assert_eq!(detail.found_value.to_bits(), 0);
+    assert_eq!(detail.field, [0; 32]);
+    assert_eq!(detail.reason, [0; 128]);
 }
