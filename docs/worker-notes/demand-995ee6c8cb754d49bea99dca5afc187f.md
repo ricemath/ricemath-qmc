@@ -28,3 +28,4 @@ The full gate remains on existing Go race tests, with no reported failure and no
 Go race-detector tests and benchmarks passed; the gate is checking cross builds. There is still ample session time to finish the remaining binding checks.
 Go cross builds and the checked C documentation example passed. WebAssembly built successfully and its type checks passed; fixture replay is running.
 WebAssembly fixture replay remains active without a reported failure; build and type checks passed.
+WebAssembly replay passed 115,786 equal-bit rows. The gate failed at Perl syntax discovery with an unreadable module path; investigating filesystem state and rerunning the affected checks before a full retry.
