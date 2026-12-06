@@ -3,6 +3,7 @@
 mod common;
 
 // Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&common::Case) -> u64 = common::Case::a;
 const _: fn(&common::Case) -> Vec<f64> = common::Case::out::<f64>;
 const _: fn(&common::Case) -> Vec<f64> = common::Case::shift_of::<f64>;
 const _: fn(&[f64], u64) -> bool = common::stratified;
