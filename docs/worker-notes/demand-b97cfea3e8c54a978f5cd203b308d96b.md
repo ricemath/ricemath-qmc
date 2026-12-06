@@ -28,3 +28,4 @@ Go cross-platform builds remain active without reported errors. All changes are 
 Go cross-platform builds and C static/shared examples passed. Gate now builds WebAssembly and prepares Node type and bit-identical fixture checks.
 WebAssembly release build and type checks passed (3 exports, 46 function members). Gate continues the native-versus-WebAssembly fixture comparison.
 WebAssembly fixture comparison remains active without errors; waiting for gate completion. No source edits since the successful focused and Clippy runs.
+WebAssembly replay passed all 115786 fixture rows with equal bits; example passed. Perl syntax, documentation, critic, and formatting passed; Perl tests now run.
