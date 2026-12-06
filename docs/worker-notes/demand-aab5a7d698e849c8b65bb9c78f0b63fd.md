@@ -49,3 +49,4 @@ The interrupted optimized repeat completed six cases (four caught, two unviable,
 Final report distinguishes completed mutation evidence from incomplete repeat attempts. All Rust suites passed; waiting for Go race tests/benchmarks and the remaining platform checks to finish.
 Go race-test stage has not returned yet. Continuing within the remaining session time and will record its actual outcome without claiming GATE GREEN unless observed.
 Near the session deadline, the optimized gate is still at Go race tests/benchmarks. All requested test/report changes are present and Rust validation passed; waiting for one final gate update.
+- 2026-12-06T11:26:23Z launcher: about 60 s to the time limit of 40 minutes; 2343 s elapsed. Files changed so far: capi/tests/mutants_8_fraction_value.rs, docs/mutants/capi-8-fraction-value.md, docs/worker-notes/demand-aab5a7d698e849c8b65bb9c78f0b63fd.md.
