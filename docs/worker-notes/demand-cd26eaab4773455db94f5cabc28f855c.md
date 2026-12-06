@@ -21,3 +21,4 @@ The no_std CBC oracle completed successfully (142.24 seconds), and subsequent di
 The no_std suite and all 48 no_std doctests passed. The full gate has moved to documentation generation and remaining language-binding checks.
 Documentation and microcontroller builds passed, as did the 511-check C99 smoke test. The gate is now running Go build, vet and standard-library checks.
 Go build, vet, formatting and static checks passed with zero lint issues. The gate is running Go race-detector tests and one benchmark pass.
+Go race-detector tests are still running without reported failures. Waiting for the gate to reach Perl, where the retained review failure has already been fixed and checked directly.
