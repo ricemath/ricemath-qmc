@@ -2,6 +2,17 @@
 
 mod common;
 
+// Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&common::Case) -> Vec<f64> = common::Case::out::<f64>;
+const _: fn(&common::Case) -> Vec<f64> = common::Case::shift_of::<f64>;
+const _: fn(&[f64], u64) -> bool = common::stratified;
+type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, ricemath_qmc::Error>;
+const _: fn(&str, DiscrepancyReplay) -> common::Report =
+    common::replay_discrepancy::<f64, DiscrepancyReplay>;
+const _: fn(&common::Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
+
 use std::collections::HashSet;
 
 use ricemath_qmc::owen::{owen_scramble_u64, owen_van_der_corput};

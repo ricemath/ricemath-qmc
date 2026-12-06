@@ -3,6 +3,18 @@
 
 mod common;
 
+// Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&common::Case) -> Vec<f64> = common::Case::shift_of::<f64>;
+type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, ricemath_qmc::Error>;
+const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
+const _: fn(&[u64], usize, u32, u32) -> bool = common::is_net_base2;
+type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, ricemath_qmc::Error>;
+const _: fn(&str, DiscrepancyReplay) -> common::Report =
+    common::replay_discrepancy::<f64, DiscrepancyReplay>;
+const _: fn(&common::Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
+
 use ricemath_qmc::Float;
 use ricemath_qmc::permuted::{
     leaped_halton_point, scrambled_halton_point, scrambled_radical_inverse,
