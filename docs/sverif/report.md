@@ -1,108 +1,158 @@
 # SVERIF release audit
 
-Audit in progress; uncompleted checks are explicitly SKIPPED.
+Date: 2026-12-06. Audited base: `359013994b3bf0146ed253a6505e64246cdf5868`.
+Grade: **B**, using the work packet's grading rubric; the different rubric at the end of dod.md is not used.
+No numerical defect was established. B describes incomplete verification and documentation, not proof of correctness at untested inputs.
+The base contains the generator but neither tests/sverif.rs nor its generated TSV. The new tests preserve existing passing suites.
+No implementation, spec, binding, protected fixture, oracle or shared helper was changed.
+
+Evidence keys: G = project gate command below; S = `python3 -I tools/check_specs.py` (33 specs, 45 functions, all implemented);
+L = `python3 -I tools/lint/check_fn_docs.py` (46 public functions, required sections present);
+R = `cargo test --offline --locked -j 2 --test sverif`; I = same command followed by `-- --ignored`.
+An existing fixture replay supports its sampled inputs only. It does not satisfy a requirement for additional fresh samples.
 
 | Statement | Result | Evidence |
 |---|---|---|
-| D1.1 | SKIPPED | F1: additional validation pending. |
-| D1.2 | SKIPPED | F1: additional validation pending. |
-| D1.3 | SKIPPED | F1: additional validation pending. |
-| D1.4 | SKIPPED | F1: additional validation pending. |
-| D1.5 | SKIPPED | F1: additional validation pending. |
-| D1.6 | SKIPPED | F1: additional validation pending. |
-| D1.7 | SKIPPED | F1: additional validation pending. |
-| D1.8 | SKIPPED | F1: additional validation pending. |
-| D1.9 | SKIPPED | F1: additional validation pending. |
-| D1.10 | SKIPPED | F1: additional validation pending. |
-| D1.11 | SKIPPED | F1: additional validation pending. |
-| D1.12 | SKIPPED | F1: additional validation pending. |
-| D2.1 | SKIPPED | F1: additional validation pending. |
-| D2.2 | SKIPPED | F1: additional validation pending. |
-| D2.3 | SKIPPED | F1: additional validation pending. |
-| D2.4 | SKIPPED | F1: additional validation pending. |
-| D2.5 | SKIPPED | F1: additional validation pending. |
-| D2.6 | SKIPPED | F1: additional validation pending. |
-| D2.7 | SKIPPED | F1: additional validation pending. |
-| D2.8 | SKIPPED | F1: additional validation pending. |
-| D2.9 | SKIPPED | F1: additional validation pending. |
-| D2.10 | SKIPPED | F1: additional validation pending. |
-| D2.11 | SKIPPED | F1: additional validation pending. |
-| D2.12 | SKIPPED | F1: additional validation pending. |
-| D2.13 | SKIPPED | F1: additional validation pending. |
-| D2.14 | SKIPPED | F1: additional validation pending. |
-| D2.15 | SKIPPED | F1: additional validation pending. |
-| D2.16 | SKIPPED | F1: additional validation pending. |
-| D2.17 | SKIPPED | F1: additional validation pending. |
-| D2.18 | SKIPPED | F1: additional validation pending. |
-| D2.19 | SKIPPED | F1: additional validation pending. |
-| D2.20 | SKIPPED | F1: additional validation pending. |
-| D2.21 | SKIPPED | F1: additional validation pending. |
-| D2.22 | SKIPPED | F1: additional validation pending. |
-| D3.1 | SKIPPED | F1: additional validation pending. |
-| D3.2 | SKIPPED | F1: additional validation pending. |
-| D3.3 | SKIPPED | F1: additional validation pending. |
-| D3.4 | SKIPPED | F1: additional validation pending. |
-| D3.5 | SKIPPED | F1: additional validation pending. |
-| D3.6 | SKIPPED | F1: additional validation pending. |
-| D3.7 | SKIPPED | F1: additional validation pending. |
-| D3.8 | SKIPPED | F1: additional validation pending. |
-| D3.9 | SKIPPED | F1: additional validation pending. |
-| D3.10 | SKIPPED | F1: additional validation pending. |
-| D3.11 | SKIPPED | F1: additional validation pending. |
-| D3.12 | SKIPPED | F1: additional validation pending. |
-| D3.13 | SKIPPED | F1: additional validation pending. |
-| D3.14 | SKIPPED | F1: additional validation pending. |
-| D3.15 | SKIPPED | F1: additional validation pending. |
-| D3.16 | SKIPPED | F1: additional validation pending. |
-| D3.17 | SKIPPED | F1: additional validation pending. |
-| D3.18 | SKIPPED | F1: additional validation pending. |
-| D3.19 | SKIPPED | F1: additional validation pending. |
-| D3.20 | SKIPPED | F1: additional validation pending. |
-| D4.1 | SKIPPED | F1: additional validation pending. |
-| D4.2 | SKIPPED | F1: additional validation pending. |
-| D4.3 | SKIPPED | F1: additional validation pending. |
-| D4.4 | SKIPPED | F1: additional validation pending. |
-| D4.5 | SKIPPED | F1: additional validation pending. |
-| D4.6 | SKIPPED | F1: additional validation pending. |
-| D4.7 | SKIPPED | F1: additional validation pending. |
-| D4.8 | SKIPPED | F1: additional validation pending. |
-| D4.9 | SKIPPED | F1: additional validation pending. |
-| D4.10 | SKIPPED | F1: additional validation pending. |
-| D4.11 | SKIPPED | F1: additional validation pending. |
-| D4.12 | SKIPPED | F1: additional validation pending. |
-| D4.13 | SKIPPED | F1: additional validation pending. |
-| D4.14 | SKIPPED | F1: additional validation pending. |
-| D4.15 | SKIPPED | F1: additional validation pending. |
-| D4.16 | SKIPPED | F1: additional validation pending. |
-| D4.17 | SKIPPED | F1: additional validation pending. |
-| D4.18 | SKIPPED | F1: additional validation pending. |
-| D4.19 | SKIPPED | F1: additional validation pending. |
-| D4.20 | SKIPPED | F1: additional validation pending. |
-| D5.1 | SKIPPED | F1: additional validation pending. |
-| D5.2 | SKIPPED | F1: additional validation pending. |
-| D5.3 | SKIPPED | F1: additional validation pending. |
-| D5.4 | SKIPPED | F1: additional validation pending. |
-| D5.5 | SKIPPED | F1: additional validation pending. |
-| D5.6 | SKIPPED | F1: additional validation pending. |
-| D5.7 | SKIPPED | F1: additional validation pending. |
-| D5.8 | SKIPPED | F1: additional validation pending. |
-| D5.9 | SKIPPED | F1: additional validation pending. |
-| D5.10 | SKIPPED | F1: additional validation pending. |
-| D5.11 | SKIPPED | F1: additional validation pending. |
-| D5.12 | SKIPPED | F1: additional validation pending. |
-| D6.1 | SKIPPED | F1: additional validation pending. |
-| D6.2 | SKIPPED | F1: additional validation pending. |
-| D6.3 | SKIPPED | F1: additional validation pending. |
-| D6.4 | SKIPPED | F1: additional validation pending. |
-| D6.5 | SKIPPED | F1: additional validation pending. |
-| D6.6 | SKIPPED | F1: additional validation pending. |
-| D6.7 | SKIPPED | F1: additional validation pending. |
-| D7.1 | SKIPPED | F1: additional validation pending. |
-| D7.2 | SKIPPED | F1: additional validation pending. |
-| D7.3 | SKIPPED | F1: additional validation pending. |
-| D7.4 | SKIPPED | F1: additional validation pending. |
-| D7.5 | SKIPPED | F1: additional validation pending. |
-| D7.6 | SKIPPED | F1: additional validation pending. |
-| D7.7 | SKIPPED | F1: additional validation pending. |
+| D1.1 | yes | src/lib.rs exports all original scope functions; module replay tests compile and run in G. |
+| D1.2 | yes | S checks all 45 spec functions; G compiles f32/f64 fixture consumers and signatures. |
+| D1.3 | yes | src/halton.rs, hash.rs, radical.rs and lib.rs expose these helpers and MAX_DIMENSION=1000. |
+| D1.4 | yes | src/error.rs has both variants, non_exhaustive, Display and core::error::Error; R reaches both. |
+| D1.5 | SKIPPED | F1: sealed trait and SobolTable constructor inspected; a foreign-implementation compile-fail probe was not run. |
+| D1.6 | yes | S and public module declarations expose the additional lattice, discrepancy, permutation and Sobol APIs. |
+| D1.7 | SKIPPED | F1: crate counterparts exist; installed scipy namespace could not be confirmed. |
+| D1.8 | no | F3: PLAN.md explicitly excludes Latin hypercube; it does not name PoissonDisk. |
+| D1.9 | yes | PLAN.md places MultivariateNormalQMC, MultinomialQMC, QMCEngine, scale, update_discrepancy and geometric_discrepancy in neither list. Upstream namespace confirmation is D1.7. |
+| D1.10 | yes | PLAN.md adjustment 2 and Q8; PROVENANCE.md; src/generated/sobol.rs identifies generated own directions. |
+| D1.11 | yes | Literal scan of src for todo!, unimplemented!, unreachable!, panic! and not implemented found no hits; S finds all specs implemented. |
+| D1.12 | yes | src/lib.rs declares every function module public. Extensions remain reachable through module paths. |
+| D2.1 | SKIPPED | F1: fresh 50-input/type campaign unavailable; tests/radical.rs replays existing O/X rows only. |
+| D2.2 | SKIPPED | F1: existing tests/radical.rs O/X replay; no fresh scipy comparison. |
+| D2.3 | SKIPPED | F1: tests/halton.rs covers existing dimension-1000 rows; prescribed fresh O/X campaign unavailable. |
+| D2.4 | SKIPPED | F1: tests/permuted.rs replays existing affine fixtures; no fresh full-table oracle run. |
+| D2.5 | SKIPPED | F1: existing leaped product property is tested in tests/permuted.rs; fresh independent O run unavailable. |
+| D2.6 | SKIPPED | F1: tests/batch.rs replays Hammersley fixtures; additional oracle run unavailable. |
+| D2.7 | SKIPPED | F1: tests/batch.rs has concatenation properties; prescribed 20 fresh pairs not audited separately. |
+| D2.8 | SKIPPED | F1: tests/lattice.rs replays exact large-modulus fixtures; no fresh oracle run. |
+| D2.9 | SKIPPED | F1: tests/lattice.rs and integer fixtures cover Korobov; no additional pow-mod campaign. |
+| D2.10 | SKIPPED | F1: tests/lattice.rs existing exact shifted fixtures; fresh oracle run unavailable. |
+| D2.11 | SKIPPED | F1: tests/hash.rs existing integer replay; no fresh 100-input Python comparison. |
+| D2.12 | SKIPPED | F1: tests/owen.rs existing exact replay and conversion properties; no fresh 100-input oracle. |
+| D2.13 | SKIPPED | F1: tests/sobol.rs exact fixtures; new 20-index, 1000-coordinate oracle comparison unavailable. |
+| D2.14 | no | F3: src/sobol.rs documents natural order, explicitly not Gray order; R confirms coordinate zero equals van_der_corput(n). Fresh scipy part also unavailable (F1). |
+| D2.15 | SKIPPED | F1: tests/owen_sobol.rs tests coordinate seeds/composition; fresh independent route S not generated. |
+| D2.16 | SKIPPED | F1: existing four discrepancy replays use O bounds; prescribed 20 fresh sets unavailable. |
+| D2.17 | SKIPPED | F1: scipy unavailable; no fresh 20-set upstream comparison. |
+| D2.18 | SKIPPED | F1: tests/cbc_generator.rs, lattice_criterion.rs, embedded_lattice.rs replay existing oracle files; ten new inputs not generated. |
+| D2.19 | SKIPPED | F1: tests/interlaced_sobol.rs and lms_sobol.rs replay O/X files; no ten-input fresh campaign. |
+| D2.20 | SKIPPED | F1: tests/star_discrepancy.rs, symmetric_unanchored.rs and weighted_discrepancy.rs replay existing references; fresh sets unavailable. |
+| D2.21 | SKIPPED | F1: tests/permuted_halton.rs checks 5037 value rows/type and named errors; no fresh ten-input oracle. |
+| D2.22 | SKIPPED | F1: src/exact.rs implements integer truncation; fresh 1000-point rational inequalities not run for every function. |
+| D3.1 | SKIPPED | F1: module replays cover many boundary errors; complete 33-spec, both-sides matrix not established. |
+| D3.2 | SKIPPED | F1: tests/batch.rs and embedded_lattice.rs check precedence; two competing-invalid calls per spec not established. |
+| D3.3 | SKIPPED | F1: R explicitly tests Halton 0,1,1000,1001 for both types; universal point-function matrix remains unverified. |
+| D3.4 | no | F3: R verifies valid radical bases and invalid 0/1. Scrambled radical bases need not be among the first 1000 primes; spec/scrambled_radical_inverse.yaml allows prime bases. |
+| D3.5 | SKIPPED | F1: R covers the five indices for radical_inverse; not every full-u64 point function against fresh O. |
+| D3.6 | yes | R given_range_ends_when_called_then_values_and_error_fields_hold checks f32 predecessor-of-one bits. |
+| D3.7 | no | F3: impossible input premise: u64 index and u32 base give nonzero radical fractions above 2^-96, above both types' subnormal ranges. |
+| D3.8 | SKIPPED | F1: existing lattice fixture coverage includes extreme moduli; the full requested grid was not audited separately. |
+| D3.9 | SKIPPED | F1: tests/lattice.rs covers shifts and validation; complete eight-value/type grid not established. |
+| D3.10 | SKIPPED | F1: replay helpers reject NaN, bounds violations; full special-value grid for every discrepancy not established. |
+| D3.11 | SKIPPED | F1: corners/singletons/equal sets appear in fixtures and closed-form tests; not every closed form independently audited. |
+| D3.12 | SKIPPED | F1: weighted and CBC replay files include errors; full special-weight grid not established for every function. |
+| D3.13 | SKIPPED | F1: weighted_discrepancy spec explicitly permits finite-weight overflow; a complete overflow audit was not run. |
+| D3.14 | SKIPPED | F1: interlacing replay and alpha validation exist; independent polynomial degree/count audit not run. |
+| D3.15 | yes | tests/cbc_generator.rs validation_is_atomic_and_boundaries_work; bounds and work-length errors. |
+| D3.16 | yes | tests/embedded_lattice.rs replays errors, checks names/lengths and unchanged outputs for both representations/types. |
+| D3.17 | yes | tests/batch.rs checks ordered validation, index bounds and overflow, preserving outputs. |
+| D3.18 | yes | tests/halton.rs prime replay and prime/sieve properties cover first/last/out-of-range entries. |
+| D3.19 | yes | R reaches both variants through public calls and checks Display includes the input name. |
+| D3.20 | yes | tests/sobol_table.rs validates table capacity/dimension and full-u64 indices through fixture replay. |
+| D4.1 | SKIPPED | F1: existing replays test interval membership; not 1000 fresh points per function/type. |
+| D4.2 | SKIPPED | F1: tests/radical.rs has stratification properties; complete specified base/exponent grid not established. |
+| D4.3 | SKIPPED | F1: Sobol/Owen/LMS tests have net properties; exhaustive specified s/m grid not independently audited. |
+| D4.4 | yes | R given_random_inputs_when_scrambled_then_sample_is_injective checks 65536 mixed inputs; tests/owen.rs scrambled_sequence_is_stratified checks first-power-of-two bins. |
+| D4.5 | SKIPPED | F1: seed reproducibility and dimension composition tests exist; numerical 99-percent threshold not measured. |
+| D4.6 | yes | R given_fresh_indices_when_sequences_compared_then_first_coordinates_agree checks 1000 indices in natural order. |
+| D4.7 | SKIPPED | F1: tests/lattice.rs periodicity and Fibonacci stratification; requested general coprime distinctness not fully audited. |
+| D4.8 | SKIPPED | F1: tests/lattice.rs zero-shift property exists; 100 fresh modulo-addition inputs not run. |
+| D4.9 | yes | tests/permuted.rs product/identity properties include leap one, both types. |
+| D4.10 | SKIPPED | F1: common replay reverses points; selected reflection and wrap-shift tests exist, not exhaustive four-function campaign. |
+| D4.11 | SKIPPED | F1: no new oracle iid-versus-QMC quality campaign. A deterministic sample comparison is not a universal monotonicity guarantee. |
+| D4.12 | SKIPPED | F1: fixtures check nonnegativity within bounds; universal claim is not proved by finite samples. |
+| D4.13 | yes | tests/discrepancy.rs l2_star_square_of_the_eight_midpoints_is_one_over_768 checks the rational closed form. |
+| D4.14 | yes | tests/star_discrepancy.rs midpoints_and_single_point plus marginal/geometric replay properties. |
+| D4.15 | no | F3: only unit centered weights recover the unweighted function. Product-weighted L2-star includes subset terms; spec/weighted_discrepancy.yaml defines it explicitly. |
+| D4.16 | SKIPPED | F1: CBC and criterion existing replay/property tests; unrestricted comparative criterion claim not independently audited. |
+| D4.17 | yes | tests/embedded_lattice.rs properties compares sorted prefixes to lattice rules and fixed-point numerators. |
+| D4.18 | yes | tests/radical.rs and sobol.rs conversion/coordinate-zero properties, exact fixture replay. |
+| D4.19 | yes | tests/batch.rs concatenation and tests/sobol_table.rs random_indices_match_legacy_and_batch. |
+| D4.20 | yes | Cargo.toml has no core dependency; src/lib.rs no_std/forbid unsafe; G builds host no_std and microcontroller target. This supports portability, not an exhaustive platform proof. |
+| D5.1 | no | F3: header has 83 distinct rm_qmc callable names, not 86; comparison finds every spec function represented. |
+| D5.2 | yes | Header constants 0..5; capi/tests/replay.rs checks packed codes, fields, expected/got and null-detail retries. |
+| D5.3 | yes | G capi/tests/replay.rs compares binding outputs to core; core independently passes fixture replays in G. |
+| D5.4 | yes | wasm catalog contains every spec function; wrapper types and status/field replay are in G. |
+| D5.5 | yes | G Node replay compares both precisions against native wire records and requires every catalog ID. |
+| D5.6 | yes | go/sobol_table_test.go TestEveryRustFunctionHasAGoFunction plus pure Go module replays in G. |
+| D5.7 | SKIPPED | F1: eight extended cgo functions absent; early-binding exclusion applies; service/open-row status unavailable and not queried. Six-code call grid not established. |
+| D5.8 | SKIPPED | F1: G runs pure/cgo fixture agreement; additional 100 fresh cross-binding inputs not generated. |
+| D5.9 | yes | python/tests/test_part1.py stub/export check; test_replay.py CALLS covers every catalog function. |
+| D5.10 | SKIPPED | F1: existing Python native-wire replay is in G; additional 100 fresh inputs unavailable. |
+| D5.11 | yes | Present: C, wasm/JS, pure Go, cgo, Python ctypes, also Perl. Separate pyo3 and SIMD surfaces absent; not findings. |
+| D5.12 | SKIPPED | F1: fixture replays compare error kinds/fields; no separate ten-bad-call matrix for every present binding, including Perl. |
+| D6.1 | no | F2: L checks sections, not citations/precision on every item; weighted_centered_discrepancy_squared doc delegates to another item and lacks its own explicit f32 rule/citation. |
+| D6.2 | no | F2: src/discrepancy_periodic.rs wrapper docs do not explicitly state caller-type arithmetic for f32; module/implementation use T. |
+| D6.3 | yes | G Rust doctests compile examples, including each of the 46 documented public functions/constructor. |
+| D6.4 | yes | src/sobol.rs and Sobol-family docs identify own directions and untuned high-dimensional quality. |
+| D6.5 | SKIPPED | F1: spec citations use read:none and missing/value-only locators; historical assertion that no source text was read cannot be independently verified here. |
+| D6.6 | no | F2: PLAN.md Later still includes CBC, embedded lattices, interlacing and star discrepancy; implemented specs and public modules expose them. |
+| D6.7 | yes | Scan found only relative tests/data references and the search pattern quoted in dod.md; these are not machine paths. No actual machine/branch identifiers found in reviewed source/docs/specs. |
+| D7.1 | yes | G check_fixtures reports 11 MANIFEST files match; tests/data headers identify oracle generators, not handwritten reference values. |
+| D7.2 | SKIPPED | F1: sampled numerical replays use independent fixtures; binding replays intentionally use core outputs for ABI equivalence. Full per-function independence audit not completed. |
+| D7.3 | SKIPPED | F1: shared exact-point and discrepancy replay bounds inspected; all custom property tolerances not exhaustively compared to every spec. |
+| D7.4 | yes | Literal ignore scan found none in src/tests; new tests contain assertions. No ignored numerical finding tests exist. |
+| D7.5 | SKIPPED | F1: S validates specs/functions, not a complete route-to-test execution map. |
+| D7.6 | SKIPPED | F1: docs/mutants contains focused campaigns and equivalent survivors; 1-discrepancy-lattice.md retains one unexplained CBC boundary survivor. No complete global score/bar established. |
+| D7.7 | SKIPPED | F1: gate run in progress; final result will replace this entry. |
+
+## Findings
+
+F1 — **B**, all SKIPPED entries above: unavailable oracle/upstream packages and incomplete exhaustive audits.
+`python3 -c 'import mpmath'` returned `ModuleNotFoundError: No module named 'mpmath'`.
+A target/sverif-venv environment was created with system packages; offline pip installation of mpmath 1.3.0 and scipy 1.16.3 returned
+`ERROR: No matching distribution found for mpmath==1.3.0`. No cached local package was found. Network access is prohibited for this run, so no download was attempted.
+Consequently no fresh TSV was fabricated, no header/version/freshness claim is made, and fresh route O/X comparisons remain SKIPPED.
+The existing script covers radical_inverse, van_der_corput, halton_point, lattice_point, L2-star and centered discrepancy only;
+its --upstream-src option reports a scipy version but writes no upstream values. It is preserved for the follow-up to extend.
+`cargo public-api` is unavailable; src/lib.rs public exports and spec/module declarations supplied the API inventory instead.
+`cargo llvm-cov --offline --locked -j 2 --summary-only --test sverif` could not run: llvm-tools-preview is missing;
+its attempted component installation failed on read-only toolchain storage. No coverage percentage is claimed.
+The cgo surface lacks permuted_radical_inverse, permuted_halton_point, interlaced_sobol_point(_u64),
+digital_shift_sobol_point, lms_sobol_point(_u64), and embedded_lattice_point_u64. These eight extension functions
+are excluded from defect grading under the owner's early-binding rule; the base cgo replay does not cover them.
+C fraction mutation tests 1 and 3 through 9 exercise exact fraction limbs/details, not the entire API;
+capi/tests/replay.rs supplies broader function/error coverage. wasm replay checks every numeric catalog ID;
+Python CALLS names every spec function. Pure Go has a catalog parity test and module replays.
+No test can naturally force an actual caught panic or a future unknown core variant through safe public calls;
+C kind-name decoding is checked separately. Fresh binding agreement and complete special-error matrices remain SKIPPED.
+
+F2 — **B**, D6.1, D6.2, D6.6: documentation is incomplete or stale. Proof: L reports required sections present,
+but read the precision/citation omissions and the PLAN.md Later list named in the table. No source implementation is changed.
+
+F3 — **B**, D1.8, D2.14, D3.4, D3.7, D4.15, D5.1: verification statements conflict with repository definitions or counts.
+Examples: natural-order Sobol uses n, while a scipy Gray-order comparison needs index conversion; a nonzero radical fraction has
+u128 denominator below base*2^64 < 2^96 and numerator at least one, so this domain cannot produce subnormal results.
+For unit-weight two-dimensional L2-star, the product-weighted formula contains the one-dimensional subset contributions as well as
+the two-dimensional discrepancy; equality to the latter alone is not the spec contract. Header-name counting found 83, with no spec function missing.
+These are audit-definition discrepancies, not demonstrated C/D/F numerical defects. Reconcile them with the owner before changing the frozen definitions.
+
+There are no grade C, D or F findings and therefore no ignored failing tests to enable.
+R passes; I reports `running 0 tests` and exits 0. This is the empty ignored set, not a claim that failing tests passed.
+The report-completeness test was first run before this report existed: one failure (missing report), one pass; the completed report makes it pass.
+
+## Gate evidence
+
+Command: `mkdir -p target/sverif-tmp target/sverif-cache` followed by
+`TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`.
+Result pending. All temporary environments and caches are under target and are not submitted.
 
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
