@@ -3,6 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use autodie;
+use Archive::Tar;
 use Config;
 use Cwd qw(getcwd);
 use File::Copy qw(copy);
@@ -47,6 +48,15 @@ my $ran = eval {
     my $archive = File::Spec->catfile( $copy_root,
         'Math-RiceMath-Qmc-' . $Math::RiceMath::Qmc::VERSION . '.tar.gz' );
     ok( -s $archive, 'Given make dist, when complete, then a nonempty tarball exists in the temporary copy' );
+    if ( -s $archive ) {
+        my $tar = Archive::Tar->new;
+        ok( $tar->read( $archive, 1 ), 'Given the tarball, when read, then it is a valid compressed archive' );
+        my @members = $tar->list_files;
+        for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t lib/Math/RiceMath/Qmc.pm)) {
+            ok( scalar( grep { m{ / \Q$required\E \z }xms } @members ),
+                "Given the tarball, when inspected, then it contains $required" );
+        }
+    }
     1;
 };
 my $error = $@;
