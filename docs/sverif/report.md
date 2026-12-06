@@ -128,7 +128,7 @@ its --upstream-src option reports a scipy version but writes no upstream values.
 its attempted component installation failed on read-only toolchain storage. No coverage percentage is claimed.
 The cgo surface lacks permuted_radical_inverse, permuted_halton_point, interlaced_sobol_point(_u64),
 digital_shift_sobol_point, lms_sobol_point(_u64), and embedded_lattice_point_u64. These eight extension functions
-are excluded from defect grading under the owner's early-binding rule; the base cgo replay does not cover them.
+are not graded as missing while open-row ownership is unverified, under the owner's early-binding rule; the base cgo replay does not cover them.
 C fraction mutation tests 1 and 3 through 9 exercise exact fraction limbs/details, not the entire API;
 capi/tests/replay.rs supplies broader function/error coverage. wasm replay checks every numeric catalog ID;
 Python CALLS names every spec function. Pure Go has a catalog parity test and module replays.
