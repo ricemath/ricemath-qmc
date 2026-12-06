@@ -26,3 +26,5 @@ Go formatting and lint passed with zero issues; the gate is running Go race-dete
 Go race-detector tests remain active without a reported failure; waiting for full-gate completion.
 The full gate remains on existing Go race tests, with no reported failure and no task changes needed.
 Go race-detector tests and benchmarks passed; the gate is checking cross builds. There is still ample session time to finish the remaining binding checks.
+Go cross builds and the checked C documentation example passed. WebAssembly built successfully and its type checks passed; fixture replay is running.
+WebAssembly fixture replay remains active without a reported failure; build and type checks passed.
