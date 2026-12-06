@@ -43,11 +43,11 @@ impl Table {
             .iter()
             .collect();
         let text = fs::read_to_string(&path)
-            .unwrap_or_else(|e| fixture_failure(format!("{}: {e}", path.display())));
+            .unwrap_or_else(|e| fixture_failure(&format!("{}: {e}", path.display())));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<String> = lines
             .next()
-            .unwrap_or_else(|| fixture_failure(format!("{name}: no column line")))
+            .unwrap_or_else(|| fixture_failure(&format!("{name}: no column line")))
             .split('\t')
             .map(str::to_string)
             .collect();
@@ -70,7 +70,7 @@ impl Table {
         self.columns
             .iter()
             .position(|c| c == column)
-            .unwrap_or_else(|| fixture_failure(format!("{}: no column {column}", self.name)))
+            .unwrap_or_else(|| fixture_failure(&format!("{}: no column {column}", self.name)))
     }
 }
 
@@ -78,7 +78,7 @@ impl Table {
 pub(crate) fn num(field: &str) -> f64 {
     field
         .parse()
-        .unwrap_or_else(|e| fixture_failure(format!("bad number {field:?}: {e}")))
+        .unwrap_or_else(|e| fixture_failure(&format!("bad number {field:?}: {e}")))
 }
 
 /// An optional number field (`-` is none).
@@ -91,7 +91,7 @@ pub(crate) fn int(field: &str) -> Option<u64> {
     (field != "-").then(|| {
         field
             .parse()
-            .unwrap_or_else(|e| fixture_failure(format!("bad integer {field:?}: {e}")))
+            .unwrap_or_else(|e| fixture_failure(&format!("bad integer {field:?}: {e}")))
     })
 }
 
@@ -549,7 +549,7 @@ pub(crate) fn is_net_base2(points: &[u64], dim: usize, m: u32, t: u32) -> bool {
 
 // Tests catch fixture failures as panics. The report executable emits the diagnostic
 // and fails before it can write a successful report when fixture data is malformed.
-fn fixture_failure(message: String) -> ! {
+fn fixture_failure(message: &str) -> ! {
     #[cfg(test)]
     panic!("{message}");
     #[cfg(not(test))]
@@ -561,7 +561,7 @@ fn fixture_failure(message: String) -> ! {
 }
 
 fn required<T>(value: Option<T>, message: &str) -> T {
-    value.unwrap_or_else(|| fixture_failure(message.to_owned()))
+    value.unwrap_or_else(|| fixture_failure(message))
 }
 
 fn entry<T>(values: &[T], index: usize) -> &T {
