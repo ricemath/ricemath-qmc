@@ -8,3 +8,4 @@ The example, guide, export table, README line and MANIFEST are complete. Focused
 A temporary-copy mutation of documented output line 3 failed and named line 3. Distribution builds left no checkout files; the full gate has passed prerequisites, fixture integrity, spec checks and formatting and is continuing.
 The missing-make branch skips with its stated reason, and perl/ still exactly matches MANIFEST. The full gate has passed language lint and is compiling the Rust test targets; no implementation changes remain.
 - 2026-12-06T18:01:19Z launcher: no commit for 60 s; 344 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-995ee6c8cb754d49bea99dca5afc187f.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
+The gate is still compiling the Rust workspace tests without a reported failure. I am waiting for the required gate result before handing off.
