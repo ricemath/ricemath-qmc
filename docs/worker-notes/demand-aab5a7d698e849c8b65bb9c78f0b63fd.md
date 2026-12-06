@@ -7,3 +7,4 @@ The new regression compares 576 C calls with core fractions; focused compilation
 Focused C regression passed in 0.00 seconds and rustfmt passed; waiting for mutation results before the required repeat and gate.
 Clippy passed with warnings denied. Workspace tests are running while the first mutation baseline is still in progress; no production edits were needed.
 Workspace compilation completed and tests are progressing; the full mutation baseline has not emitted a result yet. The equivalence proof covers every possible u64 limb input.
+- 2026-12-06T10:51:52Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: capi/tests/mutants_8_fraction_value.rs, docs/mutants/capi-8-fraction-value.md, docs/worker-notes/demand-aab5a7d698e849c8b65bb9c78f0b63fd.md.
