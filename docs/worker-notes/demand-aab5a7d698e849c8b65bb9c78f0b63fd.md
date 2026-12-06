@@ -26,3 +26,4 @@ No new failures have been reported. Waiting on the known mutation timeout, remai
 - 2026-12-06T11:03:47Z launcher: no commit for 60 s; 987 s elapsed. Files changed so far: capi/tests/mutants_8_fraction_value.rs, docs/mutants/capi-8-fraction-value.md, docs/worker-notes/demand-aab5a7d698e849c8b65bb9c78f0b63fd.md.
 Original mutation run advanced to 68 completed (58 caught, 10 unviable, no misses yet). Six cases remain; the gate and repeat baseline continue.
 No new output from the remaining six mutation cases or existing f32 CBC gate test; continuing to await their results within the session limit.
+Still awaiting the active existing tests and mutation jobs; focused regression, formatting, and Clippy remain green, with production unchanged.
