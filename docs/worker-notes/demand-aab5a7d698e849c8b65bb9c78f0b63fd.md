@@ -32,3 +32,4 @@ The final three original mutation cases and existing f32 CBC gate test remain ac
 The 600-second full repeat also timed out in unchanged CBC fixture replay after its 63-second build, testing no mutants. Recorded this limitation; the original run and gate remain active with less competing CPU work now.
 - 2026-12-06T11:10:30Z launcher: no commit for 61 s; 1390 s elapsed. Files changed so far: capi/tests/mutants_8_fraction_value.rs, docs/mutants/capi-8-fraction-value.md, docs/worker-notes/demand-aab5a7d698e849c8b65bb9c78f0b63fd.md.
 Both repeat baseline limitations are documented. Waiting for the original mutation classifications and gate result; no additional edits are necessary for the equivalent survivors.
+Original run confirmed the listed copy_text /= mutation as TIMEOUT after 1086 seconds of testing. Only the two equivalent fraction joins remain in that run; gate validation continues.
