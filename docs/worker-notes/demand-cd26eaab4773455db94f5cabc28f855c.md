@@ -6,3 +6,4 @@ Reproduced podchecker failure, added module POD, and confirmed podchecker and pe
 POD, syntax, perlcritic and perltidy checks pass with the gate environment. The focused unset-variable replay exits 255 and explicitly names RICEMATH_QMC_RESULTS, as required; full gate is building its Rust tests.
 The full gate passed prerequisites and lint checks and is running Rust tests. Started the existing compiled fixture-results generator for a focused, timed Perl replay; no fixture or generator source changed.
 - 2026-12-06T16:19:39Z launcher: no commit for 60 s; 247 s elapsed. Files changed so far: docs/worker-notes/demand-cd26eaab4773455db94f5cabc28f855c.md, perl/t/lib/Replay.pm.
+The existing CBC oracle tests passed (129.77 seconds); the gate continues through Rust tests with no failures. Reference-result generation remains in progress; next check is Perl replay against its END count.
