@@ -10,3 +10,4 @@ Workspace test compilation finished; the full gate is executing tests successful
 Gate is waiting on the existing cbc_generator oracle_f32 test (reported over 60 seconds); no new tests were added and the 31 affected tests each finished below one second.
 The existing CBC oracle test passed after 155 seconds; workspace fixture and property suites continue passing. No additional edits are required.
 Core Rust tests and C API unit tests passed; gate is executing the C fixture replay suite. Source and baseline changes remain final.
+C fixture replay continues through existing CBC cases with no failures; waiting for the full project gate rather than changing its checks.
