@@ -5,10 +5,10 @@ mod common;
 // Reference the shared helper entry points that this consumer does not replay.
 const _: fn(&common::Case) -> Vec<f64> = common::Case::shift_of::<f64>;
 const _: fn(&common::Case) -> u64 = common::Case::a;
-type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, ricemath_qmc::Error>;
+type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, Error>;
 const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
 const _: fn(&[f64], u64) -> bool = common::stratified;
-type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, ricemath_qmc::Error>;
+type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, Error>;
 const _: fn(&str, DiscrepancyReplay) -> common::Report =
     common::replay_discrepancy::<f64, DiscrepancyReplay>;
 const _: fn(&common::Case) = |c| {
