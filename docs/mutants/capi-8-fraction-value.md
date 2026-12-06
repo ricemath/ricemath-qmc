@@ -35,8 +35,11 @@ unmutated baseline (8 seconds build, 217 seconds test) and is still running.
 An additional full repeat using optimized test builds and `--timeout 120`
 stopped at its unmutated baseline: compilation took 150 seconds and existing
 CBC fixture replay exceeded the 120-second test cap, so that attempt tested
-no mutants. A full repeat with normal profiles and `--timeout 600` is running
-in `target/mutants-capi-8-repeat-complete`.
+no mutants. A full repeat with normal profiles and `--timeout 600` also stopped in the
+unmodified CBC fixture baseline (63 seconds build, 600 seconds test), so
+that attempt likewise tested no mutants. Its output is under
+`target/mutants-capi-8-repeat-complete`. Neither baseline timeout is evidence
+of a surviving mutation.
 
 The project gate is running. Its result and completed mutation summaries
 will be recorded here before handoff.
