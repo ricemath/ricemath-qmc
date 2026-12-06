@@ -1,7 +1,6 @@
 //! The squares of the wrap-around L2 and mixture discrepancies against every fixture row
 //! (routes O, X and P; see `tests/common/mod.rs`).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_qmc::discrepancy_periodic::{

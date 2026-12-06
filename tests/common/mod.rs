@@ -15,14 +15,6 @@
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_sign_loss,
-    clippy::match_same_arms,
-    clippy::struct_field_names,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use std::collections::HashMap;
 use std::fs;
