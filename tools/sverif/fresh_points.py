@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fresh oracle points for SVERIF-2 (route O; route X only with --upstream-src).
 
 Imports the oracle modules of tools/oracle (read only), draws inputs that are not in
