@@ -16,3 +16,4 @@ The full project gate is running alongside mutation validation; all changed file
 Gate prerequisites, fixture hashes, specs, function documentation, and formatting passed; the gate reached Clippy. Mutation runs are still active.
 Gate Clippy and repository lint checks passed, and the C release build completed. Existing workspace tests and mutation baselines remain active; the new test itself is already verified under its five-second limit.
 The optimized repeat stopped at its 120-second unmutated baseline limit in existing CBC replay tests, so no mutants were tested by that attempt. Retrying all 74 with normal profiles and a 600-second limit; the original exact run and gate continue.
+Stopped the duplicate standalone workspace run with Ctrl-C because the gate runs the same workspace tests; this reduces competing CPU work. Gate validation remains active, along with both full mutation runs.
