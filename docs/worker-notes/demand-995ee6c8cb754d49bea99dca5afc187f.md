@@ -39,3 +39,4 @@ C replay is progressing. I am independently running all Perl lint and tests agai
 Waiting for the complete Perl checks and the full gate retry; all task implementation and documentation work is finished.
 All Perl sources pass perlcritic. Independent formatting and full Perl tests are continuing while the gate retry finishes C replay.
 All Perl sources pass perlcritic and perltidy; the dist and first two API test files pass. Fixture replay and the complete gate retry are still running.
+All six Perl test files passed: 502 assertions, including fixture replay, docs and tarball tests. All Perl lint and formatting checks passed. The full gate retry passed C replay and is running no_std tests.
