@@ -7,7 +7,8 @@ use Carp qw(croak);
 use Math::RiceMath::Qmc;
 
 # Each row gives raw u64 slots, argument layout and output encoding.
-my %calls = map { my ( $name, @rest ) = split /[|]/xms; $name => \@rest } split /\n/xms, <<'CALLS';
+my %calls;
+my @rows = split /\n/xms, <<'CALLS';
 radical_inverse|0|direct|float
 van_der_corput|0|direct|float
 unit_from_u64|0|direct|float
@@ -54,6 +55,10 @@ lms_sobol_point|0,1|point|float
 interlaced_sobol_point_u64|0|point|integer
 interlaced_sobol_point|0|point|float
 CALLS
+for my $line (@rows) {
+    my ($name, @rest) = split /[|]/xms, $line;
+    $calls{$name} = \@rest;
+}
 
 sub names {
     open my $source, '<', 'wasm/src/lib.rs';
@@ -71,7 +76,7 @@ sub slots {
     for my $hex (@hex) {
         croak "Invalid wire slot: $hex" if $hex !~ /\A [0-9a-f]{16} \z/xms;
     }
-    return [ map { unpack 'Q<', pack 'H*', join q{}, reverse /../gxms } @hex ];
+    return [ map { unpack 'Q>', pack 'H*', $_ } @hex ];
 }
 
 sub float_value { return unpack 'd<', pack 'Q<', $_[0]; }
@@ -110,6 +115,7 @@ sub arguments {
     my %raw  = map { $_ => 1 } split /,/xms, $raw;
     my @bits = @{ $row->{args} };
     my @args = map { $raw{$_} ? $bits[$_] : float_value( $bits[$_] ) } 0 .. $#bits;
+    ## no critic (ControlStructures::ProhibitCascadingIfElse) -- Each wire layout has its own public argument order.
     if ( $layout eq 'generator' ) {
         @args = ( @args[ 0, 1 ], [ @bits[ 3 .. $#bits ] ], $args[2] );
     }
@@ -145,10 +151,6 @@ sub expected_status {
     my ($row) = @_;
     my $status = $row->{status};
 
-    # The wire omits generator_len in these two error-position lists.
-    if ( $row->{name} =~ /\A (?:embedded_lattice_point(?:_u64)?|lattice_point) \z/xms ) {
-        $status += 256 if $status >= 4 * 256;
-    }
     return $status;
 }
 
