@@ -9,3 +9,4 @@ Clippy passed with warnings denied. Workspace tests are running while the first 
 Workspace compilation completed and tests are progressing; the full mutation baseline has not emitted a result yet. The equivalence proof covers every possible u64 limb input.
 - 2026-12-06T10:51:52Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: capi/tests/mutants_8_fraction_value.rs, docs/mutants/capi-8-fraction-value.md, docs/worker-notes/demand-aab5a7d698e849c8b65bb9c78f0b63fd.md.
 Mutation baseline passed (8 seconds build, 217 seconds tests), but automatic timeout is 1086 seconds per mutant. Checking timeout controls to keep the known unbounded mutation within the session budget.
+Started the repeated full 74-mutant pass with optimized test builds and a 120-second cap, using a separate target output directory to preserve the first run. The original exact-command run continues unchanged.
