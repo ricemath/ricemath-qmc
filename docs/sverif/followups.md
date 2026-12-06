@@ -26,7 +26,7 @@ TITLE: Reconcile documentation and verification contracts
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Address F2 and F3. May change public doc comments in src/, README.md, PLAN.md, docs/sverif/dod.md after owner agreement, docs/sverif/report.md and tests/sverif.rs; change no function body, signature or formula. No ignored tests currently exist to enable. Explain f32 arithmetic/truncation and citations for every item, update stale scope prose, and distinguish natural Sobol order, valid scrambling bases, attainable radical ranges, weighted subset identities and current C name count. Do not amend a planned task packet. Tests stay under one minute; no whole-board reads or Petri change.
+Address F2 and F3. May change public doc comments in src/, README.md, PLAN.md, docs/sverif/dod.md after owner agreement, docs/sverif/report.md and tests/sverif.rs; change no function body, signature or formula. No ignored tests currently exist to enable. Explain f32 arithmetic/truncation and citations for every item, update stale scope prose, and distinguish natural Sobol order, attainable radical ranges, weighted subset identities and current C name count. Do not amend a planned task packet. Tests stay under one minute; no whole-board reads or Petri change.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given public item docs, When tests/sverif.rs checks precision and citation coverage and doctests run, Then each item states its applicable f32 rule and source/range contract without changing behavior.
