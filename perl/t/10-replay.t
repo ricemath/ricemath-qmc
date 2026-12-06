@@ -6,11 +6,14 @@ use autodie;
 use Test2::V0;
 use lib 'perl/t/lib';
 use Replay;
+use IPC::Open3 qw(open3);
+use Symbol qw(gensym);
 
 my $path = $ENV{RICEMATH_QMC_RESULTS};
 BAIL_OUT('RICEMATH_QMC_RESULTS must name the Rust fixture results file') if !$path;
 my $names = Replay::names();
 is( [ sort @{$names} ], Replay::catalog(), 'Replay table covers the wire catalog' );
+## no critic (InputOutput::RequireBriefOpen) -- Stream the fixture rows without retaining the full file.
 open my $stream, '<', $path;
 my ( $count, $differences ) = ( 0, 0 );
 my ( $end,   $first );
@@ -41,6 +44,19 @@ if ($first) {
         my %changed = ( %{$first}, $change->[0] => $change->[1] );
         ok( defined Replay::difference( \%changed ), "Comparison rejects changed $change->[0]" );
     }
+}
+{
+    local $ENV{RICEMATH_QMC_RESULTS};
+    delete $ENV{RICEMATH_QMC_RESULTS};
+    my $errors = gensym();
+    my $pid = open3( undef, my $output, $errors, $^X, '-Iperl/lib', __FILE__ );
+    my $text = do { local $/ = undef; <$output> };
+    close $output;
+    my $stderr = do { local $/ = undef; <$errors> };
+    close $errors;
+    waitpid $pid, 0;
+    ok( $? != 0, 'Given the variable unset, when replay starts, then it fails' );
+    like( $text . $stderr, qr/RICEMATH_QMC_RESULTS/xms, 'The failure names the variable' );
 }
 done_testing();
 1;
