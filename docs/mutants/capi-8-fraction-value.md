@@ -48,6 +48,14 @@ gate is being rerun with `CARGO_PROFILE_DEV_OPT_LEVEL=2`,
 `CARGO_PROFILE_TEST_OPT_LEVEL=2`, both profile debug levels set to zero,
 and `CARGO_INCREMENTAL=0`; no gate checks are disabled.
 
-The original full mutation run has confirmed the listed `copy_text`
-TIMEOUT after 1086 seconds of testing; its two fraction cases are still
-running. Final summaries will be recorded before handoff.
+The original full run completed all 74 mutants in 27 minutes: 61 caught,
+10 unviable, one MISSED (the denominator join at line 202), and two TIMEOUTs
+(the numerator join at line 201 and `copy_text` at line 125), exiting 3.
+Both joins are equivalent by the proofs above; the numerator timeout does
+not alter that proof. The denominator case completed its tests in 1078
+seconds, while the other two reached the 1086-second limit.
+
+The optimized gate passed the same root CBC oracle tests in 15.57 seconds.
+With the original mutation run finished, the exact full mutation command
+is being repeated using the optimized profiles above. Final results will
+be recorded before handoff.

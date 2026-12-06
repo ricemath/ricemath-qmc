@@ -37,3 +37,4 @@ Gate CBC oracle tests passed after 947.70 seconds; default gate would repeat the
 Documented the gate restart and its environment precisely; all checks stay enabled. Original mutant timeout is recorded, and its two equivalent cases are still running.
 Optimized gate passed prerequisites and all lint stages, then reached workspace test compilation. Original mutation run still has only the two equivalent fraction cases active.
 Original run classified the numerator OR-to-XOR case as TIMEOUT after 1086 seconds. Its disjoint-bit proof still establishes equivalence; repeated unchanged CBC baselines also timed out, so runtime classification is documented separately.
+Original full pass completed: 61 caught, 10 unviable, denominator MISSED, numerator and copy_text TIMEOUT (exit 3). Optimized gate root CBC tests passed in 15.57 seconds; started the exact full mutation command again with those optimized profiles now that competing original jobs ended.
