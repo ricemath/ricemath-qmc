@@ -14,3 +14,4 @@ C fixture replay continues through existing CBC cases with no failures; waiting 
 Additional C CBC fixture cases passed; gate remains active with no failures. Continuing to wait for the mandated complete gate.
 All C CBC replay cases passed in both precisions; the remaining C replays are running with no failures.
 All 105 C fixture replays passed, workspace doc tests passed, and validation report matches. Gate is compiling the no_std host tests.
+no_std host compilation succeeded; its test suite is running the existing CBC oracle case. Default-mode checks remain green.
