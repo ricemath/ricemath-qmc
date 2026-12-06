@@ -10,7 +10,10 @@ fn given_dod_when_report_read_then_every_statement_has_evidence() {
     for line in dod.lines().filter(|s| s.starts_with("| D")) {
         let id = line.split('|').nth(1).unwrap().trim();
         let prefix = format!("| {id} | ");
-        let row = report.lines().find(|s| s.starts_with(&prefix)).unwrap_or_else(|| panic!("missing {id}"));
+        let row = report
+            .lines()
+            .find(|s| s.starts_with(&prefix))
+            .unwrap_or_else(|| panic!("missing {id}"));
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         assert!(matches!(cells[2], "yes" | "no" | "SKIPPED"), "{row}");
         assert!(!cells[3].is_empty(), "{row}");
@@ -39,10 +42,20 @@ fn edges<T: Float>() {
         halton_point(u64::MAX, &mut vec![T::ZERO; dim]).unwrap();
     }
     for dim in [0, 1001] {
-        assert!(matches!(halton_point(0, &mut vec![T::ZERO; dim]), Err(Error::InvalidInput { name: "out", .. })));
+        assert!(matches!(
+            halton_point(0, &mut vec![T::ZERO; dim]),
+            Err(Error::InvalidInput { name: "out", .. })
+        ));
     }
     let error = lattice_point(0, 1, &[], &mut [T::ZERO]).unwrap_err();
-    assert!(matches!(error, Error::LengthMismatch { name: "generator", expected: 1, got: 0 }));
+    assert!(matches!(
+        error,
+        Error::LengthMismatch {
+            name: "generator",
+            expected: 1,
+            got: 0
+        }
+    ));
     assert!(error.to_string().contains("generator"));
 }
 
@@ -50,5 +63,8 @@ fn edges<T: Float>() {
 fn given_range_ends_when_called_then_values_and_error_fields_hold() {
     edges::<f32>();
     edges::<f64>();
-    assert_eq!(unit_from_u64::<f32>(u64::MAX).to_bits(), 1.0_f32.to_bits() - 1);
+    assert_eq!(
+        unit_from_u64::<f32>(u64::MAX).to_bits(),
+        1.0_f32.to_bits() - 1
+    );
 }
