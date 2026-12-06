@@ -3,3 +3,5 @@ I will classify the two reported fraction mutants using code facts and focused t
 I will document the timeout loop and run focused tests and the declared project gate.
 Changes will stay within the task test and documentation paths, plus this required record.
 The two joins are equivalent because their operands occupy disjoint bits; the text-copy division mutation can loop forever. The first mutation command lacked its target parent; created it and restarted with optimized build profiles to keep validation within the session.
+Added the boundary and packed-kind tests plus the equivalence and timeout report. Both new tests pass in 0.00 seconds; mutation validation is running, and the gate will use optimized profiles for the costly existing numerical tests.
+Focused tests and formatting pass. The full mutation baseline is compiling; the optimized gate passed prerequisite, fixture, spec and documentation checks and is waiting for the build lock.
