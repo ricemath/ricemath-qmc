@@ -16,3 +16,4 @@ C API f32 CBC, criterion, embedded, star, symmetric and weighted fixture groups 
 All 105 C API replay tests passed, as did the standard Rust suite and doctests. The full gate moved to no_std checks; the Perl repair remains just the documented helper.
 The no_std test build is still running without reported failures. Continuing the required gate rather than changing implementation or test scope.
 The no_std build finished and its unit and batch tests passed. Existing CBC oracle checks are running next; all completed checks remain green.
+The no_std CBC f32 oracle is still running; no failure was reported. Waiting on the existing gate, with no additional edits planned.
