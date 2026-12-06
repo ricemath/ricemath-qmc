@@ -15,3 +15,4 @@ CBC oracle tests passed; the gate has advanced through the Rust discrepancy, doc
 The gate passed Rust documentation and Sobol tests and reached C fixture replay. All task files remain unchanged while validation continues.
 C fixture replay is still running; the completed CBC cases pass. No gate failure has been reported.
 Additional C CBC fixture cases passed; full-gate execution remains the only outstanding work.
+C replay passed its extended f32 cases and is progressing through f64; no failures. The documentation, mutation check and distribution checks are complete.
