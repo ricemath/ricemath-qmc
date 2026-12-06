@@ -26,3 +26,4 @@ Go race tests have emitted no new output or failures this minute; all earlier Ru
 Go race tests and benchmark smoke checks passed. Gate is running cross-platform Go builds before WebAssembly and remaining bindings.
 Go cross-platform builds remain active without reported errors. All changes are finished; only the mandated gate remains in progress.
 Go cross-platform builds and C static/shared examples passed. Gate now builds WebAssembly and prepares Node type and bit-identical fixture checks.
+WebAssembly release build and type checks passed (3 exports, 46 function members). Gate continues the native-versus-WebAssembly fixture comparison.
