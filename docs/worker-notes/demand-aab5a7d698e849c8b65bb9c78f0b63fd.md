@@ -33,3 +33,4 @@ The 600-second full repeat also timed out in unchanged CBC fixture replay after 
 - 2026-12-06T11:10:30Z launcher: no commit for 61 s; 1390 s elapsed. Files changed so far: capi/tests/mutants_8_fraction_value.rs, docs/mutants/capi-8-fraction-value.md, docs/worker-notes/demand-aab5a7d698e849c8b65bb9c78f0b63fd.md.
 Both repeat baseline limitations are documented. Waiting for the original mutation classifications and gate result; no additional edits are necessary for the equivalent survivors.
 Original run confirmed the listed copy_text /= mutation as TIMEOUT after 1086 seconds of testing. Only the two equivalent fraction joins remain in that run; gate validation continues.
+Gate CBC oracle tests passed after 947.70 seconds; default gate would repeat them in no_std mode beyond the session budget. Restarted the unchanged gate with optimized test builds and debug/incremental output disabled; all checks remain enabled.
