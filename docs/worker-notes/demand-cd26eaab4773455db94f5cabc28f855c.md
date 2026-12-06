@@ -26,3 +26,4 @@ The Go race-detector run remains active and has emitted no failures. No source c
 Go race-detector tests and benchmarks passed. The gate moved to its Go cross-platform builds; Perl full-gate replay and final status remain pending.
 Go cross builds and the C documentation example passed. The gate reached WebAssembly compilation, type checking and fixture replay; no failures have appeared.
 WebAssembly release compilation and type checks passed (3 exports, 46 function members). The gate is preparing reference results for Node replay before the Perl checks.
+The WebAssembly fixture stage is still running silently without a failure. Continuing the gate; focused Perl replay already proved equal bits, statuses and fields for every reference row.
