@@ -1,6 +1,1 @@
 # Only shrinks; a new exception adds its line in the same change.
-tests/lattice.rs 1
-tests/permuted.rs 1
-tests/hash.rs 1
-tests/owen.rs 1
-tests/owen_sobol.rs 1

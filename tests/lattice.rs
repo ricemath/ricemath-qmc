@@ -3,6 +3,15 @@
 
 mod common;
 
+// Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&[u64], usize, u32, u32) -> bool = common::is_net_base2;
+type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, ricemath_qmc::Error>;
+const _: fn(&str, DiscrepancyReplay) -> common::Report =
+    common::replay_discrepancy::<f64, DiscrepancyReplay>;
+const _: fn(&common::Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
+
 use ricemath_qmc::Float;
 use ricemath_qmc::lattice::{korobov_generator, lattice_point, shifted_lattice_point};
 
