@@ -13,3 +13,4 @@ Core Rust tests and C API unit tests passed; gate is executing the C fixture rep
 C fixture replay continues through existing CBC cases with no failures; waiting for the full project gate rather than changing its checks.
 Additional C CBC fixture cases passed; gate remains active with no failures. Continuing to wait for the mandated complete gate.
 All C CBC replay cases passed in both precisions; the remaining C replays are running with no failures.
+All 105 C fixture replays passed, workspace doc tests passed, and validation report matches. Gate is compiling the no_std host tests.
