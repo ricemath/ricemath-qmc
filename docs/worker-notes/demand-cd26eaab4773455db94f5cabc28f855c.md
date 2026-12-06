@@ -8,3 +8,4 @@ The full gate passed prerequisites and lint checks and is running Rust tests. St
 - 2026-12-06T16:19:39Z launcher: no commit for 60 s; 247 s elapsed. Files changed so far: docs/worker-notes/demand-cd26eaab4773455db94f5cabc28f855c.md, perl/t/lib/Replay.pm.
 The existing CBC oracle tests passed (129.77 seconds); the gate continues through Rust tests with no failures. Reference-result generation remains in progress; next check is Perl replay against its END count.
 Gate replay guards and the point/discrepancy Rust tests continue to pass. The reference generator is still computing; no implementation change beyond POD is needed so far.
+- 2026-12-06T16:22:13Z launcher: no commit for 60 s; 401 s elapsed. Files changed so far: docs/worker-notes/demand-cd26eaab4773455db94f5cabc28f855c.md, perl/t/lib/Replay.pm.
