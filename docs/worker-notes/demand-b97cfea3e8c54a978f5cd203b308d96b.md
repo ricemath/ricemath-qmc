@@ -32,3 +32,4 @@ WebAssembly replay passed all 115786 fixture rows with equal bits; example passe
 Perl test stage remains active with no failures reported; all completed gate stages are green. Continuing validation only.
 Perl tests continue without new diagnostics; no implementation work remains. Waiting for the final gate result within the available session.
 Perl tests remain active without reported failures; implementation, baseline reduction, unchanged test bodies, and fixture integrity have already been verified.
+Final: tools/gate.sh completed successfully with GATE GREEN; all five dead_code expectations and baseline entries removed, 31 focused tests passed, 115786 WebAssembly fixture rows matched native bits, and existing test bodies/public API remain unchanged.
