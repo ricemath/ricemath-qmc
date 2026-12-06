@@ -22,7 +22,7 @@ my $source;
 
 while ( my $line = <$stream> ) {
     BAIL_OUT('Data after END') if defined $end;
-    if ( $line =~ /\A END ([0-9]+) \n? \z/xms ) { $end = 0 + $1; next; }
+    if ( $line =~ /\A END [ ] ([0-9]+) \n? \z/xms ) { $end = 0 + $1; next; }
     my $row = Replay::decode( $line, $names );
     $first //= $row;
     $count++;
