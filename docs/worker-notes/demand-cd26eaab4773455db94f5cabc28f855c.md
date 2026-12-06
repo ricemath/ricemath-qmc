@@ -18,3 +18,4 @@ The no_std test build is still running without reported failures. Continuing the
 The no_std build finished and its unit and batch tests passed. Existing CBC oracle checks are running next; all completed checks remain green.
 The no_std CBC f32 oracle is still running; no failure was reported. Waiting on the existing gate, with no additional edits planned.
 The no_std CBC oracle completed successfully (142.24 seconds), and subsequent discrepancy, point and replay-guard tests passed. The gate is now at Sobol table tests.
+The no_std suite and all 48 no_std doctests passed. The full gate has moved to documentation generation and remaining language-binding checks.
