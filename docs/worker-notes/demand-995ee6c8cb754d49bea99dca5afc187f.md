@@ -13,3 +13,4 @@ Rust test compilation succeeded and the gate is executing the existing tests. Th
 The gate continues through existing Rust oracle tests; CBC f32 is slow but no test has failed. The new documentation and distribution tests ran in about one second combined.
 CBC oracle tests passed; the gate has advanced through the Rust discrepancy, documentation, lattice and scrambling tests without failure. I continue waiting for the full gate, including Perl.
 The gate passed Rust documentation and Sobol tests and reached C fixture replay. All task files remain unchanged while validation continues.
+C fixture replay is still running; the completed CBC cases pass. No gate failure has been reported.
