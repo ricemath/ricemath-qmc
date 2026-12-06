@@ -43,3 +43,4 @@ Gate no_std build completed and host tests are progressing; the final mutation r
 Final exact-command repeat passed baseline (44 seconds build, 74 seconds test), selecting a 373-second mutation timeout. Optimized gate no_std host tests passed; remaining language and platform checks continue.
 Gate passed no_std host tests, docs, microcontroller builds, generated-header check, and all 511 C smoke checks; it reached Go validation. Whitespace checks passed and all task additions remain well under 400 lines.
 Go build, vet, and formatting checks passed; Go static analysis is running. The final mutation pass continues, and no files outside the test, report, and required worker note were edited.
+- 2026-12-06T11:22:12Z launcher: no commit for 60 s; 2093 s elapsed. Files changed so far: capi/tests/mutants_8_fraction_value.rs, docs/mutants/capi-8-fraction-value.md, docs/worker-notes/demand-aab5a7d698e849c8b65bb9c78f0b63fd.md.
