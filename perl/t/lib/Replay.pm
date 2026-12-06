@@ -79,11 +79,11 @@ sub slots {
     return [ map { unpack 'Q>', pack 'H*', $_ } @hex ];
 }
 
-sub float_value { my ($value) = @_; return unpack 'd<', pack 'Q<', $value; }
-sub float_bits  { my ($value) = @_; return unpack 'Q<', pack 'd<', $value; }
-sub single_value { my ($bits) = @_; return unpack 'f<', pack 'L<', $bits; }
-sub single_bits { my ($value) = @_; return unpack 'L<', pack 'f<', $value; }
-sub hex_bits    { my ($value) = @_; return unpack 'H*', pack 'Q>', $value; }
+sub float_value  { my ($value) = @_; return unpack 'd<', pack 'Q<', $value; }
+sub float_bits   { my ($value) = @_; return unpack 'Q<', pack 'd<', $value; }
+sub single_value { my ($bits)  = @_; return unpack 'f<', pack 'L<', $bits; }
+sub single_bits  { my ($value) = @_; return unpack 'L<', pack 'f<', $value; }
+sub hex_bits     { my ($value) = @_; return unpack 'H*', pack 'Q>', $value; }
 
 sub decode {
     my ( $line, $names ) = @_;
@@ -153,11 +153,12 @@ sub arguments {
 
 sub expected_status {
     my ($row) = @_;
+
     # Wire dispatch uses C argument lists, including slice lengths, rather than
     # wire slot positions. Table-construction errors use sobol_table_init(dim).
     # Keep that C position and the low-byte kind together when comparing.
-    my $kind = $row->{status} & 255;
-    my $position = int($row->{status} / 256);
+    my $kind     = $row->{status} & 255;
+    my $position = int( $row->{status} / 256 );
     return $kind + 256 * $position;
 }
 
