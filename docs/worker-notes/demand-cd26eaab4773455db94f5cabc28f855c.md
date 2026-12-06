@@ -20,3 +20,4 @@ The no_std CBC f32 oracle is still running; no failure was reported. Waiting on 
 The no_std CBC oracle completed successfully (142.24 seconds), and subsequent discrepancy, point and replay-guard tests passed. The gate is now at Sobol table tests.
 The no_std suite and all 48 no_std doctests passed. The full gate has moved to documentation generation and remaining language-binding checks.
 Documentation and microcontroller builds passed, as did the 511-check C99 smoke test. The gate is now running Go build, vet and standard-library checks.
+Go build, vet, formatting and static checks passed with zero lint issues. The gate is running Go race-detector tests and one benchmark pass.
