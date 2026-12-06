@@ -3,6 +3,22 @@
 
 mod common;
 
+// Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&common::Case) -> u64 = common::Case::a;
+const _: fn(&common::Case) -> u64 = common::Case::b;
+const _: fn(&common::Case) -> Vec<f64> = common::Case::out::<f64>;
+const _: fn(&common::Case) -> Vec<f64> = common::Case::shift_of::<f64>;
+const _: fn(&[f64], u64) -> bool = common::stratified;
+const _: fn(&[u64], usize, u32, u32) -> bool = common::is_net_base2;
+type PointReplay = fn(&common::Case) -> Result<Vec<f64>, ricemath_qmc::Error>;
+type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, ricemath_qmc::Error>;
+type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, ricemath_qmc::Error>;
+const _: fn(&str, PointReplay) -> common::Report = common::replay_points::<f64, PointReplay>;
+const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
+const _: fn(&str, DiscrepancyReplay) -> common::Report = common::replay_discrepancy::<f64, DiscrepancyReplay>;
+const _: fn(&common::Case) = |c| { let _ = (&c.case, &c.generator, &c.shift); };
+
+
 use ricemath_qmc::Float;
 use ricemath_qmc::halton::{MAX_DIMENSION, halton_point, nth_prime};
 use ricemath_qmc::radical::{radical_inverse, van_der_corput};
@@ -58,7 +74,7 @@ fn coordinates_are_radical_inverses() {
         let mut short = [0.0_f64; 3];
         halton_point(n, &mut short).unwrap();
         assert_eq!(short, long[..3]);
-        assert_eq!(long[0], van_der_corput::<f64>(n));
+        assert_eq!(long[0].to_bits(), van_der_corput::<f64>(n).to_bits());
         for (j, &v) in long.iter().enumerate() {
             assert_eq!(
                 Ok(v),
@@ -68,7 +84,7 @@ fn coordinates_are_radical_inverses() {
         }
         let mut one = [0.0_f32; 1];
         halton_point(n, &mut one).unwrap();
-        assert_eq!(one[0], van_der_corput::<f32>(n));
+        assert_eq!(one[0].to_bits(), van_der_corput::<f32>(n).to_bits());
     }
 }
 
@@ -83,7 +99,7 @@ fn each_coordinate_is_stratified() {
             p
         })
         .collect();
-    let col = |j: usize, k: u64| pts[..k as usize].iter().map(|p| p[j]).collect::<Vec<_>>();
+    let col = |j: usize, k: u64| pts[..usize::try_from(k).unwrap()].iter().map(|p| p[j]).collect::<Vec<_>>();
     assert!(common::stratified(&col(0, 256), 256));
     assert!(common::stratified(&col(1, 243), 243));
     assert!(common::stratified(&col(2, 125), 125));
@@ -94,7 +110,7 @@ fn each_coordinate_is_stratified() {
 fn a_bad_dimension_changes_nothing() {
     let mut big = vec![0.25_f64; MAX_DIMENSION + 1];
     assert!(halton_point(3, &mut big).is_err());
-    assert!(big.iter().all(|&v| v == 0.25));
+    assert!(big.iter().all(|&v| v.to_bits() == 0.25_f64.to_bits()));
     let mut empty: [f32; 0] = [];
     assert!(halton_point(3, &mut empty).is_err());
 }
