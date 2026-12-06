@@ -19,7 +19,7 @@ Address F1 binding checks. May change capi/tests/, wasm/tests/, go/*_test.go, go
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given existing binding exports and 100 independent fresh inputs, When capi/tests/replay.rs, wasm/tests/replay.mjs, go/cgo/qmccgo_test.go and python/tests/test_replay.py run, Then available functions match native bits and omissions are explicitly classified.
-2. Given ten invalid calls per present binding, When those replay tests and perl/t/ error tests run, Then observable error kinds, argument fields and output preservation match the core contract.
+2. Given ten invalid calls per present binding, When capi/tests/replay.rs, wasm/tests/replay.mjs, go/cgo/qmccgo_test.go, python/tests/test_replay.py and perl/t/ error tests run, Then observable error kinds, argument fields and output preservation match the core contract.
 
 KEY_TAIL: SVERIF-FIX-3-DOC-CONTRACTS
 TITLE: Reconcile documentation and verification contracts
