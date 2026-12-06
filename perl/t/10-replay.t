@@ -16,7 +16,7 @@ is( [ sort @{$names} ], Replay::catalog(), 'Replay table covers the wire catalog
 ## no critic (InputOutput::RequireBriefOpen) -- Stream the fixture rows without retaining the full file.
 open my $stream, '<', $path;
 my ( $count, $differences ) = ( 0, 0 );
-my ( $end,   $first );
+my ( $end,   $first, $single );
 my ( %seen,  %cache );
 my $source;
 
@@ -25,6 +25,7 @@ while ( my $line = <$stream> ) {
     if ( $line =~ /\A END [ ] ([0-9]+) \n? \z/xms ) { $end = 0 + $1; next; }
     my $row = Replay::decode( $line, $names );
     $first //= $row;
+    $single //= $row if $row->{type} eq 'f32' && !$row->{status} && $row->{name} eq 'radical_inverse';
     $count++;
     $seen{ $row->{name} }++;
     my ($file) = split /:/xms, $row->{label};
@@ -44,6 +45,12 @@ is( $differences, 0,
 ok( $count > 0, 'At least one R line replayed' );
 is( $count,              $end, 'Given the file, when counted, then the R count equals END' );
 is( [ sort keys %seen ], [ sort @{$names} ], 'Every function has a replay line' );
+if ($single) {
+    my $bits = Replay::slots($single->{result})->[0];
+    my $value = Replay::float_value($bits);
+    is( Replay::float_bits(Replay::single_value(Replay::single_bits($value))), $bits,
+        'Single precision bit helpers preserve promoted wire results' );
+}
 if ($first) {
     for my $change ( [ result => '-' ], [ status => 1 ], [ field => 'changed' ] ) {
         my %changed = ( %{$first}, $change->[0] => $change->[1] );
