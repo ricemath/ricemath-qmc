@@ -9,3 +9,4 @@ A temporary-copy mutation of documented output line 3 failed and named line 3. D
 The missing-make branch skips with its stated reason, and perl/ still exactly matches MANIFEST. The full gate has passed language lint and is compiling the Rust test targets; no implementation changes remain.
 - 2026-12-06T18:01:19Z launcher: no commit for 60 s; 344 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-995ee6c8cb754d49bea99dca5afc187f.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
 The gate is still compiling the Rust workspace tests without a reported failure. I am waiting for the required gate result before handing off.
+Rust test compilation succeeded and the gate is executing the existing tests. The new Perl tests remain passing, and no task code has changed since their passing run.
