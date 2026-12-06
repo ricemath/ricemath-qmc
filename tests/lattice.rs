@@ -1,10 +1,6 @@
 //! Rank-1 lattice points, the Korobov generating vector and the shifted lattice, against
 //! every fixture row (routes O, X and P; see `tests/common/mod.rs`).
 
-#[expect(
-    dead_code,
-    reason = "shared fixture helpers serve different test modules"
-)]
 mod common;
 
 use ricemath_qmc::Float;

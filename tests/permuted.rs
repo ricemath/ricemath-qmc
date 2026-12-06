@@ -1,10 +1,6 @@
 //! Scrambled and leaped Halton points against every fixture row (routes O and P; see
 //! `tests/common/mod.rs`).
 
-#[expect(
-    dead_code,
-    reason = "shared fixture helpers serve different test modules"
-)]
 mod common;
 
 use ricemath_qmc::Float;
