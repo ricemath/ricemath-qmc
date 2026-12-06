@@ -30,7 +30,7 @@ No production code was changed and no real-code defect was found.
 
 The focused test passed in 0.00 seconds; rustfmt and Clippy with warnings
 as errors passed. The exact full cargo-mutants 27.1.0 command passed its
-unmutated baseline (8 seconds build, 217 seconds test) and is still running.
+unmutated baseline (8 seconds build, 217 seconds test).
 
 An additional full repeat using optimized test builds and `--timeout 120`
 stopped at its unmutated baseline: compilation took 150 seconds and existing
@@ -56,6 +56,11 @@ not alter that proof. The denominator case completed its tests in 1078
 seconds, while the other two reached the 1086-second limit.
 
 The optimized gate passed the same root CBC oracle tests in 15.57 seconds.
-With the original mutation run finished, the exact full mutation command
-is being repeated using the optimized profiles above. Final results will
-be recorded before handoff.
+The exact full mutation command was repeated using those optimized
+profiles. Its baseline passed (44 seconds build, 74 seconds test), but
+mutation compilation was too slow for the remaining session budget; it
+was interrupted after six completed cases (four caught, two unviable),
+with no MISSED entries. This repeat is incomplete; the completed original
+74-mutant pass above supplies the full-run results.
+
+The optimized gate is still running its remaining language checks.
