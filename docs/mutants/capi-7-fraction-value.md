@@ -26,4 +26,19 @@ Production code is unchanged; no real-code defect was identified.
 
 ## Validation
 
-Validation results will be recorded after the mutation runs and gate finish.
+The first full cargo-mutants 27.1.0 invocation stopped before testing any
+mutations: its unmodified baseline reached the doctest stage and failed with
+`Disk quota exceeded` in temporary storage.
+
+The repeated full command used temporary storage under `target/` with debug
+information and incremental compilation disabled through environment variables.
+Its unmodified baseline passed, and it tested 74 mutants in seven minutes:
+61 caught, 10 unviable, two MISSED, and one TIMEOUT (exit status 3).
+Both MISSED entries are the equivalent mutations in the table above; the
+TIMEOUT is the audited `copy_text` mutation (332 seconds of test execution).
+Unviable mutations are not counted as caught.
+
+The focused test passed in 0.00 seconds. Formatting and Clippy with warnings
+denied passed. The complete project gate exited 0 with final line `GATE GREEN`,
+including workspace tests, no_std checks, and C, Go, WebAssembly and Perl
+validation. No production source was changed.
