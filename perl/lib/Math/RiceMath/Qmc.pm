@@ -34,6 +34,8 @@ van_der_corput|rm_qmc_van_der_corput|n:u|f
 unit_from_u64|rm_qmc_unit_from_u64|x:u|f
 nth_prime|rm_qmc_nth_prime|j:z|b
 halton_point|rm_qmc_halton_point|n:u out:f[]|void
+hammersley_point|rm_qmc_hammersley_point|i:u n_points:u out:f[]|void
+halton_points|rm_qmc_halton_points|start:u dim:z out:f[]|void
 scrambled_radical_inverse|rm_qmc_scrambled_radical_inverse|n:u base:b seed:u|f
 scrambled_halton_point|rm_qmc_scrambled_halton_point|n:u seed:u out:f[]|void
 leaped_halton_point|rm_qmc_leaped_halton_point|n:u leap:u out:f[]|void
@@ -140,6 +142,10 @@ name ends in _f32. Discrepancy points are row-major coordinates in [0, 1].
 =item nth_prime(j)
 
 =item halton_point(n, out), halton_point_f32(n, out)
+
+=item hammersley_point(i, n_points, out), hammersley_point_f32(i, n_points, out)
+
+=item halton_points(start, dim, out), halton_points_f32(start, dim, out)
 
 =item scrambled_radical_inverse(n, base, seed), scrambled_radical_inverse_f32(n, base, seed)
 
