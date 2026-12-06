@@ -17,3 +17,4 @@ All 105 C fixture replays passed, workspace doc tests passed, and validation rep
 no_std host compilation succeeded; its test suite is running the existing CBC oracle case. Default-mode checks remain green.
 no_std CBC oracle test remains active past 60 seconds without failures; waiting for gate completion, with no source edits.
 Full gate still runs the no_std oracle case; no failures reported and no remaining implementation work. Continuing validation within the session budget.
+no_std oracle case and all five affected test modules passed. Gate is finishing the remaining Rust checks before the cross-language steps.
