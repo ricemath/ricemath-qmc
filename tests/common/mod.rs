@@ -14,7 +14,6 @@
 //!
 //! Each consumer references the shared helper entry points it does not replay itself.
 
-
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
@@ -43,7 +42,8 @@ impl Table {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
-        let text = fs::read_to_string(&path).unwrap_or_else(|e| fixture_failure(format!("{}: {e}", path.display())));
+        let text = fs::read_to_string(&path)
+            .unwrap_or_else(|e| fixture_failure(format!("{}: {e}", path.display())));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<String> = lines
             .next()
@@ -213,7 +213,13 @@ fn groups(t: &Table, function: &str, x_col: Option<usize>) -> Vec<Group> {
     let all_cases = cases();
     let mut out: Vec<Group> = Vec::new();
     for r in t.rows.iter().filter(|r| entry(r, cf) == function) {
-        let key = [entry(r, cc), entry(r, cn), entry(r, cd), entry(r, ca), entry(r, cb)];
+        let key = [
+            entry(r, cc),
+            entry(r, cn),
+            entry(r, cd),
+            entry(r, ca),
+            entry(r, cb),
+        ];
         let first = entry(r, cj) == "-" || entry(r, cj) == "0";
         if first {
             let (generator, shift) = if entry(r, cc) == "-" {
@@ -233,7 +239,12 @@ fn groups(t: &Table, function: &str, x_col: Option<usize>) -> Vec<Group> {
                 },
                 at: format!(
                     "{} {function} case={} n={} dim={} a={} b={}",
-                    t.name, entry(&key, 0), entry(&key, 1), entry(&key, 2), entry(&key, 3), entry(&key, 4)
+                    t.name,
+                    entry(&key, 0),
+                    entry(&key, 1),
+                    entry(&key, 2),
+                    entry(&key, 3),
+                    entry(&key, 4)
                 ),
                 error: (entry(r, ce) != "-").then(|| entry(r, ce).clone()),
                 outputs: Vec::new(),
@@ -241,7 +252,12 @@ fn groups(t: &Table, function: &str, x_col: Option<usize>) -> Vec<Group> {
         }
         let g = required(out.last_mut(), "a group starts with j 0 or -");
         if g.error.is_none() {
-            assert_eq!(*entry(r, cj), g.outputs.len().to_string(), "{}: j order", g.at);
+            assert_eq!(
+                *entry(r, cj),
+                g.outputs.len().to_string(),
+                "{}: j order",
+                g.at
+            );
             let x = x_col.map_or_else(|| "-".to_string(), |c| entry(r, c).clone());
             g.outputs.push((entry(r, co).clone(), x));
         }
@@ -372,8 +388,13 @@ pub(crate) fn point_sets<T: Float>() -> HashMap<String, (Vec<T>, usize)> {
     let (cs, cp) = (t.col("set"), t.col("point"));
     let mut out: HashMap<String, (Vec<T>, usize)> = HashMap::new();
     for r in &t.rows {
-        let p: Vec<T> = entry(r, cp).split(',').map(|v| T::from_f64(num(v))).collect();
-        let e = out.entry(entry(r, cs).clone()).or_insert((Vec::new(), p.len()));
+        let p: Vec<T> = entry(r, cp)
+            .split(',')
+            .map(|v| T::from_f64(num(v)))
+            .collect();
+        let e = out
+            .entry(entry(r, cs).clone())
+            .or_insert((Vec::new(), p.len()));
         assert_eq!(e.1, p.len(), "sets.tsv {}: dimension", entry(r, cs));
         e.0.extend(p);
     }
@@ -473,7 +494,11 @@ pub(crate) fn stratified(values: &[f64], count: u64) -> bool {
             let up = x.ceil();
             let c = if up - x <= 1e-6 * n { up } else { x.floor() };
             // The candidate is integral; parsing checks its sign and usize range.
-            let c = c.to_string().parse::<usize>().ok();
+            let c = if c.abs().to_bits() == 0 {
+                Some(0)
+            } else {
+                c.to_string().parse::<usize>().ok()
+            };
             in_unit_interval(v)
                 && c.and_then(|c| seen.get_mut(c))
                     .is_some_and(|slot| !core::mem::replace(slot, true))
@@ -521,9 +546,10 @@ pub(crate) fn is_net_base2(points: &[u64], dim: usize, m: u32, t: u32) -> bool {
     }
 }
 
-// Fixture failures carry owned messages, including when the helpers run in the report.
+// Propagate fixture errors with the same owned payload as aggregated replay failures.
+// The caller can catch the failure without invoking the process-wide panic hook.
 fn fixture_failure(message: String) -> ! {
-    std::panic::panic_any(message)
+    std::panic::resume_unwind(Box::new(message))
 }
 
 fn required<T>(value: Option<T>, message: &str) -> T {

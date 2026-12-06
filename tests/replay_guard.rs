@@ -7,20 +7,22 @@
 mod common;
 
 // Reference the shared helper entry points that this consumer does not replay.
-const _: fn(&common::Case) -> u64 = common::Case::a;
-const _: fn(&common::Case) -> u64 = common::Case::b;
-const _: fn(&common::Case) -> Vec<f64> = common::Case::out::<f64>;
-const _: fn(&common::Case) -> Vec<f64> = common::Case::shift_of::<f64>;
+const _: fn(&Case) -> u64 = Case::a;
+const _: fn(&Case) -> u64 = Case::b;
+const _: fn(&Case) -> Vec<f64> = Case::out::<f64>;
+const _: fn(&Case) -> Vec<f64> = Case::shift_of::<f64>;
 const _: fn(&[f64], u64) -> bool = common::stratified;
 const _: fn(&[u64], usize, u32, u32) -> bool = common::is_net_base2;
-type PointReplay = fn(&common::Case) -> Result<Vec<f64>, Error>;
-type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, Error>;
+type PointReplay = fn(&Case) -> Result<Vec<f64>, Error>;
+type IntegerReplay = fn(&Case) -> Result<Vec<u128>, Error>;
 type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, Error>;
 const _: fn(&str, PointReplay) -> common::Report = common::replay_points::<f64, PointReplay>;
 const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
-const _: fn(&str, DiscrepancyReplay) -> common::Report = common::replay_discrepancy::<f64, DiscrepancyReplay>;
-const _: fn(&common::Case) = |c| { let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift); };
-
+const _: fn(&str, DiscrepancyReplay) -> common::Report =
+    common::replay_discrepancy::<f64, DiscrepancyReplay>;
+const _: fn(&Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
 
 use std::collections::HashMap;
 
@@ -48,7 +50,9 @@ fn replay_points_rejects_rounding_to_nearest() {
     common::replay_points::<f32, _>("radical_inverse", |c| {
         let base = u32::try_from(c.a()).unwrap();
         let (num, den) = radical_inverse_exact(c.n, base)?;
-        Ok(vec![f32::from_f64(num.to_string().parse::<f64>().unwrap() / den.to_string().parse::<f64>().unwrap())])
+        Ok(vec![f32::from_f64(
+            num.to_string().parse::<f64>().unwrap() / den.to_string().parse::<f64>().unwrap(),
+        )])
     });
 }
 
@@ -326,4 +330,35 @@ fn the_property_helpers_reject_bad_sets() {
         0
     ));
     assert!(common::is_net_base2(&pairs(&|i| i.reverse_bits()), 2, 3, 3));
+}
+
+/// Fixture parsing failures retain a diagnostic panic payload for test consumers.
+#[test]
+#[should_panic(expected = "bad number")]
+fn malformed_number_is_rejected() {
+    common::num("not a number");
+}
+
+#[test]
+#[should_panic(expected = "bad integer")]
+fn malformed_integer_is_rejected() {
+    common::int("not an integer");
+}
+
+#[test]
+#[should_panic(expected = "no column absent")]
+fn absent_fixture_column_is_rejected() {
+    Table::read_file("cases.tsv").col("absent");
+}
+
+/// Checked interval indices must preserve boundary handling and reject invalid values.
+#[test]
+fn stratification_checks_boundaries_and_invalid_values() {
+    assert!(common::stratified(&[-0.0, 0.25, 0.5, 0.75], 4));
+    assert!(common::stratified(&[], 0));
+    assert!(!common::stratified(&[0.0, 0.0], 2));
+    assert!(!common::stratified(&[0.0], 2));
+    for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.5, 1.0] {
+        assert!(!common::stratified(&[value], 1));
+    }
 }

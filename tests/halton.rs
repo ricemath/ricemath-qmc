@@ -15,9 +15,11 @@ type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, ricemath_qmc::Error>
 type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, ricemath_qmc::Error>;
 const _: fn(&str, PointReplay) -> common::Report = common::replay_points::<f64, PointReplay>;
 const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
-const _: fn(&str, DiscrepancyReplay) -> common::Report = common::replay_discrepancy::<f64, DiscrepancyReplay>;
-const _: fn(&common::Case) = |c| { let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift); };
-
+const _: fn(&str, DiscrepancyReplay) -> common::Report =
+    common::replay_discrepancy::<f64, DiscrepancyReplay>;
+const _: fn(&common::Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
 
 use ricemath_qmc::Float;
 use ricemath_qmc::halton::{MAX_DIMENSION, halton_point, nth_prime};
@@ -99,7 +101,12 @@ fn each_coordinate_is_stratified() {
             p
         })
         .collect();
-    let col = |j: usize, k: u64| pts[..usize::try_from(k).unwrap()].iter().map(|p| p[j]).collect::<Vec<_>>();
+    let col = |j: usize, k: u64| {
+        pts[..usize::try_from(k).unwrap()]
+            .iter()
+            .map(|p| p[j])
+            .collect::<Vec<_>>()
+    };
     assert!(common::stratified(&col(0, 256), 256));
     assert!(common::stratified(&col(1, 243), 243));
     assert!(common::stratified(&col(2, 125), 125));
