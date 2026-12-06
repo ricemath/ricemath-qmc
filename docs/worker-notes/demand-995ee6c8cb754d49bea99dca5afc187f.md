@@ -16,3 +16,4 @@ The gate passed Rust documentation and Sobol tests and reached C fixture replay.
 C fixture replay is still running; the completed CBC cases pass. No gate failure has been reported.
 Additional C CBC fixture cases passed; full-gate execution remains the only outstanding work.
 C replay passed its extended f32 cases and is progressing through f64; no failures. The documentation, mutation check and distribution checks are complete.
+All 105 C replay tests and the Rust/WebAssembly tests passed. The gate is compiling and testing the host no_std configuration.
