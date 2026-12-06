@@ -68,3 +68,56 @@ fn given_range_ends_when_called_then_values_and_error_fields_hold() {
         1.0_f32.to_bits() - 1
     );
 }
+
+#[test]
+fn given_fresh_indices_when_sequences_compared_then_first_coordinates_agree() {
+    for n in 701..1701 {
+        let mut halton = [0.0_f64];
+        let mut sobol = [0.0_f64];
+        halton_point(n, &mut halton).unwrap();
+        ricemath_qmc::sobol_point(n, &mut sobol).unwrap();
+        assert_eq!(halton[0], ricemath_qmc::van_der_corput(n));
+        assert_eq!(sobol[0], halton[0]);
+    }
+}
+
+#[test]
+fn given_random_inputs_when_scrambled_then_sample_is_injective() {
+    let outputs: std::collections::HashSet<_> = (0..65536)
+        .map(|n| ricemath_qmc::owen_scramble_u64(ricemath_qmc::mix64(n), 39))
+        .collect();
+    assert_eq!(outputs.len(), 65536);
+}
+
+#[test]
+fn given_followups_when_read_then_each_block_has_testable_criteria() {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/sverif/followups.md"
+    ))
+    .unwrap();
+    let blocks: Vec<_> = text.split("KEY_TAIL: ").skip(1).collect();
+    assert!((1..=6).contains(&blocks.len()));
+    for (index, block) in blocks.iter().enumerate() {
+        assert!(block.starts_with(&format!("SVERIF-FIX-{}-", index + 1)));
+        for field in [
+            "TITLE:",
+            "SIZE: m",
+            "DEPENDS_ON: none",
+            "TEXT:",
+            "CRITERIA:",
+            "Pass when:",
+        ] {
+            assert!(block.contains(field), "missing {field}");
+        }
+        let criteria: Vec<_> = block
+            .lines()
+            .filter(|s| s.starts_with(|c: char| c.is_ascii_digit()))
+            .collect();
+        assert!((2..=6).contains(&criteria.len()));
+        for line in criteria {
+            assert!(line.contains("Given ") && line.contains("When ") && line.contains("Then "));
+            assert!(line.contains("tests/"));
+        }
+    }
+}
