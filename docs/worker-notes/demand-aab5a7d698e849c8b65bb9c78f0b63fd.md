@@ -21,3 +21,5 @@ The gate is in existing CBC oracle tests. No further source changes are needed; 
 Validation remains in existing long-running tests; keeping production untouched and preserving both mutation output directories while waiting for results.
 - 2026-12-06T11:01:13Z launcher: no commit for 62 s; 833 s elapsed. Files changed so far: capi/tests/mutants_8_fraction_value.rs, docs/mutants/capi-8-fraction-value.md, docs/worker-notes/demand-aab5a7d698e849c8b65bb9c78f0b63fd.md.
 Structured mutation outcomes show 61 completed: 53 caught and 8 unviable, with no misses so far. Gate f64 CBC oracle and its boundary validation passed; f32 remains active.
+Updated the report with measured focused-test, lint, baseline, and failed short-timeout-repeat results; remaining full validation is still in progress.
+No new failures have been reported. Waiting on the known mutation timeout, remaining mutation cases, and the gate's existing test suites.
