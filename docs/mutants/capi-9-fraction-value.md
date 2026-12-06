@@ -40,10 +40,20 @@ The exact cargo-mutants 27.1.0 command passed its unmodified baseline
 join as MISSED (115 seconds build, 191 seconds test); that survivor is
 covered by the proof above. The denominator join was also MISSED
 (131 seconds build, 169 seconds test), also covered by its proof. The first
-mutation run was interrupted after both specified survivors were observed,
-and the exact command was restarted against the completed test files;
-these runs must not be treated as completed full mutation passes.
-Mutation testing and the gate are still running.
+supervising command was interrupted after both specified survivors were
+observed, but its workers continued and accounted for all 74 cases:
+61 caught, ten unviable, two MISSED (the equivalent joins above), and one
+TIMEOUT (the text-copy mutation above). The exact command was repeated
+against the completed test files after the original output lock was released.
+The repeat is incomplete at the session limit, so it is not a second full
+mutation pass.
+
+The gate also passed Go race tests (544.191 seconds for the Go package)
+and benchmarks. It reached Go cross builds before the session limit;
+`GATE GREEN` was not observed. Remaining cross builds and later WebAssembly
+and Perl checks are not claimed as passed. The full gate and mutation repeat
+remain validation limitations; all requested test and report changes are
+written.
 Optimized Cargo dev and test profiles, with debug information and incremental
 compilation disabled, keep the unchanged numerical fixture tests within the
 session budget. No checks or tests are excluded.
