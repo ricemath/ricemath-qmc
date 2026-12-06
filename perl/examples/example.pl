@@ -21,10 +21,14 @@ printf "centered discrepancy squared: %.6f\n",
     centered_discrepancy_squared( [ @{$halton}, @{$sobol} ], 2 );
 
 my $success = eval { radical_inverse( 1, 1 ); 1 };
-my $error = $@;
+my $error   = $@;
 if ( !$success ) {
     if ( ref $error && $error->isa('Math::RiceMath::Qmc::Error::InvalidInput') ) {
         printf "caught: %s (%s)\n", $error->kind_name, $error->field;
     }
-    else { die $error; }
+    else {
+        ## no critic (ErrorHandling::RequireCarping) -- Rethrow unexpected exceptions with their original type.
+        die $error;
+    }
 }
+1;
