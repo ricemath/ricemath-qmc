@@ -14,3 +14,4 @@ The gate continues through existing Rust oracle tests; CBC f32 is slow but no te
 CBC oracle tests passed; the gate has advanced through the Rust discrepancy, documentation, lattice and scrambling tests without failure. I continue waiting for the full gate, including Perl.
 The gate passed Rust documentation and Sobol tests and reached C fixture replay. All task files remain unchanged while validation continues.
 C fixture replay is still running; the completed CBC cases pass. No gate failure has been reported.
+Additional C CBC fixture cases passed; full-gate execution remains the only outstanding work.
