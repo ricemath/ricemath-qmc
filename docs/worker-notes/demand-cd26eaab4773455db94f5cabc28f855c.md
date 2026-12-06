@@ -13,3 +13,4 @@ Reference generation finished successfully. The focused verbose Perl replay is r
 Focused replay passed all 11 checks: 115786 R lines, zero differences, correct END count, full catalog coverage, mutation guards and missing-variable failure. It took 69 seconds with concurrent gate activity (44.70 CPU seconds); will remeasure without contention to check the one-minute limit.
 C API replay CBC cases continue to pass; the full gate is still running. No further source edits are needed; next action is to capture the final gate status and an isolated replay timing.
 C API f32 CBC, criterion, embedded, star, symmetric and weighted fixture groups passed; f64 CBC replay is progressing without failures. Waiting for the remaining required gate steps.
+All 105 C API replay tests passed, as did the standard Rust suite and doctests. The full gate moved to no_std checks; the Perl repair remains just the documented helper.
