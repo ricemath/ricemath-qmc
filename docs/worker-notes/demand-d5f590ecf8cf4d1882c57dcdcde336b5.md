@@ -8,3 +8,4 @@ Focused tests and formatting pass. The full mutation baseline is compiling; the 
 - 2026-12-06T12:50:39Z launcher: no commit for 60 s; 185 s elapsed. Files changed so far: capi/tests/mutants_9_fraction_value.rs, docs/mutants/capi-9-fraction-value.md, docs/worker-notes/demand-d5f590ecf8cf4d1882c57dcdcde336b5.md.
 The mutation baseline passed (25 seconds build, 61 seconds tests); the runner set a 307-second timeout. The gate passed Rust linting and reached JavaScript lint after C checks.
 The gate passed JavaScript, Python and shell linting and is building workspace tests; mutation workers are still running with no completed mutation reported yet.
+- 2026-12-06T12:52:43Z launcher: no commit for 61 s; 309 s elapsed. Files changed so far: capi/tests/mutants_9_fraction_value.rs, docs/mutants/capi-9-fraction-value.md, docs/worker-notes/demand-d5f590ecf8cf4d1882c57dcdcde336b5.md.
