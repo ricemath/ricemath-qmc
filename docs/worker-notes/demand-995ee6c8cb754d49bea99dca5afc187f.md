@@ -38,3 +38,4 @@ The retry passed the Rust suite and is executing C fixture replay; no source cha
 C replay is progressing. I am independently running all Perl lint and tests against the already-generated native reference results to ensure complete task validation before the full gate retry finishes.
 Waiting for the complete Perl checks and the full gate retry; all task implementation and documentation work is finished.
 All Perl sources pass perlcritic. Independent formatting and full Perl tests are continuing while the gate retry finishes C replay.
+All Perl sources pass perlcritic and perltidy; the dist and first two API test files pass. Fixture replay and the complete gate retry are still running.
