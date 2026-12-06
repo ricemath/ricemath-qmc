@@ -50,3 +50,4 @@ About five minutes remain in the session. The repeated mutation command is waiti
 Full validation monitoring: mutation running;gate running.
 Full validation monitoring: mutation running;gate running.
 Full validation monitoring: mutation running;gate running.
+Near the session limit: 71 of 74 original mutants completed (58 caught, ten unviable, two documented equivalent MISSED joins, one known timeout). Test and report files are complete; full gate validation remains at Go race tests/benchmarks, and the repeat command still waits for the output lock.
