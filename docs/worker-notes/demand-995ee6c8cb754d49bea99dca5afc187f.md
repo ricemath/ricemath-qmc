@@ -44,3 +44,4 @@ About five minutes remain. All task code, docs, lint and 502 Perl assertions are
 The retry passed no_std CBC tests and reached remaining Sobol checks. All task-specific validation is passing; full-gate completion remains pending.
 The retry passed all no_std tests, documentation and microcontroller checks, and reached Go again. All requested Perl changes and all 502 Perl assertions remain passing.
 The retry is still on Go race tests. No GATE GREEN has yet been observed; initial gate failure was the environment filename shim, while independent complete Perl lint and tests passed.
+- 2026-12-06T18:34:39Z launcher: about 60 s to the time limit of 40 minutes; 2343 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-995ee6c8cb754d49bea99dca5afc187f.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
