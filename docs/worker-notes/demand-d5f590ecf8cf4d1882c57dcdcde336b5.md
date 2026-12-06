@@ -42,3 +42,4 @@ Full validation monitoring: mutation running;gate running.
 The numerator OR-to-XOR mutant was reported MISSED (115-second build, 191-second tests), matching the equivalence proof in the new report. Go static analysis passed with zero issues; the gate is running race tests and benchmarks.
 Updated the report with measured focused-test, baseline, numerator-survivor and timeout results; gate validation remains at Go race tests/benchmarks, with all earlier checks passing.
 Both specified joins were reported MISSED; the denominator took 131 seconds build and 169 seconds test. Stopped the initial mutation run to repeat the exact command against the completed new tests; the full gate is still running independently.
+- 2026-12-06T13:19:29Z launcher: no commit for 60 s; 1915 s elapsed. Files changed so far: capi/tests/mutants_9_fraction_value.rs, docs/mutants/capi-9-fraction-value.md, docs/worker-notes/demand-d5f590ecf8cf4d1882c57dcdcde336b5.md.
