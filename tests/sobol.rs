@@ -3,6 +3,22 @@
 
 mod common;
 
+// Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&common::Case) -> u64 = common::Case::a;
+const _: fn(&common::Case) -> u64 = common::Case::b;
+const _: fn(&common::Case) -> Vec<f64> = common::Case::out::<f64>;
+const _: fn(&common::Case) -> Vec<f64> = common::Case::shift_of::<f64>;
+const _: fn(&[f64], u64) -> bool = common::stratified;
+const _: fn(&[u64], usize, u32, u32) -> bool = common::is_net_base2;
+type PointReplay = fn(&common::Case) -> Result<Vec<f64>, ricemath_qmc::Error>;
+type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, ricemath_qmc::Error>;
+type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, ricemath_qmc::Error>;
+const _: fn(&str, PointReplay) -> common::Report = common::replay_points::<f64, PointReplay>;
+const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
+const _: fn(&str, DiscrepancyReplay) -> common::Report = common::replay_discrepancy::<f64, DiscrepancyReplay>;
+const _: fn(&common::Case) = |c| { let _ = (&c.case, &c.generator, &c.shift); };
+
+
 use ricemath_qmc::Error;
 use ricemath_qmc::radical::{unit_from_u64, van_der_corput};
 use ricemath_qmc::sobol::{sobol_point, sobol_point_u64};
@@ -60,7 +76,7 @@ fn coordinate_zero_is_van_der_corput() {
     for n in [0, 1, 2, 3, 12345, u64::MAX] {
         let mut out = [0.0_f64; 3];
         sobol_point(n, &mut out).unwrap();
-        assert_eq!(out[0], van_der_corput::<f64>(n), "n {n}");
+        assert_eq!(out[0].to_bits(), van_der_corput::<f64>(n).to_bits(), "n {n}");
     }
 }
 
@@ -73,7 +89,7 @@ fn f32_matches_unit_from_u64() {
         let mut point = [0.0_f32; 7];
         sobol_point(n, &mut point).unwrap();
         for (j, (&x, &y)) in bits.iter().zip(&point).enumerate() {
-            assert_eq!(y, unit_from_u64::<f32>(x), "n {n} j {j}");
+            assert_eq!(y.to_bits(), unit_from_u64::<f32>(x).to_bits(), "n {n} j {j}");
         }
     }
 }
@@ -92,7 +108,7 @@ fn a_bad_dimension_changes_nothing() {
     let mut big_f = vec![0.25_f64; 1001];
     let err = sobol_point(3, &mut big_f).unwrap_err();
     assert!(matches!(err, Error::InvalidInput { name: "out", .. }));
-    assert!(big_f.iter().all(|&v| v == 0.25));
+    assert!(big_f.iter().all(|&v| v.to_bits() == 0.25_f64.to_bits()));
     let mut empty_f = [0.25_f32; 0];
     let err = sobol_point(3, &mut empty_f).unwrap_err();
     assert!(matches!(err, Error::InvalidInput { name: "out", .. }));
