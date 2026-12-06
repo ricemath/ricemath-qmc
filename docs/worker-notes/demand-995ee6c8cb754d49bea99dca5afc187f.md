@@ -22,3 +22,4 @@ The no_std build succeeded and its unit and batch tests passed; its CBC oracle t
 The existing no_std CBC oracle test remains active without a reported failure; no further changes are needed to the completed Perl files.
 The no_std CBC oracle tests passed and the run has reached its remaining Sobol checks; all completed checks are green.
 Host no_std tests, documentation checks, microcontroller builds and the C smoke test passed. The gate has advanced to Go checks.
+Go formatting and lint passed with zero issues; the gate is running Go race-detector tests and benchmarks.
