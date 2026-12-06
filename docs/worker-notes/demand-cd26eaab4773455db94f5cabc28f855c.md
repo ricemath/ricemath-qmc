@@ -30,3 +30,4 @@ The WebAssembly fixture stage is still running silently without a failure. Conti
 WebAssembly replay passed all 115786 rows. The gate confirmed all Perl syntax, POD, perlcritic and perltidy checks pass, including the repaired Replay.pm; its final prove stage is preparing reference results.
 The gate's final Perl stage is still generating its reference-results file without reported errors. Waiting for prove to report the complete test count and uncontended elapsed time.
 Reference generation for the final Perl prove run remains active. No new failure or source change; retaining the existing acceptance tests and awaiting GATE GREEN.
+Final prove run passed 00-dist.t, 02-part2.t and 03-part3.t. The full fixture replay test is now running alone as the last gate test.
