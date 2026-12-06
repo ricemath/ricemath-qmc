@@ -15,9 +15,11 @@ type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, Error>;
 type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, Error>;
 const _: fn(&str, PointReplay) -> common::Report = common::replay_points::<f64, PointReplay>;
 const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
-const _: fn(&str, DiscrepancyReplay) -> common::Report = common::replay_discrepancy::<f64, DiscrepancyReplay>;
-const _: fn(&common::Case) = |c| { let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift); };
-
+const _: fn(&str, DiscrepancyReplay) -> common::Report =
+    common::replay_discrepancy::<f64, DiscrepancyReplay>;
+const _: fn(&common::Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
 
 use ricemath_qmc::Error;
 use ricemath_qmc::radical::{unit_from_u64, van_der_corput};
@@ -76,7 +78,11 @@ fn coordinate_zero_is_van_der_corput() {
     for n in [0, 1, 2, 3, 12345, u64::MAX] {
         let mut out = [0.0_f64; 3];
         sobol_point(n, &mut out).unwrap();
-        assert_eq!(out[0].to_bits(), van_der_corput::<f64>(n).to_bits(), "n {n}");
+        assert_eq!(
+            out[0].to_bits(),
+            van_der_corput::<f64>(n).to_bits(),
+            "n {n}"
+        );
     }
 }
 
@@ -89,7 +95,11 @@ fn f32_matches_unit_from_u64() {
         let mut point = [0.0_f32; 7];
         sobol_point(n, &mut point).unwrap();
         for (j, (&x, &y)) in bits.iter().zip(&point).enumerate() {
-            assert_eq!(y.to_bits(), unit_from_u64::<f32>(x).to_bits(), "n {n} j {j}");
+            assert_eq!(
+                y.to_bits(),
+                unit_from_u64::<f32>(x).to_bits(),
+                "n {n} j {j}"
+            );
         }
     }
 }
