@@ -38,7 +38,12 @@ The exact cargo-mutants 27.1.0 command passed its unmodified baseline
 (25 seconds build, 61 seconds test). It reproduced the text-copy timeout
 (119 seconds build, 307 seconds test) and reported the numerator OR-to-XOR
 join as MISSED (115 seconds build, 191 seconds test); that survivor is
-covered by the proof above. Mutation testing and the gate are still running.
+covered by the proof above. The denominator join was also MISSED
+(131 seconds build, 169 seconds test), also covered by its proof. The first
+mutation run was interrupted after both specified survivors were observed,
+and the exact command was restarted against the completed test files;
+these runs must not be treated as completed full mutation passes.
+Mutation testing and the gate are still running.
 Optimized Cargo dev and test profiles, with debug information and incremental
 compilation disabled, keep the unchanged numerical fixture tests within the
 session budget. No checks or tests are excluded.
