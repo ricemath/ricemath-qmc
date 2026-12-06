@@ -24,3 +24,4 @@ Go build, vet, formatting and static checks passed with zero lint issues. The ga
 Go race-detector tests are still running without reported failures. Waiting for the gate to reach Perl, where the retained review failure has already been fixed and checked directly.
 The Go race-detector run remains active and has emitted no failures. No source changes since the passing focused replay and POD checks.
 Go race-detector tests and benchmarks passed. The gate moved to its Go cross-platform builds; Perl full-gate replay and final status remain pending.
+Go cross builds and the C documentation example passed. The gate reached WebAssembly compilation, type checking and fixture replay; no failures have appeared.
