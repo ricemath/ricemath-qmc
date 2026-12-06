@@ -25,3 +25,4 @@ Host no_std tests, documentation checks, microcontroller builds and the C smoke 
 Go formatting and lint passed with zero issues; the gate is running Go race-detector tests and benchmarks.
 Go race-detector tests remain active without a reported failure; waiting for full-gate completion.
 The full gate remains on existing Go race tests, with no reported failure and no task changes needed.
+Go race-detector tests and benchmarks passed; the gate is checking cross builds. There is still ample session time to finish the remaining binding checks.
