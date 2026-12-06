@@ -205,3 +205,19 @@ sub difference {
 
 sub catalog { return [ sort keys %calls ]; }
 1;
+__END__
+=head1 NAME
+
+Replay - helpers for Perl fixture replay
+
+=head1 DESCRIPTION
+
+Reads the wire function catalog and decodes Rust fixture records. Integer slots
+retain their bits through pack and unpack. Calls the public Perl functions and
+compares their status, result bits and error field with each expected record.
+Successful identical calls can be cached within one fixture file.
+
+=head1 LICENSE
+
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0.
+=cut
