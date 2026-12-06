@@ -29,3 +29,4 @@ No new output from the remaining six mutation cases or existing f32 CBC gate tes
 Still awaiting the active existing tests and mutation jobs; focused regression, formatting, and Clippy remain green, with production unchanged.
 Original run now has 71 of 74 complete: 61 caught and 10 unviable. The remaining three correspond in count to the two equivalent joins and known timeout; awaiting the runner's final classifications.
 The final three original mutation cases and existing f32 CBC gate test remain active; no additional test failures or source changes have occurred.
+The 600-second full repeat also timed out in unchanged CBC fixture replay after its 63-second build, testing no mutants. Recorded this limitation; the original run and gate remain active with less competing CPU work now.
