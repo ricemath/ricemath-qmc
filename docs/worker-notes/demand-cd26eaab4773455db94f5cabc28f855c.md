@@ -29,3 +29,4 @@ WebAssembly release compilation and type checks passed (3 exports, 46 function m
 The WebAssembly fixture stage is still running silently without a failure. Continuing the gate; focused Perl replay already proved equal bits, statuses and fields for every reference row.
 WebAssembly replay passed all 115786 rows. The gate confirmed all Perl syntax, POD, perlcritic and perltidy checks pass, including the repaired Replay.pm; its final prove stage is preparing reference results.
 The gate's final Perl stage is still generating its reference-results file without reported errors. Waiting for prove to report the complete test count and uncontended elapsed time.
+Reference generation for the final Perl prove run remains active. No new failure or source change; retaining the existing acceptance tests and awaiting GATE GREEN.
