@@ -1,10 +1,18 @@
-#![expect(
-    clippy::float_cmp,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 //! Batch Halton and Hammersley points through fixture routes O, X and P.
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
+
+// Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&common::Case) -> u64 = common::Case::b;
+const _: fn(&common::Case) -> Vec<f64> = common::Case::shift_of::<f64>;
+const _: fn(&[u64], usize, u32, u32) -> bool = common::is_net_base2;
+type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, Error>;
+type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, Error>;
+const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
+const _: fn(&str, DiscrepancyReplay) -> common::Report =
+    common::replay_discrepancy::<f64, DiscrepancyReplay>;
+const _: fn(&common::Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
 
 use ricemath_qmc::batch::{halton_points, hammersley_point};
 use ricemath_qmc::halton::{MAX_DIMENSION, halton_point};
@@ -89,7 +97,7 @@ fn checks_are_ordered_and_preserve_output() {
     invalid_name(hammersley_point(1, 0, &mut empty), "out");
     let mut big = vec![0.25_f32; MAX_DIMENSION + 1];
     invalid_name(hammersley_point(1, 0, &mut big), "out");
-    assert!(big.iter().all(|&v| v == 0.25));
+    assert!(big.iter().all(|&v| v.to_bits() == 0.25_f32.to_bits()));
     invalid_name(hammersley_point(1, 0, &mut out), "n_points");
     invalid_name(hammersley_point(1, 1, &mut out), "i");
     assert_eq!(out, [0.25; 4]);

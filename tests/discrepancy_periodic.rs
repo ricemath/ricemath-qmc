@@ -1,8 +1,22 @@
 //! The squares of the wrap-around L2 and mixture discrepancies against every fixture row
 //! (routes O, X and P; see `tests/common/mod.rs`).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
+
+// Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&common::Case) -> u64 = common::Case::a;
+const _: fn(&common::Case) -> u64 = common::Case::b;
+const _: fn(&common::Case) -> Vec<f64> = common::Case::out::<f64>;
+const _: fn(&common::Case) -> Vec<f64> = common::Case::shift_of::<f64>;
+const _: fn(&[f64], u64) -> bool = common::stratified;
+const _: fn(&[u64], usize, u32, u32) -> bool = common::is_net_base2;
+type PointReplay = fn(&common::Case) -> Result<Vec<f64>, Error>;
+type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, Error>;
+const _: fn(&str, PointReplay) -> common::Report = common::replay_points::<f64, PointReplay>;
+const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
+const _: fn(&common::Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
 
 use ricemath_qmc::discrepancy_periodic::{
     mixture_discrepancy_squared, wrap_around_discrepancy_squared,

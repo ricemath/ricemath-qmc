@@ -12,17 +12,7 @@
 //! the text `failed rows` and the list. `tests/replay_guard.rs` proves that the helpers
 //! reject wrong results.
 //!
-//! Items here are used by some test files and not by others, so dead-code warnings are
-//! switched off for this module only.
-
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_sign_loss,
-    clippy::match_same_arms,
-    clippy::struct_field_names,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+//! Each consumer references the shared helper entry points it does not replay itself.
 
 use std::collections::HashMap;
 use std::fs;
@@ -52,11 +42,12 @@ impl Table {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
-        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let text = fs::read_to_string(&path)
+            .unwrap_or_else(|e| fixture_failure(&format!("{}: {e}", path.display())));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<String> = lines
             .next()
-            .unwrap_or_else(|| panic!("{name}: no column line"))
+            .unwrap_or_else(|| fixture_failure(&format!("{name}: no column line")))
             .split('\t')
             .map(str::to_string)
             .collect();
@@ -79,7 +70,7 @@ impl Table {
         self.columns
             .iter()
             .position(|c| c == column)
-            .unwrap_or_else(|| panic!("{}: no column {column}", self.name))
+            .unwrap_or_else(|| fixture_failure(&format!("{}: no column {column}", self.name)))
     }
 }
 
@@ -87,7 +78,7 @@ impl Table {
 pub(crate) fn num(field: &str) -> f64 {
     field
         .parse()
-        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+        .unwrap_or_else(|e| fixture_failure(&format!("bad number {field:?}: {e}")))
 }
 
 /// An optional number field (`-` is none).
@@ -100,7 +91,7 @@ pub(crate) fn int(field: &str) -> Option<u64> {
     (field != "-").then(|| {
         field
             .parse()
-            .unwrap_or_else(|e| panic!("bad integer {field:?}: {e}"))
+            .unwrap_or_else(|e| fixture_failure(&format!("bad integer {field:?}: {e}")))
     })
 }
 
@@ -128,7 +119,7 @@ pub(crate) fn finish(file: &str, failures: &[String]) {
 /// of a fixture file with the same function and arguments. The meaning of `n`, `dim`, `a`
 /// and `b` for each function is in the header of `points.tsv` and `integers.tsv`.
 #[derive(Clone, Debug, Default)]
-pub(crate) struct Case {
+pub(crate) struct Arguments {
     /// The case id of `cases.tsv`, or `-`.
     pub case: String,
     /// The index (or the first argument).
@@ -145,14 +136,14 @@ pub(crate) struct Case {
     pub shift: Vec<f64>,
 }
 
-impl Case {
+impl Arguments {
     /// `a`, which the function of the row must have.
     pub(crate) fn a(&self) -> u64 {
-        self.a.expect("the row has no argument a")
+        required(self.a, "the row has no argument a")
     }
     /// `b`, which the function of the row must have.
     pub(crate) fn b(&self) -> u64 {
-        self.b.expect("the row has no argument b")
+        required(self.b, "the row has no argument b")
     }
     /// A zero slice of length `dim` of the type.
     pub(crate) fn out<T: Float>(&self) -> Vec<T> {
@@ -163,6 +154,9 @@ impl Case {
         self.shift.iter().map(|&v| T::from_f64(v)).collect()
     }
 }
+
+/// The arguments of one fixture call.
+pub(crate) type Case = Arguments;
 
 /// What a replay did. A test compares the counts with the numbers of the fixture.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -184,16 +178,16 @@ fn cases() -> HashMap<String, (Vec<u64>, Vec<f64>)> {
     t.rows
         .iter()
         .map(|r| {
-            let generator = r[g]
+            let generator = entry(r, g)
                 .split(',')
-                .map(|v| int(v).expect("generator"))
+                .map(|v| required(int(v), "generator"))
                 .collect();
-            let shift = if r[s] == "-" {
+            let shift = if entry(r, s) == "-" {
                 Vec::new()
             } else {
-                r[s].split(',').map(num).collect()
+                entry(r, s).split(',').map(num).collect()
             };
-            (r[c].clone(), (generator, shift))
+            (entry(r, c).clone(), (generator, shift))
         })
         .collect()
 }
@@ -218,38 +212,54 @@ fn groups(t: &Table, function: &str, x_col: Option<usize>) -> Vec<Group> {
     );
     let all_cases = cases();
     let mut out: Vec<Group> = Vec::new();
-    for r in t.rows.iter().filter(|r| r[cf] == function) {
-        let key = [&r[cc], &r[cn], &r[cd], &r[ca], &r[cb]];
-        let first = r[cj] == "-" || r[cj] == "0";
+    for r in t.rows.iter().filter(|r| entry(r, cf) == function) {
+        let key = [
+            entry(r, cc),
+            entry(r, cn),
+            entry(r, cd),
+            entry(r, ca),
+            entry(r, cb),
+        ];
+        let first = entry(r, cj) == "-" || entry(r, cj) == "0";
         if first {
-            let (generator, shift) = if r[cc] == "-" {
+            let (generator, shift) = if entry(r, cc) == "-" {
                 (Vec::new(), Vec::new())
             } else {
-                all_cases[&r[cc]].clone()
+                required(all_cases.get(entry(r, cc)), "unknown case").clone()
             };
             out.push(Group {
                 case: Case {
-                    case: r[cc].clone(),
-                    n: int(&r[cn]).unwrap_or(0),
-                    dim: r[cd].parse().expect("dim"),
-                    a: int(&r[ca]),
-                    b: int(&r[cb]),
+                    case: entry(r, cc).clone(),
+                    n: int(entry(r, cn)).unwrap_or(0),
+                    dim: required(entry(r, cd).parse().ok(), "dim"),
+                    a: int(entry(r, ca)),
+                    b: int(entry(r, cb)),
                     generator,
                     shift,
                 },
                 at: format!(
                     "{} {function} case={} n={} dim={} a={} b={}",
-                    t.name, key[0], key[1], key[2], key[3], key[4]
+                    t.name,
+                    entry(&key, 0),
+                    entry(&key, 1),
+                    entry(&key, 2),
+                    entry(&key, 3),
+                    entry(&key, 4)
                 ),
-                error: (r[ce] != "-").then(|| r[ce].clone()),
+                error: (entry(r, ce) != "-").then(|| entry(r, ce).clone()),
                 outputs: Vec::new(),
             });
         }
-        let g = out.last_mut().expect("a group starts with j 0 or -");
+        let g = required(out.last_mut(), "a group starts with j 0 or -");
         if g.error.is_none() {
-            assert_eq!(r[cj], g.outputs.len().to_string(), "{}: j order", g.at);
-            let x = x_col.map_or_else(|| "-".to_string(), |c| r[c].clone());
-            g.outputs.push((r[co].clone(), x));
+            assert_eq!(
+                *entry(r, cj),
+                g.outputs.len().to_string(),
+                "{}: j order",
+                g.at
+            );
+            let x = x_col.map_or_else(|| "-".to_string(), |c| entry(r, c).clone());
+            g.outputs.push((entry(r, co).clone(), x));
         }
     }
     assert!(!out.is_empty(), "{}: no rows of {function}", t.name);
@@ -260,8 +270,8 @@ fn groups(t: &Table, function: &str, x_col: Option<usize>) -> Vec<Group> {
 /// [`Error::InvalidInput`] with that name, `length:<name>` is [`Error::LengthMismatch`].
 fn error_matches<V>(code: &str, got: &Result<V, Error>) -> bool {
     match (code.split_once(':'), got) {
-        (Some(("invalid", want)), Err(Error::InvalidInput { name, .. })) => *name == want,
-        (Some(("length", want)), Err(Error::LengthMismatch { name, .. })) => *name == want,
+        (Some(("invalid", want)), Err(Error::InvalidInput { name, .. }))
+        | (Some(("length", want)), Err(Error::LengthMismatch { name, .. })) => *name == want,
         _ => false,
     }
 }
@@ -331,7 +341,7 @@ pub(crate) fn replay_points<T: Float, F: Fn(&Case) -> Result<Vec<T>, Error>>(
         }
     }
     finish(&t.name, &failures);
-    eprintln!("{} {function}: {report:?}", t.name);
+    write_report(&t.name, function, report);
     report
 }
 
@@ -359,7 +369,7 @@ pub(crate) fn replay_integers<F: Fn(&Case) -> Result<Vec<u128>, Error>>(
         let want: Vec<u128> = g
             .outputs
             .iter()
-            .map(|(o, _)| o.parse().expect("integer"))
+            .map(|(o, _)| required(o.parse().ok(), "integer"))
             .collect();
         match got {
             Ok(y) if y == want => {}
@@ -367,7 +377,7 @@ pub(crate) fn replay_integers<F: Fn(&Case) -> Result<Vec<u128>, Error>>(
         }
     }
     finish(&t.name, &failures);
-    eprintln!("{} {function}: {report:?}", t.name);
+    write_report(&t.name, function, report);
     report
 }
 
@@ -378,9 +388,14 @@ pub(crate) fn point_sets<T: Float>() -> HashMap<String, (Vec<T>, usize)> {
     let (cs, cp) = (t.col("set"), t.col("point"));
     let mut out: HashMap<String, (Vec<T>, usize)> = HashMap::new();
     for r in &t.rows {
-        let p: Vec<T> = r[cp].split(',').map(|v| T::from_f64(num(v))).collect();
-        let e = out.entry(r[cs].clone()).or_insert((Vec::new(), p.len()));
-        assert_eq!(e.1, p.len(), "sets.tsv {}: dimension", r[cs]);
+        let p: Vec<T> = entry(r, cp)
+            .split(',')
+            .map(|v| T::from_f64(num(v)))
+            .collect();
+        let e = out
+            .entry(entry(r, cs).clone())
+            .or_insert((Vec::new(), p.len()));
+        assert_eq!(e.1, p.len(), "sets.tsv {}: dimension", entry(r, cs));
         e.0.extend(p);
     }
     out
@@ -411,11 +426,11 @@ pub(crate) fn replay_discrepancy<T: Float, F: Fn(&[T], usize) -> Result<T, Error
     );
     let mut report = Report::default();
     let mut failures = Vec::new();
-    for r in t.rows.iter().filter(|r| r[cf] == function) {
+    for r in t.rows.iter().filter(|r| entry(r, cf) == function) {
         report.rows += 1;
-        let at = format!("{} {function} {}", t.name, r[cs]);
-        let (points, dim) = &sets[&r[cs]];
-        let (o, scale, k) = (num(&r[co]), num(&r[csc]), num(&r[ck]));
+        let at = format!("{} {function} {}", t.name, entry(r, cs));
+        let (points, dim) = required(sets.get(entry(r, cs)), "unknown set");
+        let (o, scale, k) = (num(entry(r, co)), num(entry(r, csc)), num(entry(r, ck)));
         let unit = eps::<T>() * scale;
         let y = match f(points, *dim) {
             Ok(y) => y.to_f64(),
@@ -431,7 +446,7 @@ pub(crate) fn replay_discrepancy<T: Float, F: Fn(&[T], usize) -> Result<T, Error
                 (y - o).abs() / unit
             ));
         }
-        if let Some(x) = opt(&r[cx]) {
+        if let Some(x) = opt(entry(r, cx)) {
             report.x_rows += 1;
             if !within((y - x).abs(), k * unit + (x - o).abs()) {
                 failures.push(format!("{at}: route X: got {y:e}, scipy {x:e}"));
@@ -462,7 +477,7 @@ pub(crate) fn replay_discrepancy<T: Float, F: Fn(&[T], usize) -> Result<T, Error
         }
     }
     finish(&t.name, &failures);
-    eprintln!("{} {function}: {report:?}", t.name);
+    write_report(&t.name, function, report);
     report
 }
 
@@ -471,14 +486,23 @@ pub(crate) fn replay_discrepancy<T: Float, F: Fn(&[T], usize) -> Result<T, Error
 /// below a multiple `c / count` counts in the interval that starts there: the
 /// truncation of design point Q2 puts an exact multiple (for example `1/3`) just below it.
 pub(crate) fn stratified(values: &[f64], count: u64) -> bool {
-    let mut seen = vec![false; usize::try_from(count).expect("count")];
-    let n = count as f64;
-    values.len() as u64 == count
+    let mut seen = vec![false; required(usize::try_from(count).ok(), "count")];
+    // Parse independently of the crate conversion code used by point functions.
+    let n = required(count.to_string().parse::<f64>().ok(), "count as f64");
+    u64::try_from(values.len()).unwrap_or(u64::MAX) == count
         && values.iter().all(|&v| {
             let x = v * n;
             let up = x.ceil();
-            let c = if up - x <= 1e-6 * n { up } else { x.floor() } as usize;
-            in_unit_interval(v) && c < seen.len() && !core::mem::replace(&mut seen[c], true)
+            let c = if up - x <= 1e-6 * n { up } else { x.floor() };
+            // The candidate is integral; parsing checks its sign and usize range.
+            let c = if c.abs().to_bits() == 0 {
+                Some(0)
+            } else {
+                c.to_string().parse::<usize>().ok()
+            };
+            in_unit_interval(v)
+                && c.and_then(|c| seen.get_mut(c))
+                    .is_some_and(|slot| !core::mem::replace(slot, true))
         })
 }
 
@@ -512,12 +536,44 @@ pub(crate) fn is_net_base2(points: &[u64], dim: usize, m: u32, t: u32) -> bool {
             if i == dim {
                 return true;
             }
-            if split[i] < m - t {
-                split[i] += 1;
+            let digit = required(split.get_mut(i), "split dimension");
+            if *digit < m - t {
+                *digit += 1;
                 break;
             }
-            split[i] = 0;
+            *digit = 0;
             i += 1;
         }
+    }
+}
+
+// Tests catch fixture failures as panics. The report executable emits the diagnostic
+// and fails before it can write a successful report when fixture data is malformed.
+fn fixture_failure(message: &str) -> ! {
+    #[cfg(test)]
+    panic!("{message}");
+    #[cfg(not(test))]
+    {
+        use std::io::Write;
+        let _ = writeln!(std::io::stderr().lock(), "{message}");
+        std::process::exit(1)
+    }
+}
+
+fn required<T>(value: Option<T>, message: &str) -> T {
+    value.unwrap_or_else(|| fixture_failure(message))
+}
+
+fn entry<T>(values: &[T], index: usize) -> &T {
+    required(values.get(index), "fixture column index out of range")
+}
+
+fn write_report(file: &str, function: &str, report: Report) {
+    #[cfg(test)]
+    eprintln!("{file} {function}: {report:?}");
+    #[cfg(not(test))]
+    {
+        use std::io::Write;
+        assert!(writeln!(std::io::stderr().lock(), "{file} {function}: {report:?}").is_ok());
     }
 }

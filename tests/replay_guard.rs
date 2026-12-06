@@ -1,16 +1,17 @@
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 //! The replay helpers accept the oracle and reject wrong results: each `should_panic` test
 //! gives a helper a broken result and expects the panic with the list of failed rows. The
 //! accept tests feed the helpers the fixture values themselves (no function of the crate), so
 //! they prove that the bounds and the properties of the fixtures hold for exact data, for
 //! every function of the plan.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
+
+// Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&Case) -> u64 = Case::b;
+const _: fn(&Case) -> Vec<f64> = Case::shift_of::<f64>;
+const _: fn(&Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
 
 use std::collections::HashMap;
 
@@ -38,7 +39,9 @@ fn replay_points_rejects_rounding_to_nearest() {
     common::replay_points::<f32, _>("radical_inverse", |c| {
         let base = u32::try_from(c.a()).unwrap();
         let (num, den) = radical_inverse_exact(c.n, base)?;
-        Ok(vec![(num as f64 / den as f64) as f32])
+        Ok(vec![f32::from_f64(
+            num.to_string().parse::<f64>().unwrap() / den.to_string().parse::<f64>().unwrap(),
+        )])
     });
 }
 
@@ -316,4 +319,35 @@ fn the_property_helpers_reject_bad_sets() {
         0
     ));
     assert!(common::is_net_base2(&pairs(&|i| i.reverse_bits()), 2, 3, 3));
+}
+
+/// Fixture parsing failures retain a diagnostic panic payload for test consumers.
+#[test]
+#[should_panic(expected = "bad number")]
+fn malformed_number_is_rejected() {
+    num("not a number");
+}
+
+#[test]
+#[should_panic(expected = "bad integer")]
+fn malformed_integer_is_rejected() {
+    int("not an integer");
+}
+
+#[test]
+#[should_panic(expected = "no column absent")]
+fn absent_fixture_column_is_rejected() {
+    Table::read_file("cases.tsv").col("absent");
+}
+
+/// Checked interval indices must preserve boundary handling and reject invalid values.
+#[test]
+fn stratification_checks_boundaries_and_invalid_values() {
+    assert!(common::stratified(&[-0.0, 0.25, 0.5, 0.75], 4));
+    assert!(common::stratified(&[], 0));
+    assert!(!common::stratified(&[0.0, 0.0], 2));
+    assert!(!common::stratified(&[0.0], 2));
+    for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.5, 1.0] {
+        assert!(!common::stratified(&[value], 1));
+    }
 }

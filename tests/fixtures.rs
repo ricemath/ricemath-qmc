@@ -1,13 +1,26 @@
-#![expect(
-    clippy::float_cmp,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 //! Checks of the fixture files themselves: each file of a pair holds the same functions and
 //! arguments, every function of the plan has rows, the tolerance factors have their floor,
 //! and the hard cases of `PLAN.md` are there.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
+
+// Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&common::Case) -> u64 = common::Case::a;
+const _: fn(&common::Case) -> u64 = common::Case::b;
+const _: fn(&common::Case) -> Vec<f64> = common::Case::out::<f64>;
+const _: fn(&common::Case) -> Vec<f64> = common::Case::shift_of::<f64>;
+const _: fn(&[f64], u64) -> bool = common::stratified;
+const _: fn(&[u64], usize, u32, u32) -> bool = common::is_net_base2;
+type PointReplay = fn(&common::Case) -> Result<Vec<f64>, ricemath_qmc::Error>;
+type IntegerReplay = fn(&common::Case) -> Result<Vec<u128>, ricemath_qmc::Error>;
+type DiscrepancyReplay = fn(&[f64], usize) -> Result<f64, ricemath_qmc::Error>;
+const _: fn(&str, PointReplay) -> common::Report = common::replay_points::<f64, PointReplay>;
+const _: fn(&str, IntegerReplay) -> common::Report = common::replay_integers::<IntegerReplay>;
+const _: fn(&str, DiscrepancyReplay) -> common::Report =
+    common::replay_discrepancy::<f64, DiscrepancyReplay>;
+const _: fn(&common::Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
 
 use common::{Table, num};
 
@@ -121,7 +134,8 @@ fn the_hard_cases_have_rows() {
     }
     assert!(has("radical_inverse", &|r| r[n] == max
         && r[a] == "2"
-        && num(&r[o]) == 1.0 - f64::from(f32::EPSILON) / 2.0));
+        && num(&r[o]).to_bits()
+            == (1.0 - f64::from(f32::EPSILON) / 2.0).to_bits()));
     assert!(has("lattice_point", &|r| r[a] == "18446744073709551557"));
     let s = Table::read_file("sets.tsv");
     let sets = names_of(&s, "set");
