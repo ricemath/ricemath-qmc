@@ -33,3 +33,4 @@ The environment find shim truncates NUL-separated filename output, inventing an 
 The full gate retry uses the real find command; it is reusing compiled targets. The initial failure was environmental filename truncation, not a source or test failure.
 The gate retry passed prerequisite and lint checks and reused cached Rust targets; it is rerunning the existing tests with correct filename discovery queued for the Perl stage.
 The retry is running the existing Rust CBC oracle test; the source remains unchanged and the real-find workaround is inherited by the gate shell.
+The retry passed Rust CBC oracle tests and reached Sobol checks without a failure. The only initial-gate fault remains the confirmed environment find shim.
