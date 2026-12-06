@@ -95,7 +95,8 @@ sub decode {
         || $id   !~ /\A [0-9]+ \z/xms
         || $id >= @{$names}
         || $status !~ /\A [0-9]+ \z/xms;
-    slots($result);
+    croak 'Invalid result slots'
+        if $result ne '-' && $result !~ /\A [0-9a-f]{16} (?:,[0-9a-f]{16})* \z/xms;
     return {
         type   => $type,
         name   => $names->[$id],
@@ -183,8 +184,10 @@ sub outcome {
 }
 
 sub difference {
-    my ($row)    = @_;
-    my $actual   = outcome($row);
+    my ( $row, $cache ) = @_;
+    my $key    = join q{:}, $row->{type}, $row->{name}, @{ $row->{args} };
+    my $actual = $cache && exists $cache->{$key} ? $cache->{$key} : outcome($row);
+    $cache->{$key} = $actual if $cache && $actual->[0] == 0;
     my $expected = [ expected_status($row), $row->{result}, $row->{field} ];
     return if join( q{:}, @{$actual} ) eq join q{:}, @{$expected};
     return

@@ -7,7 +7,7 @@ use Test2::V0;
 use lib 'perl/t/lib';
 use Replay;
 use IPC::Open3 qw(open3);
-use Symbol qw(gensym);
+use Symbol     qw(gensym);
 
 my $path = $ENV{RICEMATH_QMC_RESULTS};
 BAIL_OUT('RICEMATH_QMC_RESULTS must name the Rust fixture results file') if !$path;
@@ -17,7 +17,8 @@ is( [ sort @{$names} ], Replay::catalog(), 'Replay table covers the wire catalog
 open my $stream, '<', $path;
 my ( $count, $differences ) = ( 0, 0 );
 my ( $end,   $first );
-my %seen;
+my ( %seen,  %cache );
+my $source;
 
 while ( my $line = <$stream> ) {
     BAIL_OUT('Data after END') if defined $end;
@@ -26,7 +27,11 @@ while ( my $line = <$stream> ) {
     $first //= $row;
     $count++;
     $seen{ $row->{name} }++;
-    my $difference = Replay::difference($row);
+    my ($file) = split /:/xms, $row->{label};
+    if ( !defined $source || $source ne $file ) { %cache = (); $source = $file; }
+
+    # Match the existing replays: reuse successful identical calls within each fixture file.
+    my $difference = Replay::difference( $row, \%cache );
     if ( defined $difference ) {
         $differences++;
         note($difference) if $differences <= 10;
@@ -46,11 +51,11 @@ if ($first) {
     }
 }
 {
-    local $ENV{RICEMATH_QMC_RESULTS};
+    local $ENV{RICEMATH_QMC_RESULTS} = undef;
     delete $ENV{RICEMATH_QMC_RESULTS};
     my $errors = gensym();
-    my $pid = open3( undef, my $output, $errors, $^X, '-Iperl/lib', __FILE__ );
-    my $text = do { local $/ = undef; <$output> };
+    my $pid    = open3( undef, my $output, $errors, $^X, '-Iperl/lib', __FILE__ );
+    my $text   = do { local $/ = undef; <$output> };
     close $output;
     my $stderr = do { local $/ = undef; <$errors> };
     close $errors;
