@@ -16,12 +16,12 @@ citations:
     read: direct
 validation:
   - route: O
-    what: "Given generated independent reference rows, when batches are filled, then Python integer affine digit sums including leading zero digits; generated dimension 1 and 1000, seed/index extremes; zero ULPs (generated_routes)."
+    what: "Given generated independent reference rows, when batches are filled, then every coordinate matches reference values computed with Python integer affine digit sums including leading zero digits; generated dimension 1 and 1000, seed/index extremes; zero ULPs (generated_routes)."
     test: tests/scrambled_halton_points.rs
   - route: X
-    what: "Given the same generated inputs, when batches are filled, then Independent full affine permutation tables per digit, evaluated without Rust calls, following the scalar X/S route; zero ULPs (generated_routes)."
+    what: "Given the same generated inputs, when batches are filled, then every coordinate matches reference values computed with independent full affine permutation tables per digit, evaluated without Rust calls, following the scalar X/S route; zero ULPs (generated_routes)."
     test: tests/scrambled_halton_points.rs
   - route: P
-    what: "Given valid batches, when filled, then Every row equals scrambled_halton_point; fixed-seed split batches agree; outputs in [0,1); coordinate zero has base-2 stratification for tiny complete prefixes (batch_properties). Given edge and invalid inputs, when filled, then Dimensions 0 and 1001, partial rows, overflow and competing errors preserve output; zero rows and singleton start=u64::MAX succeed (batch_errors). Each test finishes under one minute; scalar equality is a property only."
+    what: "Given valid batches, when filled, then every row equals scrambled_halton_point; fixed-seed split batches agree; outputs in [0,1); coordinate zero has base-2 stratification for tiny complete prefixes (batch_properties). Given edge and invalid inputs, when filled, then dimensions 0 and 1001, partial rows, overflow and competing errors preserve output; zero rows and singleton start=u64::MAX succeed (batch_errors). Each test finishes under one minute; scalar equality is a property only."
     test: tests/scrambled_halton_points.rs
 types: [f32, f64]
