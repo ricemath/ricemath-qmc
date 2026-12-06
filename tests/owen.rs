@@ -1,6 +1,5 @@
 //! Owen scrambling fixture replays (routes O and X) and route P properties.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use std::collections::HashSet;
