@@ -6,3 +6,4 @@ The documentation test fails on the missing guide and example as intended; make 
 Both new tests fail before implementation; the example now runs through the C library. I am completing the API table and tightening lint before the focused passing run.
 The example, guide, export table, README line and MANIFEST are complete. Focused tests pass (102 assertions); all three new Perl files pass perlcritic. The full gate is running next.
 A temporary-copy mutation of documented output line 3 failed and named line 3. Distribution builds left no checkout files; the full gate has passed prerequisites, fixture integrity, spec checks and formatting and is continuing.
+The missing-make branch skips with its stated reason, and perl/ still exactly matches MANIFEST. The full gate has passed language lint and is compiling the Rust test targets; no implementation changes remain.
