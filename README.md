@@ -3,6 +3,7 @@
 Quasi-Monte Carlo (QMC) sampling in Rust for engineers and scientists: compute dimensionless low-discrepancy points with van der Corput, Halton, Hammersley, Sobol and rank-1 lattice methods, and measure squared L2 discrepancies.
 
 A pure Go port of every function is in `go/` (package `qmc`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The Perl binding in `perl/` uses FFI::Platypus and the C shared library; see [docs/perl.md](docs/perl.md).
 
 ## What you can compute
 
