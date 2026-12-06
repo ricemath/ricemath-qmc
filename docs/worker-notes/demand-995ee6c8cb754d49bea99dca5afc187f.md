@@ -29,3 +29,4 @@ Go race-detector tests and benchmarks passed; the gate is checking cross builds.
 Go cross builds and the checked C documentation example passed. WebAssembly built successfully and its type checks passed; fixture replay is running.
 WebAssembly fixture replay remains active without a reported failure; build and type checks passed.
 WebAssembly replay passed 115,786 equal-bit rows. The gate failed at Perl syntax discovery with an unreadable module path; investigating filesystem state and rerunning the affected checks before a full retry.
+The environment find shim truncates NUL-separated filename output, inventing an invalid path. Every real Perl file passes syntax checks. A full gate retry is running with an exported find function that invokes /usr/bin/find; no repository gate changes were made.
