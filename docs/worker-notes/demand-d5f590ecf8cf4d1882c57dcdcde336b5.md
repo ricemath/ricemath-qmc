@@ -13,3 +13,4 @@ Both full validation commands remain active without new output. No production ch
 - 2026-12-06T12:54:15Z launcher: no commit for 60 s; 401 s elapsed. Files changed so far: capi/tests/mutants_9_fraction_value.rs, docs/mutants/capi-9-fraction-value.md, docs/worker-notes/demand-d5f590ecf8cf4d1882c57dcdcde336b5.md.
 Waiting for the full validation builds to finish; no test failure has been reported. The two focused tests already passed without optimized profiles.
 Full mutation and gate builds are still active without additional output; keeping the existing validation commands running rather than adding competing checks.
+No additional validation output this minute. The written report covers both requested equivalent survivors and the unbounded mutated text-copy loop; waiting for the full runs to supply measured results.
