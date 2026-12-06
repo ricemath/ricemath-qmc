@@ -336,13 +336,13 @@ fn the_property_helpers_reject_bad_sets() {
 #[test]
 #[should_panic(expected = "bad number")]
 fn malformed_number_is_rejected() {
-    common::num("not a number");
+    num("not a number");
 }
 
 #[test]
 #[should_panic(expected = "bad integer")]
 fn malformed_integer_is_rejected() {
-    common::int("not an integer");
+    int("not an integer");
 }
 
 #[test]
