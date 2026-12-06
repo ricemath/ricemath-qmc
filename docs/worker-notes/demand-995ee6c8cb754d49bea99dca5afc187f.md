@@ -19,3 +19,4 @@ C replay passed its extended f32 cases and is progressing through f64; no failur
 All 105 C replay tests and the Rust/WebAssembly tests passed. The gate is compiling and testing the host no_std configuration.
 The no_std build is still compiling with no reported failure; waiting for the required full gate remains the only work.
 The no_std build succeeded and its unit and batch tests passed; its CBC oracle tests are running next.
+The existing no_std CBC oracle test remains active without a reported failure; no further changes are needed to the completed Perl files.
