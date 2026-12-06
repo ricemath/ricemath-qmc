@@ -31,3 +31,4 @@ WebAssembly replay passed all 115786 rows. The gate confirmed all Perl syntax, P
 The gate's final Perl stage is still generating its reference-results file without reported errors. Waiting for prove to report the complete test count and uncontended elapsed time.
 Reference generation for the final Perl prove run remains active. No new failure or source change; retaining the existing acceptance tests and awaiting GATE GREEN.
 Final prove run passed 00-dist.t, 02-part2.t and 03-part3.t. The full fixture replay test is now running alone as the last gate test.
+Full tools/gate.sh exited 0 and ended GATE GREEN. Its prove run passed all 4 files and 397 tests in 63 aggregate wallclock seconds (36.00 CPU seconds); checking 10-replay.t alone to verify its individual one-minute bound.
