@@ -63,4 +63,11 @@ was interrupted after six completed cases (four caught, two unviable),
 with no MISSED entries. This repeat is incomplete; the completed original
 74-mutant pass above supplies the full-run results.
 
-The optimized gate is still running its remaining language checks.
+The optimized gate passed all workspace and no_std host tests, the
+validation-report comparison, documentation checks, microcontroller builds,
+generated-header checks, 511 C smoke checks, and Go build, vet, formatting,
+and static analysis (zero issues). It was interrupted at the session limit
+while running Go race tests/benchmarks; cross builds, WebAssembly and Perl
+checks were not reached. `GATE GREEN` was not observed. Completing the full
+gate and a second full mutation pass remains a validation limitation;
+all requested test and report changes are written.
