@@ -16,12 +16,12 @@ citations:
     read: direct
 validation:
   - route: O
-    what: "Given generated independent reference rows, when batches are filled, then Python integer direction recurrence and explicit prefix-tree scramble using own directions; generated first/last indices, seed extremes and dimension 1000; zero ULPs (generated_routes)."
+    what: "Given generated independent reference rows, when batches are filled, then every coordinate matches reference values computed with Python integer direction recurrence and explicit prefix-tree scramble using own directions; generated first/last indices, seed extremes and dimension 1000; zero ULPs (generated_routes)."
     test: tests/owen_sobol_points.rs
   - route: X
-    what: "Given the same generated inputs, when batches are filled, then Independent NumPy Gray-code Sobol and bit-array nested scramble as specified by scalar route X; no scipy multi-dimensional direction substitution; zero ULPs (generated_routes)."
+    what: "Given the same generated inputs, when batches are filled, then every coordinate matches reference values computed with independent NumPy Gray-code Sobol and bit-array nested scramble as specified by scalar route X; no scipy multi-dimensional direction substitution; zero ULPs (generated_routes)."
     test: tests/owen_sobol_points.rs
   - route: P
-    what: "Given valid batches, when filled, then Every row equals owen_sobol_point; fixed-seed split batches agree; outputs in [0,1); small complete prefixes preserve the scalar net property (batch_properties). Given edge and invalid inputs, when filled, then Dimensions 0 and 1001, partial rows, overflow and competing errors preserve output; zero rows and singleton start=u64::MAX succeed (batch_errors). Each test finishes under one minute; scalar equality is a property only."
+    what: "Given valid batches, when filled, then every row equals owen_sobol_point; fixed-seed split batches agree; outputs in [0,1); small complete prefixes preserve the scalar net property (batch_properties). Given edge and invalid inputs, when filled, then dimensions 0 and 1001, partial rows, overflow and competing errors preserve output; zero rows and singleton start=u64::MAX succeed (batch_errors). Each test finishes under one minute; scalar equality is a property only."
     test: tests/owen_sobol_points.rs
 types: [f32, f64]

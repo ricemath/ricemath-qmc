@@ -16,12 +16,12 @@ citations:
     read: direct
 validation:
   - route: O
-    what: "Given generated independent reference rows, when batches are filled, then Python exact index/N plus reversed-digit fractions and Q2 truncation; generated dimensions 1 and 1000, N=1 and near-u64 N; zero ULPs (generated_routes)."
+    what: "Given generated independent reference rows, when batches are filled, then every coordinate matches reference values computed with Python exact index/N plus reversed-digit fractions and Q2 truncation; generated dimensions 1 and 1000, N=1 and near-u64 N; zero ULPs (generated_routes)."
     test: tests/hammersley_points.rs
   - route: X
-    what: "Given the same generated inputs, when batches are filled, then Independent Python float division and reversed digit recursion, against generated scalar x columns within 2 eps as in scalar spec; O remains bit-exact (generated_routes)."
+    what: "Given the same generated inputs, when batches are filled, then every coordinate matches reference values computed with independent Python float division and reversed digit recursion, against generated scalar x columns within 2 eps as in scalar spec; O remains bit-exact (generated_routes)."
     test: tests/hammersley_points.rs
   - route: P
-    what: "Given valid batches, when filled, then Every row equals hammersley_point with the same total N; split batches with fixed N agree; dim=1 contains only index/N; outputs in [0,1) (batch_properties). Given edge and invalid inputs, when filled, then Invalid dimensions, N=0, partial rows, start>N and crossing N preserve output; competing errors follow stated order; empty endpoint, N=1 and last legal point succeed (batch_errors). Each test finishes under one minute; scalar equality is a property only."
+    what: "Given valid batches, when filled, then every row equals hammersley_point with the same total N; split batches with fixed N agree; dim=1 contains only index/N; outputs in [0,1) (batch_properties). Given edge and invalid inputs, when filled, then invalid dimensions, N=0, partial rows, start>N and crossing N preserve output; competing errors follow stated order; empty endpoint, N=1 and last legal point succeed (batch_errors). Each test finishes under one minute; scalar equality is a property only."
     test: tests/hammersley_points.rs
 types: [f32, f64]
