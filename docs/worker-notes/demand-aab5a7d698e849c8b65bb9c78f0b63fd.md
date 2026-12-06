@@ -36,3 +36,4 @@ Original run confirmed the listed copy_text /= mutation as TIMEOUT after 1086 se
 Gate CBC oracle tests passed after 947.70 seconds; default gate would repeat them in no_std mode beyond the session budget. Restarted the unchanged gate with optimized test builds and debug/incremental output disabled; all checks remain enabled.
 Documented the gate restart and its environment precisely; all checks stay enabled. Original mutant timeout is recorded, and its two equivalent cases are still running.
 Optimized gate passed prerequisites and all lint stages, then reached workspace test compilation. Original mutation run still has only the two equivalent fraction cases active.
+Original run classified the numerator OR-to-XOR case as TIMEOUT after 1086 seconds. Its disjoint-bit proof still establishes equivalence; repeated unchanged CBC baselines also timed out, so runtime classification is documented separately.
