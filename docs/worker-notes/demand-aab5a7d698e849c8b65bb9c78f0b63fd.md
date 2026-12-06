@@ -27,3 +27,4 @@ No new failures have been reported. Waiting on the known mutation timeout, remai
 Original mutation run advanced to 68 completed (58 caught, 10 unviable, no misses yet). Six cases remain; the gate and repeat baseline continue.
 No new output from the remaining six mutation cases or existing f32 CBC gate test; continuing to await their results within the session limit.
 Still awaiting the active existing tests and mutation jobs; focused regression, formatting, and Clippy remain green, with production unchanged.
+Original run now has 71 of 74 complete: 61 caught and 10 unviable. The remaining three correspond in count to the two equivalent joins and known timeout; awaiting the runner's final classifications.
