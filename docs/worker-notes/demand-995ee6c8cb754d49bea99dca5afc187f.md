@@ -18,3 +18,4 @@ Additional C CBC fixture cases passed; full-gate execution remains the only outs
 C replay passed its extended f32 cases and is progressing through f64; no failures. The documentation, mutation check and distribution checks are complete.
 All 105 C replay tests and the Rust/WebAssembly tests passed. The gate is compiling and testing the host no_std configuration.
 The no_std build is still compiling with no reported failure; waiting for the required full gate remains the only work.
+The no_std build succeeded and its unit and batch tests passed; its CBC oracle tests are running next.
