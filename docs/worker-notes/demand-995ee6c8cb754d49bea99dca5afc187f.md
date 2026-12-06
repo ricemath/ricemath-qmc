@@ -3,3 +3,4 @@ I will add tests that compare the example with the document and build a distribu
 I will keep changes within the task paths and this required progress record.
 I will run focused Perl checks and the declared project gate, without publishing or writing git metadata.
 The documentation test fails on the missing guide and example as intended; make distcheck reports missing files without failing, so the tarball test will also verify packaged example and test members.
+Both new tests fail before implementation; the example now runs through the C library. I am completing the API table and tightening lint before the focused passing run.

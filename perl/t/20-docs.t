@@ -24,8 +24,8 @@ close $source_file;
 my ($printed_script) = $doc =~ / ^ ```perl \n (.*?) ^ ``` $ /xmsg;
 is( $printed_script, $source,
     'Given the guide, when its Perl block is read, then it equals the example script' );
-my $marker = qr{^ <!--[ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]--> \n}xms;
-my ($expected) = $doc =~ / $marker \s* ^ ```text \n (.*?) ^ ``` $ /xmsg;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $doc =~ / ^ \Q$marker\E \n \s* ^ ```text \n (.*?) ^ ``` $ /xmsg;
 ok( defined $expected, 'Given the guide, when read, then the marked output block exists' );
 open my $child, '-|', $^X, "-I$root/perl/lib", $script;
 my $actual  = do { local $/ = undef; <$child> };
