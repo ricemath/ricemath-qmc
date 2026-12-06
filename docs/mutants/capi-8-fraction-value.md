@@ -1,0 +1,31 @@
+Previously uncaught: 2; killed by this row: 0; equivalent: 2.
+
+| Location | Mutation | Reason |
+|---|---|---|
+| `capi/src/lib.rs:201`, `fraction_value`, numerator | `\|` to `^` | Widening `num_lo: u64` sets only bits 0–63 and widening then shifting `num_hi: u64` by 64 sets only bits 64–127, so the operands cannot share a set bit and OR equals XOR for every input. |
+| `capi/src/lib.rs:202`, `fraction_value`, denominator | `\|` to `^` | Widening `den_lo: u64` sets only bits 0–63 and widening then shifting `den_hi: u64` by 64 sets only bits 64–127, so the operands cannot share a set bit and OR equals XOR for every input. |
+
+No test can distinguish either equivalent mutation from the original code.
+`capi/tests/mutants_8_fraction_value.rs` adds
+`exported_fraction_limbs_match_core_for_each_index_width`: given indices
+with each possible leading bit and odd bases including `u32::MAX`, when
+`rm_qmc_radical_inverse_exact` succeeds, then all four limbs and the
+reassembled fraction match the core result, the exact status and kind are
+zero, the kind name is `ok`, and every detail member is cleared.
+The test covers zero, maximum indices, sparse indices, and dense indices
+without hand-written fixture values.
+
+## Timeout audit
+
+At `capi/src/lib.rs:125`, `copy_text`, changing `len -= 1` to `len /= 1`
+leaves `len` unchanged; if `len` is inside a UTF-8 character, the loop has
+no independent iteration limit and runs forever.
+The existing unit test `tests::copy_text_empty_and_short_zeroed_buffers`
+reaches this case with `"é"` in a two-byte buffer.
+The original loop decreases `len` and reaches a character boundary after
+at most three decrements because UTF-8 characters occupy at most four bytes.
+No production code was changed and no real-code defect was found.
+
+## Validation
+
+Validation is in progress.

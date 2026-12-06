@@ -2,3 +2,4 @@ I will inspect the fraction conversion and text-copy helpers under the repositor
 I will check whether the two listed OR-to-XOR mutants are observable or equivalent.
 I will add focused tests where useful, document the findings, and run the project gate.
 Production code and generated fixtures will remain unchanged.
+The two fraction mutations are equivalent because their operands have disjoint bit ranges; the text-copy division mutation has no loop limit. Added an exported fraction regression test and equivalence report; the full mutation run is underway.
