@@ -56,7 +56,7 @@ interlaced_sobol_point_u64|0|point|integer
 interlaced_sobol_point|0|point|float
 CALLS
 for my $line (@rows) {
-    my ($name, @rest) = split /[|]/xms, $line;
+    my ( $name, @rest ) = split /[|]/xms, $line;
     $calls{$name} = \@rest;
 }
 
@@ -80,8 +80,8 @@ sub slots {
 }
 
 sub float_value { my ($value) = @_; return unpack 'd<', pack 'Q<', $value; }
-sub float_bits { my ($value) = @_; return unpack 'Q<', pack 'd<', $value; }
-sub hex_bits { my ($value) = @_; return unpack 'H*', pack 'Q>', $value; }
+sub float_bits  { my ($value) = @_; return unpack 'Q<', pack 'd<', $value; }
+sub hex_bits    { my ($value) = @_; return unpack 'H*', pack 'Q>', $value; }
 
 sub decode {
     my ( $line, $names ) = @_;
