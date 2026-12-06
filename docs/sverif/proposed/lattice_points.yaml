@@ -1,0 +1,27 @@
+# Draft only; fixture paths and test names are future deliverables.
+name: lattice_points
+module: lattice
+status: proposed
+row: proposed-lattice-points
+functions: [lattice_points]
+signatures: |
+  pub fn lattice_points<T: Float>(start: u64, n_points: u64, generator: &[u64], out: &mut [T]) -> Result<(), Error>
+summary: "Consecutive rank-1 lattice points in caller storage"
+fixture: "proposed: generated lattice_points.tsv and lattice_points_f32.tsv; scalar reference rows plus batch/error metadata"
+formula: "dim = generator.len(); rows = out.len()/dim; row r coordinate j = truncate_ratio(((start+r) mod N)*(g_j mod N) mod N, N), with exact integer products"
+range_note: "Check generator length in 1..=1000 (InvalidInput generator), N >= 1 (InvalidInput n_points), out length divisible by dim (InvalidInput out), then final index fits u64 (InvalidInput start). Empty output is valid for any start after other checks. N=1 gives zero; start is not restricted to N. Validate everything before writing; errors leave output unchanged."
+citations:
+  - source: "spec/lattice.yaml"
+    locator: "formula and range_note"
+    read: direct
+validation:
+  - route: O
+    what: "Given generated independent reference rows, when batches are filled, then Python integer modular residues and exact truncation, including N=1, near-u64 moduli and indices, and generators larger than N; zero ULPs for both types (generated_routes)."
+    test: tests/lattice_points.rs
+  - route: X
+    what: "Given the same generated inputs, when batches are filled, then Independent NumPy modular arithmetic with overflow-safe Python-integer products and separate float conversion corrected downward; scalar reference rows, zero ULPs (generated_routes)."
+    test: tests/lattice_points.rs
+  - route: P
+    what: "Given valid batches, when filled, then Every row equals lattice_point; batches split without changing bits; periodicity N where index addition fits; outputs in [0,1) (batch_properties). Given edge and invalid inputs, when filled, then Invalid generator dimensions, N=0, partial rows, last-index overflow, competing errors, unchanged output; empty batch and singleton start=u64::MAX succeed (batch_errors). Each test finishes under one minute; scalar equality is a property only."
+    test: tests/lattice_points.rs
+types: [f32, f64]

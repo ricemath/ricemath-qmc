@@ -1,0 +1,27 @@
+# Draft only; fixture paths and test names are future deliverables.
+name: scrambled_halton_points
+module: permuted
+status: proposed
+row: proposed-scrambled-halton-points
+functions: [scrambled_halton_points]
+signatures: |
+  pub fn scrambled_halton_points<T: Float>(start: u64, dim: usize, seed: u64, out: &mut [T]) -> Result<(), Error>
+summary: "Consecutive affine-scrambled Halton points sharing one seed"
+fixture: "proposed: generated scrambled_halton_points.tsv and scrambled_halton_points_f32.tsv; scalar reference rows plus batch/error metadata"
+formula: "row r = scrambled_halton_point(start+r, seed) in dimension dim; prime bases, dimension_seed and all J affine digit permutations are exactly Q5; truncate the exact fractions by Q2"
+range_note: "Check dim in 1..=1000 (InvalidInput dim), out length divisible by dim (InvalidInput out), then final index fits u64 (InvalidInput start). Every seed is valid. Empty output is valid for any start after dimension/shape checks. Same seed for all rows. Validate everything before writing; errors leave output unchanged."
+citations:
+  - source: "spec/scrambled_halton.yaml"
+    locator: "formula and range_note"
+    read: direct
+validation:
+  - route: O
+    what: "Given generated independent reference rows, when batches are filled, then Python integer affine digit sums including leading zero digits; generated dimension 1 and 1000, seed/index extremes; zero ULPs (generated_routes)."
+    test: tests/scrambled_halton_points.rs
+  - route: X
+    what: "Given the same generated inputs, when batches are filled, then Independent full affine permutation tables per digit, evaluated without Rust calls, following the scalar X/S route; zero ULPs (generated_routes)."
+    test: tests/scrambled_halton_points.rs
+  - route: P
+    what: "Given valid batches, when filled, then Every row equals scrambled_halton_point; fixed-seed split batches agree; outputs in [0,1); coordinate zero has base-2 stratification for tiny complete prefixes (batch_properties). Given edge and invalid inputs, when filled, then Dimensions 0 and 1001, partial rows, overflow and competing errors preserve output; zero rows and singleton start=u64::MAX succeed (batch_errors). Each test finishes under one minute; scalar equality is a property only."
+    test: tests/scrambled_halton_points.rs
+types: [f32, f64]
