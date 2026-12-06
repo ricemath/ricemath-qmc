@@ -81,6 +81,8 @@ sub slots {
 
 sub float_value { my ($value) = @_; return unpack 'd<', pack 'Q<', $value; }
 sub float_bits  { my ($value) = @_; return unpack 'Q<', pack 'd<', $value; }
+sub single_value { my ($bits) = @_; return unpack 'f<', pack 'L<', $bits; }
+sub single_bits { my ($value) = @_; return unpack 'L<', pack 'f<', $value; }
 sub hex_bits    { my ($value) = @_; return unpack 'H*', pack 'Q>', $value; }
 
 sub decode {
