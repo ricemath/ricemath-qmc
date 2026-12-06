@@ -11,3 +11,4 @@ The missing-make branch skips with its stated reason, and perl/ still exactly ma
 The gate is still compiling the Rust workspace tests without a reported failure. I am waiting for the required gate result before handing off.
 Rust test compilation succeeded and the gate is executing the existing tests. The new Perl tests remain passing, and no task code has changed since their passing run.
 The gate continues through existing Rust oracle tests; CBC f32 is slow but no test has failed. The new documentation and distribution tests ran in about one second combined.
+CBC oracle tests passed; the gate has advanced through the Rust discrepancy, documentation, lattice and scrambling tests without failure. I continue waiting for the full gate, including Perl.
