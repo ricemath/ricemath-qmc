@@ -151,9 +151,12 @@ sub arguments {
 
 sub expected_status {
     my ($row) = @_;
-    my $status = $row->{status};
-
-    return $status;
+    # Wire dispatch uses C argument lists, including slice lengths, rather than
+    # wire slot positions. Table-construction errors use sobol_table_init(dim).
+    # Keep that C position and the low-byte kind together when comparing.
+    my $kind = $row->{status} & 255;
+    my $position = int($row->{status} / 256);
+    return $kind + 256 * $position;
 }
 
 sub outcome {

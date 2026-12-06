@@ -10,7 +10,7 @@ use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
 
 my $path = $ENV{RICEMATH_QMC_RESULTS};
-BAIL_OUT('RICEMATH_QMC_RESULTS must name the Rust fixture results file') if !$path;
+bail_out('RICEMATH_QMC_RESULTS must name the Rust fixture results file') if !$path;
 my $names = Replay::names();
 is( [ sort @{$names} ], Replay::catalog(), 'Replay table covers the wire catalog' );
 ## no critic (InputOutput::RequireBriefOpen) -- Stream the fixture rows without retaining the full file.
@@ -21,7 +21,7 @@ my ( %seen,  %cache );
 my $source;
 
 while ( my $line = <$stream> ) {
-    BAIL_OUT('Data after END') if defined $end;
+    bail_out('Data after END') if defined $end;
     if ( $line =~ /\A END [ ] ([0-9]+) \n? \z/xms ) { $end = 0 + $1; next; }
     my $row = Replay::decode( $line, $names );
     $first //= $row;
