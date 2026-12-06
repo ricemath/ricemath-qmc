@@ -13,3 +13,4 @@ Started the repeated full 74-mutant pass with optimized test builds and a 120-se
 - 2026-12-06T10:53:56Z launcher: no commit for 60 s; 396 s elapsed. Files changed so far: capi/tests/mutants_8_fraction_value.rs, docs/mutants/capi-8-fraction-value.md, docs/worker-notes/demand-aab5a7d698e849c8b65bb9c78f0b63fd.md.
 Both mutation runs remain active. The repeat includes all 74 mutants; focused tests, formatting, and Clippy have passed.
 The full project gate is running alongside mutation validation; all changed files remain tests, the mutant report, and this required worker note.
+Gate prerequisites, fixture hashes, specs, function documentation, and formatting passed; the gate reached Clippy. Mutation runs are still active.
