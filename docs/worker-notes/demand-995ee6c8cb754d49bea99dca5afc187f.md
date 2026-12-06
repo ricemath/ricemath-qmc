@@ -43,3 +43,4 @@ All six Perl test files passed: 502 assertions, including fixture replay, docs a
 About five minutes remain. All task code, docs, lint and 502 Perl assertions are complete and passing; waiting for the full retry, whose no_std CBC oracle test is still active.
 The retry passed no_std CBC tests and reached remaining Sobol checks. All task-specific validation is passing; full-gate completion remains pending.
 The retry passed all no_std tests, documentation and microcontroller checks, and reached Go again. All requested Perl changes and all 502 Perl assertions remain passing.
+The retry is still on Go race tests. No GATE GREEN has yet been observed; initial gate failure was the environment filename shim, while independent complete Perl lint and tests passed.
