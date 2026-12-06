@@ -6,15 +6,14 @@
 //! in `src/lib.rs`, `f64` is before `f32`, and the keys and the number form are fixed.
 
 #[path = "../tests/common/mod.rs"]
-#[expect(
-    dead_code,
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    clippy::expect_used,
-    reason = "shared test helper reused by the validation report example"
-)]
 mod common;
+
+// Reference the shared helper entry points that this consumer does not replay.
+const _: fn(&[f64], u64) -> bool = common::stratified;
+const _: fn(&[u64], usize, u32, u32) -> bool = common::is_net_base2;
+const _: fn(&common::Case) = |c| {
+    let _ = (&c.case, c.n, c.dim, &c.generator, &c.shift);
+};
 
 use ricemath_qmc::{
     Error, Float, centered_discrepancy_squared, dimension_seed, halton_point, halton_points,
