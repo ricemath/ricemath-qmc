@@ -27,3 +27,4 @@ Full validation monitoring: mutation running;gate running.
 Full validation monitoring: mutation running;gate running.
 Full validation monitoring: mutation running;gate running.
 Full validation monitoring: mutation running;gate running.
+At 34 completed mutations: 29 caught, four unviable, one known text-copy timeout, no MISSED entries. Workspace tests all passed; the gate is running no_std numerical tests after a successful no_std build.
