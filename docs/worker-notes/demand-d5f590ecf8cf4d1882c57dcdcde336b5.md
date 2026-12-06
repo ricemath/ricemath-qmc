@@ -38,3 +38,5 @@ Full validation monitoring: mutation running;gate running.
 Full validation monitoring: mutation running;gate running.
 Full validation monitoring: mutation running;gate running.
 Full validation monitoring: mutation running;gate running.
+Full validation monitoring: mutation running;gate running.
+The numerator OR-to-XOR mutant was reported MISSED (115-second build, 191-second tests), matching the equivalence proof in the new report. Go static analysis passed with zero issues; the gate is running race tests and benchmarks.
