@@ -6,3 +6,4 @@ Rerun cargo mutants on the two files, then tools/gate.sh.
 - Wrote docs/mutants/7-owen-sobol.md: both MISSED are equivalent (disjoint bits); 3 TIMEOUT mutants in coordinate loop have no iteration limit. Started cargo mutants rerun.
 - 2026-12-07T19:50:36Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/mutants/7-owen-sobol.md, docs/worker-notes/demand-b472be9d602d4f0aae83fa7dc885c491.md.
 - 2026-12-07T19:51:36Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/mutants/7-owen-sobol.md, docs/worker-notes/demand-b472be9d602d4f0aae83fa7dc885c491.md.
+- 2026-12-07T19:52:36Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/mutants/7-owen-sobol.md, docs/worker-notes/demand-b472be9d602d4f0aae83fa7dc885c491.md.
