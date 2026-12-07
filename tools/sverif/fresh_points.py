@@ -63,6 +63,15 @@ extras["cache"] = importlib.import_module("functools").cache
 mixenv = definitions("gen_fixtures.py", dict(extras))
 extras["np_mix64"] = mixenv["np_mix64"]
 permuted = definitions("gen_permuted_halton.py", dict(extras))
+if np is None:
+    def permutation_exact(n, base, seed):
+        num = 0
+        for i in range(EXACT["scramble_digits"](base)):
+            n, digit = divmod(n, base)
+            num = num * base + permuted["permutation"](base, seed, i)[digit]
+        return num, base ** EXACT["scramble_digits"](base)
+    permuted["exact"] = permutation_exact
+
 
 
 def rounded(x, kind):
@@ -139,6 +148,43 @@ def sequence(fn, args):
     return values, a, b, x
 
 
+def numpy_discrepancy(method, pts):
+    p = np.array(pts, dtype=np.float64)
+    n, dim = p.shape
+    a, b = p[:, None, :], p[None, :, :]
+    delta, u = np.abs(a - b), np.abs(p - 0.5)
+    constants = {"l2_star": (1 / 3, 2 ** (1 - dim)), "centered": (13 / 12, 2),
+                 "wrap_around": (4 / 3, 0), "mixture": (19 / 12, 2)}
+    constant, coefficient = constants[method]
+    f = {"l2_star": 1 - p * p, "centered": 1 + u / 2 - u * u / 2,
+         "wrap_around": np.ones_like(p), "mixture": 5 / 3 - u / 4 - u * u / 4}[method]
+    g = {"l2_star": 1 - np.maximum(a, b),
+         "centered": 1 + np.abs(a - 0.5) / 2 + np.abs(b - 0.5) / 2 - delta / 2,
+         "wrap_around": 1.5 - delta * (1 - delta),
+         "mixture": 15 / 8 - np.abs(a - 0.5) / 4 - np.abs(b - 0.5) / 4 - 3 * delta / 4 + delta * delta / 2}[method]
+    return (-1 if method == "wrap_around" else 1) * constant ** dim - coefficient * np.prod(f, axis=1).mean() + np.prod(g, axis=2).sum() / (n * n)
+
+
+def package_value(fn, args):
+    if np is None:
+        return None
+    n, a, dim, inp, weights = args
+    mix = mixenv["np_mix64"]
+    integer = {"mix64": lambda: int(mix(np.uint64(n))),
+               "dimension_seed": lambda: int(mix(np.uint64(n) ^ mix(np.uint64(dim + 1)))),
+               "owen_scramble_u64": lambda: mixenv["np_owen"]([n], a)[0]}
+    if fn in integer:
+        return [integer[fn]()]
+    if fn == "lattice_criterion":
+        r = np.arange(a, dtype=np.int64)
+        q = (a * a - 6 * r * (a - r)).astype(np.float64) / (a * a)
+        products = np.ones(a)
+        for g, weight in zip(inp, weights, strict=True):
+            products *= 1 + weight * q[(r * (g % a)) % a]
+        return [float(products.mean() - 1)]
+    return None
+
+
 def sample_rows(kind, sample, rng):
     output = []
     n = rng.randrange(1 << 40, 1 << 50)
@@ -162,6 +208,8 @@ def sample_rows(kind, sample, rng):
             assert all(float(v).hex() not in OLD_FLOATS for v in (*inp, *w) if 0 < v < 1)
         else:
             assert str(index) not in OLD_INDICES
+        if x is None:
+            x = package_value(fn, (index, a, d, inp, w))
         output.append((fn, kind, index, a, b, d, encode(inp), encode(w),
                        encode(values), k, scale, encode(x) if x is not None else "-"))
 
@@ -209,9 +257,9 @@ def criterion_rows(sample, g, weights, kind, add):
     add("lattice_criterion", [float(exact)], a=small_n, inp=g, w=weights, k=256, scale=math.prod(1 + v for v in weights))
     vector, errors, near = cbc["exact_cbc"](small_n, list(map(Fraction, weights)))
     assert not near
-    xvector, xerrors = cbc["mirror"](small_n, list(map(Fraction, weights)), 32 if kind == "f32" else 64)
+    xvector, xerrors = cbc["mirror"](small_n, list(map(Fraction, weights)), 32 if kind == "f32" else 64) if np is not None else (vector, [None])
     assert vector == xvector
-    add("cbc_generator", [*vector, float(errors[-1])], a=small_n, w=weights, k=256, scale=math.prod(1 + v for v in weights), x=[*xvector, xerrors[-1]])
+    add("cbc_generator", [*vector, float(errors[-1])], a=small_n, w=weights, k=256, scale=math.prod(1 + v for v in weights), x=[*xvector, xerrors[-1]] if np is not None else None)
 
 
 def discrepancy_rows(kind, sample, rng, weights, add):
@@ -219,7 +267,8 @@ def discrepancy_rows(kind, sample, rng, weights, add):
     flat = [v for row in pts for v in row]
     for method in ("l2_star", "centered", "wrap_around", "mixture"):
         value = all_defs["discrepancy_exact"](method, pts)
-        add(method + "_discrepancy_squared", [float(value)], d=2, inp=flat, k=1024, scale=4)
+        add(method + "_discrepancy_squared", [float(value)], d=2, inp=flat, k=1024, scale=4,
+            x=[float(numpy_discrepancy(method, pts))] if np is not None else None)
     for j, fn in enumerate(("symmetric_discrepancy_squared", "unanchored_discrepancy_squared")):
         value = symmetric["exact"](pts)[j]
         x = [symmetric["mirror"](pts, kind)[j]] if np is not None else None
