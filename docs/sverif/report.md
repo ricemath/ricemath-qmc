@@ -95,7 +95,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D5.6 | yes | go/sobol_table_test.go TestEveryRustFunctionHasAGoFunction plus pure Go module replays in G. |
 | D5.7 | SKIPPED | F1: eight extended cgo functions absent; early-binding exclusion applies; service/open-row status unavailable and not queried. Six-code call grid not established. |
 | D5.8 | yes | Binding follow-up below: 100 fresh native inputs per present cgo function/type; all 37 present functions replayed. |
-| D5.9 | yes | python/tests/test_part1.py stub/export check; test_replay.py CALLS covers every catalog function. |
+| D5.9 | yes | Python stub/export checks cover present functions. Binding follow-up explicitly classifies absent Hammersley/batch Halton exports; CALLS is the wire catalog, not a claim of public availability. |
 | D5.10 | yes | Binding follow-up below: gate invokes Python replay for all 43 present functions, including 100 fresh inputs per function/type; two unavailable exports explicitly excluded. |
 | D5.11 | yes | Present: C, wasm/JS, pure Go, cgo, Python ctypes, also Perl. Separate pyo3 and SIMD surfaces absent; not findings. |
 | D5.12 | yes | Binding follow-up below: ten fresh invalid calls per precision through wasm, cgo, Python and Perl; ten direct C invalid calls/type preserve output sentinels and full detail. |

@@ -274,7 +274,7 @@ def test_fresh_native_agreement() -> None:
         if row.status:
             bad += 1
         else:
-            seen.setdefault((row.precision, row.name), set()).add(row.label)
+            seen.setdefault((row.precision, row.name), set()).add(row.arguments)
     assert len(seen) == 86
     assert all(len(labels) == 100 for labels in seen.values())
     assert all(not hasattr(q, name) for name in OMITTED)
