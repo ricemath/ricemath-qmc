@@ -12,7 +12,7 @@ typedef void *cg_ptr;
 typedef struct { void *fn; uint64_t u0,u1,u2,u3,u4; cg_ptr p0,p1,p2; } cg_args;
 #define CG_PAIR(K,PARAMS,ARGS) case K: { typedef double real; return ((int32_t (*) PARAMS)fn) ARGS; } case K+1: { typedef float real; return ((int32_t (*) PARAMS)fn) ARGS; }
 static int32_t cg_call(void *fn, int shape, uint64_t u0,uint64_t u1,uint64_t u2,uint64_t u3,uint64_t u4,cg_ptr p0,cg_ptr p1,cg_ptr p2,cg_ptr result,rm_qmc_error_detail *d) {
- cg_args a={u0,u1,u2,u3,u4,p0,p1,p2};
+ cg_args a={fn,u0,u1,u2,u3,u4,p0,p1,p2};
  switch(shape) {
  CG_PAIR(0,(uint64_t,uint32_t,real *,rm_qmc_error_detail *),((uint64_t)a.u0,(uint32_t)a.u1,result,d))
  CG_PAIR(2,(uint64_t,real *,rm_qmc_error_detail *),((uint64_t)a.u0,result,d))
