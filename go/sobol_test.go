@@ -62,8 +62,12 @@ func interlacedRows[T Float](t *testing.T) {
 	if is32[T]() {
 		return
 	}
-	report = Report{}
-	gs = groups(t, tb, "interlaced_sobol_point_u64")
+	interlacedU64Rows(t, tb)
+}
+
+func interlacedU64Rows(t *testing.T, tb table) {
+	report := Report{}
+	gs := groups(t, tb, "interlaced_sobol_point_u64")
 	for i := range gs {
 		g := &gs[i]
 		out := make([]uint64, g.c.Dim)
