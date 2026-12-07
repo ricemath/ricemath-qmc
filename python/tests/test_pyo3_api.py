@@ -220,5 +220,6 @@ def test_no_unsafe_and_no_numpy() -> None:
 
 def test_cases_cover_every_parameter() -> None:
     """Every parameter name of the ctypes table has a valid value here (or is a table)."""
-    names = set(itertools.chain.from_iterable(_functions._TABLE.values()  # noqa: SLF001))
+    table = _functions._TABLE  # noqa: SLF001
+    names = set(itertools.chain.from_iterable(table.values()))
     assert names - set(GOOD) == {"table"}
