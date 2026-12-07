@@ -1,33 +1,32 @@
-KEY_TAIL: SVERIF-FIX-1-FRESH-ORACLES
-TITLE: Complete independent fresh oracle and boundary verification
+KEY_TAIL: SVERIF-FIX-R2-1-MPMATH-SCIPY-ROUTES
+TITLE: Run the 50-digit and upstream oracle routes in the fresh table
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Address F1 numerical checks. Extend tools/sverif/fresh_points.py and tests/sverif.rs; generate tests/sverif/generated/fresh_points.tsv. Update docs/sverif/report.md with evidence. No ignored tests currently exist to enable. Do not change src/, specs, protected fixtures, shared helpers or oracle definitions. Use available licensed oracle packages; report unavailable routes explicitly. Cover every public function and rounded-input freshness, including range ends, regime changes, precedence and special values. Keep every new test below one minute and each replay below five seconds. Complete within 40 minutes of writing or create a dependent continuation at a useful boundary. No whole-board reads or Petri change.
+Finding F1 (D2.1 to D2.22, D3.x). No ignored test exists; this row turns on the mpmath and scipy columns of the fresh replay in tests/sverif.rs. Use `python3 -I`, or the shared environment `python -I` when mpmath is missing. Report a route that stays unavailable with its reason. Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs, docs/sverif/report.md. Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given every spec function and both float types, When tests/sverif.rs replays the generated table, Then independent oracle values meet the shared route bounds, with no skipped available route.
-2. Given tests/sverif/generated/fresh_points.tsv, When tests/sverif.rs checks its header and rounded input keys, Then the generator/date/package versions are named and no input duplicates tests/fixtures/ or tests/data/.
-3. Given spec range ends and competing invalid inputs, When tests/sverif.rs runs its boundary matrix, Then both sides and the first error field are checked without modifying implementation.
+1. Given the generator and an environment with mpmath and scipy, When the table is regenerated, Then its header names both package versions and no route is UNAVAILABLE.
+2. Given the regenerated table, When tests/sverif.rs replays it, Then every populated mpmath and scipy value meets the shared route bounds for both float types.
 
-KEY_TAIL: SVERIF-FIX-2-BINDING-EVIDENCE
-TITLE: Complete binding replay and error-path evidence
+KEY_TAIL: SVERIF-FIX-R2-2-FRESH-CAMPAIGN-SIZES
+TITLE: Extend the fresh campaigns to the sizes of the definitions
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Address F1 binding checks. May change capi/tests/, wasm/tests/, go/*_test.go, go/cgo/*_test.go, python/tests/, perl/t/, tests/sverif.rs and docs/sverif/report.md. Limits: tests only. No ignored tests currently exist to enable. Retain all passing tests. Test the binding surfaces present when this row is planned; do not require functions reserved for open extension rows. Record those exclusions explicitly. Add fresh cross-binding agreement and bad-input/error-field coverage, respecting safe boundaries; do not manufacture panic paths. Keep new tests under one minute, no whole-board reads and no Petri change. Bound writing to 40 minutes or create a dependent continuation.
+Finding F1 (D2.x sample sizes, D3.x grids, D4.x properties). No ignored test exists; the SKIPPED statements gain checks of the prescribed size or an explicit exclusion. Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs, docs/sverif/report.md. Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given existing binding exports and 100 independent fresh inputs, When capi/tests/replay.rs, wasm/tests/replay.mjs, go/cgo/qmccgo_test.go and python/tests/test_replay.py run, Then available functions match native bits and omissions are explicitly classified.
-2. Given ten invalid calls per present binding, When capi/tests/replay.rs, wasm/tests/replay.mjs, go/cgo/qmccgo_test.go, python/tests/test_replay.py and perl/t/ error tests run, Then observable error kinds, argument fields and output preservation match the core contract.
+1. Given the sample sizes of dod.md for D2.x, When tests/sverif.rs replays the extended table, Then each function and type has at least the prescribed count of oracle-checked inputs.
+2. Given the D3.x boundary grids and D4.x property thresholds, When tests/sverif.rs runs them, Then each statement passes or is listed in the report as excluded with a reason.
 
-KEY_TAIL: SVERIF-FIX-3-DOC-CONTRACTS
-TITLE: Reconcile documentation and verification contracts
+KEY_TAIL: SVERIF-FIX-R2-3-DOC-AND-PROCESS-AUDIT
+TITLE: Check doc comments and the verification process statements
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Address F2 and F3. May change public doc comments in src/, README.md, PLAN.md, docs/sverif/dod.md after owner agreement, docs/sverif/report.md and tests/sverif.rs; change no function body, signature or formula. No ignored tests currently exist to enable. Explain f32 arithmetic/truncation and citations for every item, update stale scope prose, and distinguish natural Sobol order, attainable radical ranges, weighted subset identities and current C name count. Do not amend a planned task packet. Tests stay under one minute; no whole-board reads or Petri change.
+Findings F2 (D6.1, D6.2, D6.6) and the SKIPPED D7.x statements. No ignored test exists. Add tests that check the f32 rule and the citation of every public item, and record the D7 evidence (route-to-test map, tolerance comparison). Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given public item docs, When tests/sverif.rs checks precision and citation coverage and doctests run, Then each item states its applicable f32 rule and source/range contract without changing behavior.
-2. Given owner-agreed verification definitions, When tests/sverif.rs checks scope/order/weighted identities and exported names, Then the report explains every F3 discrepancy with an observable regression or explicit exclusion.
+1. Given the public items of the crate, When tests/sverif.rs scans the doc comments, Then each item states its f32 rule and its source or range contract, or the report names it as a gap.
+2. Given the D7.2, D7.3 and D7.5 statements, When the report is read, Then each has a command and its output, or stays SKIPPED with its reason.
