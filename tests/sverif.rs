@@ -1388,3 +1388,251 @@ fn native_group_6<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64
 fn unreachable_selector() -> (Vec<u64>, Vec<u64>) {
     panic!("invalid native test selector")
 }
+
+fn read_report() -> String {
+    fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/sverif/report.md"
+    ))
+    .unwrap()
+}
+
+/// One public item of `src/`: its name, whether it is generic over `Float`, and its doc prose.
+struct DocItem {
+    name: String,
+    generic: bool,
+    prose: String,
+}
+
+/// Doc lines above line `at`, attributes skipped, with fenced code blocks removed.
+fn doc_prose(lines: &[&str], at: usize) -> String {
+    let mut doc = Vec::new();
+    let mut up = at;
+    while up > 0 {
+        let prev = lines[up - 1].trim_start();
+        if prev.starts_with("///") {
+            doc.push(prev.trim_start_matches('/').trim().to_string());
+        } else if !prev.starts_with("#[") {
+            break;
+        }
+        up -= 1;
+    }
+    doc.reverse();
+    let mut in_code = false;
+    let mut prose = Vec::new();
+    for line in doc {
+        if line.starts_with("```") {
+            in_code = !in_code;
+        } else if !in_code {
+            prose.push(line);
+        }
+    }
+    prose.join(" ")
+}
+
+/// Public items of `src/*.rs` (generated tables are in a subfolder and are not scanned).
+fn public_doc_items() -> Vec<DocItem> {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut files: Vec<_> = fs::read_dir(format!("{root}/src"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "rs"))
+        .collect();
+    files.sort();
+    let kinds = [
+        "pub fn ",
+        "pub struct ",
+        "pub enum ",
+        "pub trait ",
+        "pub const ",
+    ];
+    let lib = fs::read_to_string(format!("{root}/src/lib.rs")).unwrap();
+    let mut items = Vec::new();
+    for path in files {
+        // A module is public when lib.rs declares it `pub mod`; otherwise only re-exported names are.
+        let stem = path.file_stem().unwrap().to_str().unwrap().to_string();
+        let public_module = stem == "lib" || lib.contains(&format!("pub mod {stem};"));
+        let text = fs::read_to_string(&path).unwrap();
+        let lines: Vec<_> = text.lines().collect();
+        for (at, line) in lines.iter().enumerate() {
+            let body = line.trim_start();
+            let Some(kind) = kinds.into_iter().find(|k| body.starts_with(k)) else {
+                continue;
+            };
+            let name: String = body[kind.len()..]
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
+            if !public_module && !lib.contains(&format!("{stem}::{name}")) {
+                continue;
+            }
+            let signature: String = lines[at..].iter().take(6).copied().collect();
+            let signature = &signature[..signature.find('{').unwrap_or(signature.len())];
+            items.push(DocItem {
+                name,
+                generic: signature.contains("T: Float") || kind == "pub trait ",
+                prose: doc_prose(&lines, at),
+            });
+        }
+    }
+    items
+}
+
+/// The doc prose (not an example) names `f32` or both float types.
+fn states_f32_rule(prose: &str) -> bool {
+    prose.contains("f32") || prose.contains("both float types")
+}
+
+/// The doc prose names a source (a year in parentheses) or a range contract.
+fn states_source_or_range(prose: &str) -> bool {
+    let year = prose
+        .as_bytes()
+        .windows(6)
+        .any(|w| w[0] == b'(' && w[5] == b')' && w[1..5].iter().all(u8::is_ascii_digit));
+    year || prose.contains("[0, 1") || prose.contains("range")
+}
+
+/// Gaps of the scan: item name and the missing parts, sorted by name.
+fn doc_scan_gaps() -> Vec<(String, String)> {
+    let mut gaps: Vec<_> = public_doc_items()
+        .into_iter()
+        .filter_map(|item| {
+            let mut missing = Vec::new();
+            if item.generic && !states_f32_rule(&item.prose) {
+                missing.push("f32 rule");
+            }
+            if !states_source_or_range(&item.prose) {
+                missing.push("source or range contract");
+            }
+            (!missing.is_empty()).then(|| (item.name, missing.join(" and ")))
+        })
+        .collect();
+    gaps.sort();
+    gaps
+}
+
+#[test]
+fn given_doc_scan_rules_when_applied_to_samples_then_they_detect_omissions() {
+    assert!(states_f32_rule("For f32 the result is rounded."));
+    assert!(!states_f32_rule("The result is rounded."));
+    assert!(states_source_or_range("Halton (1960) defines it."));
+    assert!(states_source_or_range("The result is in [0, 1)."));
+    assert!(!states_source_or_range("Uses order (12)."));
+    let lines = [
+        "/// Prose f32.",
+        "/// ```",
+        "/// let x = 1_f32;",
+        "/// ```",
+        "#[must_use]",
+        "pub fn a() {}",
+    ];
+    assert_eq!(doc_prose(&lines, 5), "Prose f32.");
+    let lines = ["/// ```", "/// let x = 1_f32;", "/// ```", "pub fn a() {}"];
+    assert!(!states_f32_rule(&doc_prose(&lines, 3)));
+}
+
+#[test]
+fn given_public_items_when_doc_comments_scanned_then_rules_are_stated_or_gaps_reported() {
+    let items = public_doc_items();
+    assert!(items.len() >= 46, "only {} public items found", items.len());
+    let report = read_report();
+    let listed: Vec<(String, String)> = report
+        .lines()
+        .filter_map(|s| s.strip_prefix("- doc gap: `"))
+        .map(|s| {
+            let (name, rest) = s.split_once("`: ").unwrap();
+            (name.to_string(), rest.trim_end_matches('.').to_string())
+        })
+        .collect();
+    let gaps = doc_scan_gaps();
+    for (name, missing) in &gaps {
+        println!("- doc gap: `{name}`: {missing}.");
+    }
+    assert_eq!(
+        listed, gaps,
+        "the report doc-gap list differs from the scan"
+    );
+}
+
+/// Route-to-test map of every spec: (spec name, route, test file, file exists and names every function).
+fn route_test_map() -> Vec<(String, String, String, bool)> {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut specs: Vec<_> = fs::read_dir(format!("{root}/spec"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "yaml"))
+        .collect();
+    specs.sort();
+    let mut map = Vec::new();
+    for path in specs {
+        let text = fs::read_to_string(&path).unwrap();
+        let field = |key: &str| {
+            text.lines()
+                .find_map(|s| s.strip_prefix(key))
+                .map(|s| s.trim().to_string())
+                .unwrap_or_default()
+        };
+        let name = field("name:");
+        let functions: Vec<String> = field("functions:")
+            .trim_matches(|c| c == '[' || c == ']')
+            .split(',')
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect();
+        assert!(!functions.is_empty(), "{name} names no function");
+        let mut route = String::new();
+        for line in text.lines().map(str::trim) {
+            if let Some(r) = line.strip_prefix("- route:") {
+                route = r.trim().to_string();
+            } else if let Some(entry) = line.strip_prefix("test:") {
+                let file = entry.trim().to_string();
+                let body = fs::read_to_string(format!("{root}/{file}")).unwrap_or_default();
+                let named = !body.is_empty() && functions.iter().all(|f| body.contains(f.as_str()));
+                map.push((name.clone(), route.clone(), file, named));
+            }
+        }
+    }
+    map
+}
+
+#[test]
+fn given_spec_validation_entries_when_mapped_then_each_test_file_names_its_functions() {
+    let map = route_test_map();
+    assert!(map.len() >= 99, "only {} validation entries", map.len());
+    for (spec, route, test, named) in &map {
+        println!("{spec} {route} {test}");
+        assert!(
+            *named,
+            "{spec} route {route}: {test} is missing or does not name the functions"
+        );
+    }
+    let count = format!("route-to-test map: {} entries", map.len());
+    assert!(
+        read_report().contains(&count),
+        "the report does not record `{count}`"
+    );
+}
+
+#[test]
+fn given_d7_statements_when_report_read_then_each_has_command_and_output_or_skip_reason() {
+    let report = read_report();
+    for id in ["D7.2", "D7.3", "D7.5"] {
+        let row = report
+            .lines()
+            .find(|s| s.starts_with(&format!("| {id} | ")))
+            .unwrap_or_else(|| panic!("missing row {id}"));
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        if cells[2] == "SKIPPED" {
+            assert!(cells[3].len() > 20, "{id} is SKIPPED without a reason");
+            continue;
+        }
+        let head = format!("### {id} evidence");
+        let block = report
+            .split(head.as_str())
+            .nth(1)
+            .unwrap_or_else(|| panic!("{id} is {} but has no `{head}` block", cells[2]));
+        let block = block.split("\n#").next().unwrap();
+        assert!(block.contains("Command: `"), "{id} evidence has no command");
+        assert!(block.contains("Output:"), "{id} evidence has no output");
+    }
+}
