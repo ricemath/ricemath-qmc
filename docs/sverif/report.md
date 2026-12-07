@@ -3,7 +3,7 @@
 Date: 2026-12-06. Audited base: `359013994b3bf0146ed253a6505e64246cdf5868`.
 Grade: **B**, using the work packet's grading rubric; the different rubric at the end of dod.md is not used.
 No numerical defect was established. B describes incomplete verification and documentation, not proof of correctness at untested inputs.
-The base contains the generator but neither tests/sverif.rs nor its generated TSV. The new tests preserve existing passing suites.
+The original audited base contained the generator but neither tests/sverif.rs nor its generated TSV. The new tests preserve existing passing suites.
 No implementation, spec, binding, protected fixture, oracle or shared helper was changed.
 
 Evidence keys: G = project gate command below; S = `python3 -I tools/check_specs.py` (33 specs, 45 functions, all implemented);
@@ -120,9 +120,9 @@ F1 — **B**, all SKIPPED entries above: unavailable oracle/upstream packages an
 `python3 -c 'import mpmath'` returned `ModuleNotFoundError: No module named 'mpmath'`.
 A target/sverif-venv environment was created with system packages; offline pip installation of mpmath 1.3.0 and scipy 1.16.3 returned
 `ERROR: No matching distribution found for mpmath==1.3.0`. No cached local package was found. Network access is prohibited for this run, so no download was attempted.
-Consequently no fresh TSV was fabricated, no header/version/freshness claim is made, and fresh route O/X comparisons remain SKIPPED.
+At that audit stage no fresh TSV was fabricated and fresh route O/X comparisons remained SKIPPED. The follow-up evidence below supersedes that availability statement.
 The existing script covers radical_inverse, van_der_corput, halton_point, lattice_point, L2-star and centered discrepancy only;
-its --upstream-src option reports a scipy version but writes no upstream values. It is preserved for the follow-up to extend.
+its --upstream-src option reports a scipy version but writes no upstream values. That was its coverage before this follow-up.
 `cargo public-api` is unavailable; src/lib.rs public exports and spec/module declarations supplied the API inventory instead.
 `cargo llvm-cov --offline --locked -j 2 --summary-only --test sverif` could not run: llvm-tools-preview is missing;
 its attempted component installation failed on read-only toolchain storage. No coverage percentage is claimed.
@@ -167,6 +167,57 @@ Retry result: exit 0; last line `GATE GREEN`. Native C replay passed 105 tests; 
 At the original audit, the gate did not run Python package replay. The binding follow-up below adds it. R passes five tests in 0.40 seconds (0.21 seconds without default features); I runs zero ignored tests.
 All temporary environments and caches are under target and are not submitted.
 
+
+## Fresh oracle and boundary follow-up
+
+`tests/sverif.rs` now replays `tests/sverif/generated/fresh_points.tsv`: 180 calls,
+two fresh inputs for each of 45 spec functions for each float label (integer APIs repeat under both labels).
+All coordinates, exact numerator/denominator limbs, integer vectors and CBC criterion outputs are checked.
+O uses Python integers and exact `Fraction` values of already represented inputs, loaded from the unchanged
+repository definitions. The loader executes only repository definition ASTs and their integer setup, omitting
+package imports; it does not read package source, call Rust or read generated direction tables.
+The generated header records generator version 2, date, Python and each optional package version or UNAVAILABLE.
+NumPy is available and is used for permutation shuffles (checked during generation), hash/coordinate seeds,
+Owen scrambling, interlacing, LMS matrix products, CBC selection/criterion, lattice criterion, all four original
+L2 kernels, symmetric/unanchored mirrors, weighted projections and one/two-dimensional star grids.
+Scalar float recursion also checks radical inverse, van der Corput, Halton, leaped Halton, Hammersley and batches; independent sieving checks primes and successive products check Korobov. Point X uses the shared two-epsilon bound.
+Every fresh call has a populated X column with the available NumPy installation, enforced by generator and replay. Full affine digit tables, digit-shuffle arrays, Sobol XOR matrices, embedded bit arrays and exact shifted residues supply the remaining checks.
+The X column is replayed wherever populated; permutation's NumPy calculation also asserts exact agreement
+inside the existing definition before the row is emitted. mpmath and scipy are unavailable: their 50-digit
+and upstream-package routes remain explicitly unavailable. No package was downloaded.
+
+`given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold` checks exact bits for points and
+integers, and `k * epsilon(type) * scale` for discrepancies, and two epsilon for point route X, with the same rule as the shared replay helpers. Factors are the existing per-function/type table maxima; no implementation-derived tolerance is used.
+`given_fresh_table_when_read_then_provenance_and_all_specs_are_present` requires every spec function/type
+and provenance label. `given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap` independently
+reads both protected data directories: integer input indices must be unused (prime indices are checked for
+that function); discrepancy points and CBC/criterion weights must remain absent after rounding to each type.
+These are conservative exclusion witnesses for actual inputs, not comparisons of output values or decimal text.
+
+The two new boundary tests check valid and invalid dimension ends, base sets, all interlacing orders, table
+capacity, batch length/count/index overflow, extreme lattice moduli and embedding exponents, CBC/criterion
+range ends, competing validation errors, NaN/infinities, signed zero, subnormals, weights and shifts near one
+and the fixed-point cutoff. Errors identify the first field; point dimension failures preserve outputs.
+The 180-call campaign establishes sampled coverage for every function; the older audit's larger sample-count,
+exhaustive property and cross-binding requests remain SKIPPED where not established. Its grade remains B.
+Focused test evidence: 10 tests pass, zero ignored, 2.80 seconds with default features and 3.55 seconds without default features for the whole binary; both float types run.
+
+
+Follow-up gate evidence: the command and writable cache/TMPDIR setup listed above exited 0,
+with final line `GATE GREEN`. This includes workspace and no_std tests, C replay, documentation,
+microcontroller builds, Go lint/race/cross builds, WebAssembly replay and 502 Perl tests.
+Final focused checks also passed after adding each type's immediate predecessor of one and the smallest
+f64 subnormal; default-feature replay reports 10 passing tests in 1.62 seconds. Formatting, strict Clippy,
+Python lint and `git diff --check` passed. Regenerating the final table reproduces identical bytes.
+
+Post-check repair: the fresh generator now has 12 functions, consolidating route dispatch and
+single-use emission wrappers. Explicit NumPy guards and the typed AST namespace resolve the reported
+optional-access and callable errors. The unused truncation wrapper is removed; mpmath uses a scoped
+50-digit context for both evaluation and comparison. Ruff, Pyright, Vulture and Refurb report no findings.
+Regeneration preserves the 180-row table byte for byte. Simulating all three optional packages as
+unavailable also preserves all 180 exact rows, with optional routes omitted as declared.
+Focused replay passes all 10 tests with default features (final run: 2.19 seconds) and without them (2.16 seconds).
+The full post-check gate exited 0 and ended with `GATE GREEN`, including 502 passing Perl tests.
 
 ## Binding follow-up: fresh replay and error paths
 
