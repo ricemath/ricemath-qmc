@@ -507,9 +507,7 @@ def grid_rows(kind, sample, rng, grid, add):
         add("radical_inverse", [EXACT["radical_inverse"](n, 2, kind)], a=2, d=1, index=n, x=[float_radical(n, 2)])
         for fn in D35_FUNCTIONS:
             values, a, b, x = sequence(fn, (n, seed, 3, sample, kind))
-            add(fn, values, a=a, b=b, x=x, index=n,
-                # scipy fast_forward stops at 2^63: the O route stays, the sp cell is the O value.
-                **({"x": [float_radical(n, p) for p in EXACT["PRIMES"][:3]]} if fn == "halton_point" else {}))
+            add(fn, values, a=a, b=b, x=x, index=n)
         g = [1, 3, 5]
         add("lattice_point", EXACT["lattice_point"](n, MASK - 58, g, kind), a=MASK - 58, inp=g, index=n)
         return
