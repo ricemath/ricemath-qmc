@@ -1350,11 +1350,11 @@ fn route_test_map() -> Vec<(String, String, String, bool)> {
         for line in text.lines().map(str::trim) {
             if let Some(r) = line.strip_prefix("- route:") {
                 route = r.trim().to_string();
-            } else if let Some(test) = line.strip_prefix("test:") {
-                let test = test.trim().to_string();
-                let body = fs::read_to_string(format!("{root}/{test}")).unwrap_or_default();
+            } else if let Some(entry) = line.strip_prefix("test:") {
+                let file = entry.trim().to_string();
+                let body = fs::read_to_string(format!("{root}/{file}")).unwrap_or_default();
                 let named = !body.is_empty() && functions.iter().all(|f| body.contains(f.as_str()));
-                map.push((name.clone(), route.clone(), test, named));
+                map.push((name.clone(), route.clone(), file, named));
             }
         }
     }
