@@ -282,6 +282,21 @@ mod tests {
     }
 
     #[test]
+    fn rounded_shift_by_64_or_more_rounds_to_nearest_even() {
+        use super::rounded_shift;
+        // A shift of 64 leaves only the rounding bit: 2^63 / 2^64 is the tie 1/2, which
+        // goes to the even value 0; anything above the tie rounds up to 1.
+        assert_eq!(rounded_shift(1_u64 << 63, 64), 0);
+        assert_eq!(rounded_shift((1_u64 << 63) + 1, 64), 1);
+        assert_eq!(rounded_shift(u64::MAX, 64), 1);
+        assert_eq!(rounded_shift((1_u64 << 63) - 1, 64), 0);
+        // A shift above 64 makes every u64 smaller than one half of a unit.
+        assert_eq!(rounded_shift(u64::MAX, 65), 0);
+        assert_eq!(rounded_shift(u64::MAX, 926), 0);
+        assert_eq!(rounded_shift(5, 0), 5);
+    }
+
+    #[test]
     fn powers_of_two_are_exact() {
         assert_eq!(Float::times_pow2_neg(3.0_f64, 1), 1.5);
         assert_eq!(
