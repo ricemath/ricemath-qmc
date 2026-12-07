@@ -191,6 +191,6 @@ range ends, competing validation errors, NaN/infinities, signed zero, subnormals
 and the fixed-point cutoff. Errors identify the first field; point dimension failures preserve outputs.
 The 180-call campaign establishes sampled coverage for every function; the older audit's larger sample-count,
 exhaustive property and cross-binding requests remain SKIPPED where not established. Its grade remains B.
-Focused test evidence: 10 tests pass, zero ignored, under three seconds for the whole binary; both float types run.
+Focused test evidence: 10 tests pass, zero ignored, 2.28 seconds with default features and 3.55 seconds without default features for the whole binary; both float types run.
 
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
