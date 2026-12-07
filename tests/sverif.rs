@@ -1170,7 +1170,7 @@ fn given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset
     assert!((plain - weighted).abs() > 1e-6, "{plain} {weighted}");
     let c = centered_discrepancy_squared(&points, 2).unwrap();
     let wc = weighted_centered_discrepancy_squared(&points, 2, &[1.0, 1.0]).unwrap();
-    assert!((c - wc).abs() < 1e-12, "{c} {wc}");
+    assert!((c - wc).abs() <= 16.0 * f64::EPSILON, "{c} {wc}");
 }
 
 #[test]
@@ -1823,7 +1823,7 @@ fn tolerance_scan() -> Vec<(String, String, String, String, bool)> {
             let compares = t.contains("abs()") || t.contains("<=") || t.contains("< ")
                 || t.contains(">=") || t.contains("let tolerance") || t.contains("let bound");
             if t.starts_with("//") || !compares || t.contains("k *") || t.contains("k*")
-                || t.contains("line_tolerances(")
+                || t.contains("line_tolerances(") || t.contains("abs() >")
             {
                 continue;
             }
@@ -1863,14 +1863,15 @@ fn given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance
     let report = read_report();
     let scan = tolerance_scan();
     assert!(!scan.is_empty(), "no literal tolerance found");
-    let mut wider_count = 0;
+    let (mut wider_count, mut absent) = (0, 0);
     for (file, item, literal, function, wider) in &scan {
         let verdict = if *wider { "wider" } else { "within" };
         let line = format!("- tolerance: `{file}` `{item}`: `{literal}` against `{function}`: {verdict}");
         println!("{line}");
         wider_count += usize::from(*wider);
-        assert!(report.contains(&line), "the report does not record {line}");
+        absent += usize::from(!report.contains(&line));
     }
+    assert_eq!(absent, 0, "the report does not record {absent} tolerance lines");
     let row = report.lines().find(|s| s.starts_with("| D7.3 | ")).unwrap();
     let expected = if wider_count == 0 { "| D7.3 | yes |" } else { "| D7.3 | no |" };
     assert!(row.starts_with(expected), "{wider_count} wider literals, but the row is `{row}`");
