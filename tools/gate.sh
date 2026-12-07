@@ -122,6 +122,7 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+export RICEMATH_QMC_FRESH_RESULTS="$PWD/target/fresh-binding-results.tsv"
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -197,6 +198,9 @@ diff -u target/capi/example.expected target/capi/example.out
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
 diff -u target/capi/example.expected target/capi/example-shared.out
 
+mkdir -p target/wasm
+CARGO_PROFILE_DEV_OPT_LEVEL=2 cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 if ! command -v node >/dev/null 2>&1; then
   echo "SKIPPED: node is not installed; WebAssembly types and fixture replay"
@@ -207,9 +211,11 @@ else
   mkdir -p target/wasm
   cp target/wasm32-unknown-unknown/release/ricemath_qmc_wasm.wasm target/wasm/
   node wasm/tests/check-types.mjs
-  CARGO_PROFILE_DEV_OPT_LEVEL=2 cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_qmc_wasm.wasm "$RICEMATH_QMC_FRESH_RESULTS"
 fi
+
+step "Python: public ctypes replay, existing and fresh native records"
+PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" python3 python/tests/test_replay.py
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 if ! command -v node >/dev/null 2>&1; then
@@ -283,7 +289,15 @@ elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
 else
   cargo build --offline --locked $J --release -p ricemath-qmc-capi
   mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/perl/fixture_results.tsv
+  cp target/wasm/fixture_results.tsv target/perl/fixture_results.tsv
+  python3 - "$RICEMATH_QMC_FRESH_RESULTS" <<'PY_FRESH_PERL'
+from pathlib import Path
+import sys
+path = Path("target/perl/fixture_results.tsv")
+records = path.read_text().splitlines()[:-1]
+records.extend(Path(sys.argv[1]).read_text().splitlines()[:-1])
+path.write_text("\n".join([*records, f"END {len(records)}", ""]))
+PY_FRESH_PERL
   RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
