@@ -456,30 +456,30 @@ func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([
 	case 6:
 		args = []any{wire[0], num(1)}
 	case 8, 18, 19:
-		output = make([]T, num(1))
+		output = markedOutput[T](num(1))
 		args = []any{wire[0], output}
 		if id == 19 {
 			integers = make([]uint64, num(1))
 			args[1] = integers
 		}
 	case 10, 11, 12, 13, 15:
-		output = make([]T, num(2))
+		output = markedOutput[T](num(2))
 		args = []any{wire[0], wire[1], output}
 		if id == 15 {
 			integers = make([]uint64, num(2))
 			args[2] = integers
 		}
 	case 14:
-		output = make([]T, num(2))
+		output = markedOutput[T](num(2))
 		args = []any{wire[0], num(1), output}
 	case 16, 35:
-		output = make([]T, num(2))
+		output = markedOutput[T](num(2))
 		args = []any{wire[0], wire[1], wire[3:], output}
 		if id == 35 {
 			args[1] = wireBase(t, wire[1])
 		}
 	case 17:
-		output = make([]T, num(2))
+		output = markedOutput[T](num(2))
 		stop := 4 + num(3)
 		args = []any{wire[0], wire[1], wire[4:stop], values(stop, len(wire)), output}
 	case 20, 21, 22:
@@ -496,7 +496,7 @@ func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([
 		if id == 22 {
 			length = num(3)
 		}
-		output = make([]T, length)
+		output = markedOutput[T](length)
 		args = []any{table, wire[1], output}
 		if id == 22 {
 			args = []any{table, wire[1], num(2), output}
@@ -539,7 +539,7 @@ func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([
 	}
 	if err != nil {
 		for _, v := range output {
-			if v != 0 {
+			if v != T(-13.25) {
 				t.Fatal("failed call changed its output")
 			}
 		}
@@ -574,4 +574,12 @@ func wireBase(t *testing.T, bits uint64) uint32 {
 		t.Fatal("invalid numeric base in native record")
 	}
 	return uint32(value)
+}
+
+func markedOutput[T qmc.Float](length int) []T {
+	out := make([]T, length)
+	for i := range out {
+		out[i] = T(-13.25)
+	}
+	return out
 }

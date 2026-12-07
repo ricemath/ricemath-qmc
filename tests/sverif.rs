@@ -188,11 +188,11 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
             let (args, result) = match id {
                 0 | 9 | 38 | 1 | 2 | 3 | 4 | 5 | 6 | 7 => native_group_0(id, &input),
                 8 | 10..=12 | 18 | 39 | 40 | 42 | 44 => native_group_1(id, &input),
-                13 | 14 | 15 => native_group_2(id, &input),
+                13..=15 => native_group_2(id, &input),
                 16 | 17 | 35 | 37 => native_group_3(id, &input),
                 19 | 20 | 41 | 43 | 21 | 22 => native_group_4(id, &input),
                 23..=32 => native_group_5(id, &input),
-                33 | 34 | _ => native_group_6(id, &input),
+                _ => native_group_6(id, &input),
             };
             write_wire(
                 writer,
@@ -207,6 +207,10 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
             *count += 1;
         }
     }
+    fresh_bad_wire(writer, precision, count);
+}
+
+fn fresh_bad_wire(writer: &mut impl std::io::Write, precision: &str, count: &mut usize) {
     // Ten distinct bad calls; no invalid non-null pointers or forced panics.
     for (id, args, status, field) in [
         (0, vec![7, numeric(0)], 513, "base"),
