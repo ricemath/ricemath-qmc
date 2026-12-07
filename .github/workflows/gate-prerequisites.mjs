@@ -146,6 +146,70 @@ exit 73`);
     });
   }
 
+  // Given a stub cargo that prints a file list, run the exact crates.io package gate step.
+  let repositoryList;
+  function packageList() {
+    if (repositoryList === undefined) {
+      const listed = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+        cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8', timeout: 60000,
+      });
+      assert.ifError(listed.error);
+      assert.equal(listed.status, 0, listed.stderr);
+      repositoryList = listed.stdout.split('\n').filter(Boolean);
+    }
+    return repositoryList;
+  }
+  const packageCases = [
+    ['the list of this repository passes', (list) => list, 0, null],
+    ['an extra path fails', (list) => [...list, 'tools/gate.sh'], 1, /not allowed.*tools\/gate\.sh/],
+    ['a missing LICENSE-MIT fails', (list) => list.filter((path) => path !== 'LICENSE-MIT'), 1, /missing.*LICENSE-MIT/],
+    ['a failing cargo fails', null, 1, /cargo package --list failed/],
+  ];
+  for (const [name, edit, failure, message] of packageCases) {
+    test(`crates.io package: ${name}`, (t) => {
+      const root = temporary(t);
+      const bin = join(root, 'bin');
+      mkdirSync(bin);
+      const body = edit ? `cat <<'LIST'\n${edit(packageList()).join('\n')}\nLIST` : 'echo broken >&2\nexit 1';
+      writeFileSync(join(bin, 'cargo'), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+      const source = readFileSync(gate, 'utf8');
+      const marker = 'step "crates.io package: file list and size"\n';
+      assert.ok(source.includes(marker), 'gate must check the crates.io package');
+      const command = source.split(marker)[1].split('\nstep ')[0];
+      const result = spawnSync('/bin/bash', ['-ec', command], {
+        cwd: root, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+        encoding: 'utf8', timeout: 10000,
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, failure ? 1 : 0, result.stdout + result.stderr);
+      if (message) assert.match(result.stderr, message);
+      else assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+    });
+  }
+
+  test('release workflow publishes only from a tag through trusted publishing', () => {
+    const workflow = readFileSync(new URL('release.yml', import.meta.url), 'utf8');
+    assert.match(workflow, /^name: release$/m);
+    assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
+    assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
+    assert.doesNotMatch(workflow, /secrets\./);
+    const [check, publish] = workflow.split('\n  publish-crate:\n');
+    assert.ok(publish, 'release.yml must have the job publish-crate');
+    assert.doesNotMatch(check, /id-token/);
+    assert.equal(workflow.match(/id-token: write/g).length, 1);
+    assert.match(publish, /^    needs: check$/m);
+    assert.match(publish, /^    environment: crates-io$/m);
+    assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+    assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+    assert.match(check, /- run: nice -n 10 tools\/gate\.sh\n[\s\S]*- run: cargo publish --dry-run --locked/);
+    assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-qmc/);
+    assert.match(publish, /uses: rust-lang\/crates-io-auth-action@[0-9a-f]{40} # v1\.0\.6\n\s+id: auth\n\s+if: steps\.exists\.outputs\.found == 'false'/);
+    assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+    for (const line of workflow.split('\n').filter((line) => /^\s*(?:-\s+)?uses:/.test(line))) {
+      assert.match(line, /@[0-9a-f]{40} # v\S+$/);
+    }
+  });
+
   test('gate workflow runs setup, prerequisites, and gate on push and pull request', () => {
     const workflow = readFileSync(new URL('ci.yml', import.meta.url), 'utf8');
     assert.match(workflow, /^name: gate$/m);
