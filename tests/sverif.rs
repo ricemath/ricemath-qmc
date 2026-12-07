@@ -476,7 +476,7 @@ fn given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them
     }
 }
 
-/// Fresh index i of a property campaign: a SplitMix64 output, so no prior fixture index is reused.
+/// Fresh index i of a property campaign: a `SplitMix64` output, so no prior fixture index is reused.
 fn fresh_index(i: u64) -> u64 {
     hash::mix64(i ^ 0x5157_4552_4946_0001)
 }
