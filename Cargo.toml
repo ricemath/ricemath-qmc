@@ -9,6 +9,16 @@ readme = "README.md"
 keywords = ["qmc", "quasi-monte-carlo", "halton", "sobol", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-qmc-rust"
+# The crates.io package: the crate, the tests of its functions and the release files. The
+# left-out tests read documents, tools or spec files that are not in the package
+# (docs/release-checklist-0.1.md, section "crates.io package"); tools/gate.sh checks the list.
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/oracle_density.rs",
+    "!/tests/sverif.rs",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
