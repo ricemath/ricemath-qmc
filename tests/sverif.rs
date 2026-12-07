@@ -1740,7 +1740,10 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
         .filter_map(Result::ok)
         .filter(|e| {
             let n = e.file_name().to_string_lossy().into_owned();
-            n.starts_with("libricemath_qmc-") && n.ends_with(".rlib")
+            n.starts_with("libricemath_qmc-")
+                && std::path::Path::new(&n)
+                    .extension()
+                    .is_some_and(|ext| ext == "rlib")
         })
         .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok())
         .expect("no libricemath_qmc rlib in the test build directory")
@@ -1756,7 +1759,14 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
     fs::write(&file, source).unwrap();
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
     std::process::Command::new(rustc)
-        .args(["--edition", "2021", "--crate-type", "lib", "--emit", "metadata"])
+        .args([
+            "--edition",
+            "2021",
+            "--crate-type",
+            "lib",
+            "--emit",
+            "metadata",
+        ])
         .arg("--crate-name")
         .arg(name)
         .arg("--out-dir")
@@ -1834,23 +1844,42 @@ fn given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_
     let grid = grid.split("\n#").next().unwrap();
     let codes = [
         ("RM_QMC_OK", 0, "code == 0", "err != nil"),
-        ("RM_QMC_INVALID_INPUT", 1, "case C.RM_QMC_INVALID_INPUT", "*qmc.InvalidInputError"),
-        ("RM_QMC_LENGTH_MISMATCH", 2, "case C.RM_QMC_LENGTH_MISMATCH", "*qmc.LengthMismatchError"),
+        (
+            "RM_QMC_INVALID_INPUT",
+            1,
+            "case C.RM_QMC_INVALID_INPUT",
+            "*qmc.InvalidInputError",
+        ),
+        (
+            "RM_QMC_LENGTH_MISMATCH",
+            2,
+            "case C.RM_QMC_LENGTH_MISMATCH",
+            "*qmc.LengthMismatchError",
+        ),
         ("RM_QMC_NULL_POINTER", 3, "", ""),
         ("RM_QMC_PANIC", 4, "", ""),
         ("RM_QMC_UNKNOWN_ERROR", 5, "", ""),
     ];
     for (name, value, branch, check) in codes {
-        assert!(header.contains(&format!("#define {name} {value}\n")), "{name}");
+        assert!(
+            header.contains(&format!("#define {name} {value}\n")),
+            "{name}"
+        );
         let row = grid
             .lines()
             .find(|s| s.starts_with(&format!("| {value} | `{name}` |")))
             .unwrap_or_else(|| panic!("grid has no row for {name}"));
         let reached = !branch.is_empty() && cgo.contains(branch) && cgo_test.contains(check);
         if reached {
-            assert!(row.contains("| reached |"), "{name} is reached but the row says: {row}");
+            assert!(
+                row.contains("| reached |"),
+                "{name} is reached but the row says: {row}"
+            );
         } else {
-            assert!(row.contains("| not reached |"), "{name} is not reached: {row}");
+            assert!(
+                row.contains("| not reached |"),
+                "{name} is not reached: {row}"
+            );
             let reason = row.split('|').nth(4).unwrap().trim();
             assert!(reason.len() > 20, "{name} has no reason: {row}");
         }
@@ -1861,8 +1890,11 @@ fn given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_
         .into_iter()
         .filter(|n| !cgo.contains(&format!("C.{n}(")) && !cgo.contains(&format!("C.{n},")))
         .collect();
-    assert!(!absent.is_empty());
+    assert_ne!(absent.len(), 0, "header parse found no absent cgo function");
     for name in &absent {
-        assert!(grid.contains(&format!("`{name}`")), "report does not name absent cgo function {name}");
+        assert!(
+            grid.contains(&format!("`{name}`")),
+            "report does not name absent cgo function {name}"
+        );
     }
 }
