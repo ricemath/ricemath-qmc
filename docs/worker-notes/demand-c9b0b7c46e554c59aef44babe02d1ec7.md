@@ -6,3 +6,4 @@ Consolidated loaders, emission wrappers and related route dispatch. Resolving no
 The refactored generator passes Ruff, Pyright, Vulture and Refurb, uses 12 functions, and emits the identical 180-row table. Default-feature replay passes; starting host no_std replay and the full gate with repository-prescribed writable caches.
 Host no_std replay passed all 10 tests in 2.16 seconds. Verified the package-unavailable fallback preserves all 180 exact rows; precision comparison now stays inside the 50-digit context. Full gate is still running.
 Updated the verification report with static-check, byte-reproduction and fallback evidence. No implementation, spec, protected fixture or oracle definition was changed.
+Final regeneration still matches the original SHA-256; final default-feature replay passed 10 tests in 2.19 seconds. The full gate is progressing through pre-existing workspace oracle tests.
