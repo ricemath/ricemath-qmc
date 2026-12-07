@@ -392,7 +392,9 @@ fn fresh_replay<T: Float>() {
         let r: Vec<_> = line.split('\t').collect();
         assert_eq!(r.len(), 12);
         if r[1] == kind {
-            if !text.contains("numpy: UNAVAILABLE") { assert_ne!(r[11], "-", "missing available X: {line}"); }
+            if !text.contains("numpy: UNAVAILABLE") {
+                assert_ne!(r[11], "-", "missing available X: {line}");
+            }
             FreshCall::<T>::new(&r, line).call0().verify();
             count += 1;
         }
