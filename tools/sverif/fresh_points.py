@@ -4,16 +4,16 @@ Pure definitions are loaded by AST so exact integer/Fraction routes remain usabl
 without mpmath. Optional package routes are actually evaluated, never inferred.
 """
 import ast
+import ctypes
 import datetime
 import importlib
 import math
 import platform
 import random
-import struct
 import types
 from fractions import Fraction
-from pathlib import Path
 from itertools import chain
+from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -76,8 +76,7 @@ if np is None:
 
 
 
-def rounded(x, kind):
-    return struct.unpack("<f", struct.pack("<f", x))[0] if kind == "f32" else float(x)
+FLOATS = {"f32": ctypes.c_float, "f64": ctypes.c_double}
 
 
 OLD = []
@@ -89,24 +88,23 @@ for folder in ("fixtures", "data"):
             OLD.extend(dict(zip(lines[0], row, strict=True)) | {"_kind": "f32" if "_f32" in path.stem else "f64"} for row in lines[1:])
 # Conservative indexed input witnesses: reject even unrelated functions' indices.
 OLD_INDICES = {r[key] for r in OLD for key in ("n", "i") if key in r}
-OLD_FLOATS = {rounded(float(v), kind).hex() for r in OLD for key in ("point", "points", "weights", "shift", "x", "g")
+OLD_FLOATS = {FLOATS[kind](float(v)).value.hex() for r in OLD for key in ("point", "points", "weights", "shift", "x", "g")
               for v in r.get(key, "").split(",") if v and v != "-"
               for kind in ("f32", "f64") if v not in ("nan", "inf", "-inf")}
 
 
 def sequence(fn, args):
-    n, seed, dim, _sample, kind = args
+    n, seed, dim, sample, kind = args
     a, b, x = seed, 0, None
-    if fn == "halton_point":
-        values = EXACT[fn](n, dim, kind)
-    elif fn in ("scrambled_halton_point", "owen_sobol_point"):
-        values = EXACT[fn](n, dim, seed, kind)
-    elif fn == "leaped_halton_point":
-        a = 3
-        values = EXACT["halton_point"](n * a, dim, kind)
-    elif fn == "hammersley_point":
-        a = n + 137
-        values = EXACT[fn](n, a, dim, kind)
+    direct = {"halton_point": (EXACT["halton_point"], (n, dim, kind)),
+              "scrambled_halton_point": (EXACT["scrambled_halton_point"], (n, dim, seed, kind)),
+              "owen_sobol_point": (EXACT["owen_sobol_point"], (n, dim, seed, kind)),
+              "leaped_halton_point": (EXACT["halton_point"], (n * 3, dim, kind)),
+              "hammersley_point": (EXACT["hammersley_point"], (n, n + 137, dim, kind))}
+    if fn in direct:
+        function, arguments = direct[fn]
+        values = function(*arguments)
+        a = {"leaped_halton_point": 3, "hammersley_point": n + 137}.get(fn, seed)
     elif fn in ("halton_points", "sobol_points_with"):
         a = 2
         point = EXACT["halton_point" if fn == "halton_points" else "sobol_point"]
@@ -189,6 +187,20 @@ def permutation_route(fn, args, seed):
 def lattice_route(fn, args, _seed):
     assert np is not None
     n, a, _dim, inp, weights = args
+    if fn == "nth_prime":
+        flags = np.ones(7920, dtype=bool)
+        flags[:2] = False
+        for p in range(2, 90):
+            if flags[p]:
+                flags[p * p::p] = False
+        return [int(np.flatnonzero(flags)[n])]
+    if fn == "lattice_criterion":
+        r = np.arange(a, dtype=np.int64)
+        q = (a * a - 6 * r * (a - r)).astype(np.float64) / (a * a)
+        products = np.ones(a)
+        for g, weight in zip(inp, weights, strict=True):
+            products *= 1 + weight * q[(r * (g % a)) % a]
+        return [float(products.mean() - 1)]
     if fn not in ("lattice_point", "shifted_lattice_point", "embedded_lattice_point", "embedded_lattice_point_u64"):
         return None
     generators = np.array(inp, dtype=object)
@@ -234,8 +246,6 @@ def package_value(fn, args, seed=0):
               "leaped_halton_point": lambda: [float_radical(n * a, b) for b in EXACT["PRIMES"][:dim]],
               "hammersley_point": lambda: [n / a] + [float_radical(n, b) for b in EXACT["PRIMES"][:dim - 1]],
               "korobov_generator": lambda: [math.prod([n] * j) % a for j in range(dim)]}
-    if fn == "halton_points":
-        return [float_radical(n + i, b) for i in range(a) for b in EXACT["PRIMES"][:dim]]
     if fn in direct:
         point = direct[fn]()
     elif fn == "halton_points":
@@ -258,27 +268,12 @@ def package_value(fn, args, seed=0):
         return point
     if np is None:
         return None
-    n, a, dim, inp, weights = args
     mix = mixenv["np_mix64"]
     integer = {"mix64": int(mix(np.uint64(n))),
                "dimension_seed": int(mix(np.uint64(n) ^ mix(np.uint64(dim + 1)))),
                "owen_scramble_u64": mixenv["np_owen"]([n], a)[0]}
     if fn in integer:
         return [integer[fn]]
-    if fn == "nth_prime":
-        flags = np.ones(7920, dtype=bool)
-        flags[:2] = False
-        for p in range(2, 90):
-            if flags[p]:
-                flags[p * p::p] = False
-        return [int(np.flatnonzero(flags)[n])]
-    if fn == "lattice_criterion":
-        r = np.arange(a, dtype=np.int64)
-        q = (a * a - 6 * r * (a - r)).astype(np.float64) / (a * a)
-        products = np.ones(a)
-        for g, weight in zip(inp, weights, strict=True):
-            products *= 1 + weight * q[(r * (g % a)) % a]
-        return [float(products.mean() - 1)]
     return next((value for route in (permutation_route, lattice_route, sequence_route)
                  if (value := route(fn, args, seed)) is not None), None)
 
@@ -290,8 +285,8 @@ def sample_rows(kind, sample, rng):
         n += 1
     seed, dim, base = rng.randrange(1 << 64), 3, (3, 7, 251)[sample]
     g = [rng.randrange(1 << 63, 1 << 64) for _ in range(dim)]
-    weights = [rounded(rng.random(), kind) for _ in range(dim)]
-    shifts = [rounded(rng.random(), kind) for _ in range(dim)]
+    weights = [FLOATS[kind](rng.random()).value for _ in range(dim)]
+    shifts = [FLOATS[kind](rng.random()).value for _ in range(dim)]
 
     def add(fn, values, **args: object) -> None:
         defaults = {"a": 0, "b": 0, "d": dim, "inp": (), "w": (),
@@ -345,6 +340,11 @@ def sample_rows(kind, sample, rng):
     nums = [(int(f"{n % (1 << m):0{m}b}"[::-1], 2) * v) % (1 << m) for v in g]
     add("embedded_lattice_point_u64", nums, a=m, inp=g)
     add("embedded_lattice_point", [EXACT["truncate"](v, 1 << m, kind) for v in nums], a=m, inp=g)
+    discrepancy_rows(kind, sample, rng, (g, weights), add)
+    return output
+
+
+def discrepancy_rows(kind, sample, rng, (g, weights), add):
     small_n = (17, 19, 23)[sample]
     exact, _products = criterion["evaluate"](small_n, g, list(map(Fraction, weights)))
     add("lattice_criterion", [float(exact)], a=small_n, inp=g, w=weights, k=256, scale=math.prod(1 + v for v in weights))
@@ -353,12 +353,8 @@ def sample_rows(kind, sample, rng):
     xvector, xerrors = cbc["mirror"](small_n, list(map(Fraction, weights)), 32 if kind == "f32" else 64) if np is not None else (vector, [None])
     assert vector == xvector
     add("cbc_generator", [*vector, float(errors[-1])], a=small_n, w=weights, k=256, scale=math.prod(1 + v for v in weights), x=[*xvector, xerrors[-1]] if np is not None else None)
-    discrepancy_rows(kind, sample, rng, weights, add)
-    return output
 
-
-def discrepancy_rows(kind, sample, rng, weights, add):
-    pts = [[rounded(rng.random(), kind) for _ in range(2)] for _ in range(sample + 1)]
+    pts = [[FLOATS[kind](rng.random()).value for _ in range(2)] for _ in range(sample + 1)]
     flat = list(chain.from_iterable(pts))
     for method in ("l2_star", "centered", "wrap_around", "mixture"):
         value = all_defs["discrepancy_exact"](method, pts)
