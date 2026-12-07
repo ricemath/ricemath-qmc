@@ -5,3 +5,4 @@ release.yml with trusted publishing, mjs tests, checklist section; prove packed 
 Why: owner request, crate goes to crates.io with only crate files.
 - 2026-12-07T20:06:31Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-84ff658f5ec04a7484f7ef9f2f835daf.md.
 - 2026-12-07T20:07:31Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-84ff658f5ec04a7484f7ef9f2f835daf.md.
+- packed copy: cargo package and cargo test pass; gate step written; next: run step, release.yml, mjs tests
