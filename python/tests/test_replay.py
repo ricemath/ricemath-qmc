@@ -203,7 +203,7 @@ def call_result(row: Row, function: Callable, output: str) -> tuple:
         result = function(*arguments)
     except q.QmcError as error:
         assert all(arg == original for arg, original in saved), "failed call changed inputs"
-        actual = (error.status, (), error.name)
+        actual = error_result(error)
     else:
         if output == "fraction":
             values = tuple(part for v in result for part in (v & ((1 << 64) - 1), v >> 64))
@@ -215,6 +215,15 @@ def call_result(row: Row, function: Callable, output: str) -> tuple:
                 values = tuple(float_bits(v) for v in values)
         actual = (0, values, "-")
     return actual
+
+
+def error_result(error: q.QmcError) -> tuple:
+    """Check the public exception kind and encode its observable wire fields."""
+    if error.status & 255 == 1:
+        assert isinstance(error, q.InvalidInputError)
+    elif error.status & 255 == 2:
+        assert isinstance(error, q.LengthMismatchError)
+    return error.status, (), error.name
 
 
 def test_fixture_rows_replay() -> None:
