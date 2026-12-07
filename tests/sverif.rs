@@ -1053,8 +1053,7 @@ fn native_group_4<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64
     let len = usize::try_from(s.dim).unwrap();
     let mut out = vec![T::ZERO; usize::try_from(s.dim).unwrap()];
     let mut integers = vec![0; usize::try_from(s.dim).unwrap()];
-    let table =
-        SobolTable::<64>::new(usize::try_from(s.dim).unwrap()).unwrap();
+    let table = SobolTable::<64>::new(usize::try_from(s.dim).unwrap()).unwrap();
     native_routes! { id;
         19 | 20 | 41 | 43 => { let args = match id { 19 => { q::sobol_point_u64(n, &mut integers).unwrap(); vec![n, numeric(dim)] } 20 => { sobol::sobol_point_u64_with(&table, n, &mut integers).unwrap(); vec![numeric(dim), n, numeric(dim)] } 41 => { owen_sobol::lms_sobol_point_u64(n, seed, &mut integers).unwrap(); vec![n, seed, numeric(dim)] } _ => { sobol::interlaced_sobol_point_u64(n, 2, &mut integers).unwrap(); vec![n, numeric(2), numeric(dim)] } }; (args, integers) };
         21 | 22 => { let mut args = vec![numeric(dim), n.saturating_sub(1), numeric(dim)]; if id == 21 { sobol::sobol_point_with(&table, n.saturating_sub(1), &mut out).unwrap(); } else { out.resize(len * 2, T::ZERO); sobol::sobol_points_with(&table, n.saturating_sub(1), 2, &mut out).unwrap(); args.push(numeric(dim * 2)); args[2] = numeric(2); } (args, bits(&out)) };
