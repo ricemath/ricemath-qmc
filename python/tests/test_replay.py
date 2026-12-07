@@ -12,7 +12,7 @@ from pathlib import Path
 import ricemath_qmc as q
 
 ROOT = Path(__file__).resolve().parents[2]
-# These two catalog functions are reserved for a later public Python extension.
+# These two catalog functions have no public export in the planned Python surface.
 OMITTED = {"hammersley_point", "halton_points"}
 # name: (raw u64 positions, numeric integer positions, argument layout, output layout).
 # Generator tails also hold raw u64 slots; all other tail slots hold f64 values.

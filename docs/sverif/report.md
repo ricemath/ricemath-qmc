@@ -172,7 +172,8 @@ keep the campaign bounded. This proves binding agreement for these samples, not 
 `capi/tests/replay.rs` adds 100 fresh inputs for ten point/scalar functions in both precisions.
 Its ten invalid calls per precision use the existing checker for complete C details, packed kind/argument,
 bitwise unchanged NaN output sentinels, and null-detail retries. Python ctypes also exercises the C
-exports against the fresh native records for every present Python function. Existing C fixture checks remain.
+exports against the fresh native records for every present Python function. Together Python and cgo
+cover all 45 C numerical function groups with fresh records. Existing C fixture checks remain.
 `wasm/tests/replay.mjs` checks all 45 functions/types and empty results plus kind/argument/field on errors.
 `go/cgo/qmccgo_test.go::TestFreshNativeAgreement` checks all 37 present functions/types against native bits;
 the same ten invalid calls/type verify Go error variants and names, plus unchanged caller output slices.
@@ -188,8 +189,8 @@ Explicit omissions: cgo has no `embedded_lattice_point_u64`, `permuted_radical_i
 excluded from replay requirements; no production export is added. C, wasm and Perl have no numerical
 catalog omissions. The earlier D5.9 claim of every Python catalog export was too broad.
 
-Safe-boundary exclusions: no manufactured panic, unknown future error, dangling or invalid non-null
-pointer is used. C null-pointer checks and kind-name decoding remain in the existing suites.
+Safe-boundary exclusions: the new campaign uses no manufactured panic, unknown future error,
+dangling or invalid non-null pointer. C null-pointer checks and kind-name decoding remain in the existing suites.
 Wasm clears its result on error; Python allocates return storage internally, so caller-owned output
 preservation is not observable there. cgo exposes Go error names rather than the raw C detail struct.
 Fresh error cases cover invalid bases 0/1, prime index 1000, output dimensions 0/1001, zero leap,
