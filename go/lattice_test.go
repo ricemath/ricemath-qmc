@@ -311,7 +311,7 @@ func TestCbcGeneratorDirectCoordinatesAndZeroWeights(t *testing.T) {
 		var sum float64
 		for k := range n {
 			point := make([]float64, 4)
-			if err := LatticePoint(k, n, out, point); err != nil {
+			if err = LatticePoint(k, n, out, point); err != nil {
 				t.Fatal(err)
 			}
 			product := 1.0

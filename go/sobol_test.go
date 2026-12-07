@@ -45,7 +45,9 @@ func TestInterlacedSobolPointFilesMatchBitForBit(t *testing.T) {
 func interlacedRows[T Float](t *testing.T) {
 	tb := dataTable[T](t, "interlaced")
 	report := Report{}
-	for _, g := range groups(t, tb, "interlaced_sobol_point") {
+	gs := groups(t, tb, "interlaced_sobol_point")
+	for i := range gs {
+		g := &gs[i]
 		out := make([]T, g.c.Dim)
 		for j := range out {
 			out[j] = 7
@@ -61,7 +63,9 @@ func interlacedRows[T Float](t *testing.T) {
 		return
 	}
 	report = Report{}
-	for _, g := range groups(t, tb, "interlaced_sobol_point_u64") {
+	gs = groups(t, tb, "interlaced_sobol_point_u64")
+	for i := range gs {
+		g := &gs[i]
 		out := make([]uint64, g.c.Dim)
 		for j := range out {
 			out[j] = 7
