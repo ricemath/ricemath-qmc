@@ -108,9 +108,9 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D6.7 | yes | Scan found only relative tests/data references and the search pattern quoted in dod.md; these are not machine paths. No actual machine/branch identifiers found in reviewed source/docs/specs. |
 | D7.1 | yes | G check_fixtures reports 11 MANIFEST files match; tests/data headers identify oracle generators, not handwritten reference values. |
 | D7.2 | SKIPPED | F1: sampled numerical replays use independent fixtures; binding replays intentionally use core outputs for ABI equivalence. Full per-function independence audit not completed. |
-| D7.3 | SKIPPED | F1: shared exact-point and discrepancy replay bounds inspected; all custom property tolerances not exhaustively compared to every spec. |
+| D7.3 | SKIPPED | F1: the spec bound kinds are recorded in "D7.3 evidence"; a per-test literal tolerance comparison against every spec bound was not run. |
 | D7.4 | yes | Literal ignore scan found none in src/tests; new tests contain assertions. No ignored numerical finding tests exist. |
-| D7.5 | SKIPPED | F1: S validates specs/functions, not a complete route-to-test execution map. |
+| D7.5 | yes | R: every spec validation entry (route-to-test map: 99 entries) names an existing test file that names every function of its spec; see "D7.5 evidence". |
 | D7.6 | SKIPPED | F1: docs/mutants contains focused campaigns and equivalent survivors; 1-discrepancy-lattice.md retains one unexplained CBC boundary survivor. No complete global score/bar established. |
 | D7.7 | yes | G retry with standard system command paths exits 0; final line GATE GREEN. |
 
@@ -284,5 +284,80 @@ Finding status:
 - F3 — closed for D1.5 to D5.1 as listed in "F3 resolution" (regressions pass in the run above). D1.8 stays an owner definition, not a defect.
 
 Grade: the lowest grade of the open findings is B.
+
+## Doc and process audit (D6.1, D6.2, D7.2, D7.3, D7.5)
+
+Scope of this row: tests/sverif.rs and this report only. No doc comment in src/ is changed here, so a missing statement is listed as a gap.
+
+### D6 doc scan
+
+Test: `given_public_items_when_doc_comments_scanned_then_rules_are_stated_or_gaps_reported` reads every `pub fn`, `pub struct`, `pub enum`,
+`pub trait` and `pub const` of the public modules and of the re-exported private modules in src/. It reads the `///` prose above each item,
+without the fenced examples. An item generic over `Float` must name `f32` (or "both float types") in that prose: this is its f32 rule.
+Every item must name a source (a year in parentheses) or a range contract (`[0, 1` or the word "range").
+The test fails when this list differs from the scan in either direction. `given_doc_scan_rules_when_applied_to_samples_then_they_detect_omissions` checks the two rules.
+The scan is a text check: an item that states the rule in other words is listed here, and the list is the input of a doc row, not a numerical defect.
+Command: `cargo test --offline --test sverif given_public_items -- --nocapture`. Output: 35 gaps, listed below; the test passes.
+
+- doc gap: `Error`: source or range contract.
+- doc gap: `Float`: source or range contract.
+- doc gap: `MAX_DIMENSION`: source or range contract.
+- doc gap: `SobolTable`: source or range contract.
+- doc gap: `VERSION`: source or range contract.
+- doc gap: `cbc_generator`: source or range contract.
+- doc gap: `centered_discrepancy_squared`: f32 rule.
+- doc gap: `digital_shift_sobol_point`: f32 rule.
+- doc gap: `embedded_lattice_point`: f32 rule.
+- doc gap: `embedded_lattice_point_u64`: source or range contract.
+- doc gap: `halton_points`: f32 rule.
+- doc gap: `hammersley_point`: f32 rule.
+- doc gap: `interlaced_sobol_point`: f32 rule.
+- doc gap: `interlaced_sobol_point_u64`: source or range contract.
+- doc gap: `korobov_generator`: source or range contract.
+- doc gap: `l2_star_discrepancy_squared`: f32 rule.
+- doc gap: `lattice_criterion`: f32 rule and source or range contract.
+- doc gap: `lattice_point`: f32 rule.
+- doc gap: `lms_sobol_point`: f32 rule.
+- doc gap: `lms_sobol_point_u64`: source or range contract.
+- doc gap: `mix64`: source or range contract.
+- doc gap: `mixture_discrepancy_squared`: f32 rule.
+- doc gap: `new`: source or range contract.
+- doc gap: `nth_prime`: source or range contract.
+- doc gap: `owen_scramble_u64`: source or range contract.
+- doc gap: `shifted_lattice_point`: f32 rule.
+- doc gap: `sobol_point_u64`: source or range contract.
+- doc gap: `sobol_point_u64_with`: source or range contract.
+- doc gap: `star_discrepancy_1d`: f32 rule.
+- doc gap: `star_discrepancy_2d`: f32 rule.
+- doc gap: `symmetric_discrepancy_squared`: f32 rule.
+- doc gap: `unanchored_discrepancy_squared`: f32 rule.
+- doc gap: `weighted_centered_discrepancy_squared`: f32 rule and source or range contract.
+- doc gap: `weighted_l2_star_discrepancy_squared`: f32 rule and source or range contract.
+- doc gap: `wrap_around_discrepancy_squared`: f32 rule.
+
+D6.1 and D6.2 stay **no**: the gaps above include `weighted_centered_discrepancy_squared` and both periodic discrepancy functions.
+
+### D7.5 evidence
+
+Command: `cargo test --offline --test sverif given_spec_validation -- --nocapture`.
+Output: route-to-test map: 99 entries (33 specs, routes O, X and P each); every test file exists and names every function of its spec; the test passes.
+Entries per test file: batch 6, cbc_generator 3, discrepancy 6, discrepancy_periodic 6, embedded_lattice 3, halton 6, hash 6,
+interlaced_sobol 3, lattice 9, lattice_criterion 3, lms_sobol 3, owen 6, owen_sobol 3, permuted 6, permuted_halton 3, radical 9,
+sobol 6, sobol_table 3, star_discrepancy 3, symmetric_unanchored 3, weighted_discrepancy 3.
+The map shows that a test file names each function. It does not show that each route has its own assertion.
+
+### D7.3 evidence
+
+The spec bounds are of three kinds: route O points bit for bit, route X points `|y - x| <= 2 eps`, and discrepancies `k * eps * scale` with the k of the fixture row.
+The fresh replay in this file uses the same three kinds (see "Fresh oracle and boundary follow-up"). D7.3 stays SKIPPED: the literal tolerances of the
+other test files were not compared one by one with their spec bounds.
+
+### D7.2
+
+D7.2 stays SKIPPED, with the reason in the table: the per-function independence read of every test file was not done in this row.
+
+Test `given_d7_statements_when_report_read_then_each_has_command_and_output_or_skip_reason` checks that D7.2, D7.3 and D7.5 each have
+a command and its output, or are SKIPPED with a reason.
+F2 stays open (**B**): the scan now names each documentation gap, but the doc comments and PLAN.md (D6.6) are outside this row's paths.
 
 SVERIF: B 2026-12-06 37a5d80966fcd4d01d036aba73c0f8eb5ca4430f
