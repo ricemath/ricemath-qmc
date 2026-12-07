@@ -147,7 +147,11 @@ fn raise_core_error(py: Python<'_>, kind_name: &str) -> PyResult<()> {
             expected: 3,
             got: 2,
         },
-        _ => return Err(PyValueError::new_err(format!("no sample error {kind_name}"))),
+        _ => {
+            return Err(PyValueError::new_err(format!(
+                "no sample error {kind_name}"
+            )));
+        }
     };
     Err(to_py_err(py, &e)?)
 }
