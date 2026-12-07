@@ -287,6 +287,11 @@ struct BindingSample<T> {
     points: Vec<T>,
 }
 
+// Keep the native reference routes in the same compact table layout as the wire catalog.
+macro_rules! native_routes {
+    ($id:expr; $($pattern:pat => $body:expr;)*) => { match $id { $($pattern => $body,)* } };
+}
+
 fn native_group_0<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64>) {
     use ricemath_qmc::{self as q};
     let n = s.n;
@@ -295,33 +300,16 @@ fn native_group_0<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64
     let sample = s.sample;
     let base = s.base;
     let len = usize::try_from(s.dim).unwrap();
-    match id {
-        0 | 9 | 38 => {
-            let value = match id {
-                0 => radical_inverse::<T>(n, base),
-                9 => q::scrambled_radical_inverse::<T>(n, base, seed),
-                _ => q::permuted::permuted_radical_inverse::<T>(n, base, seed),
-            }
-            .unwrap();
-            let mut args = vec![n, numeric(base)];
-            if id != 0 {
-                args.push(seed);
-            }
-            (args, bits(&[value]))
-        }
-        1 => (vec![n], bits(&[q::van_der_corput::<T>(n)])),
-        2 => (vec![n], bits(&[unit_from_u64::<T>(n)])),
-        3 => (vec![n, seed], bits(&[q::owen_van_der_corput::<T>(n, seed)])),
-        4 => (
-            vec![numeric(sample * 7)],
-            vec![numeric(
-                q::nth_prime(usize::try_from(sample * 7).unwrap()).unwrap(),
-            )],
-        ),
-        5 => (vec![n], vec![q::mix64(n)]),
-        6 => (vec![seed, numeric(dim)], vec![q::dimension_seed(seed, len)]),
-        7 => (vec![n, seed], vec![q::owen_scramble_u64(n, seed)]),
-        _ => unreachable_selector(),
+    native_routes! { id;
+        0 | 9 | 38 => { let value = match id { 0 => radical_inverse::<T>(n, base), 9 => q::scrambled_radical_inverse::<T>(n, base, seed), _ => q::permuted::permuted_radical_inverse::<T>(n, base, seed), } .unwrap(); let mut args = vec![n, numeric(base)]; if id != 0 { args.push(seed); } (args, bits(&[value])) };
+        1 => (vec![n], bits(&[q::van_der_corput::<T>(n)]));
+        2 => (vec![n], bits(&[unit_from_u64::<T>(n)]));
+        3 => (vec![n, seed], bits(&[q::owen_van_der_corput::<T>(n, seed)]));
+        4 => ( vec![numeric(sample * 7)], vec![numeric( q::nth_prime(usize::try_from(sample * 7).unwrap()).unwrap(), )], );
+        5 => (vec![n], vec![q::mix64(n)]);
+        6 => (vec![seed, numeric(dim)], vec![q::dimension_seed(seed, len)]);
+        7 => (vec![n, seed], vec![q::owen_scramble_u64(n, seed)]);
+        _ => unreachable_selector();
     }
 }
 
@@ -331,49 +319,9 @@ fn native_group_1<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64
     let seed = s.seed;
     let dim = s.dim;
     let mut out = vec![T::ZERO; usize::try_from(s.dim).unwrap()];
-    match id {
-        8 | 10..=12 | 18 | 39 | 40 | 42 | 44 => {
-            let args = match id {
-                8 => {
-                    halton_point(n, &mut out).unwrap();
-                    vec![n, numeric(dim)]
-                }
-                18 => {
-                    q::sobol_point(n, &mut out).unwrap();
-                    vec![n, numeric(dim)]
-                }
-                10 => {
-                    q::scrambled_halton_point(n, seed, &mut out).unwrap();
-                    vec![n, seed, numeric(dim)]
-                }
-                11 => {
-                    q::leaped_halton_point(n / 7, 7, &mut out).unwrap();
-                    vec![n / 7, 7, numeric(dim)]
-                }
-                12 => {
-                    q::owen_sobol_point(n, seed, &mut out).unwrap();
-                    vec![n, seed, numeric(dim)]
-                }
-                39 => {
-                    q::permuted::permuted_halton_point(n, seed, &mut out).unwrap();
-                    vec![n, seed, numeric(dim)]
-                }
-                40 => {
-                    q::owen_sobol::digital_shift_sobol_point(n, seed, &mut out).unwrap();
-                    vec![n, seed, numeric(dim)]
-                }
-                42 => {
-                    q::owen_sobol::lms_sobol_point(n, seed, &mut out).unwrap();
-                    vec![n, seed, numeric(dim)]
-                }
-                _ => {
-                    q::sobol::interlaced_sobol_point(n, 2, &mut out).unwrap();
-                    vec![n, numeric(2), numeric(dim)]
-                }
-            };
-            (args, bits(&out))
-        }
-        _ => unreachable_selector(),
+    native_routes! { id;
+        8 | 10..=12 | 18 | 39 | 40 | 42 | 44 => { let args = match id { 8 => { halton_point(n, &mut out).unwrap(); vec![n, numeric(dim)] } 18 => { q::sobol_point(n, &mut out).unwrap(); vec![n, numeric(dim)] } 10 => { q::scrambled_halton_point(n, seed, &mut out).unwrap(); vec![n, seed, numeric(dim)] } 11 => { q::leaped_halton_point(n / 7, 7, &mut out).unwrap(); vec![n / 7, 7, numeric(dim)] } 12 => { q::owen_sobol_point(n, seed, &mut out).unwrap(); vec![n, seed, numeric(dim)] } 39 => { q::permuted::permuted_halton_point(n, seed, &mut out).unwrap(); vec![n, seed, numeric(dim)] } 40 => { q::owen_sobol::digital_shift_sobol_point(n, seed, &mut out).unwrap(); vec![n, seed, numeric(dim)] } 42 => { q::owen_sobol::lms_sobol_point(n, seed, &mut out).unwrap(); vec![n, seed, numeric(dim)] } _ => { q::sobol::interlaced_sobol_point(n, 2, &mut out).unwrap(); vec![n, numeric(2), numeric(dim)] } }; (args, bits(&out)) };
+        _ => unreachable_selector();
     }
 }
 
@@ -385,24 +333,11 @@ fn native_group_2<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64
     let len = usize::try_from(s.dim).unwrap();
     let mut out = vec![T::ZERO; usize::try_from(s.dim).unwrap()];
     let mut integers = vec![0; usize::try_from(s.dim).unwrap()];
-    match id {
-        13 => {
-            q::hammersley_point(n % 127, 127, &mut out).unwrap();
-            (vec![n % 127, 127, numeric(dim)], bits(&out))
-        }
-        14 => {
-            out.resize(len * 2, T::ZERO);
-            q::halton_points(n.saturating_sub(1), len, &mut out).unwrap();
-            (
-                vec![n.saturating_sub(1), numeric(dim), numeric(dim * 2)],
-                bits(&out),
-            )
-        }
-        15 => {
-            q::korobov_generator(seed, 127, &mut integers).unwrap();
-            (vec![seed, 127, numeric(dim)], integers)
-        }
-        _ => unreachable_selector(),
+    native_routes! { id;
+        13 => { q::hammersley_point(n % 127, 127, &mut out).unwrap(); (vec![n % 127, 127, numeric(dim)], bits(&out)) };
+        14 => { out.resize(len * 2, T::ZERO); q::halton_points(n.saturating_sub(1), len, &mut out).unwrap(); ( vec![n.saturating_sub(1), numeric(dim), numeric(dim * 2)], bits(&out), ) };
+        15 => { q::korobov_generator(seed, 127, &mut integers).unwrap(); (vec![seed, 127, numeric(dim)], integers) };
+        _ => unreachable_selector();
     }
 }
 
@@ -414,33 +349,9 @@ fn native_group_3<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64
     let shifts = &s.shifts;
     let mut out = vec![T::ZERO; usize::try_from(s.dim).unwrap()];
     let mut integers = vec![0; usize::try_from(s.dim).unwrap()];
-    match id {
-        16 | 17 | 35 | 37 => {
-            let mut args = vec![n, 127, numeric(dim)];
-            if id == 17 {
-                args.push(numeric(dim));
-            }
-            args.extend(g);
-            match id {
-                16 => lattice_point(n, 127, g, &mut out).unwrap(),
-                17 => {
-                    q::shifted_lattice_point(n, 127, g, shifts, &mut out).unwrap();
-                    args.extend(bits(shifts));
-                }
-                35 => {
-                    args[0] = n % 128;
-                    args[1] = numeric(7);
-                    l::embedded_lattice_point(n % 128, 7, g, &mut out).unwrap();
-                }
-                _ => {
-                    args[0] = n % 128;
-                    args[1] = numeric(7);
-                    l::embedded_lattice_point_u64(n % 128, 7, g, &mut integers).unwrap();
-                }
-            }
-            (args, if id == 37 { integers } else { bits(&out) })
-        }
-        _ => unreachable_selector(),
+    native_routes! { id;
+        16 | 17 | 35 | 37 => { let mut args = vec![n, 127, numeric(dim)]; if id == 17 { args.push(numeric(dim)); } args.extend(g); match id { 16 => lattice_point(n, 127, g, &mut out).unwrap(), 17 => { q::shifted_lattice_point(n, 127, g, shifts, &mut out).unwrap(); args.extend(bits(shifts)); } 35 => { args[0] = n % 128; args[1] = numeric(7); l::embedded_lattice_point(n % 128, 7, g, &mut out).unwrap(); } _ => { args[0] = n % 128; args[1] = numeric(7); l::embedded_lattice_point_u64(n % 128, 7, g, &mut integers).unwrap(); } } (args, if id == 37 { integers } else { bits(&out) }) };
+        _ => unreachable_selector();
     }
 }
 
@@ -454,41 +365,10 @@ fn native_group_4<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64
     let mut integers = vec![0; usize::try_from(s.dim).unwrap()];
     let table =
         ricemath_qmc::sobol_table::SobolTable::<64>::new(usize::try_from(s.dim).unwrap()).unwrap();
-    match id {
-        19 | 20 | 41 | 43 => {
-            let args = match id {
-                19 => {
-                    q::sobol_point_u64(n, &mut integers).unwrap();
-                    vec![n, numeric(dim)]
-                }
-                20 => {
-                    q::sobol::sobol_point_u64_with(&table, n, &mut integers).unwrap();
-                    vec![numeric(dim), n, numeric(dim)]
-                }
-                41 => {
-                    q::owen_sobol::lms_sobol_point_u64(n, seed, &mut integers).unwrap();
-                    vec![n, seed, numeric(dim)]
-                }
-                _ => {
-                    q::sobol::interlaced_sobol_point_u64(n, 2, &mut integers).unwrap();
-                    vec![n, numeric(2), numeric(dim)]
-                }
-            };
-            (args, integers)
-        }
-        21 | 22 => {
-            let mut args = vec![numeric(dim), n.saturating_sub(1), numeric(dim)];
-            if id == 21 {
-                q::sobol::sobol_point_with(&table, n.saturating_sub(1), &mut out).unwrap();
-            } else {
-                out.resize(len * 2, T::ZERO);
-                q::sobol::sobol_points_with(&table, n.saturating_sub(1), 2, &mut out).unwrap();
-                args.push(numeric(dim * 2));
-                args[2] = numeric(2);
-            }
-            (args, bits(&out))
-        }
-        _ => unreachable_selector(),
+    native_routes! { id;
+        19 | 20 | 41 | 43 => { let args = match id { 19 => { q::sobol_point_u64(n, &mut integers).unwrap(); vec![n, numeric(dim)] } 20 => { q::sobol::sobol_point_u64_with(&table, n, &mut integers).unwrap(); vec![numeric(dim), n, numeric(dim)] } 41 => { q::owen_sobol::lms_sobol_point_u64(n, seed, &mut integers).unwrap(); vec![n, seed, numeric(dim)] } _ => { q::sobol::interlaced_sobol_point_u64(n, 2, &mut integers).unwrap(); vec![n, numeric(2), numeric(dim)] } }; (args, integers) };
+        21 | 22 => { let mut args = vec![numeric(dim), n.saturating_sub(1), numeric(dim)]; if id == 21 { q::sobol::sobol_point_with(&table, n.saturating_sub(1), &mut out).unwrap(); } else { out.resize(len * 2, T::ZERO); q::sobol::sobol_points_with(&table, n.saturating_sub(1), 2, &mut out).unwrap(); args.push(numeric(dim * 2)); args[2] = numeric(2); } (args, bits(&out)) };
+        _ => unreachable_selector();
     }
 }
 
@@ -498,39 +378,9 @@ fn native_group_5<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64
     let weights = &s.weights;
     let points = &s.points;
     let len = usize::try_from(s.dim).unwrap();
-    match id {
-        23..=32 => {
-            let mut args = vec![numeric(dim)];
-            if matches!(id, 29 | 30) {
-                args.push(numeric(dim * 2));
-            }
-            if matches!(id, 31 | 32) {
-                args[0] = numeric(dim * 2);
-            }
-            args.extend(bits(points));
-            let value = match id {
-                23 => q::l2_star_discrepancy_squared(points, len),
-                24 => q::centered_discrepancy_squared(points, len),
-                25 => q::wrap_around_discrepancy_squared(points, len),
-                26 => q::mixture_discrepancy_squared(points, len),
-                27 => d::symmetric_discrepancy_squared(points, len),
-                28 => d::unanchored_discrepancy_squared(points, len),
-                29 => d::weighted_l2_star_discrepancy_squared(points, len, weights),
-                30 => d::weighted_centered_discrepancy_squared(points, len, weights),
-                31 => d::star_discrepancy_1d(points, &mut vec![T::ZERO; points.len()]),
-                _ => {
-                    args = vec![numeric(u32::try_from(4.min(points.len())).unwrap())];
-                    args.extend(bits(&points[..4.min(points.len())]));
-                    d::star_discrepancy_2d(&points[..4.min(points.len())], &mut [T::ZERO; 4])
-                }
-            }
-            .unwrap();
-            if matches!(id, 29 | 30) {
-                args.extend(bits(weights));
-            }
-            (args, bits(&[value]))
-        }
-        _ => unreachable_selector(),
+    native_routes! { id;
+        23..=32 => { let mut args = vec![numeric(dim)]; if matches!(id, 29 | 30) { args.push(numeric(dim * 2)); } if matches!(id, 31 | 32) { args[0] = numeric(dim * 2); } args.extend(bits(points)); let value = match id { 23 => q::l2_star_discrepancy_squared(points, len), 24 => q::centered_discrepancy_squared(points, len), 25 => q::wrap_around_discrepancy_squared(points, len), 26 => q::mixture_discrepancy_squared(points, len), 27 => d::symmetric_discrepancy_squared(points, len), 28 => d::unanchored_discrepancy_squared(points, len), 29 => d::weighted_l2_star_discrepancy_squared(points, len, weights), 30 => d::weighted_centered_discrepancy_squared(points, len, weights), 31 => d::star_discrepancy_1d(points, &mut vec![T::ZERO; points.len()]), _ => { args = vec![numeric(u32::try_from(4.min(points.len())).unwrap())]; args.extend(bits(&points[..4.min(points.len())])); d::star_discrepancy_2d(&points[..4.min(points.len())], &mut [T::ZERO; 4]) } } .unwrap(); if matches!(id, 29 | 30) { args.extend(bits(weights)); } (args, bits(&[value])) };
+        _ => unreachable_selector();
     }
 }
 
@@ -542,37 +392,9 @@ fn native_group_6<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64
     let g = &s.g;
     let weights = &s.weights;
     let mut integers = vec![0; usize::try_from(s.dim).unwrap()];
-    match id {
-        33 | 34 => {
-            let mut args = if id == 33 {
-                vec![17, numeric(dim), numeric(17)]
-            } else {
-                vec![17, numeric(dim)]
-            };
-            let value = if id == 33 {
-                l::cbc_generator(17, weights, &mut integers, &mut [T::ZERO; 17]).unwrap()
-            } else {
-                args.extend(g);
-                l::lattice_criterion(17, g, weights).unwrap()
-            };
-            args.extend(bits(weights));
-            let mut result = if id == 33 { integers } else { vec![] };
-            result.extend(bits(&[value]));
-            (args, result)
-        }
-        _ => {
-            let (num, den) = q::radical_inverse_exact(n, base).unwrap();
-            let mask = u128::from(u64::MAX);
-            (
-                vec![n, numeric(base)],
-                vec![
-                    u64::try_from(num & mask).unwrap(),
-                    u64::try_from(num >> 64).unwrap(),
-                    u64::try_from(den & mask).unwrap(),
-                    u64::try_from(den >> 64).unwrap(),
-                ],
-            )
-        }
+    native_routes! { id;
+        33 | 34 => { let mut args = if id == 33 { vec![17, numeric(dim), numeric(17)] } else { vec![17, numeric(dim)] }; let value = if id == 33 { l::cbc_generator(17, weights, &mut integers, &mut [T::ZERO; 17]).unwrap() } else { args.extend(g); l::lattice_criterion(17, g, weights).unwrap() }; args.extend(bits(weights)); let mut result = if id == 33 { integers } else { vec![] }; result.extend(bits(&[value])); (args, result) };
+        _ => { let (num, den) = q::radical_inverse_exact(n, base).unwrap(); let mask = u128::from(u64::MAX); ( vec![n, numeric(base)], vec![ u64::try_from(num & mask).unwrap(), u64::try_from(num >> 64).unwrap(), u64::try_from(den & mask).unwrap(), u64::try_from(den >> 64).unwrap(), ], ) };
     }
 }
 
