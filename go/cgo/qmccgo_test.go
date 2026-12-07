@@ -5,8 +5,8 @@ package qmccgo
 import (
 	"errors"
 	"math"
- "math/big"
- "os"
+	"math/big"
+	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -405,7 +405,7 @@ func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([
 		2: {UnitFromU64, UnitFromU64F32}, 3: {OwenVanDerCorput, OwenVanDerCorputF32},
 		4: {NthPrime, NthPrime}, 5: {Mix64, Mix64}, 6: {DimensionSeed, DimensionSeed},
 		7: {OwenScrambleU64, OwenScrambleU64}, 8: {HaltonPoint, HaltonPointF32},
-		9: {ScrambledRadicalInverse, ScrambledRadicalInverseF32},
+		9:  {ScrambledRadicalInverse, ScrambledRadicalInverseF32},
 		10: {ScrambledHaltonPoint, ScrambledHaltonPointF32}, 11: {LeapedHaltonPoint, LeapedHaltonPointF32},
 		12: {OwenSobolPoint, OwenSobolPointF32}, 13: {HammersleyPoint, HammersleyPointF32},
 		14: {HaltonPoints, HaltonPointsF32}, 15: {KorobovGenerator, KorobovGenerator},

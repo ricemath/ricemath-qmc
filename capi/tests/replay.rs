@@ -10,11 +10,32 @@ mod tests {
         let mut state = 0x8d26_4bc1_709e_f305_u64;
         let mut failures = Vec::new();
         for _ in 0..100 {
-            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
             let n = state.to_string();
             let seed = state.rotate_left(23).to_string();
-            for function in ["radical_inverse", "scrambled_radical_inverse", "permuted_radical_inverse", "halton_point", "scrambled_halton_point", "owen_sobol_point", "sobol_point", "permuted_halton_point", "digital_shift_sobol_point", "lms_sobol_point"] {
-                let row: Row<'_> = [("function", function), ("n", n.as_str()), ("a", "3"), ("b", seed.as_str()), ("dim", "4")].into_iter().collect();
+            for function in [
+                "radical_inverse",
+                "scrambled_radical_inverse",
+                "permuted_radical_inverse",
+                "halton_point",
+                "scrambled_halton_point",
+                "owen_sobol_point",
+                "sobol_point",
+                "permuted_halton_point",
+                "digital_shift_sobol_point",
+                "lms_sobol_point",
+            ] {
+                let row: Row<'_> = [
+                    ("function", function),
+                    ("n", n.as_str()),
+                    ("a", "3"),
+                    ("b", seed.as_str()),
+                    ("dim", "4"),
+                ]
+                .into_iter()
+                .collect();
                 float64(&row, &mut failures);
                 float32(&row, &mut failures);
             }
@@ -37,7 +58,15 @@ mod tests {
             ("leaped_halton_point", "0", "1"),
             ("hammersley_point", "0", "1"),
         ] {
-            let row: Row<'_> = [("function", function), ("n", "7"), ("a", a), ("b", "17"), ("dim", dim)].into_iter().collect();
+            let row: Row<'_> = [
+                ("function", function),
+                ("n", "7"),
+                ("a", a),
+                ("b", "17"),
+                ("dim", dim),
+            ]
+            .into_iter()
+            .collect();
             float64(&row, &mut failures);
             float32(&row, &mut failures);
         }
