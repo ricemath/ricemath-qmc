@@ -18,8 +18,13 @@ crate-type = ["cdylib"]
 ricemath-qmc = { path = "../.." }
 pyo3 = { version = "=0.27.1", features = ["abi3-py311", "extension-module"] }
 
-# A copy of the lint tables of the root Cargo.toml ([workspace.lints.*]).
-[lints.rust]
+[lints]
+workspace = true
+
+# Its own workspace root (the root Cargo.toml excludes it), with a copy of the root lint tables.
+[workspace]
+
+[workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
 missing_debug_implementations = "deny"
@@ -29,7 +34,7 @@ trivial_numeric_casts = "deny"
 unused_qualifications = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 many_single_char_names = "allow"
