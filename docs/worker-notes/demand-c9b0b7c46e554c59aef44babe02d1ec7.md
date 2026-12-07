@@ -17,3 +17,5 @@ The tolerance scan encountered mixed-schema error rows in weighted references; i
 Final fresh-data generation is being replayed with reference-derived bounds; supported NumPy routes cannot be omitted silently. Waiting for the complete workspace and binding gate.
 Added available scalar float-recursion routes for radical/van der Corput/Halton/Hammersley/batch points, independent prime sieving, and successive-product Korobov checks. Point X comparisons use the shared two-epsilon rule; O remains exact bits.
 Final strict Clippy and no_std replay are being checked after extracting the shared numeric-bound assertion. The full gate is still progressing through existing workspace replay suites, with no numerical failure reported.
+Default replay passed in 2.28 seconds and no_std replay passed in 3.55 seconds. Regeneration matches the committed table byte for byte. Gate reached the 105 native C replay tests.
+Reproducibility, formatting and Python lint checks passed. Waiting for native binding replay and the remaining gate stages; no implementation or protected reference path was changed.
