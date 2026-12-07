@@ -85,7 +85,8 @@ fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
 /// Use to retain all 64 fixed-point bits per coordinate; use [`sobol_point`] for floats
 /// or [`sobol_point_u64_with`] to reuse precomputed directions across calls.
 /// `n` is any zero-based `u64` index in natural order; `out.len()` is 1 through 1000.
-/// Each output integer is a numerator in units of `2^-64`, not a unitless float.
+/// Each output integer is a numerator in units of `2^-64`, not a unitless float; the
+/// fraction it represents is in the range `[0, 1)`.
 /// Index zero gives the origin. Do not substitute a Gray-code index when comparing calls;
 /// these direction numbers differ from other libraries and are not tuned in high dimension.
 ///
@@ -244,6 +245,9 @@ fn interlaced_coordinate(n: u64, j: usize, components: usize) -> u64 {
 ///
 /// - [`interlaced_sobol_point`]: float coordinates.
 /// - [`sobol_point_u64`]: no interlacing.
+///
+/// Each value is a numerator in units of `2^-64`; the fraction it represents is in the
+/// range `[0, 1)`.
 pub fn interlaced_sobol_point_u64(n: u64, alpha: u32, out: &mut [u64]) -> Result<(), Error> {
     let components = check_interlaced(alpha, out.len())?;
     for (j, slot) in out.iter_mut().enumerate() {
@@ -283,6 +287,8 @@ pub fn interlaced_sobol_point_u64(n: u64, alpha: u32, out: &mut [u64]) -> Result
 ///
 /// - [`interlaced_sobol_point_u64`]: fixed-point coordinates.
 /// - [`sobol_point`]: no interlacing.
+///
+/// Both float types are accepted; `f32` keeps fewer bits of each coordinate than `f64`.
 pub fn interlaced_sobol_point<T: Float>(n: u64, alpha: u32, out: &mut [T]) -> Result<(), Error> {
     let components = check_interlaced(alpha, out.len())?;
     for (j, slot) in out.iter_mut().enumerate() {
@@ -325,6 +331,9 @@ pub fn interlaced_sobol_point<T: Float>(n: u64, alpha: u32, out: &mut [T]) -> Re
 /// - [`sobol_point_u64`]: no reusable table.
 /// - [`sobol_point_with`]: float coordinates.
 /// - [`sobol_points_with`]: consecutive float points.
+///
+/// Each value is a numerator in units of `2^-64`; the fraction it represents is in the
+/// range `[0, 1)`.
 pub fn sobol_point_u64_with<const D: usize>(
     table: &crate::sobol_table::SobolTable<D>,
     n: u64,

@@ -12,6 +12,7 @@ pub(crate) use generated::SOBOL;
 /// `w_k = v_0 ^ ... ^ v_k`, a Gray-code basis that permits one XOR per coordinate on
 /// each increment while preserving the natural index order of the original functions.
 /// The crate's own polynomial parameters are used, with no Joe-Kuo data.
+/// The active dimension `dim` is in the range `1..=min(D, 1000)`.
 #[derive(Debug)]
 pub struct SobolTable<const D: usize> {
     pub(crate) directions: [[u64; 64]; D],
@@ -51,6 +52,8 @@ impl<const D: usize> SobolTable<D> {
     /// - [`sobol_point_with`](crate::sobol_point_with): one float point from the table.
     /// - [`sobol_point_u64_with`](crate::sobol_point_u64_with): one fixed-point point.
     /// - [`sobol_points_with`](crate::sobol_points_with): consecutive float points.
+    ///
+    /// The accepted `dim` range is `1..=min(D, 1000)`.
     pub fn new(dim: usize) -> Result<Self, Error> {
         if dim == 0 || dim > MAX_DIMENSION || dim > D {
             return Err(Error::InvalidInput {

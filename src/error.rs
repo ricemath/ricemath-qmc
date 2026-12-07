@@ -6,6 +6,9 @@
 use core::fmt;
 
 /// Why a function gave no value.
+///
+/// `InvalidInput` reports an input outside its accepted range; `LengthMismatch` reports a
+/// slice of the wrong length.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {

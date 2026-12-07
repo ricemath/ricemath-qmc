@@ -132,6 +132,8 @@ fn lms_u64(x: u64, s: u64) -> u64 {
 ///
 /// - [`owen_sobol_point`]: nested uniform scrambling.
 /// - [`lms_sobol_point`]: linear matrix scrambling plus a shift.
+///
+/// Both float types are accepted; `f32` keeps fewer bits of each coordinate than `f64`.
 pub fn digital_shift_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     let mut buffer = [0_u64; MAX_DIMENSION];
@@ -175,6 +177,9 @@ pub fn digital_shift_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> 
 ///
 /// - [`lms_sobol_point`]: the same as floating-point values.
 /// - [`digital_shift_sobol_point`]: the shift only.
+///
+/// Each value is a numerator in units of `2^-64`; the fraction it represents is in the
+/// range `[0, 1)`.
 pub fn lms_sobol_point_u64(n: u64, seed: u64, out: &mut [u64]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     crate::sobol::sobol_point_u64(n, out)?;
@@ -213,6 +218,8 @@ pub fn lms_sobol_point_u64(n: u64, seed: u64, out: &mut [u64]) -> Result<(), Err
 ///
 /// - [`lms_sobol_point_u64`]: the fixed-point values.
 /// - [`owen_sobol_point`]: nested uniform scrambling.
+///
+/// Both float types are accepted; `f32` keeps fewer bits of each coordinate than `f64`.
 pub fn lms_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     let mut buffer = [0_u64; MAX_DIMENSION];

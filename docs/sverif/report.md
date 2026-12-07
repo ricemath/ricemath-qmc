@@ -68,21 +68,21 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D3.19 | yes | R reaches both variants through public calls and checks Display includes the input name. |
 | D3.20 | yes | tests/sobol_table.rs validates table capacity/dimension and full-u64 indices through fixture replay. |
 | D4.1 | yes | R given_1000_fresh_points_when_every_point_function_runs_then_coordinates_are_in_unit_interval: 1000 fresh n per type for 26 point functions. |
-| D4.2 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): tests/radical.rs has stratification properties; complete specified base/exponent grid not established. Not in the tests-only fresh campaign of this row. |
-| D4.3 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): Sobol/Owen/LMS tests have net properties; exhaustive specified s/m grid not independently audited. Not in the tests-only fresh campaign of this row. |
+| D4.2 | yes | R given_d4_2_grid_when_radical_inverse_stratified_then_each_interval_hit_once: exact route for b in {2, 3, 5, 7}, m 0..=6, every interval of width b^-m hit once; float route also checked for b = 2 (other bases truncate per Q2). |
+| D4.3 | yes | R given_d4_3_grid_when_sobol_variants_checked_then_each_is_a_t_m_s_net: s 1..=4, m 0..=8, t = sum(degree - 1) read from the generated table, every elementary interval; sobol_point_u64 and owen_sobol_point, lms_sobol_point_u64, digital_shift_sobol_point at four seeds. |
 | D4.4 | yes | R given_random_inputs_when_scrambled_then_sample_is_injective checks 65536 mixed inputs; tests/owen.rs scrambled_sequence_is_stratified checks first-power-of-two bins. |
 | D4.5 | yes | R given_1000_fresh_inputs_when_seed_changes_then_at_least_99_percent_of_outputs_change: same seed same output; a seed change alters at least 990 of 1000 outputs for five scrambled functions. |
 | D4.6 | yes | R given_fresh_indices_when_sequences_compared_then_first_coordinates_agree checks 1000 indices in natural order. |
-| D4.7 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): tests/lattice.rs periodicity and Fibonacci stratification; requested general coprime distinctness not fully audited. Not in the tests-only fresh campaign of this row. |
+| D4.7 | yes | R given_d4_7_coprime_grid_when_lattice_run_then_periodic_and_distinct: N 2..=64, every g coprime to N, period N at k = 1, 7 and the largest u64 k; one period distinct in 1 and 2 dimensions; under 5 s. |
 | D4.8 | yes | R given_100_fresh_values_when_lattice_shifted_then_zero_shift_and_modulo_addition_hold: shift 0 equals lattice_point; shift k/2^16 equals index n+k modulo 2^16. |
 | D4.9 | yes | tests/permuted.rs product/identity properties include leap one, both types. |
-| D4.10 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): common replay reverses points; selected reflection and wrap-shift tests exist, not exhaustive four-function campaign. Not in the tests-only fresh campaign of this row. |
-| D4.11 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): no new oracle iid-versus-QMC quality campaign. A deterministic sample comparison is not a universal monotonicity guarantee. Not in the tests-only fresh campaign of this row. |
-| D4.12 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): fixtures check nonnegativity within bounds; universal claim is not proved by finite samples. Not in the tests-only fresh campaign of this row. |
+| D4.10 | yes | R given_d4_10_fifty_sets_when_permuted_reflected_shifted_then_discrepancies_invariant: 50 seeded sets, dim 1..=4; permutation for all four, reflection for centered, wrap-around and mixture, shift modulo 1 for wrap-around, relative 1e-12; under 5 s. |
+| D4.11 | yes | R given_d4_11_fixed_seed_when_qmc_compared_with_iid_then_smaller_and_falling: one comparison, n = 256, dim 2, Sobol and Halton below iid for four discrepancies, and falling over n = 16, 64, 256, 1024. The iid set uses a fixed test seed (the oracle has no iid fixture); a sample, not a universal guarantee. |
+| D4.12 | yes | R given_d4_12_random_sets_when_discrepancies_computed_then_no_negative_beyond_bound: 400 sets (random, repeated, corner), dim 1..=6; L2-star, centered and wrap-around not below -64 eps (3/2)^s. Finite property campaign as dod prescribes; not a proof for every set. |
 | D4.13 | yes | tests/discrepancy.rs l2_star_square_of_the_eight_midpoints_is_one_over_768 checks the rational closed form. |
 | D4.14 | yes | tests/star_discrepancy.rs midpoints_and_single_point plus marginal/geometric replay properties. |
 | D4.15 | no | F3: only unit centered weights recover the unweighted function. Product-weighted L2-star includes subset terms; spec/weighted_discrepancy.yaml defines it explicitly. |
-| D4.16 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): CBC and criterion existing replay/property tests; unrestricted comparative criterion claim not independently audited. Not in the tests-only fresh campaign of this row. |
+| D4.16 | yes | R given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold: N 2..=128; criterion equals w/N^2 for dim 1, g = 1; cbc output coprime, criterion nonnegative and equal to lattice_criterion, not above Korobov a = 1; every Korobov criterion nonnegative; under 5 s. |
 | D4.17 | yes | tests/embedded_lattice.rs properties compares sorted prefixes to lattice rules and fixed-point numerators. |
 | D4.18 | yes | tests/radical.rs and sobol.rs conversion/coordinate-zero properties, exact fixture replay. |
 | D4.19 | yes | tests/batch.rs concatenation and tests/sobol_table.rs random_indices_match_legacy_and_batch. |
@@ -322,45 +322,17 @@ without the fenced examples. An item generic over `Float` must name `f32` (or "b
 Every item must name a source (a year in parentheses) or a range contract (`[0, 1` or the word "range").
 The test fails when this list differs from the scan in either direction. `given_doc_scan_rules_when_applied_to_samples_then_they_detect_omissions` checks the two rules.
 The scan is a text check: an item that states the rule in other words is listed here, and the list is the input of a doc row, not a numerical defect.
-Command: `cargo test --offline --test sverif given_public_items -- --nocapture`. Output: 35 gaps, listed below; the test passes.
+Command: `cargo test --offline --test sverif given_public_items -- --nocapture`. Output: 0 gaps; the test passes.
 
-- doc gap: `Error`: source or range contract.
-- doc gap: `Float`: source or range contract.
-- doc gap: `MAX_DIMENSION`: source or range contract.
-- doc gap: `SobolTable`: source or range contract.
-- doc gap: `VERSION`: source or range contract.
-- doc gap: `cbc_generator`: source or range contract.
-- doc gap: `centered_discrepancy_squared`: f32 rule.
-- doc gap: `digital_shift_sobol_point`: f32 rule.
-- doc gap: `embedded_lattice_point`: f32 rule.
-- doc gap: `embedded_lattice_point_u64`: source or range contract.
-- doc gap: `halton_points`: f32 rule.
-- doc gap: `hammersley_point`: f32 rule.
-- doc gap: `interlaced_sobol_point`: f32 rule.
-- doc gap: `interlaced_sobol_point_u64`: source or range contract.
-- doc gap: `korobov_generator`: source or range contract.
-- doc gap: `l2_star_discrepancy_squared`: f32 rule.
-- doc gap: `lattice_criterion`: f32 rule and source or range contract.
-- doc gap: `lattice_point`: f32 rule.
-- doc gap: `lms_sobol_point`: f32 rule.
-- doc gap: `lms_sobol_point_u64`: source or range contract.
-- doc gap: `mix64`: source or range contract.
-- doc gap: `mixture_discrepancy_squared`: f32 rule.
-- doc gap: `new`: source or range contract.
-- doc gap: `nth_prime`: source or range contract.
-- doc gap: `owen_scramble_u64`: source or range contract.
-- doc gap: `shifted_lattice_point`: f32 rule.
-- doc gap: `sobol_point_u64`: source or range contract.
-- doc gap: `sobol_point_u64_with`: source or range contract.
-- doc gap: `star_discrepancy_1d`: f32 rule.
-- doc gap: `star_discrepancy_2d`: f32 rule.
-- doc gap: `symmetric_discrepancy_squared`: f32 rule.
-- doc gap: `unanchored_discrepancy_squared`: f32 rule.
-- doc gap: `weighted_centered_discrepancy_squared`: f32 rule and source or range contract.
-- doc gap: `weighted_l2_star_discrepancy_squared`: f32 rule and source or range contract.
-- doc gap: `wrap_around_discrepancy_squared`: f32 rule.
+Row QMC-SVERIF-FIX-R3-1 (finding F2) added the f32 rule and a range contract, as `///` prose only, to the 35 items
+that the earlier scan listed. The test now also requires an empty gap list, so this report lists no doc gap.
 
-D6.1 and D6.2 stay **no**: the gaps above include `weighted_centered_discrepancy_squared` and both periodic discrepancy functions.
+D6.1 and D6.2: **yes** by the scan: every public item states its f32 rule and a source or range contract.
+
+The Later list of PLAN.md names no function or spec of spec/:
+`given_plan_later_list_when_read_then_it_names_no_specified_function` checks it. The implemented items (digit
+permutation, component-by-component construction, embedded lattice sequences, interlacing, star discrepancy)
+were moved out of that list.
 
 ### D7.5 evidence
 
