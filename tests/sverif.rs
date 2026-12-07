@@ -636,6 +636,14 @@ fn given_point_ranges_and_competing_errors_when_called_then_first_fields_hold() 
     integer_and_batch_boundaries::<f64>();
 }
 
+fn previous_one<T: Float>() -> f64 {
+    if T::MANTISSA_DIGITS == 53 {
+        f64::from_bits(1.0_f64.to_bits() - 1)
+    } else {
+        f64::from(f32::from_bits(1.0_f32.to_bits() - 1))
+    }
+}
+
 fn numerical_boundaries<T: Float>() {
     use ricemath_qmc::{discrepancy as d, discrepancy_periodic as p};
     type Discrepancy<T> = fn(&[T], usize) -> Result<T, Error>;
@@ -665,7 +673,8 @@ fn numerical_boundaries<T: Float>() {
             -0.0,
             1.0,
             f64::from(f32::from_bits(1)),
-            f64::from(f32::from_bits(1.0_f32.to_bits() - 1)),
+            f64::from_bits(1),
+            previous_one::<T>(),
         ] {
             assert!(function(&[T::from_f64(v)], 1).unwrap().is_finite());
         }
@@ -745,9 +754,10 @@ fn lattice_boundaries<T: Float>() {
         0.0,
         -0.0,
         f64::from(f32::from_bits(1)),
+        f64::from_bits(1),
         2.0_f64.powi(-65),
         2.0_f64.powi(-64),
-        f64::from(f32::from_bits(1.0_f32.to_bits() - 1)),
+        previous_one::<T>(),
     ] {
         l::shifted_lattice_point(
             u64::MAX,

@@ -34,3 +34,4 @@ Go race tests and benchmarks passed. The gate is checking the declared cross-bui
 - 2026-12-07T02:20:43Z launcher: no commit for 60 s; 1827 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-c9b0b7c46e554c59aef44babe02d1ec7.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 Cross builds, native C examples, WebAssembly compilation and type checks passed. Waiting for the WebAssembly replay and Perl checks to complete the unchanged gate command.
 - 2026-12-07T02:22:45Z launcher: no commit for 61 s; 1950 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-c9b0b7c46e554c59aef44babe02d1ec7.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+Added the smallest f64 subnormal and each type’s immediate predecessor of one to the existing special-value grids. Final focused lint and tests are being rerun while Perl gate tests finish.
