@@ -6,7 +6,7 @@ TEXT:
 Finding F1 (D2.1 to D2.22, D3.x). No ignored test exists; this row turns on the mpmath and scipy columns of the fresh replay in tests/sverif.rs. Use `python3 -I`, or the shared environment `python -I` when mpmath is missing. Report a route that stays unavailable with its reason. Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs, docs/sverif/report.md. Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the generator and an environment with mpmath and scipy, When the table is regenerated, Then its header names both package versions and no route is UNAVAILABLE.
+1. Given the generator and an environment with mpmath and scipy, When tools/sverif/fresh_points.py regenerates tests/sverif/generated/fresh_points.tsv, Then its header names both package versions and no route is UNAVAILABLE.
 2. Given the regenerated table, When tests/sverif.rs replays it, Then every populated mpmath and scipy value meets the shared route bounds for both float types.
 
 KEY_TAIL: SVERIF-FIX-R2-2-FRESH-CAMPAIGN-SIZES
