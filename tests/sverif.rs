@@ -315,6 +315,11 @@ impl<'a, T: Float> FreshCall<'a, T> {
             mut integer_values,
             ..
         } = self;
+        if r[0] == "cbc_generator" && r[11] != "-" {
+            for (got, want) in ints.iter().zip(r[11].split(',')) {
+                assert_eq!(*got, want.parse::<u64>().unwrap(), "X CBC {line}");
+            }
+        }
         if r[0].contains("point_u64") || r[0] == "korobov_generator" {
             integer_values = Some(ints.into_iter().map(u128::from).collect());
         }
@@ -377,6 +382,20 @@ fn fresh_replay<T: Float>() {
         let r: Vec<_> = line.split('\t').collect();
         assert_eq!(r.len(), 12);
         if r[1] == kind {
+            if !text.contains("numpy: UNAVAILABLE")
+                && (matches!(
+                    r[0],
+                    "mix64"
+                        | "dimension_seed"
+                        | "owen_scramble_u64"
+                        | "lattice_criterion"
+                        | "cbc_generator"
+                ) || r[0].contains("discrepancy")
+                    || r[0].starts_with("lms_")
+                    || r[0].starts_with("interlaced_"))
+            {
+                assert_ne!(r[11], "-", "missing available X: {line}");
+            }
             FreshCall::<T>::new(&r, line).call0().verify();
             count += 1;
         }
