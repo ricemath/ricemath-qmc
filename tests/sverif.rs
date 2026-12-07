@@ -1724,19 +1724,33 @@ fn given_d7_statements_when_report_read_then_each_has_command_and_output_or_skip
 
 /// Compiles `source` as a library against the rlib that this test binary links, with rustc.
 fn rustc_probe(name: &str, source: &str) -> std::process::Output {
+    // Classic layout: target/<profile>/deps/{test, rlib}. Split build-dir layout:
+    // target/<profile>/build/<package>/<hash>/out/{test, rlib}.
     let exe = std::env::current_exe().unwrap();
-    let deps = exe.parent().unwrap();
-    let rlib = fs::read_dir(deps)
-        .unwrap()
+    let mut dirs = vec![exe.parent().unwrap().to_path_buf()];
+    if let Some(build) = exe.ancestors().find(|a| a.ends_with("build")) {
+        if let Ok(units) = fs::read_dir(build.join("ricemath-qmc")) {
+            dirs.extend(units.filter_map(Result::ok).map(|u| u.path().join("out")));
+        }
+    }
+    let rlib = dirs
+        .iter()
+        .filter_map(|d| fs::read_dir(d).ok())
+        .flatten()
         .filter_map(Result::ok)
         .filter(|e| {
             let n = e.file_name().to_string_lossy().into_owned();
             n.starts_with("libricemath_qmc-") && n.ends_with(".rlib")
         })
         .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok())
-        .expect("no libricemath_qmc rlib next to the test binary")
+        .expect("no libricemath_qmc rlib in the test build directory")
         .path();
-    let dir = deps.parent().unwrap().join("sverif-probe");
+    let deps = rlib.parent().unwrap();
+    let dir = exe
+        .ancestors()
+        .find(|a| a.ends_with("target"))
+        .unwrap_or_else(|| exe.parent().unwrap())
+        .join("sverif-probe");
     fs::create_dir_all(&dir).unwrap();
     let file = dir.join(format!("{name}.rs"));
     fs::write(&file, source).unwrap();
@@ -1851,5 +1865,4 @@ fn given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_
     for name in &absent {
         assert!(grid.contains(&format!("`{name}`")), "report does not name absent cgo function {name}");
     }
-    eprintln!("absent cgo functions: {}", absent.len());
 }
