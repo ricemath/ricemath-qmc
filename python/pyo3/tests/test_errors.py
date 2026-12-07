@@ -7,13 +7,15 @@ python3 -m pytest python/pyo3/tests/test_errors.py
 RICEMATH_QMC_PYO3_LIB names the built extension; the default is the debug build of the package.
 """
 
+import ctypes
 import importlib
 import os
 import shutil
 import sys
 from collections.abc import Iterator
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
+from typing import cast
 
 import pyrmqmc
 import pytest
@@ -33,19 +35,17 @@ CLASS_NAMES = (
 STATUSES = (1, 2, 3, 4, 5, 257, 515, 771, 1028, 0x105, 6, 255, 256 + 6)
 
 
-class _KindNames:
-    """A stand-in for the C library: only rm_qmc_error_kind_name, which check() calls."""
+def _kind_name(code: int) -> bytes:
+    return {
+        1: b"invalid_input",
+        2: b"length_mismatch",
+        3: b"null_pointer",
+        4: b"panic",
+    }.get(code & 255, b"unknown_error")
 
-    def __init__(self) -> None:
-        def kind_name(code: int) -> bytes:
-            return {
-                1: b"invalid_input",
-                2: b"length_mismatch",
-                3: b"null_pointer",
-                4: b"panic",
-            }.get(code & 255, b"unknown_error")
 
-        self.rm_qmc_error_kind_name = kind_name
+# A stand-in for the C library: only rm_qmc_error_kind_name, which check() calls.
+_KIND_NAMES = cast(ctypes.CDLL, SimpleNamespace(rm_qmc_error_kind_name=_kind_name))
 
 
 def _built_library() -> Path:
@@ -77,7 +77,7 @@ def native(tmp_path_factory: pytest.TempPathFactory) -> Iterator[ModuleType]:
 def _ctypes_class(status: int) -> type:
     """Return the class that the ctypes layer raises for `status`."""
     with pytest.raises(_errors.QmcError) as caught:
-        _errors.check(status, Detail(), _KindNames())
+        _errors.check(status, Detail(), _KIND_NAMES)
     return type(caught.value)
 
 
@@ -124,7 +124,7 @@ def test_status_maps_to_same_class(native: ModuleType) -> None:
         native.raise_core_error("invalid_input")
     error = caught.value
     assert _shape(type(error)) == _shape(_ctypes_class(error.status))
-    assert isinstance(error, ValueError)
+    assert ValueError in type(error).__mro__
     assert (error.status, error.kind, error.kind_name, error.position) == (
         1,
         1,
