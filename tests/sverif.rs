@@ -1913,10 +1913,13 @@ fn given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance
 fn given_tolerance_rules_when_applied_to_samples_then_they_read_the_literals() {
     let got = line_tolerances("assert!((y - z).abs() <= 64.0 * f64::EPSILON && g < 1e-13);");
     assert_eq!(got.len(), 2, "{got:?}");
-    assert!(got.iter().any(|(_, eps, v)| *eps && *v == 64.0));
-    assert!(got.iter().any(|(_, eps, v)| !*eps && *v == 1e-13));
+    assert!(got.iter().any(|(t, eps, _)| *eps && t == "64.0 * EPSILON"));
+    assert!(got.iter().any(|(t, eps, _)| !*eps && t == "1e-13"));
     assert_eq!(line_tolerances("assert!(d < f64::EPSILON);")[0].2, 1.0);
-    assert!(line_tolerances("let x = 1.0 - f64::EPSILON / 2.0;").is_empty());
+    assert_eq!(
+        line_tolerances("let x = 1.0 - f64::EPSILON / 2.0;"),
+        Vec::new()
+    );
 }
 
 #[test]
@@ -1943,8 +1946,10 @@ fn given_spec_citations_when_compared_with_provenance_then_read_fields_match() {
                 entry
                     .lines()
                     .find_map(|s| s.trim().strip_prefix(key))
-                    .map(|s| s.trim().trim_matches('"').to_string())
-                    .unwrap_or_else(|| panic!("{}: citation without {key}", path.display()))
+                    .map_or_else(
+                        || panic!("{}: citation without {key}", path.display()),
+                        |s| s.trim().trim_matches('"').to_string(),
+                    )
             };
             let source = entry
                 .lines()
@@ -2050,9 +2055,9 @@ fn given_mutants_reports_when_counted_then_each_campaign_score_is_recorded() {
             .map(|s| s.parse().unwrap())
             .collect();
         let (before, killed, equivalent) = (n[0], n[1], n[2]);
-        let live = before - killed - equivalent;
-        open += live;
-        if live > 0 {
+        let unexplained = before - killed - equivalent;
+        open += unexplained;
+        if unexplained > 0 {
             assert!(
                 text.contains("Not shown by a test"),
                 "{}: live mutant without a reason",
@@ -2061,7 +2066,7 @@ fn given_mutants_reports_when_counted_then_each_campaign_score_is_recorded() {
         }
         let name = path.file_name().unwrap().to_string_lossy();
         let line = format!(
-            "- mutants: `{name}`: not caught before {before}, killed {killed}, equivalent {equivalent}, live {live}, score {killed}/{}",
+            "- mutants: `{name}`: not caught before {before}, killed {killed}, equivalent {equivalent}, live {unexplained}, score {killed}/{}",
             before - equivalent
         );
         println!("{line}");
