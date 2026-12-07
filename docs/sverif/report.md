@@ -96,7 +96,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D5.7 | SKIPPED | F1: eight extended cgo functions absent; early-binding exclusion applies; service/open-row status unavailable and not queried. Six-code call grid not established. |
 | D5.8 | SKIPPED | F1: G runs pure/cgo fixture agreement; additional 100 fresh cross-binding inputs not generated. |
 | D5.9 | yes | python/tests/test_part1.py stub/export check; test_replay.py CALLS covers every catalog function. |
-| D5.10 | SKIPPED | F1: existing Python native-wire replay is in G; additional 100 fresh inputs unavailable. |
+| D5.10 | SKIPPED | F1: Python native-wire replay exists but is not invoked by tools/gate.sh and was not run here; additional 100 fresh inputs unavailable. |
 | D5.11 | yes | Present: C, wasm/JS, pure Go, cgo, Python ctypes, also Perl. Separate pyo3 and SIMD surfaces absent; not findings. |
 | D5.12 | SKIPPED | F1: fixture replays compare error kinds/fields; no separate ten-bad-call matrix for every present binding, including Perl. |
 | D6.1 | no | F2: L checks sections, not citations/precision on every item; weighted_centered_discrepancy_squared doc delegates to another item and lacks its own explicit f32 rule/citation. |
@@ -112,7 +112,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D7.4 | yes | Literal ignore scan found none in src/tests; new tests contain assertions. No ignored numerical finding tests exist. |
 | D7.5 | SKIPPED | F1: S validates specs/functions, not a complete route-to-test execution map. |
 | D7.6 | SKIPPED | F1: docs/mutants contains focused campaigns and equivalent survivors; 1-discrepancy-lattice.md retains one unexplained CBC boundary survivor. No complete global score/bar established. |
-| D7.7 | SKIPPED | F1: gate run in progress; final result will replace this entry. |
+| D7.7 | yes | G retry with standard system command paths exits 0; final line GATE GREEN. |
 
 ## Findings
 
@@ -153,6 +153,10 @@ The report-completeness test was first run before this report existed: one failu
 
 Command: `mkdir -p target/sverif-tmp target/sverif-cache` followed by
 `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`.
-Result pending. All temporary environments and caches are under target and are not submitted.
+First attempt exited 2 at Perl syntax checking: the worker find shim inserted truncation-marker text into NUL-delimited filenames. Repository filenames were valid.
+Retry the same command with `PATH="$(command -p getconf PATH):$PATH"` so the system find precedes inherited worker shims; no gate or implementation file was edited.
+Retry result: exit 0; last line `GATE GREEN`. Native C replay passed 105 tests; Rust doctests passed 48; wasm replay matched 115786 rows; Perl passed 502 tests across six files. Go race tests and cross builds, host no_std and both microcontroller builds also passed.
+The gate does not run Python package replay: D5.10 remains SKIPPED. R passes five tests in 0.40 seconds (0.21 seconds without default features); I runs zero ignored tests.
+All temporary environments and caches are under target and are not submitted.
 
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
