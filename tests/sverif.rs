@@ -1869,7 +1869,7 @@ fn probe_target_triple(exe: &std::path::Path) -> Option<String> {
         .skip(1)
         .filter_map(|a| a.file_name())
         .map(|n| n.to_string_lossy().into_owned())
-        .find(|n| n.starts_with(arch) && n.contains(&os) && !n.ends_with(".rs"))
+        .find(|n| n.starts_with(arch) && n.contains(&os))
 }
 
 #[test]
