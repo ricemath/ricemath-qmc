@@ -29,4 +29,4 @@ Findings F2 (D6.1, D6.2, D6.6) and the SKIPPED D7.x statements. No ignored test 
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given the public items of the crate, When tests/sverif.rs scans the doc comments, Then each item states its f32 rule and its source or range contract, or the report names it as a gap.
-2. Given the D7.2, D7.3 and D7.5 statements, When the report is read, Then each has a command and its output, or stays SKIPPED with its reason.
+2. Given the D7.2, D7.3 and D7.5 statements, When tests/sverif.rs reads docs/sverif/report.md, Then each has a command and its output, or stays SKIPPED with its reason.
