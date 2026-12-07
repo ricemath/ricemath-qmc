@@ -1,0 +1,1 @@
+Resolving merge conflicts in report.md and sverif.rs keeping both sides.
