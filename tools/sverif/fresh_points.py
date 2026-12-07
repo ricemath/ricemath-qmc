@@ -325,24 +325,7 @@ def sample_rows(kind, sample, rng):
         value = EXACT[fn](n) if fn == "mix64" else EXACT[fn](n, kind)
         add(fn, [value], d=1)
     add("dimension_seed", [EXACT["dimension_seed"](n, dim)], d=dim)
-    # D2.11 and D2.12 prescribe 100 inputs per type: a second fresh index per sample.
-    m2 = rng.randrange(1 << 50, 1 << 62)
-    while str(m2) in OLD_INDICES:
-        m2 += 1
-    add("mix64", [EXACT["mix64"](m2)], d=1, index=m2)
-    add("dimension_seed", [EXACT["dimension_seed"](m2, dim)], d=dim, index=m2)
-    add("owen_scramble_u64", [EXACT["owen_scramble_u64"](m2, seed)], a=seed, d=1, index=m2)
-    add("owen_van_der_corput", [EXACT["owen_van_der_corput"](m2, seed, kind)], a=seed, d=1, index=m2)
-    # D2.1: the prescribed bases at indices just below 2^32, 2^53 and 2^64 - 1.
-    near = D21_NEAR[sample % 3] - rng.randrange(1, 1 << 20)
-    while str(near) in OLD_INDICES:
-        near -= 1
-    d21_base = D21_BASES[sample % 6]
-    # scipy Sobol stops at 2^30 points, so route X is the float digit recursion here.
-    add("radical_inverse", [EXACT["radical_inverse"](near, d21_base, kind)], a=d21_base, d=1, index=near,
-        x=[float_radical(near, d21_base)])
-    prime_index = PRIME_INDICES[sample]
-    add("nth_prime", [EXACT["PRIMES"][prime_index]], d=1, index=prime_index)
+    prescribed_rows(kind, sample, rng, (seed, dim), add)
     add("radical_inverse_exact", list(EXACT["radical_inverse_exact"](n, base)), a=base, d=1)
     for fn in ("radical_inverse", "scrambled_radical_inverse", "permuted_radical_inverse"):
         if fn == "radical_inverse":
@@ -372,6 +355,29 @@ def sample_rows(kind, sample, rng):
     add("embedded_lattice_point", [EXACT["truncate"](v, 1 << m, kind) for v in nums], a=m, inp=g)
     quality_rows(kind, sample, rng, (g, weights), add)
     return output
+
+
+def prescribed_rows(kind, sample, rng, parameters, add):
+    """Add the rows that bring D2.1, D2.11 and D2.12 to the sizes of docs/sverif/dod.md."""
+    seed, dim = parameters
+    # D2.11 and D2.12 prescribe 100 inputs per type: a second fresh index per sample.
+    m2 = rng.randrange(1 << 50, 1 << 62)
+    while str(m2) in OLD_INDICES:
+        m2 += 1
+    add("mix64", [EXACT["mix64"](m2)], d=1, index=m2)
+    add("dimension_seed", [EXACT["dimension_seed"](m2, dim)], d=dim, index=m2)
+    add("owen_scramble_u64", [EXACT["owen_scramble_u64"](m2, seed)], a=seed, d=1, index=m2)
+    add("owen_van_der_corput", [EXACT["owen_van_der_corput"](m2, seed, kind)], a=seed, d=1, index=m2)
+    # D2.1: the prescribed bases at indices just below 2^32, 2^53 and 2^64 - 1.
+    near = D21_NEAR[sample % 3] - rng.randrange(1, 1 << 20)
+    while str(near) in OLD_INDICES:
+        near -= 1
+    d21_base = D21_BASES[sample % 6]
+    # scipy Sobol stops at 2^30 points, so route X is the float digit recursion here.
+    add("radical_inverse", [EXACT["radical_inverse"](near, d21_base, kind)], a=d21_base, d=1, index=near,
+        x=[float_radical(near, d21_base)])
+    prime_index = PRIME_INDICES[sample]
+    add("nth_prime", [EXACT["PRIMES"][prime_index]], d=1, index=prime_index)
 
 
 def quality_rows(kind, sample, rng, parameters, add):
