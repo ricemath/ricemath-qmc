@@ -116,7 +116,7 @@ def sobol_values(fn, args):
 
 
 def sequence(fn, args):
-    n, seed, dim, sample, kind = args
+    n, seed, dim, _sample, kind = args
     a, b, x = seed, 0, None
     if fn == "halton_point":
         values = EXACT[fn](n, dim, kind)
@@ -149,7 +149,7 @@ def sample_rows(kind, sample, rng):
     weights = [rounded(rng.random(), kind) for _ in range(dim)]
     shifts = [rounded(rng.random(), kind) for _ in range(dim)]
 
-    def add(fn, values, **args) -> None:
+    def add(fn, values, **args: object) -> None:
         defaults = {"a": 0, "b": 0, "d": dim, "inp": (), "w": (),
                     "k": 0, "scale": 1, "x": None, "index": n}
         assert not args.keys() - defaults.keys()
@@ -198,6 +198,12 @@ def sample_rows(kind, sample, rng):
     nums = [(int(f"{n % (1 << m):0{m}b}"[::-1], 2) * v) % (1 << m) for v in g]
     add("embedded_lattice_point_u64", nums, a=m, inp=g)
     add("embedded_lattice_point", [EXACT["truncate"](v, 1 << m, kind) for v in nums], a=m, inp=g)
+    criterion_rows(sample, g, weights, kind, add)
+    discrepancy_rows(kind, sample, rng, weights, add)
+    return output
+
+
+def criterion_rows(sample, g, weights, kind, add):
     small_n = (17, 19, 23)[sample]
     exact, _products = criterion["evaluate"](small_n, g, list(map(Fraction, weights)))
     add("lattice_criterion", [float(exact)], a=small_n, inp=g, w=weights, k=256, scale=math.prod(1 + v for v in weights))
@@ -206,8 +212,6 @@ def sample_rows(kind, sample, rng):
     xvector, xerrors = cbc["mirror"](small_n, list(map(Fraction, weights)), 32 if kind == "f32" else 64)
     assert vector == xvector
     add("cbc_generator", [*vector, float(errors[-1])], a=small_n, w=weights, k=256, scale=math.prod(1 + v for v in weights), x=[*xvector, xerrors[-1]])
-    discrepancy_rows(kind, sample, rng, weights, add)
-    return output
 
 
 def discrepancy_rows(kind, sample, rng, weights, add):

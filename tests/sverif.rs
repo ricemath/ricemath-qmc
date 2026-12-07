@@ -461,7 +461,7 @@ fn point_boundaries<T: Float>() {
             function(n, &mut [T::ZERO]).unwrap();
         }
     }
-    for (function, max) in [(sobol::sobol_point_u64 as fn(u64, &mut [u64]) -> _, 1000), (os::lms_sobol_point_u64, 1000)] {
+    for (function, max) in [(sobol::sobol_point_u64 as fn(u64, &mut [u64]) -> _, 1000), ((|n, o| os::lms_sobol_point_u64(n, 71, o)) as fn(u64, &mut [u64]) -> _, 1000)] {
         for dim in [0, max + 1] { first_error(function(0, &mut vec![0; dim]), "out"); }
         for dim in [1, max] { function(u64::MAX, &mut vec![0; dim]).unwrap(); }
     }
