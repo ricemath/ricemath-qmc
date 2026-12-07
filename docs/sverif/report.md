@@ -199,6 +199,12 @@ invalid scrambled base, zero lattice size, generator-length mismatch, and NaN di
 Validation: focused C fresh/error tests pass; fresh native generation and cgo agreement pass.
 The standalone Python runner passed 115494 existing rows plus 8620 fresh present-surface rows.
 The wasm runner passed 115786 existing rows plus all 9020 fresh rows.
-Full gate result is recorded after completion below.
+All six Perl test files passed against the corrected fresh records (502 assertions).
+A gate attempt found only a test-input defect: reducing Hammersley indices modulo 127 gave
+91 distinct tuples. The campaign now uses a 63-bit index range; all 90 function/type pairs
+have 100 distinct tuples, and corrected wasm, cgo, Python and Perl replays pass.
+The full gate retry with `CARGO_PROFILE_DEV_OPT_LEVEL=2` is still in progress. The preceding
+run passed core, C, no_std, documentation, microcontroller and Go checks before the
+Hammersley distinctness assertion. This follow-up has not yet recorded `GATE GREEN`.
 
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868

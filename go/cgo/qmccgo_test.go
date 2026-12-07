@@ -647,6 +647,10 @@ func checkFreshError(t *testing.T, fields []string, callErr error) {
 	kind := "invalid:"
 	if small(t, fields[6])%256 == 2 {
 		kind = "length:"
+		var mismatch *qmc.LengthMismatchError
+		if !errors.As(callErr, &mismatch) || mismatch.Expected != 2 || mismatch.Got != 1 {
+			t.Fatalf("generator length detail: %v", callErr)
+		}
 	}
 	if errorKey(callErr) != kind+fields[7] {
 		t.Fatalf("%v: %v", fields, callErr)
