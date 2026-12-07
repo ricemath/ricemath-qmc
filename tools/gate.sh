@@ -307,6 +307,29 @@ else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
 
+step "Python: pyo3 extension pyrmqmc._native_pyo3 (python/pyo3, outside the root workspace)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py
+ruff format --check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py
+# The gate is offline: the pyo3 crates (pyo3, memoffset, ...) build only when the local cargo cache already
+# holds them. A missing crate in offline mode is a SKIPPED line, as for a missing target or tool; any other
+# resolution error (a bad manifest, a stale Cargo.lock) still fails the gate.
+PYO3_FETCH_LOG=$(cargo fetch --offline --locked --manifest-path python/pyo3/Cargo.toml 2>&1) && PYO3_DEPS=1 || PYO3_DEPS=0
+if [[ $PYO3_DEPS -eq 0 ]]; then
+  printf '%s\n' "$PYO3_FETCH_LOG"
+  grep -q 'offline' <<<"$PYO3_FETCH_LOG" || fail "cargo fetch of python/pyo3 failed (not an offline cache miss)"
+  echo "SKIPPED: the pyo3 crates are not in the offline cargo cache; pyo3 extension clippy, build and tests"
+elif ! cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings; then
+  fail "clippy of python/pyo3"
+elif ! cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml; then
+  fail "build of python/pyo3"
+elif python3 -c 'import pytest' >/dev/null 2>&1; then
+  PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" \
+    python3 -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests
+else
+  echo "SKIPPED: pytest is not installed; pyo3 extension tests"
+fi
+
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 if ! command -v node >/dev/null 2>&1; then
   echo "SKIPPED: node is not installed; WebAssembly example"
