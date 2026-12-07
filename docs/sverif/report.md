@@ -269,4 +269,20 @@ retry had passed Rust workspace tests (including 107 C replay tests), host no_st
 microcontroller builds and Go lint checks, and was running Go race tests. All requested
 test code is written; the unfinished full gate requires validation after this machine lease.
 
-SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
+## Recheck 1 (after the fix rows)
+
+Command: `cargo test --offline --test sverif`. Result: 15 passed, 0 failed, 0 ignored (2.23 seconds).
+No ignored test exists, so no `#[ignore]` was removed and no finding gained a failing test.
+Tool check: `python3 -I -c 'import mpmath'` fails; the shared environment (`python -I`) has mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1.
+The fresh table header still records mpmath and scipy as UNAVAILABLE from the earlier run. The generator was not run again in this row,
+so the 50-digit and upstream routes are not yet replayed. That is the first follow-up row. No code defect was found; none was fixed here.
+
+Finding status:
+- F1 — **B**, open. The SKIPPED statements of the table stay SKIPPED: the 180-call fresh campaign and the binding replay give sampled evidence, not the
+  prescribed per-statement campaigns (sample sizes, 1000 points, thresholds, complete grids). Reason now: not run, not a missing tool.
+- F2 — **B**, open. D6.1, D6.2, D6.6: public doc comments and PLAN.md prose were not rechecked item by item with a test; no closing evidence.
+- F3 — closed for D1.5 to D5.1 as listed in "F3 resolution" (regressions pass in the run above). D1.8 stays an owner definition, not a defect.
+
+Grade: the lowest grade of the open findings is B.
+
+SVERIF: B 2026-12-06 37a5d80966fcd4d01d036aba73c0f8eb5ca4430f
