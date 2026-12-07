@@ -145,6 +145,14 @@ For unit-weight two-dimensional L2-star, the product-weighted formula contains t
 the two-dimensional discrepancy; equality to the latter alone is not the spec contract. Header-name counting found 83, with no spec function missing.
 These are audit-definition discrepancies, not demonstrated C/D/F numerical defects. Reconcile them with the owner before changing the frozen definitions.
 
+F3 resolution (tests/sverif.rs, run by R). Each discrepancy has a regression or an explicit exclusion:
+- D2.14: `given_natural_sobol_order_when_index_used_then_it_is_not_gray_order`. Natural index n differs from the Gray index n ^ (n >> 1); a Gray-order reference must convert.
+- D3.7: `given_u64_index_and_u32_base_when_radical_nonzero_then_it_is_above_two_pow_minus_96`. Excluded as an unattainable premise: no subnormal result is reachable.
+- D4.15: `given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset_terms`. Unit weights recover the unweighted value only for the centered function, within roundoff.
+- D5.1: `given_c_header_when_names_counted_then_there_are_83_callables`. The current count is 83.
+- D1.8: excluded. PLAN.md names Latin hypercube as out of scope and does not name PoissonDisk; the definition stays frozen until the owner agrees a change.
+F2 is not changed here. Edits to src/ doc comments, PLAN.md and the dod.md definitions are outside this packet's allowed paths and need owner agreement.
+
 There are no grade C, D or F findings and therefore no ignored failing tests to enable.
 R passes; I reports `running 0 tests` and exits 0. This is the empty ignored set, not a claim that failing tests passed.
 The report-completeness test was first run before this report existed: one failure (missing report), one pass; the completed report makes it pass.
