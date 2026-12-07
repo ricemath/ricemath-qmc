@@ -1748,10 +1748,13 @@ fn given_d4_2_grid_when_radical_inverse_stratified_then_each_interval_hit_once()
                 let cell = (num * cells / den) as usize;
                 assert!(!hit[cell], "base {base} m {m} n {n}");
                 hit[cell] = true;
-                // The float route falls in the same interval of width base^-m.
-                let x: f64 = radical_inverse(n, base).unwrap();
-                let fcell = (x * cells as f64).floor() as usize;
-                assert_eq!(fcell, cell, "float route base {base} m {m} n {n}");
+                // Base 2: the float route is exact, so it falls in the same interval. In other
+                // bases truncation (design point Q2) can put a cell endpoint one cell lower.
+                if base == 2 {
+                    let x: f64 = radical_inverse(n, base).unwrap();
+                    let fcell = (x * cells as f64).floor() as usize;
+                    assert_eq!(fcell, cell, "float route base {base} m {m} n {n}");
+                }
             }
         }
     }
@@ -1789,7 +1792,10 @@ fn d4_assert_net(bits: &[u64], s: usize, m: u32, t: u32, what: &str) {
                 }
                 count[key] += 1;
             }
-            assert!(count.iter().all(|&c| c == 1 << t), "{what} s {s} m {m} split {split:?}");
+            assert!(
+                count.iter().all(|&c| c == 1 << t),
+                "{what} s {s} m {m} split {split:?}"
+            );
         }
         let mut j = 0;
         while j < s {
@@ -1808,7 +1814,11 @@ fn d4_assert_net(bits: &[u64], s: usize, m: u32, t: u32, what: &str) {
 
 fn d4_float_bits(x: f64) -> u64 {
     // Top 53 bits of the fraction are exact in f64; the net test reads at most 8.
-    if x >= 1.0 { u64::MAX } else { (x * 2f64.powi(64)) as u64 }
+    if x >= 1.0 {
+        u64::MAX
+    } else {
+        (x * 2f64.powi(64)) as u64
+    }
 }
 
 #[test]
@@ -1864,7 +1874,11 @@ fn given_d4_7_coprime_grid_when_lattice_run_then_periodic_and_distinct() {
                 lattice_point(n, big_n, &[g], &mut a).unwrap();
                 for k in [1_u64, 7, (u64::MAX - n) / big_n] {
                     lattice_point(n + k * big_n, big_n, &[g], &mut b).unwrap();
-                    assert_eq!(a[0].to_bits(), b[0].to_bits(), "N {big_n} g {g} n {n} k {k}");
+                    assert_eq!(
+                        a[0].to_bits(),
+                        b[0].to_bits(),
+                        "N {big_n} g {g} n {n} k {k}"
+                    );
                 }
                 assert!(seen.insert(a[0].to_bits()), "N {big_n} g {g} n {n} repeats");
             }
@@ -1884,7 +1898,10 @@ fn given_d4_7_coprime_grid_when_lattice_run_then_periodic_and_distinct() {
 type D4Disc = fn(&[f64], usize) -> Result<f64, Error>;
 
 fn d4_close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1.0), "{what}: {a} vs {b}");
+    assert!(
+        (a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1.0),
+        "{what}: {a} vs {b}"
+    );
 }
 
 #[test]
@@ -1893,7 +1910,11 @@ fn given_d4_10_fifty_sets_when_permuted_reflected_shifted_then_discrepancies_inv
     let all: [(&str, D4Disc, bool); 4] = [
         ("l2_star", ricemath_qmc::l2_star_discrepancy_squared, false),
         ("centered", ricemath_qmc::centered_discrepancy_squared, true),
-        ("wrap_around", ricemath_qmc::wrap_around_discrepancy_squared, true),
+        (
+            "wrap_around",
+            ricemath_qmc::wrap_around_discrepancy_squared,
+            true,
+        ),
         ("mixture", ricemath_qmc::mixture_discrepancy_squared, true),
     ];
     let mut state = 0xd410_u64;
@@ -1911,12 +1932,24 @@ fn given_d4_10_fifty_sets_when_permuted_reflected_shifted_then_discrepancies_inv
         let shifted: Vec<f64> = points.iter().map(|x| (x + c) % 1.0).collect();
         for (name, f, reflect) in all {
             let base = f(&points, dim).unwrap();
-            d4_close(base, f(&permuted, dim).unwrap(), &format!("{name} permutation set {set}"));
+            d4_close(
+                base,
+                f(&permuted, dim).unwrap(),
+                &format!("{name} permutation set {set}"),
+            );
             if reflect {
-                d4_close(base, f(&reflected, dim).unwrap(), &format!("{name} reflection set {set}"));
+                d4_close(
+                    base,
+                    f(&reflected, dim).unwrap(),
+                    &format!("{name} reflection set {set}"),
+                );
             }
             if name == "wrap_around" {
-                d4_close(base, f(&shifted, dim).unwrap(), &format!("{name} shift set {set}"));
+                d4_close(
+                    base,
+                    f(&shifted, dim).unwrap(),
+                    &format!("{name} shift set {set}"),
+                );
             }
         }
     }
@@ -1975,7 +2008,9 @@ fn given_d4_12_random_sets_when_discrepancies_computed_then_no_negative_beyond_b
             }
         }
         if set % 7 == 0 {
-            points.iter_mut().for_each(|x| *x = if *x < 0.5 { 0.0 } else { 1.0 });
+            points
+                .iter_mut()
+                .for_each(|x| *x = if *x < 0.5 { 0.0 } else { 1.0 });
         }
         let l2: f64 = ricemath_qmc::l2_star_discrepancy_squared(&points, dim).unwrap();
         let cd: f64 = ricemath_qmc::centered_discrepancy_squared(&points, dim).unwrap();
@@ -1996,7 +2031,10 @@ fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold(
         for w in [0.0_f64, 0.25, 1.0, 3.0] {
             let e2: f64 = lattice::lattice_criterion(big_n, &[1], &[w]).unwrap();
             let want = w / (big_n * big_n) as f64;
-            assert!((e2 - want).abs() <= 1e-12 * want.max(1e-3), "N {big_n} w {w}");
+            assert!(
+                (e2 - want).abs() <= 1e-12 * want.max(1e-3),
+                "N {big_n} w {w}"
+            );
         }
         let weights = [1.0_f64, 0.5, 0.25];
         let mut vector = [0_u64; 3];
@@ -2014,7 +2052,10 @@ fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold(
             let k: f64 = lattice::lattice_criterion(big_n, &korobov, &weights).unwrap();
             assert!(k >= 0.0, "korobov N {big_n} a {a}");
             if a == 1 {
-                assert!(e2 <= k * (1.0 + 1e-12), "N {big_n}: cbc {e2} above korobov a=1 {k}");
+                assert!(
+                    e2 <= k * (1.0 + 1e-12),
+                    "N {big_n}: cbc {e2} above korobov a=1 {k}"
+                );
             }
         }
     }
