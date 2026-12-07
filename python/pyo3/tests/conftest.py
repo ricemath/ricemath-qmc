@@ -1,5 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Find the source package pyrmqmc and the C library of a repository build when the environment names none."""
+"""Find the source package pyrmqmc and the C library of the repository build.
+
+An environment value RICEMATH_QMC_LIB has priority.
+"""
 
 import os
 import sys

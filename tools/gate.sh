@@ -246,6 +246,19 @@ else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
 
+step "Python: pyo3 extension pyrmqmc._native_pyo3 (python/pyo3, outside the root workspace)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py
+ruff format --check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py
+if python3 -c 'import pytest' >/dev/null 2>&1; then
+  PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" \
+    python3 -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests
+else
+  echo "SKIPPED: pytest is not installed; pyo3 extension tests"
+fi
+
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 if ! command -v node >/dev/null 2>&1; then
   echo "SKIPPED: node is not installed; WebAssembly example"
