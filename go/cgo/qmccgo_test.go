@@ -317,8 +317,6 @@ func checkPoint(t *testing.T, r []string, x, y float64, suffix string) {
 }
 
 // Given fresh Rust records, when both cgo precisions run, then every present export agrees.
-//
-//nolint:gocyclo,funlen // This test checks the complete wire record contract, including malformed coverage.
 func TestFreshNativeAgreement(t *testing.T) {
 	path := os.Getenv("RICEMATH_QMC_FRESH_RESULTS")
 	if path == "" {
@@ -360,13 +358,7 @@ func TestFreshNativeAgreement(t *testing.T) {
 		}
 		if fields[6] != "0" {
 			bad++
-			kind := "invalid:"
-			if small(t, fields[6])%256 == 2 {
-				kind = "length:"
-			}
-			if errorKey(callErr) != kind+fields[7] {
-				t.Fatalf("%s: %v", line, callErr)
-			}
+			checkFreshError(t, fields, callErr)
 			continue
 		}
 		if callErr != nil || !reflect.DeepEqual(got, want) {
@@ -400,129 +392,34 @@ func wireSlots(t *testing.T, value string) []uint64 {
 	return out
 }
 
-//nolint:gocyclo,funlen // Each numbered binding signature needs a distinct wire argument conversion.
 func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([]uint64, error) {
 	t.Helper()
 	// Entries follow the existing numbered wire catalog; missing extension rows stay absent.
-	pairs := map[int][2]any{
-		0: {RadicalInverse, RadicalInverseF32}, 1: {VanDerCorput, VanDerCorputF32},
-		2: {UnitFromU64, UnitFromU64F32}, 3: {OwenVanDerCorput, OwenVanDerCorputF32},
-		4: {NthPrime, NthPrime}, 5: {Mix64, Mix64}, 6: {DimensionSeed, DimensionSeed},
-		7: {OwenScrambleU64, OwenScrambleU64}, 8: {HaltonPoint, HaltonPointF32},
-		9:  {ScrambledRadicalInverse, ScrambledRadicalInverseF32},
-		10: {ScrambledHaltonPoint, ScrambledHaltonPointF32}, 11: {LeapedHaltonPoint, LeapedHaltonPointF32},
-		12: {OwenSobolPoint, OwenSobolPointF32}, 13: {HammersleyPoint, HammersleyPointF32},
-		14: {HaltonPoints, HaltonPointsF32}, 15: {KorobovGenerator, KorobovGenerator},
-		16: {LatticePoint, LatticePointF32}, 17: {ShiftedLatticePoint, ShiftedLatticePointF32},
-		18: {SobolPoint, SobolPointF32}, 19: {SobolPointU64, SobolPointU64},
-		21: {SobolPointWith, SobolPointWithF32}, 22: {SobolPointsWith, SobolPointsWithF32},
-		23: {L2StarDiscrepancySquared, L2StarDiscrepancySquaredF32},
-		24: {CenteredDiscrepancySquared, CenteredDiscrepancySquaredF32},
-		25: {WrapAroundDiscrepancySquared, WrapAroundDiscrepancySquaredF32},
-		26: {MixtureDiscrepancySquared, MixtureDiscrepancySquaredF32},
-		27: {SymmetricDiscrepancySquared, SymmetricDiscrepancySquaredF32},
-		28: {UnanchoredDiscrepancySquared, UnanchoredDiscrepancySquaredF32},
-		29: {WeightedL2StarDiscrepancySquared, WeightedL2StarDiscrepancySquaredF32},
-		30: {WeightedCenteredDiscrepancySquared, WeightedCenteredDiscrepancySquaredF32},
-		31: {StarDiscrepancy1d, StarDiscrepancy1dF32}, 32: {StarDiscrepancy2d, StarDiscrepancy2dF32},
-		33: {CbcGenerator, CbcGeneratorF32}, 34: {LatticeCriterion, LatticeCriterionF32},
-		35: {EmbeddedLatticePoint, EmbeddedLatticePointF32},
-	}
-	num := func(i int) int { return int(math.Float64frombits(wire[i])) }
-	values := func(start, end int) []T {
-		out := make([]T, end-start)
-		for i := range out {
-			out[i] = T(math.Float64frombits(wire[start+i]))
-		}
-		return out
-	}
-	var args []any
-	var output []T
-	var integers []uint64
-	var table *SobolTable[T]
-	var err error
-	switch id {
-	case 0, 9:
-		args = []any{wire[0], wireBase(t, wire[1])}
-		if id == 9 {
-			args = append(args, wire[2])
-		}
-	case 1, 2, 5:
-		args = []any{wire[0]}
-	case 3, 7:
-		args = []any{wire[0], wire[1]}
-	case 4:
-		args = []any{num(0)}
-	case 6:
-		args = []any{wire[0], num(1)}
-	case 8, 18, 19:
-		output = markedOutput[T](num(1))
-		args = []any{wire[0], output}
-		if id == 19 {
-			integers = make([]uint64, num(1))
-			args[1] = integers
-		}
-	case 10, 11, 12, 13, 15:
-		output = markedOutput[T](num(2))
-		args = []any{wire[0], wire[1], output}
-		if id == 15 {
-			integers = make([]uint64, num(2))
-			args[2] = integers
-		}
-	case 14:
-		output = markedOutput[T](num(2))
-		args = []any{wire[0], num(1), output}
-	case 16, 35:
-		output = markedOutput[T](num(2))
-		args = []any{wire[0], wire[1], wire[3:], output}
-		if id == 35 {
-			args[1] = wireBase(t, wire[1])
-		}
-	case 17:
-		output = markedOutput[T](num(2))
-		stop := 4 + num(3)
-		args = []any{wire[0], wire[1], wire[4:stop], values(stop, len(wire)), output}
-	case 20, 21, 22:
-		table, err = NewSobolTable[T](num(0))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if id == 20 {
-			integers = make([]uint64, num(2))
-			err = SobolPointU64With(table, wire[1], integers)
-			return integers, err
-		}
-		length := num(2)
-		if id == 22 {
-			length = num(3)
-		}
-		output = markedOutput[T](length)
-		args = []any{table, wire[1], output}
-		if id == 22 {
-			args = []any{table, wire[1], num(2), output}
-		}
-	case 23, 24, 25, 26, 27, 28:
-		args = []any{values(1, len(wire)), num(0)}
-	case 29, 30:
-		stop := 2 + num(1)
-		args = []any{values(2, stop), num(0), values(stop, len(wire))}
-	case 31, 32:
-		args = []any{values(1, len(wire)), make([]T, num(0))}
-	case 33:
-		integers = make([]uint64, num(1))
-		args = []any{wire[0], values(3, len(wire)), integers, make([]T, num(2))}
-	case 34:
-		stop := 2 + num(1)
-		args = []any{wire[0], wire[2:stop], values(stop, len(wire))}
-	case 36:
+
+	if id == 36 {
 		n, d, e := RadicalInverseExact(wire[0], wireBase(t, wire[1]))
 		if e != nil {
 			return nil, e
 		}
 		return []uint64{n.Uint64(), new(big.Int).Rsh(n, 64).Uint64(), d.Uint64(), new(big.Int).Rsh(d, 64).Uint64()}, nil
+	}
+	call := freshInvocation[T]{}
+	switch {
+	case id == 0 || id == 9 || id == 1 || id == 2 || id == 5 || id == 3 || id == 7 || id == 4 || id == 6 || id == 8 || id == 18 || id == 19:
+		freshArgs0(t, id, wire, &call)
+	case id == 10 || id == 11 || id == 12 || id == 13 || id == 15 || id == 14 || id == 16 || id == 35 || id == 17:
+		freshArgs1(t, id, wire, &call)
+	case id == 20 || id == 21 || id == 22:
+		freshArgs2(t, id, wire, &call)
+	case id == 23 || id == 24 || id == 25 || id == 26 || id == 27 || id == 28 || id == 29 || id == 30 || id == 31 || id == 32 || id == 33 || id == 34:
+		freshArgs3(t, id, wire, &call)
+
 	default:
 		t.Fatalf("no fresh cgo route %d", id)
 	}
+	args, output, integers := call.args, call.output, call.integers
+	var err error
+	pairs := freshFunctions()
 	index := 0
 	if single {
 		index = 1
@@ -582,4 +479,195 @@ func markedOutput[T qmc.Float](length int) []T {
 		out[i] = T(-13.25)
 	}
 	return out
+}
+
+func freshFunctions() map[int][2]any {
+	return map[int][2]any{
+		0: {RadicalInverse, RadicalInverseF32}, 1: {VanDerCorput, VanDerCorputF32},
+		2: {UnitFromU64, UnitFromU64F32}, 3: {OwenVanDerCorput, OwenVanDerCorputF32},
+		4: {NthPrime, NthPrime}, 5: {Mix64, Mix64}, 6: {DimensionSeed, DimensionSeed},
+		7: {OwenScrambleU64, OwenScrambleU64}, 8: {HaltonPoint, HaltonPointF32},
+		9:  {ScrambledRadicalInverse, ScrambledRadicalInverseF32},
+		10: {ScrambledHaltonPoint, ScrambledHaltonPointF32}, 11: {LeapedHaltonPoint, LeapedHaltonPointF32},
+		12: {OwenSobolPoint, OwenSobolPointF32}, 13: {HammersleyPoint, HammersleyPointF32},
+		14: {HaltonPoints, HaltonPointsF32}, 15: {KorobovGenerator, KorobovGenerator},
+		16: {LatticePoint, LatticePointF32}, 17: {ShiftedLatticePoint, ShiftedLatticePointF32},
+		18: {SobolPoint, SobolPointF32}, 19: {SobolPointU64, SobolPointU64},
+		20: {SobolPointU64With[float64], SobolPointU64With[float32]},
+		21: {SobolPointWith, SobolPointWithF32}, 22: {SobolPointsWith, SobolPointsWithF32},
+		23: {L2StarDiscrepancySquared, L2StarDiscrepancySquaredF32},
+		24: {CenteredDiscrepancySquared, CenteredDiscrepancySquaredF32},
+		25: {WrapAroundDiscrepancySquared, WrapAroundDiscrepancySquaredF32},
+		26: {MixtureDiscrepancySquared, MixtureDiscrepancySquaredF32},
+		27: {SymmetricDiscrepancySquared, SymmetricDiscrepancySquaredF32},
+		28: {UnanchoredDiscrepancySquared, UnanchoredDiscrepancySquaredF32},
+		29: {WeightedL2StarDiscrepancySquared, WeightedL2StarDiscrepancySquaredF32},
+		30: {WeightedCenteredDiscrepancySquared, WeightedCenteredDiscrepancySquaredF32},
+		31: {StarDiscrepancy1d, StarDiscrepancy1dF32}, 32: {StarDiscrepancy2d, StarDiscrepancy2dF32},
+		33: {CbcGenerator, CbcGeneratorF32}, 34: {LatticeCriterion, LatticeCriterionF32},
+		35: {EmbeddedLatticePoint, EmbeddedLatticePointF32},
+	}
+}
+
+type freshInvocation[T qmc.Float] struct {
+	args     []any
+	output   []T
+	integers []uint64
+}
+
+func freshArgs0[T qmc.Float](t *testing.T, id int, wire []uint64, call *freshInvocation[T]) {
+	t.Helper()
+	num := func(i int) int { return int(math.Float64frombits(wire[i])) }
+	var args []any
+	var output []T
+	var integers []uint64
+	switch id {
+	case 0, 9:
+		args = []any{wire[0], wireBase(t, wire[1])}
+		if id == 9 {
+			args = append(args, wire[2])
+		}
+	case 1, 2, 5:
+		args = []any{wire[0]}
+	case 3, 7:
+		args = []any{wire[0], wire[1]}
+	case 4:
+		args = []any{num(0)}
+	case 6:
+		args = []any{wire[0], num(1)}
+	case 8, 18, 19:
+		output = markedOutput[T](num(1))
+		args = []any{wire[0], output}
+		if id == 19 {
+			integers = make([]uint64, num(1))
+			args[1] = integers
+		}
+
+	}
+	call.args = args
+	call.output = output
+	call.integers = integers
+}
+
+func freshArgs1[T qmc.Float](t *testing.T, id int, wire []uint64, call *freshInvocation[T]) {
+	t.Helper()
+	num := func(i int) int { return int(math.Float64frombits(wire[i])) }
+	values := func(start, end int) []T {
+		out := make([]T, end-start)
+		for i := range out {
+			out[i] = T(math.Float64frombits(wire[start+i]))
+		}
+		return out
+	}
+	var args []any
+	var output []T
+	var integers []uint64
+	switch id {
+	case 10, 11, 12, 13, 15:
+		output = markedOutput[T](num(2))
+		args = []any{wire[0], wire[1], output}
+		if id == 15 {
+			integers = make([]uint64, num(2))
+			args[2] = integers
+		}
+	case 14:
+		output = markedOutput[T](num(2))
+		args = []any{wire[0], num(1), output}
+	case 16, 35:
+		output = markedOutput[T](num(2))
+		args = []any{wire[0], wire[1], wire[3:], output}
+		if id == 35 {
+			args[1] = wireBase(t, wire[1])
+		}
+	case 17:
+		output = markedOutput[T](num(2))
+		stop := 4 + num(3)
+		args = []any{wire[0], wire[1], wire[4:stop], values(stop, len(wire)), output}
+
+	}
+	call.args = args
+	call.output = output
+	call.integers = integers
+}
+
+func freshArgs2[T qmc.Float](t *testing.T, id int, wire []uint64, call *freshInvocation[T]) {
+	t.Helper()
+	num := func(i int) int { return int(math.Float64frombits(wire[i])) }
+	var args []any
+	var output []T
+	var integers []uint64
+	var table *SobolTable[T]
+	var err error
+	switch id {
+	case 20, 21, 22:
+		table, err = NewSobolTable[T](num(0))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if id == 20 {
+			integers = make([]uint64, num(2))
+			// Reflection calls the typed table wrapper below.
+			if err != nil {
+				t.Fatal(err)
+			}
+			args = []any{table, wire[1], integers}
+		} else {
+			length := num(2)
+			if id == 22 {
+				length = num(3)
+			}
+			output = markedOutput[T](length)
+			args = []any{table, wire[1], output}
+			if id == 22 {
+				args = []any{table, wire[1], num(2), output}
+			}
+
+		}
+	}
+	call.args = args
+	call.output = output
+	call.integers = integers
+}
+
+func freshArgs3[T qmc.Float](t *testing.T, id int, wire []uint64, call *freshInvocation[T]) {
+	t.Helper()
+	num := func(i int) int { return int(math.Float64frombits(wire[i])) }
+	values := func(start, end int) []T {
+		out := make([]T, end-start)
+		for i := range out {
+			out[i] = T(math.Float64frombits(wire[start+i]))
+		}
+		return out
+	}
+	var args []any
+	var integers []uint64
+	switch id {
+	case 23, 24, 25, 26, 27, 28:
+		args = []any{values(1, len(wire)), num(0)}
+	case 29, 30:
+		stop := 2 + num(1)
+		args = []any{values(2, stop), num(0), values(stop, len(wire))}
+	case 31, 32:
+		args = []any{values(1, len(wire)), make([]T, num(0))}
+	case 33:
+		integers = make([]uint64, num(1))
+		args = []any{wire[0], values(3, len(wire)), integers, make([]T, num(2))}
+	case 34:
+		stop := 2 + num(1)
+		args = []any{wire[0], wire[2:stop], values(stop, len(wire))}
+
+	}
+	call.args = args
+	call.integers = integers
+}
+
+func checkFreshError(t *testing.T, fields []string, callErr error) {
+	t.Helper()
+	kind := "invalid:"
+	if small(t, fields[6])%256 == 2 {
+		kind = "length:"
+	}
+	if errorKey(callErr) != kind+fields[7] {
+		t.Fatalf("%v: %v", fields, callErr)
+	}
 }
