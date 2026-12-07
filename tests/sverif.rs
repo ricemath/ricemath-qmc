@@ -461,7 +461,8 @@ fn point_boundaries<T: Float>() {
             function(n, &mut [T::ZERO]).unwrap();
         }
     }
-    for (function, max) in [(sobol::sobol_point_u64 as fn(u64, &mut [u64]) -> _, 1000), ((|n, o| os::lms_sobol_point_u64(n, 71, o)) as fn(u64, &mut [u64]) -> _, 1000)] {
+    let integer_functions: [(Point<u64>, usize); 2] = [(sobol::sobol_point_u64, 1000), (|n, o| os::lms_sobol_point_u64(n, 71, o), 1000)];
+    for (function, max) in integer_functions {
         for dim in [0, max + 1] { first_error(function(0, &mut vec![0; dim]), "out"); }
         for dim in [1, max] { function(u64::MAX, &mut vec![0; dim]).unwrap(); }
     }
@@ -491,4 +492,61 @@ fn point_boundaries<T: Float>() {
 #[test]
 fn given_point_ranges_and_competing_errors_when_called_then_first_fields_hold() {
     point_boundaries::<f32>(); point_boundaries::<f64>();
+}
+
+fn numerical_boundaries<T: Float>() {
+    use ricemath_qmc::{discrepancy as d, discrepancy_periodic as p, lattice as l};
+    type Discrepancy<T> = fn(&[T], usize) -> Result<T, Error>;
+    let discrepancies: [Discrepancy<T>; 6] = [d::l2_star_discrepancy_squared, d::centered_discrepancy_squared, p::wrap_around_discrepancy_squared, p::mixture_discrepancy_squared, d::symmetric_discrepancy_squared, d::unanchored_discrepancy_squared];
+    let invalid = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -f64::EPSILON, 1.0 + f64::from(f32::EPSILON)];
+    for function in discrepancies {
+        first_error(function(&[T::from_f64(f64::NAN)], 0), "dim");
+        first_error(function(&[], 1), "points");
+        for v in invalid { first_error(function(&[T::from_f64(v)], 1), "points"); }
+        for v in [0.0, -0.0, 1.0, f64::from(f32::from_bits(1)), f64::from(f32::from_bits(1.0_f32.to_bits() - 1))] {
+            assert!(function(&[T::from_f64(v)], 1).unwrap().is_finite());
+        }
+    }
+    for centered in [false, true] {
+        let function = if centered { d::weighted_centered_discrepancy_squared::<T> } else { d::weighted_l2_star_discrepancy_squared::<T> };
+        first_error(function(&[T::from_f64(f64::NAN)], 0, &[]), "dim");
+        first_error(function(&[T::from_f64(f64::NAN)], 1, &[]), "points");
+        first_error(function(&[T::HALF], 1, &[]), "weights");
+        for v in invalid[..4].iter().copied() { first_error(function(&[T::HALF], 1, &[T::from_f64(v)]), "weights"); }
+        for v in [0.0, -0.0, 1.0, f64::from(f32::from_bits(1))] { assert!(function(&[T::HALF], 1, &[T::from_f64(v)]).unwrap().is_finite()); }
+    }
+    for dim in [1, 2] {
+        let points = vec![T::HALF; dim];
+        let bad = vec![T::from_f64(f64::NAN); dim];
+        let mut work = vec![T::HALF; dim];
+        if dim == 1 { first_error(d::star_discrepancy_1d(&bad, &mut []), "points"); first_error(d::star_discrepancy_1d(&points, &mut []), "work"); d::star_discrepancy_1d(&points, &mut work).unwrap(); }
+        else { first_error(d::star_discrepancy_2d(&bad, &mut []), "points"); first_error(d::star_discrepancy_2d(&points, &mut []), "work"); d::star_discrepancy_2d(&points, &mut work).unwrap(); }
+    }
+    for n in [0, 1, u64::MAX] {
+        if n == 0 { first_error(lattice_point::<T>(0, n, &[], &mut []), "n_points"); first_error(l::shifted_lattice_point::<T>(0, n, &[], &[], &mut []), "n_points"); first_error(l::korobov_generator(0, n, &mut []), "n_points"); }
+        else { lattice_point(u64::MAX, n, &[u64::MAX], &mut [T::ZERO]).unwrap(); l::shifted_lattice_point(u64::MAX, n, &[u64::MAX], &[T::ZERO], &mut [T::ZERO]).unwrap(); l::korobov_generator(u64::MAX, n, &mut [0]).unwrap(); }
+    }
+    first_error(lattice_point::<T>(0, 1, &[], &mut []), "out");
+    first_error(l::shifted_lattice_point(0, 1, &[], &[], &mut [T::HALF]), "generator");
+    first_error(l::shifted_lattice_point(0, 1, &[1], &[], &mut [T::HALF]), "shift");
+    for shift in invalid { first_error(l::shifted_lattice_point(0, 1, &[1], &[T::from_f64(shift)], &mut [T::HALF]), "shift"); }
+    first_error(l::shifted_lattice_point(0, 1, &[1], &[T::ONE], &mut [T::HALF]), "shift");
+    for shift in [0.0, -0.0, f64::from(f32::from_bits(1)), 2.0_f64.powi(-65), 2.0_f64.powi(-64), f64::from(f32::from_bits(1.0_f32.to_bits() - 1))] { l::shifted_lattice_point(u64::MAX, u64::MAX, &[u64::MAX], &[T::from_f64(shift)], &mut [T::ZERO]).unwrap(); }
+    for m in [0, 64] { first_error(l::embedded_lattice_point::<T>(0, m, &[], &mut []), "m_max"); first_error(l::embedded_lattice_point_u64(0, m, &[], &mut []), "m_max"); }
+    for m in [1, 63] { l::embedded_lattice_point(u64::MAX, m, &[u64::MAX], &mut [T::ZERO]).unwrap(); l::embedded_lattice_point_u64(u64::MAX, m, &[u64::MAX], &mut [0]).unwrap(); }
+    first_error(l::embedded_lattice_point::<T>(0, 1, &[], &mut []), "out");
+    first_error(l::embedded_lattice_point(0, 1, &[], &mut [T::HALF]), "generator");
+    for n in [0, 1, (1 << 20) + 1] { first_error(l::cbc_generator::<T>(n, &[], &mut [], &mut []), "n_points"); first_error(l::lattice_criterion::<T>(n, &[], &[]), "n_points"); }
+    first_error(l::cbc_generator::<T>(2, &[], &mut [], &mut []), "weights");
+    first_error(l::cbc_generator(2, &[T::from_f64(f64::NAN)], &mut [], &mut []), "out");
+    first_error(l::cbc_generator(2, &[T::from_f64(f64::NAN)], &mut [0], &mut []), "work");
+    first_error(l::lattice_criterion::<T>(2, &[], &[]), "generator");
+    first_error(l::lattice_criterion::<T>(2, &[1], &[]), "weights");
+    for value in invalid[..4].iter().copied() { let w = [T::from_f64(value)]; first_error(l::cbc_generator(2, &w, &mut [0], &mut [T::HALF; 2]), "weights"); first_error(l::lattice_criterion(2, &[1], &w), "weights"); }
+    for n in [2, 1 << 20] { l::lattice_criterion(n, &[1], &[T::ZERO]).unwrap(); l::cbc_generator(n, &[T::ZERO], &mut [0], &mut vec![T::ZERO; n as usize]).unwrap(); }
+}
+
+#[test]
+fn given_special_values_and_regime_ends_when_called_then_validation_precedence_holds() {
+    numerical_boundaries::<f32>(); numerical_boundaries::<f64>();
 }
