@@ -372,6 +372,9 @@ where
 ///
 /// - [`crate::centered_discrepancy_squared`]: centered rather than origin-anchored boxes.
 /// - [`crate::halton_points`]: row-major points suitable as input.
+///
+/// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
+/// digits than `f64`.
 pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n = point_count(points, dim)?;
     let count = T::from_u64(n as u64);
@@ -443,6 +446,9 @@ pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
 ///
 /// - [`crate::l2_star_discrepancy_squared`]: origin-anchored boxes.
 /// - [`crate::halton_points`]: row-major points suitable as input.
+///
+/// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
+/// digits than `f64`.
 pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n = point_count(points, dim)?;
     let count = T::from_u64(n as u64);
