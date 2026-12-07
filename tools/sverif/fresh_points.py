@@ -1,130 +1,228 @@
-"""Fresh oracle points for SVERIF-2 (route O; route X only with --upstream-src).
+"""Generate fresh SVERIF references without calling the crate or changing its oracles.
 
-Imports the oracle modules of tools/oracle (read only), draws inputs that are not in
-tests/fixtures/, and writes tests/sverif/generated/fresh_points.tsv. No reference value is typed.
+Pure definitions are loaded by AST so exact integer/Fraction routes remain usable
+without mpmath. Optional package routes are actually evaluated, never inferred.
 """
-import argparse
+import ast
 import datetime
 import importlib
+import math
+import platform
 import random
 import struct
-import sys
+import types
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-mpmath = importlib.import_module("mpmath")
-oracle = importlib.import_module("oracle")
-oracle.setup()
-FIX = ROOT / "tests" / "fixtures"
-OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-U64 = (1 << 64) - 1
+OUT = ROOT / "tests/sverif/generated/fresh_points.tsv"
+MASK = (1 << 64) - 1
 
 
-def f32(v):
-    return struct.unpack("<f", struct.pack("<f", v))[0]
-
-
-def rows(name):
-    lines = [ln.split("\t") for ln in (FIX / name).read_text().splitlines()
-             if ln and not ln.startswith("#")]
-    return lines[1:]
-
-
-def kmax(function, t):
-    name = "discrepancy.tsv" if t == "f64" else "discrepancy_f32.tsv"
-    return max(int(r[7]) for r in rows(name) if r[0] == function)
-
-
-def upstream_version(path):
-    if not path:
-        return "none"
-    sys.path.insert(0, path)
+def package(name):
     try:
-        return importlib.import_module("scipy").__version__
-    except ImportError as e:  # reported as SKIPPED in the report
-        print("SKIPPED upstream:", e, file=sys.stderr)
-        return "none"
+        return importlib.import_module(name)
+    except ImportError:
+        return None
 
 
-def gen_radical(rng, t, keys, out):
-    # main range, range ends, regime change (n < b, n = b - 1, n = b^2 + 1)
-    for b in (2, 3, 7, 7919, 65521, 4294967291):
-        ns = [rng.randrange(1, 1 << 20), (1 << 32) + rng.randrange(1, 99),
-              (1 << 53) - rng.randrange(1, 99), U64 - rng.randrange(1, 99), b - 1, b ** 2 + 1]
-        for n in (min(n, U64) for n in ns):
-            if ("radical_inverse", str(n), "1", str(b)) not in keys:
-                out.append(("radical_inverse", t, n, b, 1, "-", 0,
-                            oracle.radical_inverse(n, b, t), 0))
-    for n in (rng.randrange(1 << 20, 1 << 40), (1 << 32) + 7, U64 - 5, (1 << 53) + 3):
-        out.append(("van_der_corput", t, n, 2, 1, "-", 0, oracle.van_der_corput(n, t), 0))
-    for dim in (1, 7, 100, 1000):
-        n = rng.randrange(1, 1 << 30)
-        for j, y in enumerate(oracle.halton_point(n, dim, t)):
-            if j in (0, 1, dim - 1) or dim == 7:
-                out.append(("halton_point", t, n, 0, dim, "-", j, y, 0))
+np, mp, scipy = (package(name) for name in ("numpy", "mpmath", "scipy"))
 
 
-def gen_lattice(rng, t, out):
-    # dimension 1: N = 1, small, 2^32, 2^64 - 59, 2^64 - 1
-    for big_n in (1, 97, 1 << 32, (1 << 64) - 59, U64):
-        for _ in range(3):
-            g = rng.randrange(1, big_n) if big_n > 1 else 1
-            n = rng.choice([rng.randrange(0, 1 << 40), U64 - rng.randrange(0, 50), big_n + 1])
-            out.append(("lattice_point", t, n, big_n, 1, str(g), 0,
-                        oracle.lattice_point(n, big_n, [g], t)[0], 0))
+def definitions(name, env, prefix=False):
+    """Load repository definitions only; no package source or generated values read."""
+    text = (ROOT / "tools/oracle" / name).read_text()
+    if prefix:
+        text = text.split("# ---------------------------------------------------------------- Q9:")[0]
+    tree = ast.parse(text)
+    nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
+    if prefix:
+        nodes = [node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.Assign))]
+    future = ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0)
+    code = ast.fix_missing_locations(ast.Module(body=[future, *nodes], type_ignores=[]))
+    exec(compile(code, name, "exec"), env)
+    return env
 
 
-def gen_discrepancy(rng, t, sets, out):
-    # 5 sets each; set 0 is a single point, set 1 has the corners 0 and 1
-    conv = f32 if t == "f32" else float
-    for fn, method in (("l2_star_discrepancy_squared", "l2_star"),
-                       ("centered_discrepancy_squared", "centered")):
-        k = kmax(fn, t)
-        for i in range(5):
-            n, dim = (1, 2) if i == 0 else (rng.randrange(2, 21), rng.randrange(1, 5))
-            pts = [[conv(rng.randrange(0, 1 << 20) / (1 << 20)) for _ in range(dim)]
-                   for _ in range(n)]
-            if i == 1:
-                pts[0] = [conv(0.0)] * dim
-                pts[-1] = [conv(1.0)] * dim
-            if any(",".join(repr(v) for v in p) in sets for p in pts):
-                continue
-            val, _scale = oracle.discrepancy(method, pts)
-            text = ",".join(repr(v) for p in pts for v in p)
-            out.append((fn, t, n, 0, dim, text, 0, val, k))
+O = definitions("oracle.py", {"math": math, "Fraction": Fraction}, True)
+# Fraction kernels are independent of the optional 50-digit package route.
+all_defs = definitions("oracle.py", dict(O))
+O.update({k: v for k, v in all_defs.items() if k.startswith('_fraction') or k == 'discrepancy_exact'})
+oracle = types.SimpleNamespace(**O)
+extras = {"math": math, "Fraction": Fraction, "Q": Fraction, "oracle": oracle,
+          "np": np, "MASK": MASK, "bisect": importlib.import_module("bisect")}
+weighted = definitions("gen_weighted_discrepancy.py", dict(extras))
+symmetric = definitions("gen_symmetric_unanchored.py", dict(extras))
+star = definitions("gen_star.py", dict(extras))
+criterion = definitions("gen_lattice_criterion.py", dict(extras))
+cbc = definitions("gen_cbc.py", dict(extras))
+lms = definitions("gen_lms_sobol.py", dict(extras))
+interlace = definitions("gen_interlaced.py", dict(extras))
+# The existing permutation oracle uses @cache and np_mix64.
+extras['cache'] = importlib.import_module('functools').cache
+mixenv = definitions("gen_fixtures.py", dict(extras))
+extras['np_mix64'] = mixenv['np_mix64']
+permuted = definitions("gen_permuted_halton.py", dict(extras))
 
 
-def write(out, upstream):
-    date = datetime.date.today().isoformat()
-    with OUT.open("w") as f:
-        f.write(f"# generator: tools/sverif/fresh_points.py {date} mpmath "
-                f"{mpmath.__version__} upstream {upstream}\n")
-        f.write("# input: generator g (lattice_point) or the points (discrepancy), '-' none; "
-                "k: tolerance factor of the fixture file of the function (0: bit for bit); "
-                "upstream: '-' (none)\n")
-        f.write("function\ttype\tn\ta\tdim\tinput\tj\toracle\tk\tupstream\n")
-        for fn, t, n, a, dim, inp, j, y, k in out:
-            ys = repr(y) if isinstance(y, float) else mpmath.nstr(y, 17, min_fixed=-30, max_fixed=30)
-            f.write("\t".join(map(str, (fn, t, n, a, dim, inp, j, ys, k, "-"))) + "\n")
+def rounded(x, kind):
+    return struct.unpack('<f', struct.pack('<f', x))[0] if kind == 'f32' else float(x)
+
+
+def tables():
+    for folder in ('fixtures', 'data'):
+        for path in sorted((ROOT / 'tests' / folder).glob('*.tsv')):
+            lines = [line.split('\t') for line in path.read_text().splitlines()
+                     if line and not line.startswith('#')]
+            if lines:
+                yield from (dict(zip(lines[0], row)) for row in lines[1:])
+
+
+OLD = list(tables())
+# Conservative indexed input witnesses: reject even unrelated functions' indices.
+OLD_INDICES = {r[key] for r in OLD for key in ('n', 'i') if key in r}
+OLD_FLOATS = {rounded(float(v), kind).hex() for r in OLD for key in ('points', 'weights', 'shift')
+              for v in r.get(key, '').split(',') if v and v != '-'
+              for kind in ('f32', 'f64') if v not in ('nan', 'inf', '-inf')}
+
+
+def encode(values):
+    return ','.join(str(v) for v in values) if values else '-'
+
+
+def trunc(value, kind):
+    return O['truncate'](value.numerator, value.denominator, kind)
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--upstream-src", default=None)
-    upstream = upstream_version(ap.parse_args().upstream_src)
     rng = random.Random(20261206)
-    keys = {(r[0], r[2], r[3], r[4]) for name in ("points.tsv", "points_f32.tsv")
-            for r in rows(name)}
-    sets = {r[2] for r in rows("sets.tsv")}
-    out = []
-    for t in ("f64", "f32"):
-        gen_radical(rng, t, keys, out)
-        gen_lattice(rng, t, out)
-        gen_discrepancy(rng, t, sets, out)
-    write(out, upstream)
-    print(len(out), "rows ->", OUT)
+    output = []
+    for kind in ('f32', 'f64'):
+        for sample in range(3):
+            n = rng.randrange(1 << 40, 1 << 50)
+            while str(n) in OLD_INDICES:
+                n += 1
+            seed, dim, base = rng.randrange(1 << 64), 3, (3, 7, 251)[sample]
+            g = [rng.randrange(1 << 63, 1 << 64) for _ in range(dim)]
+            weights = [rounded(rng.random(), kind) for _ in range(dim)]
+            shifts = [rounded(rng.random(), kind) for _ in range(dim)]
+
+            def add(fn, values, a=0, b=0, d=dim, inp=(), w=(), k=0, scale=1, x=None, index=n):
+                # Every call carries a freshness witness checked against protected data.
+                if fn == 'nth_prime':
+                    assert not any(r.get('function') == fn and r.get('n') == str(index) for r in OLD)
+                elif inp and isinstance(inp[0], float):
+                    assert all(float(v).hex() not in OLD_FLOATS for v in inp if 0 < v < 1)
+                else:
+                    assert str(index) not in OLD_INDICES
+                output.append((fn, kind, index, a, b, d, encode(inp), encode(w),
+                               encode(values), k, scale, encode(x) if x is not None else '-'))
+
+            for fn in ('mix64', 'unit_from_u64', 'van_der_corput'):
+                value = O[fn](n) if fn == 'mix64' else O[fn](n, kind)
+                add(fn, [value], d=1)
+            add('dimension_seed', [O['dimension_seed'](n, dim)], d=dim)
+            prime_index = (127, 389, 733)[sample]
+            add('nth_prime', [O['PRIMES'][prime_index]], d=1, index=prime_index)
+            add('radical_inverse_exact', list(O['radical_inverse_exact'](n, base)), a=base, d=1)
+            for fn in ('radical_inverse', 'scrambled_radical_inverse', 'permuted_radical_inverse'):
+                if fn == 'radical_inverse':
+                    value = O[fn](n, base, kind)
+                elif fn == 'scrambled_radical_inverse':
+                    value = O[fn](n, base, seed, kind)
+                else:
+                    value = O['truncate'](*permuted['exact'](n, base, seed), kind) if np is not None else None
+                    if value is None:
+                        raise RuntimeError('permutation route needs numpy in this generator')
+                add(fn, [value], a=base, b=seed, d=1)
+            add('owen_scramble_u64', [O['owen_scramble_u64'](n, seed)], a=seed, d=1)
+            add('owen_van_der_corput', [O['owen_van_der_corput'](n, seed, kind)], a=seed, d=1)
+            for fn in ('halton_point', 'scrambled_halton_point', 'leaped_halton_point',
+                       'hammersley_point', 'halton_points', 'sobol_point', 'sobol_point_u64',
+                       'sobol_point_with', 'sobol_point_u64_with', 'sobol_points_with',
+                       'owen_sobol_point', 'permuted_halton_point', 'digital_shift_sobol_point',
+                       'lms_sobol_point', 'lms_sobol_point_u64',
+                       'interlaced_sobol_point', 'interlaced_sobol_point_u64'):
+                a, b, x = seed, 0, None
+                if fn == 'halton_point':
+                    values = O[fn](n, dim, kind)
+                elif fn == 'scrambled_halton_point' or fn == 'owen_sobol_point':
+                    values = O[fn](n, dim, seed, kind)
+                elif fn == 'leaped_halton_point':
+                    a = 3
+                    values = O['halton_point'](n * a, dim, kind)
+                elif fn == 'hammersley_point':
+                    a = n + 137
+                    values = O[fn](n, a, dim, kind)
+                elif fn in ('halton_points', 'sobol_points_with'):
+                    a = 2
+                    point = O['halton_point' if fn == 'halton_points' else 'sobol_point']
+                    values = [v for i in range(a) for v in point(n + i, dim, kind)]
+                elif fn.startswith('permuted'):
+                    values = [O['truncate'](*permuted['exact'](n, O['PRIMES'][j], O['dimension_seed'](seed, j)), kind) for j in range(dim)]
+                else:
+                    ints = [O['sobol_u64'](n, j) for j in range(dim)]
+                    if fn.startswith('digital'):
+                        ints = [v ^ O['mix64'](O['dimension_seed'](seed, j)) for j, v in enumerate(ints)]
+                    elif fn.startswith('lms'):
+                        ints = [lms['lms_value'](v, O['dimension_seed'](seed, j)) for j, v in enumerate(ints)]
+                        if np is not None:
+                            x = [lms['matrix_value'](O['sobol_u64'](n, j), O['dimension_seed'](seed, j)) for j in range(dim)]
+                    elif fn.startswith('interlaced'):
+                        a = sample + 2
+                        ints = [interlace['exact_value'](n, a, j) for j in range(dim)]
+                        if np is not None:
+                            x = interlace['numpy_values'](n, a, dim)
+                    values = ints if 'u64' in fn else [O['unit_from_u64'](v, kind) for v in ints]
+                    if x is not None and 'u64' not in fn:
+                        x = [O['unit_from_u64'](v, kind) for v in x]
+                add(fn, values, a=a, b=b, x=x)
+            modulus = (97, (1 << 32) + 15, MASK - 58)[sample]
+            add('lattice_point', O['lattice_point'](n, modulus, g, kind), a=modulus, inp=g)
+            add('korobov_generator', O['korobov'](n, modulus, dim), a=modulus)
+            add('shifted_lattice_point', O['shifted_lattice_point'](n, modulus, g, shifts, kind), a=modulus, inp=g, w=shifts)
+            m = (1, 32, 63)[sample]
+            nums = [(int(f'{n % (1 << m):0{m}b}'[::-1], 2) * v) % (1 << m) for v in g]
+            add('embedded_lattice_point_u64', nums, a=m, inp=g)
+            add('embedded_lattice_point', [O['truncate'](v, 1 << m, kind) for v in nums], a=m, inp=g)
+            small_n = (17, 19, 23)[sample]
+            exact, _products = criterion['evaluate'](small_n, g, list(map(Fraction, weights)))
+            add('lattice_criterion', [float(exact)], a=small_n, inp=g, w=weights, k=256, scale=math.prod(1 + v for v in weights))
+            vector, errors, near = cbc['exact_cbc'](small_n, list(map(Fraction, weights)))
+            assert not near
+            xvector, xerrors = cbc['mirror'](small_n, list(map(Fraction, weights)), 32 if kind == 'f32' else 64)
+            assert vector == xvector
+            add('cbc_generator', [*vector, float(errors[-1])], a=small_n, w=weights, k=256, scale=math.prod(1 + v for v in weights), x=[*xvector, xerrors[-1]])
+            pts = [[rounded(rng.random(), kind) for _ in range(2)] for _ in range(sample + 1)]
+            flat = [v for row in pts for v in row]
+            for method in ('l2_star', 'centered', 'wrap_around', 'mixture'):
+                value = all_defs['discrepancy_exact'](method, pts)
+                add(method + '_discrepancy_squared', [float(value)], d=2, inp=flat, k=1024, scale=4)
+            for j, fn in enumerate(('symmetric_discrepancy_squared', 'unanchored_discrepancy_squared')):
+                value = symmetric['exact'](pts)[j]
+                x = [symmetric['mirror'](pts, kind)[j]] if np is not None else None
+                add(fn, [float(value)], d=2, inp=flat, k=256, scale=4, x=x)
+            for centered, fn in enumerate(('weighted_l2_star_discrepancy_squared', 'weighted_centered_discrepancy_squared')):
+                value = weighted['exact'](pts, weights[:2], centered)
+                x = [weighted['projections'](pts, weights[:2], centered)] if np is not None else None
+                add(fn, [float(value)], d=2, inp=flat, w=weights[:2], k=256, scale=math.prod(1 + v for v in weights[:2]), x=x)
+            for d in (1, 2):
+                p = [row[:d] for row in pts]
+                add(f'star_discrepancy_{d}d', [float(star['exact'](p))], d=d, inp=[v for row in p for v in row], k=16,
+                    x=[star['mirror'](p, kind)] if np is not None else None)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    versions = '; '.join(f'{name}: {p.__version__ if p is not None else "UNAVAILABLE"}' for name, p in [('mpmath', mp), ('numpy', np), ('scipy', scipy)])
+    header = (f'# generator: tools/sverif/fresh_points.py; version: 2; date: {datetime.date.today()}\n'
+              f'# Python: {platform.python_version()}; {versions}\n'
+              '# O: exact integers/Fraction of represented inputs; no crate calls.\n'
+              '# X: available NumPy permutation, matrix, interlace, CBC, projection and kernel routes.\n'
+              '# UNAVAILABLE: mpmath 50-digit and scipy package routes when named above.\n'
+              '# Bounds: k=0 bit equality; otherwise abs(y-o)<=k*epsilon*scale (shared route rule).\n'
+              '# Freshness: unused integer input witness or rounded floating inputs absent from prior tables.\n'
+              'function\ttype\tn\ta\tb\tdim\tinput\tweights\toracle\tk\tscale\tx\n')
+    OUT.write_text(header + '\n'.join('\t'.join(map(str, row)) for row in output) + '\n')
+    print(len(output), 'fresh call rows ->', OUT)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
