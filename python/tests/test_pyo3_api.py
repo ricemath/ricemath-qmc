@@ -65,45 +65,26 @@ BAD = {
 }
 
 
-def _built_library() -> Path:
-    given = os.environ.get("RICEMATH_QMC_PYO3_LIB")
-    if given:
-        return Path(given)
-    suffix = {"darwin": "lib_native_pyo3.dylib", "win32": "_native_pyo3.dll"}.get(
-        sys.platform, "lib_native_pyo3.so"
-    )
-    return PACKAGE / "target" / "debug" / suffix
+# Reuse the fixture of the part (a) tests: it installs the built extension as pyrmqmc._native_pyo3.
+if str(PACKAGE / "tests") not in sys.path:
+    sys.path.insert(0, str(PACKAGE / "tests"))
+native = importlib.import_module("test_errors").native
 
 
-@pytest.fixture(scope="module")
-def native(tmp_path_factory: pytest.TempPathFactory) -> Iterator[ModuleType]:
-    """Put the built extension on the package path as pyrmqmc._native_pyo3."""
-    lib = _built_library()
-    if not lib.is_file():
-        pytest.fail(f"build the extension first: {lib} is missing")
-    folder = tmp_path_factory.mktemp("pyo3api")
-    target = folder / ("_native_pyo3.pyd" if sys.platform == "win32" else "_native_pyo3.abi3.so")
-    shutil.copyfile(lib, target)
-    pyrmqmc.__path__.append(str(folder))
-    try:
-        yield importlib.import_module("pyrmqmc._native_pyo3")
-    finally:
-        pyrmqmc.__path__.remove(str(folder))
-
-
-def _params(function: object) -> list[tuple[str, object, object]]:
+def _params(function: Callable[..., object]) -> list[tuple[str, object, object]]:
     return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
 
 
-def _outcome(function: object, args: tuple) -> tuple[str, object]:
+def _outcome(function: Callable[..., object], args: tuple) -> tuple[str, object]:
     """Return ("ok", value) or ("error", (class name, status, position, kind name))."""
     try:
         value = function(*args)
     except (ArithmeticError, RuntimeError, ValueError, TypeError) as e:
         if not hasattr(e, "status"):
             return "other", type(e).__name__
-        return "error", (type(e).__name__, e.status, e.position, e.kind_name, e.name)
-    if dataclasses.is_dataclass(value):
+        fields = tuple(getattr(e, f) for f in ("status", "position", "kind_name", "name"))
+        return "error", (type(e).__name__, *fields)
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
         value = dataclasses.astuple(value)
     if type(value).__name__ == "SobolTable":
         value = "table"
@@ -113,11 +94,11 @@ def _outcome(function: object, args: tuple) -> tuple[str, object]:
 def _cases(name: str) -> Iterator[tuple[str, dict[str, object]]]:
     """Yield the valid arguments, then each argument with one invalid value."""
     params = list(inspect.signature(_functions.FUNCTIONS[name]).parameters)
-    good = {p: GOOD.get(p) for p in params}
+    good: dict[str, object] = {p: GOOD.get(p) for p in params}
     yield "good", good
     for p in params:
         for bad in BAD.get(p, []):
-            yield f"{p}={bad!r}", {**good, p: bad}
+            yield f"{p}={bad!r}", good | {p: bad}
 
 
 def _args(layer: ModuleType, values: dict[str, object]) -> tuple:
@@ -128,8 +109,8 @@ def _args(layer: ModuleType, values: dict[str, object]) -> tuple:
 
 def test_public_names_match(native: ModuleType) -> None:
     """Each public name of the ctypes layer exists in the pyo3 module."""
-    missing = [name for name in pyrmqmc.__all__ if not hasattr(native, name)]
-    assert missing == []
+    missing = [name for name in vars(pyrmqmc)["__all__"] if not hasattr(native, name)]
+    assert not missing, missing
     for name in _functions.FUNCTIONS:
         assert callable(getattr(native, name)), name
 
@@ -148,7 +129,7 @@ def test_f64_f32_forms_match(native: ModuleType) -> None:
             continue
         assert ((name + "_f32") in ours) == ((name + "_f32") in _functions.FUNCTIONS), name
     extra = {n for n in ours if n.endswith("_f32")} - set(_functions.FUNCTIONS)
-    assert extra == set()
+    assert not extra, extra
 
 
 def test_errors_match_for_bad_input(native: ModuleType) -> None:
@@ -166,7 +147,7 @@ def test_errors_match_for_bad_input(native: ModuleType) -> None:
     never |= {"owen_van_der_corput", "nth_prime", "sobol_point_u64_with", "sobol_point_with"}
     never |= {n + "_f32" for n in never}
     expected = set(_functions.FUNCTIONS) - never
-    assert expected - failing == set()
+    assert not expected - failing, expected - failing
 
 
 @pytest.mark.parametrize("code", ["d", "f"])
