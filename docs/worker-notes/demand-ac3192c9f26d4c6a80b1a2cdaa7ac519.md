@@ -10,3 +10,4 @@ Failing points get #[ignore] tests with finding id, no fix. Keep tools/gate.sh g
 - regenerated TSV v4 (5318 rows) after fixing scipy fast_forward(0) overflow at D3.5 index 0; next: run sverif tests
 - 2026-12-07T20:22:37Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: .github/workflows/wheels.yml, README.md, docs/python.md, docs/worker-notes/demand-ac3192c9f26d4c6a80b1a2cdaa7ac519.md, python/LICENSE-APACHE, python/LICENSE-MIT, python/README.md, python/build/lib.linux-x86_64-cpython-314/pyrmqmc/__init__.py, python/build/lib.linux-x86_64-cpython-314/pyrmqmc/__init__.pyi, python/build/lib.linux-x86_64-cpython-314/pyrmqmc/_errors.py, python/build/lib.linux-x86_64-cpython-314/pyrmqmc/_functions.py, python/build/lib.linux-x86_64-cpython-314/pyrmqmc/_lib/libricemath_qmc_capi.so.
 - replay passes all 2659 rows/type; added grid count test; next: report.md + gate
+- report rows updated; next: gate
