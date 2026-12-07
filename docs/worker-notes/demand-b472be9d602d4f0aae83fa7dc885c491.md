@@ -16,3 +16,4 @@ Rerun cargo mutants on the two files, then tools/gate.sh.
 - 2026-12-07T19:59:40Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: docs/mutants/7-owen-sobol.md, docs/worker-notes/demand-b472be9d602d4f0aae83fa7dc885c491.md.
 - cargo mutants run was not approved in this session; equivalence argued from bit facts. Gate running (>10 min).
 - 2026-12-07T20:01:10Z launcher: no commit for 60 s; 725 s elapsed. Files changed so far: docs/mutants/7-owen-sobol.md, docs/worker-notes/demand-b472be9d602d4f0aae83fa7dc885c491.md.
+- 2026-12-07T20:02:41Z launcher: no commit for 60 s; 816 s elapsed. Files changed so far: docs/mutants/7-owen-sobol.md, docs/worker-notes/demand-b472be9d602d4f0aae83fa7dc885c491.md, python/build/lib.linux-x86_64-cpython-314/pyrmqmc/_lib/libricemath_qmc_capi.so.
