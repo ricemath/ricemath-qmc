@@ -62,3 +62,9 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+# The CBC oracle replay (tests/cbc_generator.rs) is quadratic in n_points and ran for about
+# 95 s per test run at opt-level 0. Optimize this package in dev and test builds; debug
+# assertions and overflow checks stay on, and no float result changes (no fast-math).
+[profile.dev.package.ricemath-qmc]
+opt-level = 2
