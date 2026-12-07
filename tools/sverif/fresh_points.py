@@ -430,7 +430,7 @@ def sp_van_der_corput(n: int) -> list[float]:
 
 
 def sp_route(fn: str, args: Call) -> list[float] | None:
-    """Evaluate scipy.stats.qmc public engines and discrepancy; Sobol is used in one dimension.
+    """Evaluate scipy.stats.qmc public engines and discrepancy.
 
     Sobol is used in one dimension only.
     """
