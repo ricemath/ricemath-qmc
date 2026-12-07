@@ -122,6 +122,69 @@ fn given_followups_when_read_then_each_block_has_testable_criteria() {
     }
 }
 
+#[test]
+fn given_natural_sobol_order_when_index_used_then_it_is_not_gray_order() {
+    // F3 / D2.14: sobol_point takes the natural index n; a Gray-order reference converts n to n ^ (n >> 1).
+    let mut natural = [0.0_f64];
+    let mut gray = [0.0_f64];
+    ricemath_qmc::sobol_point(5, &mut natural).unwrap();
+    ricemath_qmc::sobol_point(5 ^ (5 >> 1), &mut gray).unwrap();
+    assert_eq!(natural[0], ricemath_qmc::van_der_corput(5));
+    assert_ne!(natural[0], gray[0]);
+}
+
+#[test]
+fn given_u64_index_and_u32_base_when_radical_nonzero_then_it_is_above_two_pow_minus_96() {
+    // F3 / D3.7: the denominator is below base * 2^64 < 2^96, so no subnormal result is attainable.
+    let floor = 2.0_f64.powi(-96);
+    for b in [2_u32, 3, 65_537, u32::MAX] {
+        for n in [1_u64, 2, 1 << 32, 1 << 63, u64::MAX - 1, u64::MAX] {
+            let y = radical_inverse::<f64>(n, b).unwrap();
+            assert!(y == 0.0 || y >= floor, "n={n} b={b} y={y}");
+            let y32 = radical_inverse::<f32>(n, b).unwrap();
+            assert!(y32 == 0.0 || y32.is_normal(), "n={n} b={b}");
+        }
+    }
+}
+
+#[test]
+fn given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset_terms() {
+    // F3 / D4.15: only the centered unit-weight function is documented to recover the unweighted one;
+    // the product-weighted L2-star adds subset terms, so it differs from the unweighted value.
+    use ricemath_qmc::discrepancy::{
+        centered_discrepancy_squared, l2_star_discrepancy_squared,
+        weighted_centered_discrepancy_squared, weighted_l2_star_discrepancy_squared,
+    };
+    let points = [0.1_f64, 0.7, 0.4, 0.2, 0.9, 0.55];
+    let plain = l2_star_discrepancy_squared(&points, 2).unwrap();
+    let weighted = weighted_l2_star_discrepancy_squared(&points, 2, &[1.0, 1.0]).unwrap();
+    assert!((plain - weighted).abs() > 1e-6, "{plain} {weighted}");
+    let c = centered_discrepancy_squared(&points, 2).unwrap();
+    let wc = weighted_centered_discrepancy_squared(&points, 2, &[1.0, 1.0]).unwrap();
+    assert!((c - wc).abs() < 1e-12, "{c} {wc}");
+}
+
+#[test]
+fn given_c_header_when_names_counted_then_there_are_83_callables() {
+    // F3 / D5.1: the current header declares 83 distinct rm_qmc_ callable names, not 86.
+    let header = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/capi/include/ricemath_qmc.h"
+    ))
+    .unwrap();
+    let mut names = std::collections::BTreeSet::new();
+    for (at, _) in header.match_indices("rm_qmc_") {
+        let rest = &header[at..];
+        let end = rest
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .unwrap();
+        if rest[end..].starts_with('(') {
+            names.insert(&rest[..end]);
+        }
+    }
+    assert_eq!(names.len(), 83);
+}
+
 // Fresh calls are runtime evidence, never oracle fixtures. Inputs use a local LCG,
 // independent of the library hash and of the fixture generator's sample stream.
 #[test]
