@@ -287,81 +287,91 @@ def mp_radical(n, base):
     return value
 
 
+def mp_lattice_criterion(a, inp, weights):
+    total = mp.mpf(0)
+    for r in range(a):
+        product = mp.mpf(1)
+        for g, w in zip(inp, weights, strict=True):
+            x = mp.frac(mp.mpf(r * (g % a)) / a)
+            product *= 1 + mp.mpf(w) * (1 - 6 * x * (1 - x))
+        total += product
+    return [total / a - 1]
+
+
 def mp_route(fn, args):
-    """mpmath at 50 digits; returns floats rounded to nearest from the 50-digit value."""
+    """Evaluate mpmath at 50 digits; return floats rounded to nearest from the 50-digit value."""
     if mp is None or fn not in MP_FUNCTIONS:
         return None
     n, a, dim, inp, weights = args
     primes = EXACT["PRIMES"]
+    radical = {
+        "unit_from_u64": lambda: [mp.mpf(n) / mp.mpf(2) ** 64],
+        "van_der_corput": lambda: [mp_radical(n, 2)],
+        "radical_inverse": lambda: [mp_radical(n, a)],
+        "halton_point": lambda: [mp_radical(n, b) for b in primes[:dim]],
+        "leaped_halton_point": lambda: [mp_radical(n * a, b) for b in primes[:dim]],
+        "hammersley_point": lambda: [mp.mpf(n) / a, *(mp_radical(n, b) for b in primes[:dim - 1])],
+        "halton_points": lambda: [mp_radical(n + i, b) for i in range(a) for b in primes[:dim]],
+        "lattice_point": lambda: [mp.frac(mp.mpf(n % a) * (g % a) / a) for g in inp],
+        "shifted_lattice_point": lambda: [mp.frac(mp.mpf(n % a) * (g % a) / a + mp.mpf(w))
+                                          for g, w in zip(inp, weights, strict=True)],
+        "embedded_lattice_point": lambda: [mp.frac(mp.mpf(int(f"{n % (1 << a):0{a}b}"[::-1], 2)) * g / mp.mpf(2) ** a)
+                                           for g in inp],
+        "lattice_criterion": lambda: mp_lattice_criterion(a, inp, weights),
+    }
     with mp.workdps(50):
-        if fn == "unit_from_u64":
-            values = [mp.mpf(n) / mp.mpf(2) ** 64]
-        elif fn == "van_der_corput":
-            values = [mp_radical(n, 2)]
-        elif fn == "radical_inverse":
-            values = [mp_radical(n, a)]
-        elif fn in ("halton_point", "leaped_halton_point"):
-            index = n * a if fn == "leaped_halton_point" else n
-            values = [mp_radical(index, b) for b in primes[:dim]]
-        elif fn == "hammersley_point":
-            values = [mp.mpf(n) / a] + [mp_radical(n, b) for b in primes[:dim - 1]]
-        elif fn == "halton_points":
-            values = [mp_radical(n + i, b) for i in range(a) for b in primes[:dim]]
-        elif fn == "lattice_point":
-            values = [mp.frac(mp.mpf(n % a) * (g % a) / a) for g in inp]
-        elif fn == "shifted_lattice_point":
-            values = [mp.frac(mp.mpf(n % a) * (g % a) / a + mp.mpf(w)) for g, w in zip(inp, weights, strict=True)]
-        elif fn == "embedded_lattice_point":
-            k = int(f"{n % (1 << a):0{a}b}"[::-1], 2)
-            values = [mp.frac(mp.mpf(k) * g / mp.mpf(2) ** a) for g in inp]
-        elif fn == "lattice_criterion":
-            total = mp.mpf(0)
-            for r in range(a):
-                product = mp.mpf(1)
-                for g, w in zip(inp, weights, strict=True):
-                    x = mp.frac(mp.mpf(r * (g % a)) / a)
-                    product *= 1 + mp.mpf(w) * (1 - 6 * x * (1 - x))
-                total += product
-            values = [total / a - 1]
+        if fn in radical:
+            values = radical[fn]()
         else:
             pts = [inp[i:i + dim] for i in range(0, len(inp), dim)]
             values = [all_defs["discrepancy"](fn.removesuffix("_discrepancy_squared"), pts)[0]]
         return [float(v) for v in values]
 
 
+def sp_halton(index, d, count=1):
+    qmc = importlib.import_module("scipy.stats.qmc")
+    engine = qmc.Halton(d=d, scramble=False)
+    engine.fast_forward(index)
+    return [float(v) for row in engine.random(count) for v in row]
+
+
+def sp_van_der_corput(n):
+    # scipy's Sobol runs in Gray-code order; natural index n is at Gray position g with g ^ (g >> 1) == n.
+    qmc = importlib.import_module("scipy.stats.qmc")
+    index, shift = n, n >> 1
+    while shift:
+        index ^= shift
+        shift >>= 1
+    engine = qmc.Sobol(d=1, scramble=False)
+    engine.fast_forward(index)
+    return [float(engine.random(1)[0][0])]
+
+
 def sp_route(fn, args):
-    """scipy.stats.qmc public engines and discrepancy; Sobol is used in one dimension only."""
+    """Evaluate scipy.stats.qmc public engines and discrepancy; Sobol is used in one dimension only."""
     if scipy is None or fn not in SP_FUNCTIONS:
         return None
     n, a, dim, inp, _weights = args
+    points = {"van_der_corput": lambda: sp_van_der_corput(n),
+              "halton_point": lambda: sp_halton(n, dim),
+              "leaped_halton_point": lambda: sp_halton(n * a, dim),
+              "hammersley_point": lambda: [n / a, *sp_halton(n, dim - 1)],
+              "halton_points": lambda: sp_halton(n, dim, a)}
+    if fn in points:
+        return points[fn]()
     qmc = importlib.import_module("scipy.stats.qmc")
-
-    def halton(index, d, count=1):
-        engine = qmc.Halton(d=d, scramble=False)
-        engine.fast_forward(index)
-        return [float(v) for row in engine.random(count) for v in row]
-
-    if fn == "van_der_corput":
-        # scipy's Sobol runs in Gray-code order; natural index n is Gray position n ^ (n >> 1) inverse.
-        index, shift = n, n >> 1
-        while shift:
-            index ^= shift
-            shift >>= 1
-        engine = qmc.Sobol(d=1, scramble=False)
-        engine.fast_forward(index)
-        return [float(engine.random(1)[0][0])]
-    if fn == "halton_point":
-        return halton(n, dim)
-    if fn == "leaped_halton_point":
-        return halton(n * a, dim)
-    if fn == "hammersley_point":
-        return [n / a] + halton(n, dim - 1)
-    if fn == "halton_points":
-        return halton(n, dim, a)
     pts = [inp[i:i + dim] for i in range(0, len(inp), dim)]
     method = fn.removesuffix("_discrepancy_squared")
     value = float(qmc.discrepancy(pts, method=DISCREPANCY[method]))
     return [value * value if method == "l2_star" else value]
+
+
+def package_routes(fn, call):
+    """Return the mp and sp cells of one call; each is present exactly for its listed functions."""
+    mpv, spv = mp_route(fn, call), sp_route(fn, call)
+    assert mp is None or (mpv is not None) == (fn in MP_FUNCTIONS), fn
+    assert scipy is None or (spv is not None) == (fn in SP_FUNCTIONS), fn
+    return mpv, spv
 
 
 def sample_rows(kind, sample, rng):
@@ -390,10 +400,7 @@ def sample_rows(kind, sample, rng):
             assert str(index) not in OLD_INDICES
         x = package_value(fn, (index, a, d, inp, w), seed=b) if x is None else x
         assert np is None or x is not None, fn
-        call = (index, a, d, inp, w)
-        mpv, spv = mp_route(fn, call), sp_route(fn, call)
-        assert mp is None or (mpv is not None) == (fn in MP_FUNCTIONS), fn
-        assert scipy is None or (spv is not None) == (fn in SP_FUNCTIONS), fn
+        mpv, spv = package_routes(fn, (index, a, d, inp, w))
         output.append((fn, kind, index, a, b, d, *((",".join(map(str, v)) if v else "-") for v in (inp, w, values)),
                        k, scale, *(",".join(map(str, v)) if v is not None else "-" for v in (x, mpv, spv))))
 
