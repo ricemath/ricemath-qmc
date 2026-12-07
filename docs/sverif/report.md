@@ -197,6 +197,8 @@ Fresh error cases cover invalid bases 0/1, prime index 1000, output dimensions 0
 invalid scrambled base, zero lattice size, generator-length mismatch, and NaN discrepancy points.
 
 Validation: focused C fresh/error tests pass; fresh native generation and cgo agreement pass.
+The standalone Python runner passed 115494 existing rows plus 8620 fresh present-surface rows.
+The wasm runner passed 115786 existing rows plus all 9020 fresh rows.
 Full gate result is recorded after completion below.
 
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
