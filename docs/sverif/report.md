@@ -285,4 +285,15 @@ Finding status:
 
 Grade: the lowest grade of the open findings is B.
 
+## Fresh campaign sizes (QMC-SVERIF-FIX-R2-2)
+
+Evidence key F: `python3 tools/sverif/fresh_points.py` (version 3; Python 3.14.4, mpmath 1.3.0, numpy 2.3.5,
+scipy 1.16.3) writes 50 fresh samples per type, 2500 oracle-checked rows per type. R replays all of them, and
+`given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them` checks the D2.x minimum counts
+(100 for D2.11/D2.12, 50 for D2.1, 20 for D2.3/D2.4/D2.7/D2.13/D2.16, 10 otherwise), the six D2.1 bases near
+2^32, 2^53 and 2^64-1, and the D2.16 set shapes (n 1..60, all dims 1..8). New R property tests cover D4.1
+(1000 fresh points per point function and type), D4.5 (99-percent seed threshold) and D4.8 (100 fresh values),
+plus the extreme indices of D3.5. Each D2.x, D3.x or D4.x statement that stays SKIPPED is marked
+"Excluded (QMC-SVERIF-FIX-R2-2)" with its reason. No test is ignored. F1 stays open for these exclusions.
+
 SVERIF: B 2026-12-06 37a5d80966fcd4d01d036aba73c0f8eb5ca4430f
