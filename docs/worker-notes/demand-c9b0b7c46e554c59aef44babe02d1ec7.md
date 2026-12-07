@@ -13,3 +13,5 @@ Gate exposed strict Clippy limits in the new replay dispatcher. Splitting dispat
 The replay and boundary dispatch now use typed case matrices; all numeric conversions are checked. Regenerated the 180-call table and reran both default and no_std focused suites before the full gate retry.
 Strict focused Clippy now passes. Added the exact radical inverse, prime-index and integer-table/interlacing boundary calls and all special values for star discrepancy; full gate retry is running.
 Tightened tolerance factors to the existing per-function/type reference maxima and require every supported available X column; CBC X vectors are checked coordinate by coordinate. Gate passed lint stages and is executing workspace tests.
+The tolerance scan encountered mixed-schema error rows in weighted references; it now selects numeric tolerance cells only. Regenerating and replaying the table again before final gate evidence.
+Final fresh-data generation is being replayed with reference-derived bounds; supported NumPy routes cannot be omitted silently. Waiting for the complete workspace and binding gate.
