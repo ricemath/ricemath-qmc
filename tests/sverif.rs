@@ -789,11 +789,13 @@ fn given_denser_prior_table_when_one_fresh_input_is_shared_then_call_keeps_its_w
         .lines()
         .filter(|l| !l.starts_with('#'))
         .skip(1)
-        .find(|l| l.starts_with("l2_star_discrepancy_squared\tf32\t"))
+        .find(|l| {
+            l.starts_with("l2_star_discrepancy_squared\tf32\t")
+                && l.split('\t').nth(6).is_some_and(|c| c.contains(','))
+        })
         .unwrap();
     let r: Vec<_> = line.split('\t').collect();
     let values: Vec<f64> = r[6].split(',').map(|v| v.parse().unwrap()).collect();
-    assert!(values.len() > 1, "{line}");
     // A denser prior table that holds the first input of the call (the case of the failing row).
     let mut floats = HashSet::new();
     floats.insert(("f32", values[0].to_bits()));
