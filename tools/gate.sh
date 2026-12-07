@@ -289,7 +289,7 @@ elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
 else
   cargo build --offline --locked $J --release -p ricemath-qmc-capi
   mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/perl/fixture_results.tsv
+  cp target/wasm/fixture_results.tsv target/perl/fixture_results.tsv
   python3 - "$RICEMATH_QMC_FRESH_RESULTS" <<'PY_FRESH_PERL'
 from pathlib import Path
 import sys
