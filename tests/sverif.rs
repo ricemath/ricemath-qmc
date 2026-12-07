@@ -486,14 +486,14 @@ fn point_boundaries<T: Float>() {
             1,
         ),
     ];
-    for (function, max) in functions {
+    for (index, (function, max)) in functions.into_iter().enumerate() {
         for dim in [0, max + 1] {
             let mut out = vec![T::HALF; dim];
             first_error(
                 function(0, &mut out),
                 if max == 1 {
                     "out"
-                } else if std::ptr::fn_addr_eq(function, functions[10].0) {
+                } else if index == 10 {
                     "dim"
                 } else {
                     "out"

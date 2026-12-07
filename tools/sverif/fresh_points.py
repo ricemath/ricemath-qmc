@@ -34,6 +34,7 @@ def definitions(name, env, *, prefix=False):
     text = (ROOT / "tools/oracle" / name).read_text()
     if prefix:
         text = text.split("# ---------------------------------------------------------------- Q9:")[0]
+    env.setdefault("__builtins__", __builtins__)
     tree = ast.parse(text)
     nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
     if prefix:
@@ -208,8 +209,7 @@ def sample_rows(kind, sample, rng):
             assert all(float(v).hex() not in OLD_FLOATS for v in (*inp, *w) if 0 < v < 1)
         else:
             assert str(index) not in OLD_INDICES
-        if x is None:
-            x = package_value(fn, (index, a, d, inp, w))
+        x = package_value(fn, (index, a, d, inp, w)) if x is None else x
         output.append((fn, kind, index, a, b, d, encode(inp), encode(w),
                        encode(values), k, scale, encode(x) if x is not None else "-"))
 
