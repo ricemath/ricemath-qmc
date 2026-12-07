@@ -205,6 +205,9 @@ A gate attempt found only a test-input defect: reducing Hammersley indices modul
 have 100 distinct tuples, and corrected wasm, cgo, Python and Perl replays pass.
 The full gate retry with `CARGO_PROFILE_DEV_OPT_LEVEL=2` is still in progress. The preceding
 run passed core, C, no_std, documentation, microcontroller and Go checks before the
-Hammersley distinctness assertion. This follow-up has not yet recorded `GATE GREEN`.
+Hammersley distinctness assertion. This follow-up has not yet recorded `GATE GREEN`. At the hard session stop, the optimized
+retry had passed Rust workspace tests (including 107 C replay tests), host no_std, docs,
+microcontroller builds and Go lint checks, and was running Go race tests. All requested
+test code is written; the unfinished full gate requires validation after this machine lease.
 
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
