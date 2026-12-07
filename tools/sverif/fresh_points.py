@@ -22,11 +22,13 @@ MASK = (1 << 64) - 1
 
 
 packages = {}
+REASONS = {}
 for name in ("numpy", "mpmath", "scipy"):
     try:
         packages[name] = importlib.import_module(name)
-    except ImportError:
+    except ImportError as error:
         packages[name] = None
+        REASONS[name] = f"{type(error).__name__}: {error}"
 np, mp, scipy = (packages[name] for name in ("numpy", "mpmath", "scipy"))
 
 
@@ -250,18 +252,6 @@ def package_value(fn, args, seed=0):
         point = [float_radical(n + i, b) for i in range(a) for b in EXACT["PRIMES"][:dim]]
     else:
         point = None
-    if scipy is not None and (fn in ("van_der_corput", "halton_point") or (fn == "radical_inverse" and a == 2)):
-        qmc = importlib.import_module("scipy.stats.qmc")
-        if fn == "halton_point":
-            engine, index = qmc.Halton(d=dim, scramble=False), n
-        else:
-            engine, index = qmc.Sobol(d=1, scramble=False), n
-            shift = n >> 1
-            while shift:
-                index ^= shift
-                shift >>= 1
-        engine.fast_forward(index)
-        point = list(map(float, engine.random(1)[0]))
     if point is not None:
         return point
     if np is None:
@@ -274,6 +264,104 @@ def package_value(fn, args, seed=0):
         return [integer[fn]]
     return next((value for route in (permutation_route, vector_route, sequence_route)
                  if (value := route(fn, args, seed)) is not None), None)
+
+# Package routes M (mpmath, 50 digits) and S (scipy.stats.qmc public API). They are evaluated from the call
+# inputs, not copied from the EXACT or X columns. "-" in a cell: the package has no route for that function.
+MP_FUNCTIONS = ("unit_from_u64", "van_der_corput", "radical_inverse", "halton_point", "leaped_halton_point",
+                "hammersley_point", "halton_points", "lattice_point", "shifted_lattice_point",
+                "embedded_lattice_point", "lattice_criterion", "l2_star_discrepancy_squared",
+                "centered_discrepancy_squared", "wrap_around_discrepancy_squared",
+                "mixture_discrepancy_squared")
+SP_FUNCTIONS = ("van_der_corput", "halton_point", "leaped_halton_point", "hammersley_point", "halton_points",
+                "l2_star_discrepancy_squared", "centered_discrepancy_squared",
+                "wrap_around_discrepancy_squared", "mixture_discrepancy_squared")
+DISCREPANCY = {"l2_star": "L2-star", "centered": "CD", "wrap_around": "WD", "mixture": "MD"}
+
+
+def mp_radical(n, base):
+    value, scale = mp.mpf(0), mp.mpf(1)
+    while n:
+        n, digit = divmod(n, base)
+        scale /= base
+        value += digit * scale
+    return value
+
+
+def mp_route(fn, args):
+    """mpmath at 50 digits; returns floats rounded to nearest from the 50-digit value."""
+    if mp is None or fn not in MP_FUNCTIONS:
+        return None
+    n, a, dim, inp, weights = args
+    primes = EXACT["PRIMES"]
+    with mp.workdps(50):
+        if fn == "unit_from_u64":
+            values = [mp.mpf(n) / mp.mpf(2) ** 64]
+        elif fn == "van_der_corput":
+            values = [mp_radical(n, 2)]
+        elif fn == "radical_inverse":
+            values = [mp_radical(n, a)]
+        elif fn in ("halton_point", "leaped_halton_point"):
+            index = n * a if fn == "leaped_halton_point" else n
+            values = [mp_radical(index, b) for b in primes[:dim]]
+        elif fn == "hammersley_point":
+            values = [mp.mpf(n) / a] + [mp_radical(n, b) for b in primes[:dim - 1]]
+        elif fn == "halton_points":
+            values = [mp_radical(n + i, b) for i in range(a) for b in primes[:dim]]
+        elif fn == "lattice_point":
+            values = [mp.frac(mp.mpf(n % a) * (g % a) / a) for g in inp]
+        elif fn == "shifted_lattice_point":
+            values = [mp.frac(mp.mpf(n % a) * (g % a) / a + mp.mpf(w)) for g, w in zip(inp, weights, strict=True)]
+        elif fn == "embedded_lattice_point":
+            k = int(f"{n % (1 << a):0{a}b}"[::-1], 2)
+            values = [mp.frac(mp.mpf(k) * g / mp.mpf(2) ** a) for g in inp]
+        elif fn == "lattice_criterion":
+            total = mp.mpf(0)
+            for r in range(a):
+                product = mp.mpf(1)
+                for g, w in zip(inp, weights, strict=True):
+                    x = mp.frac(mp.mpf(r * (g % a)) / a)
+                    product *= 1 + mp.mpf(w) * (1 - 6 * x * (1 - x))
+                total += product
+            values = [total / a - 1]
+        else:
+            pts = [inp[i:i + dim] for i in range(0, len(inp), dim)]
+            values = [all_defs["discrepancy"](fn.removesuffix("_discrepancy_squared"), pts)[0]]
+        return [float(v) for v in values]
+
+
+def sp_route(fn, args):
+    """scipy.stats.qmc public engines and discrepancy; Sobol is used in one dimension only."""
+    if scipy is None or fn not in SP_FUNCTIONS:
+        return None
+    n, a, dim, inp, _weights = args
+    qmc = importlib.import_module("scipy.stats.qmc")
+
+    def halton(index, d, count=1):
+        engine = qmc.Halton(d=d, scramble=False)
+        engine.fast_forward(index)
+        return [float(v) for row in engine.random(count) for v in row]
+
+    if fn == "van_der_corput":
+        # scipy's Sobol runs in Gray-code order; natural index n is Gray position n ^ (n >> 1) inverse.
+        index, shift = n, n >> 1
+        while shift:
+            index ^= shift
+            shift >>= 1
+        engine = qmc.Sobol(d=1, scramble=False)
+        engine.fast_forward(index)
+        return [float(engine.random(1)[0][0])]
+    if fn == "halton_point":
+        return halton(n, dim)
+    if fn == "leaped_halton_point":
+        return halton(n * a, dim)
+    if fn == "hammersley_point":
+        return [n / a] + halton(n, dim - 1)
+    if fn == "halton_points":
+        return halton(n, dim, a)
+    pts = [inp[i:i + dim] for i in range(0, len(inp), dim)]
+    method = fn.removesuffix("_discrepancy_squared")
+    value = float(qmc.discrepancy(pts, method=DISCREPANCY[method]))
+    return [value * value if method == "l2_star" else value]
 
 
 def sample_rows(kind, sample, rng):
@@ -302,8 +390,12 @@ def sample_rows(kind, sample, rng):
             assert str(index) not in OLD_INDICES
         x = package_value(fn, (index, a, d, inp, w), seed=b) if x is None else x
         assert np is None or x is not None, fn
+        call = (index, a, d, inp, w)
+        mpv, spv = mp_route(fn, call), sp_route(fn, call)
+        assert mp is None or (mpv is not None) == (fn in MP_FUNCTIONS), fn
+        assert scipy is None or (spv is not None) == (fn in SP_FUNCTIONS), fn
         output.append((fn, kind, index, a, b, d, *((",".join(map(str, v)) if v else "-") for v in (inp, w, values)),
-                       k, scale, ",".join(map(str, x)) if x is not None else "-"))
+                       k, scale, *(",".join(map(str, v)) if v is not None else "-" for v in (x, mpv, spv))))
 
     for fn in ("mix64", "unit_from_u64", "van_der_corput"):
         value = EXACT[fn](n) if fn == "mix64" else EXACT[fn](n, kind)
@@ -357,16 +449,6 @@ def quality_rows(kind, sample, rng, parameters, add):
     flat = list(chain.from_iterable(pts))
     for method in ("l2_star", "centered", "wrap_around", "mixture"):
         value = all_defs["discrepancy_exact"](method, pts)
-        if mp is not None:
-            with mp.workdps(50):
-                measured, _scale = all_defs["discrepancy"](method, pts)
-                assert abs(measured - mp.mpf(value.numerator) / value.denominator) < mp.mpf("1e-45")
-        if scipy is not None:
-            qmc = importlib.import_module("scipy.stats.qmc")
-            methods = {"l2_star": "L2-star", "centered": "CD", "wrap_around": "WD", "mixture": "MD"}
-            measured = qmc.discrepancy(pts, method=methods[method])
-            measured = measured ** 2 if method == "l2_star" else measured
-            assert abs(measured - float(value)) <= 1024 * 2 ** -52 * 4
         add(method + "_discrepancy_squared", [float(value)], d=2, inp=flat, k=1024, scale=4,
             x=[float(numpy_discrepancy(method, pts))] if np is not None else None)
     for j, fn in enumerate(("symmetric_discrepancy_squared", "unanchored_discrepancy_squared")):
@@ -388,15 +470,18 @@ if __name__ == "__main__":
     output = [row for kind in ("f32", "f64") for sample in range(2)
               for row in sample_rows(kind, sample, rng)]
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    versions = "; ".join(f'{name}: {p.__version__ if p is not None else "UNAVAILABLE"}' for name, p in (("mpmath", mp), ("numpy", np), ("scipy", scipy)))
-    header = (f"# generator: tools/sverif/fresh_points.py; version: 2; date: {datetime.date.today()}\n"
+    versions = "; ".join(f'{name}: {p.__version__ if p is not None else "UNAVAILABLE (" + REASONS[name] + ")"}'
+                         for name, p in (("mpmath", mp), ("numpy", np), ("scipy", scipy)))
+    header = (f"# generator: tools/sverif/fresh_points.py; version: 3; date: {datetime.date.today()}\n"
               f"# Python: {platform.python_version()}; {versions}\n"
               "# EXACT: exact integers/Fraction of represented inputs; no crate calls.\n"
               "# X: available NumPy permutation, matrix, interlace, CBC, projection and kernel routes.\n"
-              "# UNAVAILABLE: mpmath 50-digit and scipy package routes when named above.\n"
-              "# Bounds: O k=0 bit equality; X points <=2*epsilon; otherwise k*epsilon*scale (shared route rule).\n"
+              f"# mp: mpmath 50-digit route, rounded to nearest float, for {','.join(MP_FUNCTIONS)}.\n"
+              f"# sp: scipy.stats.qmc unscrambled Halton, one-dimensional Sobol (Gray position) and discrepancy, for {','.join(SP_FUNCTIONS)}.\n"
+              "# '-' in x, mp or sp: that package has no route for the function; a missing package is marked in the version line with its reason.\n"
+              "# Bounds: O k=0 bit equality; X, mp and sp points <=2*epsilon; otherwise k*epsilon*scale (shared route rule).\n"
               "# Freshness: unused integer input witness or rounded floating inputs absent from prior tables.\n"
-              "function\ttype\tn\ta\tb\tdim\tinput\tweights\toracle\tk\tscale\tx\n")
+              "function\ttype\tn\ta\tb\tdim\tinput\tweights\toracle\tk\tscale\tx\tmp\tsp\n")
     OUT.write_text(header + "\n".join("\t".join(map(str, row)) for row in output) + "\n")
     print(len(output), "fresh call rows ->", OUT)
 
