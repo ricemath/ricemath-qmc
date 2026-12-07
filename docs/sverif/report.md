@@ -208,6 +208,7 @@ optional-access and callable errors. The unused truncation wrapper is removed; m
 50-digit context for both evaluation and comparison. Ruff, Pyright, Vulture and Refurb report no findings.
 Regeneration preserves the 180-row table byte for byte. Simulating all three optional packages as
 unavailable also preserves all 180 exact rows, with optional routes omitted as declared.
-Focused replay passes all 10 tests with default features (2.33 seconds) and without them (2.16 seconds).
+Focused replay passes all 10 tests with default features (final run: 2.19 seconds) and without them (2.16 seconds).
+The full post-check gate exited 0 and ended with `GATE GREEN`, including 502 passing Perl tests.
 
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
