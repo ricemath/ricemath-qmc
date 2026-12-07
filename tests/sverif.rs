@@ -103,7 +103,7 @@ fn given_followups_when_read_then_each_block_has_testable_criteria() {
     let blocks: Vec<_> = text.split("KEY_TAIL: ").skip(1).collect();
     assert!((1..=6).contains(&blocks.len()));
     for (index, block) in blocks.iter().enumerate() {
-        assert!(block.starts_with(&format!("SVERIF-FIX-R2-{}-", index + 1)));
+        assert!(block.starts_with(&format!("SVERIF-FIX-R3-{}-", index + 1)));
         for field in [
             "TITLE:",
             "SIZE: m",

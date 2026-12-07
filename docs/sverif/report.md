@@ -19,7 +19,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D1.4 | yes | src/error.rs has both variants, non_exhaustive, Display and core::error::Error; R reaches both. |
 | D1.5 | SKIPPED | F1: sealed trait and SobolTable constructor inspected; a foreign-implementation compile-fail probe was not run. |
 | D1.6 | yes | S and public module declarations expose the additional lattice, discrepancy, permutation and Sobol APIs. |
-| D1.7 | SKIPPED | F1: crate counterparts exist; installed scipy namespace could not be confirmed. |
+| D1.7 | yes | Recheck 2: `python3 -I` with scipy 1.16.3 lists Halton, Sobol and discrepancy (methods CD, WD, MD, L2-star) in scipy.stats.qmc, and van_der_corput in scipy.stats._qmc; each has a crate function (D1.1). |
 | D1.8 | no | F3: PLAN.md explicitly excludes Latin hypercube; it does not name PoissonDisk. |
 | D1.9 | yes | PLAN.md places MultivariateNormalQMC, MultinomialQMC, QMCEngine, scale, update_discrepancy and geometric_discrepancy in neither list. Upstream namespace confirmation is D1.7. |
 | D1.10 | yes | PLAN.md adjustment 2 and Q8; PROVENANCE.md; src/generated/sobol.rs identifies generated own directions. |
@@ -386,3 +386,26 @@ a command and its output, or are SKIPPED with a reason.
 F2 stays open (**B**): the scan now names each documentation gap, but the doc comments and PLAN.md (D6.6) are outside this row's paths.
 
 SVERIF: B 2026-12-06 37a5d80966fcd4d01d036aba73c0f8eb5ca4430f
+
+## Recheck 2 (after QMC-SVERIF-FIX-R2-1, R2-2 and R2-3)
+
+Command: `cargo test --offline --test sverif`. Result: 25 passed, 0 failed, 0 ignored (3.93 seconds).
+No test in tests/sverif.rs has `#[ignore]`, so none was removed; no open finding has a failing test, because no finding is a numerical defect.
+Tool check: `python3 -I -c 'import mpmath, scipy'` now succeeds (mpmath 1.3.0, scipy 1.16.3); the shared environment has mpmath 1.4.1 and scipy 1.18.1.
+The fresh table header (generator version 3) names both versions and no route is UNAVAILABLE; R
+`given_regenerated_table_when_header_read_then_package_versions_present_and_no_route_unavailable` passes. The R2-1 and R2-2 parts of F1 are closed.
+D1.7 retried: `python3 -I -c 'import scipy.stats.qmc as q, scipy.stats._qmc as p; ...'` prints the public names Halton, LatinHypercube,
+MultinomialQMC, MultivariateNormalQMC, PoissonDisk, QMCEngine, Sobol, discrepancy, geometric_discrepancy, scale, update_discrepancy,
+`hasattr(p, "van_der_corput")` True, and the discrepancy methods 'CD', 'WD', 'MD', 'L2-star'. D1.7 is now yes.
+No code defect was found; none was fixed here.
+
+Finding status:
+- F1 — **B**, open. Closed parts: missing mpmath and scipy (tools now present, routes replayed), the D2.x sample sizes and D1.7.
+  Still open: the statements marked SKIPPED as "Excluded (QMC-SVERIF-FIX-R2-2)" (D2.3, D2.10, D2.13, D2.22, D3.x grids, D4.x property grids),
+  D1.5 (compile-fail probe not run), D5.7 (cgo extension calls), D6.5 and D7.2, D7.3, D7.6. Reason: the campaign or audit was not run; no tool is missing.
+- F2 — **B**, open. The doc scan names 35 gaps (see "D6 doc scan"); D6.1, D6.2 and D6.6 stay no. The fix edits src/ doc comments and PLAN.md, outside this row.
+- F3 — closed, as in Recheck 1.
+
+Grade: the lowest grade of the open findings is B. The follow-up rows are in docs/sverif/followups.md (SVERIF-FIX-R3-1 to R3-5).
+
+SVERIF: B 2026-12-07 301356d5e6d8f8ff698a4db8b446fd10dad90769
