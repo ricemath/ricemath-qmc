@@ -173,7 +173,8 @@ NumPy is available and is used for permutation shuffles (checked during generati
 Owen scrambling, interlacing, LMS matrix products, CBC selection/criterion, lattice criterion, all four original
 L2 kernels, symmetric/unanchored mirrors, weighted projections and one/two-dimensional star grids.
 Scalar float recursion also checks radical inverse, van der Corput, Halton, leaped Halton, Hammersley and batches; independent sieving checks primes and successive products check Korobov. Point X uses the shared two-epsilon bound.
-The X column is replayed wherever populated; permutation's NumPy calculation asserts exact agreement
+Every fresh call has a populated X column with the available NumPy installation, enforced by generator and replay. Full affine digit tables, digit-shuffle arrays, Sobol XOR matrices, embedded bit arrays and exact shifted residues supply the remaining checks.
+The X column is replayed wherever populated; permutation's NumPy calculation also asserts exact agreement
 inside the existing definition before the row is emitted. mpmath and scipy are unavailable: their 50-digit
 and upstream-package routes remain explicitly unavailable. No package was downloaded.
 
