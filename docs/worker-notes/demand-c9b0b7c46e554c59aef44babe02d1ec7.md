@@ -16,3 +16,4 @@ Tightened tolerance factors to the existing per-function/type reference maxima a
 The tolerance scan encountered mixed-schema error rows in weighted references; it now selects numeric tolerance cells only. Regenerating and replaying the table again before final gate evidence.
 Final fresh-data generation is being replayed with reference-derived bounds; supported NumPy routes cannot be omitted silently. Waiting for the complete workspace and binding gate.
 Added available scalar float-recursion routes for radical/van der Corput/Halton/Hammersley/batch points, independent prime sieving, and successive-product Korobov checks. Point X comparisons use the shared two-epsilon rule; O remains exact bits.
+Final strict Clippy and no_std replay are being checked after extracting the shared numeric-bound assertion. The full gate is still progressing through existing workspace replay suites, with no numerical failure reported.
