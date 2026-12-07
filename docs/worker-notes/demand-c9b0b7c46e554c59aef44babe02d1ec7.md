@@ -10,3 +10,4 @@ Final regeneration still matches the original SHA-256; final default-feature rep
 All requested repair work is written and focused checks pass. Remaining session time is reserved for the running full gate; no broader changes are planned.
 Waiting for the full gate to finish its existing long-running oracle tests; all changed-generator lint and reproduction checks remain green.
 Full gate advanced past Rust workspace oracle tests to the 105-test C replay suite; no failures observed.
+Full gate remains in progress; monitoring pre-existing integration checks after the focused repair checks passed.
