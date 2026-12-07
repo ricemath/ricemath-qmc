@@ -74,8 +74,6 @@ if np is None:
         return num, base ** EXACT["scramble_digits"](base)
     permuted["exact"] = permutation_exact
 
-
-
 FLOATS = {"f32": ctypes.c_float, "f64": ctypes.c_double}
 
 
@@ -184,7 +182,7 @@ def permutation_route(fn, args, seed):
     return result
 
 
-def lattice_route(fn, args, _seed):
+def vector_route(fn, args, _seed):
     assert np is not None
     n, a, _dim, inp, weights = args
     if fn == "nth_prime":
@@ -274,7 +272,7 @@ def package_value(fn, args, seed=0):
                "owen_scramble_u64": mixenv["np_owen"]([n], a)[0]}
     if fn in integer:
         return [integer[fn]]
-    return next((value for route in (permutation_route, lattice_route, sequence_route)
+    return next((value for route in (permutation_route, vector_route, sequence_route)
                  if (value := route(fn, args, seed)) is not None), None)
 
 
@@ -340,11 +338,11 @@ def sample_rows(kind, sample, rng):
     nums = [(int(f"{n % (1 << m):0{m}b}"[::-1], 2) * v) % (1 << m) for v in g]
     add("embedded_lattice_point_u64", nums, a=m, inp=g)
     add("embedded_lattice_point", [EXACT["truncate"](v, 1 << m, kind) for v in nums], a=m, inp=g)
-    discrepancy_rows(kind, sample, rng, (g, weights), add)
+    quality_rows(kind, sample, rng, (g, weights), add)
     return output
 
 
-def discrepancy_rows(kind, sample, rng, parameters, add):
+def quality_rows(kind, sample, rng, parameters, add):
     g, weights = parameters
     small_n = (17, 19, 23)[sample]
     exact, _products = criterion["evaluate"](small_n, g, list(map(Fraction, weights)))
@@ -362,7 +360,7 @@ def discrepancy_rows(kind, sample, rng, parameters, add):
         if mp is not None:
             with mp.workdps(50):
                 measured, _scale = all_defs["discrepancy"](method, pts)
-            assert abs(measured - mp.mpf(value.numerator) / value.denominator) < mp.mpf("1e-45")
+                assert abs(measured - mp.mpf(value.numerator) / value.denominator) < mp.mpf("1e-45")
         if scipy is not None:
             qmc = importlib.import_module("scipy.stats.qmc")
             methods = {"l2_star": "L2-star", "centered": "CD", "wrap_around": "WD", "mixture": "MD"}

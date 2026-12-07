@@ -202,4 +202,12 @@ Final focused checks also passed after adding each type's immediate predecessor 
 f64 subnormal; default-feature replay reports 10 passing tests in 1.62 seconds. Formatting, strict Clippy,
 Python lint and `git diff --check` passed. Regenerating the final table reproduces identical bytes.
 
+Post-check repair: the fresh generator now has 12 functions, consolidating route dispatch and
+single-use emission wrappers. Explicit NumPy guards and the typed AST namespace resolve the reported
+optional-access and callable errors. The unused truncation wrapper is removed; mpmath uses a scoped
+50-digit context for both evaluation and comparison. Ruff, Pyright, Vulture and Refurb report no findings.
+Regeneration preserves the 180-row table byte for byte. Simulating all three optional packages as
+unavailable also preserves all 180 exact rows, with optional routes omitted as declared.
+Focused replay passes all 10 tests with default features (2.33 seconds) and without them (2.16 seconds).
+
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
