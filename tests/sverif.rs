@@ -451,11 +451,7 @@ fn given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them
         }
     }
     for kind in ["f32", "f64"] {
-        let functions: BTreeSet<_> = counts
-            .keys()
-            .filter(|k| k.1 == kind)
-            .map(|k| k.0)
-            .collect();
+        let functions: BTreeSet<_> = counts.keys().filter(|k| k.1 == kind).map(|k| k.0).collect();
         assert!(functions.len() >= 45, "{kind}: {functions:?}");
         for function in functions {
             let count = counts[&(function, kind)];
