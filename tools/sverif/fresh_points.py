@@ -454,6 +454,28 @@ def sample_rows(kind, sample, rng, grid=None):
                "interlaced_sobol_point", "interlaced_sobol_point_u64"):
         values, a, b, x = sequence(fn, (n, seed, dim, sample, kind))
         add(fn, values, a=a, b=b, x=x)
+    lattice_rows(kind, sample, (n, dim, g, shifts), add)
+    quality_rows(kind, sample, rng, (g, weights), add)
+    return output
+
+
+def radical_rows(kind, parameters, add):
+    """Add the exact and float radical inverse rows for one fresh index."""
+    n, base, seed = parameters
+    add("radical_inverse_exact", list(EXACT["radical_inverse_exact"](n, base)), a=base, d=1)
+    for fn in ("radical_inverse", "scrambled_radical_inverse", "permuted_radical_inverse"):
+        if fn == "radical_inverse":
+            value = EXACT[fn](n, base, kind)
+        elif fn == "scrambled_radical_inverse":
+            value = EXACT[fn](n, base, seed, kind)
+        else:
+            value = EXACT["truncate"](*permuted["exact"](n, base, seed), kind)
+        add(fn, [value], a=base, b=seed, d=1)
+
+
+def lattice_rows(kind, sample, parameters, add):
+    """Add the rank-1, shifted and embedded lattice rows for one fresh index."""
+    n, dim, g, shifts = parameters
     modulus = (97, (1 << 32) + 15, MASK - 58)[sample % 3]
     add("lattice_point", EXACT["lattice_point"](n, modulus, g, kind), a=modulus, inp=g)
     add("korobov_generator", EXACT["korobov"](n, modulus, dim), a=modulus)
@@ -462,8 +484,6 @@ def sample_rows(kind, sample, rng, grid=None):
     nums = [(int(f"{n % (1 << m):0{m}b}"[::-1], 2) * v) % (1 << m) for v in g]
     add("embedded_lattice_point_u64", nums, a=m, inp=g)
     add("embedded_lattice_point", [EXACT["truncate"](v, 1 << m, kind) for v in nums], a=m, inp=g)
-    quality_rows(kind, sample, rng, (g, weights), add)
-    return output
 
 
 def prescribed_rows(kind, sample, rng, parameters, add):
