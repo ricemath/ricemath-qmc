@@ -68,21 +68,21 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D3.19 | yes | R reaches both variants through public calls and checks Display includes the input name. |
 | D3.20 | yes | tests/sobol_table.rs validates table capacity/dimension and full-u64 indices through fixture replay. |
 | D4.1 | yes | R given_1000_fresh_points_when_every_point_function_runs_then_coordinates_are_in_unit_interval: 1000 fresh n per type for 26 point functions. |
-| D4.2 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): tests/radical.rs has stratification properties; complete specified base/exponent grid not established. Not in the tests-only fresh campaign of this row. |
-| D4.3 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): Sobol/Owen/LMS tests have net properties; exhaustive specified s/m grid not independently audited. Not in the tests-only fresh campaign of this row. |
+| D4.2 | yes | R given_d4_2_grid_when_radical_inverse_stratified_then_each_interval_hit_once: exact route for b in {2, 3, 5, 7}, m 0..=6, every interval of width b^-m hit once; float route also checked for b = 2 (other bases truncate per Q2). |
+| D4.3 | yes | R given_d4_3_grid_when_sobol_variants_checked_then_each_is_a_t_m_s_net: s 1..=4, m 0..=8, t = sum(degree - 1) read from the generated table, every elementary interval; sobol_point_u64 and owen_sobol_point, lms_sobol_point_u64, digital_shift_sobol_point at four seeds. |
 | D4.4 | yes | R given_random_inputs_when_scrambled_then_sample_is_injective checks 65536 mixed inputs; tests/owen.rs scrambled_sequence_is_stratified checks first-power-of-two bins. |
 | D4.5 | yes | R given_1000_fresh_inputs_when_seed_changes_then_at_least_99_percent_of_outputs_change: same seed same output; a seed change alters at least 990 of 1000 outputs for five scrambled functions. |
 | D4.6 | yes | R given_fresh_indices_when_sequences_compared_then_first_coordinates_agree checks 1000 indices in natural order. |
-| D4.7 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): tests/lattice.rs periodicity and Fibonacci stratification; requested general coprime distinctness not fully audited. Not in the tests-only fresh campaign of this row. |
+| D4.7 | yes | R given_d4_7_coprime_grid_when_lattice_run_then_periodic_and_distinct: N 2..=64, every g coprime to N, period N at k = 1, 7 and the largest u64 k; one period distinct in 1 and 2 dimensions; under 5 s. |
 | D4.8 | yes | R given_100_fresh_values_when_lattice_shifted_then_zero_shift_and_modulo_addition_hold: shift 0 equals lattice_point; shift k/2^16 equals index n+k modulo 2^16. |
 | D4.9 | yes | tests/permuted.rs product/identity properties include leap one, both types. |
-| D4.10 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): common replay reverses points; selected reflection and wrap-shift tests exist, not exhaustive four-function campaign. Not in the tests-only fresh campaign of this row. |
-| D4.11 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): no new oracle iid-versus-QMC quality campaign. A deterministic sample comparison is not a universal monotonicity guarantee. Not in the tests-only fresh campaign of this row. |
-| D4.12 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): fixtures check nonnegativity within bounds; universal claim is not proved by finite samples. Not in the tests-only fresh campaign of this row. |
+| D4.10 | yes | R given_d4_10_fifty_sets_when_permuted_reflected_shifted_then_discrepancies_invariant: 50 seeded sets, dim 1..=4; permutation for all four, reflection for centered, wrap-around and mixture, shift modulo 1 for wrap-around, relative 1e-12; under 5 s. |
+| D4.11 | yes | R given_d4_11_fixed_seed_when_qmc_compared_with_iid_then_smaller_and_falling: one comparison, n = 256, dim 2, Sobol and Halton below iid for four discrepancies, and falling over n = 16, 64, 256, 1024. The iid set uses a fixed test seed (the oracle has no iid fixture); a sample, not a universal guarantee. |
+| D4.12 | yes | R given_d4_12_random_sets_when_discrepancies_computed_then_no_negative_beyond_bound: 400 sets (random, repeated, corner), dim 1..=6; L2-star, centered and wrap-around not below -64 eps (3/2)^s. Finite property campaign as dod prescribes; not a proof for every set. |
 | D4.13 | yes | tests/discrepancy.rs l2_star_square_of_the_eight_midpoints_is_one_over_768 checks the rational closed form. |
 | D4.14 | yes | tests/star_discrepancy.rs midpoints_and_single_point plus marginal/geometric replay properties. |
 | D4.15 | no | F3: only unit centered weights recover the unweighted function. Product-weighted L2-star includes subset terms; spec/weighted_discrepancy.yaml defines it explicitly. |
-| D4.16 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): CBC and criterion existing replay/property tests; unrestricted comparative criterion claim not independently audited. Not in the tests-only fresh campaign of this row. |
+| D4.16 | yes | R given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold: N 2..=128; criterion equals w/N^2 for dim 1, g = 1; cbc output coprime, criterion nonnegative and equal to lattice_criterion, not above Korobov a = 1; every Korobov criterion nonnegative; under 5 s. |
 | D4.17 | yes | tests/embedded_lattice.rs properties compares sorted prefixes to lattice rules and fixed-point numerators. |
 | D4.18 | yes | tests/radical.rs and sobol.rs conversion/coordinate-zero properties, exact fixture replay. |
 | D4.19 | yes | tests/batch.rs concatenation and tests/sobol_table.rs random_indices_match_legacy_and_batch. |
