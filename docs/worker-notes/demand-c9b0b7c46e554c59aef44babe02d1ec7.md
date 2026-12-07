@@ -4,3 +4,4 @@ Will first demonstrate missing coverage with a failing replay test, then generat
 Will run focused Rust verification and the declared gate, and record unavailable oracle routes explicitly.
 Initial coverage test fails because the fresh table does not exist. Python cannot import mpmath; implementing a standard-library exact-rational route and explicit package availability metadata.
 - 2026-12-07T01:52:16Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-c9b0b7c46e554c59aef44babe02d1ec7.md, tests/sverif.rs.
+Implemented exact-definition loading without mpmath and fresh call generation for the spec inventory. NumPy is available; adding its matrix, interlace, CBC and discrepancy comparisons while scipy/mpmath remain unavailable.
