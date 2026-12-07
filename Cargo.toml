@@ -20,8 +20,6 @@ include = [
     "!/tests/sverif.rs",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_qmc"
 
