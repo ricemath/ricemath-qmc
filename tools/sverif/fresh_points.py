@@ -327,7 +327,9 @@ def sample_rows(kind, sample, rng):
     while str(near) in OLD_INDICES:
         near -= 1
     d21_base = D21_BASES[sample % 6]
-    add("radical_inverse", [EXACT["radical_inverse"](near, d21_base, kind)], a=d21_base, d=1, index=near)
+    # scipy Sobol stops at 2^30 points, so route X is the float digit recursion here.
+    add("radical_inverse", [EXACT["radical_inverse"](near, d21_base, kind)], a=d21_base, d=1, index=near,
+        x=[float_radical(near, d21_base)])
     prime_index = PRIME_INDICES[sample]
     add("nth_prime", [EXACT["PRIMES"][prime_index]], d=1, index=prime_index)
     add("radical_inverse_exact", list(EXACT["radical_inverse_exact"](n, base)), a=base, d=1)
