@@ -68,7 +68,7 @@ fn rounded_shift(value: u64, shift: u32) -> u64 {
         return value;
     }
     if shift >= 64 {
-        return u64::from(shift == 64 && value > (1_u64 << 63));
+        return u64::from(shift == 64 && value < (1_u64 << 63));
     }
     let high = value >> shift;
     let low = value & ((1_u64 << shift) - 1);
