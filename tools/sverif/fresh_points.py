@@ -344,7 +344,8 @@ def sample_rows(kind, sample, rng):
     return output
 
 
-def discrepancy_rows(kind, sample, rng, (g, weights), add):
+def discrepancy_rows(kind, sample, rng, parameters, add):
+    g, weights = parameters
     small_n = (17, 19, 23)[sample]
     exact, _products = criterion["evaluate"](small_n, g, list(map(Fraction, weights)))
     add("lattice_criterion", [float(exact)], a=small_n, inp=g, w=weights, k=256, scale=math.prod(1 + v for v in weights))
