@@ -191,7 +191,68 @@ def point_route(fn, args):
     return direct[fn]() if fn in direct else None
 
 
-def package_value(fn, args):
+def permutation_route(fn, args, seed):
+    n, a, dim, _inp, _weights = args
+    if fn == "radical_inverse_exact":
+        q = mixenv["recursive_radical_inverse"](n, a)
+        den = a ** len(np.base_repr(n, a))
+        return [int(q * den), den]
+    if fn not in ("scrambled_radical_inverse", "scrambled_halton_point", "permuted_radical_inverse", "permuted_halton_point"):
+        return None
+    result = []
+    for j in range(1 if "inverse" in fn else dim):
+        base = a if "inverse" in fn else EXACT["PRIMES"][j]
+        key = seed if "inverse" in fn else EXACT["dimension_seed"](a, j)
+        if fn.startswith("scrambled"):
+            result.append(float(mixenv["table_scrambled"](n, base, key)))
+        else:
+            index, num, den = n, 0, 1
+            for position in range(EXACT["scramble_digits"](base)):
+                index, digit = divmod(index, base)
+                num += permuted["numpy_permutation"](base, key, position)[digit] / base ** (position + 1)
+                den *= base
+            result.append(num)
+    return result
+
+
+def lattice_route(fn, args, _seed):
+    n, a, _dim, inp, weights = args
+    if fn not in ("lattice_point", "shifted_lattice_point", "embedded_lattice_point", "embedded_lattice_point_u64"):
+        return None
+    generators = np.array(inp, dtype=object)
+    if fn.startswith("embedded"):
+        bits = np.unpackbits(np.array([n], dtype=">u8").view(np.uint8))[-a:][::-1]
+        k = sum(int(bit) * 2 ** (a - 1 - i) for i, bit in enumerate(bits))
+        values = (k * generators) % (1 << a)
+        return [int(v) for v in values] if fn.endswith("u64") else [int(v) / (1 << a) for v in values]
+    values = ((n % a) * (generators % a)) % a
+    if fn == "shifted_lattice_point":
+        shifts = np.array([int(np.floor(np.ldexp(v, 64))) for v in weights], dtype=object)
+        return [int(v) / (a << 64) for v in ((values * (1 << 64) + shifts * a) % (a << 64))]
+    return [int(v) / a for v in values]
+
+
+def sequence_route(fn, args, _seed):
+    n, a, dim, _inp, _weights = args
+    if fn == "owen_van_der_corput":
+        reverse = int(f"{n:064b}"[::-1], 2)
+        return [mixenv["np_owen"]([reverse], a)[0] / (1 << 64)]
+    if fn not in ("sobol_point", "sobol_point_u64", "sobol_point_with", "sobol_point_u64_with", "sobol_points_with", "owen_sobol_point", "digital_shift_sobol_point"):
+        return None
+    directions = np.array([EXACT["sobol_v"](j) for j in range(dim)], dtype=np.uint64)
+    result = []
+    for index in range(n, n + (a if fn == "sobol_points_with" else 1)):
+        mask = np.array([(index >> k) & 1 for k in range(64)], dtype=bool)
+        values = np.bitwise_xor.reduce(directions[:, mask], axis=1)
+        if fn == "owen_sobol_point":
+            values = [mixenv["np_owen"]([int(v)], EXACT["dimension_seed"](a, j))[0] for j, v in enumerate(values)]
+        elif fn == "digital_shift_sobol_point":
+            values ^= np.array([int(mixenv["np_mix64"](np.uint64(EXACT["dimension_seed"](a, j)))) for j in range(dim)], dtype=np.uint64)
+        result.extend(int(v) if "u64" in fn else int(v) / (1 << 64) for v in values)
+    return result
+
+
+def package_value(fn, args, seed=0):
     point = point_route(fn, args)
     if point is not None:
         return point
@@ -218,7 +279,8 @@ def package_value(fn, args):
         for g, weight in zip(inp, weights, strict=True):
             products *= 1 + weight * q[(r * (g % a)) % a]
         return [float(products.mean() - 1)]
-    return None
+    return next((value for route in (permutation_route, lattice_route, sequence_route)
+                 if (value := route(fn, args, seed)) is not None), None)
 
 
 def route_bound(fn, kind):
@@ -249,7 +311,8 @@ def sample_rows(kind, sample, rng):
             assert all(float(v).hex() not in OLD_FLOATS for v in (*inp, *w) if 0 < v < 1)
         else:
             assert str(index) not in OLD_INDICES
-        x = package_value(fn, (index, a, d, inp, w)) if x is None else x
+        x = package_value(fn, (index, a, d, inp, w), seed=b) if x is None else x
+        assert np is None or x is not None, fn
         output.append((fn, kind, index, a, b, d, encode(inp), encode(w),
                        encode(values), k, scale, encode(x) if x is not None else "-"))
 
