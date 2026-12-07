@@ -121,3 +121,20 @@ fn given_followups_when_read_then_each_block_has_testable_criteria() {
         }
     }
 }
+
+#[test]
+fn given_fresh_table_when_read_then_provenance_and_all_specs_are_present() {
+    let text = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv")).unwrap();
+    for label in ["generator:", "version:", "date:", "Python:", "mpmath:", "numpy:", "scipy:"] {
+        assert!(text.lines().filter(|line| line.starts_with('#')).any(|line| line.contains(label)), "missing {label}");
+    }
+    for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let spec = fs::read_to_string(entry.unwrap().path()).unwrap();
+        let functions = spec.lines().find_map(|line| line.strip_prefix("functions: [")).unwrap();
+        for function in functions.trim_end_matches(']').split(',').map(str::trim) {
+            for kind in ["f32", "f64"] {
+                assert!(text.lines().any(|line| line.starts_with(&format!("{function}\t{kind}\t"))), "missing {function} {kind}");
+            }
+        }
+    }
+}
