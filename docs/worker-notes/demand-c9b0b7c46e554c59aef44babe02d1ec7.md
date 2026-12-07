@@ -7,3 +7,4 @@ Initial coverage test fails because the fresh table does not exist. Python canno
 Implemented exact-definition loading without mpmath and fresh call generation for the spec inventory. NumPy is available; adding its matrix, interlace, CBC and discrepancy comparisons while scipy/mpmath remain unavailable.
 Fresh generation produced 270 call rows across 45 functions and both type labels. Focused replay is running; next add independent rounded-input exclusion checks and boundary/error precedence grids.
 Both fresh replay types passed. Added exclusion of protected input indices and represented floating values, plus point-dimension, batching, discrepancy, weight, shift and lattice validation matrices; checking ordered fields and runtime next.
+Available NumPy comparisons now also cover hash/coordinate seeds, nested scrambling, lattice criterion and all four original discrepancy kernels. Exact-Fraction fallback avoids inventing unavailable mpmath/scipy results.
