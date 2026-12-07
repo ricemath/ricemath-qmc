@@ -11,3 +11,4 @@ Available NumPy comparisons now also cover hash/coordinate seeds, nested scrambl
 All ten focused tests passed in 1.73 seconds. Gate started with the documented system-tool PATH; report now separates fresh exact/NumPy coverage from unavailable mpmath/scipy and larger audit campaigns.
 Gate exposed strict Clippy limits in the new replay dispatcher. Splitting dispatch and boundary groups into smaller functions and replacing unchecked conversions; numerical tests remain unchanged.
 The replay and boundary dispatch now use typed case matrices; all numeric conversions are checked. Regenerated the 180-call table and reran both default and no_std focused suites before the full gate retry.
+Strict focused Clippy now passes. Added the exact radical inverse, prime-index and integer-table/interlacing boundary calls and all special values for star discrepancy; full gate retry is running.
