@@ -56,7 +56,7 @@ def _file_name() -> str:
 
 
 def load() -> ctypes.CDLL:
-    """Return the C library: `RICEMATH_QMC_LIB`, else the wheel's `_lib/`, else the repository build."""
+    """Return the C library: `RICEMATH_QMC_LIB`, else the wheel `_lib/`, else the repo build."""
     bundled = Path(__file__).resolve().parent / "_lib" / _file_name()
     built = ROOT / "target" / "release" / _file_name()
     given = os.environ.get(ENV_NAME)
