@@ -2061,3 +2061,29 @@ fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold(
     }
     assert!(start.elapsed().as_secs_f64() < 5.0);
 }
+
+#[test]
+fn given_d4_11_and_d4_12_when_report_read_then_yes_with_test_or_skipped_with_reason() {
+    let report = read_report();
+    for id in ["D4.11", "D4.12"] {
+        let row = report
+            .lines()
+            .find(|s| s.starts_with(&format!("| {id} | ")))
+            .unwrap_or_else(|| panic!("missing {id}"));
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        match cells[2] {
+            "yes" => {
+                let name = cells[3]
+                    .split_whitespace()
+                    .nth(1)
+                    .unwrap()
+                    .trim_end_matches(':');
+                assert!(name.starts_with("given_"), "{row}");
+                let source = include_str!("sverif.rs");
+                assert!(source.contains(&format!("fn {name}()")), "{row}");
+            }
+            "SKIPPED" => assert!(cells[3].len() > 20, "{row}"),
+            other => panic!("{id}: {other}"),
+        }
+    }
+}
