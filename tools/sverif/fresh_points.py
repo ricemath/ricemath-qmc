@@ -330,8 +330,7 @@ def mp_route(fn, args):
 
 def sp_halton(index, d, count=1):
     qmc = importlib.import_module("scipy.stats.qmc")
-    engine = qmc.Halton(d=d, scramble=False)
-    engine.fast_forward(index)
+    engine = qmc.Halton(d=d, scramble=False).fast_forward(index)
     return [float(v) for row in engine.random(count) for v in row]
 
 
@@ -342,8 +341,7 @@ def sp_van_der_corput(n):
     while shift:
         index ^= shift
         shift >>= 1
-    engine = qmc.Sobol(d=1, scramble=False)
-    engine.fast_forward(index)
+    engine = qmc.Sobol(d=1, scramble=False).fast_forward(index)
     return [float(engine.random(1)[0][0])]
 
 
