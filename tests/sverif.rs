@@ -1734,7 +1734,7 @@ fn d4_next(state: &mut u64) -> u64 {
 }
 
 fn d4_unit(state: &mut u64) -> f64 {
-    (d4_next(state) >> 11) as f64 / (1_u64 << 53) as f64
+    unit_from_u64::<f64>(d4_next(state))
 }
 
 #[test]
@@ -1742,18 +1742,20 @@ fn given_d4_2_grid_when_radical_inverse_stratified_then_each_interval_hit_once()
     for base in [2_u32, 3, 5, 7] {
         for m in 0..=6_u32 {
             let cells = u128::from(base).pow(m);
-            let mut hit = vec![false; cells as usize];
-            for n in 0..cells as u64 {
+            let mut hit = vec![false; usize::try_from(cells).unwrap()];
+            for n in 0..u64::try_from(cells).unwrap() {
                 let (num, den) = ricemath_qmc::radical_inverse_exact(n, base).unwrap();
-                let cell = (num * cells / den) as usize;
+                let cell = usize::try_from(num * cells / den).unwrap();
                 assert!(!hit[cell], "base {base} m {m} n {n}");
                 hit[cell] = true;
                 // Base 2: the float route is exact, so it falls in the same interval. In other
                 // bases truncation (design point Q2) can put a cell endpoint one cell lower.
                 if base == 2 {
                     let x: f64 = radical_inverse(n, base).unwrap();
-                    let fcell = (x * cells as f64).floor() as usize;
-                    assert_eq!(fcell, cell, "float route base {base} m {m} n {n}");
+                    let width = f64::from(u32::try_from(cells).unwrap());
+                    let low = f64::from(u32::try_from(cell).unwrap()) / width;
+                    let high = f64::from(u32::try_from(cell + 1).unwrap()) / width;
+                    assert!(low <= x && x < high, "float route base {base} m {m} n {n}");
                 }
             }
         }
@@ -1787,7 +1789,7 @@ fn d4_assert_net(bits: &[u64], s: usize, m: u32, t: u32, what: &str) {
                 let mut key = 0_usize;
                 for (x, &d) in p.iter().zip(split.iter()) {
                     if d > 0 {
-                        key = (key << d) | (x >> (64 - d)) as usize;
+                        key = (key << d) | usize::try_from(x >> (64 - d)).unwrap();
                     }
                 }
                 count[key] += 1;
@@ -1813,12 +1815,17 @@ fn d4_assert_net(bits: &[u64], s: usize, m: u32, t: u32, what: &str) {
 }
 
 fn d4_float_bits(x: f64) -> u64 {
-    // Top 53 bits of the fraction are exact in f64; the net test reads at most 8.
-    if x >= 1.0 {
-        u64::MAX
-    } else {
-        (x * 2f64.powi(64)) as u64
+    // Exact binary digits of x in [0, 1): the net test reads at most 8 of the top 16.
+    let (mut v, mut bits) = (x, 0_u64);
+    for _ in 0..16 {
+        v *= 2.0;
+        let digit = v >= 1.0;
+        if digit {
+            v -= 1.0;
+        }
+        bits = (bits << 1) | u64::from(digit);
     }
+    bits << 48
 }
 
 #[test]
@@ -1836,7 +1843,7 @@ fn given_d4_3_grid_when_sobol_variants_checked_then_each_is_a_t_m_s_net() {
                 plain.extend_from_slice(&row);
             }
             d4_assert_net(&plain, s, m, t, "sobol_point_u64");
-            for seed in [0_u64, 1, 0x5eed_d4_03, u64::MAX] {
+            for seed in [0_u64, 1, 0x5eed_d403, u64::MAX] {
                 let (mut owen, mut lms, mut shift) = (Vec::new(), Vec::new(), Vec::new());
                 let mut f = vec![0.0_f64; s];
                 for i in 0..n {
@@ -2008,15 +2015,15 @@ fn given_d4_12_random_sets_when_discrepancies_computed_then_no_negative_beyond_b
             }
         }
         if set % 7 == 0 {
-            points
-                .iter_mut()
-                .for_each(|x| *x = if *x < 0.5 { 0.0 } else { 1.0 });
+            for x in &mut points {
+                *x = if *x < 0.5 { 0.0 } else { 1.0 };
+            }
         }
         let l2: f64 = ricemath_qmc::l2_star_discrepancy_squared(&points, dim).unwrap();
         let cd: f64 = ricemath_qmc::centered_discrepancy_squared(&points, dim).unwrap();
         let wa: f64 = ricemath_qmc::wrap_around_discrepancy_squared(&points, dim).unwrap();
         // Spec: t1 = -(4/3)^s; the rounding bound is k * eps * scale with scale (3/2)^s.
-        let bound = 64.0 * f64::EPSILON * 1.5_f64.powi(dim as i32);
+        let bound = 64.0 * f64::EPSILON * 1.5_f64.powi(i32::try_from(dim).unwrap());
         assert!(l2 >= -bound, "l2_star set {set}: {l2}");
         assert!(cd >= -bound, "centered set {set}: {cd}");
         assert!(wa >= -bound, "wrap_around set {set}: {wa}");
@@ -2030,7 +2037,7 @@ fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold(
         // Closed form for dim 1, g = 1: e2 = w / N^2 (sum of q over a period is 1/N).
         for w in [0.0_f64, 0.25, 1.0, 3.0] {
             let e2: f64 = lattice::lattice_criterion(big_n, &[1], &[w]).unwrap();
-            let want = w / (big_n * big_n) as f64;
+            let want = w / f64::from(u32::try_from(big_n * big_n).unwrap());
             assert!(
                 (e2 - want).abs() <= 1e-12 * want.max(1e-3),
                 "N {big_n} w {w}"
@@ -2038,7 +2045,7 @@ fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold(
         }
         let weights = [1.0_f64, 0.5, 0.25];
         let mut vector = [0_u64; 3];
-        let mut work = vec![0.0_f64; big_n as usize];
+        let mut work = vec![0.0_f64; usize::try_from(big_n).unwrap()];
         let e2 = lattice::cbc_generator(big_n, &weights, &mut vector, &mut work).unwrap();
         assert!(e2 >= 0.0);
         for &g in &vector {
