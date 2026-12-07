@@ -25,3 +25,4 @@ All 180 fresh rows now include X values. Optional mpmath/scipy code paths execut
 All fresh functions have both O and X checks; unavailable package routes are explicit and conditional. Final lint check is running; no more implementation or test scope is being added.
 Final generation remains deterministic after completing all X routes. Focused tests, strict Clippy, Python lint and formatting pass; gate is running the no_std workspace tests.
 No_std gate replay continues through existing test binaries. The final generated table is unchanged by a full regeneration and all of its X columns are populated.
+The gate passed core/default/no_std tests, Rust documentation and microcontroller builds. Go binding checks are in progress; WebAssembly and Perl checks remain in the gate sequence.
