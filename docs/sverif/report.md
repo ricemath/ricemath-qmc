@@ -177,7 +177,7 @@ inside the existing definition before the row is emitted. mpmath and scipy are u
 and upstream-package routes remain explicitly unavailable. No package was downloaded.
 
 `given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold` checks exact bits for points and
-integers, and `k * epsilon(type) * scale` for discrepancies, with the same rule as the shared replay helpers.
+integers, and `k * epsilon(type) * scale` for discrepancies, with the same rule as the shared replay helpers. Factors are the existing per-function/type table maxima; no implementation-derived tolerance is used.
 `given_fresh_table_when_read_then_provenance_and_all_specs_are_present` requires every spec function/type
 and provenance label. `given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap` independently
 reads both protected data directories: integer input indices must be unused (prime indices are checked for
@@ -190,6 +190,6 @@ range ends, competing validation errors, NaN/infinities, signed zero, subnormals
 and the fixed-point cutoff. Errors identify the first field; point dimension failures preserve outputs.
 The 180-call campaign establishes sampled coverage for every function; the older audit's larger sample-count,
 exhaustive property and cross-binding requests remain SKIPPED where not established. Its grade remains B.
-Focused test evidence: 10 tests pass, zero ignored, about 1.7 seconds for the whole binary; both float types run.
+Focused test evidence: 10 tests pass, zero ignored, under three seconds for the whole binary; both float types run.
 
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
