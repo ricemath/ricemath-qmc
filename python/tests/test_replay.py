@@ -197,8 +197,11 @@ def compare_call(row: Row, cache: dict | None = None) -> str | None:
 def call_result(row: Row, function: Callable, output: str) -> tuple:
     """Return the wire outcome of one package call, including expected core failures."""
     try:
-        result = function(*call_arguments(row))
+        arguments = call_arguments(row)
+        saved = [(arg, arg.copy()) for arg in arguments if isinstance(arg, list)]
+        result = function(*arguments)
     except q.QmcError as error:
+        assert all(arg == original for arg, original in saved), "failed call changed inputs"
         actual = (error.status, (), error.name)
     else:
         if output == "fraction":
