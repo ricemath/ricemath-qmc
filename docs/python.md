@@ -20,7 +20,7 @@ Each wheel holds the C library in `pyrmqmc/_lib/`. To build a wheel from the
 checkout (needs Rust, setuptools and wheel):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
 ```
 
 The import finds the library in this order: `RICEMATH_QMC_LIB`, then
