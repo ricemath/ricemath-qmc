@@ -78,6 +78,8 @@ use crate::float::Float;
 ///
 /// - [`crate::korobov_generator`]: a generating vector built from powers.
 /// - [`crate::shifted_lattice_point`]: a shift modulo one.
+///
+/// Both float types are accepted; `f32` keeps fewer bits of each coordinate than `f64`.
 pub fn lattice_point<T: Float>(
     n: u64,
     n_points: u64,
@@ -123,6 +125,8 @@ pub fn lattice_point<T: Float>(
 ///
 /// - [`crate::lattice_point`]: points using the resulting vector.
 /// - [`crate::shifted_lattice_point`]: points with a shift modulo one.
+///
+/// Each entry is in the range `0..n_points`.
 pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), Error> {
     check_n_points(n_points)?;
     let modulus = u128::from(n_points);
@@ -180,6 +184,8 @@ pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), E
 ///
 /// - [`crate::lattice_point`]: the unshifted rule.
 /// - [`crate::korobov_generator`]: integer generating vectors.
+///
+/// Both float types are accepted; `f32` keeps fewer bits of each coordinate than `f64`.
 pub fn shifted_lattice_point<T: Float>(
     n: u64,
     n_points: u64,
@@ -314,6 +320,8 @@ fn shifted_numerator<T: Float>(r: u128, shift: T, n_points: u64) -> u128 {
 ///
 /// - [`crate::lattice_point`]: points using the resulting vector.
 /// - [`crate::korobov_generator`]: a generating vector built from powers.
+///
+/// Each component of `out` is in the range `1..n_points`.
 pub fn cbc_generator<T: Float>(
     n_points: u64,
     weights: &[T],
@@ -421,6 +429,9 @@ fn cbc_q<T: Float>(r: u64, n: u64) -> T {
 ///
 /// - [`cbc_generator`]: construct a vector minimizing this criterion.
 /// - [`lattice_point`]: evaluate points of a lattice rule.
+///
+/// Both float types are accepted; `f32` gives fewer correct digits than `f64`. The accepted
+/// `n_points` range is `2..=2^20`.
 pub fn lattice_criterion<T: Float>(
     n_points: u64,
     generator: &[u64],
@@ -519,6 +530,8 @@ fn cbc_score<T: Float>(n: u64, z: u64, work: &[T], prefix: (&[T], &[u64], usize)
 ///
 /// [`embedded_lattice_point_u64`] returns the exact numerators; [`lattice_point`]
 /// evaluates a fixed lattice rule.
+///
+/// Both float types are accepted; `f32` keeps fewer bits of each coordinate than `f64`.
 pub fn embedded_lattice_point<T: Float>(
     i: u64,
     m_max: u32,
@@ -561,6 +574,8 @@ pub fn embedded_lattice_point<T: Float>(
 /// # See also
 ///
 /// [`embedded_lattice_point`] converts the exact fractions to floats by truncation.
+///
+/// Each numerator is in the range `0..2^m_max`.
 pub fn embedded_lattice_point_u64(
     i: u64,
     m_max: u32,
