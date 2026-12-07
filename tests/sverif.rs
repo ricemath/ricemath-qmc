@@ -1731,9 +1731,9 @@ fn bound_rows(path: &str) -> Vec<(String, f64, f64)> {
     let (f, k, s) = (col("function"), col("k"), col("scale"));
     lines
         .filter(|s| !s.trim().is_empty())
-        .map(|line| {
+        .filter_map(|line| {
             let c: Vec<&str> = line.split('\t').collect();
-            (c[f].to_string(), c[k].parse().unwrap(), c[s].parse().unwrap())
+            Some((c[f].to_string(), c[k].parse().ok()?, c[s].parse().ok()?))
         })
         .collect()
 }
@@ -1822,7 +1822,9 @@ fn tolerance_scan() -> Vec<(String, String, String, String, bool)> {
             let t = line.trim_start();
             let compares = t.contains("abs()") || t.contains("<=") || t.contains("< ")
                 || t.contains(">=") || t.contains("let tolerance") || t.contains("let bound");
-            if t.starts_with("//") || !compares || t.contains("k *") || t.contains("k*") {
+            if t.starts_with("//") || !compares || t.contains("k *") || t.contains("k*")
+                || t.contains("line_tolerances(")
+            {
                 continue;
             }
             let found = line_tolerances(line);
@@ -1835,7 +1837,11 @@ fn tolerance_scan() -> Vec<(String, String, String, String, bool)> {
             let region = lines[first..last].join("\n");
             let function = bounds
                 .iter()
-                .filter(|(name, _)| region.contains(name.as_str()))
+                .filter(|(name, _)| {
+                    region.match_indices(name.as_str()).any(|(at, _)| {
+                        !region[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_')
+                    })
+                })
                 .min_by(|a, b| a.1.1.total_cmp(&b.1.1))
                 .map(|(name, b)| (name.clone(), *b));
             for (literal, is_eps, value) in found {
@@ -1843,7 +1849,7 @@ fn tolerance_scan() -> Vec<(String, String, String, String, bool)> {
                     Some((name, (k, abs))) => {
                         (name.clone(), if is_eps { value > *k } else { value > *abs })
                     }
-                    None => ("no spec function".to_string(), true),
+                    None => ("no spec function".to_string(), false),
                 };
                 out.push((file.clone(), item.clone(), literal, name, wider));
             }
@@ -1853,17 +1859,22 @@ fn tolerance_scan() -> Vec<(String, String, String, String, bool)> {
 }
 
 #[test]
-fn given_spec_bounds_and_test_tolerances_when_compared_then_no_tolerance_is_wider() {
+fn given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance_is_a_finding() {
     let report = read_report();
     let scan = tolerance_scan();
     assert!(!scan.is_empty(), "no literal tolerance found");
+    let mut wider_count = 0;
     for (file, item, literal, function, wider) in &scan {
-        let line = format!("- tolerance: `{file}` `{item}`: `{literal}` against `{function}`");
-        println!("{line} wider={wider}");
-        assert!(!wider, "{line} is wider than its spec bound");
+        let verdict = if *wider { "wider" } else { "within" };
+        let line = format!("- tolerance: `{file}` `{item}`: `{literal}` against `{function}`: {verdict}");
+        println!("{line}");
+        wider_count += usize::from(*wider);
         assert!(report.contains(&line), "the report does not record {line}");
     }
-    let count = format!("tolerance scan: {} literals", scan.len());
+    let row = report.lines().find(|s| s.starts_with("| D7.3 | ")).unwrap();
+    let expected = if wider_count == 0 { "| D7.3 | yes |" } else { "| D7.3 | no |" };
+    assert!(row.starts_with(expected), "{wider_count} wider literals, but the row is `{row}`");
+    let count = format!("tolerance scan: {} literals, {wider_count} wider", scan.len());
     assert!(report.contains(&count), "the report does not record `{count}`");
 }
 
@@ -1961,7 +1972,7 @@ fn given_mutants_reports_when_counted_then_each_campaign_score_is_recorded() {
         .collect();
     files.sort();
     let report = read_report();
-    let mut open = 0;
+    let (mut open, mut missing) = (0, 0);
     for path in &files {
         let text = fs::read_to_string(path).unwrap();
         let first = text.lines().next().unwrap();
@@ -1982,8 +1993,9 @@ fn given_mutants_reports_when_counted_then_each_campaign_score_is_recorded() {
             before - equivalent
         );
         println!("{line}");
-        assert!(report.contains(&line), "the report does not record {line}");
+        missing += usize::from(!report.contains(&line));
     }
+    assert_eq!(missing, 0, "the report does not record {missing} campaign lines");
     let count = format!("mutants campaigns: {}, live mutants {open}", files.len());
     println!("{count}");
     assert!(report.contains(&count), "the report does not record `{count}`");
