@@ -253,3 +253,12 @@ lattice_point(3, 89) = 0.033707865168539325 0.8539325842696629
 radical_inverse(5, 1): code=513 kind=1 position=1 name=invalid_input
 field=base
 ```
+
+## The pyo3 module: the public functions
+
+`pyrmqmc._native_pyo3` (`python/pyo3/src/functions.rs`) has each public function of the ctypes package,
+with the same name, parameter names, order and f64/f32 forms. A slice input goes through the buffer
+protocol: `array.array`, `memoryview`, `bytes` or `bytearray` of native-endian items, or a list. An
+output or work buffer is a length, as in the ctypes layer. Each core call runs without the GIL. An
+error has the class and the status number (kind and C argument position) of the ctypes layer for the
+same call. `python/tests/test_pyo3_api.py` compares the two layers.
