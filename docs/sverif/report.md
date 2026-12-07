@@ -19,7 +19,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D1.4 | yes | src/error.rs has both variants, non_exhaustive, Display and core::error::Error; R reaches both. |
 | D1.5 | SKIPPED | F1: sealed trait and SobolTable constructor inspected; a foreign-implementation compile-fail probe was not run. |
 | D1.6 | yes | S and public module declarations expose the additional lattice, discrepancy, permutation and Sobol APIs. |
-| D1.7 | SKIPPED | F1: crate counterparts exist; installed scipy namespace could not be confirmed. |
+| D1.7 | yes | Recheck 2: `python3 -I` with scipy 1.16.3 lists Halton, Sobol and discrepancy (methods CD, WD, MD, L2-star) in scipy.stats.qmc, and van_der_corput in scipy.stats._qmc; each has a crate function (D1.1). |
 | D1.8 | no | F3: PLAN.md explicitly excludes Latin hypercube; it does not name PoissonDisk. |
 | D1.9 | yes | PLAN.md places MultivariateNormalQMC, MultinomialQMC, QMCEngine, scale, update_discrepancy and geometric_discrepancy in neither list. Upstream namespace confirmation is D1.7. |
 | D1.10 | yes | PLAN.md adjustment 2 and Q8; PROVENANCE.md; src/generated/sobol.rs identifies generated own directions. |
