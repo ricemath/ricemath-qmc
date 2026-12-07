@@ -1832,8 +1832,13 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
     let file = dir.join(format!("{name}.rs"));
     fs::write(&file, source).unwrap();
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
-    std::process::Command::new(rustc)
-        .args([
+    let mut cmd = std::process::Command::new(rustc);
+    // A cross build (`cargo test --target T`) puts the rlib under target/T/; the probe must
+    // compile for T too, or rustc rejects the rlib with E0461.
+    if let Some(triple) = probe_target_triple(&exe) {
+        cmd.arg("--target").arg(triple);
+    }
+    cmd.args([
             "--edition",
             "2021",
             "--crate-type",
