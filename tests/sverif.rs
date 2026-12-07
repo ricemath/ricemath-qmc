@@ -1205,7 +1205,13 @@ fn public_doc_items() -> Vec<DocItem> {
         .filter(|p| p.extension().is_some_and(|x| x == "rs"))
         .collect();
     files.sort();
-    let kinds = ["pub fn ", "pub struct ", "pub enum ", "pub trait ", "pub const "];
+    let kinds = [
+        "pub fn ",
+        "pub struct ",
+        "pub enum ",
+        "pub trait ",
+        "pub const ",
+    ];
     let lib = fs::read_to_string(format!("{root}/src/lib.rs")).unwrap();
     let mut items = Vec::new();
     for path in files {
@@ -1278,7 +1284,14 @@ fn given_doc_scan_rules_when_applied_to_samples_then_they_detect_omissions() {
     assert!(states_source_or_range("Halton (1960) defines it."));
     assert!(states_source_or_range("The result is in [0, 1)."));
     assert!(!states_source_or_range("Uses order (12)."));
-    let lines = ["/// Prose f32.", "/// ```", "/// let x = 1_f32;", "/// ```", "#[must_use]", "pub fn a() {}"];
+    let lines = [
+        "/// Prose f32.",
+        "/// ```",
+        "/// let x = 1_f32;",
+        "/// ```",
+        "#[must_use]",
+        "pub fn a() {}",
+    ];
     assert_eq!(doc_prose(&lines, 5), "Prose f32.");
     let lines = ["/// ```", "/// let x = 1_f32;", "/// ```", "pub fn a() {}"];
     assert!(!states_f32_rule(&doc_prose(&lines, 3)));
@@ -1301,7 +1314,10 @@ fn given_public_items_when_doc_comments_scanned_then_rules_are_stated_or_gaps_re
     for (name, missing) in &gaps {
         println!("- doc gap: `{name}`: {missing}.");
     }
-    assert_eq!(listed, gaps, "the report doc-gap list differs from the scan");
+    assert_eq!(
+        listed, gaps,
+        "the report doc-gap list differs from the scan"
+    );
 }
 
 /// Route-to-test map of every spec: (spec name, route, test file, file exists and names every function).
@@ -1351,10 +1367,16 @@ fn given_spec_validation_entries_when_mapped_then_each_test_file_names_its_funct
     assert!(map.len() >= 99, "only {} validation entries", map.len());
     for (spec, route, test, named) in &map {
         println!("{spec} {route} {test}");
-        assert!(*named, "{spec} route {route}: {test} is missing or does not name the functions");
+        assert!(
+            *named,
+            "{spec} route {route}: {test} is missing or does not name the functions"
+        );
     }
     let count = format!("route-to-test map: {} entries", map.len());
-    assert!(read_report().contains(&count), "the report does not record `{count}`");
+    assert!(
+        read_report().contains(&count),
+        "the report does not record `{count}`"
+    );
 }
 
 #[test]
