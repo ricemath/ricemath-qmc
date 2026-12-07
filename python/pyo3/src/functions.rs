@@ -47,7 +47,7 @@ fn call<V: Send>(
 }
 
 /// An element that can also be read from native-endian bytes (a `bytes` buffer).
-trait Item: Element + Copy + Default + Send + Sync + for<'a> FromPyObject<'a> {
+trait Item: Element + Copy + Default + Send + Sync + for<'a, 'py> FromPyObject<'a, 'py> {
     const SIZE: usize;
     fn from_bytes(chunk: &[u8]) -> Option<Self>;
 }
