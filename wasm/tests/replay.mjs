@@ -29,7 +29,10 @@ function call(type, id, encoded, key) {
   if (status === 0) cache.set(key, got);
   return got;
 }
-for await (const line of createInterface({ input: createReadStream(process.argv[2] ?? "target/wasm/fixture_results.tsv"), crlfDelay: Infinity })) {
+async function replay(path, fresh = false) {
+const samples = new Map();
+let bad = 0;
+for await (const line of createInterface({ input: createReadStream(path), crlfDelay: Infinity })) {
   assert.equal(end, undefined, "data after END");
   if (line.startsWith("END ")) { assert.match(line, /^END \d+$/); end = Number(line.slice(4)); continue; }
   const fields = line.split("\t");
@@ -39,6 +42,14 @@ for await (const line of createInterface({ input: createReadStream(process.argv[
   const id = Number(number);
   assert(Number.isInteger(id) && id >= 0 && id < m.functionNames.length);
   seen.add(id); count++;
+  if (fresh) {
+    if (Number(status)) bad++;
+    else {
+      const key = `${type}:${id}`;
+      if (!samples.has(key)) samples.set(key, new Set());
+      samples.get(key).add(args);
+    }
+  }
   const file = label.split(":")[0];
   if (source !== file) { cache.clear(); source = file; }
   const got = call(type, id, args, `${type}:${id}:${args}`);
@@ -48,6 +59,19 @@ for await (const line of createInterface({ input: createReadStream(process.argv[
 assert.equal(count, end, "row count differs from END");
 assert(count > 0);
 assert.deepEqual([...seen].sort((a, b) => a - b), m.functionNames.map((_, i) => i), "function without a replay line");
+if (fresh) {
+  assert.equal(bad, 20, "ten invalid calls per precision");
+  assert.equal(samples.size, 90);
+  for (const labels of samples.values()) assert.equal(labels.size, 100);
+}
+assert.equal(differences, 0, `${differences} replay differences`);
+console.log(`wasm replay: ${count} ${fresh ? "fresh" : "fixture"} rows with equal bits`);
+}
+await replay(process.argv[2] ?? "target/wasm/fixture_results.tsv");
+if (process.argv[4]) {
+  count = 0; end = undefined; cache.clear(); seen.clear();
+  await replay(process.argv[4], true);
+}
 for (const p of [m.f64, m.f32]) {
   for (const [member, name, args] of [
     ["radicalInverse", "radical_inverse", [17n, 3]],
@@ -55,5 +79,3 @@ for (const p of [m.f64, m.f32]) {
     ["haltonPoints", "halton_points", [7n, 2, 6]],
   ]) assert.deepEqual(p[member](...args), p.call(name, args));
 }
-assert.equal(differences, 0, `${differences} replay differences`);
-console.log(`wasm replay: ${count} fixture rows with equal bits`);
