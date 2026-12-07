@@ -2,9 +2,29 @@
 
 ## Status
 
-The package `python/ricemath_qmc` is not published; there is no wheel.
+The package `python/pyrmqmc` is not published yet. It is planned for PyPI as
+platform wheels named `pyrmqmc`, built by `.github/workflows/wheels.yml`.
 It uses the Python standard library at runtime and loads the C shared library.
 The Rust core and C library remain unpublished. The repository tests use pytest.
+
+## Install
+
+When the wheels are on PyPI, install and import the package:
+
+```sh
+pip install pyrmqmc
+python3 -c 'import pyrmqmc'
+```
+
+Each wheel holds the C library in `pyrmqmc/_lib/`. To build a wheel from the
+checkout (needs Rust, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+```
+
+The import finds the library in this order: `RICEMATH_QMC_LIB`, then
+`pyrmqmc/_lib/` of the installed wheel, then `target/release` of the checkout.
 
 ## Why ctypes
 
@@ -36,8 +56,8 @@ library; a missing file raises `LibraryNotFoundError`.
 
 ## API
 
-Import with `import ricemath_qmc as q`. Pass arguments positionally, in the order
-shown by [the type declarations](../python/ricemath_qmc/__init__.pyi).
+Import with `import pyrmqmc as q`. Pass arguments positionally, in the order
+shown by [the type declarations](../python/pyrmqmc/__init__.pyi).
 Input slices accept numeric sequences. `out` and `work` are element counts,
 not caller buffers. Returned point and batch arrays are Python lists; batches
 are flat, with coordinates of each point adjacent. Integers retain all bits;
