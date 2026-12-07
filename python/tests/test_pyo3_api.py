@@ -12,11 +12,9 @@ import dataclasses
 import importlib
 import inspect
 import itertools
-import os
 import re
-import shutil
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import ModuleType
 
