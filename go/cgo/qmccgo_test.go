@@ -404,14 +404,14 @@ func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([
 		return []uint64{n.Uint64(), new(big.Int).Rsh(n, 64).Uint64(), d.Uint64(), new(big.Int).Rsh(d, 64).Uint64()}, nil
 	}
 	call := freshInvocation[T]{}
-	switch {
-	case id == 0 || id == 9 || id == 1 || id == 2 || id == 5 || id == 3 || id == 7 || id == 4 || id == 6 || id == 8 || id == 18 || id == 19:
+	switch id {
+	case 0, 9, 1, 2, 5, 3, 7, 4, 6, 8, 18, 19:
 		freshArgs0(t, id, wire, &call)
-	case id == 10 || id == 11 || id == 12 || id == 13 || id == 15 || id == 14 || id == 16 || id == 35 || id == 17:
+	case 10, 11, 12, 13, 15, 14, 16, 35, 17:
 		freshArgs1(t, id, wire, &call)
-	case id == 20 || id == 21 || id == 22:
+	case 20, 21, 22:
 		freshArgs2(t, id, wire, &call)
-	case id == 23 || id == 24 || id == 25 || id == 26 || id == 27 || id == 28 || id == 29 || id == 30 || id == 31 || id == 32 || id == 33 || id == 34:
+	case 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34:
 		freshArgs3(t, id, wire, &call)
 
 	default:
