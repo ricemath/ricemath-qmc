@@ -16,5 +16,6 @@ pyrmqmc.egg-info/top_level.txt
 tests/test_example.py
 tests/test_part1.py
 tests/test_part2.py
+tests/test_pyo3_api.py
 tests/test_replay.py
 tests/test_threads.py
