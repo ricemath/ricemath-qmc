@@ -140,20 +140,33 @@ fn given_fresh_binding_inputs_when_native_runs_then_wire_records_are_complete() 
 
 fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count: &mut usize) {
     use ricemath_qmc::{self as q, discrepancy as d, lattice as l, sobol_table::SobolTable};
-    let bits = |values: &[T]| values.iter().map(|v| v.to_f64().to_bits()).collect::<Vec<_>>();
+    let bits = |values: &[T]| {
+        values
+            .iter()
+            .map(|v| v.to_f64().to_bits())
+            .collect::<Vec<_>>()
+    };
     let numeric = |value: u32| f64::from(value).to_bits();
     let mut state = 0x8d26_4bc1_709e_f305_u64;
     for sample in 0..100_u32 {
-        state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         let n = state;
         let seed = state.rotate_left(23);
         let dim = 1 + sample % 4;
         let len = usize::try_from(dim).unwrap();
         let base = [2, 3, 5, 7][usize::try_from(sample % 4).unwrap()];
         let g: Vec<_> = (0..dim).map(|j| u64::from(2 * j + 1)).collect();
-        let weights: Vec<_> = (0..dim).map(|j| T::from_f64(f64::from(j + 1) / 8.0)).collect();
-        let shifts: Vec<_> = (0..dim).map(|j| T::from_f64(f64::from((sample + j) % 16) / 16.0)).collect();
-        let points: Vec<_> = (0..2 * dim).map(|j| T::from_f64(f64::from((sample * 7 + j * 3) % 32) / 32.0)).collect();
+        let weights: Vec<_> = (0..dim)
+            .map(|j| T::from_f64(f64::from(j + 1) / 8.0))
+            .collect();
+        let shifts: Vec<_> = (0..dim)
+            .map(|j| T::from_f64(f64::from((sample + j) % 16) / 16.0))
+            .collect();
+        let points: Vec<_> = (0..2 * dim)
+            .map(|j| T::from_f64(f64::from((sample * 7 + j * 3) % 32) / 32.0))
+            .collect();
         let table = SobolTable::<64>::new(len).unwrap();
         for id in 0..45 {
             let mut out = vec![T::ZERO; len];
@@ -164,65 +177,150 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
                         0 => radical_inverse::<T>(n, base),
                         9 => q::scrambled_radical_inverse::<T>(n, base, seed),
                         _ => q::permuted::permuted_radical_inverse::<T>(n, base, seed),
-                    }.unwrap();
+                    }
+                    .unwrap();
                     let mut args = vec![n, numeric(base)];
-                    if id != 0 { args.push(seed); }
+                    if id != 0 {
+                        args.push(seed);
+                    }
                     (args, bits(&[value]))
                 }
                 1 => (vec![n], bits(&[q::van_der_corput::<T>(n)])),
                 2 => (vec![n], bits(&[unit_from_u64::<T>(n)])),
                 3 => (vec![n, seed], bits(&[q::owen_van_der_corput::<T>(n, seed)])),
-                4 => (vec![numeric(sample * 7)], vec![numeric(q::nth_prime(usize::try_from(sample * 7).unwrap()).unwrap())]),
+                4 => (
+                    vec![numeric(sample * 7)],
+                    vec![numeric(
+                        q::nth_prime(usize::try_from(sample * 7).unwrap()).unwrap(),
+                    )],
+                ),
                 5 => (vec![n], vec![q::mix64(n)]),
                 6 => (vec![seed, numeric(dim)], vec![q::dimension_seed(seed, len)]),
                 7 => (vec![n, seed], vec![q::owen_scramble_u64(n, seed)]),
                 8 | 10..=12 | 18 | 39 | 40 | 42 | 44 => {
                     let args = match id {
-                        8 => { halton_point(n, &mut out).unwrap(); vec![n, numeric(dim)] },
-                        18 => { q::sobol_point(n, &mut out).unwrap(); vec![n, numeric(dim)] },
-                        10 => { q::scrambled_halton_point(n, seed, &mut out).unwrap(); vec![n, seed, numeric(dim)] },
-                        11 => { q::leaped_halton_point(n / 7, 7, &mut out).unwrap(); vec![n / 7, 7, numeric(dim)] },
-                        12 => { q::owen_sobol_point(n, seed, &mut out).unwrap(); vec![n, seed, numeric(dim)] },
-                        39 => { q::permuted::permuted_halton_point(n, seed, &mut out).unwrap(); vec![n, seed, numeric(dim)] },
-                        40 => { q::owen_sobol::digital_shift_sobol_point(n, seed, &mut out).unwrap(); vec![n, seed, numeric(dim)] },
-                        42 => { q::owen_sobol::lms_sobol_point(n, seed, &mut out).unwrap(); vec![n, seed, numeric(dim)] },
-                        _ => { q::sobol::interlaced_sobol_point(n, 2, &mut out).unwrap(); vec![n, numeric(2), numeric(dim)] },
+                        8 => {
+                            halton_point(n, &mut out).unwrap();
+                            vec![n, numeric(dim)]
+                        }
+                        18 => {
+                            q::sobol_point(n, &mut out).unwrap();
+                            vec![n, numeric(dim)]
+                        }
+                        10 => {
+                            q::scrambled_halton_point(n, seed, &mut out).unwrap();
+                            vec![n, seed, numeric(dim)]
+                        }
+                        11 => {
+                            q::leaped_halton_point(n / 7, 7, &mut out).unwrap();
+                            vec![n / 7, 7, numeric(dim)]
+                        }
+                        12 => {
+                            q::owen_sobol_point(n, seed, &mut out).unwrap();
+                            vec![n, seed, numeric(dim)]
+                        }
+                        39 => {
+                            q::permuted::permuted_halton_point(n, seed, &mut out).unwrap();
+                            vec![n, seed, numeric(dim)]
+                        }
+                        40 => {
+                            q::owen_sobol::digital_shift_sobol_point(n, seed, &mut out).unwrap();
+                            vec![n, seed, numeric(dim)]
+                        }
+                        42 => {
+                            q::owen_sobol::lms_sobol_point(n, seed, &mut out).unwrap();
+                            vec![n, seed, numeric(dim)]
+                        }
+                        _ => {
+                            q::sobol::interlaced_sobol_point(n, 2, &mut out).unwrap();
+                            vec![n, numeric(2), numeric(dim)]
+                        }
                     };
                     (args, bits(&out))
                 }
-                13 => { q::hammersley_point(n % 127, 127, &mut out).unwrap(); (vec![n % 127, 127, numeric(dim)], bits(&out)) },
-                14 => { out.resize(len * 2, T::ZERO); q::halton_points(n.saturating_sub(1), len, &mut out).unwrap(); (vec![n.saturating_sub(1), numeric(dim), numeric(dim * 2)], bits(&out)) },
-                15 => { q::korobov_generator(seed, 127, &mut integers).unwrap(); (vec![seed, 127, numeric(dim)], integers) },
+                13 => {
+                    q::hammersley_point(n % 127, 127, &mut out).unwrap();
+                    (vec![n % 127, 127, numeric(dim)], bits(&out))
+                }
+                14 => {
+                    out.resize(len * 2, T::ZERO);
+                    q::halton_points(n.saturating_sub(1), len, &mut out).unwrap();
+                    (
+                        vec![n.saturating_sub(1), numeric(dim), numeric(dim * 2)],
+                        bits(&out),
+                    )
+                }
+                15 => {
+                    q::korobov_generator(seed, 127, &mut integers).unwrap();
+                    (vec![seed, 127, numeric(dim)], integers)
+                }
                 16 | 17 | 35 | 37 => {
                     let mut args = vec![n, 127, numeric(dim)];
-                    if id == 17 { args.push(numeric(dim)); }
+                    if id == 17 {
+                        args.push(numeric(dim));
+                    }
                     args.extend(&g);
                     match id {
                         16 => lattice_point(n, 127, &g, &mut out).unwrap(),
-                        17 => { q::shifted_lattice_point(n, 127, &g, &shifts, &mut out).unwrap(); args.extend(bits(&shifts)); },
-                        35 => { args[0] = n % 128; args[1] = numeric(7); l::embedded_lattice_point(n % 128, 7, &g, &mut out).unwrap(); },
-                        _ => { args[0] = n % 128; args[1] = numeric(7); l::embedded_lattice_point_u64(n % 128, 7, &g, &mut integers).unwrap(); },
+                        17 => {
+                            q::shifted_lattice_point(n, 127, &g, &shifts, &mut out).unwrap();
+                            args.extend(bits(&shifts));
+                        }
+                        35 => {
+                            args[0] = n % 128;
+                            args[1] = numeric(7);
+                            l::embedded_lattice_point(n % 128, 7, &g, &mut out).unwrap();
+                        }
+                        _ => {
+                            args[0] = n % 128;
+                            args[1] = numeric(7);
+                            l::embedded_lattice_point_u64(n % 128, 7, &g, &mut integers).unwrap();
+                        }
                     }
                     (args, if id == 37 { integers } else { bits(&out) })
                 }
                 19 | 20 | 41 | 43 => {
                     let args = match id {
-                        19 => { q::sobol_point_u64(n, &mut integers).unwrap(); vec![n, numeric(dim)] },
-                        20 => { q::sobol::sobol_point_u64_with(&table, n, &mut integers).unwrap(); vec![numeric(dim), n, numeric(dim)] },
-                        41 => { q::owen_sobol::lms_sobol_point_u64(n, seed, &mut integers).unwrap(); vec![n, seed, numeric(dim)] },
-                        _ => { q::sobol::interlaced_sobol_point_u64(n, 2, &mut integers).unwrap(); vec![n, numeric(2), numeric(dim)] },
-                    }; (args, integers)
+                        19 => {
+                            q::sobol_point_u64(n, &mut integers).unwrap();
+                            vec![n, numeric(dim)]
+                        }
+                        20 => {
+                            q::sobol::sobol_point_u64_with(&table, n, &mut integers).unwrap();
+                            vec![numeric(dim), n, numeric(dim)]
+                        }
+                        41 => {
+                            q::owen_sobol::lms_sobol_point_u64(n, seed, &mut integers).unwrap();
+                            vec![n, seed, numeric(dim)]
+                        }
+                        _ => {
+                            q::sobol::interlaced_sobol_point_u64(n, 2, &mut integers).unwrap();
+                            vec![n, numeric(2), numeric(dim)]
+                        }
+                    };
+                    (args, integers)
                 }
                 21 | 22 => {
                     let mut args = vec![numeric(dim), n.saturating_sub(1), numeric(dim)];
-                    if id == 21 { q::sobol::sobol_point_with(&table, n.saturating_sub(1), &mut out).unwrap(); }
-                    else { out.resize(len * 2, T::ZERO); q::sobol::sobol_points_with(&table, n.saturating_sub(1), 2, &mut out).unwrap(); args.push(numeric(dim * 2)); args[2] = numeric(2); }
+                    if id == 21 {
+                        q::sobol::sobol_point_with(&table, n.saturating_sub(1), &mut out).unwrap();
+                    } else {
+                        out.resize(len * 2, T::ZERO);
+                        q::sobol::sobol_points_with(&table, n.saturating_sub(1), 2, &mut out)
+                            .unwrap();
+                        args.push(numeric(dim * 2));
+                        args[2] = numeric(2);
+                    }
                     (args, bits(&out))
                 }
                 23..=32 => {
                     let mut args = vec![numeric(dim)];
-                    if matches!(id, 29 | 30) { args.push(numeric(dim * 2)); }
-                    if matches!(id, 31 | 32) { args[0] = numeric(dim * 2); }
+                    if matches!(id, 29 | 30) {
+                        args.push(numeric(dim * 2));
+                    }
+                    if matches!(id, 31 | 32) {
+                        args[0] = numeric(dim * 2);
+                    }
                     args.extend(bits(&points));
                     let value = match id {
                         23 => q::l2_star_discrepancy_squared(&points, len),
@@ -234,22 +332,62 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
                         29 => d::weighted_l2_star_discrepancy_squared(&points, len, &weights),
                         30 => d::weighted_centered_discrepancy_squared(&points, len, &weights),
                         31 => d::star_discrepancy_1d(&points, &mut vec![T::ZERO; points.len()]),
-                        _ => { args = vec![numeric(u32::try_from(4.min(points.len())).unwrap())]; args.extend(bits(&points[..4.min(points.len())])); d::star_discrepancy_2d(&points[..4.min(points.len())], &mut [T::ZERO; 4]) },
-                    }.unwrap();
-                    if matches!(id, 29 | 30) { args.extend(bits(&weights)); }
+                        _ => {
+                            args = vec![numeric(u32::try_from(4.min(points.len())).unwrap())];
+                            args.extend(bits(&points[..4.min(points.len())]));
+                            d::star_discrepancy_2d(
+                                &points[..4.min(points.len())],
+                                &mut [T::ZERO; 4],
+                            )
+                        }
+                    }
+                    .unwrap();
+                    if matches!(id, 29 | 30) {
+                        args.extend(bits(&weights));
+                    }
                     (args, bits(&[value]))
                 }
                 33 | 34 => {
-                    let mut args = if id == 33 { vec![17, numeric(dim), numeric(17)] } else { vec![17, numeric(dim)] };
-                    let value = if id == 33 { l::cbc_generator(17, &weights, &mut integers, &mut [T::ZERO; 17]).unwrap() }
-                    else { args.extend(&g); l::lattice_criterion(17, &g, &weights).unwrap() };
+                    let mut args = if id == 33 {
+                        vec![17, numeric(dim), numeric(17)]
+                    } else {
+                        vec![17, numeric(dim)]
+                    };
+                    let value = if id == 33 {
+                        l::cbc_generator(17, &weights, &mut integers, &mut [T::ZERO; 17]).unwrap()
+                    } else {
+                        args.extend(&g);
+                        l::lattice_criterion(17, &g, &weights).unwrap()
+                    };
                     args.extend(bits(&weights));
-                    let mut result = if id == 33 { integers } else { vec![] }; result.extend(bits(&[value]));
+                    let mut result = if id == 33 { integers } else { vec![] };
+                    result.extend(bits(&[value]));
                     (args, result)
                 }
-                _ => { let (num, den) = q::radical_inverse_exact(n, base).unwrap(); let mask = u128::from(u64::MAX); (vec![n, numeric(base)], vec![u64::try_from(num & mask).unwrap(), u64::try_from(num >> 64).unwrap(), u64::try_from(den & mask).unwrap(), u64::try_from(den >> 64).unwrap()]) },
+                _ => {
+                    let (num, den) = q::radical_inverse_exact(n, base).unwrap();
+                    let mask = u128::from(u64::MAX);
+                    (
+                        vec![n, numeric(base)],
+                        vec![
+                            u64::try_from(num & mask).unwrap(),
+                            u64::try_from(num >> 64).unwrap(),
+                            u64::try_from(den & mask).unwrap(),
+                            u64::try_from(den >> 64).unwrap(),
+                        ],
+                    )
+                }
             };
-            write_wire(writer, precision, id, &format!("fresh:{sample}"), &args, &result, 0, "-");
+            write_wire(
+                writer,
+                precision,
+                id,
+                &format!("fresh:{sample}"),
+                &args,
+                &result,
+                0,
+                "-",
+            );
             *count += 1;
         }
     }
@@ -266,12 +404,46 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
         (16, vec![7, 17, numeric(2), 1], 770, "generator"),
         (23, vec![numeric(1), f64::NAN.to_bits()], 257, "points"),
     ] {
-        write_wire(writer, precision, id, "fresh:error", &args, &[], status, field);
+        write_wire(
+            writer,
+            precision,
+            id,
+            "fresh:error",
+            &args,
+            &[],
+            status,
+            field,
+        );
         *count += 1;
     }
 }
 
-fn write_wire(writer: &mut impl std::io::Write, precision: &str, id: u32, label: &str, args: &[u64], results: &[u64], status: i32, field: &str) {
-    let encode = |values: &[u64]| if values.is_empty() { "-".to_owned() } else { values.iter().map(|v| format!("{v:016x}")).collect::<Vec<_>>().join(",") };
-    writeln!(writer, "R\t{precision}\t{id}\t{label}\t{}\t{}\t{status}\t{field}", encode(args), encode(results)).unwrap();
+fn write_wire(
+    writer: &mut impl std::io::Write,
+    precision: &str,
+    id: u32,
+    label: &str,
+    args: &[u64],
+    results: &[u64],
+    status: i32,
+    field: &str,
+) {
+    let encode = |values: &[u64]| {
+        if values.is_empty() {
+            "-".to_owned()
+        } else {
+            values
+                .iter()
+                .map(|v| format!("{v:016x}"))
+                .collect::<Vec<_>>()
+                .join(",")
+        }
+    };
+    writeln!(
+        writer,
+        "R\t{precision}\t{id}\t{label}\t{}\t{}\t{status}\t{field}",
+        encode(args),
+        encode(results)
+    )
+    .unwrap();
 }
