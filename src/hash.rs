@@ -14,7 +14,7 @@
 /// mix64(x) = z ^ (z >> 31)
 /// ```
 ///
-/// The function is a bijection of `u64`.
+/// The function is a bijection of `u64`: its domain and range are every `u64` value.
 ///
 /// # Usage
 ///

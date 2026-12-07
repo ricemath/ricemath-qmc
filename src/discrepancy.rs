@@ -493,6 +493,9 @@ pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Resul
 ///
 /// - [`crate::discrepancy::star_discrepancy_2d`]: the two-dimensional star discrepancy.
 /// - [`crate::l2_star_discrepancy_squared`]: the L2 measure for any dimension.
+///
+/// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
+/// digits than `f64`.
 pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, Error> {
     let n = point_count(points, 1)?;
     let work = star_work(work, points.len())?;
@@ -545,6 +548,9 @@ pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
 ///
 /// - [`crate::discrepancy::star_discrepancy_1d`]: the one-dimensional star discrepancy.
 /// - [`crate::l2_star_discrepancy_squared`]: the L2 measure for any dimension.
+///
+/// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
+/// digits than `f64`.
 pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, Error> {
     let n = point_count(points, 2)?;
     let work = star_work(work, points.len())?;
