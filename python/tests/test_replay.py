@@ -196,6 +196,7 @@ def compare_call(row: Row, cache: dict | None = None) -> str | None:
 
 def call_result(row: Row, function: Callable, output: str) -> tuple:
     """Return the wire outcome of one package call, including expected core failures."""
+    saved = []
     try:
         arguments = call_arguments(row)
         saved = [(arg, arg.copy()) for arg in arguments if isinstance(arg, list)]
@@ -280,7 +281,7 @@ def test_fresh_native_agreement() -> None:
             seen.setdefault((row.precision, row.name), set()).add(row.arguments)
     assert len(seen) == 86
     assert all(len(labels) == 100 for labels in seen.values())
-    assert all(not hasattr(q, name) for name in OMITTED)
+    assert all(not hasattr(q, name + suffix) for name in OMITTED for suffix in ("", "_f32"))
     assert bad == 20
 
 
