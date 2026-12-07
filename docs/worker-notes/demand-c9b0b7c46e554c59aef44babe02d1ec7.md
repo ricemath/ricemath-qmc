@@ -24,3 +24,4 @@ Extended X coverage to every fresh call using the available scalar and NumPy def
 All 180 fresh rows now include X values. Optional mpmath/scipy code paths execute and cross-check their values when installed; this environment still records both as unavailable. Final replay is running.
 All fresh functions have both O and X checks; unavailable package routes are explicit and conditional. Final lint check is running; no more implementation or test scope is being added.
 Final generation remains deterministic after completing all X routes. Focused tests, strict Clippy, Python lint and formatting pass; gate is running the no_std workspace tests.
+No_std gate replay continues through existing test binaries. The final generated table is unchanged by a full regeneration and all of its X columns are populated.
