@@ -343,6 +343,9 @@ def mp_route(fn, args):
         return [float(v) for v in values]
 
 
+SP_INDEX_LIMIT = 1 << 31
+
+
 def sp_halton(index, d, count=1):
     qmc = importlib.import_module("scipy.stats.qmc")
     return [float(v) for row in qmc.Halton(d=d, scramble=False).fast_forward(index).random(count) for v in row]
@@ -369,7 +372,8 @@ def sp_route(fn, args):
               "hammersley_point": lambda: [n / a, *sp_halton(n, dim - 1)],
               "halton_points": lambda: sp_halton(n, dim, a)}
     if fn in points:
-        return points[fn]()
+        # scipy's fast_forward does not end at the D3.5 indices 2^32 and above: no sp cell there.
+        return points[fn]() if n * max(a, 1) < SP_INDEX_LIMIT else None
     qmc = importlib.import_module("scipy.stats.qmc")
     pts = [inp[i:i + dim] for i in range(0, len(inp), dim)]
     method = fn.removesuffix("_discrepancy_squared")
@@ -381,7 +385,7 @@ def package_routes(fn, call):
     """Return the mp and sp cells of one call; each is present exactly for its listed functions."""
     mpv, spv = mp_route(fn, call), sp_route(fn, call)
     assert mp is None or (mpv is not None) == (fn in MP_FUNCTIONS), fn
-    assert scipy is None or (spv is not None) == (fn in SP_FUNCTIONS), fn
+    assert scipy is None or (spv is not None) == (fn in SP_FUNCTIONS and call[0] * max(call[1], 1) < SP_INDEX_LIMIT), fn
     return mpv, spv
 
 
