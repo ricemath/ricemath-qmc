@@ -750,6 +750,64 @@ fn prior_cells(
     }
 }
 
+/// Returns the first float input of a fresh row that a prior table holds after rounding to the row
+/// type, or `None`. Every input must be represented in its type, and every input must be fresh.
+fn shared_float_input<'a>(
+    r: &[&'a str],
+    floats: &std::collections::HashSet<(&'a str, u64)>,
+) -> Option<f64> {
+    let column = if r[0].contains("discrepancy") { 6 } else { 7 };
+    r[column]
+        .split(',')
+        .map(|v| v.parse::<f64>().unwrap())
+        .find(|&value| {
+            let rounded = if r[1] == "f32" {
+                <f32 as Float>::from_f64(value).to_f64()
+            } else {
+                value
+            };
+            assert_eq!(
+                rounded.to_bits(),
+                value.to_bits(),
+                "input was not represented: {}",
+                r.join("\t")
+            );
+            floats.contains(&(r[1], rounded.to_bits()))
+        })
+}
+
+#[test]
+fn given_denser_prior_table_when_one_input_of_a_call_is_shared_then_call_is_not_fresh() {
+    use std::collections::HashSet;
+    // The failing row of the denser tables: an f32 L2-star call with many inputs, of which one
+    // input (not the first) is in a prior table. Take that shape from the generated fresh rows.
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
+    let line = text
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .find(|l| {
+            l.starts_with("l2_star_discrepancy_squared\tf32\t")
+                && l.split('\t').nth(6).is_some_and(|c| c.split(',').count() > 2)
+        })
+        .unwrap();
+    let r: Vec<_> = line.split('\t').collect();
+    let values: Vec<f64> = r[6].split(',').map(|v| v.parse().unwrap()).collect();
+    let mut floats = HashSet::new();
+    assert_eq!(shared_float_input(&r, &floats), None);
+    // A denser table that holds one coordinate makes the whole call a prior call.
+    floats.insert(("f32", values[1].to_bits()));
+    assert_eq!(shared_float_input(&r, &floats), Some(values[1]));
+    // The same bits under the other type do not count.
+    let mut other = HashSet::new();
+    other.insert(("f64", values[1].to_bits()));
+    assert_eq!(shared_float_input(&r, &other), None);
+}
+
 #[test]
 fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
     use std::collections::HashSet;
@@ -788,23 +846,7 @@ fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
         } else if r[0].contains("discrepancy")
             || matches!(r[0], "cbc_generator" | "lattice_criterion")
         {
-            let column = if r[0].contains("discrepancy") { 6 } else { 7 };
-            for value in r[column].split(',').map(|v| v.parse::<f64>().unwrap()) {
-                let rounded = if r[1] == "f32" {
-                    <f32 as Float>::from_f64(value).to_f64()
-                } else {
-                    value
-                };
-                assert_eq!(
-                    rounded.to_bits(),
-                    value.to_bits(),
-                    "input was not represented: {line}"
-                );
-                assert!(
-                    !floats.contains(&(r[1], rounded.to_bits())),
-                    "rounded duplicate: {line}"
-                );
-            }
+            assert_eq!(shared_float_input(&r, &floats), None, "rounded duplicate: {line}");
         } else {
             assert!(!indices.contains(r[2]), "old index: {line}");
         }
