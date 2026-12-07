@@ -290,6 +290,14 @@ else
   cargo build --offline --locked $J --release -p ricemath-qmc-capi
   mkdir -p target/perl
   cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/perl/fixture_results.tsv
+  python3 - "$RICEMATH_QMC_FRESH_RESULTS" <<'PY_FRESH_PERL'
+from pathlib import Path
+import sys
+path = Path("target/perl/fixture_results.tsv")
+records = path.read_text().splitlines()[:-1]
+records.extend(Path(sys.argv[1]).read_text().splitlines()[:-1])
+path.write_text("\n".join([*records, f"END {len(records)}", ""]))
+PY_FRESH_PERL
   RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
