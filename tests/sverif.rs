@@ -215,7 +215,7 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
         (8, vec![7, numeric(0)], 513, "out"),
         (8, vec![7, numeric(1001)], 513, "out"),
         (11, vec![7, 0, numeric(1)], 513, "leap"),
-        (13, vec![7, 0, numeric(1)], 513, "n_points"),
+        (9, vec![7, numeric(1), 17], 513, "base"),
         (16, vec![7, 0, numeric(1), 1], 513, "n_points"),
         (16, vec![7, 17, numeric(2), 1], 770, "generator"),
         (23, vec![numeric(1), f64::NAN.to_bits()], 257, "points"),
@@ -516,8 +516,8 @@ fn native_group_5<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64
                 31 => d::star_discrepancy_1d(points, &mut vec![T::ZERO; points.len()]),
                 _ => {
                     args = vec![numeric(u32::try_from(4.min(points.len())).unwrap())];
-                    args.extend(bits(points[..4.min(points.len())]));
-                    d::star_discrepancy_2d(points[..4.min(points.len())], &mut [T::ZERO; 4])
+                    args.extend(bits(&points[..4.min(points.len())]));
+                    d::star_discrepancy_2d(&points[..4.min(points.len())], &mut [T::ZERO; 4])
                 }
             }
             .unwrap();
