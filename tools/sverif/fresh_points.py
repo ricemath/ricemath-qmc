@@ -187,7 +187,7 @@ def package_value(fn, args):
 
 
 def route_bound(fn, kind):
-    return max(int(r["k"]) for r in OLD if r.get("function") == fn and r.get("_kind") == kind and "k" in r)
+    return max(int(r["k"]) for r in OLD if r.get("function") == fn and r.get("_kind") == kind and r.get("k", "").isdigit())
 
 
 def sample_rows(kind, sample, rng):

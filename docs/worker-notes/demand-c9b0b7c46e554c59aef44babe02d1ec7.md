@@ -12,3 +12,4 @@ All ten focused tests passed in 1.73 seconds. Gate started with the documented s
 Gate exposed strict Clippy limits in the new replay dispatcher. Splitting dispatch and boundary groups into smaller functions and replacing unchecked conversions; numerical tests remain unchanged.
 The replay and boundary dispatch now use typed case matrices; all numeric conversions are checked. Regenerated the 180-call table and reran both default and no_std focused suites before the full gate retry.
 Strict focused Clippy now passes. Added the exact radical inverse, prime-index and integer-table/interlacing boundary calls and all special values for star discrepancy; full gate retry is running.
+Tightened tolerance factors to the existing per-function/type reference maxima and require every supported available X column; CBC X vectors are checked coordinate by coordinate. Gate passed lint stages and is executing workspace tests.
