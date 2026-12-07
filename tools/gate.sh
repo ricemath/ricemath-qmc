@@ -82,6 +82,67 @@ for creator in creators:
             ".zenodo.json creator orcid must be empty")
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit("crates.io package: " + message)
+
+
+# Files at the top of the package; the include list of Cargo.toml must not add others.
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
+    "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra data folders of the include list (none: the packed tests read only tests/).
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+try:
+    listed = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    sys.exit("crates.io package: cargo package --list cannot run: " + str(error))
+require(listed.returncode == 0,
+        "cargo package --list failed (exit " + str(listed.returncode) + "): "
+        + listed.stderr.strip())
+paths = [line.strip() for line in listed.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = (path in ALLOWED or path.startswith(FOLDERS)
+               or any(path == extra or path.startswith(extra.rstrip("/") + "/")
+                      for extra in EXTRA))
+    require(allowed, "path not allowed in the package: " + path)
+for path in REQUIRED:
+    require(path in paths, "required path missing from the package: " + path)
+
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+require(size <= LIMIT, "archive of " + str(size) + " bytes is larger than "
+        + str(LIMIT) + " bytes")
+print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -216,6 +277,35 @@ fi
 
 step "Python: public ctypes replay, existing and fresh native records"
 PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" python3 python/tests/test_replay.py
+
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  mkdir -p target/wheels
+  find target/wheels -maxdepth 1 -name 'pyrmqmc-*.whl' -delete
+  CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmqmc-0.1.0-py3-none-*.whl' | sort)
+  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmqmc-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
+  [[ "${WHEELS[0]}" != *-any.whl ]] || fail "the wheel is not a platform wheel: ${WHEELS[0]}"
+  python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'
+import sys
+import zipfile
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+lib = [n for n in names if n.startswith("pyrmqmc/_lib/") and not n.endswith("/")]
+assert lib, f"{sys.argv[1]} holds no pyrmqmc/_lib/ file"
+print("wheel library:", *lib)
+PY_WHEEL
+  rm -rf target/wheel-venv
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    env -u RICEMATH_QMC_LIB -u PYTHONPATH RICEMATH_QMC_RESULTS="$OLDPWD/target/wasm/fixture_results.tsv" \
+      "$OLDPWD/target/wheel-venv/bin/python" "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 if ! command -v node >/dev/null 2>&1; then

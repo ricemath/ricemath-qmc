@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
-import ricemath_qmc as q
+import pyrmqmc as q
 
 ROOT = Path(__file__).resolve().parents[2]
 # These two catalog functions have no public export in the planned Python surface.
