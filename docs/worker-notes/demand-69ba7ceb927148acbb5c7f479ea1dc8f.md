@@ -11,3 +11,4 @@ Then run the sverif test and tools/gate.sh.
   in (0,1) are witnesses) into it, and kept dev's `else if !D35_INDICES.contains` branch.
 - fresh_points.py: kept HEAD's --prior freshness line and added dev's Grids header line.
 - Next: build dense prior tables (gen_fixtures.py --density 10 --out target/dense-fixtures), then regenerate the TSV with --prior.
+- 2026-12-07T21:53:27Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-69ba7ceb927148acbb5c7f479ea1dc8f.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
