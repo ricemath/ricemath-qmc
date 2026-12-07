@@ -19,6 +19,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests/sverif/generated/fresh_points.tsv"
 MASK = (1 << 64) - 1
+# Fresh inputs per function and type: D2.1 prescribes 50; D2.3/4/7/13/16 20; D2.18 to D2.21 10.
+SAMPLES = 50
+# D2.1 bases and the indices near which radical_inverse is sampled.
+D21_BASES = (2, 3, 7, 7919, 65521, 4294967291)
+D21_NEAR = (1 << 32, 1 << 53, MASK)
 
 
 packages = {}
@@ -74,6 +79,8 @@ if np is None:
         return num, base ** EXACT["scramble_digits"](base)
     permuted["exact"] = permutation_exact
 
+# (type, n) already drawn: each fresh row key appears once.
+USED_N = set()
 FLOATS = {"f32": ctypes.c_float, "f64": ctypes.c_double}
 
 
@@ -89,6 +96,14 @@ OLD_INDICES = {r[key] for r in OLD for key in ("n", "i") if key in r}
 OLD_FLOATS = {FLOATS[kind](float(v)).value.hex() for r in OLD for key in ("point", "points", "weights", "shift", "x", "g")
               for v in r.get(key, "").split(",") if v and v != "-"
               for kind in ("f32", "f64") if v not in ("nan", "inf", "-inf")}
+
+
+def fresh_float(kind, rng):
+    """Draw a float of the type that no prior table holds (freshness witness for float inputs)."""
+    while True:
+        value = FLOATS[kind](rng.random()).value
+        if float(value).hex() not in OLD_FLOATS:
+            return value
 
 
 def sequence(fn, args):
@@ -118,7 +133,7 @@ def sequence(fn, args):
             if np is not None:
                 x = [lms["matrix_value"](EXACT["sobol_u64"](n, j), EXACT["dimension_seed"](seed, j)) for j in range(dim)]
         elif fn.startswith("interlaced"):
-            a = sample + 2
+            a = 2 + sample % 3
             ints = [interlace["exact_value"](n, a, j) for j in range(dim)]
             if np is not None:
                 x = interlace["numpy_values"](n, a, dim)
@@ -279,12 +294,13 @@ def package_value(fn, args, seed=0):
 def sample_rows(kind, sample, rng):
     output = []
     n = rng.randrange(1024, 4096) if scipy is not None else rng.randrange(1 << 40, 1 << 50)
-    while str(n) in OLD_INDICES:
+    while str(n) in OLD_INDICES or (kind, n) in USED_N:
         n += 1
-    seed, dim, base = rng.randrange(1 << 64), 3, (3, 7, 251)[sample]
+    USED_N.add((kind, n))
+    seed, dim, base = rng.randrange(1 << 64), 3, (3, 7, 251)[sample % 3]
     g = [rng.randrange(1 << 63, 1 << 64) for _ in range(dim)]
-    weights = [FLOATS[kind](rng.random()).value for _ in range(dim)]
-    shifts = [FLOATS[kind](rng.random()).value for _ in range(dim)]
+    weights = [fresh_float(kind, rng) for _ in range(dim)]
+    shifts = [fresh_float(kind, rng) for _ in range(dim)]
 
     def add(fn, values, **args: object) -> None:
         defaults = {"a": 0, "b": 0, "d": dim, "inp": (), "w": (),
@@ -309,8 +325,7 @@ def sample_rows(kind, sample, rng):
         value = EXACT[fn](n) if fn == "mix64" else EXACT[fn](n, kind)
         add(fn, [value], d=1)
     add("dimension_seed", [EXACT["dimension_seed"](n, dim)], d=dim)
-    prime_index = (127, 389, 733)[sample]
-    add("nth_prime", [EXACT["PRIMES"][prime_index]], d=1, index=prime_index)
+    prescribed_rows(kind, sample, rng, (seed, dim), add)
     add("radical_inverse_exact", list(EXACT["radical_inverse_exact"](n, base)), a=base, d=1)
     for fn in ("radical_inverse", "scrambled_radical_inverse", "permuted_radical_inverse"):
         if fn == "radical_inverse":
@@ -330,11 +345,11 @@ def sample_rows(kind, sample, rng):
                "interlaced_sobol_point", "interlaced_sobol_point_u64"):
         values, a, b, x = sequence(fn, (n, seed, dim, sample, kind))
         add(fn, values, a=a, b=b, x=x)
-    modulus = (97, (1 << 32) + 15, MASK - 58)[sample]
+    modulus = (97, (1 << 32) + 15, MASK - 58)[sample % 3]
     add("lattice_point", EXACT["lattice_point"](n, modulus, g, kind), a=modulus, inp=g)
     add("korobov_generator", EXACT["korobov"](n, modulus, dim), a=modulus)
     add("shifted_lattice_point", EXACT["shifted_lattice_point"](n, modulus, g, shifts, kind), a=modulus, inp=g, w=shifts)
-    m = (1, 32, 63)[sample]
+    m = (1, 32, 63)[sample % 3]
     nums = [(int(f"{n % (1 << m):0{m}b}"[::-1], 2) * v) % (1 << m) for v in g]
     add("embedded_lattice_point_u64", nums, a=m, inp=g)
     add("embedded_lattice_point", [EXACT["truncate"](v, 1 << m, kind) for v in nums], a=m, inp=g)
@@ -342,9 +357,32 @@ def sample_rows(kind, sample, rng):
     return output
 
 
+def prescribed_rows(kind, sample, rng, parameters, add):
+    """Add the rows that bring D2.1, D2.11 and D2.12 to the sizes of docs/sverif/dod.md."""
+    seed, dim = parameters
+    # D2.11 and D2.12 prescribe 100 inputs per type: a second fresh index per sample.
+    m2 = rng.randrange(1 << 50, 1 << 62)
+    while str(m2) in OLD_INDICES:
+        m2 += 1
+    add("mix64", [EXACT["mix64"](m2)], d=1, index=m2)
+    add("dimension_seed", [EXACT["dimension_seed"](m2, dim)], d=dim, index=m2)
+    add("owen_scramble_u64", [EXACT["owen_scramble_u64"](m2, seed)], a=seed, d=1, index=m2)
+    add("owen_van_der_corput", [EXACT["owen_van_der_corput"](m2, seed, kind)], a=seed, d=1, index=m2)
+    # D2.1: the prescribed bases at indices just below 2^32, 2^53 and 2^64 - 1.
+    near = D21_NEAR[sample % 3] - rng.randrange(1, 1 << 20)
+    while str(near) in OLD_INDICES:
+        near -= 1
+    d21_base = D21_BASES[sample % 6]
+    # scipy Sobol stops at 2^30 points, so route X is the float digit recursion here.
+    add("radical_inverse", [EXACT["radical_inverse"](near, d21_base, kind)], a=d21_base, d=1, index=near,
+        x=[float_radical(near, d21_base)])
+    prime_index = PRIME_INDICES[sample]
+    add("nth_prime", [EXACT["PRIMES"][prime_index]], d=1, index=prime_index)
+
+
 def quality_rows(kind, sample, rng, parameters, add):
     g, weights = parameters
-    small_n = (17, 19, 23)[sample]
+    small_n = (17, 19, 23)[sample % 3]
     exact, _products = criterion["evaluate"](small_n, g, list(map(Fraction, weights)))
     add("lattice_criterion", [float(exact)], a=small_n, inp=g, w=weights, k=256, scale=math.prod(1 + v for v in weights))
     vector, errors, near = cbc["exact_cbc"](small_n, list(map(Fraction, weights)))
@@ -353,22 +391,26 @@ def quality_rows(kind, sample, rng, parameters, add):
     assert vector == xvector
     add("cbc_generator", [*vector, float(errors[-1])], a=small_n, w=weights, k=256, scale=math.prod(1 + v for v in weights), x=[*xvector, xerrors[-1]] if np is not None else None)
 
-    pts = [[FLOATS[kind](rng.random()).value for _ in range(2)] for _ in range(sample + 1)]
-    flat = list(chain.from_iterable(pts))
+    # D2.16: sets with n in 1..60 and dim in 1..8 for the four kernel discrepancies.
+    set_n, set_dim = 1 + (sample * 37) % 60, 1 + sample % 8
+    kernel_pts = [[fresh_float(kind, rng) for _ in range(set_dim)] for _ in range(set_n)]
+    kernel_flat = list(chain.from_iterable(kernel_pts))
     for method in ("l2_star", "centered", "wrap_around", "mixture"):
-        value = all_defs["discrepancy_exact"](method, pts)
+        value = all_defs["discrepancy_exact"](method, kernel_pts)
         if mp is not None:
             with mp.workdps(50):
-                measured, _scale = all_defs["discrepancy"](method, pts)
+                measured, _scale = all_defs["discrepancy"](method, kernel_pts)
                 assert abs(measured - mp.mpf(value.numerator) / value.denominator) < mp.mpf("1e-45")
         if scipy is not None:
             qmc = importlib.import_module("scipy.stats.qmc")
             methods = {"l2_star": "L2-star", "centered": "CD", "wrap_around": "WD", "mixture": "MD"}
-            measured = qmc.discrepancy(pts, method=methods[method])
+            measured = qmc.discrepancy(kernel_pts, method=methods[method])
             measured = measured ** 2 if method == "l2_star" else measured
-            assert abs(measured - float(value)) <= 1024 * 2 ** -52 * 4
-        add(method + "_discrepancy_squared", [float(value)], d=2, inp=flat, k=1024, scale=4,
-            x=[float(numpy_discrepancy(method, pts))] if np is not None else None)
+            assert abs(measured - float(value)) <= 1024 * 2 ** -52 * 4 ** set_dim
+        add(method + "_discrepancy_squared", [float(value)], d=set_dim, inp=kernel_flat, k=1024, scale=4 ** set_dim,
+            x=[float(numpy_discrepancy(method, kernel_pts))] if np is not None else None)
+    pts = [[fresh_float(kind, rng) for _ in range(2)] for _ in range(sample % 12 + 1)]
+    flat = list(chain.from_iterable(pts))
     for j, fn in enumerate(("symmetric_discrepancy_squared", "unanchored_discrepancy_squared")):
         value = symmetric["exact"](pts)[j]
         x = [symmetric["mirror"](pts, kind)[j]] if np is not None else None
@@ -385,11 +427,13 @@ def quality_rows(kind, sample, rng, parameters, add):
 
 if __name__ == "__main__":
     rng = random.Random(20261206)
-    output = [row for kind in ("f32", "f64") for sample in range(2)
+    used_primes = {int(r["n"]) for r in OLD if r.get("function") == "nth_prime"}
+    PRIME_INDICES = rng.sample([i for i in range(1000) if i not in used_primes], SAMPLES)
+    output = [row for kind in ("f32", "f64") for sample in range(SAMPLES)
               for row in sample_rows(kind, sample, rng)]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     versions = "; ".join(f'{name}: {p.__version__ if p is not None else "UNAVAILABLE"}' for name, p in (("mpmath", mp), ("numpy", np), ("scipy", scipy)))
-    header = (f"# generator: tools/sverif/fresh_points.py; version: 2; date: {datetime.date.today()}\n"
+    header = (f"# generator: tools/sverif/fresh_points.py; version: 3; date: {datetime.date.today()}\n"
               f"# Python: {platform.python_version()}; {versions}\n"
               "# EXACT: exact integers/Fraction of represented inputs; no crate calls.\n"
               "# X: available NumPy permutation, matrix, interlace, CBC, projection and kernel routes.\n"

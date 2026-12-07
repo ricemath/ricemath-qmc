@@ -25,64 +25,64 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D1.10 | yes | PLAN.md adjustment 2 and Q8; PROVENANCE.md; src/generated/sobol.rs identifies generated own directions. |
 | D1.11 | yes | Literal scan of src for todo!, unimplemented!, unreachable!, panic! and not implemented found no hits; S finds all specs implemented. |
 | D1.12 | yes | src/lib.rs declares every function module public. Extensions remain reachable through module paths. |
-| D2.1 | SKIPPED | F1: fresh 50-input/type campaign unavailable; tests/radical.rs replays existing O/X rows only. |
-| D2.2 | SKIPPED | F1: existing tests/radical.rs O/X replay; no fresh scipy comparison. |
-| D2.3 | SKIPPED | F1: tests/halton.rs covers existing dimension-1000 rows; prescribed fresh O/X campaign unavailable. |
-| D2.4 | SKIPPED | F1: tests/permuted.rs replays existing affine fixtures; no fresh full-table oracle run. |
-| D2.5 | SKIPPED | F1: existing leaped product property is tested in tests/permuted.rs; fresh independent O run unavailable. |
-| D2.6 | SKIPPED | F1: tests/batch.rs replays Hammersley fixtures; additional oracle run unavailable. |
-| D2.7 | SKIPPED | F1: tests/batch.rs has concatenation properties; prescribed 20 fresh pairs not audited separately. |
-| D2.8 | SKIPPED | F1: tests/lattice.rs replays exact large-modulus fixtures; no fresh oracle run. |
-| D2.9 | SKIPPED | F1: tests/lattice.rs and integer fixtures cover Korobov; no additional pow-mod campaign. |
-| D2.10 | SKIPPED | F1: tests/lattice.rs existing exact shifted fixtures; fresh oracle run unavailable. |
-| D2.11 | SKIPPED | F1: tests/hash.rs existing integer replay; no fresh 100-input Python comparison. |
-| D2.12 | SKIPPED | F1: tests/owen.rs existing exact replay and conversion properties; no fresh 100-input oracle. |
-| D2.13 | SKIPPED | F1: tests/sobol.rs exact fixtures; new 20-index, 1000-coordinate oracle comparison unavailable. |
+| D2.1 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 100 radical_inverse rows/type, 50 at bases 2, 3, 7, 7919, 65521, 4294967291 just below 2^32, 2^53, 2^64-1; route O bit equality, X float digit recursion. |
+| D2.2 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 van_der_corput rows/type with n < 2^12, route O bit equality and route X scipy 1.16.3 Sobol d=1 within 2 eps. |
+| D2.3 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them) has 50 fresh halton_point rows/type (dim 3, O and scipy Halton X); coordinates 3..999 stay on the existing tests/halton.rs dimension-1000 replay, not fresh rows. |
+| D2.4 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 scrambled_halton_point rows/type, route O and the full permutation table route. |
+| D2.5 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 leaped_halton_point rows/type (leap 3) against halton_point(3n), O and X. |
+| D2.6 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 hammersley_point rows/type, O and X. |
+| D2.7 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 halton_points rows/type, each row equal to halton_point of the oracle, O and X. |
+| D2.8 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 lattice_point rows/type with N in 97, 2^32+15, 2^64-59 and g in [2^63, 2^64), O bit equality and numpy X. |
+| D2.9 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 korobov_generator rows/type against the integer pow-mod route. |
+| D2.10 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them) has 50 shifted_lattice_point rows/type with random shifts in (0, 1), O and X; shifts near 1 and below 2^-64 are not in the fresh rows (existing tests/lattice.rs only). |
+| D2.11 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 100 mix64 and 100 dimension_seed rows/type against the numpy integer formula. |
+| D2.12 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 100 owen_scramble_u64 and 100 owen_van_der_corput rows/type against the numpy uint64 route. |
+| D2.13 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them) has 50 sobol_point_u64 rows/type (dim 3) against the numpy Gray-code route; coordinates 3..999 for fresh n are not generated. |
 | D2.14 | no | F3: src/sobol.rs documents natural order, explicitly not Gray order; R confirms coordinate zero equals van_der_corput(n). Fresh scipy part also unavailable (F1). |
-| D2.15 | SKIPPED | F1: tests/owen_sobol.rs tests coordinate seeds/composition; fresh independent route S not generated. |
-| D2.16 | SKIPPED | F1: existing four discrepancy replays use O bounds; prescribed 20 fresh sets unavailable. |
-| D2.17 | SKIPPED | F1: scipy unavailable; no fresh 20-set upstream comparison. |
-| D2.18 | SKIPPED | F1: tests/cbc_generator.rs, lattice_criterion.rs, embedded_lattice.rs replay existing oracle files; ten new inputs not generated. |
-| D2.19 | SKIPPED | F1: tests/interlaced_sobol.rs and lms_sobol.rs replay O/X files; no ten-input fresh campaign. |
-| D2.20 | SKIPPED | F1: tests/star_discrepancy.rs, symmetric_unanchored.rs and weighted_discrepancy.rs replay existing references; fresh sets unavailable. |
-| D2.21 | SKIPPED | F1: tests/permuted_halton.rs checks 5037 value rows/type and named errors; no fresh ten-input oracle. |
-| D2.22 | SKIPPED | F1: src/exact.rs implements integer truncation; fresh 1000-point rational inequalities not run for every function. |
-| D3.1 | SKIPPED | F1: module replays cover many boundary errors; complete 33-spec, both-sides matrix not established. |
-| D3.2 | SKIPPED | F1: tests/batch.rs and embedded_lattice.rs check precedence; two competing-invalid calls per spec not established. |
-| D3.3 | SKIPPED | F1: R explicitly tests Halton 0,1,1000,1001 for both types; universal point-function matrix remains unverified. |
+| D2.15 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 owen_sobol_point rows/type against the numpy route S. |
+| D2.16 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 sets/type per discrepancy, n 1..60 and dim 1..8 (all eight dims), mpmath 1.3.0 at 50 digits asserted by the generator; replay within 1024 eps 4^dim. |
+| D2.17 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): scipy 1.16.3 installed at generation; the generator asserts each of the 50 sets/type within 1024 2^-52 4^dim of the exact value (tighter than 1e-9 of the scale). The gate does not rerun scipy. |
+| D2.18 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 rows/type each of cbc_generator, lattice_criterion, embedded_lattice_point and _u64. |
+| D2.19 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 rows/type each of interlaced_sobol_point(_u64), digital_shift_sobol_point and lms_sobol_point(_u64). |
+| D2.20 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 sets/type each of star_discrepancy_1d/2d, symmetric, unanchored, weighted L2-star and weighted centered. |
+| D2.21 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 rows/type each of permuted_radical_inverse and permuted_halton_point against gen_permuted_halton. |
+| D2.22 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): the fresh O rows give at least 50 bit-exact truncations per point function and type; 1000 fresh points per function against the exact fraction are not generated. |
+| D3.1 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): module replays cover many boundary errors; complete 33-spec, both-sides matrix not established. Not in the tests-only fresh campaign of this row. |
+| D3.2 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): tests/batch.rs and embedded_lattice.rs check precedence; two competing-invalid calls per spec not established. Not in the tests-only fresh campaign of this row. |
+| D3.3 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): R explicitly tests Halton 0,1,1000,1001 for both types; universal point-function matrix remains unverified. Not in the tests-only fresh campaign of this row. |
 | D3.4 | yes | R verifies valid radical bases and invalid 0/1; tests/permuted.rs and spec/scrambled_halton.yaml check rejection outside the first 1000 primes. |
-| D3.5 | SKIPPED | F1: R covers the five indices for radical_inverse; not every full-u64 point function against fresh O. |
+| D3.5 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): R given_extreme_indices_when_every_u64_point_function_runs_then_ok_and_routes_agree checks Ok, [0, 1) and cross-route equality at 0, 1, 2^32, 2^53, 2^64-1; route O rows at these indices are not fresh (0 and 1 are prior fixture indices). |
 | D3.6 | yes | R given_range_ends_when_called_then_values_and_error_fields_hold checks f32 predecessor-of-one bits. |
 | D3.7 | no | F3: impossible input premise: u64 index and u32 base give nonzero radical fractions above 2^-96, above both types' subnormal ranges. |
-| D3.8 | SKIPPED | F1: existing lattice fixture coverage includes extreme moduli; the full requested grid was not audited separately. |
-| D3.9 | SKIPPED | F1: tests/lattice.rs covers shifts and validation; complete eight-value/type grid not established. |
-| D3.10 | SKIPPED | F1: replay helpers reject NaN, bounds violations; full special-value grid for every discrepancy not established. |
-| D3.11 | SKIPPED | F1: corners/singletons/equal sets appear in fixtures and closed-form tests; not every closed form independently audited. |
-| D3.12 | SKIPPED | F1: weighted and CBC replay files include errors; full special-weight grid not established for every function. |
-| D3.13 | SKIPPED | F1: weighted_discrepancy spec explicitly permits finite-weight overflow; a complete overflow audit was not run. |
-| D3.14 | SKIPPED | F1: interlacing replay and alpha validation exist; independent polynomial degree/count audit not run. |
+| D3.8 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): existing lattice fixture coverage includes extreme moduli; the full requested grid was not audited separately. Not in the tests-only fresh campaign of this row. |
+| D3.9 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): tests/lattice.rs covers shifts and validation; complete eight-value/type grid not established. Not in the tests-only fresh campaign of this row. |
+| D3.10 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): replay helpers reject NaN, bounds violations; full special-value grid for every discrepancy not established. Not in the tests-only fresh campaign of this row. |
+| D3.11 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): corners/singletons/equal sets appear in fixtures and closed-form tests; not every closed form independently audited. Not in the tests-only fresh campaign of this row. |
+| D3.12 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): weighted and CBC replay files include errors; full special-weight grid not established for every function. Not in the tests-only fresh campaign of this row. |
+| D3.13 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): weighted_discrepancy spec explicitly permits finite-weight overflow; a complete overflow audit was not run. Not in the tests-only fresh campaign of this row. |
+| D3.14 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): interlacing replay and alpha validation exist; independent polynomial degree/count audit not run. Not in the tests-only fresh campaign of this row. |
 | D3.15 | yes | tests/cbc_generator.rs validation_is_atomic_and_boundaries_work; bounds and work-length errors. |
 | D3.16 | yes | tests/embedded_lattice.rs replays errors, checks names/lengths and unchanged outputs for both representations/types. |
 | D3.17 | yes | tests/batch.rs checks ordered validation, index bounds and overflow, preserving outputs. |
 | D3.18 | yes | tests/halton.rs prime replay and prime/sieve properties cover first/last/out-of-range entries. |
 | D3.19 | yes | R reaches both variants through public calls and checks Display includes the input name. |
 | D3.20 | yes | tests/sobol_table.rs validates table capacity/dimension and full-u64 indices through fixture replay. |
-| D4.1 | SKIPPED | F1: existing replays test interval membership; not 1000 fresh points per function/type. |
-| D4.2 | SKIPPED | F1: tests/radical.rs has stratification properties; complete specified base/exponent grid not established. |
-| D4.3 | SKIPPED | F1: Sobol/Owen/LMS tests have net properties; exhaustive specified s/m grid not independently audited. |
+| D4.1 | yes | R given_1000_fresh_points_when_every_point_function_runs_then_coordinates_are_in_unit_interval: 1000 fresh n per type for 26 point functions. |
+| D4.2 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): tests/radical.rs has stratification properties; complete specified base/exponent grid not established. Not in the tests-only fresh campaign of this row. |
+| D4.3 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): Sobol/Owen/LMS tests have net properties; exhaustive specified s/m grid not independently audited. Not in the tests-only fresh campaign of this row. |
 | D4.4 | yes | R given_random_inputs_when_scrambled_then_sample_is_injective checks 65536 mixed inputs; tests/owen.rs scrambled_sequence_is_stratified checks first-power-of-two bins. |
-| D4.5 | SKIPPED | F1: seed reproducibility and dimension composition tests exist; numerical 99-percent threshold not measured. |
+| D4.5 | yes | R given_1000_fresh_inputs_when_seed_changes_then_at_least_99_percent_of_outputs_change: same seed same output; a seed change alters at least 990 of 1000 outputs for five scrambled functions. |
 | D4.6 | yes | R given_fresh_indices_when_sequences_compared_then_first_coordinates_agree checks 1000 indices in natural order. |
-| D4.7 | SKIPPED | F1: tests/lattice.rs periodicity and Fibonacci stratification; requested general coprime distinctness not fully audited. |
-| D4.8 | SKIPPED | F1: tests/lattice.rs zero-shift property exists; 100 fresh modulo-addition inputs not run. |
+| D4.7 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): tests/lattice.rs periodicity and Fibonacci stratification; requested general coprime distinctness not fully audited. Not in the tests-only fresh campaign of this row. |
+| D4.8 | yes | R given_100_fresh_values_when_lattice_shifted_then_zero_shift_and_modulo_addition_hold: shift 0 equals lattice_point; shift k/2^16 equals index n+k modulo 2^16. |
 | D4.9 | yes | tests/permuted.rs product/identity properties include leap one, both types. |
-| D4.10 | SKIPPED | F1: common replay reverses points; selected reflection and wrap-shift tests exist, not exhaustive four-function campaign. |
-| D4.11 | SKIPPED | F1: no new oracle iid-versus-QMC quality campaign. A deterministic sample comparison is not a universal monotonicity guarantee. |
-| D4.12 | SKIPPED | F1: fixtures check nonnegativity within bounds; universal claim is not proved by finite samples. |
+| D4.10 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): common replay reverses points; selected reflection and wrap-shift tests exist, not exhaustive four-function campaign. Not in the tests-only fresh campaign of this row. |
+| D4.11 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): no new oracle iid-versus-QMC quality campaign. A deterministic sample comparison is not a universal monotonicity guarantee. Not in the tests-only fresh campaign of this row. |
+| D4.12 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): fixtures check nonnegativity within bounds; universal claim is not proved by finite samples. Not in the tests-only fresh campaign of this row. |
 | D4.13 | yes | tests/discrepancy.rs l2_star_square_of_the_eight_midpoints_is_one_over_768 checks the rational closed form. |
 | D4.14 | yes | tests/star_discrepancy.rs midpoints_and_single_point plus marginal/geometric replay properties. |
 | D4.15 | no | F3: only unit centered weights recover the unweighted function. Product-weighted L2-star includes subset terms; spec/weighted_discrepancy.yaml defines it explicitly. |
-| D4.16 | SKIPPED | F1: CBC and criterion existing replay/property tests; unrestricted comparative criterion claim not independently audited. |
+| D4.16 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): CBC and criterion existing replay/property tests; unrestricted comparative criterion claim not independently audited. Not in the tests-only fresh campaign of this row. |
 | D4.17 | yes | tests/embedded_lattice.rs properties compares sorted prefixes to lattice rules and fixed-point numerators. |
 | D4.18 | yes | tests/radical.rs and sobol.rs conversion/coordinate-zero properties, exact fixture replay. |
 | D4.19 | yes | tests/batch.rs concatenation and tests/sobol_table.rs random_indices_match_legacy_and_batch. |
@@ -284,5 +284,16 @@ Finding status:
 - F3 — closed for D1.5 to D5.1 as listed in "F3 resolution" (regressions pass in the run above). D1.8 stays an owner definition, not a defect.
 
 Grade: the lowest grade of the open findings is B.
+
+## Fresh campaign sizes (QMC-SVERIF-FIX-R2-2)
+
+Evidence key F: `python3 tools/sverif/fresh_points.py` (version 3; Python 3.14.4, mpmath 1.3.0, numpy 2.3.5,
+scipy 1.16.3) writes 50 fresh samples per type, 2500 oracle-checked rows per type. R replays all of them, and
+`given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them` checks the D2.x minimum counts
+(100 for D2.11/D2.12, 50 for D2.1, 20 for D2.3/D2.4/D2.7/D2.13/D2.16, 10 otherwise), the six D2.1 bases near
+2^32, 2^53 and 2^64-1, and the D2.16 set shapes (n 1..60, all dims 1..8). New R property tests cover D4.1
+(1000 fresh points per point function and type), D4.5 (99-percent seed threshold) and D4.8 (100 fresh values),
+plus the extreme indices of D3.5. Each D2.x, D3.x or D4.x statement that stays SKIPPED is marked
+"Excluded (QMC-SVERIF-FIX-R2-2)" with its reason. No test is ignored. F1 stays open for these exclusions.
 
 SVERIF: B 2026-12-06 37a5d80966fcd4d01d036aba73c0f8eb5ca4430f
