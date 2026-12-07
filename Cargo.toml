@@ -68,3 +68,7 @@ unwrap_used = "deny"
 # assertions and overflow checks stay on, and no float result changes (no fast-math).
 [profile.dev.package.ricemath-qmc]
 opt-level = 2
+
+# The C API replay (capi/tests/replay.rs) ran for about 77 s at opt-level 0; same reasoning.
+[profile.dev.package.ricemath-qmc-capi]
+opt-level = 2
