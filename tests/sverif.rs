@@ -324,6 +324,11 @@ impl<'a, T: Float> FreshCall<'a, T> {
             integer_values = Some(ints.into_iter().map(u128::from).collect());
         }
         if let Some(values) = integer_values {
+            assert_eq!(
+                (r[12], r[13]),
+                ("-", "-"),
+                "package route on integer row {line}"
+            );
             let expected: Vec<u128> = r[8].split(',').map(|v| v.parse().unwrap()).collect();
             assert_eq!(values, expected, "{line}");
             if r[11] != "-" {
@@ -339,7 +344,7 @@ impl<'a, T: Float> FreshCall<'a, T> {
         } else {
             let k: f64 = r[9].parse().unwrap();
             let scale: f64 = r[10].parse().unwrap();
-            for column in [8, 11] {
+            for column in [8, 11, 12, 13] {
                 if r[column] == "-" {
                     continue;
                 }
@@ -388,18 +393,98 @@ fn fresh_replay<T: Float>() {
         "f64"
     };
     let mut count = 0;
+    let mut routed = std::collections::BTreeSet::new();
+    // Scan the whole table for each route mark once, not once per row.
+    let numpy_available = !text.contains("numpy: UNAVAILABLE");
+    let package_routes: Vec<_> = [
+        (12, "mpmath: UNAVAILABLE", MP_FUNCTIONS),
+        (13, "scipy: UNAVAILABLE", SP_FUNCTIONS),
+    ]
+    .into_iter()
+    .filter(|(_, label, _)| !text.contains(label))
+    .collect();
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let r: Vec<_> = line.split('\t').collect();
-        assert_eq!(r.len(), 12);
+        assert_eq!(r.len(), 14);
         if r[1] == kind {
-            if !text.contains("numpy: UNAVAILABLE") {
+            if numpy_available {
                 assert_ne!(r[11], "-", "missing available X: {line}");
+            }
+            for &(column, _, functions) in &package_routes {
+                assert_eq!(
+                    r[column] != "-",
+                    functions.contains(&r[0]),
+                    "package route {column}: {line}"
+                );
+                if r[column] != "-" {
+                    routed.insert((column, r[0]));
+                }
             }
             FreshCall::<T>::new(&r, line).call0().verify();
             count += 1;
         }
     }
     assert_eq!(count, 2500);
+    // Every function of an available package route has at least one routed row of this type.
+    let expected = package_routes
+        .iter()
+        .flat_map(|&(column, _, functions)| functions.iter().map(move |&f| (column, f)))
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(routed, expected);
+}
+
+/// Functions with an mpmath 50-digit route (column `mp`) in the fresh table.
+const MP_FUNCTIONS: &[&str] = &[
+    "unit_from_u64",
+    "van_der_corput",
+    "radical_inverse",
+    "halton_point",
+    "leaped_halton_point",
+    "hammersley_point",
+    "halton_points",
+    "lattice_point",
+    "shifted_lattice_point",
+    "embedded_lattice_point",
+    "lattice_criterion",
+    "l2_star_discrepancy_squared",
+    "centered_discrepancy_squared",
+    "wrap_around_discrepancy_squared",
+    "mixture_discrepancy_squared",
+];
+
+/// Functions with a scipy.stats.qmc route (column `sp`) in the fresh table.
+const SP_FUNCTIONS: &[&str] = &[
+    "van_der_corput",
+    "halton_point",
+    "leaped_halton_point",
+    "hammersley_point",
+    "halton_points",
+    "l2_star_discrepancy_squared",
+    "centered_discrepancy_squared",
+    "wrap_around_discrepancy_squared",
+    "mixture_discrepancy_squared",
+];
+
+#[test]
+fn given_regenerated_table_when_header_read_then_package_versions_present_and_no_route_unavailable()
+{
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
+    let versions = text
+        .lines()
+        .find(|line| line.starts_with("# Python:"))
+        .unwrap();
+    for package in ["mpmath: ", "scipy: "] {
+        let version = versions.split(package).nth(1).unwrap();
+        assert!(
+            version.starts_with(|c: char| c.is_ascii_digit()),
+            "{package}{version}"
+        );
+    }
+    assert!(!text.contains("UNAVAILABLE"));
 }
 
 /// Minimum fresh oracle rows per type that docs/sverif/dod.md prescribes for a function.
