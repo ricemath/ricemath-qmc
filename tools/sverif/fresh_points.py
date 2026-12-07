@@ -10,6 +10,7 @@ import importlib
 import math
 import platform
 import random
+import sys
 import types
 from fractions import Fraction
 from itertools import chain
@@ -95,7 +96,18 @@ for folder in ("fixtures", "data"):
             OLD.extend(dict(zip(lines[0], row, strict=True)) | {"_kind": "f32" if "_f32" in path.stem else "f64"} for row in lines[1:])
 # Conservative indexed input witnesses: reject even unrelated functions' indices.
 OLD_INDICES = {r[key] for r in OLD for key in ("n", "i") if key in r}
-OLD_FLOATS = {FLOATS[kind](float(v)).value.hex() for r in OLD for key in ("point", "points", "weights", "shift", "x", "g")
+# `--prior DIR` (repeatable) adds the inputs of denser oracle tables, for example the output of
+# `gen_fixtures.py --density 10 --out DIR`, so a fresh input is also absent from those tables.
+PRIOR = []
+for position, word in enumerate(sys.argv[1:-1], start=1):
+    if word == "--prior":
+        for path in sorted(Path(sys.argv[position + 1]).glob("*.tsv")):
+            lines = [line.split("\t") for line in path.read_text().splitlines()
+                     if line and not line.startswith("#")]
+            PRIOR.extend(dict(zip(lines[0], row, strict=True)) for row in lines[1:] if lines)
+OLD_INDICES |= {r[key] for r in PRIOR for key in ("n", "i") if key in r}
+OLD_FLOATS = {FLOATS[kind](float(v)).value.hex() for r in (*OLD, *PRIOR)
+              for key in ("point", "points", "weights", "shift", "x", "g")
               for v in r.get(key, "").split(",") if v and v != "-"
               for kind in ("f32", "f64") if v not in ("nan", "inf", "-inf")}
 
@@ -609,7 +621,7 @@ def quality_rows(kind, sample, rng, parameters, add):
 
 if __name__ == "__main__":
     rng = random.Random(20261206)
-    used_primes = {int(r["n"]) for r in OLD if r.get("function") == "nth_prime"}
+    used_primes = {int(r["n"]) for r in (*OLD, *PRIOR) if r.get("function") == "nth_prime"}
     PRIME_INDICES = rng.sample([i for i in range(1000) if i not in used_primes], SAMPLES)
     output = [row for kind in ("f32", "f64") for sample in range(SAMPLES)
               for row in sample_rows(kind, sample, rng)]
@@ -628,7 +640,8 @@ if __name__ == "__main__":
               f"# sp: scipy.stats.qmc unscrambled Halton, one-dimensional Sobol (Gray position) and discrepancy, for {','.join(SP_FUNCTIONS)}.\n"
               "# '-' in x, mp or sp: that package has no route for the function; a missing package is marked in the version line with its reason.\n"
               "# Bounds: O k=0 bit equality; X, mp and sp points <=2*epsilon; otherwise k*epsilon*scale (shared route rule).\n"
-              "# Freshness: unused integer input witness or rounded floating inputs absent from prior tables.\n"
+              "# Freshness: unused integer input witness or rounded floating inputs absent from prior tables"
+              f"{' and from the denser tables given with --prior' if PRIOR else ''}.\n"
               f"# Grids (after the sampled rows): {', '.join(f'{g} x{c}' for g, c in GRIDS)} per type; D3.5 indices and D3.11 corners 0 and 1 are prescribed, not fresh.\n"
               "function\ttype\tn\ta\tb\tdim\tinput\tweights\toracle\tk\tscale\tx\tmp\tsp\n")
     OUT.write_text(header + "\n".join("\t".join(map(str, row)) for row in output) + "\n")
