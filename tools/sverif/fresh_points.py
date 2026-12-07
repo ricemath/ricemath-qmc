@@ -79,6 +79,8 @@ if np is None:
         return num, base ** EXACT["scramble_digits"](base)
     permuted["exact"] = permutation_exact
 
+# (type, n) already drawn: each fresh row key appears once.
+USED_N = set()
 FLOATS = {"f32": ctypes.c_float, "f64": ctypes.c_double}
 
 
@@ -292,8 +294,9 @@ def package_value(fn, args, seed=0):
 def sample_rows(kind, sample, rng):
     output = []
     n = rng.randrange(1024, 4096) if scipy is not None else rng.randrange(1 << 40, 1 << 50)
-    while str(n) in OLD_INDICES:
+    while str(n) in OLD_INDICES or (kind, n) in USED_N:
         n += 1
+    USED_N.add((kind, n))
     seed, dim, base = rng.randrange(1 << 64), 3, (3, 7, 251)[sample % 3]
     g = [rng.randrange(1 << 63, 1 << 64) for _ in range(dim)]
     weights = [fresh_float(kind, rng) for _ in range(dim)]

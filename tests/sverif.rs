@@ -253,7 +253,7 @@ impl<'a, T: Float> FreshCall<'a, T> {
         self
     }
     fn call1(mut self) -> Self {
-        let table = SobolTable::<3>::new(self.dim).unwrap();
+        let table = SobolTable::<3>::new(self.dim.clamp(1, 3)).unwrap();
         calls! { self.r[0];
             "halton_point" => halton_point(self.n, &mut self.out).unwrap();
             "scrambled_halton_point" => { permuted::scrambled_halton_point(self.n, self.a, &mut self.out).unwrap(); };
