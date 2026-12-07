@@ -138,3 +138,112 @@ fn given_fresh_table_when_read_then_provenance_and_all_specs_are_present() {
         }
     }
 }
+
+fn fresh_replay<T: Float>() {
+    use ricemath_qmc::{batch, discrepancy as disc, discrepancy_periodic as periodic, hash, lattice, owen, owen_sobol, permuted, radical, sobol, sobol_table::SobolTable};
+    let text = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv")).unwrap();
+    let kind = if T::MANTISSA_DIGITS == 24 { "f32" } else { "f64" };
+    let mut count = 0;
+    for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
+        let r: Vec<_> = line.split('\t').collect();
+        assert_eq!(r.len(), 12);
+        if r[1] != kind { continue; }
+        count += 1;
+        let n: u64 = r[2].parse().unwrap();
+        let a: u64 = r[3].parse().unwrap();
+        let b: u64 = r[4].parse().unwrap();
+        let dim: usize = r[5].parse().unwrap();
+        let parse = |s: &str| -> Vec<T> { if s == "-" { vec![] } else { s.split(',').map(|v| T::from_f64(v.parse().unwrap())).collect() } };
+        let p = parse(r[6]);
+        let w = parse(r[7]);
+        let g: Vec<u64> = if r[6] == "-" { vec![] } else if matches!(r[0], "lattice_point" | "shifted_lattice_point" | "embedded_lattice_point" | "embedded_lattice_point_u64" | "lattice_criterion") { r[6].split(',').map(|v| v.parse().unwrap()).collect() } else { vec![] };
+        let mut out = vec![T::ZERO; dim];
+        let mut ints = vec![0_u64; dim];
+        let mut integer_values: Option<Vec<u128>> = None;
+        let table = SobolTable::<3>::new(dim).unwrap();
+        match r[0] {
+            "mix64" => integer_values = Some(vec![u128::from(hash::mix64(n))]),
+            "dimension_seed" => integer_values = Some(vec![u128::from(hash::dimension_seed(n, dim))]),
+            "nth_prime" => integer_values = Some(vec![u128::from(ricemath_qmc::nth_prime(n as usize).unwrap())]),
+            "radical_inverse_exact" => { let (num, den) = radical::radical_inverse_exact(n, a as u32).unwrap(); integer_values = Some(vec![num, den]); }
+            "unit_from_u64" => out = vec![radical::unit_from_u64(n)],
+            "van_der_corput" => out = vec![radical::van_der_corput(n)],
+            "radical_inverse" => out = vec![radical::radical_inverse(n, a as u32).unwrap()],
+            "scrambled_radical_inverse" => out = vec![permuted::scrambled_radical_inverse(n, a as u32, b).unwrap()],
+            "permuted_radical_inverse" => out = vec![permuted::permuted_radical_inverse(n, a as u32, b).unwrap()],
+            "owen_scramble_u64" => integer_values = Some(vec![u128::from(owen::owen_scramble_u64(n, a))]),
+            "owen_van_der_corput" => out = vec![owen::owen_van_der_corput(n, a)],
+            "halton_point" => ricemath_qmc::halton_point(n, &mut out).unwrap(),
+            "scrambled_halton_point" => permuted::scrambled_halton_point(n, a, &mut out).unwrap(),
+            "permuted_halton_point" => permuted::permuted_halton_point(n, a, &mut out).unwrap(),
+            "leaped_halton_point" => permuted::leaped_halton_point(n, a, &mut out).unwrap(),
+            "hammersley_point" => batch::hammersley_point(n, a, &mut out).unwrap(),
+            "halton_points" => { out.resize(dim * a as usize, T::ZERO); batch::halton_points(n, dim, &mut out).unwrap(); }
+            "sobol_point" => sobol::sobol_point(n, &mut out).unwrap(),
+            "sobol_point_with" => sobol::sobol_point_with(&table, n, &mut out).unwrap(),
+            "sobol_points_with" => { out.resize(dim * a as usize, T::ZERO); sobol::sobol_points_with(&table, n, a as usize, &mut out).unwrap(); }
+            "sobol_point_u64" => sobol::sobol_point_u64(n, &mut ints).unwrap(),
+            "sobol_point_u64_with" => sobol::sobol_point_u64_with(&table, n, &mut ints).unwrap(),
+            "owen_sobol_point" => owen_sobol::owen_sobol_point(n, a, &mut out).unwrap(),
+            "digital_shift_sobol_point" => owen_sobol::digital_shift_sobol_point(n, a, &mut out).unwrap(),
+            "lms_sobol_point" => owen_sobol::lms_sobol_point(n, a, &mut out).unwrap(),
+            "lms_sobol_point_u64" => owen_sobol::lms_sobol_point_u64(n, a, &mut ints).unwrap(),
+            "interlaced_sobol_point" => sobol::interlaced_sobol_point(n, a as u32, &mut out).unwrap(),
+            "interlaced_sobol_point_u64" => sobol::interlaced_sobol_point_u64(n, a as u32, &mut ints).unwrap(),
+            "lattice_point" => lattice::lattice_point(n, a, &g, &mut out).unwrap(),
+            "shifted_lattice_point" => lattice::shifted_lattice_point(n, a, &g, &w, &mut out).unwrap(),
+            "korobov_generator" => lattice::korobov_generator(n, a, &mut ints).unwrap(),
+            "embedded_lattice_point" => lattice::embedded_lattice_point(n, a as u32, &g, &mut out).unwrap(),
+            "embedded_lattice_point_u64" => lattice::embedded_lattice_point_u64(n, a as u32, &g, &mut ints).unwrap(),
+            "lattice_criterion" => out = vec![lattice::lattice_criterion(a, &g, &w).unwrap()],
+            "cbc_generator" => {
+                let value = lattice::cbc_generator(a, &w, &mut ints, &mut vec![T::ZERO; a as usize]).unwrap();
+                let expected: Vec<_> = r[8].split(',').collect();
+                for (got, want) in ints.iter().zip(&expected) { assert_eq!(*got, want.parse::<u64>().unwrap(), "{line}"); }
+                out = vec![value];
+            }
+            "l2_star_discrepancy_squared" => out = vec![disc::l2_star_discrepancy_squared(&p, dim).unwrap()],
+            "centered_discrepancy_squared" => out = vec![disc::centered_discrepancy_squared(&p, dim).unwrap()],
+            "wrap_around_discrepancy_squared" => out = vec![periodic::wrap_around_discrepancy_squared(&p, dim).unwrap()],
+            "mixture_discrepancy_squared" => out = vec![periodic::mixture_discrepancy_squared(&p, dim).unwrap()],
+            "weighted_l2_star_discrepancy_squared" => out = vec![disc::weighted_l2_star_discrepancy_squared(&p, dim, &w).unwrap()],
+            "weighted_centered_discrepancy_squared" => out = vec![disc::weighted_centered_discrepancy_squared(&p, dim, &w).unwrap()],
+            "symmetric_discrepancy_squared" => out = vec![disc::symmetric_discrepancy_squared(&p, dim).unwrap()],
+            "unanchored_discrepancy_squared" => out = vec![disc::unanchored_discrepancy_squared(&p, dim).unwrap()],
+            "star_discrepancy_1d" => out = vec![disc::star_discrepancy_1d(&p, &mut vec![T::ZERO; p.len()]).unwrap()],
+            "star_discrepancy_2d" => out = vec![disc::star_discrepancy_2d(&p, &mut vec![T::ZERO; p.len()]).unwrap()],
+            name => panic!("unhandled {name}"),
+        }
+        if r[0].contains("point_u64") || r[0] == "korobov_generator" {
+            integer_values = Some(ints.into_iter().map(u128::from).collect());
+        }
+        if let Some(values) = integer_values {
+            let expected: Vec<u128> = r[8].split(',').map(|v| v.parse().unwrap()).collect();
+            assert_eq!(values, expected, "{line}");
+            if r[11] != "-" {
+                assert_eq!(values, r[11].split(',').map(|v| v.parse::<u128>().unwrap()).collect::<Vec<_>>(), "X {line}");
+            }
+        } else {
+            let k: f64 = r[9].parse().unwrap();
+            let scale: f64 = r[10].parse().unwrap();
+            for column in [8, 11] {
+                if r[column] == "-" { continue; }
+                let mut expected: Vec<f64> = r[column].split(',').map(|v| v.parse().unwrap()).collect();
+                if r[0] == "cbc_generator" { expected = vec![*expected.last().unwrap()]; }
+                assert_eq!(out.len(), expected.len());
+                for (got, want) in out.iter().zip(expected) {
+                    if k == 0.0 { assert_eq!(got.to_f64().to_bits(), want.to_bits(), "{column}: {line}"); }
+                    else { assert!((got.to_f64() - want).abs() <= k * T::EPSILON.to_f64() * scale, "{column}: got={got:?} {line}"); }
+                    if k == 0.0 { assert!((0.0..1.0).contains(&got.to_f64())); }
+                }
+            }
+        }
+    }
+    assert_eq!(count, 135);
+}
+
+#[test]
+fn given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold() {
+    fresh_replay::<f32>();
+    fresh_replay::<f64>();
+}
