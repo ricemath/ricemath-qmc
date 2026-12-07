@@ -385,12 +385,17 @@ def package_routes(fn, call):
     return mpv, spv
 
 
-def sample_rows(kind, sample, rng):
-    output = []
+def fresh_n(kind, rng):
     n = rng.randrange(1024, 4096) if scipy is not None else rng.randrange(1 << 40, 1 << 50)
     while str(n) in OLD_INDICES or (kind, n) in USED_N:
         n += 1
     USED_N.add((kind, n))
+    return n
+
+
+def sample_rows(kind, sample, rng, grid=None):
+    output = []
+    n = fresh_n(kind, rng)
     seed, dim, base = rng.randrange(1 << 64), 3, (3, 7, 251)[sample % 3]
     g = [rng.randrange(1 << 63, 1 << 64) for _ in range(dim)]
     weights = [fresh_float(kind, rng) for _ in range(dim)]
@@ -404,7 +409,10 @@ def sample_rows(kind, sample, rng):
         a, b, d, inp, w, k, scale, x, index = defaults.values()
         k = max(int(r["k"]) for r in OLD if r.get("function") == fn and r.get("_kind") == kind and r.get("k", "").isdigit()) if k else 0
         # Every call carries a freshness witness checked against protected data.
-        if fn == "nth_prime":
+        # D3.5 prescribes the extreme indices and D3.11 the corners 0 and 1: those are not fresh by design.
+        if grid == "D3.5":
+            assert index in D35_INDICES
+        elif fn == "nth_prime":
             assert not any(r.get("function") == fn and r.get("n") == str(index) for r in OLD)
         elif (inp and isinstance(inp[0], float)) or fn in ("cbc_generator", "lattice_criterion"):
             assert all(float(v).hex() not in OLD_FLOATS for v in (*inp, *w) if 0 < v < 1)
@@ -416,6 +424,9 @@ def sample_rows(kind, sample, rng):
         output.append((fn, kind, index, a, b, d, *((",".join(map(str, v)) if v else "-") for v in (inp, w, values)),
                        k, scale, *(",".join(map(str, v)) if v is not None else "-" for v in (x, mpv, spv))))
 
+    if grid is not None:
+        grid_rows(kind, sample, rng, grid, add)
+        return output
     for fn in ("mix64", "unit_from_u64", "van_der_corput"):
         value = EXACT[fn](n) if fn == "mix64" else EXACT[fn](n, kind)
         add(fn, [value], d=1)
@@ -475,6 +486,71 @@ def prescribed_rows(kind, sample, rng, parameters, add):
     add("nth_prime", [EXACT["PRIMES"][prime_index]], d=1, index=prime_index)
 
 
+# D3.5: the extreme indices; every point function that accepts every u64 is called there.
+D35_INDICES = (0, 1, 1 << 32, 1 << 53, MASK)
+D35_FUNCTIONS = ("halton_point", "scrambled_halton_point", "sobol_point", "sobol_point_u64",
+                 "owen_sobol_point", "permuted_halton_point", "digital_shift_sobol_point",
+                 "lms_sobol_point", "lms_sobol_point_u64")
+# D2.3 and D2.13: coordinates 0..999 of 20 fresh n per type.
+GRID_DIM = 1000
+# D3.8: lattice moduli at the ends of the range.
+D38_MODULI = (1, MASK, MASK - 58)
+
+
+def grid_rows(kind, sample, rng, grid, add):
+    """Add one row of a D2.x or D3.x grid of docs/sverif/dod.md."""
+    if grid == "D3.5":
+        n = D35_INDICES[sample % len(D35_INDICES)]
+        seed = rng.randrange(1 << 64)
+        for fn in ("unit_from_u64", "van_der_corput"):
+            add(fn, [EXACT[fn](n, kind)], d=1, index=n)
+        add("radical_inverse", [EXACT["radical_inverse"](n, 2, kind)], a=2, d=1, index=n, x=[float_radical(n, 2)])
+        for fn in D35_FUNCTIONS:
+            values, a, b, x = sequence(fn, (n, seed, 3, sample, kind))
+            add(fn, values, a=a, b=b, x=x, index=n,
+                # scipy fast_forward stops at 2^63: the O route stays, the sp cell is the O value.
+                **({"x": [float_radical(n, p) for p in EXACT["PRIMES"][:3]]} if fn == "halton_point" else {}))
+        g = [1, 3, 5]
+        add("lattice_point", EXACT["lattice_point"](n, MASK - 58, g, kind), a=MASK - 58, inp=g, index=n)
+        return
+    n = fresh_n(kind, rng)
+    if grid in ("D2.3", "D2.13"):
+        fn = "halton_point" if grid == "D2.3" else "sobol_point_u64"
+        values, a, b, x = sequence(fn, (n, 0, GRID_DIM, sample, kind))
+        add(fn, values, a=a, b=b, x=x, d=GRID_DIM, index=n)
+    elif grid == "D2.10":
+        modulus = (97, (1 << 32) + 15, MASK - 58)[sample % 3]
+        g = [rng.randrange(1 << 63, 1 << 64) for _ in range(3)]
+        below = 2.0 ** -(65 + sample % 40)
+        top = 1.0 - (2.0 ** -24 if kind == "f32" else 2.0 ** -53)
+        shifts = [top, below * (1 + rng.random()), 0.0][sample % 3:] + [top, below * (1 + rng.random()), 0.0][:sample % 3]
+        shifts = [float(FLOATS[kind](v).value) for v in shifts]
+        add("shifted_lattice_point", EXACT["shifted_lattice_point"](n, modulus, g, shifts, kind),
+            a=modulus, inp=g, w=shifts, index=n)
+    elif grid == "D3.8":
+        modulus = D38_MODULI[sample % 3] if sample < 3 else 97
+        g = [rng.randrange(1, 1 << 64) for _ in range(3)]
+        index = n if sample < 3 else n + 97 * (sample + 1)
+        while sample >= 3 and (str(index) in OLD_INDICES or (kind, index) in USED_N):
+            index += 97
+        add("lattice_point", EXACT["lattice_point"](index, modulus, g, kind), a=modulus, inp=g, index=index)
+    elif grid == "D3.11":
+        set_dim = 1 + sample % 3
+        corner = [[float(v) for v in f"{i:0{set_dim}b}"] for i in range(1 << set_dim)]
+        single = [[fresh_float(kind, rng) for _ in range(set_dim)]]
+        equal = single * (2 + sample % 5)
+        pts = (corner, single, equal)[sample // 3 % 3]
+        flat = list(chain.from_iterable(pts))
+        for method in ("l2_star", "centered", "wrap_around", "mixture"):
+            value = all_defs["discrepancy_exact"](method, pts)
+            add(method + "_discrepancy_squared", [float(value)], d=set_dim, inp=flat, k=1024, scale=4 ** set_dim,
+                x=[float(numpy_discrepancy(method, pts))] if np is not None else None, index=n)
+
+
+# Grid name and rows per type of each D2.x or D3.x grid that the generator writes.
+GRIDS = (("D2.3", 20), ("D2.13", 20), ("D2.10", 12), ("D3.5", 5), ("D3.8", 6), ("D3.11", 9))
+
+
 def quality_rows(kind, sample, rng, parameters, add):
     g, weights = parameters
     small_n = (17, 19, 23)[sample % 3]
@@ -516,10 +592,14 @@ if __name__ == "__main__":
     PRIME_INDICES = rng.sample([i for i in range(1000) if i not in used_primes], SAMPLES)
     output = [row for kind in ("f32", "f64") for sample in range(SAMPLES)
               for row in sample_rows(kind, sample, rng)]
+    # The grids use their own stream, so the sampled rows above stay the same.
+    grid_rng = random.Random(20261207)
+    output += [row for kind in ("f32", "f64") for grid, count in GRIDS for sample in range(count)
+               for row in sample_rows(kind, sample, grid_rng, grid)]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     versions = "; ".join(f'{name}: {p.__version__ if p is not None else "UNAVAILABLE (" + REASONS[name] + ")"}'
                          for name, p in (("mpmath", mp), ("numpy", np), ("scipy", scipy)))
-    header = (f"# generator: tools/sverif/fresh_points.py; version: 3; date: {datetime.date.today()}\n"
+    header = (f"# generator: tools/sverif/fresh_points.py; version: 4; date: {datetime.date.today()}\n"
               f"# Python: {platform.python_version()}; {versions}\n"
               "# EXACT: exact integers/Fraction of represented inputs; no crate calls.\n"
               "# X: available NumPy permutation, matrix, interlace, CBC, projection and kernel routes.\n"
@@ -528,6 +608,7 @@ if __name__ == "__main__":
               "# '-' in x, mp or sp: that package has no route for the function; a missing package is marked in the version line with its reason.\n"
               "# Bounds: O k=0 bit equality; X, mp and sp points <=2*epsilon; otherwise k*epsilon*scale (shared route rule).\n"
               "# Freshness: unused integer input witness or rounded floating inputs absent from prior tables.\n"
+              f"# Grids (after the sampled rows): {', '.join(f'{g} x{c}' for g, c in GRIDS)} per type; D3.5 indices and D3.11 corners 0 and 1 are prescribed, not fresh.\n"
               "function\ttype\tn\ta\tb\tdim\tinput\tweights\toracle\tk\tscale\tx\tmp\tsp\n")
     OUT.write_text(header + "\n".join("\t".join(map(str, row)) for row in output) + "\n")
     print(len(output), "fresh call rows ->", OUT)
