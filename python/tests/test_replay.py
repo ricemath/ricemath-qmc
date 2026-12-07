@@ -104,9 +104,9 @@ def decode_line(line: str, names: list[str]) -> Row:
     return Row(precision, names[index], label, slots(arguments), slots(results), int(status), field)
 
 
-def replay_rows() -> Generator[Row, None, None]:
+def replay_rows(path: str | None = None) -> Generator[Row, None, None]:
     """Read all records and require a final END matching the number of R records."""
-    path = os.environ.get("RICEMATH_QMC_RESULTS")
+    path = path or os.environ.get("RICEMATH_QMC_RESULTS")
     assert path, "RICEMATH_QMC_RESULTS must name the Rust core fixture_results.tsv"
     names = function_names()
     count = 0
@@ -256,3 +256,26 @@ def test_comparison_rejects_changed_expectations() -> None:
     assert compare_call(replace(row, results=changed)) is not None
     assert compare_call(replace(row, status=1)) is not None
     assert compare_call(replace(row, field="changed")) is not None
+
+
+def test_fresh_native_agreement() -> None:
+    """Given 100 fresh inputs, when all exports run, then native bits and fields match."""
+    path = os.environ["RICEMATH_QMC_FRESH_RESULTS"]
+    seen = {}
+    bad = 0
+    for row in replay_rows(path):
+        assert compare_call(row) is None, row
+        if row.status:
+            bad += 1
+        else:
+            seen.setdefault((row.precision, row.name), set()).add(row.label)
+    assert len(seen) == 90
+    assert all(len(labels) == 100 for labels in seen.values())
+    assert bad == 20
+
+
+if __name__ == "__main__":
+    test_fixture_rows_replay()
+    test_every_function_covered()
+    test_comparison_rejects_changed_expectations()
+    test_fresh_native_agreement()

@@ -161,7 +161,7 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
             let (args, result) = match id {
                 0 | 9 | 38 => {
                     let value = match id {
-                        0 => q::radical_inverse::<T>(n, base),
+                        0 => radical_inverse::<T>(n, base),
                         9 => q::scrambled_radical_inverse::<T>(n, base, seed),
                         _ => q::permuted::permuted_radical_inverse::<T>(n, base, seed),
                     }.unwrap();
@@ -170,7 +170,7 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
                     (args, bits(&[value]))
                 }
                 1 => (vec![n], bits(&[q::van_der_corput::<T>(n)])),
-                2 => (vec![n], bits(&[q::unit_from_u64::<T>(n)])),
+                2 => (vec![n], bits(&[unit_from_u64::<T>(n)])),
                 3 => (vec![n, seed], bits(&[q::owen_van_der_corput::<T>(n, seed)])),
                 4 => (vec![numeric(sample * 7)], vec![numeric(q::nth_prime(usize::try_from(sample * 7).unwrap()).unwrap())]),
                 5 => (vec![n], vec![q::mix64(n)]),
@@ -178,7 +178,7 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
                 7 => (vec![n, seed], vec![q::owen_scramble_u64(n, seed)]),
                 8 | 10..=12 | 18 | 39 | 40 | 42 | 44 => {
                     let args = match id {
-                        8 => { q::halton_point(n, &mut out).unwrap(); vec![n, numeric(dim)] },
+                        8 => { halton_point(n, &mut out).unwrap(); vec![n, numeric(dim)] },
                         18 => { q::sobol_point(n, &mut out).unwrap(); vec![n, numeric(dim)] },
                         10 => { q::scrambled_halton_point(n, seed, &mut out).unwrap(); vec![n, seed, numeric(dim)] },
                         11 => { q::leaped_halton_point(n / 7, 7, &mut out).unwrap(); vec![n / 7, 7, numeric(dim)] },
@@ -198,7 +198,7 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
                     if id == 17 { args.push(numeric(dim)); }
                     args.extend(&g);
                     match id {
-                        16 => q::lattice_point(n, 127, &g, &mut out).unwrap(),
+                        16 => lattice_point(n, 127, &g, &mut out).unwrap(),
                         17 => { q::shifted_lattice_point(n, 127, &g, &shifts, &mut out).unwrap(); args.extend(bits(&shifts)); },
                         35 => { args[0] = n % 128; args[1] = numeric(7); l::embedded_lattice_point(n % 128, 7, &g, &mut out).unwrap(); },
                         _ => { args[0] = n % 128; args[1] = numeric(7); l::embedded_lattice_point_u64(n % 128, 7, &g, &mut integers).unwrap(); },
@@ -208,15 +208,15 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
                 19 | 20 | 41 | 43 => {
                     let args = match id {
                         19 => { q::sobol_point_u64(n, &mut integers).unwrap(); vec![n, numeric(dim)] },
-                        20 => { q::sobol_table::sobol_point_u64_with(&table, n, &mut integers).unwrap(); vec![numeric(dim), n, numeric(dim)] },
+                        20 => { q::sobol::sobol_point_u64_with(&table, n, &mut integers).unwrap(); vec![numeric(dim), n, numeric(dim)] },
                         41 => { q::owen_sobol::lms_sobol_point_u64(n, seed, &mut integers).unwrap(); vec![n, seed, numeric(dim)] },
                         _ => { q::sobol::interlaced_sobol_point_u64(n, 2, &mut integers).unwrap(); vec![n, numeric(2), numeric(dim)] },
                     }; (args, integers)
                 }
                 21 | 22 => {
                     let mut args = vec![numeric(dim), n.saturating_sub(1), numeric(dim)];
-                    if id == 21 { q::sobol_table::sobol_point_with(&table, n.saturating_sub(1), &mut out).unwrap(); }
-                    else { out.resize(len * 2, T::ZERO); q::sobol_table::sobol_points_with(&table, n.saturating_sub(1), 2, &mut out).unwrap(); args.push(numeric(dim * 2)); args[2] = numeric(2); }
+                    if id == 21 { q::sobol::sobol_point_with(&table, n.saturating_sub(1), &mut out).unwrap(); }
+                    else { out.resize(len * 2, T::ZERO); q::sobol::sobol_points_with(&table, n.saturating_sub(1), 2, &mut out).unwrap(); args.push(numeric(dim * 2)); args[2] = numeric(2); }
                     (args, bits(&out))
                 }
                 23..=32 => {
@@ -234,7 +234,7 @@ fn fresh_wire<T: Float>(writer: &mut impl std::io::Write, precision: &str, count
                         29 => d::weighted_l2_star_discrepancy_squared(&points, len, &weights),
                         30 => d::weighted_centered_discrepancy_squared(&points, len, &weights),
                         31 => d::star_discrepancy_1d(&points, &mut vec![T::ZERO; points.len()]),
-                        _ => { args = vec![numeric(4)]; args.extend(bits(&points[..4.min(points.len())])); d::star_discrepancy_2d(&points[..4.min(points.len())], &mut [T::ZERO; 4]) },
+                        _ => { args = vec![numeric(u32::try_from(4.min(points.len())).unwrap())]; args.extend(bits(&points[..4.min(points.len())])); d::star_discrepancy_2d(&points[..4.min(points.len())], &mut [T::ZERO; 4]) },
                     }.unwrap();
                     if matches!(id, 29 | 30) { args.extend(bits(&weights)); }
                     (args, bits(&[value]))
