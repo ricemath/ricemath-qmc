@@ -334,7 +334,7 @@ fn native_group_2<T: Float>(id: u32, s: &BindingSample<T>) -> (Vec<u64>, Vec<u64
     let mut out = vec![T::ZERO; usize::try_from(s.dim).unwrap()];
     let mut integers = vec![0; usize::try_from(s.dim).unwrap()];
     native_routes! { id;
-        13 => { q::hammersley_point(n % 127, 127, &mut out).unwrap(); (vec![n % 127, 127, numeric(dim)], bits(&out)) };
+        13 => { q::hammersley_point(n >> 1, 1 << 63, &mut out).unwrap(); (vec![n >> 1, 1 << 63, numeric(dim)], bits(&out)) };
         14 => { out.resize(len * 2, T::ZERO); q::halton_points(n.saturating_sub(1), len, &mut out).unwrap(); ( vec![n.saturating_sub(1), numeric(dim), numeric(dim * 2)], bits(&out), ) };
         15 => { q::korobov_generator(seed, 127, &mut integers).unwrap(); (vec![seed, 127, numeric(dim)], integers) };
         _ => unreachable_selector();
