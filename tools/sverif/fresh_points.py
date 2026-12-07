@@ -443,15 +443,7 @@ def sample_rows(kind, sample, rng, grid=None):
         add(fn, [value], d=1)
     add("dimension_seed", [EXACT["dimension_seed"](n, dim)], d=dim)
     prescribed_rows(kind, sample, rng, (seed, dim), add)
-    add("radical_inverse_exact", list(EXACT["radical_inverse_exact"](n, base)), a=base, d=1)
-    for fn in ("radical_inverse", "scrambled_radical_inverse", "permuted_radical_inverse"):
-        if fn == "radical_inverse":
-            value = EXACT[fn](n, base, kind)
-        elif fn == "scrambled_radical_inverse":
-            value = EXACT[fn](n, base, seed, kind)
-        else:
-            value = EXACT["truncate"](*permuted["exact"](n, base, seed), kind)
-        add(fn, [value], a=base, b=seed, d=1)
+    radical_rows(kind, (n, base, seed), add)
     add("owen_scramble_u64", [EXACT["owen_scramble_u64"](n, seed)], a=seed, d=1)
     add("owen_van_der_corput", [EXACT["owen_van_der_corput"](n, seed, kind)], a=seed, d=1)
     for fn in ("halton_point", "scrambled_halton_point", "leaped_halton_point",
