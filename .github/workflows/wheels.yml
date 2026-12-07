@@ -1,0 +1,68 @@
+name: wheels
+
+# Build the pyrmqmc platform wheels and keep them as an artifact. This workflow has no publish step
+# and uses no secret.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+          - os: macos-13
+            arch: x86_64
+          - os: macos-14
+            arch: arm64
+          - os: windows-2022
+            arch: AMD64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Rust fixture records and fresh records for the replay test
+        shell: bash
+        env:
+          RICEMATH_QMC_FRESH_RESULTS: ${{ github.workspace }}/target/fresh-binding-results.tsv
+        run: |
+          rustup toolchain install stable --profile minimal
+          mkdir -p target/wasm
+          cargo run --locked --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
+          cargo test --locked --workspace
+      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          # One py3-none wheel per platform: build with one Python, test it with that Python.
+          CIBW_BUILD: "cp312-*"
+          CIBW_ARCHS: ${{ matrix.arch }}
+          CIBW_SKIP: "*-manylinux_i686 *-musllinux_i686 *-win32"
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
+            . "$HOME/.cargo/env"
+          CIBW_BEFORE_ALL_MACOS: rustup toolchain install stable --profile minimal
+          CIBW_BEFORE_ALL_WINDOWS: rustup toolchain install stable --profile minimal
+          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH"
+          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0
+          CIBW_TEST_COMMAND: >-
+            python -c "import os, subprocess, sys;
+            env = {k: v for k, v in os.environ.items() if k not in ('RICEMATH_QMC_LIB', 'PYTHONPATH')};
+            env['RICEMATH_QMC_RESULTS'] = os.path.join(r'{project}', 'target', 'wasm', 'fixture_results.tsv');
+            env['RICEMATH_QMC_FRESH_RESULTS'] = os.path.join(r'{project}', 'target', 'fresh-binding-results.tsv');
+            sys.exit(subprocess.call([sys.executable, os.path.join(r'{project}', 'python', 'tests', 'test_replay.py')], env=env))"
+      - uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: pyrmqmc-wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl
