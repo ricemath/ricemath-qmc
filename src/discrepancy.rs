@@ -67,6 +67,9 @@ use crate::float::Float;
 /// ```
 /// # See also
 /// [`weighted_centered_discrepancy_squared`], [`l2_star_discrepancy_squared`].
+///
+/// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
+/// digits than `f64`. Each coordinate must be in the range `[0, 1]`.
 pub fn weighted_l2_star_discrepancy_squared<T: Float>(
     points: &[T],
     dim: usize,
@@ -92,6 +95,9 @@ pub fn weighted_l2_star_discrepancy_squared<T: Float>(
 /// ```
 /// # See also
 /// [`weighted_l2_star_discrepancy_squared`], [`centered_discrepancy_squared`].
+///
+/// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
+/// digits than `f64`. Each coordinate must be in the range `[0, 1]`.
 pub fn weighted_centered_discrepancy_squared<T: Float>(
     points: &[T],
     dim: usize,
@@ -187,6 +193,9 @@ fn weighted_discrepancy<T: Float>(
 ///
 /// - [`unanchored_discrepancy_squared`]: unanchored L2 boxes.
 /// - [`l2_star_discrepancy_squared`]: origin-anchored L2 boxes.
+///
+/// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
+/// digits than `f64`.
 pub fn symmetric_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let count = T::from_u64(point_count(points, dim)? as u64);
     let two = T::from_f64(2.0);
@@ -231,6 +240,9 @@ pub fn symmetric_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Resu
 ///
 /// - [`symmetric_discrepancy_squared`]: symmetric L2 boxes.
 /// - [`l2_star_discrepancy_squared`]: origin-anchored L2 boxes.
+///
+/// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
+/// digits than `f64`.
 pub fn unanchored_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let count = T::from_u64(point_count(points, dim)? as u64);
     let two = T::from_f64(2.0);
