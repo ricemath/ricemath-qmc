@@ -317,11 +317,14 @@ func checkPoint(t *testing.T, r []string, x, y float64, suffix string) {
 }
 
 // Given fresh Rust records, when both cgo precisions run, then every present export agrees.
+//
+//nolint:gocyclo // This test checks the complete wire record contract, including malformed coverage.
 func TestFreshNativeAgreement(t *testing.T) {
 	path := os.Getenv("RICEMATH_QMC_FRESH_RESULTS")
 	if path == "" {
 		t.Fatal("RICEMATH_QMC_FRESH_RESULTS must name the fresh Rust records")
 	}
+	// #nosec G304 -- The test runner supplies the native test artifact path.
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -397,6 +400,7 @@ func wireSlots(t *testing.T, value string) []uint64 {
 	return out
 }
 
+//nolint:gocyclo // Each numbered binding signature needs a distinct wire argument conversion.
 func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([]uint64, error) {
 	t.Helper()
 	// Entries follow the existing numbered wire catalog; missing extension rows stay absent.
@@ -439,7 +443,7 @@ func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([
 	var err error
 	switch id {
 	case 0, 9:
-		args = []any{wire[0], uint32(num(1))}
+		args = []any{wire[0], base(t, uint64(num(1)))}
 		if id == 9 {
 			args = append(args, wire[2])
 		}
@@ -472,7 +476,7 @@ func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([
 		output = make([]T, num(2))
 		args = []any{wire[0], wire[1], wire[3:], output}
 		if id == 35 {
-			args[1] = uint32(num(1))
+			args[1] = base(t, uint64(num(1)))
 		}
 	case 17:
 		output = make([]T, num(2))
@@ -511,7 +515,7 @@ func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([
 		stop := 2 + num(1)
 		args = []any{wire[0], wire[2:stop], values(stop, len(wire))}
 	case 36:
-		n, d, e := RadicalInverseExact(wire[0], uint32(num(1)))
+		n, d, e := RadicalInverseExact(wire[0], base(t, uint64(num(1))))
 		if e != nil {
 			return nil, e
 		}
