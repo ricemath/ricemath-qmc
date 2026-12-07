@@ -381,6 +381,25 @@ fn check_float_route<T: Float>(got: T, want: f64, route: (f64, f64, usize), line
     }
 }
 
+/// The largest scipy engine index that a table row needs (mirror of `sp_index` in the generator).
+fn sp_index(r: &[&str]) -> u128 {
+    let (n, a): (u128, u128) = (r[2].parse().unwrap(), r[3].parse().unwrap());
+    match r[0] {
+        "leaped_halton_point" => n * a,
+        "halton_points" => n + a,
+        _ => n,
+    }
+}
+
+/// D3.5 prescribes these indices; they are not fresh by design.
+const D35_INDICES: [&str; 5] = [
+    "0",
+    "1",
+    "4294967296",
+    "9007199254740992",
+    "18446744073709551615",
+];
+
 fn fresh_replay<T: Float>() {
     let text = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -411,11 +430,10 @@ fn fresh_replay<T: Float>() {
                 assert_ne!(r[11], "-", "missing available X: {line}");
             }
             for &(column, _, functions) in &package_routes {
-                assert_eq!(
-                    r[column] != "-",
-                    functions.contains(&r[0]),
-                    "package route {column}: {line}"
-                );
+                // scipy's engines stop below 2^31: the D3.5 indices above it have no sp cell.
+                let expected =
+                    functions.contains(&r[0]) && (column != 13 || sp_index(&r) < 1 << 31);
+                assert_eq!(r[column] != "-", expected, "package route {column}: {line}");
                 if r[column] != "-" {
                     routed.insert((column, r[0]));
                 }
@@ -800,12 +818,14 @@ fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
                     value.to_bits(),
                     "input was not represented: {line}"
                 );
+                // D3.11 prescribes the corners 0 and 1; only inner values carry the witness.
                 assert!(
-                    !floats.contains(&(r[1], rounded.to_bits())),
+                    !(0.0 < rounded && rounded < 1.0)
+                        || !floats.contains(&(r[1], rounded.to_bits())),
                     "rounded duplicate: {line}"
                 );
             }
-        } else {
+        } else if !D35_INDICES.contains(&r[2]) {
             assert!(!indices.contains(r[2]), "old index: {line}");
         }
     }
