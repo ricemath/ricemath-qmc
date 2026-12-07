@@ -30,10 +30,19 @@ fn values_far_below_half_the_least_f32_subnormal_narrow_to_signed_zero() {
         }
     }
     // The boundary values themselves: 2^-161 exactly and 2^-150 (a tie, even is 0).
-    assert_eq!(<f32 as Float>::from_f64(f64_from_parts(862, 0)).to_bits(), 0);
-    assert_eq!(<f32 as Float>::from_f64(f64_from_parts(873, 0)).to_bits(), 0);
+    assert_eq!(
+        <f32 as Float>::from_f64(f64_from_parts(862, 0)).to_bits(),
+        0
+    );
+    assert_eq!(
+        <f32 as Float>::from_f64(f64_from_parts(873, 0)).to_bits(),
+        0
+    );
     // Just above 2^-150 the nearest f32 is the least subnormal 2^-149.
-    assert_eq!(<f32 as Float>::from_f64(f64_from_parts(873, 1)).to_bits(), 1);
+    assert_eq!(
+        <f32 as Float>::from_f64(f64_from_parts(873, 1)).to_bits(),
+        1
+    );
 }
 
 #[test]
