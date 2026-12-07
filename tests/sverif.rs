@@ -158,10 +158,10 @@ fn given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset
     let points = [0.1_f64, 0.7, 0.4, 0.2, 0.9, 0.55];
     let plain = l2_star_discrepancy_squared(&points, 2).unwrap();
     let weighted = weighted_l2_star_discrepancy_squared(&points, 2, &[1.0, 1.0]).unwrap();
-    assert!((plain - weighted).abs() > 1e-6, "{} {}", plain, weighted);
+    assert!((plain - weighted).abs() > 1e-6, "{plain} {weighted}");
     let c = centered_discrepancy_squared(&points, 2).unwrap();
     let wc = weighted_centered_discrepancy_squared(&points, 2, &[1.0, 1.0]).unwrap();
-    assert!((c - wc).abs() < 1e-12, "{} {}", c, wc);
+    assert!((c - wc).abs() < 1e-12, "{c} {wc}");
 }
 
 #[test]
