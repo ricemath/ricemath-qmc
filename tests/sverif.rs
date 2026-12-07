@@ -374,11 +374,121 @@ fn fresh_replay<T: Float>() {
             }
         }
     }
-    assert_eq!(count, 135);
+    assert_eq!(count, 90);
 }
 
 #[test]
 fn given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold() {
     fresh_replay::<f32>();
     fresh_replay::<f64>();
+}
+
+#[test]
+fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
+    use std::collections::HashSet;
+    let mut indices = HashSet::new();
+    let mut primes = HashSet::new();
+    let mut floats = HashSet::new();
+    for folder in ["fixtures", "data"] {
+        for entry in fs::read_dir(format!("{}/tests/{folder}", env!("CARGO_MANIFEST_DIR"))).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().and_then(|v| v.to_str()) != Some("tsv") { continue; }
+            let text = fs::read_to_string(path).unwrap();
+            let mut lines = text.lines().filter(|l| !l.starts_with('#') && !l.is_empty());
+            let names: Vec<_> = lines.next().unwrap().split('\t').collect();
+            for line in lines {
+                let cells: Vec<_> = line.split('\t').collect();
+                for (name, cell) in names.iter().zip(&cells) {
+                    if matches!(*name, "n" | "i") { indices.insert(cell.to_string()); }
+                    if *name == "n" && cells[0] == "nth_prime" { primes.insert(cell.to_string()); }
+                    if matches!(*name, "point" | "points" | "weights" | "shift" | "x" | "g") {
+                        for value in cell.split(',').filter_map(|v| v.parse::<f64>().ok()) {
+                            floats.insert(("f64", value.to_bits()));
+                            floats.insert(("f32", f64::from(value as f32).to_bits()));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let text = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv")).unwrap();
+    let mut keys = HashSet::new();
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let r: Vec<_> = line.split('\t').collect();
+        assert!(keys.insert(r[..8].join("\t")), "duplicate fresh row {line}");
+        if r[0] == "nth_prime" { assert!(!primes.contains(r[2]), "{line}"); }
+        else if r[0].contains("discrepancy") || matches!(r[0], "cbc_generator" | "lattice_criterion") {
+            let column = if r[0].contains("discrepancy") { 6 } else { 7 };
+            for value in r[column].split(',').map(|v| v.parse::<f64>().unwrap()) {
+                let rounded = if r[1] == "f32" { f64::from(value as f32) } else { value };
+                assert_eq!(rounded.to_bits(), value.to_bits(), "input was not represented: {line}");
+                assert!(!floats.contains(&(r[1], rounded.to_bits())), "rounded duplicate: {line}");
+            }
+        } else { assert!(!indices.contains(r[2]), "old index: {line}"); }
+    }
+}
+
+fn first_error<V: std::fmt::Debug>(result: Result<V, Error>, field: &str) {
+    match result.unwrap_err() {
+        Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => assert_eq!(name, field),
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+fn point_boundaries<T: Float>() {
+    use ricemath_qmc::{batch, owen_sobol as os, permuted as per, sobol, sobol_table::SobolTable};
+    type Point<T> = fn(u64, &mut [T]) -> Result<(), Error>;
+    let functions: [(Point<T>, usize); 12] = [
+        (halton_point, 1000), (|n, o| per::scrambled_halton_point(n, 71, o), 1000),
+        (|n, o| per::leaped_halton_point(n, 1, o), 1000),
+        (|n, o| per::permuted_halton_point(n, 71, o), 54), (sobol::sobol_point, 1000),
+        (|n, o| os::owen_sobol_point(n, 71, o), 1000),
+        (|n, o| os::digital_shift_sobol_point(n, 71, o), 1000),
+        (|n, o| os::lms_sobol_point(n, 71, o), 1000),
+        (|n, o| sobol::interlaced_sobol_point(n, 4, o), 250),
+        (|n, o| batch::hammersley_point(n, u64::MAX, o), 1000),
+        (|n, o| batch::halton_points(n, o.len(), o), 1000),
+        (|n, o| sobol::sobol_point_with(&SobolTable::<1>::new(1).unwrap(), n, o), 1),
+    ];
+    for (function, max) in functions {
+        for dim in [0, max + 1] {
+            let mut out = vec![T::HALF; dim];
+            first_error(function(0, &mut out), if max == 1 { "out" } else if std::ptr::fn_addr_eq(function, functions[10].0) { "dim" } else { "out" });
+            assert!(out.iter().all(|v| *v == T::HALF));
+        }
+        for dim in [1, max] { function(39, &mut vec![T::ZERO; dim]).unwrap(); }
+        for n in [0, 1, (1 << 32) - 1, 1 << 32, (1 << 53) - 1, 1 << 53, u64::MAX - 1] {
+            function(n, &mut [T::ZERO]).unwrap();
+        }
+    }
+    for (function, max) in [(sobol::sobol_point_u64 as fn(u64, &mut [u64]) -> _, 1000), (os::lms_sobol_point_u64, 1000)] {
+        for dim in [0, max + 1] { first_error(function(0, &mut vec![0; dim]), "out"); }
+        for dim in [1, max] { function(u64::MAX, &mut vec![0; dim]).unwrap(); }
+    }
+    for alpha in [0, 5] { first_error(sobol::interlaced_sobol_point::<T>(0, alpha, &mut []), "alpha"); first_error(sobol::interlaced_sobol_point_u64(0, alpha, &mut []), "alpha"); }
+    for alpha in 1..=4 { sobol::interlaced_sobol_point::<T>(u64::MAX, alpha, &mut [T::ZERO]).unwrap(); sobol::interlaced_sobol_point_u64(u64::MAX, alpha, &mut [0]).unwrap(); }
+    first_error(per::leaped_halton_point::<T>(u64::MAX, 0, &mut []), "out");
+    first_error(per::leaped_halton_point::<T>(u64::MAX, 0, &mut [T::HALF]), "leap");
+    first_error(per::leaped_halton_point::<T>(u64::MAX, u64::MAX, &mut [T::HALF]), "n");
+    for base in [0, 1, 4, 7920] { first_error(per::scrambled_radical_inverse::<T>(0, base, 0), "base"); }
+    for base in [0, 1, 4, 257] { first_error(per::permuted_radical_inverse::<T>(0, base, 0), "base"); }
+    for base in [2, 7919] { per::scrambled_radical_inverse::<T>(u64::MAX, base, 0).unwrap(); }
+    for base in [2, 251] { per::permuted_radical_inverse::<T>(u64::MAX, base, 0).unwrap(); }
+    let table = SobolTable::<2>::new(2).unwrap();
+    for dim in [0, 3, 1001] { first_error(SobolTable::<2>::new(dim).map(|_| ()), "dim"); }
+    for count in [0, 1] { sobol::sobol_points_with(&table, u64::MAX, count, &mut vec![T::ZERO; count * 2]).unwrap(); }
+    first_error(sobol::sobol_points_with::<T, 2>(&table, u64::MAX, 2, &mut []), "out");
+    first_error(sobol::sobol_points_with(&table, u64::MAX, 2, &mut [T::HALF; 4]), "start");
+    first_error(sobol::sobol_points_with::<T, 2>(&table, 0, usize::MAX, &mut []), "count");
+    first_error(batch::halton_points::<T>(u64::MAX, 0, &mut []), "dim");
+    first_error(batch::halton_points(u64::MAX, 2, &mut [T::HALF; 3]), "out");
+    first_error(batch::halton_points(u64::MAX, 1, &mut [T::HALF; 2]), "start");
+    first_error(batch::hammersley_point::<T>(0, 0, &mut []), "out");
+    first_error(batch::hammersley_point(0, 0, &mut [T::HALF]), "n_points");
+    first_error(batch::hammersley_point(1, 1, &mut [T::HALF]), "i");
+}
+
+#[test]
+fn given_point_ranges_and_competing_errors_when_called_then_first_fields_hold() {
+    point_boundaries::<f32>(); point_boundaries::<f64>();
 }
