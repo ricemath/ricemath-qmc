@@ -309,8 +309,8 @@ fi
 
 step "Python: pyo3 extension pyrmqmc._native_pyo3 (python/pyo3, outside the root workspace)"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
-ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py
-ruff format --check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py
+ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/test_pyo3_api.py
+ruff format --check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/test_pyo3_api.py
 # The gate is offline: the pyo3 crates (pyo3, memoffset, ...) build only when the local cargo cache already
 # holds them. A missing crate in offline mode is a SKIPPED line, as for a missing target or tool; any other
 # resolution error (a bad manifest, a stale Cargo.lock) still fails the gate.
@@ -325,7 +325,7 @@ elif ! cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml;
   fail "build of python/pyo3"
 elif python3 -c 'import pytest' >/dev/null 2>&1; then
   PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" \
-    python3 -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests
+    python3 -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests python/tests/test_pyo3_api.py
 else
   echo "SKIPPED: pytest is not installed; pyo3 extension tests"
 fi

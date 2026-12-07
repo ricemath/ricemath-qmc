@@ -100,9 +100,7 @@ def native(tmp_path_factory: pytest.TempPathFactory) -> Iterator[ModuleType]:
 
 
 def _params(function: object) -> list[tuple[str, object, object]]:
-    return [
-        (p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()
-    ]
+    return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
 
 
 def _outcome(function: object, args: tuple) -> tuple[str, object]:
@@ -122,7 +120,7 @@ def _outcome(function: object, args: tuple) -> tuple[str, object]:
 
 def _cases(name: str) -> Iterator[tuple[str, dict[str, object]]]:
     """Yield the valid arguments, then each argument with one invalid value."""
-    params = [p for p in inspect.signature(_functions.FUNCTIONS[name]).parameters]
+    params = list(inspect.signature(_functions.FUNCTIONS[name]).parameters)
     good = {p: GOOD.get(p) for p in params}
     yield "good", good
     for p in params:
@@ -186,28 +184,29 @@ def test_buffer_protocol_inputs(native: ModuleType, code: str) -> None:
     points = array.array(code, GOOD["points"])
     shift = array.array(code, GOOD["shift"])
     generator = array.array("Q", GOOD["generator"])
+    buffers = {"points": points, "shift": shift, "weights": shift, "generator": generator}
+    # The arguments of each call; a buffer is named and given in each form below.
     calls = {
-        "l2_star_discrepancy_squared": lambda p, g, s: (p, 2),
-        "star_discrepancy_1d": lambda p, g, s: (p, 4),
-        "weighted_centered_discrepancy_squared": lambda p, g, s: (p, 2, s),
-        "shifted_lattice_point": lambda p, g, s: (3, 8, g, s, 2),
-        "lattice_criterion": lambda p, g, s: (8, g, s),
+        "l2_star_discrepancy_squared": ("points", 2),
+        "star_discrepancy_1d": ("points", 4),
+        "weighted_centered_discrepancy_squared": ("points", 2, "weights"),
+        "shifted_lattice_point": (3, 8, "generator", "shift", 2),
+        "lattice_criterion": (8, "generator", "weights"),
     }
-    for name, make in calls.items():
-        expected = getattr(pyrmqmc, name + suffix)(
-            *make(list(points), list(generator), list(shift))
-        )
-        forms = (
-            lambda b: b,
-            lambda b: b.tobytes(),
-            lambda b: memoryview(b),
-            lambda b: memoryview(b.tobytes()),
-            lambda b: bytearray(b.tobytes()),
-        )
+    forms = (
+        lambda b: b,
+        lambda b: b.tobytes(),
+        memoryview,
+        lambda b: memoryview(b.tobytes()),
+        lambda b: bytearray(b.tobytes()),
+    )
+    for name, spec in calls.items():
+        plain = [list(buffers[a]) if isinstance(a, str) else a for a in spec]
+        expected = getattr(pyrmqmc, name + suffix)(*plain)
         for form in forms:
-            args = make(form(points), form(generator), form(shift))
+            args = [form(buffers[a]) if isinstance(a, str) else a for a in spec]
             assert getattr(native, name + suffix)(*args) == expected, (name, form)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="multiple of the item size"):
         native.l2_star_discrepancy_squared(b"\0" * 7, 1)
 
 
@@ -216,10 +215,10 @@ def test_no_unsafe_and_no_numpy() -> None:
     for path in sorted((PACKAGE / "src").glob("*.rs")):
         assert re.search(r"\bunsafe\b", path.read_text(encoding="utf-8")) is None, path
     manifest = (PACKAGE / "Cargo.toml").read_text(encoding="utf-8")
-    assert re.search(r"^\s*numpy\s*=", manifest, re.M) is None
+    assert re.search(r"^\s*numpy\s*=", manifest, re.MULTILINE) is None
 
 
 def test_cases_cover_every_parameter() -> None:
     """Every parameter name of the ctypes table has a valid value here (or is a table)."""
-    names = set(itertools.chain.from_iterable(_functions._TABLE.values()))
+    names = set(itertools.chain.from_iterable(_functions._TABLE.values()  # noqa: SLF001))
     assert names - set(GOOD) == {"table"}

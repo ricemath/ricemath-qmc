@@ -514,89 +514,101 @@ embedded!(
     lattice::embedded_lattice_point_u64
 );
 
+/// Add the class `SobolTable` and the functions of radical to `sobol`.
+fn register_points(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_class::<SobolTable>()?;
+    m.add_function(wrap_pyfunction!(radical_inverse, m)?)?;
+    m.add_function(wrap_pyfunction!(radical_inverse_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(van_der_corput, m)?)?;
+    m.add_function(wrap_pyfunction!(van_der_corput_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(unit_from_u64, m)?)?;
+    m.add_function(wrap_pyfunction!(unit_from_u64_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(radical_inverse_exact, m)?)?;
+    m.add_function(wrap_pyfunction!(nth_prime, m)?)?;
+    m.add_function(wrap_pyfunction!(halton_point, m)?)?;
+    m.add_function(wrap_pyfunction!(halton_point_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(mix64, m)?)?;
+    m.add_function(wrap_pyfunction!(dimension_seed, m)?)?;
+    m.add_function(wrap_pyfunction!(owen_van_der_corput, m)?)?;
+    m.add_function(wrap_pyfunction!(owen_van_der_corput_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(owen_scramble_u64, m)?)?;
+    m.add_function(wrap_pyfunction!(scrambled_radical_inverse, m)?)?;
+    m.add_function(wrap_pyfunction!(scrambled_radical_inverse_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(scrambled_halton_point, m)?)?;
+    m.add_function(wrap_pyfunction!(scrambled_halton_point_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(leaped_halton_point, m)?)?;
+    m.add_function(wrap_pyfunction!(leaped_halton_point_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(permuted_radical_inverse, m)?)?;
+    m.add_function(wrap_pyfunction!(permuted_radical_inverse_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(permuted_halton_point, m)?)?;
+    m.add_function(wrap_pyfunction!(permuted_halton_point_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(owen_sobol_point, m)?)?;
+    m.add_function(wrap_pyfunction!(owen_sobol_point_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(digital_shift_sobol_point, m)?)?;
+    m.add_function(wrap_pyfunction!(digital_shift_sobol_point_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(lms_sobol_point_u64, m)?)?;
+    m.add_function(wrap_pyfunction!(lms_sobol_point, m)?)?;
+    m.add_function(wrap_pyfunction!(lms_sobol_point_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(sobol_point_u64, m)?)?;
+    m.add_function(wrap_pyfunction!(sobol_point, m)?)?;
+    m.add_function(wrap_pyfunction!(sobol_point_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(interlaced_sobol_point_u64, m)?)?;
+    m.add_function(wrap_pyfunction!(interlaced_sobol_point, m)?)?;
+    m.add_function(wrap_pyfunction!(interlaced_sobol_point_f32, m)?)?;
+    Ok(())
+}
+
+/// Add the functions of `sobol_table` to lattice.
+fn register_rest(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(sobol_table_init, m)?)?;
+    m.add_function(wrap_pyfunction!(sobol_point_u64_with, m)?)?;
+    m.add_function(wrap_pyfunction!(sobol_point_with, m)?)?;
+    m.add_function(wrap_pyfunction!(sobol_point_with_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(sobol_points_with, m)?)?;
+    m.add_function(wrap_pyfunction!(sobol_points_with_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(weighted_l2_star_discrepancy_squared, m)?)?;
+    m.add_function(wrap_pyfunction!(
+        weighted_l2_star_discrepancy_squared_f32,
+        m
+    )?)?;
+    m.add_function(wrap_pyfunction!(weighted_centered_discrepancy_squared, m)?)?;
+    m.add_function(wrap_pyfunction!(
+        weighted_centered_discrepancy_squared_f32,
+        m
+    )?)?;
+    m.add_function(wrap_pyfunction!(symmetric_discrepancy_squared, m)?)?;
+    m.add_function(wrap_pyfunction!(symmetric_discrepancy_squared_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(unanchored_discrepancy_squared, m)?)?;
+    m.add_function(wrap_pyfunction!(unanchored_discrepancy_squared_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(l2_star_discrepancy_squared, m)?)?;
+    m.add_function(wrap_pyfunction!(l2_star_discrepancy_squared_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(centered_discrepancy_squared, m)?)?;
+    m.add_function(wrap_pyfunction!(centered_discrepancy_squared_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(star_discrepancy_1d, m)?)?;
+    m.add_function(wrap_pyfunction!(star_discrepancy_1d_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(star_discrepancy_2d, m)?)?;
+    m.add_function(wrap_pyfunction!(star_discrepancy_2d_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(wrap_around_discrepancy_squared, m)?)?;
+    m.add_function(wrap_pyfunction!(wrap_around_discrepancy_squared_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(mixture_discrepancy_squared, m)?)?;
+    m.add_function(wrap_pyfunction!(mixture_discrepancy_squared_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(lattice_point, m)?)?;
+    m.add_function(wrap_pyfunction!(lattice_point_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(korobov_generator, m)?)?;
+    m.add_function(wrap_pyfunction!(shifted_lattice_point, m)?)?;
+    m.add_function(wrap_pyfunction!(shifted_lattice_point_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(cbc_generator, m)?)?;
+    m.add_function(wrap_pyfunction!(cbc_generator_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(lattice_criterion, m)?)?;
+    m.add_function(wrap_pyfunction!(lattice_criterion_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(embedded_lattice_point, m)?)?;
+    m.add_function(wrap_pyfunction!(embedded_lattice_point_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(embedded_lattice_point_u64, m)?)?;
+    Ok(())
+}
+
 /// Add the functions and the class `SobolTable` to the module.
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    m.add_class::<SobolTable>()?;
-    macro_rules! add {
-        ($($f:ident),* $(,)?) => { $(m.add_function(wrap_pyfunction!($f, m)?)?;)* };
-    }
-    add!(
-        radical_inverse,
-        radical_inverse_f32,
-        van_der_corput,
-        van_der_corput_f32,
-        unit_from_u64,
-        unit_from_u64_f32,
-        radical_inverse_exact,
-        nth_prime,
-        halton_point,
-        halton_point_f32,
-        mix64,
-        dimension_seed,
-        owen_van_der_corput,
-        owen_van_der_corput_f32,
-        owen_scramble_u64,
-        scrambled_radical_inverse,
-        scrambled_radical_inverse_f32,
-        scrambled_halton_point,
-        scrambled_halton_point_f32,
-        leaped_halton_point,
-        leaped_halton_point_f32,
-        permuted_radical_inverse,
-        permuted_radical_inverse_f32,
-        permuted_halton_point,
-        permuted_halton_point_f32,
-        owen_sobol_point,
-        owen_sobol_point_f32,
-        digital_shift_sobol_point,
-        digital_shift_sobol_point_f32,
-        lms_sobol_point_u64,
-        lms_sobol_point,
-        lms_sobol_point_f32,
-        sobol_point_u64,
-        sobol_point,
-        sobol_point_f32,
-        interlaced_sobol_point_u64,
-        interlaced_sobol_point,
-        interlaced_sobol_point_f32,
-        sobol_table_init,
-        sobol_point_u64_with,
-        sobol_point_with,
-        sobol_point_with_f32,
-        sobol_points_with,
-        sobol_points_with_f32,
-        weighted_l2_star_discrepancy_squared,
-        weighted_l2_star_discrepancy_squared_f32,
-        weighted_centered_discrepancy_squared,
-        weighted_centered_discrepancy_squared_f32,
-        symmetric_discrepancy_squared,
-        symmetric_discrepancy_squared_f32,
-        unanchored_discrepancy_squared,
-        unanchored_discrepancy_squared_f32,
-        l2_star_discrepancy_squared,
-        l2_star_discrepancy_squared_f32,
-        centered_discrepancy_squared,
-        centered_discrepancy_squared_f32,
-        star_discrepancy_1d,
-        star_discrepancy_1d_f32,
-        star_discrepancy_2d,
-        star_discrepancy_2d_f32,
-        wrap_around_discrepancy_squared,
-        wrap_around_discrepancy_squared_f32,
-        mixture_discrepancy_squared,
-        mixture_discrepancy_squared_f32,
-        lattice_point,
-        lattice_point_f32,
-        korobov_generator,
-        shifted_lattice_point,
-        shifted_lattice_point_f32,
-        cbc_generator,
-        cbc_generator_f32,
-        lattice_criterion,
-        lattice_criterion_f32,
-        embedded_lattice_point,
-        embedded_lattice_point_f32,
-        embedded_lattice_point_u64,
-    );
-    Ok(())
+    register_points(m)?;
+    register_rest(m)
 }
