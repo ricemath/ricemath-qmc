@@ -1206,8 +1206,12 @@ fn public_doc_items() -> Vec<DocItem> {
         .collect();
     files.sort();
     let kinds = ["pub fn ", "pub struct ", "pub enum ", "pub trait ", "pub const "];
+    let lib = fs::read_to_string(format!("{root}/src/lib.rs")).unwrap();
     let mut items = Vec::new();
     for path in files {
+        // A module is public when lib.rs declares it `pub mod`; otherwise only re-exported names are.
+        let stem = path.file_stem().unwrap().to_str().unwrap().to_string();
+        let public_module = stem == "lib" || lib.contains(&format!("pub mod {stem};"));
         let text = fs::read_to_string(&path).unwrap();
         let lines: Vec<_> = text.lines().collect();
         for (at, line) in lines.iter().enumerate() {
@@ -1219,6 +1223,9 @@ fn public_doc_items() -> Vec<DocItem> {
                 .chars()
                 .take_while(|c| c.is_alphanumeric() || *c == '_')
                 .collect();
+            if !public_module && !lib.contains(&format!("{stem}::{name}")) {
+                continue;
+            }
             let signature: String = lines[at..].iter().take(6).copied().collect();
             let signature = &signature[..signature.find('{').unwrap_or(signature.len())];
             items.push(DocItem {
@@ -1295,4 +1302,81 @@ fn given_public_items_when_doc_comments_scanned_then_rules_are_stated_or_gaps_re
         println!("- doc gap: `{name}`: {missing}.");
     }
     assert_eq!(listed, gaps, "the report doc-gap list differs from the scan");
+}
+
+/// Route-to-test map of every spec: (spec name, route, test file, file exists and names every function).
+fn route_test_map() -> Vec<(String, String, String, bool)> {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut specs: Vec<_> = fs::read_dir(format!("{root}/spec"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "yaml"))
+        .collect();
+    specs.sort();
+    let mut map = Vec::new();
+    for path in specs {
+        let text = fs::read_to_string(&path).unwrap();
+        let field = |key: &str| {
+            text.lines()
+                .find_map(|s| s.strip_prefix(key))
+                .map(|s| s.trim().to_string())
+                .unwrap_or_default()
+        };
+        let name = field("name:");
+        let functions: Vec<String> = field("functions:")
+            .trim_matches(|c| c == '[' || c == ']')
+            .split(',')
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect();
+        assert!(!functions.is_empty(), "{name} names no function");
+        let mut route = String::new();
+        for line in text.lines().map(str::trim) {
+            if let Some(r) = line.strip_prefix("- route:") {
+                route = r.trim().to_string();
+            } else if let Some(test) = line.strip_prefix("test:") {
+                let test = test.trim().to_string();
+                let body = fs::read_to_string(format!("{root}/{test}")).unwrap_or_default();
+                let named = !body.is_empty() && functions.iter().all(|f| body.contains(f.as_str()));
+                map.push((name.clone(), route.clone(), test, named));
+            }
+        }
+    }
+    map
+}
+
+#[test]
+fn given_spec_validation_entries_when_mapped_then_each_test_file_names_its_functions() {
+    let map = route_test_map();
+    assert!(map.len() >= 99, "only {} validation entries", map.len());
+    for (spec, route, test, named) in &map {
+        println!("{spec} {route} {test}");
+        assert!(*named, "{spec} route {route}: {test} is missing or does not name the functions");
+    }
+    let count = format!("route-to-test map: {} entries", map.len());
+    assert!(read_report().contains(&count), "the report does not record `{count}`");
+}
+
+#[test]
+fn given_d7_statements_when_report_read_then_each_has_command_and_output_or_skip_reason() {
+    let report = read_report();
+    for id in ["D7.2", "D7.3", "D7.5"] {
+        let row = report
+            .lines()
+            .find(|s| s.starts_with(&format!("| {id} | ")))
+            .unwrap_or_else(|| panic!("missing row {id}"));
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        if cells[2] == "SKIPPED" {
+            assert!(cells[3].len() > 20, "{id} is SKIPPED without a reason");
+            continue;
+        }
+        let head = format!("### {id} evidence");
+        let block = report
+            .split(head.as_str())
+            .nth(1)
+            .unwrap_or_else(|| panic!("{id} is {} but has no `{head}` block", cells[2]));
+        let block = block.split("\n#").next().unwrap();
+        assert!(block.contains("Command: `"), "{id} evidence has no command");
+        assert!(block.contains("Output:"), "{id} evidence has no output");
+    }
 }
