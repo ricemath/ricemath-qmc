@@ -324,6 +324,11 @@ impl<'a, T: Float> FreshCall<'a, T> {
             integer_values = Some(ints.into_iter().map(u128::from).collect());
         }
         if let Some(values) = integer_values {
+            assert_eq!(
+                (r[12], r[13]),
+                ("-", "-"),
+                "package route on integer row {line}"
+            );
             let expected: Vec<u128> = r[8].split(',').map(|v| v.parse().unwrap()).collect();
             assert_eq!(values, expected, "{line}");
             if r[11] != "-" {
@@ -339,7 +344,7 @@ impl<'a, T: Float> FreshCall<'a, T> {
         } else {
             let k: f64 = r[9].parse().unwrap();
             let scale: f64 = r[10].parse().unwrap();
-            for column in [8, 11] {
+            for column in [8, 11, 12, 13] {
                 if r[column] == "-" {
                     continue;
                 }
@@ -388,18 +393,97 @@ fn fresh_replay<T: Float>() {
         "f64"
     };
     let mut count = 0;
+    let mut package_values = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let r: Vec<_> = line.split('\t').collect();
-        assert_eq!(r.len(), 12);
+        assert_eq!(r.len(), 14);
         if r[1] == kind {
             if !text.contains("numpy: UNAVAILABLE") {
                 assert_ne!(r[11], "-", "missing available X: {line}");
+            }
+            for (column, label, functions) in [
+                (12, "mpmath: UNAVAILABLE", MP_FUNCTIONS),
+                (13, "scipy: UNAVAILABLE", SP_FUNCTIONS),
+            ] {
+                if !text.contains(label) {
+                    assert_eq!(
+                        r[column] != "-",
+                        functions.contains(&r[0]),
+                        "package route {column}: {line}"
+                    );
+                    if r[column] != "-" {
+                        package_values += 1;
+                    }
+                }
             }
             FreshCall::<T>::new(&r, line).call0().verify();
             count += 1;
         }
     }
     assert_eq!(count, 90);
+    let expected = [
+        ("mpmath: UNAVAILABLE", MP_FUNCTIONS),
+        ("scipy: UNAVAILABLE", SP_FUNCTIONS),
+    ]
+    .iter()
+    .filter(|(label, _)| !text.contains(label))
+    .map(|(_, functions)| 2 * functions.len())
+    .sum::<usize>();
+    assert_eq!(package_values, expected);
+}
+
+/// Functions with an mpmath 50-digit route (column `mp`) in the fresh table.
+const MP_FUNCTIONS: &[&str] = &[
+    "unit_from_u64",
+    "van_der_corput",
+    "radical_inverse",
+    "halton_point",
+    "leaped_halton_point",
+    "hammersley_point",
+    "halton_points",
+    "lattice_point",
+    "shifted_lattice_point",
+    "embedded_lattice_point",
+    "lattice_criterion",
+    "l2_star_discrepancy_squared",
+    "centered_discrepancy_squared",
+    "wrap_around_discrepancy_squared",
+    "mixture_discrepancy_squared",
+];
+
+/// Functions with a scipy.stats.qmc route (column `sp`) in the fresh table.
+const SP_FUNCTIONS: &[&str] = &[
+    "van_der_corput",
+    "halton_point",
+    "leaped_halton_point",
+    "hammersley_point",
+    "halton_points",
+    "l2_star_discrepancy_squared",
+    "centered_discrepancy_squared",
+    "wrap_around_discrepancy_squared",
+    "mixture_discrepancy_squared",
+];
+
+#[test]
+fn given_regenerated_table_when_header_read_then_package_versions_present_and_no_route_unavailable()
+{
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
+    let versions = text
+        .lines()
+        .find(|line| line.starts_with("# Python:"))
+        .unwrap();
+    for package in ["mpmath: ", "scipy: "] {
+        let version = versions.split(package).nth(1).unwrap();
+        assert!(
+            version.starts_with(|c: char| c.is_ascii_digit()),
+            "{package}{version}"
+        );
+    }
+    assert!(!text.contains("UNAVAILABLE"));
 }
 
 #[test]

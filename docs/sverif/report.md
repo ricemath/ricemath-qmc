@@ -183,8 +183,22 @@ L2 kernels, symmetric/unanchored mirrors, weighted projections and one/two-dimen
 Scalar float recursion also checks radical inverse, van der Corput, Halton, leaped Halton, Hammersley and batches; independent sieving checks primes and successive products check Korobov. Point X uses the shared two-epsilon bound.
 Every fresh call has a populated X column with the available NumPy installation, enforced by generator and replay. Full affine digit tables, digit-shuffle arrays, Sobol XOR matrices, embedded bit arrays and exact shifted residues supply the remaining checks.
 The X column is replayed wherever populated; permutation's NumPy calculation also asserts exact agreement
-inside the existing definition before the row is emitted. mpmath and scipy are unavailable: their 50-digit
-and upstream-package routes remain explicitly unavailable. No package was downloaded.
+inside the existing definition before the row is emitted.
+
+Package routes (follow-up F1, D2.1 to D2.22): the table was regenerated with `python3 -I`, which has mpmath 1.3.0
+and scipy 1.16.3; the header (generator version 3) names both versions and no route is UNAVAILABLE. Two columns
+were added. `mp` is mpmath at 50 digits, rounded to the nearest float: unit_from_u64, van der Corput, radical
+inverse, Halton, leaped Halton, Hammersley, Halton batches, rank-1, shifted and embedded lattice points, the
+lattice criterion and the four kernel discrepancies. `sp` is the public scipy.stats.qmc API: unscrambled
+Halton (Halton, leaped Halton, Hammersley coordinates, batches), one-dimensional Sobol at the Gray position of the
+natural index (van der Corput) and `qmc.discrepancy` (L2-star squared, CD, WD, MD). A `-` cell means that the
+package has no route for that function (integer, hash, scrambled, permuted, Sobol XOR, CBC, weighted,
+symmetric/unanchored and star functions); scipy's multi-dimensional Sobol uses other direction numbers and is not
+compared. If a package is missing, the generator writes UNAVAILABLE with the import error as its reason.
+`given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold` replays every populated `mp` and `sp`
+value for f32 and f64 with the shared bounds (two epsilon for points, `k * epsilon(type) * scale` otherwise) and
+requires both columns on exactly the listed functions; `given_regenerated_table_when_header_read_then_package_versions_present_and_no_route_unavailable`
+checks the header. No package was downloaded.
 
 `given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold` checks exact bits for points and
 integers, and `k * epsilon(type) * scale` for discrepancies, and two epsilon for point route X, with the same rule as the shared replay helpers. Factors are the existing per-function/type table maxima; no implementation-derived tolerance is used.
