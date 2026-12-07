@@ -1,0 +1,40 @@
+Metadata-Version: 2.4
+Name: pyrmqmc
+Version: 0.1.0
+Summary: Quasi-Monte Carlo points and discrepancies (Halton, Sobol, lattices, Owen scrambling) over the ricemath-qmc C library.
+License-Expression: MIT OR Apache-2.0
+Project-URL: Repository, https://github.com/ricemath/ricemath-qmc-rust
+Classifier: Development Status :: 3 - Alpha
+Classifier: Intended Audience :: Science/Research
+Classifier: Operating System :: MacOS
+Classifier: Operating System :: Microsoft :: Windows
+Classifier: Operating System :: POSIX :: Linux
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3 :: Only
+Classifier: Programming Language :: Rust
+Classifier: Topic :: Scientific/Engineering :: Mathematics
+Classifier: Typing :: Typed
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE-MIT
+License-File: LICENSE-APACHE
+Dynamic: license-file
+
+# pyrmqmc
+
+Quasi-Monte Carlo sampling for Python: Halton, Hammersley and Sobol sequences, rank-1 lattice rules, Owen
+scrambling and squared L2 discrepancies, in f64 and f32. The package calls the C library of the Rust crate
+`ricemath-qmc` through ctypes; each platform wheel holds that library in `pyrmqmc/_lib/`.
+
+```sh
+pip install pyrmqmc
+```
+
+```python
+import pyrmqmc
+```
+
+The package has no runtime dependency. Documentation:
+<https://github.com/ricemath/ricemath-qmc-rust/blob/main/docs/python.md>.
+
+Licence: `MIT OR Apache-2.0`.
