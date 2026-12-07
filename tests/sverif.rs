@@ -1691,7 +1691,7 @@ fn given_plan_later_list_when_read_then_it_names_no_specified_function() {
     let lower = later.to_lowercase();
     let names = spec_names_and_functions();
     assert!(names.len() >= 33, "only {} spec names found", names.len());
-    let named: Vec<_> = names
+    let hits: Vec<_> = names
         .iter()
         .filter(|name| {
             // A two-word spec name such as `star_discrepancy` is also matched as prose.
@@ -1700,8 +1700,8 @@ fn given_plan_later_list_when_read_then_it_names_no_specified_function() {
         })
         .collect();
     assert!(
-        named.is_empty(),
-        "the Later list names specified items: {named:?}"
+        hits.is_empty(),
+        "the Later list names specified items: {hits:?}"
     );
 }
 
