@@ -416,7 +416,9 @@ fn fresh_replay<T: Float>() {
                     }
                 }
             }
+            let t0 = std::time::Instant::now();
             FreshCall::<T>::new(&r, line).call0().verify();
+            eprintln!("TIME {} {}", r[0], t0.elapsed().as_micros());
             count += 1;
         }
     }
