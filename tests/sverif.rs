@@ -1839,24 +1839,24 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
         cmd.arg("--target").arg(triple);
     }
     cmd.args([
-            "--edition",
-            "2021",
-            "--crate-type",
-            "lib",
-            "--emit",
-            "metadata",
-        ])
-        .arg("--crate-name")
-        .arg(name)
-        .arg("--out-dir")
-        .arg(&dir)
-        .arg("--extern")
-        .arg(format!("ricemath_qmc={}", rlib.display()))
-        .arg("-L")
-        .arg(format!("dependency={}", deps.display()))
-        .arg(&file)
-        .output()
-        .expect("rustc did not start")
+        "--edition",
+        "2021",
+        "--crate-type",
+        "lib",
+        "--emit",
+        "metadata",
+    ])
+    .arg("--crate-name")
+    .arg(name)
+    .arg("--out-dir")
+    .arg(&dir)
+    .arg("--extern")
+    .arg(format!("ricemath_qmc={}", rlib.display()))
+    .arg("-L")
+    .arg(format!("dependency={}", deps.display()))
+    .arg(&file)
+    .output()
+    .expect("rustc did not start")
 }
 
 /// The target triple of the test binary when cargo built it with `--target`: the nearest path
