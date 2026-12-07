@@ -7,7 +7,6 @@ python3 -m pytest python/pyo3/tests/test_errors.py
 RICEMATH_QMC_PYO3_LIB names the built extension; the default is the debug build of the package.
 """
 
-import ctypes
 import importlib
 import os
 import shutil
@@ -15,7 +14,7 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
-from typing import cast
+from typing import Any
 
 import pyrmqmc
 import pytest
@@ -45,7 +44,7 @@ def _kind_name(code: int) -> bytes:
 
 
 # A stand-in for the C library: only rm_qmc_error_kind_name, which check() calls.
-_KIND_NAMES = cast("ctypes.CDLL", SimpleNamespace(rm_qmc_error_kind_name=_kind_name))
+_KIND_NAMES: Any = SimpleNamespace(rm_qmc_error_kind_name=_kind_name)
 
 
 def _built_library() -> Path:
