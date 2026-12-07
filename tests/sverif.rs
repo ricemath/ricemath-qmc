@@ -2410,6 +2410,7 @@ fn given_d4_11_and_d4_12_when_report_read_then_yes_with_test_or_skipped_with_rea
 // QMC-SVERIF-FIX-R3-2 (F1): the grids of dod.md are in the fresh table with their prescribed counts; each row
 // is replayed for both types by given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold.
 fn given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows() {
+    use std::collections::BTreeSet;
     let text = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/sverif/generated/fresh_points.tsv"
