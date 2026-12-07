@@ -821,8 +821,9 @@ fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
                 );
                 // D3.11 prescribes the corners 0 and 1; only inner values carry the witness.
                 assert!(
-                    !(0.0 < rounded && rounded < 1.0)
-                        || !floats.contains(&(r[1], rounded.to_bits())),
+                    !(0.0 < rounded
+                        && rounded < 1.0
+                        && floats.contains(&(r[1], rounded.to_bits()))),
                     "rounded duplicate: {line}"
                 );
             }
@@ -2450,34 +2451,7 @@ fn given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows() {
             })
             .collect();
         assert!(shifted.len() >= 12, "{kind}: D2.10 {}", shifted.len());
-        // D3.5: route O (k = 0, bit-exact) at each extreme index for every u64 point function.
-        for index in D35_INDICES {
-            let functions: BTreeSet<&str> = rows
-                .iter()
-                .filter(|r| r[2] == index && r[9] == "0")
-                .map(|r| r[0])
-                .collect();
-            for function in [
-                "unit_from_u64",
-                "van_der_corput",
-                "radical_inverse",
-                "halton_point",
-                "scrambled_halton_point",
-                "sobol_point",
-                "sobol_point_u64",
-                "owen_sobol_point",
-                "permuted_halton_point",
-                "digital_shift_sobol_point",
-                "lms_sobol_point",
-                "lms_sobol_point_u64",
-                "lattice_point",
-            ] {
-                assert!(
-                    functions.contains(function),
-                    "{kind} D3.5 {index} {function}"
-                );
-            }
-        }
+        d35_rows(kind, &rows);
         // D3.8: lattice moduli 1, 2^64 - 1 and 2^64 - 59, and n >= N reduced modulo N.
         let moduli: BTreeSet<u64> = rows
             .iter()
@@ -2497,5 +2471,37 @@ fn given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows() {
             .filter(|r| r[6].split(',').all(|v| v == "0.0" || v == "1.0"))
             .count();
         assert!(corners >= 3, "{kind} D3.11 {corners}");
+    }
+}
+
+/// D3.5: route O (k = 0, bit-exact) rows at each extreme index for every u64 point function.
+fn d35_rows(kind: &str, rows: &[Vec<&str>]) {
+    use std::collections::BTreeSet;
+    for index in D35_INDICES {
+        let functions: BTreeSet<&str> = rows
+            .iter()
+            .filter(|r| r[2] == index && r[9] == "0")
+            .map(|r| r[0])
+            .collect();
+        for function in [
+            "unit_from_u64",
+            "van_der_corput",
+            "radical_inverse",
+            "halton_point",
+            "scrambled_halton_point",
+            "sobol_point",
+            "sobol_point_u64",
+            "owen_sobol_point",
+            "permuted_halton_point",
+            "digital_shift_sobol_point",
+            "lms_sobol_point",
+            "lms_sobol_point_u64",
+            "lattice_point",
+        ] {
+            assert!(
+                functions.contains(function),
+                "{kind} D3.5 {index} {function}"
+            );
+        }
     }
 }
