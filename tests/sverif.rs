@@ -1778,7 +1778,8 @@ fn line_tolerances(line: &str) -> Vec<(String, bool, f64)> {
         }
     }
     for (at, _) in line.match_indices("EPSILON") {
-        let before = line[..at].trim_end_matches(|c: char| c.is_alphanumeric() || c == ':' || c == '_');
+        let before =
+            line[..at].trim_end_matches(|c: char| c.is_alphanumeric() || c == ':' || c == '_');
         let before = before.trim_end_matches("f64::from(").trim_end();
         if let Some(rest) = before.strip_suffix('*') {
             let rest = rest.trim_end();
@@ -1809,7 +1810,9 @@ fn tolerance_scan() -> Vec<(String, String, String, String, bool)> {
     files.sort();
     let item_start = |s: &str| {
         let t = s.trim_start();
-        t.starts_with("fn ") || t.starts_with("pub fn ") || t.starts_with("pub(crate) fn ")
+        t.starts_with("fn ")
+            || t.starts_with("pub fn ")
+            || t.starts_with("pub(crate) fn ")
             || t.starts_with("macro_rules!")
     };
     let mut out = Vec::new();
@@ -1820,10 +1823,18 @@ fn tolerance_scan() -> Vec<(String, String, String, String, bool)> {
         let file = file.trim_start_matches('/').to_string();
         for (i, line) in lines.iter().enumerate() {
             let t = line.trim_start();
-            let compares = t.contains("abs()") || t.contains("<=") || t.contains("< ")
-                || t.contains(">=") || t.contains("let tolerance") || t.contains("let bound");
-            if t.starts_with("//") || !compares || t.contains("k *") || t.contains("k*")
-                || t.contains("line_tolerances(") || t.contains("abs() >")
+            let compares = t.contains("abs()")
+                || t.contains("<=")
+                || t.contains("< ")
+                || t.contains(">=")
+                || t.contains("let tolerance")
+                || t.contains("let bound");
+            if t.starts_with("//")
+                || !compares
+                || t.contains("k *")
+                || t.contains("k*")
+                || t.contains("line_tolerances(")
+                || t.contains("abs() >")
             {
                 continue;
             }
@@ -1832,7 +1843,9 @@ fn tolerance_scan() -> Vec<(String, String, String, String, bool)> {
                 continue;
             }
             let first = (0..=i).rev().find(|&j| item_start(lines[j])).unwrap_or(0);
-            let last = (i + 1..lines.len()).find(|&j| item_start(lines[j])).unwrap_or(lines.len());
+            let last = (i + 1..lines.len())
+                .find(|&j| item_start(lines[j]))
+                .unwrap_or(lines.len());
             let item = lines[first].trim().split('(').next().unwrap().to_string();
             let region = lines[first..last].join("\n");
             let function = bounds
@@ -1866,17 +1879,34 @@ fn given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance
     let (mut wider_count, mut absent) = (0, 0);
     for (file, item, literal, function, wider) in &scan {
         let verdict = if *wider { "wider" } else { "within" };
-        let line = format!("- tolerance: `{file}` `{item}`: `{literal}` against `{function}`: {verdict}");
+        let line =
+            format!("- tolerance: `{file}` `{item}`: `{literal}` against `{function}`: {verdict}");
         println!("{line}");
         wider_count += usize::from(*wider);
         absent += usize::from(!report.contains(&line));
     }
-    assert_eq!(absent, 0, "the report does not record {absent} tolerance lines");
+    assert_eq!(
+        absent, 0,
+        "the report does not record {absent} tolerance lines"
+    );
     let row = report.lines().find(|s| s.starts_with("| D7.3 | ")).unwrap();
-    let expected = if wider_count == 0 { "| D7.3 | yes |" } else { "| D7.3 | no |" };
-    assert!(row.starts_with(expected), "{wider_count} wider literals, but the row is `{row}`");
-    let count = format!("tolerance scan: {} literals, {wider_count} wider", scan.len());
-    assert!(report.contains(&count), "the report does not record `{count}`");
+    let expected = if wider_count == 0 {
+        "| D7.3 | yes |"
+    } else {
+        "| D7.3 | no |"
+    };
+    assert!(
+        row.starts_with(expected),
+        "{wider_count} wider literals, but the row is `{row}`"
+    );
+    let count = format!(
+        "tolerance scan: {} literals, {wider_count} wider",
+        scan.len()
+    );
+    assert!(
+        report.contains(&count),
+        "the report does not record `{count}`"
+    );
 }
 
 #[test]
@@ -1902,7 +1932,10 @@ fn given_spec_citations_when_compared_with_provenance_then_read_fields_match() {
     let (mut citations, mut works) = (0, 0);
     for path in &specs {
         let text = fs::read_to_string(path).unwrap();
-        let block = text.split("citations:").nth(1).expect("spec without citations");
+        let block = text
+            .split("citations:")
+            .nth(1)
+            .expect("spec without citations");
         let block = block.split("\nvalidation:").next().unwrap();
         for entry in block.split("- source:").skip(1) {
             citations += 1;
@@ -1913,7 +1946,13 @@ fn given_spec_citations_when_compared_with_provenance_then_read_fields_match() {
                     .map(|s| s.trim().trim_matches('"').to_string())
                     .unwrap_or_else(|| panic!("{}: citation without {key}", path.display()))
             };
-            let source = entry.lines().next().unwrap().trim().trim_matches('"').to_string();
+            let source = entry
+                .lines()
+                .next()
+                .unwrap()
+                .trim()
+                .trim_matches('"')
+                .to_string();
             let (locator, read) = (field("locator:"), field("read:"));
             assert_eq!(read, "none", "{}: {source}: read is {read}", path.display());
             assert!(
@@ -1923,12 +1962,22 @@ fn given_spec_citations_when_compared_with_provenance_then_read_fields_match() {
             );
             for (at, _) in source.match_indices(" (") {
                 let year = &source[at + 2..];
-                if year.len() > 5 && year[..4].bytes().all(|b| b.is_ascii_digit()) && &year[4..5] == ")" {
+                if year.len() > 5
+                    && year[..4].bytes().all(|b| b.is_ascii_digit())
+                    && &year[4..5] == ")"
+                {
                     works += 1;
                     let author = source[..at].rsplit([' ', ';']).next().unwrap();
                     let cited = format!("{author} ({})", &year[..4]);
-                    assert!(provenance.contains(&cited), "{}: {cited} is not in PROVENANCE.md", path.display());
-                    assert!(provenance.contains("(`read: none`)"), "PROVENANCE.md does not mark read: none");
+                    assert!(
+                        provenance.contains(&cited),
+                        "{}: {cited} is not in PROVENANCE.md",
+                        path.display()
+                    );
+                    assert!(
+                        provenance.contains("(`read: none`)"),
+                        "PROVENANCE.md does not mark read: none"
+                    );
                 }
             }
             if source.starts_with("scipy") {
@@ -1936,15 +1985,27 @@ fn given_spec_citations_when_compared_with_provenance_then_read_fields_match() {
             }
         }
     }
-    let count = format!("citation check: {} specs, {citations} citations, {works} published works", specs.len());
+    let count = format!(
+        "citation check: {} specs, {citations} citations, {works} published works",
+        specs.len()
+    );
     println!("{count}");
-    assert!(read_report().contains(&count), "the report does not record `{count}`");
+    assert!(
+        read_report().contains(&count),
+        "the report does not record `{count}`"
+    );
 }
 
 #[test]
 fn given_route_o_entries_when_test_files_read_then_expected_values_come_from_oracle_tables() {
     let root = env!("CARGO_MANIFEST_DIR");
-    let markers = ["Table::read", "replay_", "tests/data", "include_str!", "fixtures/"];
+    let markers = [
+        "Table::read",
+        "replay_",
+        "tests/data",
+        "include_str!",
+        "fixtures/",
+    ];
     let mut files: Vec<String> = route_test_map()
         .into_iter()
         .filter(|(_, route, _, _)| route == "O")
@@ -1958,9 +2019,15 @@ fn given_route_o_entries_when_test_files_read_then_expected_values_come_from_ora
         println!("{file}: {marker:?}");
         assert!(marker.is_some(), "{file} reads no oracle table for route O");
     }
-    let count = format!("route O independence: {} test files read an oracle table", files.len());
+    let count = format!(
+        "route O independence: {} test files read an oracle table",
+        files.len()
+    );
     println!("{count}");
-    assert!(read_report().contains(&count), "the report does not record `{count}`");
+    assert!(
+        read_report().contains(&count),
+        "the report does not record `{count}`"
+    );
 }
 
 #[test]
@@ -1986,7 +2053,11 @@ fn given_mutants_reports_when_counted_then_each_campaign_score_is_recorded() {
         let live = before - killed - equivalent;
         open += live;
         if live > 0 {
-            assert!(text.contains("Not shown by a test"), "{}: live mutant without a reason", path.display());
+            assert!(
+                text.contains("Not shown by a test"),
+                "{}: live mutant without a reason",
+                path.display()
+            );
         }
         let name = path.file_name().unwrap().to_string_lossy();
         let line = format!(
@@ -1996,8 +2067,14 @@ fn given_mutants_reports_when_counted_then_each_campaign_score_is_recorded() {
         println!("{line}");
         missing += usize::from(!report.contains(&line));
     }
-    assert_eq!(missing, 0, "the report does not record {missing} campaign lines");
+    assert_eq!(
+        missing, 0,
+        "the report does not record {missing} campaign lines"
+    );
     let count = format!("mutants campaigns: {}, live mutants {open}", files.len());
     println!("{count}");
-    assert!(report.contains(&count), "the report does not record `{count}`");
+    assert!(
+        report.contains(&count),
+        "the report does not record `{count}`"
+    );
 }
