@@ -133,7 +133,7 @@ C fraction mutation tests 1 and 3 through 9 exercise exact fraction limbs/detail
 capi/tests/replay.rs supplies broader function/error coverage. wasm replay checks every numeric catalog ID;
 Python CALLS names every spec function. Pure Go has a catalog parity test and module replays.
 No test can naturally force an actual caught panic or a future unknown core variant through safe public calls;
-C kind-name decoding is checked separately. Fresh binding agreement and complete special-error matrices remain SKIPPED.
+C kind-name decoding is checked separately. The binding follow-up below closes fresh agreement and ten-invalid-call coverage for present exports; manufactured panic and future-error paths remain excluded.
 
 F2 — **B**, D6.1, D6.2, D6.6: documentation is incomplete or stale. Proof: L reports required sections present,
 but read the precision/citation omissions and the PLAN.md Later list named in the table. No source implementation is changed.
@@ -156,7 +156,7 @@ Command: `mkdir -p target/sverif-tmp target/sverif-cache` followed by
 First attempt exited 2 at Perl syntax checking: the worker find shim inserted truncation-marker text into NUL-delimited filenames. Repository filenames were valid.
 Retry the same command with `PATH="$(command -p getconf PATH):$PATH"` so the system find precedes inherited worker shims; no gate or implementation file was edited.
 Retry result: exit 0; last line `GATE GREEN`. Native C replay passed 105 tests; Rust doctests passed 48; wasm replay matched 115786 rows; Perl passed 502 tests across six files. Go race tests and cross builds, host no_std and both microcontroller builds also passed.
-The gate does not run Python package replay: D5.10 remains SKIPPED. R passes five tests in 0.40 seconds (0.21 seconds without default features); I runs zero ignored tests.
+At the original audit, the gate did not run Python package replay. The binding follow-up below adds it. R passes five tests in 0.40 seconds (0.21 seconds without default features); I runs zero ignored tests.
 All temporary environments and caches are under target and are not submitted.
 
 

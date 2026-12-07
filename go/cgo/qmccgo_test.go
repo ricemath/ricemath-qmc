@@ -442,26 +442,7 @@ func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([
 		}
 		return nil, err
 	}
-	if id == 4 {
-		return []uint64{math.Float64bits(float64(result[0].Uint()))}, nil
-	}
-	if id == 5 || id == 6 || id == 7 {
-		return []uint64{result[0].Uint()}, nil
-	}
-	if integers != nil {
-		if id == 33 {
-			integers = append(integers, math.Float64bits(result[0].Float()))
-		}
-		return integers, nil
-	}
-	if output == nil {
-		return []uint64{math.Float64bits(result[0].Float())}, nil
-	}
-	var out []uint64
-	for _, v := range output {
-		out = append(out, math.Float64bits(float64(v)))
-	}
-	return out, nil
+	return freshResult(id, result, output, integers)
 }
 
 func wireBase(t *testing.T, bits uint64) uint32 {
@@ -670,4 +651,27 @@ func checkFreshError(t *testing.T, fields []string, callErr error) {
 	if errorKey(callErr) != kind+fields[7] {
 		t.Fatalf("%v: %v", fields, callErr)
 	}
+}
+
+func freshResult[T qmc.Float](id int, result []reflect.Value, output []T, integers []uint64) ([]uint64, error) {
+	if id == 4 {
+		return []uint64{math.Float64bits(float64(result[0].Uint()))}, nil
+	}
+	if id == 5 || id == 6 || id == 7 {
+		return []uint64{result[0].Uint()}, nil
+	}
+	if integers != nil {
+		if id == 33 {
+			integers = append(integers, math.Float64bits(result[0].Float()))
+		}
+		return integers, nil
+	}
+	if output == nil {
+		return []uint64{math.Float64bits(result[0].Float())}, nil
+	}
+	var out []uint64
+	for _, v := range output {
+		out = append(out, math.Float64bits(float64(v)))
+	}
+	return out, nil
 }
