@@ -12,6 +12,8 @@ from pathlib import Path
 import ricemath_qmc as q
 
 ROOT = Path(__file__).resolve().parents[2]
+# These two catalog functions have no public export in the planned Python surface.
+OMITTED = {"hammersley_point", "halton_points"}
 # name: (raw u64 positions, numeric integer positions, argument layout, output layout).
 # Generator tails also hold raw u64 slots; all other tail slots hold f64 values.
 CALLS = {
@@ -70,6 +72,7 @@ def function_names() -> list[str]:
     return re.findall(r'c"([a-z0-9_]+)";', catalog)
 
 
+@lru_cache(maxsize=64)
 def slots(encoded: str) -> tuple[int, ...]:
     """Decode wire slots as integers so u64 values never pass through a float."""
     if encoded == "-":
@@ -104,9 +107,9 @@ def decode_line(line: str, names: list[str]) -> Row:
     return Row(precision, names[index], label, slots(arguments), slots(results), int(status), field)
 
 
-def replay_rows() -> Generator[Row, None, None]:
+def replay_rows(path: str | None = None) -> Generator[Row, None, None]:
     """Read all records and require a final END matching the number of R records."""
-    path = os.environ.get("RICEMATH_QMC_RESULTS")
+    path = path or os.environ.get("RICEMATH_QMC_RESULTS")
     assert path, "RICEMATH_QMC_RESULTS must name the Rust core fixture_results.tsv"
     names = function_names()
     count = 0
@@ -194,10 +197,14 @@ def compare_call(row: Row, cache: dict | None = None) -> str | None:
 
 def call_result(row: Row, function: Callable, output: str) -> tuple:
     """Return the wire outcome of one package call, including expected core failures."""
+    saved = []
     try:
-        result = function(*call_arguments(row))
+        arguments = call_arguments(row)
+        saved = [(arg, arg.copy()) for arg in arguments if isinstance(arg, list)]
+        result = function(*arguments)
     except q.QmcError as error:
-        actual = (error.status, (), error.name)
+        assert all(arg == original for arg, original in saved), "failed call changed inputs"
+        actual = error_result(error)
     else:
         if output == "fraction":
             values = tuple(part for v in result for part in (v & ((1 << 64) - 1), v >> 64))
@@ -209,6 +216,15 @@ def call_result(row: Row, function: Callable, output: str) -> tuple:
                 values = tuple(float_bits(v) for v in values)
         actual = (0, values, "-")
     return actual
+
+
+def error_result(error: q.QmcError) -> tuple:
+    """Check the public exception kind and encode its observable wire fields."""
+    if error.status & 255 == 1:
+        assert isinstance(error, q.InvalidInputError)
+    elif error.status & 255 == 2:
+        assert isinstance(error, q.LengthMismatchError)
+    return error.status, (), error.name
 
 
 def test_fixture_rows_replay() -> None:
@@ -224,6 +240,8 @@ def test_fixture_rows_replay() -> None:
             source = file
         # Like the JavaScript replay, reuse successful identical calls within each source file.
         # Errors always call the package again so a prior error cannot hide stale detail fields.
+        if row.name in OMITTED:
+            continue
         difference = compare_call(row, cache)
         count += 1
         if difference is not None and len(differences) < 10:
@@ -256,3 +274,29 @@ def test_comparison_rejects_changed_expectations() -> None:
     assert compare_call(replace(row, results=changed)) is not None
     assert compare_call(replace(row, status=1)) is not None
     assert compare_call(replace(row, field="changed")) is not None
+
+
+def test_fresh_native_agreement() -> None:
+    """Given 100 fresh inputs, when all exports run, then native bits and fields match."""
+    path = os.environ["RICEMATH_QMC_FRESH_RESULTS"]
+    seen = {}
+    bad = 0
+    for row in replay_rows(path):
+        if row.name in OMITTED:
+            continue
+        assert compare_call(row) is None, row
+        if row.status:
+            bad += 1
+        else:
+            seen.setdefault((row.precision, row.name), set()).add(row.arguments)
+    assert len(seen) == 86
+    assert all(len(labels) == 100 for labels in seen.values())
+    assert all(not hasattr(q, name + suffix) for name in OMITTED for suffix in ("", "_f32"))
+    assert bad == 20
+
+
+if __name__ == "__main__":
+    test_fixture_rows_replay()
+    test_every_function_covered()
+    test_comparison_rejects_changed_expectations()
+    test_fresh_native_agreement()
