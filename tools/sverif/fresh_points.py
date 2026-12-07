@@ -47,7 +47,9 @@ def definitions(name, env, *, prefix=False):
 
 EXACT = definitions("oracle.py", {"math": math, "Fraction": Fraction}, prefix=True)
 # Fraction kernels are independent of the optional 50-digit package route.
-all_defs = definitions("oracle.py", dict(EXACT))
+all_defs = definitions("oracle.py", dict(EXACT, mpmath=mp, mpf=mp.mpf if mp is not None else None))
+if mp is not None:
+    mp.mp.dps = 50
 EXACT.update({k: v for k, v in all_defs.items() if k.startswith("_fraction") or k == "discrepancy_exact"})
 oracle = types.SimpleNamespace(**EXACT)
 extras = {"math": math, "Fraction": Fraction, "Q": Fraction, "oracle": oracle,
@@ -147,6 +149,18 @@ def sequence(fn, args):
     else:
         return sobol_values(fn, args)
     return values, a, b, x
+
+
+def validate_optional_discrepancy(method, pts, value):
+    if mp is not None:
+        measured, _scale = all_defs["discrepancy"](method, pts)
+        assert abs(measured - mp.mpf(value.numerator) / value.denominator) < mp.mpf("1e-45")
+    if scipy is not None:
+        qmc = importlib.import_module("scipy.stats.qmc")
+        methods = {"l2_star": "L2-star", "centered": "CD", "wrap_around": "WD", "mixture": "MD"}
+        measured = qmc.discrepancy(pts, method=methods[method])
+        measured = measured ** 2 if method == "l2_star" else measured
+        assert abs(measured - float(value)) <= 1024 * 2 ** -52 * 4
 
 
 def numpy_discrepancy(method, pts):
@@ -252,7 +266,29 @@ def sequence_route(fn, args, _seed):
     return result
 
 
+def upstream_point(fn, args):
+    if scipy is None or fn not in ("radical_inverse", "van_der_corput", "halton_point"):
+        return None
+    n, a, dim, _inp, _weights = args
+    qmc = importlib.import_module("scipy.stats.qmc")
+    if fn == "radical_inverse" and a != 2:
+        return None
+    if fn in ("radical_inverse", "van_der_corput"):
+        engine, index = qmc.Sobol(d=1, scramble=False), n
+        shift = n >> 1
+        while shift:
+            index ^= shift
+            shift >>= 1
+    else:
+        engine, index = qmc.Halton(d=dim, scramble=False), n
+    engine.fast_forward(index)
+    return list(map(float, engine.random(1)[0]))
+
+
 def package_value(fn, args, seed=0):
+    upstream = upstream_point(fn, args)
+    if upstream is not None:
+        return upstream
     point = point_route(fn, args)
     if point is not None:
         return point
@@ -289,7 +325,7 @@ def route_bound(fn, kind):
 
 def sample_rows(kind, sample, rng):
     output = []
-    n = rng.randrange(1 << 40, 1 << 50)
+    n = rng.randrange(1024, 4096) if scipy is not None else rng.randrange(1 << 40, 1 << 50)
     while str(n) in OLD_INDICES:
         n += 1
     seed, dim, base = rng.randrange(1 << 64), 3, (3, 7, 251)[sample]
@@ -370,6 +406,7 @@ def discrepancy_rows(kind, sample, rng, weights, add):
     flat = [v for row in pts for v in row]
     for method in ("l2_star", "centered", "wrap_around", "mixture"):
         value = all_defs["discrepancy_exact"](method, pts)
+        validate_optional_discrepancy(method, pts, value)
         add(method + "_discrepancy_squared", [float(value)], d=2, inp=flat, k=1024, scale=4,
             x=[float(numpy_discrepancy(method, pts))] if np is not None else None)
     for j, fn in enumerate(("symmetric_discrepancy_squared", "unanchored_discrepancy_squared")):
