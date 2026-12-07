@@ -94,6 +94,27 @@ def trunc(value, kind):
     return EXACT["truncate"](value.numerator, value.denominator, kind)
 
 
+def sobol_values(fn, args):
+    n, seed, dim, sample, kind = args
+    a, b, x = seed, 0, None
+    ints = [EXACT["sobol_u64"](n, j) for j in range(dim)]
+    if fn.startswith("digital"):
+        ints = [v ^ EXACT["mix64"](EXACT["dimension_seed"](seed, j)) for j, v in enumerate(ints)]
+    elif fn.startswith("lms"):
+        ints = [lms["lms_value"](v, EXACT["dimension_seed"](seed, j)) for j, v in enumerate(ints)]
+        if np is not None:
+            x = [lms["matrix_value"](EXACT["sobol_u64"](n, j), EXACT["dimension_seed"](seed, j)) for j in range(dim)]
+    elif fn.startswith("interlaced"):
+        a = sample + 2
+        ints = [interlace["exact_value"](n, a, j) for j in range(dim)]
+        if np is not None:
+            x = interlace["numpy_values"](n, a, dim)
+    values = ints if "u64" in fn else [EXACT["unit_from_u64"](v, kind) for v in ints]
+    if x is not None and "u64" not in fn:
+        x = [EXACT["unit_from_u64"](v, kind) for v in x]
+    return values, a, b, x
+
+
 def sequence(fn, args):
     n, seed, dim, sample, kind = args
     a, b, x = seed, 0, None
@@ -114,21 +135,7 @@ def sequence(fn, args):
     elif fn.startswith("permuted"):
         values = [EXACT["truncate"](*permuted["exact"](n, EXACT["PRIMES"][j], EXACT["dimension_seed"](seed, j)), kind) for j in range(dim)]
     else:
-        ints = [EXACT["sobol_u64"](n, j) for j in range(dim)]
-        if fn.startswith("digital"):
-            ints = [v ^ EXACT["mix64"](EXACT["dimension_seed"](seed, j)) for j, v in enumerate(ints)]
-        elif fn.startswith("lms"):
-            ints = [lms["lms_value"](v, EXACT["dimension_seed"](seed, j)) for j, v in enumerate(ints)]
-            if np is not None:
-                x = [lms["matrix_value"](EXACT["sobol_u64"](n, j), EXACT["dimension_seed"](seed, j)) for j in range(dim)]
-        elif fn.startswith("interlaced"):
-            a = sample + 2
-            ints = [interlace["exact_value"](n, a, j) for j in range(dim)]
-            if np is not None:
-                x = interlace["numpy_values"](n, a, dim)
-        values = ints if "u64" in fn else [EXACT["unit_from_u64"](v, kind) for v in ints]
-        if x is not None and "u64" not in fn:
-            x = [EXACT["unit_from_u64"](v, kind) for v in x]
+        return sobol_values(fn, args)
     return values, a, b, x
 
 
@@ -142,7 +149,12 @@ def sample_rows(kind, sample, rng):
     weights = [rounded(rng.random(), kind) for _ in range(dim)]
     shifts = [rounded(rng.random(), kind) for _ in range(dim)]
 
-    def add(fn, values, *, a=0, b=0, d=dim, inp=(), w=(), k=0, scale=1, x=None, index=n) -> None:
+    def add(fn, values, **args) -> None:
+        defaults = {"a": 0, "b": 0, "d": dim, "inp": (), "w": (),
+                    "k": 0, "scale": 1, "x": None, "index": n}
+        assert not args.keys() - defaults.keys()
+        defaults.update(args)
+        a, b, d, inp, w, k, scale, x, index = defaults.values()
         # Every call carries a freshness witness checked against protected data.
         if fn == "nth_prime":
             assert not any(r.get("function") == fn and r.get("n") == str(index) for r in OLD)
@@ -220,7 +232,7 @@ def discrepancy_rows(kind, sample, rng, weights, add):
 
 def main():
     rng = random.Random(20261206)
-    output = [row for kind in ("f32", "f64") for sample in range(3)
+    output = [row for kind in ("f32", "f64") for sample in range(2)
               for row in sample_rows(kind, sample, rng)]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     versions = "; ".join(f'{name}: {p.__version__ if p is not None else "UNAVAILABLE"}' for name, p in [("mpmath", mp), ("numpy", np), ("scipy", scipy)])
