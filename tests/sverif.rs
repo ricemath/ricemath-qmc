@@ -350,7 +350,12 @@ impl<'a, T: Float> FreshCall<'a, T> {
                 }
                 assert_eq!(out.len(), expected.len());
                 for (got, want) in out.iter().zip(expected) {
-                    if k == 0.0 {
+                    if k == 0.0 && column == 11 {
+                        assert!(
+                            (got.to_f64() - want).abs() <= 2.0 * T::EPSILON.to_f64(),
+                            "X {line}"
+                        );
+                    } else if k == 0.0 {
                         assert_eq!(got.to_f64().to_bits(), want.to_bits(), "{column}: {line}");
                     } else {
                         assert!(

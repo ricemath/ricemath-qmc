@@ -166,7 +166,35 @@ def numpy_discrepancy(method, pts):
     return (-1 if method == "wrap_around" else 1) * constant ** dim - coefficient * np.prod(f, axis=1).mean() + np.prod(g, axis=2).sum() / (n * n)
 
 
+def float_radical(n, base):
+    digits = []
+    while n:
+        n, digit = divmod(n, base)
+        digits.append(digit)
+    value = 0.0
+    for digit in reversed(digits):
+        value = (digit + value) / base
+    return value
+
+
+def point_route(fn, args):
+    n, a, dim, _inp, _weights = args
+    direct = {"unit_from_u64": lambda: [n / (1 << 64)],
+              "radical_inverse": lambda: [float_radical(n, a)],
+              "van_der_corput": lambda: [float_radical(n, 2)],
+              "halton_point": lambda: [float_radical(n, b) for b in EXACT["PRIMES"][:dim]],
+              "leaped_halton_point": lambda: [float_radical(n * a, b) for b in EXACT["PRIMES"][:dim]],
+              "hammersley_point": lambda: [n / a] + [float_radical(n, b) for b in EXACT["PRIMES"][:dim - 1]],
+              "korobov_generator": lambda: [math.prod([n] * j) % a for j in range(dim)]}
+    if fn == "halton_points":
+        return [float_radical(n + i, b) for i in range(a) for b in EXACT["PRIMES"][:dim]]
+    return direct[fn]() if fn in direct else None
+
+
 def package_value(fn, args):
+    point = point_route(fn, args)
+    if point is not None:
+        return point
     if np is None:
         return None
     n, a, dim, inp, weights = args
@@ -176,6 +204,13 @@ def package_value(fn, args):
                "owen_scramble_u64": lambda: mixenv["np_owen"]([n], a)[0]}
     if fn in integer:
         return [integer[fn]()]
+    if fn == "nth_prime":
+        flags = np.ones(7920, dtype=bool)
+        flags[:2] = False
+        for p in range(2, 90):
+            if flags[p]:
+                flags[p * p::p] = False
+        return [int(np.flatnonzero(flags)[n])]
     if fn == "lattice_criterion":
         r = np.arange(a, dtype=np.int64)
         q = (a * a - 6 * r * (a - r)).astype(np.float64) / (a * a)
@@ -299,7 +334,7 @@ def main():
               "# EXACT: exact integers/Fraction of represented inputs; no crate calls.\n"
               "# X: available NumPy permutation, matrix, interlace, CBC, projection and kernel routes.\n"
               "# UNAVAILABLE: mpmath 50-digit and scipy package routes when named above.\n"
-              "# Bounds: k=0 bit equality; otherwise abs(y-o)<=k*epsilon*scale (shared route rule).\n"
+              "# Bounds: O k=0 bit equality; X points <=2*epsilon; otherwise k*epsilon*scale (shared route rule).\n"
               "# Freshness: unused integer input witness or rounded floating inputs absent from prior tables.\n"
               "function\ttype\tn\ta\tb\tdim\tinput\tweights\toracle\tk\tscale\tx\n")
     OUT.write_text(header + "\n".join("\t".join(map(str, row)) for row in output) + "\n")
