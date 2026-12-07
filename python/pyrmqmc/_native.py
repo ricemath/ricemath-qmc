@@ -56,12 +56,19 @@ def _file_name() -> str:
 
 
 def load() -> ctypes.CDLL:
-    """Return the C library: `RICEMATH_QMC_LIB`, else the release build under the repository."""
+    """Return the C library: `RICEMATH_QMC_LIB`, else `_lib/` of the installed wheel, else the
+    release build under the repository."""
+    bundled = Path(__file__).resolve().parent / "_lib" / _file_name()
     built = ROOT / "target" / "release" / _file_name()
     given = os.environ.get(ENV_NAME)
-    path = Path(given) if given else built
+    if given:
+        path = Path(given)
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = built
     if not path.is_file():
-        message = f"C library not found: {ENV_NAME}={given!r} or {built}"
+        message = f"C library not found: {ENV_NAME}={given!r}, {bundled} or {built}"
         raise LibraryNotFoundError(message)
     return ctypes.CDLL(str(path))
 

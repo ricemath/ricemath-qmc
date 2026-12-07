@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""ricemath_qmc: ctypes bindings over the C library of the QMC crate."""
+"""pyrmqmc: ctypes bindings over the C library of the QMC crate."""
 
 from . import _functions
 from ._errors import (
