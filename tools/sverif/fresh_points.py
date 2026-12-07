@@ -96,6 +96,14 @@ OLD_FLOATS = {FLOATS[kind](float(v)).value.hex() for r in OLD for key in ("point
               for kind in ("f32", "f64") if v not in ("nan", "inf", "-inf")}
 
 
+def fresh_float(kind, rng):
+    """Draw a float of the type that no prior table holds (freshness witness for float inputs)."""
+    while True:
+        value = FLOATS[kind](rng.random()).value
+        if float(value).hex() not in OLD_FLOATS:
+            return value
+
+
 def sequence(fn, args):
     n, seed, dim, sample, kind = args
     a, b, x = seed, 0, None
@@ -288,8 +296,8 @@ def sample_rows(kind, sample, rng):
         n += 1
     seed, dim, base = rng.randrange(1 << 64), 3, (3, 7, 251)[sample % 3]
     g = [rng.randrange(1 << 63, 1 << 64) for _ in range(dim)]
-    weights = [FLOATS[kind](rng.random()).value for _ in range(dim)]
-    shifts = [FLOATS[kind](rng.random()).value for _ in range(dim)]
+    weights = [fresh_float(kind, rng) for _ in range(dim)]
+    shifts = [fresh_float(kind, rng) for _ in range(dim)]
 
     def add(fn, values, **args: object) -> None:
         defaults = {"a": 0, "b": 0, "d": dim, "inp": (), "w": (),
@@ -376,7 +384,7 @@ def quality_rows(kind, sample, rng, parameters, add):
 
     # D2.16: sets with n in 1..60 and dim in 1..8 for the four kernel discrepancies.
     set_n, set_dim = 1 + (sample * 37) % 60, 1 + sample % 8
-    kernel_pts = [[FLOATS[kind](rng.random()).value for _ in range(set_dim)] for _ in range(set_n)]
+    kernel_pts = [[fresh_float(kind, rng) for _ in range(set_dim)] for _ in range(set_n)]
     kernel_flat = list(chain.from_iterable(kernel_pts))
     for method in ("l2_star", "centered", "wrap_around", "mixture"):
         value = all_defs["discrepancy_exact"](method, kernel_pts)
@@ -392,7 +400,7 @@ def quality_rows(kind, sample, rng, parameters, add):
             assert abs(measured - float(value)) <= 1024 * 2 ** -52 * 4 ** set_dim
         add(method + "_discrepancy_squared", [float(value)], d=set_dim, inp=kernel_flat, k=1024, scale=4 ** set_dim,
             x=[float(numpy_discrepancy(method, kernel_pts))] if np is not None else None)
-    pts = [[FLOATS[kind](rng.random()).value for _ in range(2)] for _ in range(sample % 12 + 1)]
+    pts = [[fresh_float(kind, rng) for _ in range(2)] for _ in range(sample % 12 + 1)]
     flat = list(chain.from_iterable(pts))
     for j, fn in enumerate(("symmetric_discrepancy_squared", "unanchored_discrepancy_squared")):
         value = symmetric["exact"](pts)[j]
