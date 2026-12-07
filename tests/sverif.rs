@@ -253,7 +253,7 @@ impl<'a, T: Float> FreshCall<'a, T> {
         self
     }
     fn call1(mut self) -> Self {
-        let table = SobolTable::<3>::new(self.dim).unwrap();
+        let table = SobolTable::<3>::new(self.dim.clamp(1, 3)).unwrap();
         calls! { self.r[0];
             "halton_point" => halton_point(self.n, &mut self.out).unwrap();
             "scrambled_halton_point" => { permuted::scrambled_halton_point(self.n, self.a, &mut self.out).unwrap(); };
@@ -420,7 +420,7 @@ fn fresh_replay<T: Float>() {
             count += 1;
         }
     }
-    assert_eq!(count, 90);
+    assert_eq!(count, 2500);
     let expected = [
         ("mpmath: UNAVAILABLE", MP_FUNCTIONS),
         ("scipy: UNAVAILABLE", SP_FUNCTIONS),
@@ -484,6 +484,240 @@ fn given_regenerated_table_when_header_read_then_package_versions_present_and_no
         );
     }
     assert!(!text.contains("UNAVAILABLE"));
+}
+
+/// Minimum fresh oracle rows per type that docs/sverif/dod.md prescribes for a function.
+fn prescribed_rows(function: &str) -> usize {
+    match function {
+        // D2.11, D2.12: 100 fresh inputs.
+        "mix64" | "dimension_seed" | "owen_scramble_u64" | "owen_van_der_corput" => 100,
+        // D2.1: 50 fresh points per type.
+        "radical_inverse" => 50,
+        // D2.3, D2.4, D2.7, D2.13, D2.16: 20 fresh inputs or sets.
+        "halton_point"
+        | "scrambled_halton_point"
+        | "halton_points"
+        | "sobol_point_u64"
+        | "l2_star_discrepancy_squared"
+        | "centered_discrepancy_squared"
+        | "wrap_around_discrepancy_squared"
+        | "mixture_discrepancy_squared" => 20,
+        // D2.18 to D2.21 and every other function: 10 fresh inputs.
+        _ => 10,
+    }
+}
+
+#[test]
+fn given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them() {
+    use std::collections::{BTreeMap, BTreeSet};
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
+    let mut counts: BTreeMap<(&str, &str), usize> = BTreeMap::new();
+    let mut d21_bases: BTreeMap<&str, BTreeSet<u64>> = BTreeMap::new();
+    let mut shapes: BTreeMap<&str, BTreeSet<(usize, usize)>> = BTreeMap::new();
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let r: Vec<_> = line.split('\t').collect();
+        *counts.entry((r[0], r[1])).or_default() += 1;
+        let n: u64 = r[2].parse().unwrap();
+        if r[0] == "radical_inverse" && n > (1 << 32) - (1 << 20) {
+            d21_bases
+                .entry(r[1])
+                .or_default()
+                .insert(r[3].parse().unwrap());
+        }
+        if r[0] == "l2_star_discrepancy_squared" {
+            let dim: usize = r[5].parse().unwrap();
+            let len = r[6].split(',').count() / dim;
+            shapes.entry(r[1]).or_default().insert((len, dim));
+        }
+    }
+    for kind in ["f32", "f64"] {
+        let functions: BTreeSet<_> = counts.keys().filter(|k| k.1 == kind).map(|k| k.0).collect();
+        assert!(functions.len() >= 45, "{kind}: {functions:?}");
+        for function in functions {
+            let count = counts[&(function, kind)];
+            assert!(
+                count >= prescribed_rows(function),
+                "{function} {kind}: {count}"
+            );
+        }
+        let bases: Vec<u64> = d21_bases[kind].iter().copied().collect();
+        assert_eq!(
+            bases,
+            [2, 3, 7, 7919, 65521, 4_294_967_291],
+            "D2.1 bases {kind}"
+        );
+        let sets = &shapes[kind];
+        assert!(
+            sets.iter()
+                .all(|&(n, d)| (1..=60).contains(&n) && (1..=8).contains(&d))
+        );
+        let dims: BTreeSet<_> = sets.iter().map(|s| s.1).collect();
+        assert_eq!(dims.len(), 8, "D2.16 dims {kind}");
+    }
+}
+
+/// Fresh index i of a property campaign: a `SplitMix64` output, so no prior fixture index is reused.
+fn fresh_index(i: u64) -> u64 {
+    hash::mix64(i ^ 0x5157_4552_4946_0001)
+}
+
+fn unit_interval<T: Float>(values: &[T], what: &str) {
+    for v in values {
+        assert!((0.0..1.0).contains(&v.to_f64()), "{what}: {v:?}");
+    }
+}
+
+fn d41_scalars<T: Float>(n: u64, seed: u64) {
+    let one: Vec<T> = vec![
+        radical_inverse(n, 3).unwrap(),
+        radical_inverse(n, 4_294_967_291).unwrap(),
+        radical::van_der_corput(n),
+        unit_from_u64(n),
+        permuted::scrambled_radical_inverse(n, 7, seed).unwrap(),
+        permuted::permuted_radical_inverse(n, 7, seed).unwrap(),
+        owen::owen_van_der_corput(n, seed),
+    ];
+    unit_interval(&one, "scalar");
+}
+
+fn d41_every_point_function<T: Float>() {
+    let table = SobolTable::<3>::new(3).unwrap();
+    for i in 0..1000 {
+        let n = fresh_index(i);
+        let seed = fresh_index(i + 5000);
+        d41_scalars::<T>(n, seed);
+        let mut out = vec![T::ZERO; 3];
+        halton_point(n, &mut out).unwrap();
+        unit_interval(&out, "halton_point");
+        permuted::scrambled_halton_point(n, seed, &mut out).unwrap();
+        unit_interval(&out, "scrambled_halton_point");
+        permuted::permuted_halton_point(n, seed, &mut out).unwrap();
+        unit_interval(&out, "permuted_halton_point");
+        permuted::leaped_halton_point(n >> 8, 7, &mut out).unwrap();
+        unit_interval(&out, "leaped_halton_point");
+        batch::hammersley_point(n % u64::MAX, u64::MAX, &mut out).unwrap();
+        unit_interval(&out, "hammersley_point");
+        sobol::sobol_point(n, &mut out).unwrap();
+        unit_interval(&out, "sobol_point");
+        sobol::sobol_point_with(&table, n, &mut out).unwrap();
+        unit_interval(&out, "sobol_point_with");
+        owen_sobol::owen_sobol_point(n, seed, &mut out).unwrap();
+        unit_interval(&out, "owen_sobol_point");
+        owen_sobol::digital_shift_sobol_point(n, seed, &mut out).unwrap();
+        unit_interval(&out, "digital_shift_sobol_point");
+        owen_sobol::lms_sobol_point(n, seed, &mut out).unwrap();
+        unit_interval(&out, "lms_sobol_point");
+        sobol::interlaced_sobol_point(n, 3, &mut out).unwrap();
+        unit_interval(&out, "interlaced_sobol_point");
+        let g = [1, fresh_index(i + 9000), u64::MAX - 1];
+        lattice_point(n, u64::MAX - 58, &g, &mut out).unwrap();
+        unit_interval(&out, "lattice_point");
+        let shift = [T::from_f64(0.5), T::from_f64(0.75), T::ZERO];
+        lattice::shifted_lattice_point(n, u64::MAX - 58, &g, &shift, &mut out).unwrap();
+        unit_interval(&out, "shifted_lattice_point");
+        lattice::embedded_lattice_point(n, 63, &g, &mut out).unwrap();
+        unit_interval(&out, "embedded_lattice_point");
+        let mut rows = vec![T::ZERO; 6];
+        batch::halton_points(n >> 1, 3, &mut rows).unwrap();
+        unit_interval(&rows, "halton_points");
+        sobol::sobol_points_with(&table, n >> 1, 2, &mut rows).unwrap();
+        unit_interval(&rows, "sobol_points_with");
+    }
+}
+
+#[test]
+fn given_1000_fresh_points_when_every_point_function_runs_then_coordinates_are_in_unit_interval() {
+    d41_every_point_function::<f32>();
+    d41_every_point_function::<f64>();
+}
+
+fn seeded_outputs(n: u64, seed: u64) -> [u64; 5] {
+    let mut out = [0.0_f64; 2];
+    let mut result = [0_u64; 5];
+    let bits = |out: &[f64; 2]| out[0].to_bits() ^ out[1].to_bits().rotate_left(1);
+    owen_sobol::owen_sobol_point(n, seed, &mut out).unwrap();
+    result[0] = bits(&out);
+    owen_sobol::digital_shift_sobol_point(n, seed, &mut out).unwrap();
+    result[1] = bits(&out);
+    owen_sobol::lms_sobol_point(n, seed, &mut out).unwrap();
+    result[2] = bits(&out);
+    permuted::scrambled_halton_point(n, seed, &mut out).unwrap();
+    result[3] = bits(&out);
+    result[4] = owen::owen_scramble_u64(n, seed);
+    result
+}
+
+#[test]
+fn given_1000_fresh_inputs_when_seed_changes_then_at_least_99_percent_of_outputs_change() {
+    let mut changed = [0_usize; 5];
+    for i in 0..1000 {
+        let n = fresh_index(i + 20000);
+        let seed = fresh_index(i + 30000);
+        let first = seeded_outputs(n, seed);
+        assert_eq!(first, seeded_outputs(n, seed), "same seed, same output");
+        for (count, (a, b)) in changed
+            .iter_mut()
+            .zip(first.iter().zip(seeded_outputs(n, seed ^ 1)))
+        {
+            *count += usize::from(*a != b);
+        }
+    }
+    assert!(changed.iter().all(|&c| c >= 990), "{changed:?}");
+}
+
+#[test]
+fn given_100_fresh_values_when_lattice_shifted_then_zero_shift_and_modulo_addition_hold() {
+    let modulus = 1_u64 << 16;
+    for i in 0..100 {
+        let n = fresh_index(i + 40000);
+        let g = [fresh_index(i + 41000), fresh_index(i + 42000) | 1];
+        let mut plain = [0.0_f64; 2];
+        let mut shifted = [0.0_f64; 2];
+        lattice_point(n, u64::MAX - 58, &g, &mut plain).unwrap();
+        lattice::shifted_lattice_point(n, u64::MAX - 58, &g, &[0.0; 2], &mut shifted).unwrap();
+        assert_eq!(plain, shifted, "shift 0");
+        // A shift of k / 2^16 adds k to the index of the rule with generator 1, modulo 2^16.
+        let k = fresh_index(i + 43000) % modulus;
+        let shift = [f64::from(u32::try_from(k).unwrap()) / f64::from(1_u32 << 16)];
+        let mut one = [0.0_f64];
+        let mut moved = [0.0_f64];
+        lattice::shifted_lattice_point(n, modulus, &[1], &shift, &mut one).unwrap();
+        lattice_point(n % modulus + k, modulus, &[1], &mut moved).unwrap();
+        assert_eq!(one, moved, "shift {k} of {n}");
+    }
+}
+
+#[test]
+fn given_extreme_indices_when_every_u64_point_function_runs_then_ok_and_routes_agree() {
+    for n in [0, 1, 1_u64 << 32, 1_u64 << 53, u64::MAX] {
+        let vdc: f64 = radical::van_der_corput(n);
+        assert_eq!(radical_inverse::<f64>(n, 2).unwrap(), vdc, "{n}");
+        let mut ints = [0_u64; 3];
+        let mut out = [0.0_f64; 3];
+        sobol::sobol_point_u64(n, &mut ints).unwrap();
+        sobol::sobol_point(n, &mut out).unwrap();
+        let converted: Vec<f64> = ints.iter().map(|&v| unit_from_u64(v)).collect();
+        assert_eq!(out.to_vec(), converted, "{n}");
+        halton_point(n, &mut out).unwrap();
+        unit_interval(&out, "halton extreme");
+        let seed = 77;
+        permuted::scrambled_halton_point(n, seed, &mut out).unwrap();
+        unit_interval(&out, "scrambled extreme");
+        owen_sobol::owen_sobol_point(n, seed, &mut out).unwrap();
+        unit_interval(&out, "owen extreme");
+        owen_sobol::digital_shift_sobol_point(n, seed, &mut out).unwrap();
+        owen_sobol::lms_sobol_point(n, seed, &mut out).unwrap();
+        permuted::permuted_halton_point(n, seed, &mut out).unwrap();
+        unit_interval(&out, "permuted extreme");
+        lattice_point(n, u64::MAX - 58, &[1, 3, 5], &mut out).unwrap();
+        unit_interval(&out, "lattice extreme");
+        let o: f64 = owen::owen_van_der_corput(n, seed);
+        assert!((0.0..1.0).contains(&o));
+    }
 }
 
 #[test]
