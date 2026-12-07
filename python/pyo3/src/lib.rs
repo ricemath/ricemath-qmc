@@ -4,6 +4,9 @@
 //! This part holds the exception classes. They have the names, the base classes, the fields and the
 //! status numbers of `python/pyrmqmc/_errors.py`, and a core error maps to the class that the ctypes
 //! layer raises for the same C status (`capi/src/lib.rs`, `fault_of` and `error_code`).
+//! The module `functions` holds the public functions of the ctypes package.
+
+mod functions;
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -20,7 +23,20 @@ const UNKNOWN_ERROR: i32 = 5;
 /// The class definitions. Each `__init__` takes the fields of the C detail as keywords, so that an
 /// instance has the same attributes as an instance of the ctypes layer.
 const CLASSES: &core::ffi::CStr = cr#"
+import dataclasses
 import enum
+
+
+@dataclasses.dataclass(frozen=True)
+class CbcGenerator:
+    """Result of `cbc_generator`: the generator and its criterion."""
+
+    generator: list[int]
+    criterion: float
+
+
+class LibraryNotFoundError(OSError):
+    """The C library is not found (kept for the names of the ctypes package)."""
 
 
 class Kind(enum.IntEnum):
@@ -74,7 +90,9 @@ class UnknownError(QmcError, RuntimeError):
 "#;
 
 /// The names that the module exports from `CLASSES`.
-const EXPORTS: [&str; 7] = [
+const EXPORTS: [&str; 9] = [
+    "CbcGenerator",
+    "LibraryNotFoundError",
     "Kind",
     "QmcError",
     "InvalidInputError",
@@ -97,8 +115,9 @@ fn class_of(status: i32) -> (&'static str, &'static str) {
 }
 
 /// Make the Python exception of a core error: the status and fields that the C layer writes.
-/// The pyo3 layer has no C argument list, so the status has no argument position.
-fn to_py_err(py: Python<'_>, e: &Error) -> PyResult<PyErr> {
+/// `inputs` are the C argument names of the call; the status holds the position of the argument
+/// that the error names, as `error_code` of `capi/src/lib.rs` does. With no names, no position.
+fn to_py_err(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyResult<PyErr> {
     let fields = PyDict::new(py);
     let status = match e {
         Error::InvalidInput { name, reason } => {
@@ -117,6 +136,19 @@ fn to_py_err(py: Python<'_>, e: &Error) -> PyResult<PyErr> {
             LENGTH_MISMATCH
         }
         _ => UNKNOWN_ERROR,
+    };
+    let position = match e {
+        Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => {
+            inputs.iter().position(|v| v == name)
+        }
+        _ => None,
+    };
+    let status = match position {
+        Some(k) => {
+            fields.set_item("position", k)?;
+            status + i32::try_from((k + 1) * 256).unwrap_or_default()
+        }
+        None => status,
     };
     let (class, kind_name) = class_of(status);
     let module = py.import("pyrmqmc._native_pyo3")?;
@@ -153,7 +185,7 @@ fn raise_core_error(py: Python<'_>, kind_name: &str) -> PyResult<()> {
             )));
         }
     };
-    Err(to_py_err(py, &e)?)
+    Err(to_py_err(py, &e, &[])?)
 }
 
 /// The module `pyrmqmc._native_pyo3`.
@@ -166,5 +198,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     m.add_function(wrap_pyfunction!(error_class, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
+    functions::register(m)?;
     Ok(())
 }
