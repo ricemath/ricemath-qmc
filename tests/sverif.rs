@@ -394,44 +394,42 @@ fn fresh_replay<T: Float>() {
     };
     let mut count = 0;
     let mut routed = std::collections::BTreeSet::new();
+    // Scan the whole table for each route mark once, not once per row.
+    let numpy_available = !text.contains("numpy: UNAVAILABLE");
+    let package_routes: Vec<_> = [
+        (12, "mpmath: UNAVAILABLE", MP_FUNCTIONS),
+        (13, "scipy: UNAVAILABLE", SP_FUNCTIONS),
+    ]
+    .into_iter()
+    .filter(|(_, label, _)| !text.contains(label))
+    .collect();
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let r: Vec<_> = line.split('\t').collect();
         assert_eq!(r.len(), 14);
         if r[1] == kind {
-            if !text.contains("numpy: UNAVAILABLE") {
+            if numpy_available {
                 assert_ne!(r[11], "-", "missing available X: {line}");
             }
-            for (column, label, functions) in [
-                (12, "mpmath: UNAVAILABLE", MP_FUNCTIONS),
-                (13, "scipy: UNAVAILABLE", SP_FUNCTIONS),
-            ] {
-                if !text.contains(label) {
-                    assert_eq!(
-                        r[column] != "-",
-                        functions.contains(&r[0]),
-                        "package route {column}: {line}"
-                    );
-                    if r[column] != "-" {
-                        routed.insert((column, r[0]));
-                    }
+            for &(column, _, functions) in &package_routes {
+                assert_eq!(
+                    r[column] != "-",
+                    functions.contains(&r[0]),
+                    "package route {column}: {line}"
+                );
+                if r[column] != "-" {
+                    routed.insert((column, r[0]));
                 }
             }
-            let t0 = std::time::Instant::now();
             FreshCall::<T>::new(&r, line).call0().verify();
-            eprintln!("TIME {} {}", r[0], t0.elapsed().as_micros());
             count += 1;
         }
     }
     assert_eq!(count, 2500);
     // Every function of an available package route has at least one routed row of this type.
-    let expected = [
-        (12, "mpmath: UNAVAILABLE", MP_FUNCTIONS),
-        (13, "scipy: UNAVAILABLE", SP_FUNCTIONS),
-    ]
-    .iter()
-    .filter(|(_, label, _)| !text.contains(label))
-    .flat_map(|&(column, _, functions)| functions.iter().map(move |&f| (column, f)))
-    .collect::<std::collections::BTreeSet<_>>();
+    let expected = package_routes
+        .iter()
+        .flat_map(|&(column, _, functions)| functions.iter().map(move |&f| (column, f)))
+        .collect::<std::collections::BTreeSet<_>>();
     assert_eq!(routed, expected);
 }
 
