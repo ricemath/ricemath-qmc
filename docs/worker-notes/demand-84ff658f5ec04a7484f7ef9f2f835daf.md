@@ -7,3 +7,4 @@ Why: owner request, crate goes to crates.io with only crate files.
 - 2026-12-07T20:07:31Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-84ff658f5ec04a7484f7ef9f2f835daf.md.
 - packed copy: cargo package and cargo test pass; gate step written; next: run step, release.yml, mjs tests
 - checklist written; next: run full gate
+- 2026-12-07T20:09:32Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, Cargo.toml, docs/release-checklist-0.1.md, docs/worker-notes/demand-84ff658f5ec04a7484f7ef9f2f835daf.md, tools/gate.sh.
