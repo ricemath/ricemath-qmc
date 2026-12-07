@@ -393,7 +393,7 @@ fn fresh_replay<T: Float>() {
         "f64"
     };
     let mut count = 0;
-    let mut package_values = 0;
+    let mut routed = std::collections::BTreeSet::new();
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let r: Vec<_> = line.split('\t').collect();
         assert_eq!(r.len(), 14);
@@ -412,7 +412,7 @@ fn fresh_replay<T: Float>() {
                         "package route {column}: {line}"
                     );
                     if r[column] != "-" {
-                        package_values += 1;
+                        routed.insert((column, r[0]));
                     }
                 }
             }
@@ -421,15 +421,16 @@ fn fresh_replay<T: Float>() {
         }
     }
     assert_eq!(count, 2500);
+    // Every function of an available package route has at least one routed row of this type.
     let expected = [
-        ("mpmath: UNAVAILABLE", MP_FUNCTIONS),
-        ("scipy: UNAVAILABLE", SP_FUNCTIONS),
+        (12, "mpmath: UNAVAILABLE", MP_FUNCTIONS),
+        (13, "scipy: UNAVAILABLE", SP_FUNCTIONS),
     ]
     .iter()
-    .filter(|(label, _)| !text.contains(label))
-    .map(|(_, functions)| 2 * functions.len())
-    .sum::<usize>();
-    assert_eq!(package_values, expected);
+    .filter(|(_, label, _)| !text.contains(label))
+    .flat_map(|&(column, _, functions)| functions.iter().map(move |&f| (column, f)))
+    .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(routed, expected);
 }
 
 /// Functions with an mpmath 50-digit route (column `mp`) in the fresh table.
