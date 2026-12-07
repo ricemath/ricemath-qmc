@@ -70,7 +70,9 @@ def test_python_doc_has_sections_and_names_every_export() -> None:
     assert doc.index("## Setup") < doc.index("## API") < doc.index("## Threads")
     assert doc.index("## Threads") < doc.index("## Equal bits") < doc.index("## Example")
     assert "not published" in doc
-    assert "no wheel" in doc
+    assert "## Install" in lines
+    assert "pip install pyrmqmc" in doc
+    assert "import pyrmqmc" in doc
     assert "PYTHONPATH=python" in doc
     assert "RICEMATH_QMC_LIB" in doc
     assert "cargo build" in doc
