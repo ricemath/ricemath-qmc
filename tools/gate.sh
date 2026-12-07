@@ -221,7 +221,7 @@ step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   mkdir -p target/wheels
   find target/wheels -maxdepth 1 -name 'pyrmqmc-*.whl' -delete
-  CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python
+  CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
   mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmqmc-0.1.0-py3-none-*.whl' | sort)
   [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmqmc-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
   [[ "${WHEELS[0]}" != *-any.whl ]] || fail "the wheel is not a platform wheel: ${WHEELS[0]}"
