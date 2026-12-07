@@ -381,6 +381,25 @@ fn check_float_route<T: Float>(got: T, want: f64, route: (f64, f64, usize), line
     }
 }
 
+/// The largest scipy engine index that a table row needs (mirror of `sp_index` in the generator).
+fn sp_index(r: &[&str]) -> u128 {
+    let (n, a): (u128, u128) = (r[2].parse().unwrap(), r[3].parse().unwrap());
+    match r[0] {
+        "leaped_halton_point" => n * a,
+        "halton_points" => n + a,
+        _ => n,
+    }
+}
+
+/// D3.5 prescribes these indices; they are not fresh by design.
+const D35_INDICES: [&str; 5] = [
+    "0",
+    "1",
+    "4294967296",
+    "9007199254740992",
+    "18446744073709551615",
+];
+
 fn fresh_replay<T: Float>() {
     let text = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -411,11 +430,10 @@ fn fresh_replay<T: Float>() {
                 assert_ne!(r[11], "-", "missing available X: {line}");
             }
             for &(column, _, functions) in &package_routes {
-                assert_eq!(
-                    r[column] != "-",
-                    functions.contains(&r[0]),
-                    "package route {column}: {line}"
-                );
+                // scipy's engines stop below 2^31: the D3.5 indices above it have no sp cell.
+                let expected =
+                    functions.contains(&r[0]) && (column != 13 || sp_index(&r) < 1 << 31);
+                assert_eq!(r[column] != "-", expected, "package route {column}: {line}");
                 if r[column] != "-" {
                     routed.insert((column, r[0]));
                 }
@@ -424,7 +442,8 @@ fn fresh_replay<T: Float>() {
             count += 1;
         }
     }
-    assert_eq!(count, 2500);
+    // 2500 sampled rows and 159 D2.x/D3.x grid rows per type (tools/sverif/fresh_points.py GRIDS).
+    assert_eq!(count, 2659);
     // Every function of an available package route has at least one routed row of this type.
     let expected = package_routes
         .iter()
@@ -800,12 +819,15 @@ fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
                     value.to_bits(),
                     "input was not represented: {line}"
                 );
+                // D3.11 prescribes the corners 0 and 1; only inner values carry the witness.
                 assert!(
-                    !floats.contains(&(r[1], rounded.to_bits())),
+                    !(0.0 < rounded
+                        && rounded < 1.0
+                        && floats.contains(&(r[1], rounded.to_bits()))),
                     "rounded duplicate: {line}"
                 );
             }
-        } else {
+        } else if !D35_INDICES.contains(&r[2]) {
             assert!(!indices.contains(r[2]), "old index: {line}");
         }
     }
@@ -2381,6 +2403,105 @@ fn given_d4_11_and_d4_12_when_report_read_then_yes_with_test_or_skipped_with_rea
             }
             "SKIPPED" => assert!(cells[3].len() > 20, "{row}"),
             other => panic!("{id}: {other}"),
+        }
+    }
+}
+
+#[test]
+// QMC-SVERIF-FIX-R3-2 (F1): the grids of dod.md are in the fresh table with their prescribed counts; each row
+// is replayed for both types by given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold.
+fn given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows() {
+    use std::collections::BTreeSet;
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
+    let mask = u64::MAX;
+    for kind in ["f32", "f64"] {
+        let rows: Vec<Vec<&str>> = text
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .skip(1)
+            .map(|l| l.split('\t').collect::<Vec<_>>())
+            .filter(|r| r[1] == kind)
+            .collect();
+        // D2.3 and D2.13: coordinates 0..999 for 20 fresh n per type, route O (k = 0).
+        for function in ["halton_point", "sobol_point_u64"] {
+            let grid: BTreeSet<&str> = rows
+                .iter()
+                .filter(|r| r[0] == function && r[5] == "1000" && r[9] == "0")
+                .filter(|r| r[8].split(',').count() == 1000)
+                .map(|r| r[2])
+                .collect();
+            assert_eq!(grid.len(), 20, "{kind} {function}");
+        }
+        // D2.10: shifts near 1 (1 - epsilon) and below 2^-64, route O.
+        let top = if kind == "f32" {
+            1.0 - 2f64.powi(-24)
+        } else {
+            1.0 - 2f64.powi(-53)
+        };
+        let shifted: Vec<_> = rows
+            .iter()
+            .filter(|r| r[0] == "shifted_lattice_point" && r[9] == "0")
+            .filter(|r| {
+                let w: Vec<f64> = r[7].split(',').map(|v| v.parse().unwrap()).collect();
+                w.contains(&top) && w.iter().any(|&v| v > 0.0 && v < 2f64.powi(-64))
+            })
+            .collect();
+        assert!(shifted.len() >= 12, "{kind}: D2.10 {}", shifted.len());
+        d35_rows(kind, &rows);
+        // D3.8: lattice moduli 1, 2^64 - 1 and 2^64 - 59, and n >= N reduced modulo N.
+        let moduli: BTreeSet<u64> = rows
+            .iter()
+            .filter(|r| r[0] == "lattice_point")
+            .map(|r| r[3].parse().unwrap())
+            .collect();
+        for modulus in [1, mask, mask - 58] {
+            assert!(moduli.contains(&modulus), "{kind} D3.8 {modulus}");
+        }
+        assert!(rows.iter().any(|r| r[0] == "lattice_point"
+            && r[3] == "97"
+            && r[2].parse::<u64>().unwrap() >= 97));
+        // D3.11: corners, single points and equal sets of the four kernel discrepancies.
+        let corners = rows
+            .iter()
+            .filter(|r| r[0] == "l2_star_discrepancy_squared")
+            .filter(|r| r[6].split(',').all(|v| v == "0.0" || v == "1.0"))
+            .count();
+        assert!(corners >= 3, "{kind} D3.11 {corners}");
+    }
+}
+
+/// D3.5: route O (k = 0, bit-exact) rows at each extreme index for every u64 point function.
+fn d35_rows(kind: &str, rows: &[Vec<&str>]) {
+    use std::collections::BTreeSet;
+    for index in D35_INDICES {
+        let functions: BTreeSet<&str> = rows
+            .iter()
+            .filter(|r| r[2] == index && r[9] == "0")
+            .map(|r| r[0])
+            .collect();
+        for function in [
+            "unit_from_u64",
+            "van_der_corput",
+            "radical_inverse",
+            "halton_point",
+            "scrambled_halton_point",
+            "sobol_point",
+            "sobol_point_u64",
+            "owen_sobol_point",
+            "permuted_halton_point",
+            "digital_shift_sobol_point",
+            "lms_sobol_point",
+            "lms_sobol_point_u64",
+            "lattice_point",
+        ] {
+            assert!(
+                functions.contains(function),
+                "{kind} D3.5 {index} {function}"
+            );
         }
     }
 }
