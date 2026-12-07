@@ -20,18 +20,12 @@ from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
 
+import pyrmqmc
 import pytest
+from pyrmqmc import _functions
 
 REPO = Path(__file__).resolve().parents[2]
 PACKAGE = REPO / "python" / "pyo3"
-if str(REPO / "python") not in sys.path:
-    sys.path.insert(0, str(REPO / "python"))
-_C_LIBRARY = REPO / "target" / "release" / "libricemath_qmc_capi.so"
-if "RICEMATH_QMC_LIB" not in os.environ and _C_LIBRARY.is_file():
-    os.environ["RICEMATH_QMC_LIB"] = str(_C_LIBRARY)
-
-import pyrmqmc  # noqa: E402
-from pyrmqmc import _functions  # noqa: E402
 
 # A valid value for each parameter name of the ctypes table.
 GOOD = {
@@ -107,7 +101,7 @@ def _outcome(function: object, args: tuple) -> tuple[str, object]:
     """Return ("ok", value) or ("error", (class name, status, position, kind name))."""
     try:
         value = function(*args)
-    except Exception as e:  # noqa: BLE001
+    except (ArithmeticError, RuntimeError, ValueError, TypeError) as e:
         if not hasattr(e, "status"):
             return "other", type(e).__name__
         return "error", (type(e).__name__, e.status, e.position, e.kind_name, e.name)
@@ -220,6 +214,6 @@ def test_no_unsafe_and_no_numpy() -> None:
 
 def test_cases_cover_every_parameter() -> None:
     """Every parameter name of the ctypes table has a valid value here (or is a table)."""
-    table = _functions._TABLE  # noqa: SLF001
-    names = set(itertools.chain.from_iterable(table.values()))
+    signatures = (inspect.signature(f).parameters for f in _functions.FUNCTIONS.values())
+    names = set(itertools.chain.from_iterable(signatures))
     assert names - set(GOOD) == {"table"}
