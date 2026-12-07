@@ -1832,26 +1832,65 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
     let file = dir.join(format!("{name}.rs"));
     fs::write(&file, source).unwrap();
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
-    std::process::Command::new(rustc)
-        .args([
-            "--edition",
-            "2021",
-            "--crate-type",
-            "lib",
-            "--emit",
-            "metadata",
-        ])
-        .arg("--crate-name")
-        .arg(name)
-        .arg("--out-dir")
-        .arg(&dir)
-        .arg("--extern")
-        .arg(format!("ricemath_qmc={}", rlib.display()))
-        .arg("-L")
-        .arg(format!("dependency={}", deps.display()))
-        .arg(&file)
-        .output()
-        .expect("rustc did not start")
+    let mut cmd = std::process::Command::new(rustc);
+    // A cross build (`cargo test --target T`) puts the rlib under target/T/; the probe must
+    // compile for T too, or rustc rejects the rlib with E0461.
+    if let Some(triple) = probe_target_triple(&exe) {
+        cmd.arg("--target").arg(triple);
+    }
+    cmd.args([
+        "--edition",
+        "2021",
+        "--crate-type",
+        "lib",
+        "--emit",
+        "metadata",
+    ])
+    .arg("--crate-name")
+    .arg(name)
+    .arg("--out-dir")
+    .arg(&dir)
+    .arg("--extern")
+    .arg(format!("ricemath_qmc={}", rlib.display()))
+    .arg("-L")
+    .arg(format!("dependency={}", deps.display()))
+    .arg(&file)
+    .output()
+    .expect("rustc did not start")
+}
+
+/// The target triple of the test binary when cargo built it with `--target`: the nearest path
+/// component of `exe` that names the compiled architecture and OS (target/<triple>/<profile>/...).
+/// `None` for a host build (target/<profile>/...), where rustc's default target is correct.
+fn probe_target_triple(exe: &std::path::Path) -> Option<String> {
+    let arch = std::env::consts::ARCH;
+    let os = format!("-{}", std::env::consts::OS);
+    exe.ancestors()
+        .skip(1)
+        .filter_map(|a| a.file_name())
+        .map(|n| n.to_string_lossy().into_owned())
+        .find(|n| n.starts_with(arch) && n.contains(&os))
+}
+
+#[test]
+fn given_cross_build_path_when_probe_target_is_read_then_triple_of_the_binary() {
+    // Regression for the E0461 cross failure: the triple is read from the build path.
+    let arch = std::env::consts::ARCH;
+    let os = std::env::consts::OS;
+    let triple = match arch {
+        "riscv64" => format!("riscv64gc-unknown-{os}-gnu"),
+        _ => format!("{arch}-unknown-{os}-gnu"),
+    };
+    let cross = std::path::PathBuf::from("/w/target")
+        .join(&triple)
+        .join("debug/deps/sverif-0123");
+    assert_eq!(probe_target_triple(&cross), Some(triple.clone()));
+    let split = std::path::PathBuf::from("/w/target")
+        .join(&triple)
+        .join("debug/build/ricemath-qmc/ab12/out/sverif-0123");
+    assert_eq!(probe_target_triple(&split), Some(triple));
+    let host = std::path::Path::new("/w/target/debug/deps/sverif-0123");
+    assert_eq!(probe_target_triple(host), None);
 }
 
 #[test]
