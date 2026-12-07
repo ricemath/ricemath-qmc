@@ -44,13 +44,16 @@ Adjustments to the recommended scope (2026-11-30):
 6. Maximum dimension 1000 for every point function (Halton primes and Sobol table). The discrepancies have no
    size limit; their work is `n * n * dim`.
 
-Later, not in 0.1: Sobol with the direction numbers of Joe and Kuo (licence check by the owner); a uniform
-random permutation of each digit and the generalized Halton permutations of the literature (no source read);
-lattice rules with searched generating vectors (component-by-component construction) and embedded lattice
-sequences; higher-order digital nets (interlacing); the star discrepancy (the sup norm); a random number
-generator interface; Latin hypercube sampling (it belongs to `ricemath-sampling`, STAT-3); the Python package
-(its own repository), calculator pages, other languages, the platform matrix of the owner decision
-of 2026-11-28.
+Later, not in 0.1: Sobol with the direction numbers of Joe and Kuo (licence check by the owner); the
+generalized Halton permutations of the literature (no source read); a random number generator interface;
+Latin hypercube sampling (it belongs to `ricemath-sampling`, STAT-3); the Python package (its own
+repository), calculator pages, other languages, the platform matrix of the owner decision of 2026-11-28.
+
+Moved out of the Later list because they are implemented, each with a spec under spec/: a uniform random
+permutation of each digit (`permuted_halton`); lattice rules with searched generating vectors by
+component-by-component construction (`cbc_generator`); embedded lattice sequences (`embedded_lattice`);
+higher-order digital nets by interlacing (`interlaced_sobol`); the star discrepancy, the sup norm, in one and
+two dimensions (`star_discrepancy`).
 
 ## Design points
 

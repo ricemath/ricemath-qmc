@@ -322,45 +322,17 @@ without the fenced examples. An item generic over `Float` must name `f32` (or "b
 Every item must name a source (a year in parentheses) or a range contract (`[0, 1` or the word "range").
 The test fails when this list differs from the scan in either direction. `given_doc_scan_rules_when_applied_to_samples_then_they_detect_omissions` checks the two rules.
 The scan is a text check: an item that states the rule in other words is listed here, and the list is the input of a doc row, not a numerical defect.
-Command: `cargo test --offline --test sverif given_public_items -- --nocapture`. Output: 35 gaps, listed below; the test passes.
+Command: `cargo test --offline --test sverif given_public_items -- --nocapture`. Output: 0 gaps; the test passes.
 
-- doc gap: `Error`: source or range contract.
-- doc gap: `Float`: source or range contract.
-- doc gap: `MAX_DIMENSION`: source or range contract.
-- doc gap: `SobolTable`: source or range contract.
-- doc gap: `VERSION`: source or range contract.
-- doc gap: `cbc_generator`: source or range contract.
-- doc gap: `centered_discrepancy_squared`: f32 rule.
-- doc gap: `digital_shift_sobol_point`: f32 rule.
-- doc gap: `embedded_lattice_point`: f32 rule.
-- doc gap: `embedded_lattice_point_u64`: source or range contract.
-- doc gap: `halton_points`: f32 rule.
-- doc gap: `hammersley_point`: f32 rule.
-- doc gap: `interlaced_sobol_point`: f32 rule.
-- doc gap: `interlaced_sobol_point_u64`: source or range contract.
-- doc gap: `korobov_generator`: source or range contract.
-- doc gap: `l2_star_discrepancy_squared`: f32 rule.
-- doc gap: `lattice_criterion`: f32 rule and source or range contract.
-- doc gap: `lattice_point`: f32 rule.
-- doc gap: `lms_sobol_point`: f32 rule.
-- doc gap: `lms_sobol_point_u64`: source or range contract.
-- doc gap: `mix64`: source or range contract.
-- doc gap: `mixture_discrepancy_squared`: f32 rule.
-- doc gap: `new`: source or range contract.
-- doc gap: `nth_prime`: source or range contract.
-- doc gap: `owen_scramble_u64`: source or range contract.
-- doc gap: `shifted_lattice_point`: f32 rule.
-- doc gap: `sobol_point_u64`: source or range contract.
-- doc gap: `sobol_point_u64_with`: source or range contract.
-- doc gap: `star_discrepancy_1d`: f32 rule.
-- doc gap: `star_discrepancy_2d`: f32 rule.
-- doc gap: `symmetric_discrepancy_squared`: f32 rule.
-- doc gap: `unanchored_discrepancy_squared`: f32 rule.
-- doc gap: `weighted_centered_discrepancy_squared`: f32 rule and source or range contract.
-- doc gap: `weighted_l2_star_discrepancy_squared`: f32 rule and source or range contract.
-- doc gap: `wrap_around_discrepancy_squared`: f32 rule.
+Row QMC-SVERIF-FIX-R3-1 (finding F2) added the f32 rule and a range contract, as `///` prose only, to the 35 items
+that the earlier scan listed. The test now also requires an empty gap list, so this report lists no doc gap.
 
-D6.1 and D6.2 stay **no**: the gaps above include `weighted_centered_discrepancy_squared` and both periodic discrepancy functions.
+D6.1 and D6.2: **yes** by the scan: every public item states its f32 rule and a source or range contract.
+
+The Later list of PLAN.md names no function or spec of spec/:
+`given_plan_later_list_when_read_then_it_names_no_specified_function` checks it. The implemented items (digit
+permutation, component-by-component construction, embedded lattice sequences, interlacing, star discrepancy)
+were moved out of that list.
 
 ### D7.5 evidence
 
