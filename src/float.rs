@@ -17,7 +17,8 @@ mod private {
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
-/// The trait is sealed: other crates cannot implement it.
+/// The trait is sealed: other crates cannot implement it. The value range and precision
+/// are those of the chosen IEEE 754 binary type.
 pub trait Float:
     Copy
     + Debug

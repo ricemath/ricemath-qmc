@@ -109,7 +109,7 @@ pub use sobol::{
     sobol_point, sobol_point_u64, sobol_point_u64_with, sobol_point_with, sobol_points_with,
 };
 
-/// The crate version, from `Cargo.toml`.
+/// The crate version, from `Cargo.toml`. It is a text string, so no numeric range applies.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]

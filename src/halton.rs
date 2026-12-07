@@ -11,11 +11,11 @@ use crate::primes::PRIMES;
 use crate::radical::digits_reversed;
 
 /// The largest dimension of a Halton point (and of the other point functions that use the
-/// prime bases or the Sobol table).
+/// prime bases or the Sobol table). Valid dimensions are in the range `1..=1000`.
 pub const MAX_DIMENSION: usize = 1000;
 
 /// The prime of index `j` (`nth_prime(0) = 2`, `nth_prime(999) = 7919`): the base of
-/// Halton coordinate `j`.
+/// Halton coordinate `j`. The result is a prime in the range `2..=7919`.
 ///
 /// # Usage
 ///

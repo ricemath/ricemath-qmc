@@ -45,7 +45,7 @@ use crate::float::Float;
 /// Use this to scramble an existing base-2 fixed-point coordinate; use
 /// [`crate::owen_van_der_corput`] to start from a sequence index instead.
 /// Every `u64` input and seed is valid. `x` represents the dimensionless fraction
-/// `x / 2^64`, and the output uses the same representation, not an integer
+/// `x / 2^64` in the range `[0, 1)`, and the output uses the same representation, not an integer
 /// point index. Use [`crate::unit_from_u64`] for conversion to `f32` or `f64`;
 /// keep the seed fixed across points. This is not a cryptographic generator.
 ///

@@ -1637,6 +1637,80 @@ fn given_public_items_when_doc_comments_scanned_then_rules_are_stated_or_gaps_re
         listed, gaps,
         "the report doc-gap list differs from the scan"
     );
+    assert!(gaps.is_empty(), "doc gaps remain: {gaps:?}");
+}
+
+/// The paragraph of PLAN.md that starts with "Later, not in 0.1:", up to the next blank line.
+fn plan_later_list() -> String {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let plan = fs::read_to_string(format!("{root}/PLAN.md")).unwrap();
+    plan.lines()
+        .skip_while(|s| !s.starts_with("Later, not in 0.1:"))
+        .take_while(|s| !s.trim().is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Spec names and function names of every spec under spec/.
+fn spec_names_and_functions() -> Vec<String> {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut names = Vec::new();
+    for entry in fs::read_dir(format!("{root}/spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|x| x != "yaml") {
+            continue;
+        }
+        let text = fs::read_to_string(&path).unwrap();
+        for line in text.lines() {
+            if let Some(name) = line.strip_prefix("name:") {
+                names.push(name.trim().to_string());
+            } else if let Some(list) = line.strip_prefix("functions:") {
+                let list = list.trim().trim_start_matches('[').trim_end_matches(']');
+                names.extend(list.split(',').map(|s| s.trim().to_string()));
+            }
+        }
+    }
+    names.retain(|s| !s.is_empty());
+    names
+}
+
+/// True when `name` occurs in `text` as a whole word (identifier characters do not touch it).
+fn names_word(text: &str, name: &str) -> bool {
+    let is_ident = |c: char| c.is_alphanumeric() || c == '_';
+    text.match_indices(name).any(|(at, _)| {
+        let before = text[..at].chars().next_back();
+        let after = text[at + name.len()..].chars().next();
+        !before.is_some_and(is_ident) && !after.is_some_and(is_ident)
+    })
+}
+
+#[test]
+fn given_plan_later_list_when_read_then_it_names_no_specified_function() {
+    let later = plan_later_list();
+    assert!(later.len() > 40, "the Later list of PLAN.md is not found");
+    let lower = later.to_lowercase();
+    let names = spec_names_and_functions();
+    assert!(names.len() >= 33, "only {} spec names found", names.len());
+    let hits: Vec<_> = names
+        .iter()
+        .filter(|name| {
+            // A two-word spec name such as `star_discrepancy` is also matched as prose.
+            names_word(&later, name)
+                || (name.contains('_') && names_word(&lower, &name.replace('_', " ")))
+        })
+        .collect();
+    assert!(
+        hits.is_empty(),
+        "the Later list names specified items: {hits:?}"
+    );
+}
+
+#[test]
+fn given_later_list_matcher_when_applied_to_samples_then_it_detects_names() {
+    assert!(names_word("the star discrepancy (sup)", "star discrepancy"));
+    assert!(names_word("uses `cbc_generator`.", "cbc_generator"));
+    assert!(!names_word("uses cbc_generator_x", "cbc_generator"));
+    assert!(!names_word("Sobol tables", "sobol"));
 }
 
 /// Route-to-test map of every spec: (spec name, route, test file, file exists and names every function).
