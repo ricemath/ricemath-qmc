@@ -792,7 +792,9 @@ fn given_denser_prior_table_when_one_input_of_a_call_is_shared_then_call_is_not_
         .skip(1)
         .find(|l| {
             l.starts_with("l2_star_discrepancy_squared\tf32\t")
-                && l.split('\t').nth(6).is_some_and(|c| c.split(',').count() > 2)
+                && l.split('\t')
+                    .nth(6)
+                    .is_some_and(|c| c.split(',').count() > 2)
         })
         .unwrap();
     let r: Vec<_> = line.split('\t').collect();
@@ -846,7 +848,11 @@ fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
         } else if r[0].contains("discrepancy")
             || matches!(r[0], "cbc_generator" | "lattice_criterion")
         {
-            assert_eq!(shared_float_input(&r, &floats), None, "rounded duplicate: {line}");
+            assert_eq!(
+                shared_float_input(&r, &floats),
+                None,
+                "rounded duplicate: {line}"
+            );
         } else {
             assert!(!indices.contains(r[2]), "old index: {line}");
         }
