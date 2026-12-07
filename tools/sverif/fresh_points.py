@@ -524,7 +524,7 @@ def quality_rows(kind, sample, rng, parameters, add):
 
 if __name__ == "__main__":
     rng = random.Random(20261206)
-    used_primes = {int(r["n"]) for r in OLD if r.get("function") == "nth_prime"}
+    used_primes = {int(r["n"]) for r in (*OLD, *PRIOR) if r.get("function") == "nth_prime"}
     PRIME_INDICES = rng.sample([i for i in range(1000) if i not in used_primes], SAMPLES)
     output = [row for kind in ("f32", "f64") for sample in range(SAMPLES)
               for row in sample_rows(kind, sample, rng)]
