@@ -10,8 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmqmc as q
 import pytest
-import ricemath_qmc as q
 
 ROOT = Path(__file__).resolve().parents[2]
 PYTHON_DIR = ROOT / "python"
