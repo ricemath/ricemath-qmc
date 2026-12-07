@@ -4,8 +4,76 @@ mod tests {
     use ricemath_qmc::{self as q, Error};
     use ricemath_qmc_capi::*;
     use std::collections::{BTreeMap, BTreeSet};
-    type Row = BTreeMap<&'static str, &'static str>;
-    fn rows(text: &'static str) -> Vec<Row> {
+    type Row<'a> = BTreeMap<&'a str, &'a str>;
+    #[test]
+    fn given_fresh_inputs_when_c_exports_run_then_native_bits_agree() {
+        let mut state = 0x8d26_4bc1_709e_f305_u64;
+        let mut failures = Vec::new();
+        for _ in 0..100 {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            let n = state.to_string();
+            let seed = state.rotate_left(23).to_string();
+            for function in [
+                "radical_inverse",
+                "scrambled_radical_inverse",
+                "permuted_radical_inverse",
+                "halton_point",
+                "scrambled_halton_point",
+                "owen_sobol_point",
+                "sobol_point",
+                "permuted_halton_point",
+                "digital_shift_sobol_point",
+                "lms_sobol_point",
+            ] {
+                let row: Row<'_> = [
+                    ("function", function),
+                    ("n", n.as_str()),
+                    ("a", "3"),
+                    ("b", seed.as_str()),
+                    ("dim", "4"),
+                ]
+                .into_iter()
+                .collect();
+                float64(&row, &mut failures);
+                float32(&row, &mut failures);
+            }
+        }
+        assert!(failures.is_empty(), "{failures:?}");
+    }
+
+    #[test]
+    fn given_ten_bad_calls_when_c_runs_then_details_and_outputs_survive() {
+        let mut failures = Vec::new();
+        for (function, a, dim) in [
+            ("radical_inverse", "0", "1"),
+            ("radical_inverse", "1", "1"),
+            ("scrambled_radical_inverse", "1", "1"),
+            ("permuted_radical_inverse", "1", "1"),
+            ("halton_point", "3", "0"),
+            ("halton_point", "3", "1001"),
+            ("sobol_point", "3", "0"),
+            ("owen_sobol_point", "3", "0"),
+            ("leaped_halton_point", "0", "1"),
+            ("hammersley_point", "0", "1"),
+        ] {
+            let row: Row<'_> = [
+                ("function", function),
+                ("n", "7"),
+                ("a", a),
+                ("b", "17"),
+                ("dim", dim),
+            ]
+            .into_iter()
+            .collect();
+            float64(&row, &mut failures);
+            float32(&row, &mut failures);
+        }
+        assert!(failures.is_empty(), "{failures:?}");
+    }
+
+    fn rows(text: &'static str) -> Vec<Row<'static>> {
         let mut lines = text.lines().filter(|s| !s.starts_with('#'));
         let names: Vec<_> = lines.next().unwrap().split('\t').collect();
         lines
@@ -18,12 +86,12 @@ mod tests {
     {
         s.split(',').map(|v| v.parse().unwrap()).collect()
     }
-    fn integer(r: &Row, key: &str) -> u64 {
+    fn integer(r: &Row<'_>, key: &str) -> u64 {
         r.get(key)
             .filter(|v| **v != "-")
             .map_or(0, |v| v.parse::<u64>().unwrap())
     }
-    fn size(r: &Row, key: &str) -> usize {
+    fn size(r: &Row<'_>, key: &str) -> usize {
         usize::try_from(integer(r, key)).unwrap()
     }
     trait Value: Copy {
@@ -56,7 +124,7 @@ mod tests {
         v.iter().map(|v| v.bits()).collect()
     }
     fn check<T: Value>(
-        r: &Row,
+        r: &Row<'_>,
         inputs: &[&str],
         reference: Result<Vec<T>, Error>,
         len: usize,
@@ -152,7 +220,7 @@ mod tests {
     }
     macro_rules! floats {
     ($run:ident, $t:ident) => {
-        fn $run(r: &Row, f: &mut Vec<String>) {
+        fn $run(r: &Row<'_>, f: &mut Vec<String>) {
             let (n, a, b) = (integer(r, "n"), integer(r, "a"), integer(r, "b"));
             let dim = size(r, "dim");
             scalar! { r, f, $t, radical::radical_inverse::<$t> [core::convert::identity], pick!($t, rm_qmc_radical_inverse, rm_qmc_radical_inverse_f32), (n = n, base = u32::try_from(a).unwrap()) };
@@ -189,7 +257,7 @@ mod tests {
 }
     floats!(float64, f64);
     floats!(float32, f32);
-    fn integers(r: &Row, f: &mut Vec<String>) {
+    fn integers(r: &Row<'_>, f: &mut Vec<String>) {
         let (n, a, b) = (integer(r, "n"), integer(r, "a"), integer(r, "b"));
         point! { r, f, u64, owen_sobol::lms_sobol_point_u64, rm_qmc_lms_sobol_point_u64, size(r, "dim"), (n = n, seed = a) };
         point! { r, f, u64, sobol::interlaced_sobol_point_u64, rm_qmc_interlaced_sobol_point_u64, size(r, "dim"), (n = n, alpha = u32::try_from(a).unwrap()) };
@@ -212,7 +280,7 @@ mod tests {
         }, $f);
     }};
 }
-    fn tables(r: &Row, file: &str, batch: bool, f: &mut Vec<String>) -> usize {
+    fn tables(r: &Row<'_>, file: &str, batch: bool, f: &mut Vec<String>) -> usize {
         let dim = size(r, "dim");
         let mut table = Box::<RmQmcSobolTable>::new_uninit();
         let mut d = detail(91);
@@ -421,7 +489,7 @@ mod tests {
     }
     extended_replay!(extended_f64, f64, ""; rm_qmc_weighted_l2_star_discrepancy_squared, rm_qmc_weighted_centered_discrepancy_squared, rm_qmc_symmetric_discrepancy_squared, rm_qmc_unanchored_discrepancy_squared, rm_qmc_star_discrepancy_1d, rm_qmc_star_discrepancy_2d, rm_qmc_cbc_generator, rm_qmc_lattice_criterion, rm_qmc_embedded_lattice_point);
     extended_replay!(extended_f32, f32, "_f32"; rm_qmc_weighted_l2_star_discrepancy_squared_f32, rm_qmc_weighted_centered_discrepancy_squared_f32, rm_qmc_symmetric_discrepancy_squared_f32, rm_qmc_unanchored_discrepancy_squared_f32, rm_qmc_star_discrepancy_1d_f32, rm_qmc_star_discrepancy_2d_f32, rm_qmc_cbc_generator_f32, rm_qmc_lattice_criterion_f32, rm_qmc_embedded_lattice_point_f32);
-    fn replay_embedded_integer(r: &Row, failures: &mut Vec<String>) {
+    fn replay_embedded_integer(r: &Row<'_>, failures: &mut Vec<String>) {
         let (i, m, dim) = (
             integer(r, "i"),
             u32::try_from(integer(r, "m_max")).unwrap(),
@@ -571,7 +639,7 @@ mod tests {
     fn new_replay7() {
         replay_new(7);
     }
-    fn eligible(r: &Row) -> bool {
+    fn eligible(r: &Row<'_>) -> bool {
         let valid = r.get("error") == Some(&"-") && size(r, "dim") <= 64;
         valid && matches!(r["function"], "sobol_point" | "sobol_point_u64")
     }

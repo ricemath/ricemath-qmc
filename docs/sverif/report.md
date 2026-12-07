@@ -94,11 +94,11 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D5.5 | yes | G Node replay compares both precisions against native wire records and requires every catalog ID. |
 | D5.6 | yes | go/sobol_table_test.go TestEveryRustFunctionHasAGoFunction plus pure Go module replays in G. |
 | D5.7 | SKIPPED | F1: eight extended cgo functions absent; early-binding exclusion applies; service/open-row status unavailable and not queried. Six-code call grid not established. |
-| D5.8 | SKIPPED | F1: G runs pure/cgo fixture agreement; additional 100 fresh cross-binding inputs not generated. |
-| D5.9 | yes | python/tests/test_part1.py stub/export check; test_replay.py CALLS covers every catalog function. |
-| D5.10 | SKIPPED | F1: Python native-wire replay exists but is not invoked by tools/gate.sh and was not run here; additional 100 fresh inputs unavailable. |
+| D5.8 | yes | Binding follow-up below: 100 fresh native inputs per present cgo function/type; all 37 present functions replayed. |
+| D5.9 | yes | Python stub/export checks cover present functions. Binding follow-up explicitly classifies absent Hammersley/batch Halton exports; CALLS is the wire catalog, not a claim of public availability. |
+| D5.10 | yes | Binding follow-up below: gate invokes Python replay for all 43 present functions, including 100 fresh inputs per function/type; two unavailable exports explicitly excluded. |
 | D5.11 | yes | Present: C, wasm/JS, pure Go, cgo, Python ctypes, also Perl. Separate pyo3 and SIMD surfaces absent; not findings. |
-| D5.12 | SKIPPED | F1: fixture replays compare error kinds/fields; no separate ten-bad-call matrix for every present binding, including Perl. |
+| D5.12 | yes | Binding follow-up below: ten fresh invalid calls per precision through wasm, cgo, Python and Perl; ten direct C invalid calls/type preserve output sentinels and full detail. |
 | D6.1 | no | F2: L checks sections, not citations/precision on every item; weighted_centered_discrepancy_squared doc delegates to another item and lacks its own explicit f32 rule/citation. |
 | D6.2 | no | F2: src/discrepancy_periodic.rs wrapper docs do not explicitly state caller-type arithmetic for f32; module/implementation use T. |
 | D6.3 | yes | G Rust doctests compile examples, including each of the 46 documented public functions/constructor. |
@@ -133,7 +133,7 @@ C fraction mutation tests 1 and 3 through 9 exercise exact fraction limbs/detail
 capi/tests/replay.rs supplies broader function/error coverage. wasm replay checks every numeric catalog ID;
 Python CALLS names every spec function. Pure Go has a catalog parity test and module replays.
 No test can naturally force an actual caught panic or a future unknown core variant through safe public calls;
-C kind-name decoding is checked separately. Fresh binding agreement and complete special-error matrices remain SKIPPED.
+C kind-name decoding is checked separately. The binding follow-up below closes fresh agreement and ten-invalid-call coverage for present exports; manufactured panic and future-error paths remain excluded.
 
 F2 — **B**, D6.1, D6.2, D6.6: documentation is incomplete or stale. Proof: L reports required sections present,
 but read the precision/citation omissions and the PLAN.md Later list named in the table. No source implementation is changed.
@@ -164,7 +164,58 @@ Command: `mkdir -p target/sverif-tmp target/sverif-cache` followed by
 First attempt exited 2 at Perl syntax checking: the worker find shim inserted truncation-marker text into NUL-delimited filenames. Repository filenames were valid.
 Retry the same command with `PATH="$(command -p getconf PATH):$PATH"` so the system find precedes inherited worker shims; no gate or implementation file was edited.
 Retry result: exit 0; last line `GATE GREEN`. Native C replay passed 105 tests; Rust doctests passed 48; wasm replay matched 115786 rows; Perl passed 502 tests across six files. Go race tests and cross builds, host no_std and both microcontroller builds also passed.
-The gate does not run Python package replay: D5.10 remains SKIPPED. R passes five tests in 0.40 seconds (0.21 seconds without default features); I runs zero ignored tests.
+At the original audit, the gate did not run Python package replay. The binding follow-up below adds it. R passes five tests in 0.40 seconds (0.21 seconds without default features); I runs zero ignored tests.
 All temporary environments and caches are under target and are not submitted.
+
+
+## Binding follow-up: fresh replay and error paths
+
+The tests add runtime native reference records, not oracle fixtures. The independent local LCG
+uses neither the crate hash nor fixture sample inputs. `tests/sverif.rs` computes 100 fresh calls
+for each of 45 functions in f32/f64, plus ten distinct invalid calls per precision (9020 records).
+References come from direct core calls; no expected numerical values are typed or saved as fixtures.
+Small dimensions (1 through 4), full-width indices and seeds, varying shifts, weights and point sets
+keep the campaign bounded. This proves binding agreement for these samples, not an independent numerical oracle.
+
+`capi/tests/replay.rs` adds 100 fresh inputs for ten point/scalar functions in both precisions.
+Its ten invalid calls per precision use the existing checker for complete C details, packed kind/argument,
+bitwise unchanged NaN output sentinels, and null-detail retries. Python ctypes also exercises the C
+exports against the fresh native records for every present Python function. Together Python and cgo
+cover all 45 C numerical function groups with fresh records. Existing C fixture checks remain.
+`wasm/tests/replay.mjs` checks all 45 functions/types and empty results plus kind/argument/field on errors.
+`go/cgo/qmccgo_test.go::TestFreshNativeAgreement` checks all 37 present functions/types against native bits;
+the same ten invalid calls/type verify Go error variants and names, plus unchanged caller output slices.
+`python/tests/test_replay.py::test_fresh_native_agreement` checks all 43 present public functions/types.
+The gate runs the existing Python replay and its comparison mutation checks as well as fresh replay,
+without adding a pytest dependency. The existing Perl replay receives existing plus fresh records,
+including the ten invalid calls/type; its existing error suites retain complete detail and caller-output checks.
+
+Explicit omissions: cgo has no `embedded_lattice_point_u64`, `permuted_radical_inverse`,
+`permuted_halton_point`, `digital_shift_sobol_point`, `lms_sobol_point_u64`, `lms_sobol_point`,
+`interlaced_sobol_point_u64` or `interlaced_sobol_point` wrappers. Python has no public
+`hammersley_point` or `halton_points` (including f32). These are absent binding extension surfaces,
+excluded from replay requirements; no production export is added. C, wasm and Perl have no numerical
+catalog omissions. The earlier D5.9 claim of every Python catalog export was too broad.
+
+Safe-boundary exclusions: the new campaign uses no manufactured panic, unknown future error,
+dangling or invalid non-null pointer. C null-pointer checks and kind-name decoding remain in the existing suites.
+Wasm clears its result on error; Python allocates return storage internally, so caller-owned output
+preservation is not observable there. cgo exposes Go error names rather than the raw C detail struct.
+Fresh error cases cover invalid bases 0/1, prime index 1000, output dimensions 0/1001, zero leap,
+invalid scrambled base, zero lattice size, generator-length mismatch, and NaN discrepancy points.
+
+Validation: focused C fresh/error tests pass; fresh native generation and cgo agreement pass.
+The standalone Python runner passed 115494 existing rows plus 8620 fresh present-surface rows.
+The wasm runner passed 115786 existing rows plus all 9020 fresh rows.
+All six Perl test files passed against the corrected fresh records (502 assertions).
+A gate attempt found only a test-input defect: reducing Hammersley indices modulo 127 gave
+91 distinct tuples. The campaign now uses a 63-bit index range; all 90 function/type pairs
+have 100 distinct tuples, and corrected wasm, cgo, Python and Perl replays pass.
+The full gate retry with `CARGO_PROFILE_DEV_OPT_LEVEL=2` is still in progress. The preceding
+run passed core, C, no_std, documentation, microcontroller and Go checks before the
+Hammersley distinctness assertion. This follow-up has not yet recorded `GATE GREEN`. At the hard session stop, the optimized
+retry had passed Rust workspace tests (including 107 C replay tests), host no_std, docs,
+microcontroller builds and Go lint checks, and was running Go race tests. All requested
+test code is written; the unfinished full gate requires validation after this machine lease.
 
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
