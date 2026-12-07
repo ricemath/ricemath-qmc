@@ -45,6 +45,8 @@ use crate::radical::digits_reversed;
 ///
 /// - [`crate::halton_point`]: one point.
 /// - [`crate::hammersley_point`]: a fixed-size set.
+///
+/// Both float types are accepted; `f32` keeps fewer bits of each coordinate than `f64`.
 pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<(), Error> {
     if dim == 0 || dim > MAX_DIMENSION {
         return Err(Error::InvalidInput {
@@ -111,6 +113,8 @@ pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<
 ///
 /// - [`crate::halton_point`]: a sequence independent of a chosen set size.
 /// - [`crate::halton_points`]: several consecutive Halton points.
+///
+/// Both float types are accepted; `f32` keeps fewer bits of each coordinate than `f64`.
 pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     if n_points == 0 {

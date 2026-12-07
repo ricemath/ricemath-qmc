@@ -1637,6 +1637,80 @@ fn given_public_items_when_doc_comments_scanned_then_rules_are_stated_or_gaps_re
         listed, gaps,
         "the report doc-gap list differs from the scan"
     );
+    assert!(gaps.is_empty(), "doc gaps remain: {gaps:?}");
+}
+
+/// The paragraph of PLAN.md that starts with "Later, not in 0.1:", up to the next blank line.
+fn plan_later_list() -> String {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let plan = fs::read_to_string(format!("{root}/PLAN.md")).unwrap();
+    plan.lines()
+        .skip_while(|s| !s.starts_with("Later, not in 0.1:"))
+        .take_while(|s| !s.trim().is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Spec names and function names of every spec under spec/.
+fn spec_names_and_functions() -> Vec<String> {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut names = Vec::new();
+    for entry in fs::read_dir(format!("{root}/spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|x| x != "yaml") {
+            continue;
+        }
+        let text = fs::read_to_string(&path).unwrap();
+        for line in text.lines() {
+            if let Some(name) = line.strip_prefix("name:") {
+                names.push(name.trim().to_string());
+            } else if let Some(list) = line.strip_prefix("functions:") {
+                let list = list.trim().trim_start_matches('[').trim_end_matches(']');
+                names.extend(list.split(',').map(|s| s.trim().to_string()));
+            }
+        }
+    }
+    names.retain(|s| !s.is_empty());
+    names
+}
+
+/// True when `name` occurs in `text` as a whole word (identifier characters do not touch it).
+fn names_word(text: &str, name: &str) -> bool {
+    let is_ident = |c: char| c.is_alphanumeric() || c == '_';
+    text.match_indices(name).any(|(at, _)| {
+        let before = text[..at].chars().next_back();
+        let after = text[at + name.len()..].chars().next();
+        !before.is_some_and(is_ident) && !after.is_some_and(is_ident)
+    })
+}
+
+#[test]
+fn given_plan_later_list_when_read_then_it_names_no_specified_function() {
+    let later = plan_later_list();
+    assert!(later.len() > 40, "the Later list of PLAN.md is not found");
+    let lower = later.to_lowercase();
+    let names = spec_names_and_functions();
+    assert!(names.len() >= 33, "only {} spec names found", names.len());
+    let hits: Vec<_> = names
+        .iter()
+        .filter(|name| {
+            // A two-word spec name such as `star_discrepancy` is also matched as prose.
+            names_word(&later, name)
+                || (name.contains('_') && names_word(&lower, &name.replace('_', " ")))
+        })
+        .collect();
+    assert!(
+        hits.is_empty(),
+        "the Later list names specified items: {hits:?}"
+    );
+}
+
+#[test]
+fn given_later_list_matcher_when_applied_to_samples_then_it_detects_names() {
+    assert!(names_word("the star discrepancy (sup)", "star discrepancy"));
+    assert!(names_word("uses `cbc_generator`.", "cbc_generator"));
+    assert!(!names_word("uses cbc_generator_x", "cbc_generator"));
+    assert!(!names_word("Sobol tables", "sobol"));
 }
 
 /// Route-to-test map of every spec: (spec name, route, test file, file exists and names every function).
@@ -1896,5 +1970,378 @@ fn given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_
             grid.contains(&format!("`{name}`")),
             "report does not name absent cgo function {name}"
         );
+    }
+}
+
+// ---- D4 property campaigns (QMC-SVERIF-FIX-R3-3) ----
+
+/// Test-local splitmix64 stream: iid inputs for the D4 campaigns (route P, no crate code).
+fn d4_next(state: &mut u64) -> u64 {
+    *state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+    let mut z = *state;
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    z ^ (z >> 31)
+}
+
+fn d4_unit(state: &mut u64) -> f64 {
+    unit_from_u64::<f64>(d4_next(state))
+}
+
+#[test]
+fn given_d4_2_grid_when_radical_inverse_stratified_then_each_interval_hit_once() {
+    for base in [2_u32, 3, 5, 7] {
+        for m in 0..=6_u32 {
+            let cells = u128::from(base).pow(m);
+            let mut hit = vec![false; usize::try_from(cells).unwrap()];
+            for n in 0..u64::try_from(cells).unwrap() {
+                let (num, den) = ricemath_qmc::radical_inverse_exact(n, base).unwrap();
+                let cell = usize::try_from(num * cells / den).unwrap();
+                assert!(!hit[cell], "base {base} m {m} n {n}");
+                hit[cell] = true;
+                // Base 2: the float route is exact, so it falls in the same interval. In other
+                // bases truncation (design point Q2) can put a cell endpoint one cell lower.
+                if base == 2 {
+                    let x: f64 = radical_inverse(n, base).unwrap();
+                    let width = f64::from(u32::try_from(cells).unwrap());
+                    let low = f64::from(u32::try_from(cell).unwrap()) / width;
+                    let high = f64::from(u32::try_from(cell + 1).unwrap()) / width;
+                    assert!(low <= x && x < high, "float route base {base} m {m} n {n}");
+                }
+            }
+        }
+    }
+}
+
+/// Degrees of the Sobol coordinates 1 to 3, read from the generated table (not typed).
+fn d4_sobol_degrees() -> Vec<u32> {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/src/generated/sobol.rs"
+    ))
+    .unwrap();
+    text.lines()
+        .map(str::trim)
+        .filter(|s| s.starts_with('(') && s.ends_with("]),"))
+        .take(3)
+        .map(|s| s[1..].split(',').next().unwrap().trim().parse().unwrap())
+        .collect()
+}
+
+/// Every elementary interval of volume 2^(t-m) holds 2^t of the 2^m points (`bits` row-major).
+fn d4_assert_net(bits: &[u64], s: usize, m: u32, t: u32, what: &str) {
+    let t = t.min(m);
+    let k = m - t;
+    let mut split = vec![0_u32; s];
+    loop {
+        if split.iter().sum::<u32>() == k {
+            let mut count = vec![0_u32; 1 << k];
+            for p in bits.chunks(s) {
+                let mut key = 0_usize;
+                for (x, &d) in p.iter().zip(split.iter()) {
+                    if d > 0 {
+                        key = (key << d) | usize::try_from(x >> (64 - d)).unwrap();
+                    }
+                }
+                count[key] += 1;
+            }
+            assert!(
+                count.iter().all(|&c| c == 1 << t),
+                "{what} s {s} m {m} split {split:?}"
+            );
+        }
+        let mut j = 0;
+        while j < s {
+            split[j] += 1;
+            if split[j] <= k {
+                break;
+            }
+            split[j] = 0;
+            j += 1;
+        }
+        if j == s {
+            return;
+        }
+    }
+}
+
+fn d4_float_bits(x: f64) -> u64 {
+    // Exact binary digits of x in [0, 1): the net test reads at most 8 of the top 16.
+    let (mut v, mut bits) = (x, 0_u64);
+    for _ in 0..16 {
+        v *= 2.0;
+        let digit = v >= 1.0;
+        if digit {
+            v -= 1.0;
+        }
+        bits = (bits << 1) | u64::from(digit);
+    }
+    bits << 48
+}
+
+#[test]
+fn given_d4_3_grid_when_sobol_variants_checked_then_each_is_a_t_m_s_net() {
+    let degrees = d4_sobol_degrees();
+    assert_eq!(degrees.len(), 3);
+    for s in 1..=4_usize {
+        let t: u32 = degrees[..s - 1].iter().map(|d| d - 1).sum();
+        for m in 0..=8_u32 {
+            let n = 1_u64 << m;
+            let mut plain = Vec::new();
+            let mut row = vec![0_u64; s];
+            for i in 0..n {
+                ricemath_qmc::sobol_point_u64(i, &mut row).unwrap();
+                plain.extend_from_slice(&row);
+            }
+            d4_assert_net(&plain, s, m, t, "sobol_point_u64");
+            for seed in [0_u64, 1, 0x5eed_d403, u64::MAX] {
+                let (mut owen, mut lms, mut shift) = (Vec::new(), Vec::new(), Vec::new());
+                let mut f = vec![0.0_f64; s];
+                for i in 0..n {
+                    owen_sobol::owen_sobol_point(i, seed, &mut f).unwrap();
+                    owen.extend(f.iter().map(|&x| d4_float_bits(x)));
+                    owen_sobol::digital_shift_sobol_point(i, seed, &mut f).unwrap();
+                    shift.extend(f.iter().map(|&x| d4_float_bits(x)));
+                    owen_sobol::lms_sobol_point_u64(i, seed, &mut row).unwrap();
+                    lms.extend_from_slice(&row);
+                }
+                d4_assert_net(&owen, s, m, t, "owen_sobol_point");
+                d4_assert_net(&shift, s, m, t, "digital_shift_sobol_point");
+                d4_assert_net(&lms, s, m, t, "lms_sobol_point_u64");
+            }
+        }
+    }
+}
+
+fn d4_gcd(mut a: u64, mut b: u64) -> u64 {
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    a
+}
+
+#[test]
+fn given_d4_7_coprime_grid_when_lattice_run_then_periodic_and_distinct() {
+    let start = std::time::Instant::now();
+    for big_n in 2..=64_u64 {
+        let gens: Vec<u64> = (1..big_n).filter(|&g| d4_gcd(g, big_n) == 1).collect();
+        for &g in &gens {
+            let mut seen = std::collections::HashSet::new();
+            let (mut a, mut b) = ([0.0_f64], [0.0_f64]);
+            for n in 0..big_n {
+                lattice_point(n, big_n, &[g], &mut a).unwrap();
+                for k in [1_u64, 7, (u64::MAX - n) / big_n] {
+                    lattice_point(n + k * big_n, big_n, &[g], &mut b).unwrap();
+                    assert_eq!(
+                        a[0].to_bits(),
+                        b[0].to_bits(),
+                        "N {big_n} g {g} n {n} k {k}"
+                    );
+                }
+                assert!(seen.insert(a[0].to_bits()), "N {big_n} g {g} n {n} repeats");
+            }
+        }
+        // A two-dimensional coprime vector: the points of one period are distinct.
+        let generator = [1, *gens.last().unwrap()];
+        let mut seen = std::collections::HashSet::new();
+        let mut p = [0.0_f64; 2];
+        for n in 0..big_n {
+            lattice_point(n, big_n, &generator, &mut p).unwrap();
+            assert!(seen.insert((p[0].to_bits(), p[1].to_bits())));
+        }
+    }
+    assert!(start.elapsed().as_secs_f64() < 5.0);
+}
+
+type D4Disc = fn(&[f64], usize) -> Result<f64, Error>;
+
+fn d4_close(a: f64, b: f64, what: &str) {
+    assert!(
+        (a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1.0),
+        "{what}: {a} vs {b}"
+    );
+}
+
+#[test]
+fn given_d4_10_fifty_sets_when_permuted_reflected_shifted_then_discrepancies_invariant() {
+    let start = std::time::Instant::now();
+    let all: [(&str, D4Disc, bool); 4] = [
+        ("l2_star", ricemath_qmc::l2_star_discrepancy_squared, false),
+        ("centered", ricemath_qmc::centered_discrepancy_squared, true),
+        (
+            "wrap_around",
+            ricemath_qmc::wrap_around_discrepancy_squared,
+            true,
+        ),
+        ("mixture", ricemath_qmc::mixture_discrepancy_squared, true),
+    ];
+    let mut state = 0xd410_u64;
+    for set in 0..50_usize {
+        let dim = 1 + set % 4;
+        let n = 2 + set % 31;
+        let points: Vec<f64> = (0..n * dim).map(|_| d4_unit(&mut state)).collect();
+        // Permutation: reverse, then rotate by set modulo n.
+        let mut rows: Vec<&[f64]> = points.chunks(dim).collect();
+        rows.reverse();
+        rows.rotate_left(set % n);
+        let permuted: Vec<f64> = rows.concat();
+        let reflected: Vec<f64> = points.iter().map(|x| 1.0 - x).collect();
+        let c = d4_unit(&mut state);
+        let shifted: Vec<f64> = points.iter().map(|x| (x + c) % 1.0).collect();
+        for (name, f, reflect) in all {
+            let base = f(&points, dim).unwrap();
+            d4_close(
+                base,
+                f(&permuted, dim).unwrap(),
+                &format!("{name} permutation set {set}"),
+            );
+            if reflect {
+                d4_close(
+                    base,
+                    f(&reflected, dim).unwrap(),
+                    &format!("{name} reflection set {set}"),
+                );
+            }
+            if name == "wrap_around" {
+                d4_close(
+                    base,
+                    f(&shifted, dim).unwrap(),
+                    &format!("{name} shift set {set}"),
+                );
+            }
+        }
+    }
+    assert!(start.elapsed().as_secs_f64() < 5.0);
+}
+
+#[test]
+fn given_d4_11_fixed_seed_when_qmc_compared_with_iid_then_smaller_and_falling() {
+    let all: [(&str, D4Disc); 4] = [
+        ("l2_star", ricemath_qmc::l2_star_discrepancy_squared),
+        ("centered", ricemath_qmc::centered_discrepancy_squared),
+        ("wrap_around", ricemath_qmc::wrap_around_discrepancy_squared),
+        ("mixture", ricemath_qmc::mixture_discrepancy_squared),
+    ];
+    let dim = 2;
+    let sets = |n: u64| {
+        let (mut sob, mut hal) = (Vec::new(), Vec::new());
+        let mut p = [0.0_f64; 2];
+        for i in 0..n {
+            sobol::sobol_point(i, &mut p).unwrap();
+            sob.extend_from_slice(&p);
+            halton_point(i, &mut p).unwrap();
+            hal.extend_from_slice(&p);
+        }
+        (sob, hal)
+    };
+    let mut state = 0xd411_u64;
+    let iid: Vec<f64> = (0..256 * dim).map(|_| d4_unit(&mut state)).collect();
+    let (sob, hal) = sets(256);
+    for (name, f) in all {
+        let r = f(&iid, dim).unwrap();
+        assert!(f(&sob, dim).unwrap() < r, "{name} sobol vs iid");
+        assert!(f(&hal, dim).unwrap() < r, "{name} halton vs iid");
+        let mut last = (f64::INFINITY, f64::INFINITY);
+        for n in [16_u64, 64, 256, 1024] {
+            let (s, h) = sets(n);
+            let now = (f(&s, dim).unwrap(), f(&h, dim).unwrap());
+            assert!(now.0 < last.0 && now.1 < last.1, "{name} n {n}");
+            last = now;
+        }
+    }
+}
+
+#[test]
+fn given_d4_12_random_sets_when_discrepancies_computed_then_no_negative_beyond_bound() {
+    let mut state = 0xd412_u64;
+    for set in 0..400_usize {
+        let dim = 1 + set % 6;
+        let n = 1 + set % 40;
+        let mut points: Vec<f64> = (0..n * dim).map(|_| d4_unit(&mut state)).collect();
+        if set % 5 == 0 {
+            // Repeated points and corners stress the cancellation.
+            let first = points[..dim].to_vec();
+            for row in points.chunks_mut(dim) {
+                row.copy_from_slice(&first);
+            }
+        }
+        if set % 7 == 0 {
+            for x in &mut points {
+                *x = if *x < 0.5 { 0.0 } else { 1.0 };
+            }
+        }
+        let l2: f64 = ricemath_qmc::l2_star_discrepancy_squared(&points, dim).unwrap();
+        let cd: f64 = ricemath_qmc::centered_discrepancy_squared(&points, dim).unwrap();
+        let wa: f64 = ricemath_qmc::wrap_around_discrepancy_squared(&points, dim).unwrap();
+        // Spec: t1 = -(4/3)^s; the rounding bound is k * eps * scale with scale (3/2)^s.
+        let bound = 64.0 * f64::EPSILON * 1.5_f64.powi(i32::try_from(dim).unwrap());
+        assert!(l2 >= -bound, "l2_star set {set}: {l2}");
+        assert!(cd >= -bound, "centered set {set}: {cd}");
+        assert!(wa >= -bound, "wrap_around set {set}: {wa}");
+    }
+}
+
+#[test]
+fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold() {
+    let start = std::time::Instant::now();
+    for big_n in 2..=128_u64 {
+        // Closed form for dim 1, g = 1: e2 = w / N^2 (sum of q over a period is 1/N).
+        for w in [0.0_f64, 0.25, 1.0, 3.0] {
+            let e2: f64 = lattice::lattice_criterion(big_n, &[1], &[w]).unwrap();
+            let want = w / f64::from(u32::try_from(big_n * big_n).unwrap());
+            assert!(
+                (e2 - want).abs() <= 1e-12 * want.max(1e-3),
+                "N {big_n} w {w}"
+            );
+        }
+        let weights = [1.0_f64, 0.5, 0.25];
+        let mut vector = [0_u64; 3];
+        let mut work = vec![0.0_f64; usize::try_from(big_n).unwrap()];
+        let e2 = lattice::cbc_generator(big_n, &weights, &mut vector, &mut work).unwrap();
+        assert!(e2 >= 0.0);
+        for &g in &vector {
+            assert_eq!(d4_gcd(g, big_n), 1, "cbc N {big_n} vector {vector:?}");
+        }
+        let again: f64 = lattice::lattice_criterion(big_n, &vector, &weights).unwrap();
+        d4_close(e2, again, "cbc criterion");
+        let mut korobov = [0_u64; 3];
+        for a in 1..big_n {
+            ricemath_qmc::korobov_generator(a, big_n, &mut korobov).unwrap();
+            let k: f64 = lattice::lattice_criterion(big_n, &korobov, &weights).unwrap();
+            assert!(k >= 0.0, "korobov N {big_n} a {a}");
+            if a == 1 {
+                assert!(
+                    e2 <= k * (1.0 + 1e-12),
+                    "N {big_n}: cbc {e2} above korobov a=1 {k}"
+                );
+            }
+        }
+    }
+    assert!(start.elapsed().as_secs_f64() < 5.0);
+}
+
+#[test]
+fn given_d4_11_and_d4_12_when_report_read_then_yes_with_test_or_skipped_with_reason() {
+    let report = read_report();
+    for id in ["D4.11", "D4.12"] {
+        let row = report
+            .lines()
+            .find(|s| s.starts_with(&format!("| {id} | ")))
+            .unwrap_or_else(|| panic!("missing {id}"));
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        match cells[2] {
+            "yes" => {
+                let name = cells[3]
+                    .split_whitespace()
+                    .nth(1)
+                    .unwrap()
+                    .trim_end_matches(':');
+                assert!(name.starts_with("given_"), "{row}");
+                let source = include_str!("sverif.rs");
+                assert!(source.contains(&format!("fn {name}()")), "{row}");
+            }
+            "SKIPPED" => assert!(cells[3].len() > 20, "{row}"),
+            other => panic!("{id}: {other}"),
+        }
     }
 }
