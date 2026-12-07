@@ -34,8 +34,11 @@ class BuildPyWithLibrary(build_py):
     def run(self) -> None:
         """Run the normal build, then add the C library."""
         super().run()
-        command = ["cargo", "build", "--release", "--locked", "-p", "ricemath-qmc-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603 -- fixed argument list, no user input
+        subprocess.run(
+            ["cargo", "build", "--release", "--locked", "-p", "ricemath-qmc-capi"],
+            cwd=ROOT,
+            check=True,
+        )
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         source = release / library_name()
