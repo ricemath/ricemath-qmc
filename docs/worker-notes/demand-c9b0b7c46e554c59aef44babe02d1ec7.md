@@ -9,3 +9,4 @@ Updated the verification report with static-check, byte-reproduction and fallbac
 Final regeneration still matches the original SHA-256; final default-feature replay passed 10 tests in 2.19 seconds. The full gate is progressing through pre-existing workspace oracle tests.
 All requested repair work is written and focused checks pass. Remaining session time is reserved for the running full gate; no broader changes are planned.
 Waiting for the full gate to finish its existing long-running oracle tests; all changed-generator lint and reproduction checks remain green.
+Full gate advanced past Rust workspace oracle tests to the 105-test C replay suite; no failures observed.
