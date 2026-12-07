@@ -209,7 +209,9 @@ def permutation_route(fn, args, seed):
     n, a, dim, _inp, _weights = args
     if fn == "radical_inverse_exact":
         q = mixenv["recursive_radical_inverse"](n, a)
-        den = a ** len(np.base_repr(n, a))
+        den = 1
+        while den <= n:
+            den *= a
         return [int(q * den), den]
     if fn not in ("scrambled_radical_inverse", "scrambled_halton_point", "permuted_radical_inverse", "permuted_halton_point"):
         return None
@@ -220,11 +222,10 @@ def permutation_route(fn, args, seed):
         if fn.startswith("scrambled"):
             result.append(float(mixenv["table_scrambled"](n, base, key)))
         else:
-            index, num, den = n, 0, 1
+            index, num = n, 0.0
             for position in range(EXACT["scramble_digits"](base)):
                 index, digit = divmod(index, base)
                 num += permuted["numpy_permutation"](base, key, position)[digit] / base ** (position + 1)
-                den *= base
             result.append(num)
     return result
 
@@ -287,9 +288,7 @@ def upstream_point(fn, args):
 
 def package_value(fn, args, seed=0):
     upstream = upstream_point(fn, args)
-    if upstream is not None:
-        return upstream
-    point = point_route(fn, args)
+    point = point_route(fn, args) if upstream is None else upstream
     if point is not None:
         return point
     if np is None:

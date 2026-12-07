@@ -21,3 +21,5 @@ Default replay passed in 2.28 seconds and no_std replay passed in 3.55 seconds. 
 Reproducibility, formatting and Python lint checks passed. Waiting for native binding replay and the remaining gate stages; no implementation or protected reference path was changed.
 - 2026-12-07T02:09:30Z launcher: no commit for 60 s; 1155 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-c9b0b7c46e554c59aef44babe02d1ec7.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 Extended X coverage to every fresh call using the available scalar and NumPy definitions, including full digit tables, raw Sobol matrix products, lattice shifts and embedded numerators. Requiring a nonempty X value for every row when NumPy is present.
+All 180 fresh rows now include X values. Optional mpmath/scipy code paths execute and cross-check their values when installed; this environment still records both as unavailable. Final replay is running.
+All fresh functions have both O and X checks; unavailable package routes are explicit and conditional. Final lint check is running; no more implementation or test scope is being added.
