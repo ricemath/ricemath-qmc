@@ -93,7 +93,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D5.4 | yes | wasm catalog contains every spec function; wrapper types and status/field replay are in G. |
 | D5.5 | yes | G Node replay compares both precisions against native wire records and requires every catalog ID. |
 | D5.6 | yes | go/sobol_table_test.go TestEveryRustFunctionHasAGoFunction plus pure Go module replays in G. |
-| D5.7 | yes | F1 (QMC-SVERIF-FIX-R3-4): six-code grid in "D5.7 cgo six-code grid": codes 0, 1, 2 reached by the cgo tests; codes 3, 4, 5 not reached through cgo, with reasons; the 16 header functions that cgo does not wrap are named and checked by a test. |
+| D5.7 | yes | F1 (QMC-SVERIF-FIX-R3-4): six-code grid in "D5.7 cgo six-code grid": codes 0, 1, 2 reached by the cgo tests; codes 3, 4, 5 not reached through cgo, with reasons; the 15 header functions that cgo does not wrap are named and checked by a test. |
 | D5.8 | yes | Binding follow-up below: 100 fresh native inputs per present cgo function/type; all 37 present functions replayed. |
 | D5.9 | yes | Python stub/export checks cover present functions. Binding follow-up explicitly classifies absent Hammersley/batch Halton exports; CALLS is the wire catalog, not a claim of public availability. |
 | D5.10 | yes | Binding follow-up below: gate invokes Python replay for all 43 present functions, including 100 fresh inputs per function/type; two unavailable exports explicitly excluded. |
