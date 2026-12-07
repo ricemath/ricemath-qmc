@@ -72,6 +72,7 @@ def function_names() -> list[str]:
     return re.findall(r'c"([a-z0-9_]+)";', catalog)
 
 
+@lru_cache(maxsize=64)
 def slots(encoded: str) -> tuple[int, ...]:
     """Decode wire slots as integers so u64 values never pass through a float."""
     if encoded == "-":
