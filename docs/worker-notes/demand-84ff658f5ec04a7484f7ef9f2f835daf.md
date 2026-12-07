@@ -20,3 +20,4 @@ Why: owner request, crate goes to crates.io with only crate files.
 - last: all work written; new gate step passes in the gate run (85 files, 1965519 bytes); node tests 45/45; full gate past Go steps, still running at stop
 - 2026-12-07T20:20:07Z launcher: no commit for 60 s; 906 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, Cargo.toml, docs/release-checklist-0.1.md, docs/worker-notes/demand-84ff658f5ec04a7484f7ef9f2f835daf.md, tools/gate.sh.
 - 2026-12-07T20:22:09Z launcher: no commit for 60 s; 1027 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, Cargo.toml, docs/release-checklist-0.1.md, docs/worker-notes/demand-84ff658f5ec04a7484f7ef9f2f835daf.md, python/build/lib.linux-x86_64-cpython-314/pyrmqmc/_lib/libricemath_qmc_capi.so, tools/gate.sh.
+- full gate finished: last line GATE GREEN
