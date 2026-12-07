@@ -566,6 +566,17 @@ fn integer_and_batch_boundaries<T: Float>() {
     errors! { per::leaped_halton_point::<T>(u64::MAX, 0, &mut []) => "out" }
     errors! { per::leaped_halton_point::<T>(u64::MAX, 0, &mut [T::HALF]) => "leap" }
     errors! { per::leaped_halton_point::<T>(u64::MAX, u64::MAX, &mut [T::HALF]) => "n" }
+    for base in [0, 1] {
+        errors! { ricemath_qmc::radical_inverse_exact(0, base) => "base" }
+    }
+    for base in [2, u32::MAX] {
+        for n in [0, 1, u64::MAX] {
+            ricemath_qmc::radical_inverse_exact(n, base).unwrap();
+        }
+    }
+    errors! { ricemath_qmc::nth_prime(1000) => "j" }
+    assert_eq!(ricemath_qmc::nth_prime(0).unwrap(), 2);
+    assert!(ricemath_qmc::nth_prime(999).is_ok());
     for base in [0, 1, 4, 7920] {
         errors! { per::scrambled_radical_inverse::<T>(0, base, 0) => "base" }
     }
@@ -579,6 +590,9 @@ fn integer_and_batch_boundaries<T: Float>() {
         per::permuted_radical_inverse::<T>(u64::MAX, base, 0).unwrap();
     }
     let table = SobolTable::<2>::new(2).unwrap();
+    errors! { sobol::sobol_point_u64_with(&table, 0, &mut []) => "out" }
+    errors! { sobol::sobol_point_u64_with(&table, 0, &mut [0; 3]) => "out" }
+    errors! { sobol::interlaced_sobol_point_u64(0, 4, &mut [0; 251]) => "out" }
     for dim in [0, 3, 1001] {
         errors! { SobolTable::<2>::new(dim).map(|_| ()) => "dim" }
     }
@@ -660,6 +674,14 @@ fn numerical_boundaries<T: Float>() {
     }
     for dim in [1, 2] {
         let points = vec![T::HALF; dim];
+        for value in invalid {
+            let bad = vec![T::from_f64(value); dim];
+            if dim == 1 {
+                errors! { d::star_discrepancy_1d(&bad, &mut []) => "points" }
+            } else {
+                errors! { d::star_discrepancy_2d(&bad, &mut []) => "points" }
+            }
+        }
         let bad = vec![T::from_f64(f64::NAN); dim];
         let mut work = vec![T::HALF; dim];
         if dim == 1 {
