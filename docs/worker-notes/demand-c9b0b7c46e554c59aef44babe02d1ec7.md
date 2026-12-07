@@ -9,3 +9,4 @@ Fresh generation produced 270 call rows across 45 functions and both type labels
 Both fresh replay types passed. Added exclusion of protected input indices and represented floating values, plus point-dimension, batching, discrepancy, weight, shift and lattice validation matrices; checking ordered fields and runtime next.
 Available NumPy comparisons now also cover hash/coordinate seeds, nested scrambling, lattice criterion and all four original discrepancy kernels. Exact-Fraction fallback avoids inventing unavailable mpmath/scipy results.
 All ten focused tests passed in 1.73 seconds. Gate started with the documented system-tool PATH; report now separates fresh exact/NumPy coverage from unavailable mpmath/scipy and larger audit campaigns.
+Gate exposed strict Clippy limits in the new replay dispatcher. Splitting dispatch and boundary groups into smaller functions and replacing unchecked conversions; numerical tests remain unchanged.
