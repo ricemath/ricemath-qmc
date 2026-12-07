@@ -1,8 +1,3 @@
-QMC-SVERIF-FIX-R3-2: split sample_rows so ruff matches the baseline
-
-The gate failed in check_lints: sample_rows in tools/sverif/fresh_points.py
-raised C901 and PLR0915, which are not in tools/lint/ruff-baseline.toml.
-The radical inverse rows and the lattice rows move into two helpers, with
-the same row order and no change to the random number calls.
+QMC-SVERIF-FIX-R3-2: worker notes for the lint fix
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
