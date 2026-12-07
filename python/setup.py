@@ -3,7 +3,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -34,11 +33,10 @@ class BuildPyWithLibrary(build_py):
     def run(self) -> None:
         """Run the normal build, then add the C library."""
         super().run()
-        subprocess.run(
-            ["cargo", "build", "--release", "--locked", "-p", "ricemath-qmc-capi"],
-            cwd=ROOT,
-            check=True,
-        )
+        # The manifest path places the build in the repository root, whatever the working folder.
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn(["cargo", "build", "--release", "--locked", "-p", "ricemath-qmc-capi",
+                    "--manifest-path", manifest])
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         source = release / library_name()
