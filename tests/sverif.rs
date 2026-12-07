@@ -1796,6 +1796,183 @@ fn given_d7_statements_when_report_read_then_each_has_command_and_output_or_skip
     }
 }
 
+/// Compiles `source` as a library against the rlib that this test binary links, with rustc.
+fn rustc_probe(name: &str, source: &str) -> std::process::Output {
+    // Classic layout: target/<profile>/deps/{test, rlib}. Split build-dir layout:
+    // target/<profile>/build/<package>/<hash>/out/{test, rlib}.
+    let exe = std::env::current_exe().unwrap();
+    let mut dirs = vec![exe.parent().unwrap().to_path_buf()];
+    if let Some(build) = exe.ancestors().find(|a| a.ends_with("build")) {
+        if let Ok(units) = fs::read_dir(build.join("ricemath-qmc")) {
+            dirs.extend(units.filter_map(Result::ok).map(|u| u.path().join("out")));
+        }
+    }
+    let rlib = dirs
+        .iter()
+        .filter_map(|d| fs::read_dir(d).ok())
+        .flatten()
+        .filter_map(Result::ok)
+        .filter(|e| {
+            let n = e.file_name().to_string_lossy().into_owned();
+            n.starts_with("libricemath_qmc-")
+                && std::path::Path::new(&n)
+                    .extension()
+                    .is_some_and(|ext| ext == "rlib")
+        })
+        .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok())
+        .expect("no libricemath_qmc rlib in the test build directory")
+        .path();
+    let deps = rlib.parent().unwrap();
+    let dir = exe
+        .ancestors()
+        .find(|a| a.ends_with("target"))
+        .unwrap_or_else(|| exe.parent().unwrap())
+        .join("sverif-probe");
+    fs::create_dir_all(&dir).unwrap();
+    let file = dir.join(format!("{name}.rs"));
+    fs::write(&file, source).unwrap();
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
+    std::process::Command::new(rustc)
+        .args([
+            "--edition",
+            "2021",
+            "--crate-type",
+            "lib",
+            "--emit",
+            "metadata",
+        ])
+        .arg("--crate-name")
+        .arg(name)
+        .arg("--out-dir")
+        .arg(&dir)
+        .arg("--extern")
+        .arg(format!("ricemath_qmc={}", rlib.display()))
+        .arg("-L")
+        .arg(format!("dependency={}", deps.display()))
+        .arg(&file)
+        .output()
+        .expect("rustc did not start")
+}
+
+#[test]
+fn given_foreign_float_impl_when_rustc_compiles_it_then_sealed_trait_error() {
+    // F1 / D1.5: control first, so a failure below cannot come from a bad --extern path.
+    let control = rustc_probe(
+        "sverif_sealed_control",
+        "pub fn take<T: ricemath_qmc::Float>(x: T) -> T { x }\n\
+         pub fn call() -> f64 { take(0.5f64) + take(0.25f32) as f64 }\n",
+    );
+    assert!(
+        control.status.success(),
+        "control probe failed: {}",
+        String::from_utf8_lossy(&control.stderr)
+    );
+    let probe = rustc_probe(
+        "sverif_sealed_foreign",
+        "#[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]\n\
+         pub struct Foreign(pub f64);\n\
+         impl ricemath_qmc::Float for Foreign {}\n",
+    );
+    let stderr = String::from_utf8_lossy(&probe.stderr);
+    assert!(!probe.status.success(), "foreign Float impl compiled");
+    assert!(
+        stderr.contains("Foreign: ricemath_qmc::float::private::Sealed")
+            || stderr.contains("Foreign: Sealed"),
+        "no sealed-trait error: {stderr}"
+    );
+    assert!(stderr.contains("E0277"), "{stderr}");
+}
+
+/// Header callables (`rm_qmc_*` names followed by `(`).
+fn header_callables() -> std::collections::BTreeSet<String> {
+    let header = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/capi/include/ricemath_qmc.h"
+    ))
+    .unwrap();
+    let mut names = std::collections::BTreeSet::new();
+    for (at, _) in header.match_indices("rm_qmc_") {
+        let rest = &header[at..];
+        let end = rest
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .unwrap();
+        if rest[end..].starts_with('(') {
+            names.insert(rest[..end].to_string());
+        }
+    }
+    names
+}
+
+#[test]
+fn given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_absent_named() {
+    // F1 / D5.7: the six C status codes against the cgo wrapper, its tests and the report grid.
+    let root = env!("CARGO_MANIFEST_DIR");
+    let header = fs::read_to_string(format!("{root}/capi/include/ricemath_qmc.h")).unwrap();
+    let cgo = fs::read_to_string(format!("{root}/go/cgo/qmccgo.go")).unwrap();
+    let cgo_test = fs::read_to_string(format!("{root}/go/cgo/qmccgo_test.go")).unwrap();
+    let report = read_report();
+    let grid = report
+        .split("### D5.7 cgo six-code grid")
+        .nth(1)
+        .expect("report has no `### D5.7 cgo six-code grid` block");
+    let grid = grid.split("\n#").next().unwrap();
+    let codes = [
+        ("RM_QMC_OK", 0, "code == 0", "err != nil"),
+        (
+            "RM_QMC_INVALID_INPUT",
+            1,
+            "case C.RM_QMC_INVALID_INPUT",
+            "*qmc.InvalidInputError",
+        ),
+        (
+            "RM_QMC_LENGTH_MISMATCH",
+            2,
+            "case C.RM_QMC_LENGTH_MISMATCH",
+            "*qmc.LengthMismatchError",
+        ),
+        ("RM_QMC_NULL_POINTER", 3, "", ""),
+        ("RM_QMC_PANIC", 4, "", ""),
+        ("RM_QMC_UNKNOWN_ERROR", 5, "", ""),
+    ];
+    for (name, value, branch, check) in codes {
+        assert!(
+            header.contains(&format!("#define {name} {value}\n")),
+            "{name}"
+        );
+        let row = grid
+            .lines()
+            .find(|s| s.starts_with(&format!("| {value} | `{name}` |")))
+            .unwrap_or_else(|| panic!("grid has no row for {name}"));
+        let reached = !branch.is_empty() && cgo.contains(branch) && cgo_test.contains(check);
+        if reached {
+            assert!(
+                row.contains("| reached |"),
+                "{name} is reached but the row says: {row}"
+            );
+        } else {
+            assert!(
+                row.contains("| not reached |"),
+                "{name} is not reached: {row}"
+            );
+            let reason = row.split('|').nth(4).unwrap().trim();
+            assert!(reason.len() > 20, "{name} has no reason: {row}");
+        }
+    }
+    // The generic branch must still map every other code to an error, not to success.
+    assert!(cgo.contains("rm_qmc_error_kind_name(code)"));
+    let absent: Vec<_> = header_callables()
+        .into_iter()
+        .filter(|n| !cgo.contains(&format!("C.{n}(")) && !cgo.contains(&format!("C.{n},")))
+        .collect();
+    assert_ne!(absent.len(), 0, "header parse found no absent cgo function");
+    for name in &absent {
+        assert!(
+            grid.contains(&format!("`{name}`")),
+            "report does not name absent cgo function {name}"
+        );
+    }
+}
+
 // ---- D4 property campaigns (QMC-SVERIF-FIX-R3-3) ----
 
 /// Test-local splitmix64 stream: iid inputs for the D4 campaigns (route P, no crate code).
