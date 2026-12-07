@@ -45,7 +45,7 @@ def _kind_name(code: int) -> bytes:
 
 
 # A stand-in for the C library: only rm_qmc_error_kind_name, which check() calls.
-_KIND_NAMES = cast(ctypes.CDLL, SimpleNamespace(rm_qmc_error_kind_name=_kind_name))
+_KIND_NAMES = cast("ctypes.CDLL", SimpleNamespace(rm_qmc_error_kind_name=_kind_name))
 
 
 def _built_library() -> Path:
