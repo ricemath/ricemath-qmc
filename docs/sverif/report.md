@@ -172,7 +172,8 @@ The generated header records generator version 2, date, Python and each optional
 NumPy is available and is used for permutation shuffles (checked during generation), hash/coordinate seeds,
 Owen scrambling, interlacing, LMS matrix products, CBC selection/criterion, lattice criterion, all four original
 L2 kernels, symmetric/unanchored mirrors, weighted projections and one/two-dimensional star grids.
-The NumPy column is replayed wherever populated; permutation's NumPy calculation asserts exact agreement
+Scalar float recursion also checks radical inverse, van der Corput, Halton, leaped Halton, Hammersley and batches; independent sieving checks primes and successive products check Korobov. Point X uses the shared two-epsilon bound.
+The X column is replayed wherever populated; permutation's NumPy calculation asserts exact agreement
 inside the existing definition before the row is emitted. mpmath and scipy are unavailable: their 50-digit
 and upstream-package routes remain explicitly unavailable. No package was downloaded.
 

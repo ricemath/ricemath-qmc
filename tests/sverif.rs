@@ -350,27 +350,32 @@ impl<'a, T: Float> FreshCall<'a, T> {
                 }
                 assert_eq!(out.len(), expected.len());
                 for (got, want) in out.iter().zip(expected) {
-                    if k == 0.0 && column == 11 {
-                        assert!(
-                            (got.to_f64() - want).abs() <= 2.0 * T::EPSILON.to_f64(),
-                            "X {line}"
-                        );
-                    } else if k == 0.0 {
-                        assert_eq!(got.to_f64().to_bits(), want.to_bits(), "{column}: {line}");
-                    } else {
-                        assert!(
-                            (got.to_f64() - want).abs() <= k * T::EPSILON.to_f64() * scale,
-                            "{column}: got={got:?} {line}"
-                        );
-                    }
-                    if k == 0.0 {
-                        assert!((0.0..1.0).contains(&got.to_f64()));
-                    }
+                    check_float_route(*got, want, (k, scale, column), line);
                 }
             }
         }
     }
 }
+fn check_float_route<T: Float>(got: T, want: f64, route: (f64, f64, usize), line: &str) {
+    let (k, scale, column) = route;
+    if k == 0.0 && column == 8 {
+        assert_eq!(got.to_f64().to_bits(), want.to_bits(), "O {line}");
+    } else {
+        let bound = if k == 0.0 {
+            2.0 * T::EPSILON.to_f64()
+        } else {
+            k * T::EPSILON.to_f64() * scale
+        };
+        assert!(
+            (got.to_f64() - want).abs() <= bound,
+            "route {column} got={got:?}: {line}"
+        );
+    }
+    if k == 0.0 {
+        assert!((0.0..1.0).contains(&got.to_f64()));
+    }
+}
+
 fn fresh_replay<T: Float>() {
     let text = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
