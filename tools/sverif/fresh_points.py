@@ -5,13 +5,14 @@ without mpmath. Optional package routes are actually evaluated, never inferred.
 """
 import ast
 import ctypes
-import datetime
+import datetime as dt
 import importlib
 import math
 import platform
 import random
 import sys
 import types
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from itertools import chain
 from pathlib import Path
@@ -26,6 +27,11 @@ SAMPLES = 50
 D21_BASES = (2, 3, 7, 7919, 65521, 4294967291)
 D21_NEAR = (1 << 32, 1 << 53, MASK)
 
+# One call: (n, a, dim, input, weights).
+Call = tuple[int, int, int, Sequence[Any], Sequence[Any]]
+# The row callback of sample_rows: add(fn, values, **columns).
+Add = Callable[..., None]
+
 
 packages = {}
 REASONS = {}
@@ -38,11 +44,12 @@ for name in ("numpy", "mpmath", "scipy"):
 np, mp, scipy = (packages[name] for name in ("numpy", "mpmath", "scipy"))
 
 
-def definitions(name, env: dict[str, Any], *, prefix=False) -> dict[str, Any]:
+def definitions(name: str, env: dict[str, Any], *, prefix: bool = False) -> dict[str, Any]:
     """Load repository definitions only; no package source or generated values read."""
     text = (ROOT / "tools/oracle" / name).read_text()
     if prefix:
-        text = text.split("# ---------------------------------------------------------------- Q9:")[0]
+        marker = "# ---------------------------------------------------------------- Q9:"
+        text = text.split(marker)[0]
     env.setdefault("__builtins__", __builtins__)
     tree = ast.parse(text)
     nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
@@ -56,8 +63,11 @@ def definitions(name, env: dict[str, Any], *, prefix=False) -> dict[str, Any]:
 
 EXACT = definitions("oracle.py", {"math": math, "Fraction": Fraction}, prefix=True)
 # Fraction kernels are independent of the optional 50-digit package route.
-all_defs = definitions("oracle.py", EXACT | {"mpmath": mp, "mpf": mp.mpf if mp is not None else None})
-EXACT.update({k: v for k, v in all_defs.items() if k.startswith("_fraction") or k == "discrepancy_exact"})
+all_defs = definitions(
+    "oracle.py", EXACT | {"mpmath": mp, "mpf": mp.mpf if mp is not None else None},
+)
+EXACT.update({k: v for k, v in all_defs.items()
+              if k.startswith("_fraction") or k == "discrepancy_exact"})
 oracle = types.SimpleNamespace(**EXACT)
 extras = {"math": math, "Fraction": Fraction, "Q": Fraction, "oracle": oracle,
           "np": np, "MASK": MASK, "bisect": importlib.import_module("bisect")}
@@ -74,7 +84,8 @@ mixenv = definitions("gen_fixtures.py", extras.copy())
 extras["np_mix64"] = mixenv["np_mix64"]
 permuted = definitions("gen_permuted_halton.py", extras.copy())
 if np is None:
-    def permutation_exact(n, base, seed):
+    def permutation_exact(n: int, base: int, seed: int) -> tuple[int, int]:
+        """Return the exact permuted radical inverse of n as (numerator, denominator)."""
         num = 0
         for i in range(EXACT["scramble_digits"](base)):
             n, digit = divmod(n, base)
@@ -93,7 +104,8 @@ for folder in ("fixtures", "data"):
         lines = [line.split("\t") for line in path.read_text().splitlines()
                  if line and not line.startswith("#")]
         if lines:
-            OLD.extend(dict(zip(lines[0], row, strict=True)) | {"_kind": "f32" if "_f32" in path.stem else "f64"} for row in lines[1:])
+            kind_cell = {"_kind": "f32" if "_f32" in path.stem else "f64"}
+            OLD.extend(dict(zip(lines[0], row, strict=True)) | kind_cell for row in lines[1:])
 # Conservative indexed input witnesses: reject even unrelated functions' indices.
 OLD_INDICES = {r[key] for r in OLD for key in ("n", "i") if key in r}
 # `--prior DIR` (repeatable) adds the inputs of denser oracle tables, for example the output of
@@ -112,7 +124,7 @@ OLD_FLOATS = {FLOATS[kind](float(v)).value.hex() for r in (*OLD, *PRIOR)
               for kind in ("f32", "f64") if v not in ("nan", "inf", "-inf")}
 
 
-def fresh_float(kind, rng):
+def fresh_float(kind: str, rng: random.Random) -> float:
     """Draw a float of the type that no prior table holds (freshness witness for float inputs)."""
     while True:
         value = FLOATS[kind](rng.random()).value
@@ -120,7 +132,10 @@ def fresh_float(kind, rng):
             return value
 
 
-def sequence(fn, args):
+def sequence(
+    fn: str, args: tuple[int, int, int, int, str],
+) -> tuple[list[Any], int, int, list[Any] | None]:
+    """Return the exact point of one sequence function, its a and b columns and route X."""
     n, seed, dim, sample, kind = args
     a, b, x = seed, 0, None
     direct = {"halton_point": (EXACT["halton_point"], (n, dim, kind)),
@@ -137,15 +152,20 @@ def sequence(fn, args):
         point = EXACT["halton_point" if fn == "halton_points" else "sobol_point"]
         values = [v for i in range(a) for v in point(n + i, dim, kind)]
     elif fn.startswith("permuted"):
-        values = [EXACT["truncate"](*permuted["exact"](n, EXACT["PRIMES"][j], EXACT["dimension_seed"](seed, j)), kind) for j in range(dim)]
+        values = [EXACT["truncate"](*permuted["exact"](n, EXACT["PRIMES"][j],
+                                                       EXACT["dimension_seed"](seed, j)), kind)
+                  for j in range(dim)]
     else:
         ints = [EXACT["sobol_u64"](n, j) for j in range(dim)]
         if fn.startswith("digital"):
-            ints = [v ^ EXACT["mix64"](EXACT["dimension_seed"](seed, j)) for j, v in enumerate(ints)]
+            ints = [v ^ EXACT["mix64"](EXACT["dimension_seed"](seed, j))
+                    for j, v in enumerate(ints)]
         elif fn.startswith("lms"):
-            ints = [lms["lms_value"](v, EXACT["dimension_seed"](seed, j)) for j, v in enumerate(ints)]
+            ints = [lms["lms_value"](v, EXACT["dimension_seed"](seed, j))
+                    for j, v in enumerate(ints)]
             if np is not None:
-                x = [lms["matrix_value"](EXACT["sobol_u64"](n, j), EXACT["dimension_seed"](seed, j)) for j in range(dim)]
+                x = [lms["matrix_value"](EXACT["sobol_u64"](n, j), EXACT["dimension_seed"](seed, j))
+                     for j in range(dim)]
         elif fn.startswith("interlaced"):
             a = 2 + sample % 3
             ints = [interlace["exact_value"](n, a, j) for j in range(dim)]
@@ -157,7 +177,8 @@ def sequence(fn, args):
     return values, a, b, x
 
 
-def numpy_discrepancy(method, pts):
+def numpy_discrepancy(method: str, pts: list[list[float]]) -> float:
+    """Return the squared kernel discrepancy of pts in NumPy float64 (route X)."""
     assert np is not None
     p = np.array(pts, dtype=np.float64)
     n, dim = p.shape
@@ -171,11 +192,14 @@ def numpy_discrepancy(method, pts):
     g = {"l2_star": 1 - np.maximum(a, b),
          "centered": 1 + np.abs(a - 0.5) / 2 + np.abs(b - 0.5) / 2 - delta / 2,
          "wrap_around": 1.5 - delta * (1 - delta),
-         "mixture": 15 / 8 - np.abs(a - 0.5) / 4 - np.abs(b - 0.5) / 4 - 3 * delta / 4 + delta * delta / 2}[method]
-    return (-1 if method == "wrap_around" else 1) * constant ** dim - coefficient * np.prod(f, axis=1).mean() + np.prod(g, axis=2).sum() / (n * n)
+         "mixture": 15 / 8 - np.abs(a - 0.5) / 4 - np.abs(b - 0.5) / 4 - 3 * delta / 4
+         + delta * delta / 2}[method]
+    return ((-1 if method == "wrap_around" else 1) * constant ** dim
+            - coefficient * np.prod(f, axis=1).mean() + np.prod(g, axis=2).sum() / (n * n))
 
 
-def float_radical(n, base):
+def float_radical(n: int, base: int) -> float:
+    """Return the radical inverse of n in base by the float digit recursion."""
     digits = []
     while n:
         n, digit = divmod(n, base)
@@ -186,7 +210,8 @@ def float_radical(n, base):
     return value
 
 
-def permutation_route(fn, args, seed):
+def permutation_route(fn: str, args: Call, seed: int) -> list[Any] | None:
+    """Return route X of the scrambled and permuted radical inverse functions, else None."""
     n, a, dim, _inp, _weights = args
     if fn == "radical_inverse_exact":
         q = mixenv["recursive_radical_inverse"](n, a)
@@ -194,7 +219,8 @@ def permutation_route(fn, args, seed):
         while den <= n:
             den *= a
         return [int(q * den), den]
-    if fn not in ("scrambled_radical_inverse", "scrambled_halton_point", "permuted_radical_inverse", "permuted_halton_point"):
+    if fn not in ("scrambled_radical_inverse", "scrambled_halton_point",
+                  "permuted_radical_inverse", "permuted_halton_point"):
         return None
     result = []
     for j in range(1 if "inverse" in fn else dim):
@@ -206,12 +232,14 @@ def permutation_route(fn, args, seed):
             index, num = n, 0.0
             for position in range(EXACT["scramble_digits"](base)):
                 index, digit = divmod(index, base)
-                num += permuted["numpy_permutation"](base, key, position)[digit] / base ** (position + 1)
+                num += (permuted["numpy_permutation"](base, key, position)[digit]
+                        / base ** (position + 1))
             result.append(num)
     return result
 
 
-def vector_route(fn, args, _seed):
+def vector_route(fn: str, args: Call, _seed: int) -> list[Any] | None:
+    """Return route X of nth_prime, the lattice criterion and the lattice points, else None."""
     assert np is not None
     n, a, _dim, inp, weights = args
     if fn == "nth_prime":
@@ -228,14 +256,16 @@ def vector_route(fn, args, _seed):
         for g, weight in zip(inp, weights, strict=True):
             products *= 1 + weight * q[(r * (g % a)) % a]
         return [float(products.mean() - 1)]
-    if fn not in ("lattice_point", "shifted_lattice_point", "embedded_lattice_point", "embedded_lattice_point_u64"):
+    if fn not in ("lattice_point", "shifted_lattice_point",
+                  "embedded_lattice_point", "embedded_lattice_point_u64"):
         return None
     generators = np.array(inp, dtype=object)
     if fn.startswith("embedded"):
         bits = np.unpackbits(np.array([n], dtype=">u8").view(np.uint8))[-a:][::-1]
         k = sum(int(bit) * 2 ** (a - 1 - i) for i, bit in enumerate(bits))
         values = (k * generators) % (1 << a)
-        return [int(v) for v in values] if fn.endswith("u64") else [int(v) / (1 << a) for v in values]
+        return ([int(v) for v in values] if fn.endswith("u64")
+                else [int(v) / (1 << a) for v in values])
     values = ((n % a) * (generators % a)) % a
     if fn == "shifted_lattice_point":
         shifts = np.array([int(np.floor(np.ldexp(v, 64))) for v in weights], dtype=object)
@@ -243,13 +273,15 @@ def vector_route(fn, args, _seed):
     return [int(v) / a for v in values]
 
 
-def sequence_route(fn, args, _seed):
+def sequence_route(fn: str, args: Call, _seed: int) -> list[Any] | None:
+    """Return route X of the Owen and Sobol sequence functions, else None."""
     assert np is not None
     n, a, dim, _inp, _weights = args
     if fn == "owen_van_der_corput":
         reverse = int(f"{n:064b}"[::-1], 2)
         return [mixenv["np_owen"]([reverse], a)[0] / (1 << 64)]
-    if fn not in ("sobol_point", "sobol_point_u64", "sobol_point_with", "sobol_point_u64_with", "sobol_points_with", "owen_sobol_point", "digital_shift_sobol_point"):
+    if fn not in ("sobol_point", "sobol_point_u64", "sobol_point_with", "sobol_point_u64_with",
+                  "sobol_points_with", "owen_sobol_point", "digital_shift_sobol_point"):
         return None
     directions = np.array([EXACT["sobol_v"](j) for j in range(dim)], dtype=np.uint64)
     result = []
@@ -257,26 +289,31 @@ def sequence_route(fn, args, _seed):
         mask = np.array([(index >> k) & 1 for k in range(64)], dtype=bool)
         values = np.bitwise_xor.reduce(directions[:, mask], axis=1)
         if fn == "owen_sobol_point":
-            values = [mixenv["np_owen"]([int(v)], EXACT["dimension_seed"](a, j))[0] for j, v in enumerate(values)]
+            values = [mixenv["np_owen"]([int(v)], EXACT["dimension_seed"](a, j))[0]
+                      for j, v in enumerate(values)]
         elif fn == "digital_shift_sobol_point":
-            values ^= np.array([int(mixenv["np_mix64"](np.uint64(EXACT["dimension_seed"](a, j)))) for j in range(dim)], dtype=np.uint64)
+            values ^= np.array([int(mixenv["np_mix64"](np.uint64(EXACT["dimension_seed"](a, j))))
+                                for j in range(dim)], dtype=np.uint64)
         result.extend(int(v) if "u64" in fn else int(v) / (1 << 64) for v in values)
     return result
 
 
-def package_value(fn, args, seed=0):
+def package_value(fn: str, args: Call, seed: int = 0) -> list[Any] | None:
+    """Return route X of one call: float digit recursion first, then the NumPy routes."""
     n, a, dim, _inp, _weights = args
+    primes = EXACT["PRIMES"]
     direct = {"unit_from_u64": lambda: [n / (1 << 64)],
               "radical_inverse": lambda: [float_radical(n, a)],
               "van_der_corput": lambda: [float_radical(n, 2)],
-              "halton_point": lambda: [float_radical(n, b) for b in EXACT["PRIMES"][:dim]],
-              "leaped_halton_point": lambda: [float_radical(n * a, b) for b in EXACT["PRIMES"][:dim]],
-              "hammersley_point": lambda: [n / a] + [float_radical(n, b) for b in EXACT["PRIMES"][:dim - 1]],
+              "halton_point": lambda: [float_radical(n, b) for b in primes[:dim]],
+              "leaped_halton_point": lambda: [float_radical(n * a, b) for b in primes[:dim]],
+              "hammersley_point": lambda: [n / a] + [float_radical(n, b)
+                                                     for b in primes[:dim - 1]],
               "korobov_generator": lambda: [math.prod([n] * j) % a for j in range(dim)]}
     if fn in direct:
         point = direct[fn]()
     elif fn == "halton_points":
-        point = [float_radical(n + i, b) for i in range(a) for b in EXACT["PRIMES"][:dim]]
+        point = [float_radical(n + i, b) for i in range(a) for b in primes[:dim]]
     else:
         point = None
     if point is not None:
@@ -292,20 +329,22 @@ def package_value(fn, args, seed=0):
     return next((value for route in (permutation_route, vector_route, sequence_route)
                  if (value := route(fn, args, seed)) is not None), None)
 
-# Package routes M (mpmath, 50 digits) and S (scipy.stats.qmc public API). They are evaluated from the call
-# inputs, not copied from the EXACT or X columns. "-" in a cell: the package has no route for that function.
-MP_FUNCTIONS = ("unit_from_u64", "van_der_corput", "radical_inverse", "halton_point", "leaped_halton_point",
-                "hammersley_point", "halton_points", "lattice_point", "shifted_lattice_point",
-                "embedded_lattice_point", "lattice_criterion", "l2_star_discrepancy_squared",
-                "centered_discrepancy_squared", "wrap_around_discrepancy_squared",
-                "mixture_discrepancy_squared")
-SP_FUNCTIONS = ("van_der_corput", "halton_point", "leaped_halton_point", "hammersley_point", "halton_points",
+# Package routes M (mpmath, 50 digits) and S (scipy.stats.qmc public API). They are evaluated from
+# the call inputs, not copied from the EXACT or X columns. "-" in a cell: the package has no route
+# for that function.
+MP_FUNCTIONS = ("unit_from_u64", "van_der_corput", "radical_inverse", "halton_point",
+                "leaped_halton_point", "hammersley_point", "halton_points", "lattice_point",
+                "shifted_lattice_point", "embedded_lattice_point", "lattice_criterion",
                 "l2_star_discrepancy_squared", "centered_discrepancy_squared",
+                "wrap_around_discrepancy_squared", "mixture_discrepancy_squared")
+SP_FUNCTIONS = ("van_der_corput", "halton_point", "leaped_halton_point", "hammersley_point",
+                "halton_points", "l2_star_discrepancy_squared", "centered_discrepancy_squared",
                 "wrap_around_discrepancy_squared", "mixture_discrepancy_squared")
 DISCREPANCY = {"l2_star": "L2-star", "centered": "CD", "wrap_around": "WD", "mixture": "MD"}
 
 
-def mp_radical(n, base):
+def mp_radical(n: int, base: int) -> object:
+    """Return the radical inverse of n in base as an mpmath number at the working precision."""
     value, scale = mp.mpf(0), mp.mpf(1)
     while n:
         n, digit = divmod(n, base)
@@ -314,7 +353,8 @@ def mp_radical(n, base):
     return value
 
 
-def mp_lattice_criterion(a, inp, weights):
+def mp_lattice_criterion(a: int, inp: Sequence[int], weights: Sequence[float]) -> list[Any]:
+    """Return the lattice criterion of generator inp with weights as one mpmath number."""
     total = mp.mpf(0)
     for r in range(a):
         product = mp.mpf(1)
@@ -325,7 +365,13 @@ def mp_lattice_criterion(a, inp, weights):
     return [total / a - 1]
 
 
-def mp_route(fn, args):
+def embedded_mp(n: int, a: int, inp: Sequence[int]) -> list[Any]:
+    """Return the embedded lattice point of n in 2^a points as mpmath numbers."""
+    return [mp.frac(mp.mpf(int(f"{n % (1 << a):0{a}b}"[::-1], 2)) * g / mp.mpf(2) ** a)
+            for g in inp]
+
+
+def mp_route(fn: str, args: Call) -> list[float] | None:
     """Evaluate mpmath at 50 digits; return floats rounded to nearest from the 50-digit value."""
     if mp is None or fn not in MP_FUNCTIONS:
         return None
@@ -342,8 +388,7 @@ def mp_route(fn, args):
         "lattice_point": lambda: [mp.frac(mp.mpf(n % a) * (g % a) / a) for g in inp],
         "shifted_lattice_point": lambda: [mp.frac(mp.mpf(n % a) * (g % a) / a + mp.mpf(w))
                                           for g, w in zip(inp, weights, strict=True)],
-        "embedded_lattice_point": lambda: [mp.frac(mp.mpf(int(f"{n % (1 << a):0{a}b}"[::-1], 2)) * g / mp.mpf(2) ** a)
-                                           for g in inp],
+        "embedded_lattice_point": lambda: embedded_mp(n, a, inp),
         "lattice_criterion": lambda: mp_lattice_criterion(a, inp, weights),
     }
     with mp.workdps(50):
@@ -358,18 +403,22 @@ def mp_route(fn, args):
 SP_INDEX_LIMIT = 1 << 31
 
 
-def sp_index(fn, n, a):
+def sp_index(fn: str, n: int, a: int) -> int:
     """Return the largest scipy engine index that one call needs."""
     return n * a if fn == "leaped_halton_point" else n + a if fn == "halton_points" else n
 
 
-def sp_halton(index, d, count=1):
+def sp_halton(index: int, d: int, count: int = 1) -> list[float]:
+    """Return count unscrambled scipy Halton points of dimension d from index, flattened."""
     qmc = importlib.import_module("scipy.stats.qmc")
-    return [float(v) for row in qmc.Halton(d=d, scramble=False).fast_forward(index).random(count) for v in row]
+    return [float(v) for row in qmc.Halton(d=d, scramble=False).fast_forward(index).random(count)
+            for v in row]
 
 
-def sp_van_der_corput(n):
-    # scipy's Sobol runs in Gray-code order; natural index n is at Gray position g with g ^ (g >> 1) == n.
+def sp_van_der_corput(n: int) -> list[float]:
+    """Return the van der Corput point of n from the one-dimensional scipy Sobol engine."""
+    # scipy's Sobol runs in Gray-code order; natural index n is at Gray position g with
+    # g ^ (g >> 1) == n.
     qmc = importlib.import_module("scipy.stats.qmc")
     index, shift = n, n >> 1
     while shift:
@@ -380,8 +429,11 @@ def sp_van_der_corput(n):
     return [float((engine.fast_forward(index) if index else engine).random(1)[0][0])]
 
 
-def sp_route(fn, args):
-    """Evaluate scipy.stats.qmc public engines and discrepancy; Sobol is used in one dimension only."""
+def sp_route(fn: str, args: Call) -> list[float] | None:
+    """Evaluate scipy.stats.qmc public engines and discrepancy; Sobol is used in one dimension.
+
+    Sobol is used in one dimension only.
+    """
     if scipy is None or fn not in SP_FUNCTIONS:
         return None
     n, a, dim, inp, _weights = args
@@ -400,15 +452,17 @@ def sp_route(fn, args):
     return [value * value if method == "l2_star" else value]
 
 
-def package_routes(fn, call):
+def package_routes(fn: str, call: Call) -> tuple[list[float] | None, list[float] | None]:
     """Return the mp and sp cells of one call; each is present exactly for its listed functions."""
     mpv, spv = mp_route(fn, call), sp_route(fn, call)
     assert mp is None or (mpv is not None) == (fn in MP_FUNCTIONS), fn
-    assert scipy is None or (spv is not None) == (fn in SP_FUNCTIONS and sp_index(fn, call[0], call[1]) < SP_INDEX_LIMIT), fn
+    sp_listed = fn in SP_FUNCTIONS and sp_index(fn, call[0], call[1]) < SP_INDEX_LIMIT
+    assert scipy is None or (spv is not None) == sp_listed, fn
     return mpv, spv
 
 
-def fresh_n(kind, rng):
+def fresh_n(kind: str, rng: random.Random) -> int:
+    """Draw a fresh index for the type: absent from the prior tables and not drawn before."""
     n = rng.randrange(1024, 4096) if scipy is not None else rng.randrange(1 << 40, 1 << 50)
     while str(n) in OLD_INDICES or (kind, n) in USED_N:
         n += 1
@@ -416,7 +470,15 @@ def fresh_n(kind, rng):
     return n
 
 
-def sample_rows(kind, sample, rng, grid=None):
+def cells(values: Sequence[Any] | None) -> str:
+    """Join values with commas, or return "-" for an empty or absent cell."""
+    return ",".join(map(str, values)) if values else "-"
+
+
+def sample_rows(
+    kind: str, sample: int, rng: random.Random, grid: str | None = None,
+) -> list[tuple[Any, ...]]:
+    """Return the rows of one sample of the type, or of one grid row when grid is given."""
     output = []
     n = fresh_n(kind, rng)
     seed, dim, base = rng.randrange(1 << 64), 3, (3, 7, 251)[sample % 3]
@@ -424,15 +486,21 @@ def sample_rows(kind, sample, rng, grid=None):
     weights = [fresh_float(kind, rng) for _ in range(dim)]
     shifts = [fresh_float(kind, rng) for _ in range(dim)]
 
-    def add(fn, values, **args: object) -> None:
+    def add(fn: str, values: Sequence[Any], **args: object) -> None:
+        """Append one row for fn with the given column overrides."""
         defaults = {"a": 0, "b": 0, "d": dim, "inp": (), "w": (),
                     "k": 0, "scale": 1, "x": None, "index": n}
         assert not args.keys() - defaults.keys()
         defaults.update(args)
         a, b, d, inp, w, k, scale, x, index = defaults.values()
-        k = max(int(r["k"]) for r in OLD if r.get("function") == fn and r.get("_kind") == kind and r.get("k", "").isdigit()) if k else 0
+        if k:
+            k = max(int(r["k"]) for r in OLD if r.get("function") == fn
+                    and r.get("_kind") == kind and r.get("k", "").isdigit())
+        else:
+            k = 0
         # Every call carries a freshness witness checked against protected data.
-        # D3.5 prescribes the extreme indices and D3.11 the corners 0 and 1: those are not fresh by design.
+        # D3.5 prescribes the extreme indices and D3.11 the corners 0 and 1: those are not fresh
+        # by design.
         if grid == "D3.5":
             assert index in D35_INDICES
         elif fn == "nth_prime":
@@ -444,8 +512,9 @@ def sample_rows(kind, sample, rng, grid=None):
         x = package_value(fn, (index, a, d, inp, w), seed=b) if x is None else x
         assert np is None or x is not None, fn
         mpv, spv = package_routes(fn, (index, a, d, inp, w))
-        output.append((fn, kind, index, a, b, d, *((",".join(map(str, v)) if v else "-") for v in (inp, w, values)),
-                       k, scale, *(",".join(map(str, v)) if v is not None else "-" for v in (x, mpv, spv))))
+        output.append((fn, kind, index, a, b, d, *(cells(v) for v in (inp, w, values)),
+                       k, scale, *(",".join(map(str, v)) if v is not None else "-"
+                                   for v in (x, mpv, spv))))
 
     if grid is not None:
         grid_rows(kind, sample, rng, grid, add)
@@ -471,7 +540,7 @@ def sample_rows(kind, sample, rng, grid=None):
     return output
 
 
-def radical_rows(kind, parameters, add):
+def radical_rows(kind: str, parameters: tuple[int, int, int], add: Add) -> None:
     """Add the exact and float radical inverse rows for one fresh index."""
     n, base, seed = parameters
     add("radical_inverse_exact", list(EXACT["radical_inverse_exact"](n, base)), a=base, d=1)
@@ -485,20 +554,25 @@ def radical_rows(kind, parameters, add):
         add(fn, [value], a=base, b=seed, d=1)
 
 
-def lattice_rows(kind, sample, parameters, add):
+def lattice_rows(
+    kind: str, sample: int, parameters: tuple[int, int, list[int], list[float]], add: Add,
+) -> None:
     """Add the rank-1, shifted and embedded lattice rows for one fresh index."""
     n, dim, g, shifts = parameters
     modulus = (97, (1 << 32) + 15, MASK - 58)[sample % 3]
     add("lattice_point", EXACT["lattice_point"](n, modulus, g, kind), a=modulus, inp=g)
     add("korobov_generator", EXACT["korobov"](n, modulus, dim), a=modulus)
-    add("shifted_lattice_point", EXACT["shifted_lattice_point"](n, modulus, g, shifts, kind), a=modulus, inp=g, w=shifts)
+    add("shifted_lattice_point", EXACT["shifted_lattice_point"](n, modulus, g, shifts, kind),
+        a=modulus, inp=g, w=shifts)
     m = (1, 32, 63)[sample % 3]
     nums = [(int(f"{n % (1 << m):0{m}b}"[::-1], 2) * v) % (1 << m) for v in g]
     add("embedded_lattice_point_u64", nums, a=m, inp=g)
     add("embedded_lattice_point", [EXACT["truncate"](v, 1 << m, kind) for v in nums], a=m, inp=g)
 
 
-def prescribed_rows(kind, sample, rng, parameters, add):
+def prescribed_rows(
+    kind: str, sample: int, rng: random.Random, parameters: tuple[int, int], add: Add,
+) -> None:
     """Add the rows that bring D2.1, D2.11 and D2.12 to the sizes of docs/sverif/dod.md."""
     seed, dim = parameters
     # D2.11 and D2.12 prescribe 100 inputs per type: a second fresh index per sample.
@@ -508,15 +582,16 @@ def prescribed_rows(kind, sample, rng, parameters, add):
     add("mix64", [EXACT["mix64"](m2)], d=1, index=m2)
     add("dimension_seed", [EXACT["dimension_seed"](m2, dim)], d=dim, index=m2)
     add("owen_scramble_u64", [EXACT["owen_scramble_u64"](m2, seed)], a=seed, d=1, index=m2)
-    add("owen_van_der_corput", [EXACT["owen_van_der_corput"](m2, seed, kind)], a=seed, d=1, index=m2)
+    add("owen_van_der_corput", [EXACT["owen_van_der_corput"](m2, seed, kind)],
+        a=seed, d=1, index=m2)
     # D2.1: the prescribed bases at indices just below 2^32, 2^53 and 2^64 - 1.
     near = D21_NEAR[sample % 3] - rng.randrange(1, 1 << 20)
     while str(near) in OLD_INDICES:
         near -= 1
     d21_base = D21_BASES[sample % 6]
     # scipy Sobol stops at 2^30 points, so route X is the float digit recursion here.
-    add("radical_inverse", [EXACT["radical_inverse"](near, d21_base, kind)], a=d21_base, d=1, index=near,
-        x=[float_radical(near, d21_base)])
+    add("radical_inverse", [EXACT["radical_inverse"](near, d21_base, kind)], a=d21_base, d=1,
+        index=near, x=[float_radical(near, d21_base)])
     prime_index = PRIME_INDICES[sample]
     add("nth_prime", [EXACT["PRIMES"][prime_index]], d=1, index=prime_index)
 
@@ -532,19 +607,21 @@ GRID_DIM = 1000
 D38_MODULI = (1, MASK, MASK - 58)
 
 
-def grid_rows(kind, sample, rng, grid, add):
+def grid_rows(kind: str, sample: int, rng: random.Random, grid: str, add: Add) -> None:
     """Add one row of a D2.x or D3.x grid of docs/sverif/dod.md."""
     if grid == "D3.5":
         n = D35_INDICES[sample % len(D35_INDICES)]
         seed = rng.randrange(1 << 64)
         for fn in ("unit_from_u64", "van_der_corput"):
             add(fn, [EXACT[fn](n, kind)], d=1, index=n)
-        add("radical_inverse", [EXACT["radical_inverse"](n, 2, kind)], a=2, d=1, index=n, x=[float_radical(n, 2)])
+        add("radical_inverse", [EXACT["radical_inverse"](n, 2, kind)], a=2, d=1, index=n,
+            x=[float_radical(n, 2)])
         for fn in D35_FUNCTIONS:
             values, a, b, x = sequence(fn, (n, seed, 3, sample, kind))
             add(fn, values, a=a, b=b, x=x, index=n)
         g = [1, 3, 5]
-        add("lattice_point", EXACT["lattice_point"](n, MASK - 58, g, kind), a=MASK - 58, inp=g, index=n)
+        add("lattice_point", EXACT["lattice_point"](n, MASK - 58, g, kind), a=MASK - 58, inp=g,
+            index=n)
         return
     n = fresh_n(kind, rng)
     if grid in ("D2.3", "D2.13"):
@@ -556,7 +633,8 @@ def grid_rows(kind, sample, rng, grid, add):
         g = [rng.randrange(1 << 63, 1 << 64) for _ in range(3)]
         below = 2.0 ** -(65 + sample % 40)
         top = 1.0 - (2.0 ** -24 if kind == "f32" else 2.0 ** -53)
-        shifts = [top, below * (1 + rng.random()), 0.0][sample % 3:] + [top, below * (1 + rng.random()), 0.0][:sample % 3]
+        shifts = ([top, below * (1 + rng.random()), 0.0][sample % 3:]
+                  + [top, below * (1 + rng.random()), 0.0][:sample % 3])
         shifts = [float(FLOATS[kind](v).value) for v in shifts]
         add("shifted_lattice_point", EXACT["shifted_lattice_point"](n, modulus, g, shifts, kind),
             a=modulus, inp=g, w=shifts, index=n)
@@ -566,7 +644,8 @@ def grid_rows(kind, sample, rng, grid, add):
         index = n if sample < 3 else n + 97 * (sample + 1)
         while sample >= 3 and (str(index) in OLD_INDICES or (kind, index) in USED_N):
             index += 97
-        add("lattice_point", EXACT["lattice_point"](index, modulus, g, kind), a=modulus, inp=g, index=index)
+        add("lattice_point", EXACT["lattice_point"](index, modulus, g, kind),
+            a=modulus, inp=g, index=index)
     elif grid == "D3.11":
         set_dim = 1 + sample % 3
         corner = [[float(v) for v in f"{i:0{set_dim}b}"] for i in range(1 << set_dim)]
@@ -576,7 +655,8 @@ def grid_rows(kind, sample, rng, grid, add):
         flat = list(chain.from_iterable(pts))
         for method in ("l2_star", "centered", "wrap_around", "mixture"):
             value = all_defs["discrepancy_exact"](method, pts)
-            add(method + "_discrepancy_squared", [float(value)], d=set_dim, inp=flat, k=1024, scale=4 ** set_dim,
+            add(method + "_discrepancy_squared", [float(value)], d=set_dim, inp=flat, k=1024,
+                scale=4 ** set_dim,
                 x=[float(numpy_discrepancy(method, pts))] if np is not None else None, index=n)
 
 
@@ -584,16 +664,27 @@ def grid_rows(kind, sample, rng, grid, add):
 GRIDS = (("D2.3", 20), ("D2.13", 20), ("D2.10", 12), ("D3.5", 5), ("D3.8", 6), ("D3.11", 9))
 
 
-def quality_rows(kind, sample, rng, parameters, add):
+def quality_rows(
+    kind: str, sample: int, rng: random.Random, parameters: tuple[list[int], list[float]],
+    add: Add,
+) -> None:
+    """Add the lattice criterion, CBC and discrepancy rows of one sample."""
     g, weights = parameters
     small_n = (17, 19, 23)[sample % 3]
     exact, _products = criterion["evaluate"](small_n, g, list(map(Fraction, weights)))
-    add("lattice_criterion", [float(exact)], a=small_n, inp=g, w=weights, k=256, scale=math.prod(1 + v for v in weights))
+    add("lattice_criterion", [float(exact)], a=small_n, inp=g, w=weights, k=256,
+        scale=math.prod(1 + v for v in weights))
     vector, errors, near = cbc["exact_cbc"](small_n, list(map(Fraction, weights)))
     assert not near
-    xvector, xerrors = cbc["mirror"](small_n, list(map(Fraction, weights)), 32 if kind == "f32" else 64) if np is not None else (vector, [None])
+    if np is not None:
+        bits = 32 if kind == "f32" else 64
+        xvector, xerrors = cbc["mirror"](small_n, list(map(Fraction, weights)), bits)
+    else:
+        xvector, xerrors = (vector, [None])
     assert vector == xvector
-    add("cbc_generator", [*vector, float(errors[-1])], a=small_n, w=weights, k=256, scale=math.prod(1 + v for v in weights), x=[*xvector, xerrors[-1]] if np is not None else None)
+    add("cbc_generator", [*vector, float(errors[-1])], a=small_n, w=weights, k=256,
+        scale=math.prod(1 + v for v in weights),
+        x=[*xvector, xerrors[-1]] if np is not None else None)
 
     # D2.16: sets with n in 1..60 and dim in 1..8 for the four kernel discrepancies.
     set_n, set_dim = 1 + (sample * 37) % 60, 1 + sample % 8
@@ -601,7 +692,8 @@ def quality_rows(kind, sample, rng, parameters, add):
     kernel_flat = list(chain.from_iterable(kernel_pts))
     for method in ("l2_star", "centered", "wrap_around", "mixture"):
         value = all_defs["discrepancy_exact"](method, kernel_pts)
-        add(method + "_discrepancy_squared", [float(value)], d=set_dim, inp=kernel_flat, k=1024, scale=4 ** set_dim,
+        add(method + "_discrepancy_squared", [float(value)], d=set_dim, inp=kernel_flat, k=1024,
+            scale=4 ** set_dim,
             x=[float(numpy_discrepancy(method, kernel_pts))] if np is not None else None)
     pts = [[fresh_float(kind, rng) for _ in range(2)] for _ in range(sample % 12 + 1)]
     flat = list(chain.from_iterable(pts))
@@ -609,14 +701,46 @@ def quality_rows(kind, sample, rng, parameters, add):
         value = symmetric["exact"](pts)[j]
         x = [symmetric["mirror"](pts, kind)[j]] if np is not None else None
         add(fn, [float(value)], d=2, inp=flat, k=256, scale=4, x=x)
-    for centered, fn in enumerate(("weighted_l2_star_discrepancy_squared", "weighted_centered_discrepancy_squared")):
+    for centered, fn in enumerate(("weighted_l2_star_discrepancy_squared",
+                                   "weighted_centered_discrepancy_squared")):
         value = weighted["exact"](pts, weights[:2], centered)
         x = [weighted["projections"](pts, weights[:2], centered)] if np is not None else None
-        add(fn, [float(value)], d=2, inp=flat, w=weights[:2], k=256, scale=math.prod(1 + v for v in weights[:2]), x=x)
+        add(fn, [float(value)], d=2, inp=flat, w=weights[:2], k=256,
+            scale=math.prod(1 + v for v in weights[:2]), x=x)
     for d in (1, 2):
         p = [row[:d] for row in pts]
-        add(f"star_discrepancy_{d}d", [float(star["exact"](p))], d=d, inp=list(chain.from_iterable(p)), k=16,
+        add(f"star_discrepancy_{d}d", [float(star["exact"](p))], d=d,
+            inp=list(chain.from_iterable(p)), k=16,
             x=[star["mirror"](p, kind)] if np is not None else None)
+
+
+def header_text() -> str:
+    """Return the comment header and the column line of the generated table."""
+    versions = "; ".join(
+        f'{name}: {p.__version__ if p is not None else "UNAVAILABLE (" + REASONS[name] + ")"}'
+        for name, p in (("mpmath", mp), ("numpy", np), ("scipy", scipy)))
+    # The local calendar date, as date.today() gives it.
+    today = dt.datetime.now(dt.UTC).astimezone().date()
+    grids = ", ".join(f"{g} x{c}" for g, c in GRIDS)
+    return (f"# generator: tools/sverif/fresh_points.py; version: 4; date: {today}\n"
+            f"# Python: {platform.python_version()}; {versions}\n"
+            "# EXACT: exact integers/Fraction of represented inputs; no crate calls.\n"
+            "# X: available NumPy permutation, matrix, interlace, CBC, projection and kernel"
+            " routes.\n"
+            "# mp: mpmath 50-digit route, rounded to nearest float, for"
+            f" {','.join(MP_FUNCTIONS)}.\n"
+            "# sp: scipy.stats.qmc unscrambled Halton, one-dimensional Sobol (Gray position) and"
+            f" discrepancy, for {','.join(SP_FUNCTIONS)}.\n"
+            "# '-' in x, mp or sp: that package has no route for the function; a missing package"
+            " is marked in the version line with its reason.\n"
+            "# Bounds: O k=0 bit equality; X, mp and sp points <=2*epsilon; otherwise"
+            " k*epsilon*scale (shared route rule).\n"
+            "# Freshness: unused integer input witness or rounded floating inputs absent from"
+            " prior tables"
+            f"{' and from the denser tables given with --prior' if PRIOR else ''}.\n"
+            f"# Grids (after the sampled rows): {grids} per type; D3.5 indices and D3.11 corners"
+            " 0 and 1 are prescribed, not fresh.\n"
+            "function\ttype\tn\ta\tb\tdim\tinput\tweights\toracle\tk\tscale\tx\tmp\tsp\n")
 
 
 if __name__ == "__main__":
@@ -630,20 +754,5 @@ if __name__ == "__main__":
     output += [row for kind in ("f32", "f64") for grid, count in GRIDS for sample in range(count)
                for row in sample_rows(kind, sample, grid_rng, grid)]
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    versions = "; ".join(f'{name}: {p.__version__ if p is not None else "UNAVAILABLE (" + REASONS[name] + ")"}'
-                         for name, p in (("mpmath", mp), ("numpy", np), ("scipy", scipy)))
-    header = (f"# generator: tools/sverif/fresh_points.py; version: 4; date: {datetime.date.today()}\n"
-              f"# Python: {platform.python_version()}; {versions}\n"
-              "# EXACT: exact integers/Fraction of represented inputs; no crate calls.\n"
-              "# X: available NumPy permutation, matrix, interlace, CBC, projection and kernel routes.\n"
-              f"# mp: mpmath 50-digit route, rounded to nearest float, for {','.join(MP_FUNCTIONS)}.\n"
-              f"# sp: scipy.stats.qmc unscrambled Halton, one-dimensional Sobol (Gray position) and discrepancy, for {','.join(SP_FUNCTIONS)}.\n"
-              "# '-' in x, mp or sp: that package has no route for the function; a missing package is marked in the version line with its reason.\n"
-              "# Bounds: O k=0 bit equality; X, mp and sp points <=2*epsilon; otherwise k*epsilon*scale (shared route rule).\n"
-              "# Freshness: unused integer input witness or rounded floating inputs absent from prior tables"
-              f"{' and from the denser tables given with --prior' if PRIOR else ''}.\n"
-              f"# Grids (after the sampled rows): {', '.join(f'{g} x{c}' for g, c in GRIDS)} per type; D3.5 indices and D3.11 corners 0 and 1 are prescribed, not fresh.\n"
-              "function\ttype\tn\ta\tb\tdim\tinput\tweights\toracle\tk\tscale\tx\tmp\tsp\n")
-    OUT.write_text(header + "\n".join("\t".join(map(str, row)) for row in output) + "\n")
+    OUT.write_text(header_text() + "\n".join("\t".join(map(str, row)) for row in output) + "\n")
     print(len(output), "fresh call rows ->", OUT)
-
