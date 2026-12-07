@@ -194,4 +194,12 @@ The 180-call campaign establishes sampled coverage for every function; the older
 exhaustive property and cross-binding requests remain SKIPPED where not established. Its grade remains B.
 Focused test evidence: 10 tests pass, zero ignored, 2.80 seconds with default features and 3.55 seconds without default features for the whole binary; both float types run.
 
+
+Follow-up gate evidence: the command and writable cache/TMPDIR setup listed above exited 0,
+with final line `GATE GREEN`. This includes workspace and no_std tests, C replay, documentation,
+microcontroller builds, Go lint/race/cross builds, WebAssembly replay and 502 Perl tests.
+Final focused checks also passed after adding each type's immediate predecessor of one and the smallest
+f64 subnormal; default-feature replay reports 10 passing tests in 1.62 seconds. Formatting, strict Clippy,
+Python lint and `git diff --check` passed. Regenerating the final table reproduces identical bytes.
+
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
