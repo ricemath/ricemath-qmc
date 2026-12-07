@@ -128,7 +128,7 @@ fn to_py_err(py: Python<'_>, e: &Error) -> PyResult<PyErr> {
 
 /// Return the exception class that the ctypes layer raises for the C status `status`.
 #[pyfunction]
-fn error_class<'py>(py: Python<'py>, status: i32) -> PyResult<Bound<'py, PyType>> {
+fn error_class(py: Python<'_>, status: i32) -> PyResult<Bound<'_, PyType>> {
     let module = py.import("pyrmqmc._native_pyo3")?;
     Ok(module.getattr(class_of(status).0)?.cast_into::<PyType>()?)
 }
