@@ -17,7 +17,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D1.2 | yes | S checks all 45 spec functions; G compiles f32/f64 fixture consumers and signatures. |
 | D1.3 | yes | src/halton.rs, hash.rs, radical.rs and lib.rs expose these helpers and MAX_DIMENSION=1000. |
 | D1.4 | yes | src/error.rs has both variants, non_exhaustive, Display and core::error::Error; R reaches both. |
-| D1.5 | SKIPPED | F1: sealed trait and SobolTable constructor inspected; a foreign-implementation compile-fail probe was not run. |
+| D1.5 | yes | F1 (QMC-SVERIF-FIX-R3-4): rustc compile-fail probe of a foreign `Float` impl fails with E0277 on `private::Sealed`; a control probe using `Float` for f32/f64 compiles. See "D1.5 sealed-trait probe". |
 | D1.6 | yes | S and public module declarations expose the additional lattice, discrepancy, permutation and Sobol APIs. |
 | D1.7 | yes | Recheck 2: `python3 -I` with scipy 1.16.3 lists Halton, Sobol and discrepancy (methods CD, WD, MD, L2-star) in scipy.stats.qmc, and van_der_corput in scipy.stats._qmc; each has a crate function (D1.1). |
 | D1.8 | no | F3: PLAN.md explicitly excludes Latin hypercube; it does not name PoissonDisk. |
@@ -93,7 +93,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D5.4 | yes | wasm catalog contains every spec function; wrapper types and status/field replay are in G. |
 | D5.5 | yes | G Node replay compares both precisions against native wire records and requires every catalog ID. |
 | D5.6 | yes | go/sobol_table_test.go TestEveryRustFunctionHasAGoFunction plus pure Go module replays in G. |
-| D5.7 | SKIPPED | F1: eight extended cgo functions absent; early-binding exclusion applies; service/open-row status unavailable and not queried. Six-code call grid not established. |
+| D5.7 | yes | F1 (QMC-SVERIF-FIX-R3-4): six-code grid in "D5.7 cgo six-code grid": codes 0, 1, 2 reached by the cgo tests; codes 3, 4, 5 not reached through cgo, with reasons; the 16 header functions that cgo does not wrap are named and checked by a test. |
 | D5.8 | yes | Binding follow-up below: 100 fresh native inputs per present cgo function/type; all 37 present functions replayed. |
 | D5.9 | yes | Python stub/export checks cover present functions. Binding follow-up explicitly classifies absent Hammersley/batch Halton exports; CALLS is the wire catalog, not a claim of public availability. |
 | D5.10 | yes | Binding follow-up below: gate invokes Python replay for all 43 present functions, including 100 fresh inputs per function/type; two unavailable exports explicitly excluded. |
@@ -399,10 +399,45 @@ MultinomialQMC, MultivariateNormalQMC, PoissonDisk, QMCEngine, Sobol, discrepanc
 `hasattr(p, "van_der_corput")` True, and the discrepancy methods 'CD', 'WD', 'MD', 'L2-star'. D1.7 is now yes.
 No code defect was found; none was fixed here.
 
+### D1.5 sealed-trait probe
+
+QMC-SVERIF-FIX-R3-4. Test `given_foreign_float_impl_when_rustc_compiles_it_then_sealed_trait_error` writes two library
+sources under `target/sverif-probe/` and compiles each with rustc against the `ricemath_qmc` rlib of the test build.
+The control (`fn take<T: ricemath_qmc::Float>`, called with f64 and f32) must compile, so a failure of the probe cannot
+come from a bad `--extern` path. The probe (`#[derive(Clone, Copy, Debug, PartialEq, PartialOrd)] struct Foreign(f64)`
+with `impl ricemath_qmc::Float for Foreign {}`) must fail with E0277 on `Foreign: ricemath_qmc::float::private::Sealed`.
+Command: `cargo test --offline --test sverif -- given_foreign given_present_cgo`.
+Output: `test result: ok. 2 passed; 0 failed; 0 ignored`.
+
+### D5.7 cgo six-code grid
+
+Test `given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_absent_named` reads the C header,
+`go/cgo/qmccgo.go` (the `status` mapping), `go/cgo/qmccgo_test.go` (the ten-invalid-call error replay) and this grid.
+A code is "reached" only when `status` has its branch and the Go test checks the matching result; otherwise the row
+must say "not reached" with a reason. The Go side runs in the gate (`go test` of go/cgo), not in this Rust test.
+
+| Code | Name | cgo | Evidence or reason |
+| --- | --- | --- | --- |
+| 0 | `RM_QMC_OK` | reached | `status` returns nil for code 0; qmccgo_test.go checks `err != nil` at 12 call sites, so a success path that returned an error would fail. |
+| 1 | `RM_QMC_INVALID_INPUT` | reached | `case C.RM_QMC_INVALID_INPUT` gives `*qmc.InvalidInputError`; the invalid-call replay checks that type and its name. |
+| 2 | `RM_QMC_LENGTH_MISMATCH` | reached | `case C.RM_QMC_LENGTH_MISMATCH` gives `*qmc.LengthMismatchError`; the replay checks that type and its fields. |
+| 3 | `RM_QMC_NULL_POINTER` | not reached | cgo `ptr` gives non-null storage for every slice and every call passes a detail struct, so C never sees a null pointer from cgo; C null checks stay in capi tests. |
+| 4 | `RM_QMC_PANIC` | not reached | No safe public input makes the core panic; a manufactured panic is a safe-boundary exclusion. `status` maps it to the generic error branch. |
+| 5 | `RM_QMC_UNKNOWN_ERROR` | not reached | Only a future core error variant or an unknown cg_call shape gives it; no safe call does. `status` maps it to the generic error branch. |
+
+Absent cgo functions (in the header, not called by go/cgo/qmccgo.go), so outside the grid:
+`rm_qmc_error_kind`, `rm_qmc_version`, `rm_qmc_permuted_radical_inverse`, `rm_qmc_permuted_radical_inverse_f32`,
+`rm_qmc_permuted_halton_point`, `rm_qmc_permuted_halton_point_f32`, `rm_qmc_digital_shift_sobol_point`,
+`rm_qmc_digital_shift_sobol_point_f32`, `rm_qmc_lms_sobol_point_u64`, `rm_qmc_lms_sobol_point`, `rm_qmc_lms_sobol_point_f32`,
+`rm_qmc_embedded_lattice_point_u64`, `rm_qmc_interlaced_sobol_point_u64`, `rm_qmc_interlaced_sobol_point`,
+`rm_qmc_interlaced_sobol_point_f32`. The first two are helpers (cgo decodes with `rm_qmc_error_kind_name`); the others
+are the eight extension functions in their f64/f32/u64 forms. The test fails if a new unwrapped header function is not named here.
+
 Finding status:
-- F1 — **B**, open. Closed parts: missing mpmath and scipy (tools now present, routes replayed), the D2.x sample sizes and D1.7.
+- F1 — **B**, open. Closed parts: missing mpmath and scipy (tools now present, routes replayed), the D2.x sample sizes and D1.7,
+  and (QMC-SVERIF-FIX-R3-4) D1.5 and D5.7, proved by the two sections above.
   Still open: the statements marked SKIPPED as "Excluded (QMC-SVERIF-FIX-R2-2)" (D2.3, D2.10, D2.13, D2.22, D3.x grids, D4.x property grids),
-  D1.5 (compile-fail probe not run), D5.7 (cgo extension calls), D6.5 and D7.2, D7.3, D7.6. Reason: the campaign or audit was not run; no tool is missing.
+  D6.5 and D7.2, D7.3, D7.6. Reason: the campaign or audit was not run; no tool is missing.
 - F2 — **B**, open. The doc scan names 35 gaps (see "D6 doc scan"); D6.1, D6.2 and D6.6 stay no. The fix edits src/ doc comments and PLAN.md, outside this row.
 - F3 — closed, as in Recheck 1.
 
