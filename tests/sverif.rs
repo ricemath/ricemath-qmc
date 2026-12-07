@@ -390,17 +390,26 @@ fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
     let mut primes = HashSet::new();
     let mut floats = HashSet::new();
     for folder in ["fixtures", "data"] {
-        for entry in fs::read_dir(format!("{}/tests/{folder}", env!("CARGO_MANIFEST_DIR"))).unwrap() {
+        for entry in fs::read_dir(format!("{}/tests/{folder}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+        {
             let path = entry.unwrap().path();
-            if path.extension().and_then(|v| v.to_str()) != Some("tsv") { continue; }
+            if path.extension().and_then(|v| v.to_str()) != Some("tsv") {
+                continue;
+            }
             let text = fs::read_to_string(path).unwrap();
-            let mut lines = text.lines().filter(|l| !l.starts_with('#') && !l.is_empty());
+            let mut lines = text
+                .lines()
+                .filter(|l| !l.starts_with('#') && !l.is_empty());
             let names: Vec<_> = lines.next().unwrap().split('\t').collect();
             for line in lines {
                 let cells: Vec<_> = line.split('\t').collect();
                 for (name, cell) in names.iter().zip(&cells) {
-                    if matches!(*name, "n" | "i") { indices.insert(cell.to_string()); }
-                    if *name == "n" && cells[0] == "nth_prime" { primes.insert(cell.to_string()); }
+                    if matches!(*name, "n" | "i") {
+                        indices.insert(cell.to_string());
+                    }
+                    if *name == "n" && cells[0] == "nth_prime" {
+                        primes.insert(cell.to_string());
+                    }
                     if matches!(*name, "point" | "points" | "weights" | "shift" | "x" | "g") {
                         for value in cell.split(',').filter_map(|v| v.parse::<f64>().ok()) {
                             floats.insert(("f64", value.to_bits()));
@@ -411,26 +420,48 @@ fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
             }
         }
     }
-    let text = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv")).unwrap();
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
     let mut keys = HashSet::new();
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let r: Vec<_> = line.split('\t').collect();
         assert!(keys.insert(r[..8].join("\t")), "duplicate fresh row {line}");
-        if r[0] == "nth_prime" { assert!(!primes.contains(r[2]), "{line}"); }
-        else if r[0].contains("discrepancy") || matches!(r[0], "cbc_generator" | "lattice_criterion") {
+        if r[0] == "nth_prime" {
+            assert!(!primes.contains(r[2]), "{line}");
+        } else if r[0].contains("discrepancy")
+            || matches!(r[0], "cbc_generator" | "lattice_criterion")
+        {
             let column = if r[0].contains("discrepancy") { 6 } else { 7 };
             for value in r[column].split(',').map(|v| v.parse::<f64>().unwrap()) {
-                let rounded = if r[1] == "f32" { f64::from(value as f32) } else { value };
-                assert_eq!(rounded.to_bits(), value.to_bits(), "input was not represented: {line}");
-                assert!(!floats.contains(&(r[1], rounded.to_bits())), "rounded duplicate: {line}");
+                let rounded = if r[1] == "f32" {
+                    f64::from(value as f32)
+                } else {
+                    value
+                };
+                assert_eq!(
+                    rounded.to_bits(),
+                    value.to_bits(),
+                    "input was not represented: {line}"
+                );
+                assert!(
+                    !floats.contains(&(r[1], rounded.to_bits())),
+                    "rounded duplicate: {line}"
+                );
             }
-        } else { assert!(!indices.contains(r[2]), "old index: {line}"); }
+        } else {
+            assert!(!indices.contains(r[2]), "old index: {line}");
+        }
     }
 }
 
 fn first_error<V: std::fmt::Debug>(result: Result<V, Error>, field: &str) {
     match result.unwrap_err() {
-        Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => assert_eq!(name, field),
+        Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => {
+            assert_eq!(name, field)
+        }
         other => panic!("unexpected {other:?}"),
     }
 }
@@ -439,51 +470,124 @@ fn point_boundaries<T: Float>() {
     use ricemath_qmc::{batch, owen_sobol as os, permuted as per, sobol, sobol_table::SobolTable};
     type Point<T> = fn(u64, &mut [T]) -> Result<(), Error>;
     let functions: [(Point<T>, usize); 12] = [
-        (halton_point, 1000), (|n, o| per::scrambled_halton_point(n, 71, o), 1000),
+        (halton_point, 1000),
+        (|n, o| per::scrambled_halton_point(n, 71, o), 1000),
         (|n, o| per::leaped_halton_point(n, 1, o), 1000),
-        (|n, o| per::permuted_halton_point(n, 71, o), 54), (sobol::sobol_point, 1000),
+        (|n, o| per::permuted_halton_point(n, 71, o), 54),
+        (sobol::sobol_point, 1000),
         (|n, o| os::owen_sobol_point(n, 71, o), 1000),
         (|n, o| os::digital_shift_sobol_point(n, 71, o), 1000),
         (|n, o| os::lms_sobol_point(n, 71, o), 1000),
         (|n, o| sobol::interlaced_sobol_point(n, 4, o), 250),
         (|n, o| batch::hammersley_point(n, u64::MAX, o), 1000),
         (|n, o| batch::halton_points(n, o.len(), o), 1000),
-        (|n, o| sobol::sobol_point_with(&SobolTable::<1>::new(1).unwrap(), n, o), 1),
+        (
+            |n, o| sobol::sobol_point_with(&SobolTable::<1>::new(1).unwrap(), n, o),
+            1,
+        ),
     ];
     for (function, max) in functions {
         for dim in [0, max + 1] {
             let mut out = vec![T::HALF; dim];
-            first_error(function(0, &mut out), if max == 1 { "out" } else if std::ptr::fn_addr_eq(function, functions[10].0) { "dim" } else { "out" });
+            first_error(
+                function(0, &mut out),
+                if max == 1 {
+                    "out"
+                } else if std::ptr::fn_addr_eq(function, functions[10].0) {
+                    "dim"
+                } else {
+                    "out"
+                },
+            );
             assert!(out.iter().all(|v| *v == T::HALF));
         }
-        for dim in [1, max] { function(39, &mut vec![T::ZERO; dim]).unwrap(); }
-        for n in [0, 1, (1 << 32) - 1, 1 << 32, (1 << 53) - 1, 1 << 53, u64::MAX - 1] {
+        for dim in [1, max] {
+            function(39, &mut vec![T::ZERO; dim]).unwrap();
+        }
+        for n in [
+            0,
+            1,
+            (1 << 32) - 1,
+            1 << 32,
+            (1 << 53) - 1,
+            1 << 53,
+            u64::MAX - 1,
+        ] {
             function(n, &mut [T::ZERO]).unwrap();
         }
     }
-    let integer_functions: [(Point<u64>, usize); 2] = [(sobol::sobol_point_u64, 1000), (|n, o| os::lms_sobol_point_u64(n, 71, o), 1000)];
+    let integer_functions: [(Point<u64>, usize); 2] = [
+        (sobol::sobol_point_u64, 1000),
+        (|n, o| os::lms_sobol_point_u64(n, 71, o), 1000),
+    ];
     for (function, max) in integer_functions {
-        for dim in [0, max + 1] { first_error(function(0, &mut vec![0; dim]), "out"); }
-        for dim in [1, max] { function(u64::MAX, &mut vec![0; dim]).unwrap(); }
+        for dim in [0, max + 1] {
+            first_error(function(0, &mut vec![0; dim]), "out");
+        }
+        for dim in [1, max] {
+            function(u64::MAX, &mut vec![0; dim]).unwrap();
+        }
     }
-    for alpha in [0, 5] { first_error(sobol::interlaced_sobol_point::<T>(0, alpha, &mut []), "alpha"); first_error(sobol::interlaced_sobol_point_u64(0, alpha, &mut []), "alpha"); }
-    for alpha in 1..=4 { sobol::interlaced_sobol_point::<T>(u64::MAX, alpha, &mut [T::ZERO]).unwrap(); sobol::interlaced_sobol_point_u64(u64::MAX, alpha, &mut [0]).unwrap(); }
+    for alpha in [0, 5] {
+        first_error(
+            sobol::interlaced_sobol_point::<T>(0, alpha, &mut []),
+            "alpha",
+        );
+        first_error(
+            sobol::interlaced_sobol_point_u64(0, alpha, &mut []),
+            "alpha",
+        );
+    }
+    for alpha in 1..=4 {
+        sobol::interlaced_sobol_point::<T>(u64::MAX, alpha, &mut [T::ZERO]).unwrap();
+        sobol::interlaced_sobol_point_u64(u64::MAX, alpha, &mut [0]).unwrap();
+    }
     first_error(per::leaped_halton_point::<T>(u64::MAX, 0, &mut []), "out");
-    first_error(per::leaped_halton_point::<T>(u64::MAX, 0, &mut [T::HALF]), "leap");
-    first_error(per::leaped_halton_point::<T>(u64::MAX, u64::MAX, &mut [T::HALF]), "n");
-    for base in [0, 1, 4, 7920] { first_error(per::scrambled_radical_inverse::<T>(0, base, 0), "base"); }
-    for base in [0, 1, 4, 257] { first_error(per::permuted_radical_inverse::<T>(0, base, 0), "base"); }
-    for base in [2, 7919] { per::scrambled_radical_inverse::<T>(u64::MAX, base, 0).unwrap(); }
-    for base in [2, 251] { per::permuted_radical_inverse::<T>(u64::MAX, base, 0).unwrap(); }
+    first_error(
+        per::leaped_halton_point::<T>(u64::MAX, 0, &mut [T::HALF]),
+        "leap",
+    );
+    first_error(
+        per::leaped_halton_point::<T>(u64::MAX, u64::MAX, &mut [T::HALF]),
+        "n",
+    );
+    for base in [0, 1, 4, 7920] {
+        first_error(per::scrambled_radical_inverse::<T>(0, base, 0), "base");
+    }
+    for base in [0, 1, 4, 257] {
+        first_error(per::permuted_radical_inverse::<T>(0, base, 0), "base");
+    }
+    for base in [2, 7919] {
+        per::scrambled_radical_inverse::<T>(u64::MAX, base, 0).unwrap();
+    }
+    for base in [2, 251] {
+        per::permuted_radical_inverse::<T>(u64::MAX, base, 0).unwrap();
+    }
     let table = SobolTable::<2>::new(2).unwrap();
-    for dim in [0, 3, 1001] { first_error(SobolTable::<2>::new(dim).map(|_| ()), "dim"); }
-    for count in [0, 1] { sobol::sobol_points_with(&table, u64::MAX, count, &mut vec![T::ZERO; count * 2]).unwrap(); }
-    first_error(sobol::sobol_points_with::<T, 2>(&table, u64::MAX, 2, &mut []), "out");
-    first_error(sobol::sobol_points_with(&table, u64::MAX, 2, &mut [T::HALF; 4]), "start");
-    first_error(sobol::sobol_points_with::<T, 2>(&table, 0, usize::MAX, &mut []), "count");
+    for dim in [0, 3, 1001] {
+        first_error(SobolTable::<2>::new(dim).map(|_| ()), "dim");
+    }
+    for count in [0, 1] {
+        sobol::sobol_points_with(&table, u64::MAX, count, &mut vec![T::ZERO; count * 2]).unwrap();
+    }
+    first_error(
+        sobol::sobol_points_with::<T, 2>(&table, u64::MAX, 2, &mut []),
+        "out",
+    );
+    first_error(
+        sobol::sobol_points_with(&table, u64::MAX, 2, &mut [T::HALF; 4]),
+        "start",
+    );
+    first_error(
+        sobol::sobol_points_with::<T, 2>(&table, 0, usize::MAX, &mut []),
+        "count",
+    );
     first_error(batch::halton_points::<T>(u64::MAX, 0, &mut []), "dim");
     first_error(batch::halton_points(u64::MAX, 2, &mut [T::HALF; 3]), "out");
-    first_error(batch::halton_points(u64::MAX, 1, &mut [T::HALF; 2]), "start");
+    first_error(
+        batch::halton_points(u64::MAX, 1, &mut [T::HALF; 2]),
+        "start",
+    );
     first_error(batch::hammersley_point::<T>(0, 0, &mut []), "out");
     first_error(batch::hammersley_point(0, 0, &mut [T::HALF]), "n_points");
     first_error(batch::hammersley_point(1, 1, &mut [T::HALF]), "i");
@@ -491,62 +595,172 @@ fn point_boundaries<T: Float>() {
 
 #[test]
 fn given_point_ranges_and_competing_errors_when_called_then_first_fields_hold() {
-    point_boundaries::<f32>(); point_boundaries::<f64>();
+    point_boundaries::<f32>();
+    point_boundaries::<f64>();
 }
 
 fn numerical_boundaries<T: Float>() {
     use ricemath_qmc::{discrepancy as d, discrepancy_periodic as p, lattice as l};
     type Discrepancy<T> = fn(&[T], usize) -> Result<T, Error>;
-    let discrepancies: [Discrepancy<T>; 6] = [d::l2_star_discrepancy_squared, d::centered_discrepancy_squared, p::wrap_around_discrepancy_squared, p::mixture_discrepancy_squared, d::symmetric_discrepancy_squared, d::unanchored_discrepancy_squared];
-    let invalid = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -f64::EPSILON, 1.0 + f64::from(f32::EPSILON)];
+    let discrepancies: [Discrepancy<T>; 6] = [
+        d::l2_star_discrepancy_squared,
+        d::centered_discrepancy_squared,
+        p::wrap_around_discrepancy_squared,
+        p::mixture_discrepancy_squared,
+        d::symmetric_discrepancy_squared,
+        d::unanchored_discrepancy_squared,
+    ];
+    let invalid = [
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        -f64::EPSILON,
+        1.0 + f64::from(f32::EPSILON),
+    ];
     for function in discrepancies {
         first_error(function(&[T::from_f64(f64::NAN)], 0), "dim");
         first_error(function(&[], 1), "points");
-        for v in invalid { first_error(function(&[T::from_f64(v)], 1), "points"); }
-        for v in [0.0, -0.0, 1.0, f64::from(f32::from_bits(1)), f64::from(f32::from_bits(1.0_f32.to_bits() - 1))] {
+        for v in invalid {
+            first_error(function(&[T::from_f64(v)], 1), "points");
+        }
+        for v in [
+            0.0,
+            -0.0,
+            1.0,
+            f64::from(f32::from_bits(1)),
+            f64::from(f32::from_bits(1.0_f32.to_bits() - 1)),
+        ] {
             assert!(function(&[T::from_f64(v)], 1).unwrap().is_finite());
         }
     }
     for centered in [false, true] {
-        let function = if centered { d::weighted_centered_discrepancy_squared::<T> } else { d::weighted_l2_star_discrepancy_squared::<T> };
+        let function = if centered {
+            d::weighted_centered_discrepancy_squared::<T>
+        } else {
+            d::weighted_l2_star_discrepancy_squared::<T>
+        };
         first_error(function(&[T::from_f64(f64::NAN)], 0, &[]), "dim");
         first_error(function(&[T::from_f64(f64::NAN)], 1, &[]), "points");
         first_error(function(&[T::HALF], 1, &[]), "weights");
-        for v in invalid[..4].iter().copied() { first_error(function(&[T::HALF], 1, &[T::from_f64(v)]), "weights"); }
-        for v in [0.0, -0.0, 1.0, f64::from(f32::from_bits(1))] { assert!(function(&[T::HALF], 1, &[T::from_f64(v)]).unwrap().is_finite()); }
+        for v in invalid[..4].iter().copied() {
+            first_error(function(&[T::HALF], 1, &[T::from_f64(v)]), "weights");
+        }
+        for v in [0.0, -0.0, 1.0, f64::from(f32::from_bits(1))] {
+            assert!(
+                function(&[T::HALF], 1, &[T::from_f64(v)])
+                    .unwrap()
+                    .is_finite()
+            );
+        }
     }
     for dim in [1, 2] {
         let points = vec![T::HALF; dim];
         let bad = vec![T::from_f64(f64::NAN); dim];
         let mut work = vec![T::HALF; dim];
-        if dim == 1 { first_error(d::star_discrepancy_1d(&bad, &mut []), "points"); first_error(d::star_discrepancy_1d(&points, &mut []), "work"); d::star_discrepancy_1d(&points, &mut work).unwrap(); }
-        else { first_error(d::star_discrepancy_2d(&bad, &mut []), "points"); first_error(d::star_discrepancy_2d(&points, &mut []), "work"); d::star_discrepancy_2d(&points, &mut work).unwrap(); }
+        if dim == 1 {
+            first_error(d::star_discrepancy_1d(&bad, &mut []), "points");
+            first_error(d::star_discrepancy_1d(&points, &mut []), "work");
+            d::star_discrepancy_1d(&points, &mut work).unwrap();
+        } else {
+            first_error(d::star_discrepancy_2d(&bad, &mut []), "points");
+            first_error(d::star_discrepancy_2d(&points, &mut []), "work");
+            d::star_discrepancy_2d(&points, &mut work).unwrap();
+        }
     }
     for n in [0, 1, u64::MAX] {
-        if n == 0 { first_error(lattice_point::<T>(0, n, &[], &mut []), "n_points"); first_error(l::shifted_lattice_point::<T>(0, n, &[], &[], &mut []), "n_points"); first_error(l::korobov_generator(0, n, &mut []), "n_points"); }
-        else { lattice_point(u64::MAX, n, &[u64::MAX], &mut [T::ZERO]).unwrap(); l::shifted_lattice_point(u64::MAX, n, &[u64::MAX], &[T::ZERO], &mut [T::ZERO]).unwrap(); l::korobov_generator(u64::MAX, n, &mut [0]).unwrap(); }
+        if n == 0 {
+            first_error(lattice_point::<T>(0, n, &[], &mut []), "n_points");
+            first_error(
+                l::shifted_lattice_point::<T>(0, n, &[], &[], &mut []),
+                "n_points",
+            );
+            first_error(l::korobov_generator(0, n, &mut []), "n_points");
+        } else {
+            lattice_point(u64::MAX, n, &[u64::MAX], &mut [T::ZERO]).unwrap();
+            l::shifted_lattice_point(u64::MAX, n, &[u64::MAX], &[T::ZERO], &mut [T::ZERO]).unwrap();
+            l::korobov_generator(u64::MAX, n, &mut [0]).unwrap();
+        }
     }
     first_error(lattice_point::<T>(0, 1, &[], &mut []), "out");
-    first_error(l::shifted_lattice_point(0, 1, &[], &[], &mut [T::HALF]), "generator");
-    first_error(l::shifted_lattice_point(0, 1, &[1], &[], &mut [T::HALF]), "shift");
-    for shift in invalid { first_error(l::shifted_lattice_point(0, 1, &[1], &[T::from_f64(shift)], &mut [T::HALF]), "shift"); }
-    first_error(l::shifted_lattice_point(0, 1, &[1], &[T::ONE], &mut [T::HALF]), "shift");
-    for shift in [0.0, -0.0, f64::from(f32::from_bits(1)), 2.0_f64.powi(-65), 2.0_f64.powi(-64), f64::from(f32::from_bits(1.0_f32.to_bits() - 1))] { l::shifted_lattice_point(u64::MAX, u64::MAX, &[u64::MAX], &[T::from_f64(shift)], &mut [T::ZERO]).unwrap(); }
-    for m in [0, 64] { first_error(l::embedded_lattice_point::<T>(0, m, &[], &mut []), "m_max"); first_error(l::embedded_lattice_point_u64(0, m, &[], &mut []), "m_max"); }
-    for m in [1, 63] { l::embedded_lattice_point(u64::MAX, m, &[u64::MAX], &mut [T::ZERO]).unwrap(); l::embedded_lattice_point_u64(u64::MAX, m, &[u64::MAX], &mut [0]).unwrap(); }
+    first_error(
+        l::shifted_lattice_point(0, 1, &[], &[], &mut [T::HALF]),
+        "generator",
+    );
+    first_error(
+        l::shifted_lattice_point(0, 1, &[1], &[], &mut [T::HALF]),
+        "shift",
+    );
+    for shift in invalid {
+        first_error(
+            l::shifted_lattice_point(0, 1, &[1], &[T::from_f64(shift)], &mut [T::HALF]),
+            "shift",
+        );
+    }
+    first_error(
+        l::shifted_lattice_point(0, 1, &[1], &[T::ONE], &mut [T::HALF]),
+        "shift",
+    );
+    for shift in [
+        0.0,
+        -0.0,
+        f64::from(f32::from_bits(1)),
+        2.0_f64.powi(-65),
+        2.0_f64.powi(-64),
+        f64::from(f32::from_bits(1.0_f32.to_bits() - 1)),
+    ] {
+        l::shifted_lattice_point(
+            u64::MAX,
+            u64::MAX,
+            &[u64::MAX],
+            &[T::from_f64(shift)],
+            &mut [T::ZERO],
+        )
+        .unwrap();
+    }
+    for m in [0, 64] {
+        first_error(l::embedded_lattice_point::<T>(0, m, &[], &mut []), "m_max");
+        first_error(l::embedded_lattice_point_u64(0, m, &[], &mut []), "m_max");
+    }
+    for m in [1, 63] {
+        l::embedded_lattice_point(u64::MAX, m, &[u64::MAX], &mut [T::ZERO]).unwrap();
+        l::embedded_lattice_point_u64(u64::MAX, m, &[u64::MAX], &mut [0]).unwrap();
+    }
     first_error(l::embedded_lattice_point::<T>(0, 1, &[], &mut []), "out");
-    first_error(l::embedded_lattice_point(0, 1, &[], &mut [T::HALF]), "generator");
-    for n in [0, 1, (1 << 20) + 1] { first_error(l::cbc_generator::<T>(n, &[], &mut [], &mut []), "n_points"); first_error(l::lattice_criterion::<T>(n, &[], &[]), "n_points"); }
+    first_error(
+        l::embedded_lattice_point(0, 1, &[], &mut [T::HALF]),
+        "generator",
+    );
+    for n in [0, 1, (1 << 20) + 1] {
+        first_error(l::cbc_generator::<T>(n, &[], &mut [], &mut []), "n_points");
+        first_error(l::lattice_criterion::<T>(n, &[], &[]), "n_points");
+    }
     first_error(l::cbc_generator::<T>(2, &[], &mut [], &mut []), "weights");
-    first_error(l::cbc_generator(2, &[T::from_f64(f64::NAN)], &mut [], &mut []), "out");
-    first_error(l::cbc_generator(2, &[T::from_f64(f64::NAN)], &mut [0], &mut []), "work");
+    first_error(
+        l::cbc_generator(2, &[T::from_f64(f64::NAN)], &mut [], &mut []),
+        "out",
+    );
+    first_error(
+        l::cbc_generator(2, &[T::from_f64(f64::NAN)], &mut [0], &mut []),
+        "work",
+    );
     first_error(l::lattice_criterion::<T>(2, &[], &[]), "generator");
     first_error(l::lattice_criterion::<T>(2, &[1], &[]), "weights");
-    for value in invalid[..4].iter().copied() { let w = [T::from_f64(value)]; first_error(l::cbc_generator(2, &w, &mut [0], &mut [T::HALF; 2]), "weights"); first_error(l::lattice_criterion(2, &[1], &w), "weights"); }
-    for n in [2, 1 << 20] { l::lattice_criterion(n, &[1], &[T::ZERO]).unwrap(); l::cbc_generator(n, &[T::ZERO], &mut [0], &mut vec![T::ZERO; n as usize]).unwrap(); }
+    for value in invalid[..4].iter().copied() {
+        let w = [T::from_f64(value)];
+        first_error(
+            l::cbc_generator(2, &w, &mut [0], &mut [T::HALF; 2]),
+            "weights",
+        );
+        first_error(l::lattice_criterion(2, &[1], &w), "weights");
+    }
+    for n in [2, 1 << 20] {
+        l::lattice_criterion(n, &[1], &[T::ZERO]).unwrap();
+        l::cbc_generator(n, &[T::ZERO], &mut [0], &mut vec![T::ZERO; n as usize]).unwrap();
+    }
 }
 
 #[test]
 fn given_special_values_and_regime_ends_when_called_then_validation_precedence_holds() {
-    numerical_boundaries::<f32>(); numerical_boundaries::<f64>();
+    numerical_boundaries::<f32>();
+    numerical_boundaries::<f64>();
 }
