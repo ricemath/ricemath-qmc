@@ -85,7 +85,7 @@ def tables():
             lines = [line.split("\t") for line in path.read_text().splitlines()
                      if line and not line.startswith("#")]
             if lines:
-                yield from (dict(zip(lines[0], row, strict=True)) for row in lines[1:])
+                yield from (dict(zip(lines[0], row, strict=True), _kind="f32" if "_f32" in path.stem else "f64") for row in lines[1:])
 
 
 OLD = list(tables())
@@ -186,6 +186,10 @@ def package_value(fn, args):
     return None
 
 
+def route_bound(fn, kind):
+    return max(int(r["k"]) for r in OLD if r.get("function") == fn and r.get("_kind") == kind and "k" in r)
+
+
 def sample_rows(kind, sample, rng):
     output = []
     n = rng.randrange(1 << 40, 1 << 50)
@@ -202,6 +206,7 @@ def sample_rows(kind, sample, rng):
         assert not args.keys() - defaults.keys()
         defaults.update(args)
         a, b, d, inp, w, k, scale, x, index = defaults.values()
+        k = route_bound(fn, kind) if k else 0
         # Every call carries a freshness witness checked against protected data.
         if fn == "nth_prime":
             assert not any(r.get("function") == fn and r.get("n") == str(index) for r in OLD)
