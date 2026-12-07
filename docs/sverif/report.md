@@ -3,7 +3,7 @@
 Date: 2026-12-06. Audited base: `359013994b3bf0146ed253a6505e64246cdf5868`.
 Grade: **B**, using the work packet's grading rubric; the different rubric at the end of dod.md is not used.
 No numerical defect was established. B describes incomplete verification and documentation, not proof of correctness at untested inputs.
-The base contains the generator but neither tests/sverif.rs nor its generated TSV. The new tests preserve existing passing suites.
+The original audited base contained the generator but neither tests/sverif.rs nor its generated TSV. The new tests preserve existing passing suites.
 No implementation, spec, binding, protected fixture, oracle or shared helper was changed.
 
 Evidence keys: G = project gate command below; S = `python3 -I tools/check_specs.py` (33 specs, 45 functions, all implemented);
@@ -120,9 +120,9 @@ F1 — **B**, all SKIPPED entries above: unavailable oracle/upstream packages an
 `python3 -c 'import mpmath'` returned `ModuleNotFoundError: No module named 'mpmath'`.
 A target/sverif-venv environment was created with system packages; offline pip installation of mpmath 1.3.0 and scipy 1.16.3 returned
 `ERROR: No matching distribution found for mpmath==1.3.0`. No cached local package was found. Network access is prohibited for this run, so no download was attempted.
-Consequently no fresh TSV was fabricated, no header/version/freshness claim is made, and fresh route O/X comparisons remain SKIPPED.
+At that audit stage no fresh TSV was fabricated and fresh route O/X comparisons remained SKIPPED. The follow-up evidence below supersedes that availability statement.
 The existing script covers radical_inverse, van_der_corput, halton_point, lattice_point, L2-star and centered discrepancy only;
-its --upstream-src option reports a scipy version but writes no upstream values. It is preserved for the follow-up to extend.
+its --upstream-src option reports a scipy version but writes no upstream values. That was its coverage before this follow-up.
 `cargo public-api` is unavailable; src/lib.rs public exports and spec/module declarations supplied the API inventory instead.
 `cargo llvm-cov --offline --locked -j 2 --summary-only --test sverif` could not run: llvm-tools-preview is missing;
 its attempted component installation failed on read-only toolchain storage. No coverage percentage is claimed.
@@ -158,5 +158,38 @@ Retry the same command with `PATH="$(command -p getconf PATH):$PATH"` so the sys
 Retry result: exit 0; last line `GATE GREEN`. Native C replay passed 105 tests; Rust doctests passed 48; wasm replay matched 115786 rows; Perl passed 502 tests across six files. Go race tests and cross builds, host no_std and both microcontroller builds also passed.
 The gate does not run Python package replay: D5.10 remains SKIPPED. R passes five tests in 0.40 seconds (0.21 seconds without default features); I runs zero ignored tests.
 All temporary environments and caches are under target and are not submitted.
+
+
+## Fresh oracle and boundary follow-up
+
+`tests/sverif.rs` now replays `tests/sverif/generated/fresh_points.tsv`: 180 calls,
+two fresh inputs for each of 45 spec functions for each float label (integer APIs repeat under both labels).
+All coordinates, exact numerator/denominator limbs, integer vectors and CBC criterion outputs are checked.
+O uses Python integers and exact `Fraction` values of already represented inputs, loaded from the unchanged
+repository definitions. The loader executes only repository definition ASTs and their integer setup, omitting
+package imports; it does not read package source, call Rust or read generated direction tables.
+The generated header records generator version 2, date, Python and each optional package version or UNAVAILABLE.
+NumPy is available and is used for permutation shuffles (checked during generation), hash/coordinate seeds,
+Owen scrambling, interlacing, LMS matrix products, CBC selection/criterion, lattice criterion, all four original
+L2 kernels, symmetric/unanchored mirrors, weighted projections and one/two-dimensional star grids.
+The NumPy column is replayed wherever populated; permutation's NumPy calculation asserts exact agreement
+inside the existing definition before the row is emitted. mpmath and scipy are unavailable: their 50-digit
+and upstream-package routes remain explicitly unavailable. No package was downloaded.
+
+`given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold` checks exact bits for points and
+integers, and `k * epsilon(type) * scale` for discrepancies, with the same rule as the shared replay helpers.
+`given_fresh_table_when_read_then_provenance_and_all_specs_are_present` requires every spec function/type
+and provenance label. `given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap` independently
+reads both protected data directories: integer input indices must be unused (prime indices are checked for
+that function); discrepancy points and CBC/criterion weights must remain absent after rounding to each type.
+These are conservative exclusion witnesses for actual inputs, not comparisons of output values or decimal text.
+
+The two new boundary tests check valid and invalid dimension ends, base sets, all interlacing orders, table
+capacity, batch length/count/index overflow, extreme lattice moduli and embedding exponents, CBC/criterion
+range ends, competing validation errors, NaN/infinities, signed zero, subnormals, weights and shifts near one
+and the fixed-point cutoff. Errors identify the first field; point dimension failures preserve outputs.
+The 180-call campaign establishes sampled coverage for every function; the older audit's larger sample-count,
+exhaustive property and cross-binding requests remain SKIPPED where not established. Its grade remains B.
+Focused test evidence: 10 tests pass, zero ignored, about 1.7 seconds for the whole binary; both float types run.
 
 SVERIF: B 2026-12-06 359013994b3bf0146ed253a6505e64246cdf5868
