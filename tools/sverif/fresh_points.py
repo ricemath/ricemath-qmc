@@ -358,7 +358,9 @@ def sp_van_der_corput(n):
     while shift:
         index ^= shift
         shift >>= 1
-    return [float(qmc.Sobol(d=1, scramble=False).fast_forward(index).random(1)[0][0])]
+    engine = qmc.Sobol(d=1, scramble=False)
+    # scipy's fast_forward(0) raises OverflowError (D3.5 index 0): the first point needs no skip.
+    return [float((engine.fast_forward(index) if index else engine).random(1)[0][0])]
 
 
 def sp_route(fn, args):
