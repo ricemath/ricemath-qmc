@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""pyrmqmc: quasi-Monte Carlo points and discrepancies over the ricemath-qmc crate.
+"""pyrmathqmc: quasi-Monte Carlo points and discrepancies over the ricemath-qmc crate.
 
-The compiled pyo3 module `pyrmqmc._native_pyo3` is used when it can be imported (the wheel
+The compiled pyo3 module `pyrmathqmc._native_pyo3` is used when it can be imported (the wheel
 holds it). Else the ctypes layer over the C library of `capi/` is used. Both give the same
 public names. `RICEMATH_QMC_BACKEND=ctypes` selects the ctypes layer.
 """
@@ -29,14 +29,14 @@ if _pyo3 is not None:
     from importlib import metadata as _metadata
 
     try:
-        __version__ = _metadata.version("pyrmqmc")
+        __version__ = _metadata.version("pyrmathqmc")
     except _metadata.PackageNotFoundError:  # a source-tree build of the module
         __version__ = "0.1.0"
 else:
     BACKEND = "ctypes"
     from . import _errors, _functions, _native
 
-    _layer = ModuleType("pyrmqmc._ctypes_layer")
+    _layer = ModuleType("pyrmathqmc._ctypes_layer")
     for _name in (
         "InvalidInputError",
         "Kind",
