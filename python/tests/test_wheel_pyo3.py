@@ -62,7 +62,8 @@ def test_native_module_in_use() -> None:
     """Given the installed wheel, when pyrmqmc is imported, then the pyo3 module is in use."""
     if os.environ.get("RICEMATH_QMC_WHEEL_TEST") != "1":
         pytest.skip("runs in the virtual environment of the installed wheel (tools/gate.sh)")
-    native = sys.modules["pyrmqmc._native_pyo3"]
+    # The extension module that __init__ imported (sys.modules can hold its helper module).
+    native = pyrmqmc._impl
     assert "site-packages" in pyrmqmc.__file__, pyrmqmc.__file__
     assert pyrmqmc.BACKEND == "pyo3"
     assert native.__file__.endswith((".so", ".pyd")), native.__file__
