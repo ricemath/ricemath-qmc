@@ -8,6 +8,7 @@ RICEMATH_QMC_LIB names the C library of the ctypes layer; the default is the rel
 """
 
 import array
+import ast
 import dataclasses
 import importlib
 import inspect
@@ -196,3 +197,25 @@ def test_cases_cover_every_parameter() -> None:
     signatures = (inspect.signature(f).parameters for f in _functions.FUNCTIONS.values())
     names = set(itertools.chain.from_iterable(signatures))
     assert names - set(GOOD) == {"table"}
+
+
+def _stub_tree() -> ast.Module:
+    return ast.parse((REPO / "python" / "pyrmqmc" / "__init__.pyi").read_text(encoding="utf-8"))
+
+
+def test_stubs_match(native: ModuleType) -> None:
+    """The .pyi stubs have each public name of the pyo3 module, with the same parameter names."""
+    body = _stub_tree().body
+    stubs = {
+        node.name: [a.arg for a in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs)]
+        for node in body
+        if isinstance(node, ast.FunctionDef)
+    }
+    classes = {node.name for node in body if isinstance(node, ast.ClassDef)}
+    missing = [n for n in vars(pyrmqmc)["__all__"] if n not in stubs and n not in classes]
+    assert not missing, missing
+    assert all(hasattr(native, n) for n in classes), classes
+    assert set(stubs) == set(_functions.FUNCTIONS), set(stubs) ^ set(_functions.FUNCTIONS)
+    for name in _functions.FUNCTIONS:
+        params = [p.name for p in inspect.signature(getattr(native, name)).parameters.values()]
+        assert stubs[name] == params, (name, stubs[name], params)
