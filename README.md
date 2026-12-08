@@ -155,7 +155,7 @@ The report has no separate measurements for them and no count for route P.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`python/pyrmqmc`, ctypes, PyPI name `pyrmqmc`, platform wheels).
+The repository of this crate also contains a binding over the C library for Python (`python/pyrmathqmc`, ctypes, PyPI name `pyrmathqmc`, platform wheels).
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 

@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmqmc as q
+import pyrmathqmc as q
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLE = ROOT / "python" / "examples" / "example.py"
@@ -71,8 +71,8 @@ def test_python_doc_has_sections_and_names_every_export() -> None:
     assert doc.index("## Threads") < doc.index("## Equal bits") < doc.index("## Example")
     assert "not published" in doc
     assert "## Install" in lines
-    assert "pip install pyrmqmc" in doc
-    assert "import pyrmqmc" in doc
+    assert "pip install pyrmathqmc" in doc
+    assert "import pyrmathqmc" in doc
     assert "PYTHONPATH=python" in doc
     assert "RICEMATH_QMC_LIB" in doc
     assert "cargo build" in doc
@@ -91,7 +91,7 @@ def test_example_imports_only_the_package_and_sys() -> None:
             modules.update(alias.name.split(".", 1)[0] for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module is not None:
             modules.add(node.module.split(".", 1)[0])
-    assert modules == {"sys", "pyrmqmc"}
+    assert modules == {"sys", "pyrmathqmc"}
     assert "sys.stdout.write" in source
 
 

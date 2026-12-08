@@ -3,7 +3,7 @@
 
 import sys
 
-import pyrmqmc as q
+import pyrmathqmc as q
 
 # Significant digits of printf %.17g and %.9g in capi/examples/example.c.
 _F64_DIGITS = 17

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Check that the exception classes of pyrmqmc._native_pyo3 match those of the ctypes layer.
+"""Check that the exception classes of pyrmathqmc._native_pyo3 match those of the ctypes layer.
 
-The ctypes layer is python/pyrmqmc/_errors.py. Run:
+The ctypes layer is python/pyrmathqmc/_errors.py. Run:
 cargo build --manifest-path python/pyo3/Cargo.toml
 python3 -m pytest python/pyo3/tests/test_errors.py
 RICEMATH_QMC_PYO3_LIB names the built extension; the default is the debug build of the package.
@@ -16,10 +16,10 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
-import pyrmqmc
+import pyrmathqmc
 import pytest
-from pyrmqmc import _errors
-from pyrmqmc._native import Detail
+from pyrmathqmc import _errors
+from pyrmathqmc._native import Detail
 
 PACKAGE = Path(__file__).resolve().parents[1]
 CLASS_NAMES = (
@@ -66,11 +66,11 @@ def native(tmp_path_factory: pytest.TempPathFactory) -> Iterator[ModuleType]:
     folder = tmp_path_factory.mktemp("pyo3")
     target = folder / ("_native_pyo3.pyd" if sys.platform == "win32" else "_native_pyo3.abi3.so")
     shutil.copyfile(lib, target)
-    pyrmqmc.__path__.append(str(folder))
+    pyrmathqmc.__path__.append(str(folder))
     try:
-        yield importlib.import_module("pyrmqmc._native_pyo3")
+        yield importlib.import_module("pyrmathqmc._native_pyo3")
     finally:
-        pyrmqmc.__path__.remove(str(folder))
+        pyrmathqmc.__path__.remove(str(folder))
 
 
 def _ctypes_class(status: int) -> type:
@@ -85,9 +85,9 @@ def _shape(cls: type) -> tuple:
 
 
 def test_native_module_imports(native: ModuleType) -> None:
-    """The built module imports as pyrmqmc._native_pyo3."""
-    assert native.__name__ == "pyrmqmc._native_pyo3"
-    assert importlib.import_module("pyrmqmc._native_pyo3") is native
+    """The built module imports as pyrmathqmc._native_pyo3."""
+    assert native.__name__ == "pyrmathqmc._native_pyo3"
+    assert importlib.import_module("pyrmathqmc._native_pyo3") is native
 
 
 def test_error_classes_match_ctypes(native: ModuleType) -> None:
@@ -95,7 +95,7 @@ def test_error_classes_match_ctypes(native: ModuleType) -> None:
     for name in CLASS_NAMES:
         ours, theirs = getattr(native, name), getattr(_errors, name)
         assert ours is not theirs
-        assert ours.__module__ == "pyrmqmc._native_pyo3"
+        assert ours.__module__ == "pyrmathqmc._native_pyo3"
         assert _shape(ours) == _shape(theirs), name
         assert issubclass(ours, Exception)
         assert ours.__doc__ == theirs.__doc__, name

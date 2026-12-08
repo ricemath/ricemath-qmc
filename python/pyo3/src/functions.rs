@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The public functions of the ctypes package `pyrmqmc`, grouped by the core module.
+//! The public functions of the ctypes package `pyrmathqmc`, grouped by the core module.
 //!
 //! Each function has the name, the parameter names and the parameter order of `_TABLE` in
-//! `python/pyrmqmc/_functions.py`. An output buffer is a length parameter, as in the ctypes layer.
+//! `python/pyrmathqmc/_functions.py`. An output buffer is a length parameter, as in the ctypes layer.
 //! A slice input goes through the buffer protocol (or a sequence). Each core call runs without the
 //! GIL. An error has the class and the status number (kind and C argument position) that the C
 //! library gives for the same call (`capi/src/lib.rs`).
@@ -224,7 +224,7 @@ point!(interlaced_sobol_point_f32, f32, sobol::interlaced_sobol_point, (n: u64, 
 
 // sobol_table
 /// A Sobol table of at most 64 dimensions, made by `sobol_table_init`.
-#[pyclass(frozen, module = "pyrmqmc._native_pyo3")]
+#[pyclass(frozen, module = "pyrmathqmc._native_pyo3")]
 #[derive(Debug)]
 pub(crate) struct SobolTable(Box<sobol_table::SobolTable<64>>);
 
@@ -442,7 +442,7 @@ macro_rules! cbc {
                 lattice::cbc_generator(n_points, &weights, &mut generator, &mut buffer)
                     .map(|c| (generator, c))
             })?;
-            py.import("pyrmqmc._native_pyo3")?
+            py.import("pyrmathqmc._native_pyo3")?
                 .getattr("CbcGenerator")?
                 .call1((generator, criterion))
         }

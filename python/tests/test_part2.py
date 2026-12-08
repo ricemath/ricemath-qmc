@@ -3,7 +3,7 @@
 
 import struct
 
-import pyrmqmc as q
+import pyrmathqmc as q
 import pytest
 
 # Hex bit patterns captured from one direct Rust core run, for both float types independently.

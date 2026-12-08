@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Find the source package pyrmqmc and the C library of the repository build.
+"""Find the source package pyrmathqmc and the C library of the repository build.
 
 An environment value RICEMATH_QMC_LIB has priority.
 """
