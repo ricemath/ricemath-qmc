@@ -26,7 +26,7 @@ type documentedExample struct {
 
 func markedExamples(t *testing.T, source string) []documentedExample {
 	t.Helper()
-	pattern := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?)^\}`)
+	pattern := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n((?:.*?\n)??)\}`)
 	var examples []documentedExample
 	for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 		_, body, marked := strings.Cut(match[2], "\t// docs:start\n")

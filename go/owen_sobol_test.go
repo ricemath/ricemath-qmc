@@ -47,7 +47,7 @@ func lmsDataRows[T Float](t *testing.T) {
 			} else {
 				err = DigitalShiftSobolPoint(g.c.N, g.c.A, out)
 			}
-			checkDataGroup(t, &report, *g, out, err)
+			checkDataGroup(t, &report, g, out, err)
 		}
 	}
 	want, errors := 9711, 9
