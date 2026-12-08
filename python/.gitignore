@@ -1,0 +1,4 @@
+# Build copies of the C library for the wheel (tools/gate.sh copies it here before maturin runs).
+/pyrmqmc/_lib/
+/pyrmqmc/*.so
+/pyrmqmc/*.pyd
