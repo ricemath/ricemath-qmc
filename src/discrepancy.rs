@@ -655,7 +655,7 @@ fn sort_coordinates<T: Float>(values: &mut [T]) {
     values.sort_unstable_by(|a, b| {
         if a < b {
             core::cmp::Ordering::Less
-        } else if a < b {
+        } else if a > b {
             core::cmp::Ordering::Greater
         } else {
             core::cmp::Ordering::Equal
