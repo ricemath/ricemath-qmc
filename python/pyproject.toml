@@ -3,7 +3,7 @@ requires = ["maturin>=1.7,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmqmc"
+name = "pyrmathqmc"
 version = "0.1.0"
 description = "Quasi-Monte Carlo points and discrepancies (Halton, Sobol, lattices, Owen scrambling) over the ricemath-qmc crate."
 readme = "README.md"
@@ -27,14 +27,14 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-qmc-rust"
 
-# The wheel holds the compiled pyo3 module pyrmqmc._native_pyo3 (abi3, Python 3.11 or later; see the
-# pyo3 features in pyo3/Cargo.toml) and the ctypes layer (the Python files of pyrmqmc/). The C library
-# of the ctypes layer is added when the build copies it to pyrmqmc/_lib/ first (tools/gate.sh does).
+# The wheel holds the compiled pyo3 module pyrmathqmc._native_pyo3 (abi3, Python 3.11 or later; see the
+# pyo3 features in pyo3/Cargo.toml) and the ctypes layer (the Python files of pyrmathqmc/). The C library
+# of the ctypes layer is added when the build copies it to pyrmathqmc/_lib/ first (tools/gate.sh does).
 [tool.maturin]
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmqmc._native_pyo3"
+module-name = "pyrmathqmc._native_pyo3"
 python-source = "."
-python-packages = ["pyrmqmc"]
-include = [{ path = "pyrmqmc/_lib/*", format = "wheel" }]
-exclude = ["pyrmqmc/__pycache__/**"]
+python-packages = ["pyrmathqmc"]
+include = [{ path = "pyrmathqmc/_lib/*", format = "wheel" }]
+exclude = ["pyrmathqmc/__pycache__/**"]

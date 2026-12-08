@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Check which layer `import pyrmqmc` uses: the pyo3 module of the wheel, else the ctypes layer.
+"""Check which layer `import pyrmathqmc` uses: the pyo3 module of the wheel, else the ctypes layer.
 
 The gate installs the wheel in a fresh virtual environment and runs this file there with
 RICEMATH_QMC_WHEEL_TEST=1. In the source tree the wheel test is skipped and the fallback test runs.
@@ -13,22 +13,22 @@ import sys
 import textwrap
 from collections.abc import Callable
 
-import pyrmqmc
+import pyrmathqmc
 import pytest
 
-# Import pyrmqmc with pyrmqmc._native_pyo3 blocked, and print the backend and the public names.
+# Import pyrmathqmc with pyrmathqmc._native_pyo3 blocked, and print the backend and the public names.
 _BLOCKED = textwrap.dedent(
     """
     import importlib.abc, inspect, json, sys
 
     class Block(importlib.abc.MetaPathFinder):
         def find_spec(self, name, path=None, target=None):
-            if name == "pyrmqmc._native_pyo3":
+            if name == "pyrmathqmc._native_pyo3":
                 raise ImportError("blocked for the test")
             return None
 
     sys.meta_path.insert(0, Block())
-    import pyrmqmc as q
+    import pyrmathqmc as q
 
     def sig(f):
         return [p.name for p in inspect.signature(f).parameters.values()]
@@ -50,7 +50,7 @@ def _signature(function: Callable[..., object]) -> list[str]:
 
 
 def _blocked_import() -> dict:
-    """Import pyrmqmc in a new interpreter where the pyo3 module cannot be imported."""
+    """Import pyrmathqmc in a new interpreter where the pyo3 module cannot be imported."""
     env = {k: v for k, v in os.environ.items() if k != "RICEMATH_QMC_BACKEND"}
     env["PYTHONPATH"] = os.pathsep.join(p for p in sys.path if p)
     out = subprocess.run(
@@ -60,28 +60,28 @@ def _blocked_import() -> dict:
 
 
 def test_native_module_in_use() -> None:
-    """Given the installed wheel, when pyrmqmc is imported, then the pyo3 module is in use."""
+    """Given the installed wheel, when pyrmathqmc is imported, then the pyo3 module is in use."""
     if os.environ.get("RICEMATH_QMC_WHEEL_TEST") != "1":
         pytest.skip("runs in the virtual environment of the installed wheel (tools/gate.sh)")
     # The extension module that __init__ imported (sys.modules can hold its helper module).
-    native = vars(pyrmqmc)["_impl"]
-    assert "site-packages" in pyrmqmc.__file__, pyrmqmc.__file__
-    assert pyrmqmc.BACKEND == "pyo3"
+    native = vars(pyrmathqmc)["_impl"]
+    assert "site-packages" in pyrmathqmc.__file__, pyrmathqmc.__file__
+    assert pyrmathqmc.BACKEND == "pyo3"
     # The import spec names the compiled file (the helper code of the module sets its __file__).
     origin = native.__spec__.origin
     assert origin.endswith((".so", ".pyd")), origin
     assert "site-packages" in origin, origin
-    for name in vars(pyrmqmc)["__all__"]:
-        assert getattr(pyrmqmc, name) is getattr(native, name), name
-    assert pyrmqmc.sobol_point(3, 2) == native.sobol_point(3, 2)
+    for name in vars(pyrmathqmc)["__all__"]:
+        assert getattr(pyrmathqmc, name) is getattr(native, name), name
+    assert pyrmathqmc.sobol_point(3, 2) == native.sobol_point(3, 2)
 
 
 def test_fallback_to_ctypes() -> None:
-    """Given no pyo3 module, when pyrmqmc is imported, then ctypes is used with the same names."""
+    """Given no pyo3 module, when pyrmathqmc is imported, then ctypes is used with the same names."""
     fallback = _blocked_import()
     assert fallback["backend"] == "ctypes"
-    assert fallback["all"] == vars(pyrmqmc)["__all__"]
+    assert fallback["all"] == vars(pyrmathqmc)["__all__"]
     for name, params in fallback["names"].items():
-        assert params == _signature(getattr(pyrmqmc, name)), name
+        assert params == _signature(getattr(pyrmathqmc, name)), name
     for name, mro in fallback["errors"].items():
-        assert mro == [b.__name__ for b in getattr(pyrmqmc, name).__mro__], name
+        assert mro == [b.__name__ for b in getattr(pyrmathqmc, name).__mro__], name

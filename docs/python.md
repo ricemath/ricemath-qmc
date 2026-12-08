@@ -2,8 +2,8 @@
 
 ## Status
 
-The package `python/pyrmqmc` is not published yet. It is planned for PyPI as
-platform wheels named `pyrmqmc`, built by `.github/workflows/wheels.yml`.
+The package `python/pyrmathqmc` is not published yet. It is planned for PyPI as
+platform wheels named `pyrmathqmc`, built by `.github/workflows/wheels.yml`.
 It uses the Python standard library at runtime and loads the C shared library.
 The Rust core and C library remain unpublished. The repository tests use pytest.
 
@@ -12,31 +12,31 @@ The Rust core and C library remain unpublished. The repository tests use pytest.
 When the wheels are on PyPI, install and import the package:
 
 ```sh
-pip install pyrmqmc
-python3 -c 'import pyrmqmc'
+pip install pyrmathqmc
+python3 -c 'import pyrmathqmc'
 ```
 
 Each wheel uses the compiled module. It holds the pyo3 module
-`pyrmqmc._native_pyo3` (abi3, Python 3.11 or later) and the ctypes layer with
-the C library in `pyrmqmc/_lib/`. maturin builds the wheel from
+`pyrmathqmc._native_pyo3` (abi3, Python 3.11 or later) and the ctypes layer with
+the C library in `pyrmathqmc/_lib/`. maturin builds the wheel from
 `python/pyproject.toml`. To build a wheel from the checkout (needs Rust and
 maturin):
 
 ```sh
 cargo build --release --locked -p ricemath-qmc-capi
-mkdir -p python/pyrmqmc/_lib
-cp target/release/libricemath_qmc_capi.so python/pyrmqmc/_lib/
+mkdir -p python/pyrmathqmc/_lib
+cp target/release/libricemath_qmc_capi.so python/pyrmathqmc/_lib/
 maturin build --release --locked -m python/pyo3/Cargo.toml -o target/wheels
 ```
 
-`import pyrmqmc` uses `pyrmqmc._native_pyo3` when it can be imported, and the
+`import pyrmathqmc` uses `pyrmathqmc._native_pyo3` when it can be imported, and the
 ctypes layer otherwise (for example in the source tree without a built module).
 Both give the same public names, signatures and error classes.
-`pyrmqmc.BACKEND` is `"pyo3"` or `"ctypes"`. Set `RICEMATH_QMC_BACKEND=ctypes`
+`pyrmathqmc.BACKEND` is `"pyo3"` or `"ctypes"`. Set `RICEMATH_QMC_BACKEND=ctypes`
 to use the ctypes layer when the pyo3 module is present.
 
 The ctypes layer finds the library in this order: `RICEMATH_QMC_LIB`, then
-`pyrmqmc/_lib/` of the installed wheel, then `target/release` of the checkout.
+`pyrmathqmc/_lib/` of the installed wheel, then `target/release` of the checkout.
 
 The gate (`tools/gate.sh`) builds the wheel, installs it in a fresh virtual
 environment, and checks that the pyo3 module is in use and that the fixture
@@ -72,8 +72,8 @@ library; a missing file raises `LibraryNotFoundError`.
 
 ## API
 
-Import with `import pyrmqmc as q`. Pass arguments positionally, in the order
-shown by [the type declarations](../python/pyrmqmc/_native_pyo3.pyi).
+Import with `import pyrmathqmc as q`. Pass arguments positionally, in the order
+shown by [the type declarations](../python/pyrmathqmc/_native_pyo3.pyi).
 Input slices accept numeric sequences. `out` and `work` are element counts,
 not caller buffers. Returned point and batch arrays are Python lists; batches
 are flat, with coordinates of each point adjacent. Integers retain all bits;
@@ -272,7 +272,7 @@ field=base
 
 ## The pyo3 module: the public functions
 
-`pyrmqmc._native_pyo3` (`python/pyo3/src/functions.rs`) has each public function of the ctypes package,
+`pyrmathqmc._native_pyo3` (`python/pyo3/src/functions.rs`) has each public function of the ctypes package,
 with the same name, parameter names, order and f64/f32 forms. A slice input goes through the buffer
 protocol: `array.array`, `memoryview`, `bytes` or `bytearray` of native-endian items, or a list. An
 output or work buffer is a length, as in the ctypes layer. Each core call runs without the GIL. An
