@@ -32,4 +32,4 @@ The two new tests pass in 0.00 seconds. `tools/gate.sh` ended with
 `GATE GREEN`. The cargo-mutants command was not run in this row; instead
 both `|` to `^` changes were made by hand at the same time, all
 `ricemath-qmc-capi` tests passed with them, as the equivalence proof
-predicts, and the source was restored.
+predicts, and the source was restored to the base version.
