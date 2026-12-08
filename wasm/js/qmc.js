@@ -228,14 +228,35 @@ function precision(exports, functionNames, callExport) {
   return Object.freeze(object);
 }
 
+/** File name of the module that the npm package holds next to this file. */
+const PACKAGED = "qmc.wasm";
+
 /**
- * Load the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the packaged module: node:fs in Node (a file: URL), fetch in a browser.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packaged() {
+  const url = new URL(PACKAGED, import.meta.url);
+  if (url.protocol === "file:") {
+    // Variable specifiers: a browser bundle and the type check do not resolve the node: modules.
+    const fsName = "node:fs/promises", urlName = "node:url";
+    const [{ readFile }, { fileURLToPath }] = await Promise.all([import(fsName), import(urlName)]);
+    return /** @type {ArrayBufferView} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Load the module. With no argument, load the qmc.wasm file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: object, f32: object}>}
  */
 export async function load(source) {
+  const bytes = source === undefined ? await packaged() : source;
   const made = /** @type {WebAssembly.WebAssemblyInstantiatedSource | WebAssembly.Instance} */ (
-    await WebAssembly.instantiate(source, {})
+    await WebAssembly.instantiate(bytes, {})
   );
   const instance = /** @type {WebAssembly.WebAssemblyInstantiatedSource} */ (made).instance
     ?? /** @type {WebAssembly.Instance} */ (made);

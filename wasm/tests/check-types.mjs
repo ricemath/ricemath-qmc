@@ -14,7 +14,7 @@ assert(body, "missing Functions interface");
 equalNames(names(body, /^\s*(\w+)\(/gm), Object.keys(m.f64));
 equalNames(Object.keys(m.f32), Object.keys(m.f64));
 const pkg = JSON.parse(read("package.json"));
-assert.equal(pkg.private, true);
+assert.equal(pkg.private, undefined, "the npm package is public");
 for (const key of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }

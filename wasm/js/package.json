@@ -1,7 +1,7 @@
 {
   "name": "@ricemath/qmc",
   "version": "0.1.0",
-  "private": true,
+  "description": "Quasi-Monte Carlo point sets of ricemath-qmc as a WebAssembly module with a JavaScript wrapper",
   "type": "module",
   "main": "qmc.js",
   "types": "qmc.d.ts",
@@ -10,6 +10,26 @@
       "types": "./qmc.d.ts",
       "default": "./qmc.js"
     }
+  },
+  "files": [
+    "qmc.js",
+    "qmc.d.ts",
+    "qmc.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-qmc-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }
