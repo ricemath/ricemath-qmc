@@ -5,6 +5,7 @@ import dataclasses
 from collections.abc import Sequence
 
 __version__: str
+BACKEND: str
 
 @dataclasses.dataclass(frozen=True)
 class CbcGenerator:

@@ -16,15 +16,31 @@ pip install pyrmqmc
 python3 -c 'import pyrmqmc'
 ```
 
-Each wheel holds the C library in `pyrmqmc/_lib/`. To build a wheel from the
-checkout (needs Rust, setuptools and wheel):
+Each wheel uses the compiled module. It holds the pyo3 module
+`pyrmqmc._native_pyo3` (abi3, Python 3.11 or later) and the ctypes layer with
+the C library in `pyrmqmc/_lib/`. maturin builds the wheel from
+`python/pyproject.toml`. To build a wheel from the checkout (needs Rust and
+maturin):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cargo build --release --locked -p ricemath-qmc-capi
+mkdir -p python/pyrmqmc/_lib
+cp target/release/libricemath_qmc_capi.so python/pyrmqmc/_lib/
+maturin build --release --locked -m python/pyo3/Cargo.toml -o target/wheels
 ```
 
-The import finds the library in this order: `RICEMATH_QMC_LIB`, then
+`import pyrmqmc` uses `pyrmqmc._native_pyo3` when it can be imported, and the
+ctypes layer otherwise (for example in the source tree without a built module).
+Both give the same public names, signatures and error classes.
+`pyrmqmc.BACKEND` is `"pyo3"` or `"ctypes"`. Set `RICEMATH_QMC_BACKEND=ctypes`
+to use the ctypes layer when the pyo3 module is present.
+
+The ctypes layer finds the library in this order: `RICEMATH_QMC_LIB`, then
 `pyrmqmc/_lib/` of the installed wheel, then `target/release` of the checkout.
+
+The gate (`tools/gate.sh`) builds the wheel, installs it in a fresh virtual
+environment, and checks that the pyo3 module is in use and that the fixture
+replay of `python/tests/test_replay.py` gives equal bits (f64 and f32).
 
 ## Why ctypes
 
@@ -57,7 +73,7 @@ library; a missing file raises `LibraryNotFoundError`.
 ## API
 
 Import with `import pyrmqmc as q`. Pass arguments positionally, in the order
-shown by [the type declarations](../python/pyrmqmc/__init__.pyi).
+shown by [the type declarations](../python/pyrmqmc/_native_pyo3.pyi).
 Input slices accept numeric sequences. `out` and `work` are element counts,
 not caller buffers. Returned point and batch arrays are Python lists; batches
 are flat, with coordinates of each point adjacent. Integers retain all bits;
