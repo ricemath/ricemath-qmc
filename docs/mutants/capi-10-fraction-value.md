@@ -25,3 +25,11 @@ TIMEOUT, which counts as detected. In the real code the loop decreases
 `len` and reaches a character boundary after at most three steps, because a
 UTF-8 character is at most four bytes and index 0 is always a boundary.
 Production code is unchanged and no defect in the real code was found.
+
+## Validation
+
+The two new tests pass in 0.00 seconds. `tools/gate.sh` ended with
+`GATE GREEN`. The cargo-mutants command was not run in this row; instead
+both `|` to `^` changes were made by hand at the same time, all
+`ricemath-qmc-capi` tests passed with them, as the equivalence proof
+predicts, and the source was restored.
