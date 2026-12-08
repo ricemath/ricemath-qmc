@@ -1,7 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Check the PyPI page python/README.md and its entry in python/pyproject.toml."""
 
-import os
 import re
 import subprocess
 import sys
@@ -15,15 +14,15 @@ README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
 def test_readme_example_prints_the_readme_output() -> None:
     """The first python block prints the text of the block after it."""
     found = re.search(
-        r"^```python\n(.*?)^```\n.*?^```text\n(.*?)^```$", README, re.MULTILINE | re.DOTALL
+        r"^```python\n(.*?)^```\n.*?^```text\n(.*?)^```$",
+        README,
+        re.MULTILINE | re.DOTALL,
     )
     assert found is not None
     code, expected = found.groups()
-    paths = [str(PYTHON_DIR), os.environ.get("PYTHONPATH", "")]
-    env = dict(os.environ, PYTHONPATH=os.pathsep.join(path for path in paths if path))
-    done = subprocess.run(  # noqa: S603 -- the code is the example of this repository
+    done = subprocess.run(
         [sys.executable, "-B", "-c", code],
-        env=env,
+        cwd=PYTHON_DIR,
         capture_output=True,
         text=True,
         timeout=30,
@@ -64,11 +63,10 @@ def test_readme_links_are_absolute() -> None:
     targets += re.findall(r"(?:href|src)=\"([^\"]*)\"", README)
     targets += re.findall(r"<([a-z]+://[^>]*)>", README)
     assert targets
-    assert [target for target in targets if not target.startswith("https://")] == []
+    assert all(target.startswith("https://") for target in targets)
 
 
 def test_readme_has_no_repository_work_text() -> None:
     """The page is for users of the package."""
-    for word in ("factory-progress", "dev-0", "owner", "path/to/"):
-        # Case matters: the class name UnknownError holds the letters of the third word.
-        assert word not in README
+    # Case matters: the class name UnknownError holds the letters of "owner".
+    assert re.search(r"factory-progress|dev-0|owner|path/to/", README) is None
