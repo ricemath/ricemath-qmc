@@ -66,7 +66,10 @@ def test_native_module_in_use() -> None:
     native = pyrmqmc._impl
     assert "site-packages" in pyrmqmc.__file__, pyrmqmc.__file__
     assert pyrmqmc.BACKEND == "pyo3"
-    assert native.__file__.endswith((".so", ".pyd")), native.__file__
+    # The import spec names the compiled file (the helper code of the module sets its __file__).
+    origin = native.__spec__.origin
+    assert origin.endswith((".so", ".pyd")), origin
+    assert "site-packages" in origin, origin
     for name in pyrmqmc.__all__:
         assert getattr(pyrmqmc, name) is getattr(native, name), name
     assert pyrmqmc.sobol_point(3, 2) == native.sobol_point(3, 2)
