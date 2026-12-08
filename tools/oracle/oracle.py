@@ -412,7 +412,7 @@ def discrepancy_terms(
     s2 = mpf(0)
     for p in P:
         for q in P:
-            s2 += mpmath.fprod(starmap(g, zip(p, q, strict=False)))
+            s2 += mpmath.fprod(g(a, b) for a, b in zip(p, q, strict=False))
     return t1, c1 * s1 / n, s2 / (n * n)
 
 
@@ -505,10 +505,10 @@ def discrepancy_exact(method: str, pts: Sequence[Sequence[float | Fraction]]) ->
     f = _fraction_single_kernel(method, h)
     g = _fraction_pair_kernel(method, h)
     s1 = sum((prod(f(x) for x in p) for p in P), Fraction(0)) if f else Fraction(0)
-    s2 = sum((prod(starmap(g, zip(p, p, strict=False))) for p in P), Fraction(0))
+    s2 = sum((prod(g(a, b) for a, b in zip(p, p, strict=False)) for p in P), Fraction(0))
     for i in range(n):
         for j in range(i + 1, n):
-            s2 += 2 * prod(starmap(g, zip(P[i], P[j], strict=False)))
+            s2 += 2 * prod(g(a, b) for a, b in zip(P[i], P[j], strict=False))
     return t1 - c1 * s1 / n + s2 / (n * n)
 
 
