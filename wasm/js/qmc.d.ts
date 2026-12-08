@@ -99,4 +99,5 @@ export interface Module {
   readonly f32: Precision;
 }
 
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
+/** With no argument, load the qmc.wasm file packaged next to qmc.js (Node: node:fs; browser: fetch). */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;

@@ -21,7 +21,7 @@ func NewSobolTable[T Float](dim int) (*SobolTable[T], error) {
 	table := &SobolTable[T]{directions: make([][64]uint64, dim), dim: dim}
 	for j := range table.directions {
 		var prefix uint64
-		for k, value := range scrambledSobolDirections[j] {
+		for k, value := range &scrambledSobolDirections[j] {
 			prefix ^= value
 			table.directions[j][k] = prefix
 		}

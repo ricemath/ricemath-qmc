@@ -64,7 +64,9 @@ func permutedDataRows[T Float](t *testing.T) {
 	tb := dataTable[T](t, "permuted_halton")
 	report := Report{}
 	for _, name := range []string{"permuted_radical_inverse", "permuted_halton_point"} {
-		for _, g := range groups(t, tb, name) {
+		gs := groups(t, tb, name)
+		for i := range gs {
+			g := &gs[i]
 			out := make([]T, g.c.Dim)
 			for j := range out {
 				out[j] = 7
@@ -93,7 +95,7 @@ func permutedDataRows[T Float](t *testing.T) {
 	t.Logf("%s: %+v", tb.name, report)
 }
 
-func checkDataGroup[T Float](t *testing.T, report *Report, g group, out []T, err error) {
+func checkDataGroup[T Float](t *testing.T, report *Report, g *group, out []T, err error) {
 	if g.hasErr {
 		report.Rows++
 		report.ErrorRows++
