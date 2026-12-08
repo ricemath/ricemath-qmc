@@ -163,8 +163,8 @@ It is not published; see [docs/wasm.md](docs/wasm.md) for building, calling and 
 
 ## Python
 
-The Python package `python/pyrmqmc` calls the C library through ctypes.
-It is not published yet; the PyPI package name is `pyrmqmc` (platform wheels); see [docs/python.md](docs/python.md).
+The Python package `python/pyrmathqmc` calls the C library through ctypes.
+It is not published yet; the PyPI package name is `pyrmathqmc` (platform wheels); see [docs/python.md](docs/python.md).
 
 ## Licence
 

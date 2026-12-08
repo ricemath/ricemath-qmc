@@ -280,26 +280,26 @@ PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_c
 
 step "Python: wheel build (maturin, pyo3 module and ctypes layer), install and replay"
 # The wheel is built offline with maturin from python/pyproject.toml. It holds the compiled pyo3 module
-# pyrmqmc._native_pyo3 and the ctypes layer with its C library in pyrmqmc/_lib/.
+# pyrmathqmc._native_pyo3 and the ctypes layer with its C library in pyrmathqmc/_lib/.
 if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv, pytest' >/dev/null 2>&1 \
   && cargo fetch --offline --locked --manifest-path python/pyo3/Cargo.toml >/dev/null 2>&1; then
-  mkdir -p target/wheels python/pyrmqmc/_lib
-  find target/wheels -maxdepth 1 -name 'pyrmqmc-*.whl' -delete
-  find python/pyrmqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete
-  cp target/release/libricemath_qmc_capi.so python/pyrmqmc/_lib/
+  mkdir -p target/wheels python/pyrmathqmc/_lib
+  find target/wheels -maxdepth 1 -name 'pyrmathqmc-*.whl' -delete
+  find python/pyrmathqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete
+  cp target/release/libricemath_qmc_capi.so python/pyrmathqmc/_lib/
   CARGO_NET_OFFLINE=true maturin build --release --locked --offline --compatibility linux \
-    -m python/pyo3/Cargo.toml -o target/wheels || fail "maturin build of the pyrmqmc wheel"
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmqmc-0.1.0-cp311-abi3-*.whl' | sort)
-  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmqmc-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+    -m python/pyo3/Cargo.toml -o target/wheels || fail "maturin build of the pyrmathqmc wheel"
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.0-cp311-abi3-*.whl' | sort)
+  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
   python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'
 import sys
 import zipfile
 names = zipfile.ZipFile(sys.argv[1]).namelist()
-lib = [n for n in names if n.startswith("pyrmqmc/_lib/") and not n.endswith("/")]
-native = [n for n in names if n.startswith("pyrmqmc/_native_pyo3.")]
-layer = {"pyrmqmc/__init__.py", "pyrmqmc/_functions.py", "pyrmqmc/_native.py", "pyrmqmc/_native_pyo3.pyi"}
-assert lib, f"{sys.argv[1]} holds no pyrmqmc/_lib/ file"
-assert native, f"{sys.argv[1]} holds no pyo3 module pyrmqmc/_native_pyo3"
+lib = [n for n in names if n.startswith("pyrmathqmc/_lib/") and not n.endswith("/")]
+native = [n for n in names if n.startswith("pyrmathqmc/_native_pyo3.")]
+layer = {"pyrmathqmc/__init__.py", "pyrmathqmc/_functions.py", "pyrmathqmc/_native.py", "pyrmathqmc/_native_pyo3.pyi"}
+assert lib, f"{sys.argv[1]} holds no pyrmathqmc/_lib/ file"
+assert native, f"{sys.argv[1]} holds no pyo3 module pyrmathqmc/_native_pyo3"
 assert layer <= set(names), f"{sys.argv[1]} lacks ctypes layer files {layer - set(names)}"
 print("wheel library:", *lib, "pyo3 module:", *native)
 PY_WHEEL
@@ -315,15 +315,15 @@ PY_WHEEL
     env -u RICEMATH_QMC_LIB -u PYTHONPATH -u RICEMATH_QMC_BACKEND RICEMATH_QMC_WHEEL_TEST=1 \
       "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --noconftest \
       --rootdir . "$OLDPWD/python/tests/test_wheel_pyo3.py"
-  ) || fail "pyrmqmc wheel replay or wheel tests"
+  ) || fail "pyrmathqmc wheel replay or wheel tests"
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
 
-step "Python: pyo3 extension pyrmqmc._native_pyo3 (python/pyo3, outside the root workspace)"
+step "Python: pyo3 extension pyrmathqmc._native_pyo3 (python/pyo3, outside the root workspace)"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
-ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/conftest.py python/tests/test_pyo3_api.py python/pyrmqmc/__init__.py
-ruff format --check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/conftest.py python/tests/test_pyo3_api.py python/pyrmqmc/__init__.py
+ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/conftest.py python/tests/test_pyo3_api.py python/pyrmathqmc/__init__.py
+ruff format --check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/conftest.py python/tests/test_pyo3_api.py python/pyrmathqmc/__init__.py
 # The gate is offline: the pyo3 crates (pyo3, memoffset, ...) build only when the local cargo cache already
 # holds them. A missing crate in offline mode is a SKIPPED line, as for a missing target or tool; any other
 # resolution error (a bad manifest, a stale Cargo.lock) still fails the gate.

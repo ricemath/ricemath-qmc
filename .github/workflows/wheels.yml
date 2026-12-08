@@ -1,7 +1,7 @@
 name: wheels
 
-# Build the pyrmqmc platform wheels with maturin and keep them as an artifact. Each wheel holds the
-# compiled pyo3 module pyrmqmc._native_pyo3 (abi3, Python 3.11 or later) and the ctypes layer with its
+# Build the pyrmathqmc platform wheels with maturin and keep them as an artifact. Each wheel holds the
+# compiled pyo3 module pyrmathqmc._native_pyo3 (abi3, Python 3.11 or later) and the ctypes layer with its
 # C library. This workflow has no publish step and uses no secret.
 on:
   push:
@@ -51,11 +51,11 @@ jobs:
           RICEMATH_QMC_FRESH_RESULTS: ${{ github.workspace }}/target/fresh-binding-results.tsv
         run: |
           rustup toolchain install stable --profile minimal
-          mkdir -p target/wasm python/pyrmqmc/_lib
+          mkdir -p target/wasm python/pyrmathqmc/_lib
           cargo run --locked --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
           cargo test --locked --workspace
           cargo build --release --locked -p ricemath-qmc-capi
-          cp "target/release/${{ matrix.library }}" python/pyrmqmc/_lib/
+          cp "target/release/${{ matrix.library }}" python/pyrmathqmc/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
@@ -67,7 +67,7 @@ jobs:
         run: |
           python -m venv target/wheel-venv
           if [ -x target/wheel-venv/Scripts/python.exe ]; then PY=target/wheel-venv/Scripts/python.exe; else PY=target/wheel-venv/bin/python; fi
-          "$PY" -m pip install --no-deps --no-index wheelhouse/pyrmqmc-*.whl
+          "$PY" -m pip install --no-deps --no-index wheelhouse/pyrmathqmc-*.whl
           "$PY" -m pip install pytest
           mkdir -p target/wheel-run
           cd target/wheel-run
@@ -79,5 +79,5 @@ jobs:
             --rootdir . "$GITHUB_WORKSPACE/python/tests/test_wheel_pyo3.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pyrmqmc-wheels-${{ matrix.os }}-${{ matrix.arch }}
+          name: pyrmathqmc-wheels-${{ matrix.os }}-${{ matrix.arch }}
           path: wheelhouse/*.whl

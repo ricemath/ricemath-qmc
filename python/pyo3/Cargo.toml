@@ -1,14 +1,14 @@
 # Copyright (c) 2026 Kevin J. Rice
-# Python route 1: the pyo3 extension module pyrmqmc._native_pyo3. A separate package (not a member of the
+# Python route 1: the pyo3 extension module pyrmathqmc._native_pyo3. A separate package (not a member of the
 # root workspace) with its own Cargo.lock, so that the core crate keeps no dependency (PLAN.md, Q1).
 [package]
-name = "pyrmqmc-pyo3"
+name = "pyrmathqmc-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "pyo3 extension module pyrmqmc._native_pyo3 over ricemath-qmc."
+description = "pyo3 extension module pyrmathqmc._native_pyo3 over ricemath-qmc."
 
 [lib]
 name = "_native_pyo3"
