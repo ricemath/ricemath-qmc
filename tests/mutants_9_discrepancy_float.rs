@@ -6,7 +6,9 @@
 
 use ricemath_qmc::discrepancy::{star_discrepancy_1d, star_discrepancy_2d};
 use ricemath_qmc::lattice::cbc_generator;
-use ricemath_qmc::{Float, scrambled_radical_inverse, shifted_lattice_point, wrap_around_discrepancy_squared};
+use ricemath_qmc::{
+    Float, scrambled_radical_inverse, shifted_lattice_point, wrap_around_discrepancy_squared,
+};
 
 #[test]
 fn star_1d_unsorted_ties_and_zero_gap() {
@@ -54,7 +56,10 @@ fn float_conversions_at_boundaries() {
     // Narrowing keeps the sign bit and the magnitude.
     assert_eq!(f32::from_f64(-1.5).to_bits(), (-1.5_f32).to_bits());
     assert_eq!(f32::from_f64(-0.0).to_bits(), (-0.0_f32).to_bits());
-    assert_eq!(f32::from_f64(-f64::MAX).to_bits(), f32::NEG_INFINITY.to_bits());
+    assert_eq!(
+        f32::from_f64(-f64::MAX).to_bits(),
+        f32::NEG_INFINITY.to_bits()
+    );
     assert_eq!(f32::from_f64(f64::MAX).to_bits(), f32::INFINITY.to_bits());
     assert!(f32::from_f64(f64::NAN).is_nan());
     // The smallest positive f32 (2^-149) narrows exactly.
@@ -97,7 +102,8 @@ fn scrambled_base_two_is_a_digit_permutation() {
         for n in 0..8 {
             let y: f64 = scrambled_radical_inverse(n, 2, seed).unwrap();
             assert!((0.0..1.0).contains(&y));
-            let top = (y * 8.0) as usize;
+            // The count of k in 1..8 with k/8 <= y is the first three digits.
+            let top = (1..8_u32).filter(|&k| f64::from(k) / 8.0 <= y).count();
             assert!(!seen[top]);
             seen[top] = true;
         }
