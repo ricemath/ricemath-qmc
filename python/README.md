@@ -8,6 +8,8 @@ scrambling and squared L2 discrepancies, in f64 and f32. The package calls the C
 pip install pyrmathqmc
 ```
 
+For more, read the [install guide](https://github.com/ricemath/ricemath-qmc/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-qmc/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-qmc/blob/main/docs/python-notes.md).
+
 ```python
 import pyrmathqmc
 ```

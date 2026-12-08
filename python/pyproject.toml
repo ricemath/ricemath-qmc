@@ -26,6 +26,10 @@ classifiers = [
 
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-qmc-rust"
+Install = "https://github.com/ricemath/ricemath-qmc/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-qmc/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-qmc/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md"
 
 # The wheel holds the compiled pyo3 module pyrmathqmc._native_pyo3 (abi3, Python 3.11 or later; see the
 # pyo3 features in pyo3/Cargo.toml) and the ctypes layer (the Python files of pyrmathqmc/). The C library
