@@ -36,6 +36,10 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "workflow files name no retired macOS runner"
+python3 -I tools/check_runners.py --self-test
+python3 -I tools/check_runners.py
+
 step "wheels.yml: py-v* trigger, publish job with PyPI trusted publishing"
 python3 -I - <<'PY_WHEELS'
 from pathlib import Path
