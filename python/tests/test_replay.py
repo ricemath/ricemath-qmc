@@ -229,6 +229,8 @@ def error_result(error: q.QmcError) -> tuple:
 
 def test_fixture_rows_replay() -> None:
     """Given core records, when replayed, then every call has equal bits and error details."""
+    expected_backend = os.environ.get("RICEMATH_QMC_EXPECT_BACKEND")
+    assert expected_backend in {None, q.BACKEND}, (expected_backend, q.BACKEND)
     differences = []
     count = 0
     source = None
@@ -249,7 +251,7 @@ def test_fixture_rows_replay() -> None:
     assert not differences, (
         f"{count} fixture rows checked; first ten replay differences:\n" + "\n".join(differences)
     )
-    print(f"Python replay: {count} fixture rows with equal bits")
+    print(f"Python replay ({q.BACKEND}): {count} fixture rows with equal bits (f64 and f32)")
 
 
 def test_every_function_covered() -> None:

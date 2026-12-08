@@ -431,7 +431,9 @@ func freshCall[T qmc.Float](t *testing.T, id int, wire []uint64, single bool) ([
 	result := reflect.ValueOf(pairs[id][index]).Call(in)
 	for _, value := range result {
 		if value.Type().Implements(reflect.TypeFor[error]()) && !value.IsNil() {
-			err = value.Interface().(error)
+			if e, ok := value.Interface().(error); ok {
+				err = e
+			}
 		}
 	}
 	if err != nil {
@@ -588,9 +590,6 @@ func freshArgs2[T qmc.Float](t *testing.T, id int, wire []uint64, call *freshInv
 		if id == 20 {
 			integers = make([]uint64, num(2))
 			// Reflection calls the typed table wrapper below.
-			if err != nil {
-				t.Fatal(err)
-			}
 			args = []any{table, wire[1], integers}
 		} else {
 			length := num(2)

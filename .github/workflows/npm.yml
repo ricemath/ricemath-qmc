@@ -1,0 +1,41 @@
+# Publish the npm package @ricemath/qmc from wasm/js/ with npm trusted publishing (OIDC).
+# No NPM_TOKEN and no other secret: the registry trusts this workflow through id-token: write.
+name: npm
+on:
+  push:
+    tags: ["npm-v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Rust with the wasm32-unknown-unknown target
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11
+      - name: Tag equals npm-v plus the version of wasm/js/package.json
+        if: github.event_name == 'push'
+        run: |
+          version=$(node -p 'require("./wasm/js/package.json").version')
+          test "$GITHUB_REF_NAME" = "npm-v$version"
+      - run: wasm/build-npm.sh
+      - name: Fixture results for the replay
+        run: |
+          mkdir -p target/wasm
+          cargo run --locked --release --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
+          cp wasm/js/qmc.wasm target/wasm/ricemath_qmc_wasm.wasm
+      - run: node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_qmc_wasm.wasm
+      - run: node --test wasm/tests/package.mjs
+      - name: Publish
+        working-directory: wasm/js
+        run: npm publish --access public
