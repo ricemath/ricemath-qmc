@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 import textwrap
+from collections.abc import Callable
 
 import pyrmqmc
 import pytest
@@ -44,7 +45,7 @@ _BLOCKED = textwrap.dedent(
 )
 
 
-def _signature(function: object) -> list[str]:
+def _signature(function: Callable[..., object]) -> list[str]:
     return [p.name for p in inspect.signature(function).parameters.values()]
 
 
@@ -63,14 +64,14 @@ def test_native_module_in_use() -> None:
     if os.environ.get("RICEMATH_QMC_WHEEL_TEST") != "1":
         pytest.skip("runs in the virtual environment of the installed wheel (tools/gate.sh)")
     # The extension module that __init__ imported (sys.modules can hold its helper module).
-    native = pyrmqmc._impl
+    native = vars(pyrmqmc)["_impl"]
     assert "site-packages" in pyrmqmc.__file__, pyrmqmc.__file__
     assert pyrmqmc.BACKEND == "pyo3"
     # The import spec names the compiled file (the helper code of the module sets its __file__).
     origin = native.__spec__.origin
     assert origin.endswith((".so", ".pyd")), origin
     assert "site-packages" in origin, origin
-    for name in pyrmqmc.__all__:
+    for name in vars(pyrmqmc)["__all__"]:
         assert getattr(pyrmqmc, name) is getattr(native, name), name
     assert pyrmqmc.sobol_point(3, 2) == native.sobol_point(3, 2)
 
@@ -79,7 +80,7 @@ def test_fallback_to_ctypes() -> None:
     """Given no pyo3 module, when pyrmqmc is imported, then ctypes is used with the same names."""
     fallback = _blocked_import()
     assert fallback["backend"] == "ctypes"
-    assert fallback["all"] == pyrmqmc.__all__
+    assert fallback["all"] == vars(pyrmqmc)["__all__"]
     for name, params in fallback["names"].items():
         assert params == _signature(getattr(pyrmqmc, name)), name
     for name, mro in fallback["errors"].items():

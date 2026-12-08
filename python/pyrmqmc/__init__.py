@@ -46,9 +46,13 @@ else:
         "UnknownError",
     ):
         setattr(_impl, _name, getattr(_errors, _name))
-    _impl.CbcGenerator = _functions.CbcGenerator
-    _impl.LibraryNotFoundError = _native.LibraryNotFoundError
-    _impl.SobolTable = _native.SobolTable
+    _classes: dict[str, object] = {
+        "CbcGenerator": _functions.CbcGenerator,
+        "LibraryNotFoundError": _native.LibraryNotFoundError,
+        "SobolTable": _native.SobolTable,
+    }
+    for _name, _class in _classes.items():
+        setattr(_impl, _name, _class)
     for _name, _function in _functions.FUNCTIONS.items():
         setattr(_impl, _name, _function)
     __version__ = _functions.VERSION
