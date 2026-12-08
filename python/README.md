@@ -1,15 +1,15 @@
-# pyrmqmc
+# pyrmathqmc
 
 Quasi-Monte Carlo sampling for Python: Halton, Hammersley and Sobol sequences, rank-1 lattice rules, Owen
 scrambling and squared L2 discrepancies, in f64 and f32. The package calls the C library of the Rust crate
-`ricemath-qmc` through ctypes; each platform wheel holds that library in `pyrmqmc/_lib/`.
+`ricemath-qmc` through ctypes; each platform wheel holds that library in `pyrmathqmc/_lib/`.
 
 ```sh
-pip install pyrmqmc
+pip install pyrmathqmc
 ```
 
 ```python
-import pyrmqmc
+import pyrmathqmc
 ```
 
 The package has no runtime dependency. Documentation:

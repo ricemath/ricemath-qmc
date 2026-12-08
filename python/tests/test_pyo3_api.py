@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Compare the public functions of the ctypes package pyrmqmc with the pyo3 module.
+"""Compare the public functions of the ctypes package pyrmathqmc with the pyo3 module.
 
 Build the extension first: cargo build --manifest-path python/pyo3/Cargo.toml
 Run: python3 -m pytest python/tests/test_pyo3_api.py
@@ -19,9 +19,9 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import ModuleType
 
-import pyrmqmc
+import pyrmathqmc
 import pytest
-from pyrmqmc import _functions
+from pyrmathqmc import _functions
 
 REPO = Path(__file__).resolve().parents[2]
 PACKAGE = REPO / "python" / "pyo3"
@@ -66,7 +66,7 @@ BAD = {
 }
 
 
-# Reuse the fixture of the part (a) tests: it installs the built extension as pyrmqmc._native_pyo3.
+# Reuse the part (a) fixture: it installs the built extension as pyrmathqmc._native_pyo3.
 if str(PACKAGE / "tests") not in sys.path:
     sys.path.insert(0, str(PACKAGE / "tests"))
 native = importlib.import_module("test_errors").native
@@ -110,7 +110,7 @@ def _args(layer: ModuleType, values: dict[str, object]) -> tuple:
 
 def test_public_names_match(native: ModuleType) -> None:
     """Each public name of the ctypes layer exists in the pyo3 module."""
-    missing = [name for name in vars(pyrmqmc)["__all__"] if not hasattr(native, name)]
+    missing = [name for name in vars(pyrmathqmc)["__all__"] if not hasattr(native, name)]
     assert not missing, missing
     for name in _functions.FUNCTIONS:
         assert callable(getattr(native, name)), name
@@ -138,7 +138,7 @@ def test_errors_match_for_bad_input(native: ModuleType) -> None:
     failing = set()
     for name, ctypes_function in _functions.FUNCTIONS.items():
         for label, values in _cases(name):
-            theirs = _outcome(ctypes_function, _args(pyrmqmc, values))
+            theirs = _outcome(ctypes_function, _args(pyrmathqmc, values))
             ours = _outcome(getattr(native, name), _args(native, values))
             assert ours == theirs, (name, label)
             if theirs[0] == "error":
@@ -176,7 +176,7 @@ def test_buffer_protocol_inputs(native: ModuleType, code: str) -> None:
     )
     for name, spec in calls.items():
         plain = [list(buffers[a]) if isinstance(a, str) else a for a in spec]
-        expected = getattr(pyrmqmc, name + suffix)(*plain)
+        expected = getattr(pyrmathqmc, name + suffix)(*plain)
         for form in forms:
             args = [form(buffers[a]) if isinstance(a, str) else a for a in spec]
             assert getattr(native, name + suffix)(*args) == expected, (name, form)
@@ -200,7 +200,8 @@ def test_cases_cover_every_parameter() -> None:
 
 
 def _stub_tree() -> ast.Module:
-    return ast.parse((REPO / "python" / "pyrmqmc" / "_native_pyo3.pyi").read_text(encoding="utf-8"))
+    stub = REPO / "python" / "pyrmathqmc" / "_native_pyo3.pyi"
+    return ast.parse(stub.read_text(encoding="utf-8"))
 
 
 def test_stubs_match(native: ModuleType) -> None:
@@ -212,7 +213,7 @@ def test_stubs_match(native: ModuleType) -> None:
         if isinstance(node, ast.FunctionDef)
     }
     classes = {node.name for node in body if isinstance(node, ast.ClassDef)}
-    missing = [n for n in vars(pyrmqmc)["__all__"] if n not in stubs and n not in classes]
+    missing = [n for n in vars(pyrmathqmc)["__all__"] if n not in stubs and n not in classes]
     assert not missing, missing
     assert all(hasattr(native, n) for n in classes), classes
     assert set(stubs) == set(_functions.FUNCTIONS), set(stubs) ^ set(_functions.FUNCTIONS)

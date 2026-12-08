@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The pyo3 extension module `pyrmqmc._native_pyo3` (Python route 1).
+//! The pyo3 extension module `pyrmathqmc._native_pyo3` (Python route 1).
 //!
 //! This part holds the exception classes. They have the names, the base classes, the fields and the
-//! status numbers of `python/pyrmqmc/_errors.py`, and a core error maps to the class that the ctypes
+//! status numbers of `python/pyrmathqmc/_errors.py`, and a core error maps to the class that the ctypes
 //! layer raises for the same C status (`capi/src/lib.rs`, `fault_of` and `error_code`).
 //! The module `functions` holds the public functions of the ctypes package.
 
@@ -151,7 +151,7 @@ fn to_py_err(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyResult<PyErr> {
         None => status,
     };
     let (class, kind_name) = class_of(status);
-    let module = py.import("pyrmqmc._native_pyo3")?;
+    let module = py.import("pyrmathqmc._native_pyo3")?;
     let value = module
         .getattr(class)?
         .call((status, kind_name), Some(&fields))?;
@@ -161,7 +161,7 @@ fn to_py_err(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyResult<PyErr> {
 /// Return the exception class that the ctypes layer raises for the C status `status`.
 #[pyfunction]
 fn error_class(py: Python<'_>, status: i32) -> PyResult<Bound<'_, PyType>> {
-    let module = py.import("pyrmqmc._native_pyo3")?;
+    let module = py.import("pyrmathqmc._native_pyo3")?;
     Ok(module.getattr(class_of(status).0)?.cast_into::<PyType>()?)
 }
 
@@ -188,11 +188,11 @@ fn raise_core_error(py: Python<'_>, kind_name: &str) -> PyResult<()> {
     Err(to_py_err(py, &e, &[])?)
 }
 
-/// The module `pyrmqmc._native_pyo3`.
+/// The module `pyrmathqmc._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
-    let classes = PyModule::from_code(py, CLASSES, c"_native_pyo3.py", c"pyrmqmc._native_pyo3")?;
+    let classes = PyModule::from_code(py, CLASSES, c"_native_pyo3.py", c"pyrmathqmc._native_pyo3")?;
     for name in EXPORTS {
         m.add(name, classes.getattr(name)?)?;
     }
