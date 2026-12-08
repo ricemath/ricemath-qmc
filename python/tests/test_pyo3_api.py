@@ -66,7 +66,7 @@ BAD = {
 }
 
 
-# Reuse the fixture of the part (a) tests: it installs the built extension as pyrmathqmc._native_pyo3.
+# Reuse the part (a) fixture: it installs the built extension as pyrmathqmc._native_pyo3.
 if str(PACKAGE / "tests") not in sys.path:
     sys.path.insert(0, str(PACKAGE / "tests"))
 native = importlib.import_module("test_errors").native
@@ -200,7 +200,8 @@ def test_cases_cover_every_parameter() -> None:
 
 
 def _stub_tree() -> ast.Module:
-    return ast.parse((REPO / "python" / "pyrmathqmc" / "_native_pyo3.pyi").read_text(encoding="utf-8"))
+    stub = REPO / "python" / "pyrmathqmc" / "_native_pyo3.pyi"
+    return ast.parse(stub.read_text(encoding="utf-8"))
 
 
 def test_stubs_match(native: ModuleType) -> None:
