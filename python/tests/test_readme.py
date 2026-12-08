@@ -14,12 +14,14 @@ README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
 
 def test_readme_example_prints_the_readme_output() -> None:
     """The first python block prints the text of the block after it."""
-    found = re.search(r"^```python\n(.*?)^```\n.*?^```text\n(.*?)^```$", README, re.M | re.S)
+    found = re.search(
+        r"^```python\n(.*?)^```\n.*?^```text\n(.*?)^```$", README, re.MULTILINE | re.DOTALL
+    )
     assert found is not None
     code, expected = found.groups()
     paths = [str(PYTHON_DIR), os.environ.get("PYTHONPATH", "")]
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(path for path in paths if path))
-    done = subprocess.run(
+    done = subprocess.run(  # noqa: S603 -- the code is the example of this repository
         [sys.executable, "-B", "-c", code],
         env=env,
         capture_output=True,
@@ -34,7 +36,7 @@ def test_readme_example_prints_the_readme_output() -> None:
 def test_readme_sections_are_in_order() -> None:
     """The title is the first line and the sections have the given order."""
     assert README.splitlines()[0] == "# pyrmathqmc"
-    assert re.findall(r"^## (.+)$", README, re.M) == [
+    assert re.findall(r"^## (.+)$", README, re.MULTILINE) == [
         "Install",
         "Example",
         "What you can calculate",
@@ -58,7 +60,7 @@ def test_pyproject_names_the_readme_and_the_urls() -> None:
 def test_readme_links_are_absolute() -> None:
     """PyPI does not resolve relative links."""
     targets = re.findall(r"\]\(([^)]*)\)", README)
-    targets += re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.M)
+    targets += re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     targets += re.findall(r"(?:href|src)=\"([^\"]*)\"", README)
     targets += re.findall(r"<([a-z]+://[^>]*)>", README)
     assert targets

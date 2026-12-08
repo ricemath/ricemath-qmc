@@ -1,5 +1,10 @@
 # Python
 
+## Status
+
+The package uses only the Python standard library at runtime and loads the C
+shared library. The repository tests use pytest.
+
 ## Install
 
 Install and import the package:
@@ -12,8 +17,6 @@ python3 -c 'import pyrmathqmc'
 The package needs Python 3.11 or later.
 `.github/workflows/wheels.yml` builds the platform wheels for Linux (x86_64 and
 aarch64), macOS (x86_64 and arm64) and Windows (x86_64).
-The package uses only the Python standard library at runtime.
-The repository tests use pytest.
 
 ### Build from source
 
