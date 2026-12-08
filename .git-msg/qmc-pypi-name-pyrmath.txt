@@ -1,0 +1,11 @@
+QMC-PYPI-NAME-PYRMATH: rename the Python package pyrmqmc to pyrmathqmc
+
+"rm" reads as the Linux remove command, so the Python package prefix becomes
+"pyrmath". The folder, import package, PyPI name, pyo3 module, wheel names,
+gate names and documents change together. No alias or old-name shim is kept:
+nothing was published under the old name.
+
+tools/gate.sh gains the step "Python: package name prefix is pyrmath", which
+fails on any tracked file that still names the old prefix.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
