@@ -12,6 +12,7 @@ import subprocess
 import sys
 import textwrap
 
+import pyrmqmc
 import pytest
 
 # Import pyrmqmc with pyrmqmc._native_pyo3 blocked, and print the backend and the public names.
@@ -51,8 +52,7 @@ def _blocked_import() -> dict:
     """Import pyrmqmc in a new interpreter where the pyo3 module cannot be imported."""
     env = {k: v for k, v in os.environ.items() if k != "RICEMATH_QMC_BACKEND"}
     env["PYTHONPATH"] = os.pathsep.join(p for p in sys.path if p)
-    # The command is this interpreter and the fixed source text above: no untrusted input.
-    out = subprocess.run(  # noqa: S603
+    out = subprocess.run(
         [sys.executable, "-c", _BLOCKED], env=env, capture_output=True, text=True, check=True
     )
     return json.loads(out.stdout)
@@ -62,8 +62,6 @@ def test_native_module_in_use() -> None:
     """Given the installed wheel, when pyrmqmc is imported, then the pyo3 module is in use."""
     if os.environ.get("RICEMATH_QMC_WHEEL_TEST") != "1":
         pytest.skip("runs in the virtual environment of the installed wheel (tools/gate.sh)")
-    import pyrmqmc  # noqa: PLC0415
-
     native = sys.modules["pyrmqmc._native_pyo3"]
     assert "site-packages" in pyrmqmc.__file__, pyrmqmc.__file__
     assert pyrmqmc.BACKEND == "pyo3"
@@ -75,8 +73,6 @@ def test_native_module_in_use() -> None:
 
 def test_fallback_to_ctypes() -> None:
     """Given no pyo3 module, when pyrmqmc is imported, then ctypes is used with the same names."""
-    import pyrmqmc  # noqa: PLC0415
-
     fallback = _blocked_import()
     assert fallback["backend"] == "ctypes"
     assert fallback["all"] == pyrmqmc.__all__
