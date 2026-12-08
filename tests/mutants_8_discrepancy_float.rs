@@ -48,6 +48,9 @@ fn shift_below_two_to_minus_64_is_dropped() {
     assert_eq!(out[0].to_bits(), 0.0_f64.to_bits());
     // The largest f64 below 2^-64 also truncates to a shift of 0.
     let below = f64::from_bits(f64_pow2_neg(64).to_bits() - 1);
-    assert_eq!(shifted_lattice_point(0, 2, &[1], &[below], &mut out), Ok(()));
+    assert_eq!(
+        shifted_lattice_point(0, 2, &[1], &[below], &mut out),
+        Ok(())
+    );
     assert_eq!(out[0].to_bits(), 0.0_f64.to_bits());
 }
