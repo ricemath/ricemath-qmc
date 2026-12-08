@@ -2,25 +2,30 @@
 
 ## Status
 
-The package `python/pyrmathqmc` is not published yet. It is planned for PyPI as
-platform wheels named `pyrmathqmc`, built by `.github/workflows/wheels.yml`.
-It uses the Python standard library at runtime and loads the C shared library.
-The Rust core and C library remain unpublished. The repository tests use pytest.
+The package uses only the Python standard library at runtime and loads the C
+shared library. The repository tests use pytest.
 
 ## Install
 
-When the wheels are on PyPI, install and import the package:
+Install and import the package:
 
 ```sh
 pip install pyrmathqmc
 python3 -c 'import pyrmathqmc'
 ```
 
+The package needs Python 3.11 or later.
+`.github/workflows/wheels.yml` builds the platform wheels for Linux (x86_64 and
+aarch64), macOS (x86_64 and arm64) and Windows (x86_64).
+
+### Build from source
+
 Each wheel uses the compiled module. It holds the pyo3 module
 `pyrmathqmc._native_pyo3` (abi3, Python 3.11 or later) and the ctypes layer with
 the C library in `pyrmathqmc/_lib/`. maturin builds the wheel from
-`python/pyproject.toml`. To build a wheel from the checkout (needs Rust and
-maturin):
+`python/pyproject.toml`. To build a wheel from the checkout, you need Rust and
+maturin. These commands are for Linux. For the library names on macOS and
+Windows, see [Setup](#setup).
 
 ```sh
 cargo build --release --locked -p ricemath-qmc-capi

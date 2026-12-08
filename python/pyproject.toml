@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathqmc"
 version = "0.1.0"
-description = "Quasi-Monte Carlo points and discrepancies (Halton, Sobol, lattices, Owen scrambling) over the ricemath-qmc crate."
+description = "Quasi-Monte Carlo points and discrepancies for Python: Halton, Sobol, lattice rules and Owen scrambling."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -25,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-qmc-rust"
+Homepage = "https://github.com/ricemath/ricemath-qmc"
+Documentation = "https://github.com/ricemath/ricemath-qmc/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-qmc"
+Issues = "https://github.com/ricemath/ricemath-qmc/issues"
 Install = "https://github.com/ricemath/ricemath-qmc/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-qmc/blob/main/docs/python-wheels.md"
 "Python notes" = "https://github.com/ricemath/ricemath-qmc/blob/main/docs/python-notes.md"
