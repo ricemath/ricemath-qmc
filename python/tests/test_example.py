@@ -98,11 +98,11 @@ def test_example_imports_only_the_package_and_sys() -> None:
 def test_readme_changelog_and_plan_name_python() -> None:
     """README, CHANGELOG and PLAN gain the Python lines in the required places."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    between = readme.split("## JavaScript and WebAssembly", 1)[1].split("## Licence", 1)[0]
-    assert "## Python" in between
-    assert "ctypes" in between
-    assert "not published" in between
-    assert "[docs/python.md](docs/python.md)" in between
+    languages = readme.split("\n## Other languages\n", 1)[1].split("\n## ", 1)[0]
+    section = languages.split("\n### Python\n", 1)[1].split("\n### ", 1)[0]
+    assert "ctypes" in section
+    assert "not yet published" in section
+    assert "[docs/python.md](docs/python.md)" in section
     unreleased = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("## 0.1.0", 1)[0]
     assert "[docs/python.md](docs/python.md)" in unreleased
     rows = (ROOT / "PLAN.md").read_text(encoding="utf-8").split("## Rows", 1)[1]
