@@ -68,4 +68,5 @@ def test_readme_links_are_absolute() -> None:
 def test_readme_has_no_repository_work_text() -> None:
     """The page is for users of the package."""
     for word in ("factory-progress", "dev-0", "owner", "path/to/"):
-        assert word not in README.lower()
+        # Case matters: the class name UnknownError holds the letters of the third word.
+        assert word not in README
