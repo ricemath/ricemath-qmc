@@ -59,7 +59,8 @@ else:
     __version__ = _functions.VERSION
 
 if TYPE_CHECKING:  # the stub of the pyo3 module types each public name
-    from . import _native_pyo3 as _impl
+    # The compiled module exists only in a built wheel; its .pyi stub gives the types.
+    from . import _native_pyo3 as _impl  # pyright: ignore[reportMissingModuleSource]
 else:
     _impl = _layer
 
