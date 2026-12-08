@@ -69,7 +69,7 @@ def test_python_doc_has_sections_and_names_every_export() -> None:
     assert doc.index("## Status") < doc.index("## Why ctypes") < doc.index("## Setup")
     assert doc.index("## Setup") < doc.index("## API") < doc.index("## Threads")
     assert doc.index("## Threads") < doc.index("## Equal bits") < doc.index("## Example")
-    assert "not published" in doc
+    assert "not published" not in doc
     assert "## Install" in lines
     assert "pip install pyrmathqmc" in doc
     assert "import pyrmathqmc" in doc
