@@ -52,7 +52,10 @@ fn readme_has_no_repository_work_text() {
 #[test]
 fn readme_gives_each_language_a_status_and_a_document() {
     // Given README.md, when read, then each language has a header, a status and a document link.
-    let languages = README.split("\n## Other languages\n").nth(1).unwrap_or_default();
+    let languages = README
+        .split("\n## Other languages\n")
+        .nth(1)
+        .unwrap_or_default();
     let languages = languages.split("\n## ").next().unwrap_or_default();
     let expected = [
         ("Python", "docs/python.md"),
