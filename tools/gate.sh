@@ -297,7 +297,7 @@ import zipfile
 names = zipfile.ZipFile(sys.argv[1]).namelist()
 lib = [n for n in names if n.startswith("pyrmqmc/_lib/") and not n.endswith("/")]
 native = [n for n in names if n.startswith("pyrmqmc/_native_pyo3.")]
-layer = {"pyrmqmc/__init__.py", "pyrmqmc/_functions.py", "pyrmqmc/_native.py", "pyrmqmc/__init__.pyi"}
+layer = {"pyrmqmc/__init__.py", "pyrmqmc/_functions.py", "pyrmqmc/_native.py", "pyrmqmc/_native_pyo3.pyi"}
 assert lib, f"{sys.argv[1]} holds no pyrmqmc/_lib/ file"
 assert native, f"{sys.argv[1]} holds no pyo3 module pyrmqmc/_native_pyo3"
 assert layer <= set(names), f"{sys.argv[1]} lacks ctypes layer files {layer - set(names)}"

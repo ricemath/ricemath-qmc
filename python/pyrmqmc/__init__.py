@@ -9,6 +9,7 @@ public names. `RICEMATH_QMC_BACKEND=ctypes` selects the ctypes layer.
 import importlib
 import os
 from types import ModuleType
+from typing import TYPE_CHECKING
 
 
 def _load_pyo3() -> ModuleType | None:
@@ -24,7 +25,7 @@ def _load_pyo3() -> ModuleType | None:
 _pyo3 = _load_pyo3()
 if _pyo3 is not None:
     BACKEND = "pyo3"
-    _impl = _pyo3
+    _layer = _pyo3
     from importlib import metadata as _metadata
 
     try:
@@ -35,7 +36,7 @@ else:
     BACKEND = "ctypes"
     from . import _errors, _functions, _native
 
-    _impl = ModuleType("pyrmqmc._ctypes_layer")
+    _layer = ModuleType("pyrmqmc._ctypes_layer")
     for _name in (
         "InvalidInputError",
         "Kind",
@@ -45,17 +46,22 @@ else:
         "QmcError",
         "UnknownError",
     ):
-        setattr(_impl, _name, getattr(_errors, _name))
+        setattr(_layer, _name, getattr(_errors, _name))
     _classes: dict[str, object] = {
         "CbcGenerator": _functions.CbcGenerator,
         "LibraryNotFoundError": _native.LibraryNotFoundError,
         "SobolTable": _native.SobolTable,
     }
     for _name, _class in _classes.items():
-        setattr(_impl, _name, _class)
+        setattr(_layer, _name, _class)
     for _name, _function in _functions.FUNCTIONS.items():
-        setattr(_impl, _name, _function)
+        setattr(_layer, _name, _function)
     __version__ = _functions.VERSION
+
+if TYPE_CHECKING:  # the stub of the pyo3 module types each public name
+    from . import _native_pyo3 as _impl
+else:
+    _impl = _layer
 
 CbcGenerator = _impl.CbcGenerator
 InvalidInputError = _impl.InvalidInputError

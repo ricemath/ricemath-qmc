@@ -200,7 +200,7 @@ def test_cases_cover_every_parameter() -> None:
 
 
 def _stub_tree() -> ast.Module:
-    return ast.parse((REPO / "python" / "pyrmqmc" / "__init__.pyi").read_text(encoding="utf-8"))
+    return ast.parse((REPO / "python" / "pyrmqmc" / "_native_pyo3.pyi").read_text(encoding="utf-8"))
 
 
 def test_stubs_match(native: ModuleType) -> None:

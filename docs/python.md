@@ -73,7 +73,7 @@ library; a missing file raises `LibraryNotFoundError`.
 ## API
 
 Import with `import pyrmqmc as q`. Pass arguments positionally, in the order
-shown by [the type declarations](../python/pyrmqmc/__init__.pyi).
+shown by [the type declarations](../python/pyrmqmc/_native_pyo3.pyi).
 Input slices accept numeric sequences. `out` and `work` are element counts,
 not caller buffers. Returned point and batch arrays are Python lists; batches
 are flat, with coordinates of each point adjacent. Integers retain all bits;

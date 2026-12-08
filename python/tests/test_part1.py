@@ -130,7 +130,7 @@ def test_error_fields(name: str, args: tuple) -> None:
 
 def pyi_signatures() -> dict[str, list[str]]:
     """Return the parameter names of each function of the stub file."""
-    tree = ast.parse((PYTHON_DIR / "pyrmqmc" / "__init__.pyi").read_text())
+    tree = ast.parse((PYTHON_DIR / "pyrmqmc" / "_native_pyo3.pyi").read_text())
     return {
         node.name: [a.arg for a in node.args.args]
         for node in tree.body
@@ -143,7 +143,7 @@ def test_stub_matches_package() -> None:
     stub = pyi_signatures()
     classes = {
         n.name
-        for n in ast.parse((PYTHON_DIR / "pyrmqmc" / "__init__.pyi").read_text()).body
+        for n in ast.parse((PYTHON_DIR / "pyrmqmc" / "_native_pyo3.pyi").read_text()).body
         if isinstance(n, ast.ClassDef)
     }
     for name in q.__all__:
@@ -164,7 +164,7 @@ def test_version_is_cargo_version() -> None:
 
 def test_missing_library_fails_import() -> None:
     """A missing `RICEMATH_QMC_LIB` file makes the import fail with `LibraryNotFoundError`."""
-    env = {**os.environ, "RICEMATH_QMC_LIB": str(ROOT / "target" / "no-such-library.so")}
+    env = os.environ | {"RICEMATH_QMC_LIB": str(ROOT / "target" / "no-such-library.so")}
     env["PYTHONPATH"] = str(PYTHON_DIR)
     run = subprocess.run(
         [sys.executable, "-c", "import pyrmqmc"],
