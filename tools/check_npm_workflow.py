@@ -46,47 +46,54 @@ def jobs_of(lines: list[str]) -> dict[str, tuple[int, int]]:
     return blocks
 
 
-def check_text(name: str, text: str) -> list[str]:
-    """Return one problem message per failed rule; each names the file and line."""
-    lines = text.splitlines()
-    problems: list[str] = []
-
-    def fault(number: int, message: str) -> None:
-        problems.append(f"{name}:{number}: {message}")
-
+def trigger_faults(name: str, lines: list[str]) -> list[str]:
+    """Tag pattern and workflow_dispatch trigger."""
     tags = [n for n, line in enumerate(lines, 1) if re.match(r"^\s*tags:", line)]
+    problems = []
     if not any(re.match(r'^\s*tags:\s*\[\s*"npm-v\*"\s*\]\s*$', lines[n - 1]) for n in tags):
-        fault(tags[0] if tags else 1, 'tag pattern must be "npm-v*"')
+        problems.append(f'{name}:{tags[0] if tags else 1}: tag pattern must be "npm-v*"')
     if not any(re.match(r"^  workflow_dispatch:\s*$", line) for line in lines):
-        fault(1, "workflow_dispatch trigger is missing")
+        problems.append(f"{name}:1: workflow_dispatch trigger is missing")
+    return problems
 
-    blocks = jobs_of(lines)
-    for job, (first, last) in blocks.items():
+
+def job_faults(name: str, lines: list[str]) -> list[str]:
+    """Each npm publish without --dry-run must sit in a tag-only job with environment npm."""
+    problems = []
+    for job, (first, last) in jobs_of(lines).items():
         body = lines[first - 1:last]
         condition = ""
         for line in body:
             match = re.match(r"^    if:\s*(.*)$", line)
             if match:
                 condition = match.group(1)
+        has_environment = any(re.match(r"^    environment:\s*npm\s*$", b) for b in body)
         for offset, line in enumerate(body, start=first):
-            if "npm publish" in line and "--dry-run" not in line:
-                if TAG_CONDITION not in condition:
-                    fault(offset, f"npm publish without --dry-run in job {job} can run on "
-                                  "workflow_dispatch; the job needs if: " + TAG_CONDITION)
-                if TAG_PATTERN not in condition:
-                    fault(offset, f"publish in job {job} is not limited to tags npm-v*")
-                if not any(re.match(r"^    environment:\s*npm\s*$", b) for b in body):
-                    fault(offset, f"publish in job {job} has no environment: npm")
+            if "npm publish" not in line or "--dry-run" in line:
+                continue
+            if TAG_CONDITION not in condition:
+                problems.append(f"{name}:{offset}: npm publish without --dry-run in job {job} "
+                                "can run on workflow_dispatch; the job needs if: " + TAG_CONDITION)
+            if TAG_PATTERN not in condition:
+                problems.append(f"{name}:{offset}: publish in job {job} is not limited to tags npm-v*")
+            if not has_environment:
+                problems.append(f"{name}:{offset}: publish in job {job} has no environment: npm")
+    return problems
 
+
+def check_text(name: str, text: str) -> list[str]:
+    """Return one problem message per failed rule; each names the file and line."""
+    lines = text.splitlines()
+    problems = trigger_faults(name, lines) + job_faults(name, lines)
     if not any(VERSION_CHECK in line for line in lines) or not any(
-        'npm-v$version' in line for line in lines
+        "npm-v$version" in line for line in lines
     ):
-        fault(1, "tag/version check is missing: the tag must equal npm-v plus the version "
-                 "of wasm/js/package.json")
-
+        problems.append(f"{name}:1: tag/version check is missing: the tag must equal npm-v "
+                        "plus the version of wasm/js/package.json")
     for number, line in enumerate(lines, start=1):
         if USES.match(line) and not PINNED.match(line.split("uses:", 1)[1].strip()):
-            fault(number, "action is not pinned by a 40-character commit sha with a version comment")
+            problems.append(f"{name}:{number}: action is not pinned by a 40-character "
+                            "commit sha with a version comment")
     return problems
 
 
