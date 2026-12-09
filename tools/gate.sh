@@ -288,6 +288,10 @@ step "GitHub Action pins are 40-hex commit shas, no known-bad pin (standard-libr
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
 
+step "npm workflow: publish only from tag npm-v* in environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
