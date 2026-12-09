@@ -75,7 +75,8 @@ def job_faults(name: str, lines: list[str]) -> list[str]:
                 problems.append(f"{name}:{offset}: npm publish without --dry-run in job {job} "
                                 "can run on workflow_dispatch; the job needs if: " + TAG_CONDITION)
             if TAG_PATTERN not in condition:
-                problems.append(f"{name}:{offset}: publish in job {job} is not limited to tags npm-v*")
+                problems.append(
+                    f"{name}:{offset}: publish in job {job} is not limited to tags npm-v*")
             if not has_environment:
                 problems.append(f"{name}:{offset}: publish in job {job} has no environment: npm")
     return problems
@@ -133,7 +134,7 @@ jobs:
 
 
 def self_test() -> int:
-    """Run the good file and one changed file per failure; 0 when every case gives the expected result."""
+    """Run the good file and one changed file per failure; 0 when each case gives its expected result."""
     dry_run = "npm publish --dry-run --access public"
     cases = [
         ("good file", GOOD, None),
