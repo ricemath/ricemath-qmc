@@ -45,23 +45,35 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Rust fixture records, fresh records and the C library of the ctypes layer
+      - name: Rust fixture records and fresh records
         shell: bash
         env:
           RICEMATH_QMC_FRESH_RESULTS: ${{ github.workspace }}/target/fresh-binding-results.tsv
         run: |
           rustup toolchain install stable --profile minimal
-          mkdir -p target/wasm python/pyrmathqmc/_lib
+          mkdir -p target/wasm
           cargo run --locked --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
           cargo test --locked --workspace
+      # On Linux the C library is built inside the manylinux container (before-script-linux below), so that
+      # it links against the same old glibc as the pyo3 module.
+      - name: C library of the ctypes layer (macOS and Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
           cargo build --release --locked -p ricemath-qmc-capi
+          mkdir -p python/pyrmathqmc/_lib
           cp "target/release/${{ matrix.library }}" python/pyrmathqmc/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
           target: ${{ matrix.target }}
           args: --release --locked --out ../wheelhouse
-          manylinux: "off"
+          manylinux: auto
+          before-script-linux: |
+            set -e
+            cargo build --manifest-path ../Cargo.toml --release --locked -p ricemath-qmc-capi
+            mkdir -p pyrmathqmc/_lib
+            cp "../target/release/${{ matrix.library }}" pyrmathqmc/_lib/
       - name: Install the wheel in a fresh virtual environment and replay through the pyo3 module
         shell: bash
         run: |
@@ -123,6 +135,6 @@ jobs:
             esac
           done
       - name: Publish the wheels with PyPI trusted publishing
-        uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
