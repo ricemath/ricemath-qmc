@@ -99,12 +99,12 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D5.10 | yes | Binding follow-up below: gate invokes Python replay for all 43 present functions, including 100 fresh inputs per function/type; two unavailable exports explicitly excluded. |
 | D5.11 | yes | Present: C, wasm/JS, pure Go, cgo, Python ctypes, also Perl. Separate pyo3 and SIMD surfaces absent; not findings. |
 | D5.12 | yes | Binding follow-up below: ten fresh invalid calls per precision through wasm, cgo, Python and Perl; ten direct C invalid calls/type preserve output sentinels and full detail. |
-| D6.1 | no | F2: L checks sections, not citations/precision on every item; weighted_centered_discrepancy_squared doc delegates to another item and lacks its own explicit f32 rule/citation. |
-| D6.2 | no | F2: src/discrepancy_periodic.rs wrapper docs do not explicitly state caller-type arithmetic for f32; module/implementation use T. |
+| D6.1 | yes | Closed (QMC-SVERIF-FIX-R3-1, recheck 3): the doc scan reports 0 gaps and its test passes. Earlier finding: L checks sections, not citations/precision on every item; weighted_centered_discrepancy_squared doc delegates to another item and lacks its own explicit f32 rule/citation. |
+| D6.2 | yes | Closed (QMC-SVERIF-FIX-R3-1, recheck 3): the doc scan reports 0 gaps and its test passes. Earlier finding: src/discrepancy_periodic.rs wrapper docs do not explicitly state caller-type arithmetic for f32; module/implementation use T. |
 | D6.3 | yes | G Rust doctests compile examples, including each of the 46 documented public functions/constructor. |
 | D6.4 | yes | src/sobol.rs and Sobol-family docs identify own directions and untuned high-dimensional quality. |
 | D6.5 | yes | R given_spec_citations_when_compared_with_provenance_then_read_fields_match: every citation of the 33 specs has `read: none`, a locator that is `missing` or ends "source not read", and each cited published work is a PROVENANCE.md row; see "D6.5 evidence". The historical statement that no text was read rests on these records. |
-| D6.6 | no | F2: PLAN.md Later still includes CBC, embedded lattices, interlacing and star discrepancy; implemented specs and public modules expose them. |
+| D6.6 | yes | Closed (QMC-SVERIF-FIX-R3-1, recheck 3): given_plan_later_list_when_read_then_it_names_no_specified_function passes. Earlier finding: PLAN.md Later still includes CBC, embedded lattices, interlacing and star discrepancy; implemented specs and public modules expose them. |
 | D6.7 | yes | Scan found only relative tests/data references and the search pattern quoted in dod.md; these are not machine paths. No actual machine/branch identifiers found in reviewed source/docs/specs. |
 | D7.1 | yes | G check_fixtures reports 11 MANIFEST files match; tests/data headers identify oracle generators, not handwritten reference values. |
 | D7.2 | yes | R given_route_o_entries_when_test_files_read_then_expected_values_come_from_oracle_tables: each of the 21 route O test files reads an oracle table; binding replays use core outputs on purpose (ABI equivalence); see "D7.2 evidence". |
@@ -488,4 +488,18 @@ Finding status:
 
 Grade: the lowest grade of the open findings is B. The follow-up rows are in docs/sverif/followups.md (SVERIF-FIX-R3-1 to R3-5).
 
-SVERIF: B 2026-12-07 301356d5e6d8f8ff698a4db8b446fd10dad90769
+## Recheck 3 (after QMC-SVERIF-FIX-R3-1 to R3-5)
+
+Command: `cargo test --offline --test sverif`. Output: `test result: ok. 45 passed; 0 failed; 0 ignored`.
+No test in tests/sverif.rs has `#[ignore]`, so none was removed. No finding is a numerical defect; no code was changed.
+The SKIPPED statements were tried again with the oracle modules and mpmath: the nine below stay SKIPPED because each is a matrix of
+rejected calls or a 1000-point campaign with no oracle value per row, not because a tool is missing.
+
+Finding status:
+- F2 — **B**, closed. D6.1, D6.2 and D6.6 are yes: the doc scan reports 0 gaps and the PLAN.md Later list names no specified function (both tests pass).
+- F1 — **B**, open. D2.22, D3.1, D3.2, D3.3, D3.9, D3.10, D3.12, D3.13 and D3.14 stay SKIPPED with the reasons in the table. They have no ignored test, because no point failed.
+- F3 and F4 — closed, as before.
+
+Grade: the lowest grade of the open findings is B. The follow-up rows are in docs/sverif/followups.md (SVERIF-FIX-R4-1 and R4-2).
+
+SVERIF: B 2026-12-09 3b779e1bfd5bafb2d02dc5b91247fb484a4066f4
