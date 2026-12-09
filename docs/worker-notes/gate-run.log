@@ -1792,3 +1792,4 @@ Python replay (ctypes): 115494 fixture rows with equal bits (f64 and f32)
 📦 Including files matching "pyrmathqmc/_lib/*"
 📦 Built wheel for abi3 Python ≥ 3.11 to target/wheels/pyrmathqmc-0.1.1-cp311-abi3-linux_x86_64.whl
 wheel library: pyrmathqmc/_lib/libricemath_qmc_capi.so pyo3 module: pyrmathqmc/_native_pyo3.abi3.so pyrmathqmc/_native_pyo3.pyi
+Python replay (pyo3): 115494 fixture rows with equal bits (f64 and f32)
