@@ -269,7 +269,7 @@ exit ${lintStatus}
       });
       assert.ifError(result.error);
       assert.equal(result.status, status, result.stderr);
-      if (status) assert.match(result.stderr, /must be pinned by full commit hash/);
+      if (status) assert.match(result.stderr, /must be pinned by full commit hash|retired macOS runner/);
     });
   }
   test('workflow check: absent folder', (t) => {
