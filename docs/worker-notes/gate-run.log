@@ -1738,3 +1738,18 @@ all doctests ran in 0.94s; merged doctests compilation took 0.91s
 ok  	github.com/ricemath/ricemath-qmc-rust/go	106.220s
 ok  	github.com/ricemath/ricemath-qmc-rust/go/cgo	2.235s
 ?   	github.com/ricemath/ricemath-qmc-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-qmc-rust/go	0.188s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-qmc-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkWeightedL2StarDiscrepancySquaredGo-88     	       1	      3151 ns/op
+BenchmarkWeightedL2StarDiscrepancySquaredCgo-88    	       1	     35793 ns/op
+BenchmarkSobolPointU64Go-88                        	       1	       810.0 ns/op
+BenchmarkSobolPointU64Cgo-88                       	       1	     16970 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-qmc-rust/go/cgo	0.054s
+?   	github.com/ricemath/ricemath-qmc-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
