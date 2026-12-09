@@ -24,6 +24,9 @@ function checkWorkflows(directory) {
       if (/^\s*(?:-\s+)?uses:/.test(line) && !pin.test(line)) {
         throw new Error(`${name}:${index + 1}: workflow action must be pinned by full commit hash with a tag comment`);
       }
+      if (/\bmacos-1[34]\b/.test(line)) {
+        throw new Error(`${name}:${index + 1}: retired macOS runner (macos-13 or macos-14) must not be used; use macos-15-intel or macos-15`);
+      }
     }
   }
 }
@@ -253,6 +256,10 @@ exit ${lintStatus}
     ['unpinned action without list marker', '        uses: actions/checkout@v4', 1],
     ['pin without tag', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683', 1],
     ['no workflows', null, 0],
+    ['retired runner macos-13', '    runs-on: macos-13', 1],
+    ['retired runner macos-14 in matrix', '          - os: macos-14', 1],
+    ['current runner macos-15', '    runs-on: macos-15', 0],
+    ['current runner macos-15-intel', '    runs-on: macos-15-intel', 0],
   ]) {
     test(`workflow check: ${name}`, (t) => {
       const root = temporary(t);
