@@ -169,6 +169,7 @@ See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a binding for WebAssembly and JavaScript (`f64` and `f32`, Node and browsers).
 Status: complete, not yet published.
+Install the JavaScript package with `npm install @ricemath/qmc` (Node 22 or later, ES module).
 See [docs/wasm.md](docs/wasm.md).
 
 ### Go
