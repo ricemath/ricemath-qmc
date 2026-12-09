@@ -25,11 +25,11 @@ The workflow does not set a minimum macOS version.
 The `pyproject.toml` file does not set a minimum glibc version or a minimum macOS version.
 
 A wheel file name has this form: `pyrmathqmc-<version>-cp311-abi3-<platform tag>.whl`.
-For example, the build on Linux x86_64 makes `pyrmathqmc-0.1.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl`.
+For example, the build on Linux x86_64 makes `pyrmathqmc-0.1.1-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl`.
 
 ## What is inside a wheel
 
-A wheel for version 0.1.0 holds these parts:
+A wheel for version 0.1.1 holds these parts:
 
 - The compiled pyo3 module `pyrmathqmc._native_pyo3`.
   On Linux, the file is `pyrmathqmc/_native_pyo3.abi3.so`.
@@ -65,7 +65,7 @@ The workflow keeps each wheel as a workflow artifact named `wheels-<os>-<arch>`.
 
 ## How a version is released
 
-The workflow `wheels.yml` starts on a push of a tag that matches `py-v*`, for example `py-v0.1.0`.
+The workflow `wheels.yml` starts on a push of a tag that matches `py-v*`, for example `py-v0.1.1`.
 A Rust tag `v*` does not start it.
 When you start the workflow by hand (`workflow_dispatch`), it builds and tests the wheels only.
 On a `py-v*` tag, the job `publish` runs after the job `wheels`.
