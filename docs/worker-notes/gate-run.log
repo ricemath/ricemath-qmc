@@ -1755,3 +1755,10 @@ ok  	github.com/ricemath/ricemath-qmc-rust/go/cgo	0.054s
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
 
 == C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117698-7a13caca9cd540b8850d846466b939c4/demand-e972f808a9474611b6bafb6a5bb6f9d8-20261208-231225/work)
+   Compiling ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117698-7a13caca9cd540b8850d846466b939c4/demand-e972f808a9474611b6bafb6a5bb6f9d8-20261208-231225/work/capi)
+   Compiling ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117698-7a13caca9cd540b8850d846466b939c4/demand-e972f808a9474611b6bafb6a5bb6f9d8-20261208-231225/work/wasm)
+    Finished `release` profile [optimized] target(s) in 6.54s
+types check: 3 exports; 46 Functions members
