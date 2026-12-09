@@ -87,7 +87,7 @@ fn replay<T: Float>(data: &str) {
         .unwrap()
         .to_f64()
             * w.first().unwrap().to_f64();
-        let tolerance = 256.0 * T::EPSILON.to_f64() * (1.0 + w.first().unwrap().to_f64());
+        let tolerance = 128.0 * T::EPSILON.to_f64() * (1.0 + w.first().unwrap().to_f64());
         assert!((run(&p, dim, &projected).unwrap().to_f64() - d).abs() <= tolerance);
         rows += 1;
     }

@@ -1238,7 +1238,7 @@ fn given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset
     assert!((plain - weighted).abs() > 1e-6, "{plain} {weighted}");
     let c = centered_discrepancy_squared(&points, 2).unwrap();
     let wc = weighted_centered_discrepancy_squared(&points, 2, &[1.0, 1.0]).unwrap();
-    assert!((c - wc).abs() < 1e-12, "{c} {wc}");
+    assert!((c - wc).abs() <= 16.0 * f64::EPSILON, "{c} {wc}");
 }
 
 #[test]
@@ -1843,7 +1843,7 @@ fn given_spec_validation_entries_when_mapped_then_each_test_file_names_its_funct
 #[test]
 fn given_d7_statements_when_report_read_then_each_has_command_and_output_or_skip_reason() {
     let report = read_report();
-    for id in ["D7.2", "D7.3", "D7.5"] {
+    for id in ["D6.5", "D7.2", "D7.3", "D7.5", "D7.6"] {
         let row = report
             .lines()
             .find(|s| s.starts_with(&format!("| {id} | ")))
@@ -1862,6 +1862,368 @@ fn given_d7_statements_when_report_read_then_each_has_command_and_output_or_skip
         assert!(block.contains("Command: `"), "{id} evidence has no command");
         assert!(block.contains("Output:"), "{id} evidence has no output");
     }
+}
+
+/// Data rows of an oracle table: `(function, k, scale)`, comment lines skipped.
+fn bound_rows(path: &str) -> Vec<(String, f64, f64)> {
+    let text = fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let mut lines = text.lines().filter(|s| !s.starts_with('#'));
+    let head: Vec<&str> = lines.next().unwrap().split('\t').collect();
+    let col = |name: &str| head.iter().position(|h| *h == name).unwrap();
+    let (f, k, s) = (col("function"), col("k"), col("scale"));
+    lines
+        .filter(|s| !s.trim().is_empty())
+        .filter_map(|line| {
+            let c: Vec<&str> = line.split('\t').collect();
+            Some((c[f].to_string(), c[k].parse().ok()?, c[s].parse().ok()?))
+        })
+        .collect()
+}
+
+/// The spec bound of each function with a `k` column: the largest `k` and the largest
+/// `k * eps * scale` (f64) of its rows. Specs state the bound `k * eps * scale` of the row.
+fn spec_bounds() -> std::collections::BTreeMap<String, (f64, f64)> {
+    let mut map = std::collections::BTreeMap::new();
+    for path in [
+        "tests/fixtures/discrepancy.tsv",
+        "tests/data/cbc.tsv",
+        "tests/data/lattice_criterion.tsv",
+        "tests/data/star.tsv",
+        "tests/data/symmetric_unanchored.tsv",
+        "tests/data/weighted_discrepancy.tsv",
+    ] {
+        for (function, k, scale) in bound_rows(path) {
+            let e = map.entry(function).or_insert((0.0_f64, 0.0_f64));
+            e.0 = e.0.max(k);
+            e.1 = e.1.max(k * f64::EPSILON * scale);
+        }
+    }
+    map
+}
+
+/// Literal tolerances of one line: `(text, eps multiple or absolute, value)`.
+fn line_tolerances(line: &str) -> Vec<(String, bool, f64)> {
+    let mut out = Vec::new();
+    let bytes = line.as_bytes();
+    for (at, _) in line.match_indices("e-") {
+        let start = line[..at]
+            .rfind(|c: char| !(c.is_ascii_digit() || c == '.'))
+            .map_or(0, |p| p + 1);
+        let end = at
+            + 2
+            + line[at + 2..]
+                .find(|c: char| !c.is_ascii_digit())
+                .unwrap_or(line.len() - at - 2);
+        let text = &line[start..end];
+        if start < at && end > at + 2 && bytes[start].is_ascii_digit() {
+            out.push((text.to_string(), false, text.parse().unwrap()));
+        }
+    }
+    for (at, _) in line.match_indices("EPSILON") {
+        let before =
+            line[..at].trim_end_matches(|c: char| c.is_alphanumeric() || c == ':' || c == '_');
+        let before = before.trim_end_matches("f64::from(").trim_end();
+        if let Some(rest) = before.strip_suffix('*') {
+            let rest = rest.trim_end();
+            let start = rest
+                .rfind(|c: char| !(c.is_ascii_digit() || c == '.'))
+                .map_or(0, |p| p + 1);
+            if let Ok(c) = rest[start..].parse::<f64>() {
+                out.push((format!("{} * EPSILON", &rest[start..]), true, c));
+            }
+        } else if before.ends_with('<') || before.ends_with("<=") {
+            out.push(("EPSILON".to_string(), true, 1.0));
+        }
+    }
+    out
+}
+
+/// One literal tolerance of a test file: file, enclosing function, literal, checked
+/// function (the strictest spec function named in the enclosing item) and whether it is wider.
+fn tolerance_scan() -> Vec<(String, String, String, String, bool)> {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let bounds = spec_bounds();
+    let mut files: Vec<_> = fs::read_dir(format!("{root}/tests"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "rs"))
+        .collect();
+    files.push(format!("{root}/tests/common/mod.rs").into());
+    files.sort();
+    let item_start = |s: &str| {
+        let t = s.trim_start();
+        t.starts_with("fn ")
+            || t.starts_with("pub fn ")
+            || t.starts_with("pub(crate) fn ")
+            || t.starts_with("macro_rules!")
+    };
+    let mut out = Vec::new();
+    for path in files {
+        let text = fs::read_to_string(&path).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        let file = path.strip_prefix(root).unwrap().display().to_string();
+        let file = file.trim_start_matches('/').to_string();
+        for (i, line) in lines.iter().enumerate() {
+            let t = line.trim_start();
+            let compares = t.contains("abs()")
+                || t.contains("<=")
+                || t.contains("< ")
+                || t.contains(">=")
+                || t.contains("let tolerance")
+                || t.contains("let bound");
+            if t.starts_with("//")
+                || !compares
+                || t.contains("k *")
+                || t.contains("k*")
+                || t.contains("line_tolerances(")
+                || t.contains("abs() >")
+            {
+                continue;
+            }
+            let found = line_tolerances(line);
+            if found.is_empty() {
+                continue;
+            }
+            let first = (0..=i).rev().find(|&j| item_start(lines[j])).unwrap_or(0);
+            let last = (i + 1..lines.len())
+                .find(|&j| item_start(lines[j]))
+                .unwrap_or(lines.len());
+            let item = lines[first].trim().split('(').next().unwrap().to_string();
+            let region = lines[first..last].join("\n");
+            let function = bounds
+                .iter()
+                .filter(|(name, _)| {
+                    region.match_indices(name.as_str()).any(|(at, _)| {
+                        !region[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_')
+                    })
+                })
+                .min_by(|a, b| a.1.1.total_cmp(&b.1.1))
+                .map(|(name, b)| (name.clone(), *b));
+            for (literal, is_eps, value) in found {
+                let (name, wider) = match &function {
+                    Some((name, (k, abs))) => {
+                        (name.clone(), if is_eps { value > *k } else { value > *abs })
+                    }
+                    None => ("no spec function".to_string(), false),
+                };
+                out.push((file.clone(), item.clone(), literal, name, wider));
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance_is_a_finding() {
+    let report = read_report();
+    let scan = tolerance_scan();
+    assert!(!scan.is_empty(), "no literal tolerance found");
+    let (mut wider_count, mut absent) = (0, 0);
+    for (file, item, literal, function, wider) in &scan {
+        let verdict = if *wider { "wider" } else { "within" };
+        let line =
+            format!("- tolerance: `{file}` `{item}`: `{literal}` against `{function}`: {verdict}");
+        println!("{line}");
+        wider_count += usize::from(*wider);
+        absent += usize::from(!report.contains(&line));
+    }
+    assert_eq!(
+        absent, 0,
+        "the report does not record {absent} tolerance lines"
+    );
+    let row = report.lines().find(|s| s.starts_with("| D7.3 | ")).unwrap();
+    let expected = if wider_count == 0 {
+        "| D7.3 | yes |"
+    } else {
+        "| D7.3 | no |"
+    };
+    assert!(
+        row.starts_with(expected),
+        "{wider_count} wider literals, but the row is `{row}`"
+    );
+    let count = format!(
+        "tolerance scan: {} literals, {wider_count} wider",
+        scan.len()
+    );
+    assert!(
+        report.contains(&count),
+        "the report does not record `{count}`"
+    );
+}
+
+#[test]
+fn given_tolerance_rules_when_applied_to_samples_then_they_read_the_literals() {
+    let got = line_tolerances("assert!((y - z).abs() <= 64.0 * f64::EPSILON && g < 1e-13);");
+    assert_eq!(got.len(), 2, "{got:?}");
+    assert!(got.iter().any(|(t, eps, _)| *eps && t == "64.0 * EPSILON"));
+    assert!(got.iter().any(|(t, eps, _)| !*eps && t == "1e-13"));
+    assert_eq!(line_tolerances("assert!(d < f64::EPSILON);")[0].2, 1.0);
+    assert_eq!(
+        line_tolerances("let x = 1.0 - f64::EPSILON / 2.0;"),
+        Vec::new()
+    );
+}
+
+#[test]
+fn given_spec_citations_when_compared_with_provenance_then_read_fields_match() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let provenance = fs::read_to_string(format!("{root}/PROVENANCE.md")).unwrap();
+    let mut specs: Vec<_> = fs::read_dir(format!("{root}/spec"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "yaml"))
+        .collect();
+    specs.sort();
+    let (mut citations, mut works) = (0, 0);
+    for path in &specs {
+        let text = fs::read_to_string(path).unwrap();
+        let block = text
+            .split("citations:")
+            .nth(1)
+            .expect("spec without citations");
+        let block = block.split("\nvalidation:").next().unwrap();
+        for entry in block.split("- source:").skip(1) {
+            citations += 1;
+            let field = |key: &str| {
+                entry
+                    .lines()
+                    .find_map(|s| s.trim().strip_prefix(key))
+                    .map_or_else(
+                        || panic!("{}: citation without {key}", path.display()),
+                        |s| s.trim().trim_matches('"').to_string(),
+                    )
+            };
+            let source = entry
+                .lines()
+                .next()
+                .unwrap()
+                .trim()
+                .trim_matches('"')
+                .to_string();
+            let (locator, read) = (field("locator:"), field("read:"));
+            assert_eq!(read, "none", "{}: {source}: read is {read}", path.display());
+            assert!(
+                locator == "missing" || locator.ends_with("source not read"),
+                "{}: {source}: locator `{locator}` names text that read: none did not read",
+                path.display()
+            );
+            for (at, _) in source.match_indices(" (") {
+                let year = &source[at + 2..];
+                if year.len() > 5
+                    && year[..4].bytes().all(|b| b.is_ascii_digit())
+                    && &year[4..5] == ")"
+                {
+                    works += 1;
+                    let author = source[..at].rsplit([' ', ';']).next().unwrap();
+                    let cited = format!("{author} ({})", &year[..4]);
+                    assert!(
+                        provenance.contains(&cited),
+                        "{}: {cited} is not in PROVENANCE.md",
+                        path.display()
+                    );
+                    assert!(
+                        provenance.contains("(`read: none`)"),
+                        "PROVENANCE.md does not mark read: none"
+                    );
+                }
+            }
+            if source.starts_with("scipy") {
+                assert!(provenance.contains("| scipy (`scipy.stats.qmc`) | 1.16.3 |"));
+            }
+        }
+    }
+    let count = format!(
+        "citation check: {} specs, {citations} citations, {works} published works",
+        specs.len()
+    );
+    println!("{count}");
+    assert!(
+        read_report().contains(&count),
+        "the report does not record `{count}`"
+    );
+}
+
+#[test]
+fn given_route_o_entries_when_test_files_read_then_expected_values_come_from_oracle_tables() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let markers = [
+        "Table::read",
+        "replay_",
+        "tests/data",
+        "include_str!",
+        "fixtures/",
+    ];
+    let mut files: Vec<String> = route_test_map()
+        .into_iter()
+        .filter(|(_, route, _, _)| route == "O")
+        .map(|(_, _, file, _)| file)
+        .collect();
+    files.sort();
+    files.dedup();
+    for file in &files {
+        let body = fs::read_to_string(format!("{root}/{file}")).unwrap();
+        let marker = markers.iter().find(|m| body.contains(*m));
+        println!("{file}: {marker:?}");
+        assert!(marker.is_some(), "{file} reads no oracle table for route O");
+    }
+    let count = format!(
+        "route O independence: {} test files read an oracle table",
+        files.len()
+    );
+    println!("{count}");
+    assert!(
+        read_report().contains(&count),
+        "the report does not record `{count}`"
+    );
+}
+
+#[test]
+fn given_mutants_reports_when_counted_then_each_campaign_score_is_recorded() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut files: Vec<_> = fs::read_dir(format!("{root}/docs/mutants"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "md"))
+        .collect();
+    files.sort();
+    let report = read_report();
+    let (mut open, mut missing) = (0, 0);
+    for path in &files {
+        let text = fs::read_to_string(path).unwrap();
+        let first = text.lines().next().unwrap();
+        let n: Vec<u32> = first
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|s| !s.is_empty())
+            .map(|s| s.parse().unwrap())
+            .collect();
+        let (before, killed, equivalent) = (n[0], n[1], n[2]);
+        let unexplained = before - killed - equivalent;
+        open += unexplained;
+        if unexplained > 0 {
+            assert!(
+                text.contains("Not shown by a test"),
+                "{}: live mutant without a reason",
+                path.display()
+            );
+        }
+        let name = path.file_name().unwrap().to_string_lossy();
+        let line = format!(
+            "- mutants: `{name}`: not caught before {before}, killed {killed}, equivalent {equivalent}, live {unexplained}, score {killed}/{}",
+            before - equivalent
+        );
+        println!("{line}");
+        missing += usize::from(!report.contains(&line));
+    }
+    assert_eq!(
+        missing, 0,
+        "the report does not record {missing} campaign lines"
+    );
+    let count = format!("mutants campaigns: {}, live mutants {open}", files.len());
+    println!("{count}");
+    assert!(
+        report.contains(&count),
+        "the report does not record `{count}`"
+    );
 }
 
 /// Compiles `source` as a library against the rlib that this test binary links, with rustc.
@@ -2397,7 +2759,7 @@ fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold(
             let e2: f64 = lattice::lattice_criterion(big_n, &[1], &[w]).unwrap();
             let want = w / f64::from(u32::try_from(big_n * big_n).unwrap());
             assert!(
-                (e2 - want).abs() <= 1e-12 * want.max(1e-3),
+                (e2 - want).abs() <= 1e-15_f64.max(1e-12 * want),
                 "N {big_n} w {w}"
             );
         }

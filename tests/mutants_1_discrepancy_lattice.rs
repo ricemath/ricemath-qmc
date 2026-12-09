@@ -24,7 +24,7 @@ fn star_2d_single_point_y_strict() {
 fn star_2d_open_count_is_divided_by_n() {
     let points = [0.0_f64, 0.0, 0.875, 0.875, 0.875, 0.875];
     let d = star_discrepancy_2d(&points, &mut [0.0; 6]).unwrap();
-    assert!((d - (0.875 - 1.0 / 3.0)).abs() < 1e-12, "got {d}");
+    assert!((d - (0.875 - 1.0 / 3.0)).abs() < 3.5e-15, "got {d}");
 }
 
 /// A dimension equal to the maximum is accepted.
