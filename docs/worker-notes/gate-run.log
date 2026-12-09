@@ -1745,3 +1745,7 @@ ok  	github.com/ricemath/ricemath-qmc-rust/go/cgo	0.051s
    Compiling ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117469-53b35e05a934434ba6d1c40f791d1193/demand-c6d2a14032e7489ea94584901e192ae7-20261208-222605/work/wasm)
     Finished `release` profile [optimized] target(s) in 6.80s
 types check: 3 exports; 46 Functions members
+wasm replay: 115786 fixture rows with equal bits
+wasm replay: 9020 fresh rows with equal bits
+
+== Python: public ctypes replay, existing and fresh native records
