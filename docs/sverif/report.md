@@ -108,7 +108,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D6.7 | yes | Scan found only relative tests/data references and the search pattern quoted in dod.md; these are not machine paths. No actual machine/branch identifiers found in reviewed source/docs/specs. |
 | D7.1 | yes | G check_fixtures reports 11 MANIFEST files match; tests/data headers identify oracle generators, not handwritten reference values. |
 | D7.2 | yes | R given_route_o_entries_when_test_files_read_then_expected_values_come_from_oracle_tables: each of the 21 route O test files reads an oracle table; binding replays use core outputs on purpose (ABI equivalence); see "D7.2 evidence". |
-| D7.3 | no | F4: R given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance_is_a_finding compares 23 literal tolerances with the spec bounds; 6 are wider (route P property tests); see "D7.3 evidence". |
+| D7.3 | yes | R given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance_is_a_finding compares 23 literal tolerances with the spec bounds; none is wider after QMC-SVERIF-FIX-R3-5 narrowed 6 route P literals to the spec bounds, and no narrowed test failed; see "D7.3 evidence". |
 | D7.4 | yes | Literal ignore scan found none in src/tests; new tests contain assertions. No ignored numerical finding tests exist. |
 | D7.5 | yes | R: every spec validation entry (route-to-test map: 99 entries) names an existing test file that names every function of its spec; see "D7.5 evidence". |
 | D7.6 | yes | R given_mutants_reports_when_counted_then_each_campaign_score_is_recorded: score per campaign in "D7.6 evidence"; PLAN.md states no mutation bar; the one live mutant (CBC boundary, 1-discrepancy-lattice.md) is listed with its reason. |
@@ -351,20 +351,20 @@ tests/fixtures/discrepancy.tsv and tests/data (cbc, lattice_criterion, star, sym
 N is above that `k`; an absolute literal is wider when it is above that `k * eps * scale`. A tolerance built from the `k` of a row is the spec form and is not listed.
 When an item names more than one spec function, the strictest bound applies. A literal in an item that names no spec function has no spec bound.
 Command: `cargo test --offline --test sverif given_spec_bounds -- --nocapture`.
-Output: tolerance scan: 23 literals, 6 wider; the list is below; the test passes and fails when the list or the D7.3 verdict changes.
+Output: tolerance scan: 23 literals, 0 wider; the list is below; the test passes and fails when the list or the D7.3 verdict changes.
 
-- tolerance: `tests/cbc_generator.rs` `fn direct_coordinates_and_zero_weights`: `64.0 * EPSILON` against `cbc_generator`: wider
-- tolerance: `tests/cbc_generator.rs` `fn direct_coordinates_and_zero_weights`: `64.0 * EPSILON` against `cbc_generator`: wider
+- tolerance: `tests/cbc_generator.rs` `fn direct_coordinates_and_zero_weights`: `25.0 * EPSILON` against `cbc_generator`: within
+- tolerance: `tests/cbc_generator.rs` `fn direct_coordinates_and_zero_weights`: `25.0 * EPSILON` against `cbc_generator`: within
 - tolerance: `tests/common/mod.rs` `pub`: `1e-6` against `no spec function`: within
-- tolerance: `tests/discrepancy.rs` `fn centered_square_is_unchanged_by_reflecting_coordinate_0`: `1e-13` against `centered_discrepancy_squared`: wider
+- tolerance: `tests/discrepancy.rs` `fn centered_square_is_unchanged_by_reflecting_coordinate_0`: `7.7e-14` against `centered_discrepancy_squared`: within
 - tolerance: `tests/discrepancy.rs` `fn l2_star_square_of_the_eight_midpoints_is_one_over_768`: `1e-15` against `l2_star_discrepancy_squared`: within
 - tolerance: `tests/discrepancy_periodic.rs` `fn wrap_around_is_invariant_under_a_quarter_shift`: `1e-12` against `wrap_around_discrepancy_squared`: within
 - tolerance: `tests/discrepancy_periodic.rs` `fn mixture_is_invariant_under_reflection_of_coordinate_2`: `1e-12` against `mixture_discrepancy_squared`: within
 - tolerance: `tests/discrepancy_periodic.rs` `fn wrap_around_of_one_point_in_dimension_1_is_one_sixth`: `1e-15` against `wrap_around_discrepancy_squared`: within
 - tolerance: `tests/lattice_criterion.rs` `fn cbc_agreement_properties_and_errors`: `2.0 * EPSILON` against `cbc_generator`: within
 - tolerance: `tests/lattice_criterion.rs` `fn cbc_agreement_properties_and_errors`: `8.0 * EPSILON` against `cbc_generator`: within
-- tolerance: `tests/lattice_criterion.rs` `fn cbc_agreement_properties_and_errors`: `64.0 * EPSILON` against `cbc_generator`: wider
-- tolerance: `tests/mutants_1_discrepancy_lattice.rs` `fn star_2d_open_count_is_divided_by_n`: `1e-12` against `star_discrepancy_2d`: wider
+- tolerance: `tests/lattice_criterion.rs` `fn cbc_agreement_properties_and_errors`: `25.0 * EPSILON` against `cbc_generator`: within
+- tolerance: `tests/mutants_1_discrepancy_lattice.rs` `fn star_2d_open_count_is_divided_by_n`: `3.5e-15` against `star_discrepancy_2d`: within
 - tolerance: `tests/mutants_9_discrepancy_float.rs` `fn wrap_around_single_point_sign`: `4.0 * EPSILON` against `wrap_around_discrepancy_squared`: within
 - tolerance: `tests/star_discrepancy.rs` `fn replay<T: Float>`: `EPSILON` against `star_discrepancy_1d`: within
 - tolerance: `tests/star_discrepancy.rs` `fn midpoints_and_single_point`: `1e-15` against `star_discrepancy_1d`: within
@@ -375,11 +375,11 @@ Output: tolerance scan: 23 literals, 6 wider; the list is below; the test passes
 - tolerance: `tests/sverif.rs` `fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold`: `1e-15` against `cbc_generator`: within
 - tolerance: `tests/sverif.rs` `fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold`: `1e-12` against `cbc_generator`: within
 - tolerance: `tests/symmetric_unanchored.rs` `fn single_point<T: Float>`: `16.0 * EPSILON` against `unanchored_discrepancy_squared`: within
-- tolerance: `tests/weighted_discrepancy.rs` `fn replay<T: Float>`: `256.0 * EPSILON` against `l2_star_discrepancy_squared`: wider
+- tolerance: `tests/weighted_discrepancy.rs` `fn replay<T: Float>`: `128.0 * EPSILON` against `l2_star_discrepancy_squared`: within
 
-F4 — **B**, open: the 6 wider literals are in route P property tests of tests/cbc_generator.rs, tests/discrepancy.rs, tests/lattice_criterion.rs,
+F4 — **B**, closed (QMC-SVERIF-FIX-R3-5): the 6 wider literals were in route P property tests of tests/cbc_generator.rs, tests/discrepancy.rs, tests/lattice_criterion.rs,
 tests/mutants_1_discrepancy_lattice.rs and tests/weighted_discrepancy.rs. They are not numerical defects: the route O and X replays use the spec form.
-The fix narrows those literals; the files are outside this row. The own literal of tests/sverif.rs (`1e-12`) is now `16.0 * f64::EPSILON`.
+They are now the spec bounds (25.0 * EPSILON, 7.7e-14, 3.5e-15, 128.0 * EPSILON). No narrowed test failed, so no literal is recorded as a failing finding. No spec bound was weakened. The own literal of tests/sverif.rs (`1e-12`) is now `16.0 * f64::EPSILON`.
 
 ### D7.2 evidence
 
@@ -480,8 +480,8 @@ Finding status:
   D2.22, D3.1 to D3.3, D3.9, D3.10 and D3.12 to D3.14 are named as not generated, with reasons, in the table.
   Still open: the statements marked SKIPPED as "Excluded (QMC-SVERIF-FIX-R2-2)" (other D3.x grids, D4.x property grids),
   Reason: the campaign was not run; no tool is missing.
-  (QMC-SVERIF-FIX-R3-5) The D6.5, D7.2, D7.3 and D7.6 audits were run: D6.5, D7.2 and D7.6 are yes, with evidence above; D7.3 is no (F4).
-- F4 — **B**, open. 6 test tolerances are wider than the spec bound (see "D7.3 evidence"); their files are outside the QMC-SVERIF-FIX-R3-5 paths.
+  (QMC-SVERIF-FIX-R3-5) The D6.5, D7.2, D7.3 and D7.6 audits were run: D6.5, D7.2 and D7.6 are yes, with evidence above; D7.3 is yes (F4 closed).
+- F4 — **B**, closed. The 6 test tolerances were narrowed to the spec bounds; no narrowed test failed (see "D7.3 evidence").
 - F2 — **B**, open. The doc scan names 35 gaps (see "D6 doc scan"); D6.1, D6.2 and D6.6 stay no. The fix edits src/ doc comments and PLAN.md, outside this row.
 - F3 — closed, as in Recheck 1.
 
