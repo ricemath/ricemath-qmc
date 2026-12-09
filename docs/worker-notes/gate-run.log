@@ -1866,3 +1866,11 @@ perl/t/lib/Replay.pm source OK
 perl/t/00-dist.t .... ok
 perl/t/02-part2.t ... ok
 perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=502, 29 wallclock secs ( 0.08 usr  0.02 sys + 28.93 cusr  0.60 csys = 29.63 CPU)
+Result: PASS
+
+GATE GREEN
