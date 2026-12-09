@@ -17,3 +17,4 @@ Then write docs/mutants/capi-11-fraction-value.md and run the gate.
 - 2026-12-09T02:42:41Z launcher: no commit for 60 s; 971 s elapsed. Files changed so far: docs/mutants/capi-11-fraction-value.md, docs/worker-notes/demand-b7fa08cddf8d4e84b3ef56b64afcb006.md.
 - 2026-12-09T02:43:41Z launcher: no commit for 60 s; 1032 s elapsed. Files changed so far: docs/mutants/capi-11-fraction-value.md, docs/worker-notes/demand-b7fa08cddf8d4e84b3ef56b64afcb006.md.
 - 2026-12-09T02:45:43Z launcher: no commit for 60 s; 1153 s elapsed. Files changed so far: docs/mutants/capi-11-fraction-value.md, docs/worker-notes/demand-b7fa08cddf8d4e84b3ef56b64afcb006.md, python/pyrmathqmc/_lib/libricemath_qmc_capi.so.
+- 2026-12-09T02:46:43Z launcher: no commit for 60 s; 1214 s elapsed. Files changed so far: docs/mutants/capi-11-fraction-value.md, docs/worker-notes/demand-b7fa08cddf8d4e84b3ef56b64afcb006.md, python/pyrmathqmc/_lib/libricemath_qmc_capi.so.
