@@ -27,6 +27,11 @@ test("package.json is publishable", () => {
   assert(pkg.homepage?.startsWith(repository), "field \"homepage\" must start with the Cargo.toml repository");
   assert(pkg.bugs?.url?.startsWith(repository), "field \"bugs.url\" must start with the Cargo.toml repository");
   assert(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, "field \"keywords\" must be a non-empty list");
+  const cargoKeywords = cargo.match(/^keywords\s*=\s*\[([^\]]*)\]/m)?.[1].match(/"([^"]+)"/g).map((k) => k.slice(1, -1));
+  assert(cargoKeywords?.length > 0, "Cargo.toml has no keywords field");
+  for (const keyword of [...cargoKeywords, "webassembly", "wasm"]) {
+    assert(pkg.keywords.includes(keyword), `field "keywords" must contain "${keyword}"`);
+  }
   assert.deepEqual([...pkg.files].sort(),
     ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md", "qmc.d.ts", "qmc.js", "qmc.wasm"]);
   assert.deepEqual(pkg.publishConfig, { access: "public" });
