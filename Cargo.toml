@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["qmc", "quasi-monte-carlo", "halton", "sobol", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-qmc-rust"
+repository = "https://github.com/ricemath/ricemath-qmc"
 # The crates.io package: the crate, the tests of its functions and the release files. The
 # left-out tests read documents, tools or spec files that are not in the package
 # (docs/release-checklist-0.1.md, section "crates.io package"); tools/gate.sh checks the list.

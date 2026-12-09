@@ -19,9 +19,14 @@ test("package.json is publishable", () => {
   assert.equal(pkg.private, undefined);
   assert.equal(pkg.name, "@ricemath/qmc");
   const cargo = readFileSync(join(root, "Cargo.toml"), "utf8");
-  assert.equal(pkg.version, cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1]);
-  assert.equal(pkg.repository.url, `git+${cargo.match(/^repository\s*=\s*"([^"]+)"/m)?.[1]}.git`);
-  assert.equal(pkg.repository.directory, "wasm/js");
+  const repository = cargo.match(/^repository\s*=\s*"([^"]+)"/m)?.[1];
+  assert(repository, "Cargo.toml has no repository field");
+  assert.equal(pkg.version, cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1], "field \"version\" differs from Cargo.toml");
+  assert.equal(pkg.repository?.url, `git+${repository}.git`, "field \"repository.url\" must be \"git+\" + Cargo.toml repository + \".git\"");
+  assert.equal(pkg.repository.directory, "wasm/js", "field \"repository.directory\" must be \"wasm/js\"");
+  assert(pkg.homepage?.startsWith(repository), "field \"homepage\" must start with the Cargo.toml repository");
+  assert(pkg.bugs?.url?.startsWith(repository), "field \"bugs.url\" must start with the Cargo.toml repository");
+  assert(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, "field \"keywords\" must be a non-empty list");
   assert.deepEqual([...pkg.files].sort(),
     ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md", "qmc.d.ts", "qmc.js", "qmc.wasm"]);
   assert.deepEqual(pkg.publishConfig, { access: "public" });
@@ -71,4 +76,14 @@ test("npm pack tarball installs offline; load() and load(bytes) give the recorde
   const fromBytes = await api.load(readFileSync(join(installed, "qmc.wasm")));
   assert.equal(call(fromBytes), results, `load(bytes): ${label}`);
   assert.deepEqual(fromBytes.functionNames, packagedModule.functionNames);
+});
+
+test("packed tarball names the repository ricemath-qmc, not ricemath-qmc-rust", { timeout: 60_000 }, (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "qmc-npm-name-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const [packed] = JSON.parse(npm(["pack", "--json", "--dry-run", "--pack-destination", dir], js));
+  for (const { path } of packed.files) {
+    const text = readFileSync(join(js, path), "utf8");
+    assert(!text.includes("ricemath-qmc-rust"), `file "${path}" contains the text "ricemath-qmc-rust"`);
+  }
 });
