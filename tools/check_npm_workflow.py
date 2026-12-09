@@ -134,7 +134,7 @@ jobs:
 
 
 def self_test() -> int:
-    """Run the good file and one changed file per failure; 0 when each case gives its expected result."""
+    """Run the good file and one changed file per failure; 0 when each case passes."""
     dry_run = "npm publish --dry-run --access public"
     cases = [
         ("good file", GOOD, None),
