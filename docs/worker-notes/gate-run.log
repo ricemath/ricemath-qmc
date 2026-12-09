@@ -1753,3 +1753,5 @@ ok  	github.com/ricemath/ricemath-qmc-rust/go/cgo	0.054s
 ?   	github.com/ricemath/ricemath-qmc-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
