@@ -27,7 +27,7 @@ def check_text(name: str, text: str) -> list[str]:
         if "@" not in target:
             continue
         repo, ref = target.rsplit("@", 1)
-        if repo.startswith("./") or repo.startswith("docker://"):
+        if repo.startswith(("./", "docker://")):
             continue
         if repo == "pypa/gh-action-pypi-publish" and ref == BAD_PYPI_PIN:
             problems.append(f"{name}:{number}: pypa/gh-action-pypi-publish pinned to "
