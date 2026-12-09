@@ -1795,3 +1795,37 @@ All checks passed!
    Compiling pyo3 v0.30.1
     Checking once_cell v1.21.4
     Checking ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117469-53b35e05a934434ba6d1c40f791d1193/demand-c6d2a14032e7489ea94584901e192ae7-20261208-222605/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathqmc-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117469-53b35e05a934434ba6d1c40f791d1193/demand-c6d2a14032e7489ea94584901e192ae7-20261208-222605/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.16s
+   Compiling libc v0.2.191
+   Compiling once_cell v1.21.4
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117469-53b35e05a934434ba6d1c40f791d1193/demand-c6d2a14032e7489ea94584901e192ae7-20261208-222605/work)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathqmc-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117469-53b35e05a934434ba6d1c40f791d1193/demand-c6d2a14032e7489ea94584901e192ae7-20261208-222605/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.16s
+............s.                                                           [100%]
+13 passed, 1 skipped in 0.38s
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Qmc/Error.pm syntax OK
+perl/lib/Math/RiceMath/Qmc/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Qmc/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Qmc/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Qmc.pm syntax OK
+perl/lib/Math/RiceMath/Qmc.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
