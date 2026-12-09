@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-qmc"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Quasi-Monte Carlo sampling in Rust: Halton, Hammersley, Sobol sequences, rank-1 lattice rules, Owen scrambling, and squared L2 discrepancies for f32/f64; no_std, no allocation."

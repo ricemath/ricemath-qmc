@@ -134,6 +134,18 @@ for creator in creators:
             ".zenodo.json creator orcid must be empty")
 PY_RELEASE
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I - <<'PY_VERSION'
+from pathlib import Path
+import sys
+import tomllib
+
+crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+if python != crate:
+    sys.exit("version: python/pyproject.toml has " + python + ", Cargo.toml has " + crate)
+PY_VERSION
+
 step "crates.io package: file list and size"
 python3 -I - <<'PY_PACKAGE'
 import os
@@ -347,8 +359,8 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv, pytest' >/dev/
   cp target/release/libricemath_qmc_capi.so python/pyrmathqmc/_lib/
   CARGO_NET_OFFLINE=true maturin build --release --locked --offline --compatibility linux \
     -m python/pyo3/Cargo.toml -o target/wheels || fail "maturin build of the pyrmathqmc wheel"
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.0-cp311-abi3-*.whl' | sort)
-  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.1-cp311-abi3-*.whl' | sort)
+  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
   python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'
 import sys
 import zipfile
