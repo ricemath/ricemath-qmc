@@ -363,3 +363,15 @@ lint standard v1: ok, 0 baseline exceptions
 5849 warnings generated.
 
 == JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117252-8e166b7da1af44ddb993f1fe4d308c85/demand-812412f9e86e42a68eab0806c9c38b43-20261208-220004/work)
+   Compiling ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117252-8e166b7da1af44ddb993f1fe4d308c85/demand-812412f9e86e42a68eab0806c9c38b43-20261208-220004/work/capi)
+   Compiling ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117252-8e166b7da1af44ddb993f1fe4d308c85/demand-812412f9e86e42a68eab0806c9c38b43-20261208-220004/work/wasm)
