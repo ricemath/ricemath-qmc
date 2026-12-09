@@ -421,6 +421,7 @@ else
   cp target/wasm32-unknown-unknown/release/ricemath_qmc_wasm.wasm target/wasm/
   node wasm/tests/check-types.mjs
   node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_qmc_wasm.wasm "$RICEMATH_QMC_FRESH_RESULTS"
+  node --test wasm/tests/readme.mjs
 fi
 
 step "Python: public ctypes replay, existing and fresh native records"

@@ -10,7 +10,20 @@
 | 4 | Types and fixture replay in the gate | done |
 | 5 | Wrapper documentation and example | done |
 
-## Build
+## Install from npm
+
+Use Node 22 or later. Install the package from the npm registry:
+
+```sh
+npm install @ricemath/qmc
+```
+
+The npm page is https://www.npmjs.com/package/@ricemath/qmc.
+The package is an ES module. `load()` with no argument reads the `qmc.wasm` file of the package.
+The source repository is https://github.com/ricemath/ricemath-qmc.
+
+## Build from source
+
 
 The owner installs the Rust target once with `rustup target add wasm32-unknown-unknown`.
 From the repository root, build offline:
@@ -51,7 +64,7 @@ The [example](#example) shows point arrays and handling `QmcError`.
   inserted length prefixes also occupy argument slots. Core dimension and shape limits still apply.
   Malformed calls and excessive lengths throw `QmcError` with status 100 (`bad_call`).
 - A panic traps as a `WebAssembly.RuntimeError`; it is not a `QmcError` status.
-- The package `@ricemath/qmc` is private and is not published. Use the local wrapper and built module.
+- The package `@ricemath/qmc` is on npm (see Install from npm). To use the source tree, use the local wrapper and a built module.
 
 ## Module ABI
 
@@ -147,7 +160,7 @@ Exact fractions return four u64 bit slots: num_lo, num_hi, den_lo, den_hi.
 
 `wasm/js/qmc.js` is an ES module for Node 22 and browsers. It has no import, no `require` and no network
 access, and it computes nothing: every number comes from the module. `wasm/js/qmc.d.ts` holds the
-declarations and `wasm/js/package.json` names the package `@ricemath/qmc` (private).
+declarations and `wasm/js/package.json` names the package `@ricemath/qmc`.
 
 Exports:
 
