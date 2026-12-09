@@ -8,20 +8,24 @@ Its Python tag is `cp311` and its ABI tag is `abi3`.
 
 | Operating system | CPU | Runner | Wheel platform tag |
 |---|---|---|---|
-| Linux | x86_64 | `ubuntu-24.04` | `linux_x86_64` |
-| Linux | aarch64 | `ubuntu-24.04-arm` | `linux_aarch64` |
+| Linux | x86_64 | `ubuntu-24.04` | `manylinux_2_17_x86_64` |
+| Linux | aarch64 | `ubuntu-24.04-arm` | `manylinux_2_17_aarch64` |
 | macOS | x86_64 | `macos-15-intel` | `macosx` |
 | macOS | arm64 | `macos-15` | `macosx` |
 | Windows | amd64 | `windows-2022` | `win_amd64` |
 
-The workflow sets `manylinux: "off"` for the build.
-So a Linux wheel has a plain `linux` platform tag and not a `manylinux` tag.
+The workflow sets `manylinux: auto` for the build.
+So the Linux wheels build in a manylinux container and have a `manylinux` platform tag, which PyPI accepts.
+The table shows the tag for glibc 2.17 (`manylinux2014`), the expected container of `auto` for these CPUs.
+The file name can also hold the alias `manylinux2014_<cpu>`.
+The C library of `capi/` builds in the same container (`before-script-linux`).
+On macOS and Windows, it builds on the runner.
 The workflow builds no `musllinux` wheel.
-The workflow does not set a minimum glibc version or a minimum macOS version.
-The `pyproject.toml` file does not set one either.
+The workflow does not set a minimum macOS version.
+The `pyproject.toml` file does not set a minimum glibc version or a minimum macOS version.
 
 A wheel file name has this form: `pyrmathqmc-<version>-cp311-abi3-<platform tag>.whl`.
-For example, the build on Linux x86_64 makes `pyrmathqmc-0.1.0-cp311-abi3-linux_x86_64.whl`.
+For example, the build on Linux x86_64 makes `pyrmathqmc-0.1.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl`.
 
 ## What is inside a wheel
 
