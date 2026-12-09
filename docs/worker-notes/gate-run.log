@@ -375,3 +375,4 @@ All checks passed!
 == cargo test
    Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117698-7a13caca9cd540b8850d846466b939c4/demand-e972f808a9474611b6bafb6a5bb6f9d8-20261208-231225/work)
    Compiling ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117698-7a13caca9cd540b8850d846466b939c4/demand-e972f808a9474611b6bafb6a5bb6f9d8-20261208-231225/work/capi)
+   Compiling ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117698-7a13caca9cd540b8850d846466b939c4/demand-e972f808a9474611b6bafb6a5bb6f9d8-20261208-231225/work/wasm)
