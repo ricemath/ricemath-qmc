@@ -1,3 +1,4 @@
 Plan: handle the 2 fraction_value `|` to `^` mutants and the copy_text timeout of QMC-CAPI-MUTANTS-11.
 The operands of each `|` have no common bits, so both look equivalent; confirm with cargo-mutants.
 Then write docs/mutants/capi-11-fraction-value.md and run the gate.
+- 2026-12-09T02:28:00Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-b7fa08cddf8d4e84b3ef56b64afcb006.md.
