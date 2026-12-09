@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/qmc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Quasi-Monte Carlo point sets of ricemath-qmc as a WebAssembly module with a JavaScript wrapper",
   "type": "module",
   "main": "qmc.js",
@@ -25,11 +25,24 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-qmc-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-qmc.git",
     "directory": "wasm/js"
   },
   "engines": {
     "node": ">=22"
   },
-  "license": "MIT OR Apache-2.0"
+  "license": "MIT OR Apache-2.0",
+  "homepage": "https://github.com/ricemath/ricemath-qmc/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-qmc/issues"
+  },
+  "keywords": [
+    "qmc",
+    "quasi-monte-carlo",
+    "halton",
+    "sobol",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ]
 }

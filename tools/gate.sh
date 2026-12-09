@@ -48,8 +48,82 @@ def require(condition, message):
         sys.exit("wheels.yml: " + message)
 
 
+def uncommented(text):
+    return re.sub(r"(?m)(^|[ \t])#.*$", r"\1", text)
+
+
+def steps_of(text):
+    return re.split(r"(?m)^      - ", uncommented(text))[1:]
+
+
+def matrix_entries(text):
+    entries = []
+    for block in re.findall(r"(?m)^        include:[ \t]*\n((?:(?:          .*)?\n)+)", uncommented(text)):
+        for item in re.split(r"(?m)^          - ", block)[1:]:
+            pairs = re.findall(r"(?m)^[ \t]*([\w-]+):[ \t]*(.*?)[ \t]*$", item)
+            entries.append({key: value.strip("\"'") for key, value in pairs})
+    return entries
+
+
+def manylinux_faults(text):
+    """One message for each way in which a Linux build has manylinux off."""
+    faults = []
+    entries = matrix_entries(text)
+    for entry in entries:
+        if entry.get("os", "").startswith("ubuntu-") and entry.get("manylinux", "").lower() == "off":
+            faults.append("matrix entry " + entry["os"] + " has manylinux off")
+    runners = [entry.get("os", "") for entry in entries]
+    for matrix in re.findall(r"(?m)^        os:(.*(?:\n          .*)*)", uncommented(text)):
+        runners += re.findall(r"ubuntu-[\w.-]+", matrix)
+    ubuntu = sorted({name for name in runners if name.startswith("ubuntu-")})
+    for step in steps_of(text):
+        off = re.search(r"""(?mi)^[ \t]+manylinux:[ \t]*["']?off["']?[ \t]*$""", step)
+        if "PyO3/maturin-action@" in step and off and ubuntu:
+            faults.append("the maturin step has manylinux off for " + ", ".join(ubuntu))
+    return faults
+
+
+def self_test():
+    good = """jobs:
+  wheels:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+          - os: macos-15
+            arch: arm64
+    steps:
+      - uses: PyO3/maturin-action@0 # v1
+        with:
+          manylinux: auto
+"""
+    named = ["the maturin step has manylinux off for ubuntu-24.04-arm"]
+    require(manylinux_faults(good) == [], "self-test: a correct file must pass")
+    for off in ('"off"', "'off'", "off"):
+        bad = good.replace("manylinux: auto", "manylinux: " + off)
+        require(manylinux_faults(bad) == named, "self-test: literal manylinux off on the maturin step")
+    entry = good.replace("manylinux: auto", "manylinux: ${{ matrix.manylinux }}")
+    bad = entry.replace("arch: aarch64", 'arch: aarch64\n            manylinux: "off"')
+    require(manylinux_faults(bad) == ["matrix entry ubuntu-24.04-arm has manylinux off"],
+            "self-test: manylinux off in an ubuntu matrix entry")
+    mac = entry.replace("arch: arm64", 'arch: arm64\n            manylinux: "off"')
+    require(manylinux_faults(mac) == [], "self-test: manylinux off on macOS only is no fault")
+
+
+self_test()
 text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
 lines = text.splitlines()
+faults = manylinux_faults(text)
+require(not faults, "; ".join(faults))
+maturin = [step for step in steps_of(text) if "PyO3/maturin-action@" in step]
+capi = "--release --locked -p ricemath-qmc-capi"
+require(len(maturin) == 1 and "before-script-linux:" in maturin[0]
+        and capi in maturin[0].split("before-script-linux:", 1)[-1],
+        "before-script-linux of the maturin step must build the C library")
+host = [step for step in steps_of(text) if capi in step and step not in maturin]
+require(host and all(re.search(r"(?m)^        if: runner\.os != 'Linux'\s*$", step) for step in host),
+        "the host build of the C library must run only if runner.os != 'Linux'")
 require(re.search(r'^\s*-\s+"py-v\*"\s*$', text, re.M) is not None, "trigger on tags py-v* is missing")
 require(re.search(r'^\s*-\s+"?v\*"?\s*$', text, re.M) is None, "a v* tag trigger must not remain")
 require(re.search(r"^  workflow_dispatch:\s*$", text, re.M) is not None, "workflow_dispatch is missing")
@@ -134,6 +208,18 @@ for creator in creators:
             ".zenodo.json creator orcid must be empty")
 PY_RELEASE
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I - <<'PY_VERSION'
+from pathlib import Path
+import sys
+import tomllib
+
+crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+if python != crate:
+    sys.exit("version: python/pyproject.toml has " + python + ", Cargo.toml has " + crate)
+PY_VERSION
+
 step "crates.io package: file list and size"
 python3 -I - <<'PY_PACKAGE'
 import os
@@ -197,6 +283,14 @@ PY_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+
+step "GitHub Action pins are 40-hex commit shas, no known-bad pin (standard-library check)"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
+step "npm workflow: publish only from tag npm-v* in environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
@@ -347,8 +441,8 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv, pytest' >/dev/
   cp target/release/libricemath_qmc_capi.so python/pyrmathqmc/_lib/
   CARGO_NET_OFFLINE=true maturin build --release --locked --offline --compatibility linux \
     -m python/pyo3/Cargo.toml -o target/wheels || fail "maturin build of the pyrmathqmc wheel"
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.0-cp311-abi3-*.whl' | sort)
-  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.1-cp311-abi3-*.whl' | sort)
+  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
   python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'
 import sys
 import zipfile
