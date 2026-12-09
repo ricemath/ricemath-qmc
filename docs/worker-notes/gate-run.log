@@ -1727,3 +1727,7 @@ all doctests ran in 1.00s; merged doctests compilation took 0.95s
     Finished `release` profile [optimized] target(s) in 5.09s
 
 == Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
