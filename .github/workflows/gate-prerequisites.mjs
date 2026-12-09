@@ -24,6 +24,9 @@ function checkWorkflows(directory) {
       if (/^\s*(?:-\s+)?uses:/.test(line) && !pin.test(line)) {
         throw new Error(`${name}:${index + 1}: workflow action must be pinned by full commit hash with a tag comment`);
       }
+      if (/\bmacos-1[34]\b/.test(line)) {
+        throw new Error(`${name}:${index + 1}: retired macOS runner (macos-13 or macos-14) must not be used; use macos-15-intel or macos-15`);
+      }
     }
   }
 }
@@ -146,6 +149,27 @@ exit 73`);
     });
   }
 
+  // Given a crate version and a Python version, run the exact version gate step.
+  const versionCases = [['equal versions pass', '1.2.3', 0], ['a different version fails', '1.2.4', 1]];
+  for (const [name, python, status] of versionCases) {
+    test(`version check: ${name}`, (t) => {
+      const root = temporary(t);
+      mkdirSync(join(root, 'python'));
+      writeFileSync(join(root, 'Cargo.toml'), '[package]\nversion = "1.2.3"\n');
+      writeFileSync(join(root, 'python/pyproject.toml'), `[project]\nversion = "${python}"\n`);
+      const source = readFileSync(gate, 'utf8');
+      const marker = 'step "version: python/pyproject.toml equals the root Cargo.toml"\n';
+      assert.ok(source.includes(marker), 'gate must compare the versions');
+      const command = source.split(marker)[1].split('\nstep ')[0];
+      const result = spawnSync('/bin/bash', ['-ec', command], {
+        cwd: root, encoding: 'utf8', timeout: 5000,
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, status, result.stdout + result.stderr);
+      if (status) assert.match(result.stderr, /version: python\/pyproject\.toml has 1\.2\.4/);
+    });
+  }
+
   // Given a stub cargo that prints a file list, run the exact crates.io package gate step.
   let repositoryList;
   function packageList() {
@@ -253,6 +277,10 @@ exit ${lintStatus}
     ['unpinned action without list marker', '        uses: actions/checkout@v4', 1],
     ['pin without tag', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683', 1],
     ['no workflows', null, 0],
+    ['retired runner macos-13', '    runs-on: macos-13', 1],
+    ['retired runner macos-14 in matrix', '          - os: macos-14', 1],
+    ['current runner macos-15', '    runs-on: macos-15', 0],
+    ['current runner macos-15-intel', '    runs-on: macos-15-intel', 0],
   ]) {
     test(`workflow check: ${name}`, (t) => {
       const root = temporary(t);
@@ -262,7 +290,7 @@ exit ${lintStatus}
       });
       assert.ifError(result.error);
       assert.equal(result.status, status, result.stderr);
-      if (status) assert.match(result.stderr, /must be pinned by full commit hash/);
+      if (status) assert.match(result.stderr, /must be pinned by full commit hash|retired macOS runner/);
     });
   }
   test('workflow check: absent folder', (t) => {

@@ -8,14 +8,14 @@ version = "0.1.1"
 
 [[package]]
 name = "ricemath-qmc-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-qmc",
 ]
 
 [[package]]
 name = "ricemath-qmc-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-qmc",
  "ricemath-qmc-capi",

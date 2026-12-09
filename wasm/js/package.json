@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/qmc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Quasi-Monte Carlo point sets of ricemath-qmc as a WebAssembly module with a JavaScript wrapper",
   "type": "module",
   "main": "qmc.js",

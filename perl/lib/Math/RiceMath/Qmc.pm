@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::RiceMath::Qmc::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @functions = map { [ split /[|]/xms, $_ ] } split /\n/xms, <<'FUNCTIONS';
 weighted_l2_star_discrepancy_squared|rm_qmc_weighted_l2_star_discrepancy_squared|points:f[] dim:z weights:f[]|f
