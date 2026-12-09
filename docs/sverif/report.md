@@ -396,9 +396,10 @@ Output: citation check: 33 specs, 65 citations, 16 published works; every citati
 ### D7.6 evidence
 
 Command: `cargo test --offline --test sverif given_mutants_reports -- --nocapture`.
-Output: mutants campaigns: 19, live mutants 1. Score = killed / (not caught before - equivalent):
+Output: mutants campaigns: 20, live mutants 1. Score = killed / (not caught before - equivalent):
 
 - mutants: `1-discrepancy-lattice.md`: not caught before 23, killed 7, equivalent 15, live 1, score 7/8
+- mutants: `10-owen-sobol.md`: not caught before 2, killed 0, equivalent 2, live 0, score 0/0
 - mutants: `2-owen.md`: not caught before 1, killed 0, equivalent 1, live 0, score 0/0
 - mutants: `3-discrepancy-lattice.md`: not caught before 20, killed 7, equivalent 13, live 0, score 7/7
 - mutants: `4-sobol.md`: not caught before 1, killed 0, equivalent 1, live 0, score 0/0
