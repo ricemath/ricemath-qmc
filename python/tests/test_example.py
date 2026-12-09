@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_qmc as q
+import pyrmathqmc as q
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLE = ROOT / "python" / "examples" / "example.py"
@@ -69,8 +69,10 @@ def test_python_doc_has_sections_and_names_every_export() -> None:
     assert doc.index("## Status") < doc.index("## Why ctypes") < doc.index("## Setup")
     assert doc.index("## Setup") < doc.index("## API") < doc.index("## Threads")
     assert doc.index("## Threads") < doc.index("## Equal bits") < doc.index("## Example")
-    assert "not published" in doc
-    assert "no wheel" in doc
+    assert "not published" not in doc
+    assert "## Install" in lines
+    assert "pip install pyrmathqmc" in doc
+    assert "import pyrmathqmc" in doc
     assert "PYTHONPATH=python" in doc
     assert "RICEMATH_QMC_LIB" in doc
     assert "cargo build" in doc
@@ -89,18 +91,18 @@ def test_example_imports_only_the_package_and_sys() -> None:
             modules.update(alias.name.split(".", 1)[0] for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module is not None:
             modules.add(node.module.split(".", 1)[0])
-    assert modules == {"sys", "ricemath_qmc"}
+    assert modules == {"sys", "pyrmathqmc"}
     assert "sys.stdout.write" in source
 
 
 def test_readme_changelog_and_plan_name_python() -> None:
     """README, CHANGELOG and PLAN gain the Python lines in the required places."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    between = readme.split("## JavaScript and WebAssembly", 1)[1].split("## Licence", 1)[0]
-    assert "## Python" in between
-    assert "ctypes" in between
-    assert "not published" in between
-    assert "[docs/python.md](docs/python.md)" in between
+    languages = readme.split("\n## Other languages\n", 1)[1].split("\n## ", 1)[0]
+    section = languages.split("\n### Python\n", 1)[1].split("\n### ", 1)[0]
+    assert "ctypes" in section
+    assert "not yet published" in section
+    assert "[docs/python.md](docs/python.md)" in section
     unreleased = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("## 0.1.0", 1)[0]
     assert "[docs/python.md](docs/python.md)" in unreleased
     rows = (ROOT / "PLAN.md").read_text(encoding="utf-8").split("## Rows", 1)[1]

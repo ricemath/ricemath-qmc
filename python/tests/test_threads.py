@@ -9,7 +9,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import ricemath_qmc as q
+import pyrmathqmc as q
 from test_replay import (
     CALLS,
     Row,

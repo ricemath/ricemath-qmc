@@ -11,7 +11,8 @@ import (
 //
 // Errors: *InvalidInputError named "base" when base < 2.
 func RadicalInverseExact(n uint64, base uint32) (num, den *big.Int, err error) {
-	if err = checkRadicalBase(base); err != nil {
+	err = checkRadicalBase(base)
+	if err != nil {
 		return nil, nil, err
 	}
 	a, b := digitsReversed(n, base)
@@ -31,8 +32,8 @@ func checkRadicalBase(base uint32) error {
 }
 
 // digitsReversed needs base >= 2. Both results are below base*2^64.
-func digitsReversed(n uint64, base uint32) (u128, u128) {
-	num, den := u128{}, u128{0, 1}
+func digitsReversed(n uint64, base uint32) (num, den u128) {
+	num, den = u128{}, u128{0, 1}
 	b := uint64(base)
 	for n > 0 {
 		digit := n % b

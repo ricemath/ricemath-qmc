@@ -3,8 +3,8 @@
 
 import struct
 
+import pyrmathqmc as q
 import pytest
-import ricemath_qmc as q
 
 # Hex bit patterns captured from one direct Rust core run, for both float types independently.
 # These are binding regression expectations, not changes to the generated oracle fixtures.

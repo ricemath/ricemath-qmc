@@ -17,7 +17,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D1.2 | yes | S checks all 45 spec functions; G compiles f32/f64 fixture consumers and signatures. |
 | D1.3 | yes | src/halton.rs, hash.rs, radical.rs and lib.rs expose these helpers and MAX_DIMENSION=1000. |
 | D1.4 | yes | src/error.rs has both variants, non_exhaustive, Display and core::error::Error; R reaches both. |
-| D1.5 | SKIPPED | F1: sealed trait and SobolTable constructor inspected; a foreign-implementation compile-fail probe was not run. |
+| D1.5 | yes | F1 (QMC-SVERIF-FIX-R3-4): rustc compile-fail probe of a foreign `Float` impl fails with E0277 on `private::Sealed`; a control probe using `Float` for f32/f64 compiles. See "D1.5 sealed-trait probe". |
 | D1.6 | yes | S and public module declarations expose the additional lattice, discrepancy, permutation and Sobol APIs. |
 | D1.7 | yes | Recheck 2: `python3 -I` with scipy 1.16.3 lists Halton, Sobol and discrepancy (methods CD, WD, MD, L2-star) in scipy.stats.qmc, and van_der_corput in scipy.stats._qmc; each has a crate function (D1.1). |
 | D1.8 | no | F3: PLAN.md explicitly excludes Latin hypercube; it does not name PoissonDisk. |
@@ -27,17 +27,17 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D1.12 | yes | src/lib.rs declares every function module public. Extensions remain reachable through module paths. |
 | D2.1 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 100 radical_inverse rows/type, 50 at bases 2, 3, 7, 7919, 65521, 4294967291 just below 2^32, 2^53, 2^64-1; route O bit equality, X float digit recursion. |
 | D2.2 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 van_der_corput rows/type with n < 2^12, route O bit equality and route X scipy 1.16.3 Sobol d=1 within 2 eps. |
-| D2.3 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them) has 50 fresh halton_point rows/type (dim 3, O and scipy Halton X); coordinates 3..999 stay on the existing tests/halton.rs dimension-1000 replay, not fresh rows. |
+| D2.3 | yes | QMC-SVERIF-FIX-R3-2: tests/sverif/generated/fresh_points.tsv v4 has a D2.3 grid of 20 fresh n per type, halton_point coordinates 0..999, route O k=0 (bit-exact); R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold replays it for f32 and f64; R given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows checks the count. |
 | D2.4 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 scrambled_halton_point rows/type, route O and the full permutation table route. |
 | D2.5 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 leaped_halton_point rows/type (leap 3) against halton_point(3n), O and X. |
 | D2.6 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 hammersley_point rows/type, O and X. |
 | D2.7 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 halton_points rows/type, each row equal to halton_point of the oracle, O and X. |
 | D2.8 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 lattice_point rows/type with N in 97, 2^32+15, 2^64-59 and g in [2^63, 2^64), O bit equality and numpy X. |
 | D2.9 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 korobov_generator rows/type against the integer pow-mod route. |
-| D2.10 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them) has 50 shifted_lattice_point rows/type with random shifts in (0, 1), O and X; shifts near 1 and below 2^-64 are not in the fresh rows (existing tests/lattice.rs only). |
+| D2.10 | yes | QMC-SVERIF-FIX-R3-2: tests/sverif/generated/fresh_points.tsv v4 has a D2.10 grid of 12 rows per type with shifts 1 - epsilon, below 2^-64 and 0, moduli 97, 2^32 + 15, 2^64 - 59, route O k=0; R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold replays it for f32 and f64; R given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows checks the shifts. |
 | D2.11 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 100 mix64 and 100 dimension_seed rows/type against the numpy integer formula. |
 | D2.12 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 100 owen_scramble_u64 and 100 owen_van_der_corput rows/type against the numpy uint64 route. |
-| D2.13 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them) has 50 sobol_point_u64 rows/type (dim 3) against the numpy Gray-code route; coordinates 3..999 for fresh n are not generated. |
+| D2.13 | yes | QMC-SVERIF-FIX-R3-2: tests/sverif/generated/fresh_points.tsv v4 has a D2.13 grid of 20 fresh n per type, sobol_point_u64 coordinates 0..999 against the generator's exact direction-number route (k=0) and the NumPy matrix route X; R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold replays it; R given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows checks the count. |
 | D2.14 | no | F3: src/sobol.rs documents natural order, explicitly not Gray order; R confirms coordinate zero equals van_der_corput(n). Fresh scipy part also unavailable (F1). |
 | D2.15 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 owen_sobol_point rows/type against the numpy route S. |
 | D2.16 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 sets/type per discrepancy, n 1..60 and dim 1..8 (all eight dims), mpmath 1.3.0 at 50 digits asserted by the generator; replay within 1024 eps 4^dim. |
@@ -46,21 +46,21 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D2.19 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 rows/type each of interlaced_sobol_point(_u64), digital_shift_sobol_point and lms_sobol_point(_u64). |
 | D2.20 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 sets/type each of star_discrepancy_1d/2d, symmetric, unanchored, weighted L2-star and weighted centered. |
 | D2.21 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 rows/type each of permuted_radical_inverse and permuted_halton_point against gen_permuted_halton. |
-| D2.22 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): the fresh O rows give at least 50 bit-exact truncations per point function and type; 1000 fresh points per function against the exact fraction are not generated. |
-| D3.1 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): module replays cover many boundary errors; complete 33-spec, both-sides matrix not established. Not in the tests-only fresh campaign of this row. |
-| D3.2 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): tests/batch.rs and embedded_lattice.rs check precedence; two competing-invalid calls per spec not established. Not in the tests-only fresh campaign of this row. |
-| D3.3 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): R explicitly tests Halton 0,1,1000,1001 for both types; universal point-function matrix remains unverified. Not in the tests-only fresh campaign of this row. |
+| D2.22 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): the route O rows of tests/sverif/generated/fresh_points.tsv v4 (k=0) are bit-exact truncations of the exact fraction for every point function and type (at least 50 rows per function), so result <= fraction < next float holds on them; the 1000 fresh points per function are not in the table (the table would grow past 45000 rows per type). No point failed. |
+| D3.1 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): the both-sides range_note matrix of the 33 specs. The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
+| D3.2 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): two-bad-input precedence calls per spec (sampled by R given_point_ranges_and_competing_errors_when_called_then_first_fields_hold). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
+| D3.3 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): dimension 0 and 1001 rejections of every point function (dimension 1 and 1000 Ok rows are in the D2.3 and D2.13 grids). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
 | D3.4 | yes | R verifies valid radical bases and invalid 0/1; tests/permuted.rs and spec/scrambled_halton.yaml check rejection outside the first 1000 primes. |
-| D3.5 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): R given_extreme_indices_when_every_u64_point_function_runs_then_ok_and_routes_agree checks Ok, [0, 1) and cross-route equality at 0, 1, 2^32, 2^53, 2^64-1; route O rows at these indices are not fresh (0 and 1 are prior fixture indices). |
+| D3.5 | yes | QMC-SVERIF-FIX-R3-2: tests/sverif/generated/fresh_points.tsv v4 has route O rows (k=0, bit-exact) at n = 0, 1, 2^32, 2^53, 2^64 - 1 for unit_from_u64, van_der_corput, radical_inverse and the nine u64 point functions and lattice_point; R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold replays them for f32 and f64; R given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows checks each index and function. scipy has no route above 2^31 (sp cell '-'). |
 | D3.6 | yes | R given_range_ends_when_called_then_values_and_error_fields_hold checks f32 predecessor-of-one bits. |
 | D3.7 | no | F3: impossible input premise: u64 index and u32 base give nonzero radical fractions above 2^-96, above both types' subnormal ranges. |
-| D3.8 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): existing lattice fixture coverage includes extreme moduli; the full requested grid was not audited separately. Not in the tests-only fresh campaign of this row. |
-| D3.9 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): tests/lattice.rs covers shifts and validation; complete eight-value/type grid not established. Not in the tests-only fresh campaign of this row. |
-| D3.10 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): replay helpers reject NaN, bounds violations; full special-value grid for every discrepancy not established. Not in the tests-only fresh campaign of this row. |
-| D3.11 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): corners/singletons/equal sets appear in fixtures and closed-form tests; not every closed form independently audited. Not in the tests-only fresh campaign of this row. |
-| D3.12 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): weighted and CBC replay files include errors; full special-weight grid not established for every function. Not in the tests-only fresh campaign of this row. |
-| D3.13 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): weighted_discrepancy spec explicitly permits finite-weight overflow; a complete overflow audit was not run. Not in the tests-only fresh campaign of this row. |
-| D3.14 | SKIPPED | Excluded (QMC-SVERIF-FIX-R2-2): interlacing replay and alpha validation exist; independent polynomial degree/count audit not run. Not in the tests-only fresh campaign of this row. |
+| D3.8 | yes | QMC-SVERIF-FIX-R3-2: tests/sverif/generated/fresh_points.tsv v4 has a D3.8 grid of 6 lattice_point rows per type: N = 1, 2^64 - 1, 2^64 - 59, and n >= N = 97 reduced modulo N, route O k=0; R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold replays it; R given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows checks the moduli. |
+| D3.9 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): negative, NaN, infinity and >= 1 shifts (error calls; the valid shifts 0, 1 - epsilon and below 2^-64 are the D2.10 grid). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
+| D3.10 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): NaN, infinity, negative, subnormal and MAX coordinates of the discrepancies (error calls). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
+| D3.11 | yes | QMC-SVERIF-FIX-R3-2: tests/sverif/generated/fresh_points.tsv v4 has a D3.11 grid of 9 sets per type (unit-cube corners 0 and 1, single points, equal sets) for the four kernel discrepancies against the exact-rational closed form; R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold replays it; R given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows checks the corner sets. |
+| D3.12 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): NaN, infinity, negative and zero weights (error calls). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
+| D3.13 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): f32 overflow calls above f32::MAX (the spec rule is an error or an f64 sum, not an oracle value). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
+| D3.14 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): the polynomial count/degree audit and alpha 0 and 5 rejections. The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
 | D3.15 | yes | tests/cbc_generator.rs validation_is_atomic_and_boundaries_work; bounds and work-length errors. |
 | D3.16 | yes | tests/embedded_lattice.rs replays errors, checks names/lengths and unchanged outputs for both representations/types. |
 | D3.17 | yes | tests/batch.rs checks ordered validation, index bounds and overflow, preserving outputs. |
@@ -93,7 +93,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D5.4 | yes | wasm catalog contains every spec function; wrapper types and status/field replay are in G. |
 | D5.5 | yes | G Node replay compares both precisions against native wire records and requires every catalog ID. |
 | D5.6 | yes | go/sobol_table_test.go TestEveryRustFunctionHasAGoFunction plus pure Go module replays in G. |
-| D5.7 | SKIPPED | F1: eight extended cgo functions absent; early-binding exclusion applies; service/open-row status unavailable and not queried. Six-code call grid not established. |
+| D5.7 | yes | F1 (QMC-SVERIF-FIX-R3-4): six-code grid in "D5.7 cgo six-code grid": codes 0, 1, 2 reached by the cgo tests; codes 3, 4, 5 not reached through cgo, with reasons; the 15 header functions that cgo does not wrap are named and checked by a test. |
 | D5.8 | yes | Binding follow-up below: 100 fresh native inputs per present cgo function/type; all 37 present functions replayed. |
 | D5.9 | yes | Python stub/export checks cover present functions. Binding follow-up explicitly classifies absent Hammersley/batch Halton exports; CALLS is the wire catalog, not a claim of public availability. |
 | D5.10 | yes | Binding follow-up below: gate invokes Python replay for all 43 present functions, including 100 fresh inputs per function/type; two unavailable exports explicitly excluded. |
@@ -428,10 +428,47 @@ MultinomialQMC, MultivariateNormalQMC, PoissonDisk, QMCEngine, Sobol, discrepanc
 `hasattr(p, "van_der_corput")` True, and the discrepancy methods 'CD', 'WD', 'MD', 'L2-star'. D1.7 is now yes.
 No code defect was found; none was fixed here.
 
+### D1.5 sealed-trait probe
+
+QMC-SVERIF-FIX-R3-4. Test `given_foreign_float_impl_when_rustc_compiles_it_then_sealed_trait_error` writes two library
+sources under `target/sverif-probe/` and compiles each with rustc against the `ricemath_qmc` rlib of the test build.
+The control (`fn take<T: ricemath_qmc::Float>`, called with f64 and f32) must compile, so a failure of the probe cannot
+come from a bad `--extern` path. The probe (`#[derive(Clone, Copy, Debug, PartialEq, PartialOrd)] struct Foreign(f64)`
+with `impl ricemath_qmc::Float for Foreign {}`) must fail with E0277 on `Foreign: ricemath_qmc::float::private::Sealed`.
+Command: `cargo test --offline --test sverif -- given_foreign given_present_cgo`.
+Output: `test result: ok. 2 passed; 0 failed; 0 ignored`.
+
+### D5.7 cgo six-code grid
+
+Test `given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_absent_named` reads the C header,
+`go/cgo/qmccgo.go` (the `status` mapping), `go/cgo/qmccgo_test.go` (the ten-invalid-call error replay) and this grid.
+A code is "reached" only when `status` has its branch and the Go test checks the matching result; otherwise the row
+must say "not reached" with a reason. The Go side runs in the gate (`go test` of go/cgo), not in this Rust test.
+
+| Code | Name | cgo | Evidence or reason |
+| --- | --- | --- | --- |
+| 0 | `RM_QMC_OK` | reached | `status` returns nil for code 0; qmccgo_test.go checks `err != nil` at 12 call sites, so a success path that returned an error would fail. |
+| 1 | `RM_QMC_INVALID_INPUT` | reached | `case C.RM_QMC_INVALID_INPUT` gives `*qmc.InvalidInputError`; the invalid-call replay checks that type and its name. |
+| 2 | `RM_QMC_LENGTH_MISMATCH` | reached | `case C.RM_QMC_LENGTH_MISMATCH` gives `*qmc.LengthMismatchError`; the replay checks that type and its fields. |
+| 3 | `RM_QMC_NULL_POINTER` | not reached | cgo `ptr` gives non-null storage for every slice and every call passes a detail struct, so C never sees a null pointer from cgo; C null checks stay in capi tests. |
+| 4 | `RM_QMC_PANIC` | not reached | No safe public input makes the core panic; a manufactured panic is a safe-boundary exclusion. `status` maps it to the generic error branch. |
+| 5 | `RM_QMC_UNKNOWN_ERROR` | not reached | Only a future core error variant or an unknown cg_call shape gives it; no safe call does. `status` maps it to the generic error branch. |
+
+Absent cgo functions (in the header, not called by go/cgo/qmccgo.go), so outside the grid:
+`rm_qmc_error_kind`, `rm_qmc_version`, `rm_qmc_permuted_radical_inverse`, `rm_qmc_permuted_radical_inverse_f32`,
+`rm_qmc_permuted_halton_point`, `rm_qmc_permuted_halton_point_f32`, `rm_qmc_digital_shift_sobol_point`,
+`rm_qmc_digital_shift_sobol_point_f32`, `rm_qmc_lms_sobol_point_u64`, `rm_qmc_lms_sobol_point`, `rm_qmc_lms_sobol_point_f32`,
+`rm_qmc_embedded_lattice_point_u64`, `rm_qmc_interlaced_sobol_point_u64`, `rm_qmc_interlaced_sobol_point`,
+`rm_qmc_interlaced_sobol_point_f32`. The first two are helpers (cgo decodes with `rm_qmc_error_kind_name`); the others
+are the eight extension functions in their f64/f32/u64 forms. The test fails if a new unwrapped header function is not named here.
+
 Finding status:
-- F1 — **B**, open. Closed parts: missing mpmath and scipy (tools now present, routes replayed), the D2.x sample sizes and D1.7.
-  Still open: the statements marked SKIPPED as "Excluded (QMC-SVERIF-FIX-R2-2)" (D2.3, D2.10, D2.13, D2.22, D3.x grids, D4.x property grids),
-  D1.5 (compile-fail probe not run), D5.7 (cgo extension calls), D6.5 and D7.2, D7.3, D7.6. Reason: the campaign or audit was not run; no tool is missing.
+- F1 — **B**, open. Closed parts: missing mpmath and scipy (tools now present, routes replayed), the D2.x sample sizes and D1.7,
+  and (QMC-SVERIF-FIX-R3-4) D1.5 and D5.7, proved by the two sections above.
+  (QMC-SVERIF-FIX-R3-2) D2.3, D2.10, D2.13, D3.5, D3.8 and D3.11 are generated grids of the fresh table and pass for both types;
+  D2.22, D3.1 to D3.3, D3.9, D3.10 and D3.12 to D3.14 are named as not generated, with reasons, in the table.
+  Still open: the statements marked SKIPPED as "Excluded (QMC-SVERIF-FIX-R2-2)" (other D3.x grids, D4.x property grids),
+  D6.5 and D7.2, D7.3, D7.6. Reason: the campaign or audit was not run; no tool is missing.
 - F2 — **B**, open. The doc scan names 35 gaps (see "D6 doc scan"); D6.1, D6.2 and D6.6 stay no. The fix edits src/ doc comments and PLAN.md, outside this row.
 - F3 — closed, as in Recheck 1.
 

@@ -148,3 +148,39 @@ contents before publishing.
 - `tools/oracle/README.md`
 - `tools/oracle/gen_fixtures.py`
 - `tools/oracle/oracle.py`
+
+## crates.io package
+
+The `include` list of `Cargo.toml` holds the crate, the tests of its functions and the release
+files. The gate step `crates.io package: file list and size` checks the list of
+`cargo package --list --allow-dirty --offline`. Its output line on this repository:
+
+    crates.io package: 85 files, archive 1965519 bytes
+
+Extra paths of the include list: none. The tests of the crate's functions read data only under
+`tests/` (`tests/data/`, `tests/fixtures/`). Tests left out of the package, because they read
+files that are not in it:
+
+- `tests/doc_examples.rs`: reads `docs/guide/`.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`.
+- `tests/oracle_density.rs`: runs `tools/oracle/gen_fixtures.py`.
+- `tests/sverif.rs`: reads `docs/sverif/` and `spec/`.
+
+Owner steps for trusted publishing, after the first publish by hand (remove `publish = false`
+from `Cargo.toml` for that publish; with it, `cargo publish --dry-run` in `release.yml` fails):
+
+1. crates.io, crate `ricemath-qmc`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-qmc-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository Settings, Environments: add the environment `crates-io` with required
+   reviewers.
+3. Push a tag `v<version>` equal to the version of `Cargo.toml`. The workflow publishes
+   nothing for a version that is already on crates.io.
+
+Proof, run once on 2026-12-07 (not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.88s``
+- The packed crate (`target/package/ricemath-qmc-0.1.0.crate`, extracted to a new temporary
+  folder outside the repository), `cargo test --offline`, last line:
+  `all doctests ran in 0.86s; merged doctests compilation took 0.79s`. Every test passed
+  (12 unit tests, 27 test files, 48 doc tests).

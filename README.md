@@ -1,35 +1,34 @@
 # ricemath-qmc
 
-Quasi-Monte Carlo (QMC) sampling in Rust for engineers and scientists: compute dimensionless low-discrepancy points with van der Corput, Halton, Hammersley, Sobol and rank-1 lattice methods, and measure squared L2 discrepancies.
+This Rust crate calculates quasi-Monte Carlo (QMC) points and point-set discrepancies for engineers and scientists.
+It uses the van der Corput, Halton, Hammersley, Sobol and rank-1 lattice methods.
+It also scrambles points and calculates squared L2 discrepancies.
+All results are dimensionless.
 
-A pure Go port of every function is in `go/` (package `qmc`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-The Perl binding in `perl/` uses FFI::Platypus and the C shared library; see [docs/perl.md](docs/perl.md).
+- `no_std` without the default `std` feature.
+- No dependencies, no allocation and no unsafe code.
+- `f32` and `f64`.
+- Point coordinates have the same bits on every platform.
 
-## What you can compute
+## Install
 
-- [Compute radical inverses and van der Corput sequences](docs/guide/compute-radical-inverse.md), including exact integer fractions.
-- [Generate Halton and Hammersley points](docs/guide/generate-halton-and-hammersley-points.md), including leaped Halton and batches.
-- [Generate Sobol points](docs/guide/generate-sobol-points.md), including fixed-point values and caller-owned cached tables.
-- [Generate rank-1 lattice points](docs/guide/generate-rank-1-lattice-points.md) with Korobov vectors and Cranley–Patterson shifts.
-- [Scramble quasi-Monte Carlo points](docs/guide/scramble-quasi-monte-carlo-points.md) with affine Halton digits or hash-based Owen scrambling.
-- [Compute point-set discrepancy](docs/guide/compute-point-set-discrepancy.md): squared L2-star (Warnock), centered, wrap-around and mixture discrepancies.
-
-Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a task page.
-The function index and input rules below describe the available API.
-
-## Install and generate Halton points
-
-Version 0.1.0 is ready for owner publication, as recorded in [PLAN.md](PLAN.md).
-It is not published; `publish = false` remains set. Use a local checkout now:
-
-```toml
-[dependencies]
-ricemath-qmc = { path = "../ricemath-qmc-rust" }
+```sh
+cargo add ricemath-qmc
 ```
 
-After owner publication, the registry dependency line will be `ricemath-qmc = "0.1.0"`.
-The package name uses hyphens; Rust imports use `ricemath_qmc`.
-This quick start writes consecutive Halton points into a caller slice and measures their centered discrepancy:
+Or add this line below `[dependencies]` in `Cargo.toml`:
+
+```toml
+ricemath-qmc = "0.1"
+```
+
+For `no_std`, use `ricemath-qmc = { version = "0.1", default-features = false }`.
+The package name has hyphens. Rust code imports `ricemath_qmc`.
+
+## Example
+
+This example writes consecutive Halton points into your slice.
+Then it calculates their centered discrepancy.
 
 ```rust
 use ricemath_qmc::{Error, centered_discrepancy_squared, halton_points};
@@ -44,16 +43,27 @@ assert_eq!(points.len() / dim, 8);
 Ok::<(), Error>(())
 ```
 
-Run this body in a function returning `Result<(), Error>`.
-It is tested as `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs).
+Put this code in a function that returns `Result<(), Error>`.
+The test `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs) runs it.
 
-## Find a function
+## What you can calculate
 
-Every public function re-exported by [src/lib.rs](src/lib.rs) is listed here.
-All quantities are dimensionless: indices, counts, bases, seeds and generator entries are integers.
-Float coordinates are in `[0, 1)`; fixed-point integers represent their value divided by `2^64`.
-Slice-writing functions return `Result<(), Error>`; their output is the value described below.
-Other fallible functions return `Result<value, Error>`.
+- [Compute radical inverses and van der Corput sequences](docs/guide/compute-radical-inverse.md), including exact integer fractions.
+- [Generate Halton and Hammersley points](docs/guide/generate-halton-and-hammersley-points.md), including leaped Halton and batches.
+- [Generate Sobol points](docs/guide/generate-sobol-points.md), including fixed-point values and caller-owned cached tables.
+- [Generate rank-1 lattice points](docs/guide/generate-rank-1-lattice-points.md) with Korobov vectors and Cranley–Patterson shifts.
+- [Scramble quasi-Monte Carlo points](docs/guide/scramble-quasi-monte-carlo-points.md) with affine Halton digits or hash-based Owen scrambling.
+- [Compute point-set discrepancy](docs/guide/compute-point-set-discrepancy.md): squared L2-star (Warnock), centered, wrap-around and mixture discrepancies.
+
+To select a page, use the [guide index and “Which function do I need?” map](docs/guide/index.md).
+
+## Functions
+
+This table lists each public function that [src/lib.rs](src/lib.rs) re-exports.
+All quantities are dimensionless. Indices, counts, bases, seeds and generator entries are integers.
+Float coordinates are in `[0, 1)`. A fixed-point integer represents its value divided by `2^64`.
+Functions that write a slice return `Result<(), Error>`. The table gives the content of the output.
+Other functions that can fail return `Result<value, Error>`.
 
 | Function | Returns or writes (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -86,21 +96,21 @@ Other fallible functions return `Result<value, Error>`.
 | `wrap_around_discrepancy_squared` | Squared wrap-around L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell periodic discrepancy. |
 | `mixture_discrepancy_squared` | Squared mixture discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Zhou, Fang and Ning mixture discrepancy. |
 
-For cached Sobol functions, construct `ricemath_qmc::sobol_table::SobolTable::<D>::new(dim)`.
-It returns `Result<SobolTable<D>, Error>` and requires `1 <= dim <= min(D, 1000)`.
-The type is public in its module; it is not re-exported at the crate root.
+For the cached Sobol functions, make a table with `ricemath_qmc::sobol_table::SobolTable::<D>::new(dim)`.
+It returns `Result<SobolTable<D>, Error>`. It requires `1 <= dim <= min(D, 1000)`.
+The type is public in its module. The crate root does not re-export it.
 
-Sobol uses this crate's own direction numbers, in natural index order, with van der Corput as coordinate zero.
-The numbers differ from Joe–Kuo direction numbers used by other libraries; high-dimensional quality is not tuned.
-Halton scrambling uses affine permutations of digits, not a uniform choice among all digit permutations.
-See [PLAN.md](PLAN.md) design points Q5, Q7 and Q8 for the exact definitions.
+Sobol uses the direction numbers of this crate, in natural index order. Coordinate zero is van der Corput.
+These numbers differ from the Joe–Kuo direction numbers in other libraries. The quality in high dimensions is not tuned.
+Halton scrambling uses affine permutations of digits. It does not select uniformly from all digit permutations.
+For the exact definitions, see design points Q5, Q7 and Q8 in [PLAN.md](PLAN.md).
 
-## Handle errors and choose float or no_std use
+## Errors and number types
 
-The non-exhaustive root type `Error` implements `Display` and `core::error::Error`.
+The root type `Error` is non-exhaustive. It implements `Display` and `core::error::Error`.
 `Error::InvalidInput { name, reason }` identifies a domain or shape error.
-`Error::LengthMismatch { name, expected, got }` identifies a required slice length mismatch.
-The input checks run before output mutation. See each function's rustdoc for check order.
+`Error::LengthMismatch { name, expected, got }` identifies a slice with the wrong length.
+Each function checks its input before it changes the output. For the order of the checks, see its rustdoc.
 
 | Functions | Rejected input and error |
 |---|---|
@@ -118,28 +128,65 @@ The input checks run before output mutation. See each function's rustdoc for che
 | `sobol_points_with` | `InvalidInput` for `count * dim` overflow or last-index overflow; `LengthMismatch` for output length. Zero count is valid. |
 | All four discrepancy functions | `InvalidInput` for zero dimension, empty/incomplete rows, nonfinite coordinates or coordinates outside `[0, 1]`. |
 
-`mix64`, `dimension_seed`, `owen_scramble_u64`, `owen_van_der_corput`, `van_der_corput` and `unit_from_u64` are infallible.
-Discrepancies accept boundary coordinates including 1, have no point-count or dimension cap, and do work proportional to `n * n * dim`.
+`mix64`, `dimension_seed`, `owen_scramble_u64`, `owen_van_der_corput`, `van_der_corput` and `unit_from_u64` cannot fail.
+Discrepancy functions accept boundary coordinates, which include 1.
+They have no limit on point count or dimension. Their work is proportional to `n * n * dim`.
 
-Float functions use the sealed `Float` trait, implemented only for `f32` and `f64`.
-Choose a typed output slice or a type parameter such as `van_der_corput::<f32>(n)`.
-Point coordinates truncate exact fractions toward zero, so they stay below 1 and have platform-independent bits.
-Discrepancy arithmetic runs in the selected float type and uses tolerances.
-The crate has no dependencies, allocation or unsafe code.
-Disable the default `std` feature for `no_std`: `ricemath-qmc = { path = "../ricemath-qmc-rust", default-features = false }`.
+Float functions use the sealed `Float` trait. Only `f32` and `f64` implement it.
+To select the type, give a typed output slice or a type parameter such as `van_der_corput::<f32>(n)`.
+Point functions truncate exact fractions toward zero. Thus coordinates stay below 1 and have platform-independent bits.
+Discrepancy arithmetic uses the selected float type. Its tests use tolerances.
 
-## Understand accuracy and validation
+## Accuracy and validation
 
-The [validation report](docs/validation-report.json) records 27,980 typed fixture rows for 25 functions, including 64 error cases; 2,404 rows also have route X comparisons.
-Route O uses exact integer fractions for points and mpmath at 50 digits for discrepancies; point and integer rows agree bit for bit.
-Route X uses scipy reference values where methods match, or independent generator calculations for this crate's rules; route P checks mathematical properties in Rust tests ([PLAN.md](PLAN.md)).
-Discrepancy `worst` values measure error in units of `epsilon * scale`; they describe these fixtures, not an accuracy bound for arbitrary inputs.
-The three cached Sobol functions have separate checks in [tests/sobol_table.rs](tests/sobol_table.rs) and no separate report measurements; route P has no count in the report.
+The [validation report](docs/validation-report.json) records 27,980 typed fixture rows for 25 functions.
+These rows include 64 error cases. Also, 2,404 rows have route X comparisons.
+Route O uses exact integer fractions for points and mpmath at 50 digits for discrepancies.
+Point and integer rows agree bit for bit.
+Route X uses scipy reference values where the methods match.
+For the rules of this crate, route X uses independent generator calculations.
+Route P checks mathematical properties in Rust tests ([PLAN.md](PLAN.md)).
+Discrepancy `worst` values give the error in units of `epsilon * scale`.
+They describe these fixtures only. They are not an accuracy bound for other inputs.
+[tests/sobol_table.rs](tests/sobol_table.rs) checks the three cached Sobol functions separately.
+The report has no separate measurements for them and no count for route P.
+
+## Other languages
+
+### Python
+
+The repository of this crate also contains a binding over the C library for Python (`python/pyrmathqmc`, ctypes, PyPI name `pyrmathqmc`, platform wheels).
+Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a binding for C (`capi/`: static, shared and `no_std` static libraries, Rust result bits, `unsafe` only at the boundary).
+Status: complete, not yet published.
+See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding for WebAssembly and JavaScript (`f64` and `f32`, Node and browsers).
+Status: complete, not yet published.
+See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (`go/`, package `qmc`, standard library only, `float32` and `float64`).
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`perl/`, FFI::Platypus).
+Status: complete, not yet published.
+See [docs/perl.md](docs/perl.md).
 
 ## Citations and licence
 
-The [specifications](spec/) record `read: none` for all citations: no source text was read for the definitions.
-The literature locators are recorded as `missing`; no page or equation locator is claimed here.
+The [specifications](spec/) record `read: none` for all citations. No source text was read for the definitions.
+The literature locators are `missing`. This page claims no page or equation locator.
 
 - Radical inverse and point sets: van der Corput (1935), Halton (1960), Hammersley (1960); leaped Halton: Kocis and Whiten (1997).
 - Lattice rules: Korobov (1959), Hlawka (1962), Sloan and Joe (1994); shifts: Cranley and Patterson (1976).
@@ -148,24 +195,6 @@ The literature locators are recorded as `missing`; no page or equation locator i
 - SplitMix64 output step: Steele, Lea and Flood (2014).
 - Validation software: mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3 (BSD-3-Clause each). Scipy citations record `read: none` and reference-value use only; its source was not read. See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
 
-Joe and Kuo direction numbers are not used or read; their licence check is pending.
+Joe and Kuo direction numbers are not used or read. Their licence check is pending.
 
-## C library
-
-The C library `capi/` exposes every function with the bits of the Rust result as static and shared libraries, and as a `no_std` static library.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-It is not published; see [docs/c-api.md](docs/c-api.md).
-
-## JavaScript and WebAssembly
-
-The private JavaScript package wraps the WebAssembly module with f64 and f32 calls for Node and browsers.
-It is not published; see [docs/wasm.md](docs/wasm.md) for building, calling and running the checked example.
-
-## Python
-
-The Python package `python/ricemath_qmc` calls the C library through ctypes.
-It is not published; see [docs/python.md](docs/python.md).
-
-## Licence
-
-Licence: `MIT OR Apache-2.0`, as in [Cargo.toml](Cargo.toml); see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+Licence: `MIT OR Apache-2.0`, as in [Cargo.toml](Cargo.toml). See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).

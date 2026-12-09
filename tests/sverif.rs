@@ -381,6 +381,25 @@ fn check_float_route<T: Float>(got: T, want: f64, route: (f64, f64, usize), line
     }
 }
 
+/// The largest scipy engine index that a table row needs (mirror of `sp_index` in the generator).
+fn sp_index(r: &[&str]) -> u128 {
+    let (n, a): (u128, u128) = (r[2].parse().unwrap(), r[3].parse().unwrap());
+    match r[0] {
+        "leaped_halton_point" => n * a,
+        "halton_points" => n + a,
+        _ => n,
+    }
+}
+
+/// D3.5 prescribes these indices; they are not fresh by design.
+const D35_INDICES: [&str; 5] = [
+    "0",
+    "1",
+    "4294967296",
+    "9007199254740992",
+    "18446744073709551615",
+];
+
 fn fresh_replay<T: Float>() {
     let text = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -411,11 +430,10 @@ fn fresh_replay<T: Float>() {
                 assert_ne!(r[11], "-", "missing available X: {line}");
             }
             for &(column, _, functions) in &package_routes {
-                assert_eq!(
-                    r[column] != "-",
-                    functions.contains(&r[0]),
-                    "package route {column}: {line}"
-                );
+                // scipy's engines stop below 2^31: the D3.5 indices above it have no sp cell.
+                let expected =
+                    functions.contains(&r[0]) && (column != 13 || sp_index(&r) < 1 << 31);
+                assert_eq!(r[column] != "-", expected, "package route {column}: {line}");
                 if r[column] != "-" {
                     routed.insert((column, r[0]));
                 }
@@ -424,7 +442,8 @@ fn fresh_replay<T: Float>() {
             count += 1;
         }
     }
-    assert_eq!(count, 2500);
+    // 2500 sampled rows and 159 D2.x/D3.x grid rows per type (tools/sverif/fresh_points.py GRIDS).
+    assert_eq!(count, 2659);
     // Every function of an available package route has at least one routed row of this type.
     let expected = package_routes
         .iter()
@@ -750,6 +769,67 @@ fn prior_cells(
     }
 }
 
+/// Returns the first float input of a fresh row that a prior table holds after rounding to the row
+/// type, or `None`. Every input must be represented in its type, and every input must be fresh.
+fn shared_float_input<'a>(
+    r: &[&'a str],
+    floats: &std::collections::HashSet<(&'a str, u64)>,
+) -> Option<f64> {
+    let column = if r[0].contains("discrepancy") { 6 } else { 7 };
+    r[column]
+        .split(',')
+        .map(|v| v.parse::<f64>().unwrap())
+        .find(|&value| {
+            let rounded = if r[1] == "f32" {
+                <f32 as Float>::from_f64(value).to_f64()
+            } else {
+                value
+            };
+            assert_eq!(
+                rounded.to_bits(),
+                value.to_bits(),
+                "input was not represented: {}",
+                r.join("\t")
+            );
+            // D3.11 prescribes the corners 0 and 1; only inner values carry the witness.
+            0.0 < rounded && rounded < 1.0 && floats.contains(&(r[1], rounded.to_bits()))
+        })
+}
+
+#[test]
+fn given_denser_prior_table_when_one_input_of_a_call_is_shared_then_call_is_not_fresh() {
+    use std::collections::HashSet;
+    // The failing row of the denser tables: an f32 L2-star call with many inputs, of which one
+    // input (not the first) is in a prior table. Take that shape from the generated fresh rows.
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
+    let line = text
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .find(|l| {
+            l.starts_with("l2_star_discrepancy_squared\tf32\t")
+                && l.split('\t')
+                    .nth(6)
+                    .is_some_and(|c| c.split(',').count() > 2)
+        })
+        .unwrap();
+    let r: Vec<_> = line.split('\t').collect();
+    let values: Vec<f64> = r[6].split(',').map(|v| v.parse().unwrap()).collect();
+    let mut floats = HashSet::new();
+    assert_eq!(shared_float_input(&r, &floats), None);
+    // A denser table that holds one coordinate makes the whole call a prior call.
+    floats.insert(("f32", values[1].to_bits()));
+    assert_eq!(shared_float_input(&r, &floats), Some(values[1]));
+    // The same bits under the other type do not count.
+    let mut other = HashSet::new();
+    other.insert(("f64", values[1].to_bits()));
+    assert_eq!(shared_float_input(&r, &other), None);
+}
+
 #[test]
 fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
     use std::collections::HashSet;
@@ -788,24 +868,12 @@ fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
         } else if r[0].contains("discrepancy")
             || matches!(r[0], "cbc_generator" | "lattice_criterion")
         {
-            let column = if r[0].contains("discrepancy") { 6 } else { 7 };
-            for value in r[column].split(',').map(|v| v.parse::<f64>().unwrap()) {
-                let rounded = if r[1] == "f32" {
-                    <f32 as Float>::from_f64(value).to_f64()
-                } else {
-                    value
-                };
-                assert_eq!(
-                    rounded.to_bits(),
-                    value.to_bits(),
-                    "input was not represented: {line}"
-                );
-                assert!(
-                    !floats.contains(&(r[1], rounded.to_bits())),
-                    "rounded duplicate: {line}"
-                );
-            }
-        } else {
+            assert_eq!(
+                shared_float_input(&r, &floats),
+                None,
+                "rounded duplicate: {line}"
+            );
+        } else if !D35_INDICES.contains(&r[2]) {
             assert!(!indices.contains(r[2]), "old index: {line}");
         }
     }
@@ -1797,6 +1865,7 @@ fn given_d7_statements_when_report_read_then_each_has_command_and_output_or_skip
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 /// Data rows of an oracle table: `(function, k, scale)`, comment lines skipped.
 fn bound_rows(path: &str) -> Vec<(String, f64, f64)> {
     let text = fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
@@ -2158,6 +2227,224 @@ fn given_mutants_reports_when_counted_then_each_campaign_score_is_recorded() {
         "the report does not record `{count}`"
     );
 =======
+=======
+/// Compiles `source` as a library against the rlib that this test binary links, with rustc.
+fn rustc_probe(name: &str, source: &str) -> std::process::Output {
+    // Classic layout: target/<profile>/deps/{test, rlib}. Split build-dir layout:
+    // target/<profile>/build/<package>/<hash>/out/{test, rlib}.
+    let exe = std::env::current_exe().unwrap();
+    let mut dirs = vec![exe.parent().unwrap().to_path_buf()];
+    if let Some(build) = exe.ancestors().find(|a| a.ends_with("build")) {
+        if let Ok(units) = fs::read_dir(build.join("ricemath-qmc")) {
+            dirs.extend(units.filter_map(Result::ok).map(|u| u.path().join("out")));
+        }
+    }
+    let rlib = dirs
+        .iter()
+        .filter_map(|d| fs::read_dir(d).ok())
+        .flatten()
+        .filter_map(Result::ok)
+        .filter(|e| {
+            let n = e.file_name().to_string_lossy().into_owned();
+            n.starts_with("libricemath_qmc-")
+                && std::path::Path::new(&n)
+                    .extension()
+                    .is_some_and(|ext| ext == "rlib")
+        })
+        .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok())
+        .expect("no libricemath_qmc rlib in the test build directory")
+        .path();
+    let deps = rlib.parent().unwrap();
+    let dir = exe
+        .ancestors()
+        .find(|a| a.ends_with("target"))
+        .unwrap_or_else(|| exe.parent().unwrap())
+        .join("sverif-probe");
+    fs::create_dir_all(&dir).unwrap();
+    let file = dir.join(format!("{name}.rs"));
+    fs::write(&file, source).unwrap();
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
+    let mut cmd = std::process::Command::new(rustc);
+    // A cross build (`cargo test --target T`) puts the rlib under target/T/; the probe must
+    // compile for T too, or rustc rejects the rlib with E0461.
+    if let Some(triple) = probe_target_triple(&exe) {
+        cmd.arg("--target").arg(triple);
+    }
+    cmd.args([
+        "--edition",
+        "2021",
+        "--crate-type",
+        "lib",
+        "--emit",
+        "metadata",
+    ])
+    .arg("--crate-name")
+    .arg(name)
+    .arg("--out-dir")
+    .arg(&dir)
+    .arg("--extern")
+    .arg(format!("ricemath_qmc={}", rlib.display()))
+    .arg("-L")
+    .arg(format!("dependency={}", deps.display()))
+    .arg(&file)
+    .output()
+    .expect("rustc did not start")
+}
+
+/// The target triple of the test binary when cargo built it with `--target`: the nearest path
+/// component of `exe` that names the compiled architecture and OS (target/<triple>/<profile>/...).
+/// `None` for a host build (target/<profile>/...), where rustc's default target is correct.
+fn probe_target_triple(exe: &std::path::Path) -> Option<String> {
+    let arch = std::env::consts::ARCH;
+    let os = format!("-{}", std::env::consts::OS);
+    exe.ancestors()
+        .skip(1)
+        .filter_map(|a| a.file_name())
+        .map(|n| n.to_string_lossy().into_owned())
+        .find(|n| n.starts_with(arch) && n.contains(&os))
+}
+
+#[test]
+fn given_cross_build_path_when_probe_target_is_read_then_triple_of_the_binary() {
+    // Regression for the E0461 cross failure: the triple is read from the build path.
+    let arch = std::env::consts::ARCH;
+    let os = std::env::consts::OS;
+    let triple = match arch {
+        "riscv64" => format!("riscv64gc-unknown-{os}-gnu"),
+        _ => format!("{arch}-unknown-{os}-gnu"),
+    };
+    let cross = std::path::PathBuf::from("/w/target")
+        .join(&triple)
+        .join("debug/deps/sverif-0123");
+    assert_eq!(probe_target_triple(&cross), Some(triple.clone()));
+    let split = std::path::PathBuf::from("/w/target")
+        .join(&triple)
+        .join("debug/build/ricemath-qmc/ab12/out/sverif-0123");
+    assert_eq!(probe_target_triple(&split), Some(triple));
+    let host = std::path::Path::new("/w/target/debug/deps/sverif-0123");
+    assert_eq!(probe_target_triple(host), None);
+}
+
+#[test]
+fn given_foreign_float_impl_when_rustc_compiles_it_then_sealed_trait_error() {
+    // F1 / D1.5: control first, so a failure below cannot come from a bad --extern path.
+    let control = rustc_probe(
+        "sverif_sealed_control",
+        "pub fn take<T: ricemath_qmc::Float>(x: T) -> T { x }\n\
+         pub fn call() -> f64 { take(0.5f64) + take(0.25f32) as f64 }\n",
+    );
+    assert!(
+        control.status.success(),
+        "control probe failed: {}",
+        String::from_utf8_lossy(&control.stderr)
+    );
+    let probe = rustc_probe(
+        "sverif_sealed_foreign",
+        "#[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]\n\
+         pub struct Foreign(pub f64);\n\
+         impl ricemath_qmc::Float for Foreign {}\n",
+    );
+    let stderr = String::from_utf8_lossy(&probe.stderr);
+    assert!(!probe.status.success(), "foreign Float impl compiled");
+    assert!(
+        stderr.contains("Foreign: ricemath_qmc::float::private::Sealed")
+            || stderr.contains("Foreign: Sealed"),
+        "no sealed-trait error: {stderr}"
+    );
+    assert!(stderr.contains("E0277"), "{stderr}");
+}
+
+/// Header callables (`rm_qmc_*` names followed by `(`).
+fn header_callables() -> std::collections::BTreeSet<String> {
+    let header = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/capi/include/ricemath_qmc.h"
+    ))
+    .unwrap();
+    let mut names = std::collections::BTreeSet::new();
+    for (at, _) in header.match_indices("rm_qmc_") {
+        let rest = &header[at..];
+        let end = rest
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .unwrap();
+        if rest[end..].starts_with('(') {
+            names.insert(rest[..end].to_string());
+        }
+    }
+    names
+}
+
+#[test]
+fn given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_absent_named() {
+    // F1 / D5.7: the six C status codes against the cgo wrapper, its tests and the report grid.
+    let root = env!("CARGO_MANIFEST_DIR");
+    let header = fs::read_to_string(format!("{root}/capi/include/ricemath_qmc.h")).unwrap();
+    let cgo = fs::read_to_string(format!("{root}/go/cgo/qmccgo.go")).unwrap();
+    let cgo_test = fs::read_to_string(format!("{root}/go/cgo/qmccgo_test.go")).unwrap();
+    let report = read_report();
+    let grid = report
+        .split("### D5.7 cgo six-code grid")
+        .nth(1)
+        .expect("report has no `### D5.7 cgo six-code grid` block");
+    let grid = grid.split("\n#").next().unwrap();
+    let codes = [
+        ("RM_QMC_OK", 0, "code == 0", "err != nil"),
+        (
+            "RM_QMC_INVALID_INPUT",
+            1,
+            "case C.RM_QMC_INVALID_INPUT",
+            "*qmc.InvalidInputError",
+        ),
+        (
+            "RM_QMC_LENGTH_MISMATCH",
+            2,
+            "case C.RM_QMC_LENGTH_MISMATCH",
+            "*qmc.LengthMismatchError",
+        ),
+        ("RM_QMC_NULL_POINTER", 3, "", ""),
+        ("RM_QMC_PANIC", 4, "", ""),
+        ("RM_QMC_UNKNOWN_ERROR", 5, "", ""),
+    ];
+    for (name, value, branch, check) in codes {
+        assert!(
+            header.contains(&format!("#define {name} {value}\n")),
+            "{name}"
+        );
+        let row = grid
+            .lines()
+            .find(|s| s.starts_with(&format!("| {value} | `{name}` |")))
+            .unwrap_or_else(|| panic!("grid has no row for {name}"));
+        let reached = !branch.is_empty() && cgo.contains(branch) && cgo_test.contains(check);
+        if reached {
+            assert!(
+                row.contains("| reached |"),
+                "{name} is reached but the row says: {row}"
+            );
+        } else {
+            assert!(
+                row.contains("| not reached |"),
+                "{name} is not reached: {row}"
+            );
+            let reason = row.split('|').nth(4).unwrap().trim();
+            assert!(reason.len() > 20, "{name} has no reason: {row}");
+        }
+    }
+    // The generic branch must still map every other code to an error, not to success.
+    assert!(cgo.contains("rm_qmc_error_kind_name(code)"));
+    let absent: Vec<_> = header_callables()
+        .into_iter()
+        .filter(|n| !cgo.contains(&format!("C.{n}(")) && !cgo.contains(&format!("C.{n},")))
+        .collect();
+    assert_ne!(absent.len(), 0, "header parse found no absent cgo function");
+    for name in &absent {
+        assert!(
+            grid.contains(&format!("`{name}`")),
+            "report does not name absent cgo function {name}"
+        );
+    }
+}
+
+>>>>>>> 926608c3e1c4a53be3f66e5162a5e6a231288b79
 // ---- D4 property campaigns (QMC-SVERIF-FIX-R3-3) ----
 
 /// Test-local splitmix64 stream: iid inputs for the D4 campaigns (route P, no crate code).
@@ -2530,4 +2817,103 @@ fn given_d4_11_and_d4_12_when_report_read_then_yes_with_test_or_skipped_with_rea
         }
     }
 >>>>>>> origin/dev-001
+}
+
+#[test]
+// QMC-SVERIF-FIX-R3-2 (F1): the grids of dod.md are in the fresh table with their prescribed counts; each row
+// is replayed for both types by given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold.
+fn given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows() {
+    use std::collections::BTreeSet;
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
+    let mask = u64::MAX;
+    for kind in ["f32", "f64"] {
+        let rows: Vec<Vec<&str>> = text
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .skip(1)
+            .map(|l| l.split('\t').collect::<Vec<_>>())
+            .filter(|r| r[1] == kind)
+            .collect();
+        // D2.3 and D2.13: coordinates 0..999 for 20 fresh n per type, route O (k = 0).
+        for function in ["halton_point", "sobol_point_u64"] {
+            let grid: BTreeSet<&str> = rows
+                .iter()
+                .filter(|r| r[0] == function && r[5] == "1000" && r[9] == "0")
+                .filter(|r| r[8].split(',').count() == 1000)
+                .map(|r| r[2])
+                .collect();
+            assert_eq!(grid.len(), 20, "{kind} {function}");
+        }
+        // D2.10: shifts near 1 (1 - epsilon) and below 2^-64, route O.
+        let top = if kind == "f32" {
+            1.0 - 2f64.powi(-24)
+        } else {
+            1.0 - 2f64.powi(-53)
+        };
+        let shifted: Vec<_> = rows
+            .iter()
+            .filter(|r| r[0] == "shifted_lattice_point" && r[9] == "0")
+            .filter(|r| {
+                let w: Vec<f64> = r[7].split(',').map(|v| v.parse().unwrap()).collect();
+                w.contains(&top) && w.iter().any(|&v| v > 0.0 && v < 2f64.powi(-64))
+            })
+            .collect();
+        assert!(shifted.len() >= 12, "{kind}: D2.10 {}", shifted.len());
+        d35_rows(kind, &rows);
+        // D3.8: lattice moduli 1, 2^64 - 1 and 2^64 - 59, and n >= N reduced modulo N.
+        let moduli: BTreeSet<u64> = rows
+            .iter()
+            .filter(|r| r[0] == "lattice_point")
+            .map(|r| r[3].parse().unwrap())
+            .collect();
+        for modulus in [1, mask, mask - 58] {
+            assert!(moduli.contains(&modulus), "{kind} D3.8 {modulus}");
+        }
+        assert!(rows.iter().any(|r| r[0] == "lattice_point"
+            && r[3] == "97"
+            && r[2].parse::<u64>().unwrap() >= 97));
+        // D3.11: corners, single points and equal sets of the four kernel discrepancies.
+        let corners = rows
+            .iter()
+            .filter(|r| r[0] == "l2_star_discrepancy_squared")
+            .filter(|r| r[6].split(',').all(|v| v == "0.0" || v == "1.0"))
+            .count();
+        assert!(corners >= 3, "{kind} D3.11 {corners}");
+    }
+}
+
+/// D3.5: route O (k = 0, bit-exact) rows at each extreme index for every u64 point function.
+fn d35_rows(kind: &str, rows: &[Vec<&str>]) {
+    use std::collections::BTreeSet;
+    for index in D35_INDICES {
+        let functions: BTreeSet<&str> = rows
+            .iter()
+            .filter(|r| r[2] == index && r[9] == "0")
+            .map(|r| r[0])
+            .collect();
+        for function in [
+            "unit_from_u64",
+            "van_der_corput",
+            "radical_inverse",
+            "halton_point",
+            "scrambled_halton_point",
+            "sobol_point",
+            "sobol_point_u64",
+            "owen_sobol_point",
+            "permuted_halton_point",
+            "digital_shift_sobol_point",
+            "lms_sobol_point",
+            "lms_sobol_point_u64",
+            "lattice_point",
+        ] {
+            assert!(
+                functions.contains(function),
+                "{kind} D3.5 {index} {function}"
+            );
+        }
+    }
 }

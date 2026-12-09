@@ -36,6 +36,58 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "wheels.yml: py-v* trigger, publish job with PyPI trusted publishing"
+python3 -I - <<'PY_WHEELS'
+from pathlib import Path
+import re
+import sys
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit("wheels.yml: " + message)
+
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+require(re.search(r'^\s*-\s+"py-v\*"\s*$', text, re.M) is not None, "trigger on tags py-v* is missing")
+require(re.search(r'^\s*-\s+"?v\*"?\s*$', text, re.M) is None, "a v* tag trigger must not remain")
+require(re.search(r"^  workflow_dispatch:\s*$", text, re.M) is not None, "workflow_dispatch is missing")
+jobs = re.split(r"^  (?=[A-Za-z][\w-]*:\s*$)", text.split("\njobs:\n", 1)[1], flags=re.M)
+blocks = {}
+for job in jobs:
+    if not job.strip():
+        continue
+    name = job.split(":", 1)[0].strip()
+    blocks[name] = job
+require("publish" in blocks, "job publish is missing")
+publish = blocks["publish"]
+build = [name for name in blocks if name != "publish"]
+require(build, "no build job")
+needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
+require(needs is not None, "job publish has no needs")
+needed = [item.strip().strip("[]") for item in needs.group(1).split(",")]
+require(all(name in needed for name in build), "job publish must need every build job")
+require("refs/tags/py-v" in publish, "job publish must run only for refs/tags/py-v")
+require(re.search(r"^    runs-on: ubuntu-24\.04\s*$", publish, re.M), "job publish must run on ubuntu-24.04")
+require(re.search(r"^      name: pypi\s*$", publish, re.M)
+        and re.search(r"^      url: https://pypi\.org/p/pyrmathqmc\s*$", publish, re.M),
+        "environment must be pypi with url https://pypi.org/p/pyrmathqmc")
+require(text.count("id-token: write") == 1 and "id-token: write" in publish,
+        "id-token: write must appear only in job publish")
+require("pypa/gh-action-pypi-publish@" in publish, "publish step must use pypa/gh-action-pypi-publish")
+require("packages-dir: dist" in publish, "publish step must set packages-dir: dist")
+require("pattern: wheels-*" in publish and "merge-multiple: true" in publish,
+        "publish must download wheels-* artifacts merged")
+require("pyproject" in publish and "python/pyproject.toml" in publish and "py-v" in publish,
+        "publish must check the version against the tag")
+require("pyrmathqmc-" in publish, "publish must check that dist files start with pyrmathqmc-")
+for number, line in enumerate(lines, 1):
+    if re.match(r"^\s*(?:-\s+)?uses:", line):
+        require(re.search(r"@[0-9a-f]{40} # v\S", line) is not None,
+                "line " + str(number) + " is not pinned to a 40-hex commit with a version comment")
+PY_WHEELS
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -82,6 +134,67 @@ for creator in creators:
             ".zenodo.json creator orcid must be empty")
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit("crates.io package: " + message)
+
+
+# Files at the top of the package; the include list of Cargo.toml must not add others.
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
+    "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra data folders of the include list (none: the packed tests read only tests/).
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+try:
+    listed = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    sys.exit("crates.io package: cargo package --list cannot run: " + str(error))
+require(listed.returncode == 0,
+        "cargo package --list failed (exit " + str(listed.returncode) + "): "
+        + listed.stderr.strip())
+paths = [line.strip() for line in listed.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = (path in ALLOWED or path.startswith(FOLDERS)
+               or any(path == extra or path.startswith(extra.rstrip("/") + "/")
+                      for extra in EXTRA))
+    require(allowed, "path not allowed in the package: " + path)
+for path in REQUIRED:
+    require(path in paths, "required path missing from the package: " + path)
+
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+require(size <= LIMIT, "archive of " + str(size) + " bytes is larger than "
+        + str(LIMIT) + " bytes")
+print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -117,6 +230,12 @@ JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | 
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -216,6 +335,71 @@ fi
 
 step "Python: public ctypes replay, existing and fresh native records"
 PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" python3 python/tests/test_replay.py
+
+step "Python: wheel build (maturin, pyo3 module and ctypes layer), install and replay"
+# The wheel is built offline with maturin from python/pyproject.toml. It holds the compiled pyo3 module
+# pyrmathqmc._native_pyo3 and the ctypes layer with its C library in pyrmathqmc/_lib/.
+if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv, pytest' >/dev/null 2>&1 \
+  && cargo fetch --offline --locked --manifest-path python/pyo3/Cargo.toml >/dev/null 2>&1; then
+  mkdir -p target/wheels python/pyrmathqmc/_lib
+  find target/wheels -maxdepth 1 -name 'pyrmathqmc-*.whl' -delete
+  find python/pyrmathqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete
+  cp target/release/libricemath_qmc_capi.so python/pyrmathqmc/_lib/
+  CARGO_NET_OFFLINE=true maturin build --release --locked --offline --compatibility linux \
+    -m python/pyo3/Cargo.toml -o target/wheels || fail "maturin build of the pyrmathqmc wheel"
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.0-cp311-abi3-*.whl' | sort)
+  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+  python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'
+import sys
+import zipfile
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+lib = [n for n in names if n.startswith("pyrmathqmc/_lib/") and not n.endswith("/")]
+native = [n for n in names if n.startswith("pyrmathqmc/_native_pyo3.")]
+layer = {"pyrmathqmc/__init__.py", "pyrmathqmc/_functions.py", "pyrmathqmc/_native.py", "pyrmathqmc/_native_pyo3.pyi"}
+assert lib, f"{sys.argv[1]} holds no pyrmathqmc/_lib/ file"
+assert native, f"{sys.argv[1]} holds no pyo3 module pyrmathqmc/_native_pyo3"
+assert layer <= set(names), f"{sys.argv[1]} lacks ctypes layer files {layer - set(names)}"
+print("wheel library:", *lib, "pyo3 module:", *native)
+PY_WHEEL
+  rm -rf target/wheel-venv
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    env -u RICEMATH_QMC_LIB -u PYTHONPATH -u RICEMATH_QMC_BACKEND RICEMATH_QMC_EXPECT_BACKEND=pyo3 \
+      RICEMATH_QMC_RESULTS="$OLDPWD/target/wasm/fixture_results.tsv" \
+      "$OLDPWD/target/wheel-venv/bin/python" "$OLDPWD/python/tests/test_replay.py"
+    env -u RICEMATH_QMC_LIB -u PYTHONPATH -u RICEMATH_QMC_BACKEND RICEMATH_QMC_WHEEL_TEST=1 \
+      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --noconftest \
+      --rootdir . "$OLDPWD/python/tests/test_wheel_pyo3.py"
+  ) || fail "pyrmathqmc wheel replay or wheel tests"
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
+step "Python: pyo3 extension pyrmathqmc._native_pyo3 (python/pyo3, outside the root workspace)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/conftest.py python/tests/test_pyo3_api.py python/pyrmathqmc/__init__.py
+ruff format --check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/conftest.py python/tests/test_pyo3_api.py python/pyrmathqmc/__init__.py
+# The gate is offline: the pyo3 crates (pyo3, memoffset, ...) build only when the local cargo cache already
+# holds them. A missing crate in offline mode is a SKIPPED line, as for a missing target or tool; any other
+# resolution error (a bad manifest, a stale Cargo.lock) still fails the gate.
+PYO3_FETCH_LOG=$(cargo fetch --offline --locked --manifest-path python/pyo3/Cargo.toml 2>&1) && PYO3_DEPS=1 || PYO3_DEPS=0
+if [[ $PYO3_DEPS -eq 0 ]]; then
+  printf '%s\n' "$PYO3_FETCH_LOG"
+  grep -q 'offline' <<<"$PYO3_FETCH_LOG" || fail "cargo fetch of python/pyo3 failed (not an offline cache miss)"
+  echo "SKIPPED: the pyo3 crates are not in the offline cargo cache; pyo3 extension clippy, build and tests"
+elif ! cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings; then
+  fail "clippy of python/pyo3"
+elif ! cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml; then
+  fail "build of python/pyo3"
+elif python3 -c 'import pytest' >/dev/null 2>&1; then
+  PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" \
+    python3 -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests python/tests/test_pyo3_api.py python/tests/test_wheel_pyo3.py
+else
+  echo "SKIPPED: pytest is not installed; pyo3 extension tests"
+fi
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 if ! command -v node >/dev/null 2>&1; then
