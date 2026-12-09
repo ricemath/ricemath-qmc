@@ -52,7 +52,7 @@ fn centered_discrepancy_squared_replays_the_fixtures() {
 }
 
 /// Route P: reflecting coordinate 0 of every point of `h64_d5` (`x -> 1 - x`) does not
-/// change the centered L2 square, within `1e-13`.
+/// change the centered L2 square, within `7.7e-14`.
 #[test]
 fn centered_square_is_unchanged_by_reflecting_coordinate_0() {
     let sets = common::point_sets::<f64>();
@@ -64,7 +64,7 @@ fn centered_square_is_unchanged_by_reflecting_coordinate_0() {
     }
     let z = centered_discrepancy_squared(&reflected, *dim).unwrap();
     let gap = (y - z).abs();
-    assert!(gap <= 1e-13, "{y} vs {z}, gap {gap}");
+    assert!(gap <= 7.7e-14, "{y} vs {z}, gap {gap}");
 }
 
 /// Route P: the L2-star square of the 8 midpoints `(2i + 1) / 16` in dimension 1 is
