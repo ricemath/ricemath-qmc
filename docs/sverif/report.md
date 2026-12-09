@@ -108,7 +108,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D6.7 | yes | Scan found only relative tests/data references and the search pattern quoted in dod.md; these are not machine paths. No actual machine/branch identifiers found in reviewed source/docs/specs. |
 | D7.1 | yes | G check_fixtures reports 11 MANIFEST files match; tests/data headers identify oracle generators, not handwritten reference values. |
 | D7.2 | yes | R given_route_o_entries_when_test_files_read_then_expected_values_come_from_oracle_tables: each of the 21 route O test files reads an oracle table; binding replays use core outputs on purpose (ABI equivalence); see "D7.2 evidence". |
-| D7.3 | no | F4: R given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance_is_a_finding compares 18 literal tolerances with the spec bounds; 6 are wider (route P property tests); see "D7.3 evidence". |
+| D7.3 | no | F4: R given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance_is_a_finding compares 23 literal tolerances with the spec bounds; 6 are wider (route P property tests); see "D7.3 evidence". |
 | D7.4 | yes | Literal ignore scan found none in src/tests; new tests contain assertions. No ignored numerical finding tests exist. |
 | D7.5 | yes | R: every spec validation entry (route-to-test map: 99 entries) names an existing test file that names every function of its spec; see "D7.5 evidence". |
 | D7.6 | yes | R given_mutants_reports_when_counted_then_each_campaign_score_is_recorded: score per campaign in "D7.6 evidence"; PLAN.md states no mutation bar; the one live mutant (CBC boundary, 1-discrepancy-lattice.md) is listed with its reason. |
@@ -351,7 +351,7 @@ tests/fixtures/discrepancy.tsv and tests/data (cbc, lattice_criterion, star, sym
 N is above that `k`; an absolute literal is wider when it is above that `k * eps * scale`. A tolerance built from the `k` of a row is the spec form and is not listed.
 When an item names more than one spec function, the strictest bound applies. A literal in an item that names no spec function has no spec bound.
 Command: `cargo test --offline --test sverif given_spec_bounds -- --nocapture`.
-Output: tolerance scan: 18 literals, 6 wider; the list is below; the test passes and fails when the list or the D7.3 verdict changes.
+Output: tolerance scan: 23 literals, 6 wider; the list is below; the test passes and fails when the list or the D7.3 verdict changes.
 
 - tolerance: `tests/cbc_generator.rs` `fn direct_coordinates_and_zero_weights`: `64.0 * EPSILON` against `cbc_generator`: wider
 - tolerance: `tests/cbc_generator.rs` `fn direct_coordinates_and_zero_weights`: `64.0 * EPSILON` against `cbc_generator`: wider
@@ -365,10 +365,15 @@ Output: tolerance scan: 18 literals, 6 wider; the list is below; the test passes
 - tolerance: `tests/lattice_criterion.rs` `fn cbc_agreement_properties_and_errors`: `8.0 * EPSILON` against `cbc_generator`: within
 - tolerance: `tests/lattice_criterion.rs` `fn cbc_agreement_properties_and_errors`: `64.0 * EPSILON` against `cbc_generator`: wider
 - tolerance: `tests/mutants_1_discrepancy_lattice.rs` `fn star_2d_open_count_is_divided_by_n`: `1e-12` against `star_discrepancy_2d`: wider
+- tolerance: `tests/mutants_9_discrepancy_float.rs` `fn wrap_around_single_point_sign`: `4.0 * EPSILON` against `wrap_around_discrepancy_squared`: within
 - tolerance: `tests/star_discrepancy.rs` `fn replay<T: Float>`: `EPSILON` against `star_discrepancy_1d`: within
 - tolerance: `tests/star_discrepancy.rs` `fn midpoints_and_single_point`: `1e-15` against `star_discrepancy_1d`: within
 - tolerance: `tests/star_discrepancy.rs` `fn midpoints_and_single_point`: `EPSILON` against `star_discrepancy_1d`: within
 - tolerance: `tests/sverif.rs` `fn given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset_terms`: `16.0 * EPSILON` against `l2_star_discrepancy_squared`: within
+- tolerance: `tests/sverif.rs` `fn d4_close`: `1e-12` against `no spec function`: within
+- tolerance: `tests/sverif.rs` `fn given_d4_12_random_sets_when_discrepancies_computed_then_no_negative_beyond_bound`: `64.0 * EPSILON` against `l2_star_discrepancy_squared`: within
+- tolerance: `tests/sverif.rs` `fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold`: `1e-15` against `cbc_generator`: within
+- tolerance: `tests/sverif.rs` `fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold`: `1e-12` against `cbc_generator`: within
 - tolerance: `tests/symmetric_unanchored.rs` `fn single_point<T: Float>`: `16.0 * EPSILON` against `unanchored_discrepancy_squared`: within
 - tolerance: `tests/weighted_discrepancy.rs` `fn replay<T: Float>`: `256.0 * EPSILON` against `l2_star_discrepancy_squared`: wider
 
@@ -391,14 +396,19 @@ Output: citation check: 33 specs, 65 citations, 16 published works; every citati
 ### D7.6 evidence
 
 Command: `cargo test --offline --test sverif given_mutants_reports -- --nocapture`.
-Output: mutants campaigns: 14, live mutants 1. Score = killed / (not caught before - equivalent):
+Output: mutants campaigns: 19, live mutants 1. Score = killed / (not caught before - equivalent):
 
 - mutants: `1-discrepancy-lattice.md`: not caught before 23, killed 7, equivalent 15, live 1, score 7/8
 - mutants: `2-owen.md`: not caught before 1, killed 0, equivalent 1, live 0, score 0/0
 - mutants: `3-discrepancy-lattice.md`: not caught before 20, killed 7, equivalent 13, live 0, score 7/7
 - mutants: `4-sobol.md`: not caught before 1, killed 0, equivalent 1, live 0, score 0/0
 - mutants: `5-float-exact.md`: not caught before 12, killed 4, equivalent 8, live 0, score 4/4
+- mutants: `6-discrepancy-float.md`: not caught before 27, killed 3, equivalent 24, live 0, score 3/3
+- mutants: `7-owen-sobol.md`: not caught before 2, killed 0, equivalent 2, live 0, score 0/0
+- mutants: `8-discrepancy-float.md`: not caught before 23, killed 1, equivalent 22, live 0, score 1/1
+- mutants: `9-discrepancy-float.md`: not caught before 24, killed 0, equivalent 24, live 0, score 0/0
 - mutants: `capi-1-fraction-value.md`: not caught before 5, killed 3, equivalent 2, live 0, score 3/3
+- mutants: `capi-10-fraction-value.md`: not caught before 2, killed 0, equivalent 2, live 0, score 0/0
 - mutants: `capi-2-fraction-value.md`: not caught before 2, killed 0, equivalent 2, live 0, score 0/0
 - mutants: `capi-3-fraction-value.md`: not caught before 2, killed 0, equivalent 2, live 0, score 0/0
 - mutants: `capi-4-fraction-value.md`: not caught before 2, killed 0, equivalent 2, live 0, score 0/0
@@ -468,7 +478,9 @@ Finding status:
   (QMC-SVERIF-FIX-R3-2) D2.3, D2.10, D2.13, D3.5, D3.8 and D3.11 are generated grids of the fresh table and pass for both types;
   D2.22, D3.1 to D3.3, D3.9, D3.10 and D3.12 to D3.14 are named as not generated, with reasons, in the table.
   Still open: the statements marked SKIPPED as "Excluded (QMC-SVERIF-FIX-R2-2)" (other D3.x grids, D4.x property grids),
-  D6.5 and D7.2, D7.3, D7.6. Reason: the campaign or audit was not run; no tool is missing.
+  Reason: the campaign was not run; no tool is missing.
+  (QMC-SVERIF-FIX-R3-5) The D6.5, D7.2, D7.3 and D7.6 audits were run: D6.5, D7.2 and D7.6 are yes, with evidence above; D7.3 is no (F4).
+- F4 — **B**, open. 6 test tolerances are wider than the spec bound (see "D7.3 evidence"); their files are outside the QMC-SVERIF-FIX-R3-5 paths.
 - F2 — **B**, open. The doc scan names 35 gaps (see "D6 doc scan"); D6.1, D6.2 and D6.6 stay no. The fix edits src/ doc comments and PLAN.md, outside this row.
 - F3 — closed, as in Recheck 1.
 

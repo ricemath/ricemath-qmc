@@ -2759,7 +2759,7 @@ fn given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold(
             let e2: f64 = lattice::lattice_criterion(big_n, &[1], &[w]).unwrap();
             let want = w / f64::from(u32::try_from(big_n * big_n).unwrap());
             assert!(
-                (e2 - want).abs() <= 1e-12 * want.max(1e-3),
+                (e2 - want).abs() <= 1e-15_f64.max(1e-12 * want),
                 "N {big_n} w {w}"
             );
         }
