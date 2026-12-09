@@ -30,8 +30,11 @@ def check_text(name: str, text: str) -> list[str]:
         if repo.startswith(("./", "docker://")):
             continue
         if repo == "pypa/gh-action-pypi-publish" and ref == BAD_PYPI_PIN:
-            problems.append(f"{name}:{number}: pypa/gh-action-pypi-publish pinned to "
-                            f"{BAD_PYPI_PIN}, which does not exist; use 7245906fb61fa33a13554f9d5fb856fe61758086 (v1.14.3)")
+            problems.append(
+                f"{name}:{number}: pypa/gh-action-pypi-publish pinned to "
+                f"{BAD_PYPI_PIN}, which does not exist; "
+                "use 7245906fb61fa33a13554f9d5fb856fe61758086 (v1.14.3)"
+            )
         elif not SHA.match(ref):
             problems.append(f"{name}:{number}: {repo}@{ref} is not a 40 lowercase hex commit sha")
     return problems
