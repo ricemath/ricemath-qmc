@@ -133,11 +133,12 @@ jobs:
 
 
 def self_test() -> int:
-    """Run the good file and one changed file per failure; return 0 when all give the expected result."""
+    """Run the good file and one changed file per failure; 0 when every case gives the expected result."""
+    dry_run = "npm publish --dry-run --access public"
     cases = [
         ("good file", GOOD, None),
         ("publish without dry-run on dispatch",
-         GOOD.replace("npm publish --dry-run --access public", "npm publish --access public"), "workflow_dispatch"),
+         GOOD.replace(dry_run, "npm publish --access public"), "workflow_dispatch"),
         ("publish job without environment",
          GOOD.replace("    environment: npm\n", ""), "has no environment: npm"),
         ("tag pattern not npm-v*",
@@ -150,10 +151,7 @@ def self_test() -> int:
     failures = 0
     for label, text, expected in cases:
         found = check_text("case.yml", text)
-        if expected is None:
-            ok = not found
-        else:
-            ok = any(expected in problem for problem in found)
+        ok = not found if expected is None else any(expected in problem for problem in found)
         if not ok:
             print("self-test FAILED: " + label + ": " + repr(found))
             failures += 1
