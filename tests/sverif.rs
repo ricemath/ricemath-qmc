@@ -1864,8 +1864,6 @@ fn given_d7_statements_when_report_read_then_each_has_command_and_output_or_skip
     }
 }
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 /// Data rows of an oracle table: `(function, k, scale)`, comment lines skipped.
 fn bound_rows(path: &str) -> Vec<(String, f64, f64)> {
     let text = fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
@@ -2226,8 +2224,8 @@ fn given_mutants_reports_when_counted_then_each_campaign_score_is_recorded() {
         report.contains(&count),
         "the report does not record `{count}`"
     );
-=======
-=======
+}
+
 /// Compiles `source` as a library against the rlib that this test binary links, with rustc.
 fn rustc_probe(name: &str, source: &str) -> std::process::Output {
     // Classic layout: target/<profile>/deps/{test, rlib}. Split build-dir layout:
@@ -2444,7 +2442,6 @@ fn given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_
     }
 }
 
->>>>>>> 926608c3e1c4a53be3f66e5162a5e6a231288b79
 // ---- D4 property campaigns (QMC-SVERIF-FIX-R3-3) ----
 
 /// Test-local splitmix64 stream: iid inputs for the D4 campaigns (route P, no crate code).
@@ -2816,7 +2813,6 @@ fn given_d4_11_and_d4_12_when_report_read_then_yes_with_test_or_skipped_with_rea
             other => panic!("{id}: {other}"),
         }
     }
->>>>>>> origin/dev-001
 }
 
 #[test]
