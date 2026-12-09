@@ -198,8 +198,8 @@ pub fn fraction_of(v: (u128, u128)) -> RmQmcFraction {
 #[must_use]
 pub fn fraction_value(f: &RmQmcFraction) -> (u128, u128) {
     (
-        u128::from(f.num_lo) ^ (u128::from(f.num_hi) << 64),
-        u128::from(f.den_lo) ^ (u128::from(f.den_hi) << 64),
+        u128::from(f.num_lo) | (u128::from(f.num_hi) << 64),
+        u128::from(f.den_lo) | (u128::from(f.den_hi) << 64),
     )
 }
 /// Extract the error kind from a status code.
