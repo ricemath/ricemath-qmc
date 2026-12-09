@@ -1819,3 +1819,46 @@ All checks passed!
    Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117252-8e166b7da1af44ddb993f1fe4d308c85/demand-812412f9e86e42a68eab0806c9c38b43-20261208-220004/work)
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling pyrmathqmc-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117252-8e166b7da1af44ddb993f1fe4d308c85/demand-812412f9e86e42a68eab0806c9c38b43-20261208-220004/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.40s
+............s.                                                           [100%]
+13 passed, 1 skipped in 0.43s
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Qmc/Error.pm syntax OK
+perl/lib/Math/RiceMath/Qmc/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Qmc/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Qmc/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Qmc.pm syntax OK
+perl/lib/Math/RiceMath/Qmc.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Qmc/Error.pm source OK
+perl/lib/Math/RiceMath/Qmc/FFI.pm source OK
+perl/lib/Math/RiceMath/Qmc.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
