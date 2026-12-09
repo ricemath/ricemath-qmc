@@ -375,3 +375,350 @@ All checks passed!
    Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117252-8e166b7da1af44ddb993f1fe4d308c85/demand-812412f9e86e42a68eab0806c9c38b43-20261208-220004/work)
    Compiling ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117252-8e166b7da1af44ddb993f1fe4d308c85/demand-812412f9e86e42a68eab0806c9c38b43-20261208-220004/work/capi)
    Compiling ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117252-8e166b7da1af44ddb993f1fe4d308c85/demand-812412f9e86e42a68eab0806c9c38b43-20261208-220004/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 32s
+     Running unittests src/lib.rs (target/debug/build/ricemath-qmc/604ed98e7394a056/out/ricemath_qmc-604ed98e7394a056)
+
+running 13 tests
+test error::tests::errors_display ... ok
+test exact::tests::truncation_never_rounds_up ... ok
+test float::tests::integer_conversions_round_ties_and_carries ... ok
+test float::tests::narrowing_round_trips_and_rounds_midpoints_to_even ... ok
+test float::tests::rounded_shift_by_64_or_more_rounds_to_nearest_even ... ok
+test hash::tests::mix64_is_not_the_identity_and_depends_on_each_bit ... ok
+test lattice::tests::shifted_numerator_wraps_at_the_modulus ... ok
+test error::tests::out_length_check ... ok
+test exact::tests::subnormal_ratio_truncates_at_the_least_position ... ok
+test tests::version_is_set ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::powers_of_two_are_exact ... ok
+test permuted::uniform_tests::every_digit_position_is_a_bijection ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-qmc/eb583eafc7d80786/out/batch-eb583eafc7d80786)
+
+running 4 tests
+test checks_are_ordered_and_preserve_output ... ok
+test route_p_properties_for_both_types ... ok
+test batch_replays_f64 ... ok
+test batch_replays_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/cbc_generator.rs (target/debug/build/ricemath-qmc/50618f0ec7d49cbe/out/cbc_generator-50618f0ec7d49cbe)
+
+running 4 tests
+test direct_coordinates_and_zero_weights ... ok
+test validation_is_atomic_and_boundaries_work ... ok
+test oracle_f64 ... ok
+test oracle_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.67s
+
+     Running tests/discrepancy.rs (target/debug/build/ricemath-qmc/98b8dfca230c844b/out/discrepancy-98b8dfca230c844b)
+
+running 5 tests
+test dim_zero_and_a_coordinate_above_one_are_invalid ... ok
+test l2_star_square_of_the_eight_midpoints_is_one_over_768 ... ok
+test centered_square_is_unchanged_by_reflecting_coordinate_0 ... ok
+test l2_star_discrepancy_squared_replays_the_fixtures ... ok
+test centered_discrepancy_squared_replays_the_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/discrepancy_periodic.rs (target/debug/build/ricemath-qmc/05a655d652737b21/out/discrepancy_periodic-05a655d652737b21)
+
+running 6 tests
+test dim_zero_and_a_nan_coordinate_are_invalid_input ... ok
+test mixture_is_invariant_under_reflection_of_coordinate_2 ... ok
+test wrap_around_is_invariant_under_a_quarter_shift ... ok
+test wrap_around_of_one_point_in_dimension_1_is_one_sixth ... ok
+test wrap_around_discrepancy_squared_replays_the_fixtures ... ok
+test mixture_discrepancy_squared_replays_the_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-qmc/777b35ddf97406bf/out/doc_examples-777b35ddf97406bf)
+
+running 12 tests
+Halton rows = [0.0, 0.0, 0.5, 0.3333333333333333, 0.25, 0.6666666666666666, 0.75, 0.1111111111111111]; Hammersley = [0.25, 0.5] (dimensionless)
+radical inverse = 3/8 = 0.375 (dimensionless)
+test generate_halton_and_hammersley_points_block_1 ... ok
+test compute_radical_inverse_block_1 ... ok
+Sobol fixed = [6917529027641081856, 6917529027641081856]; coordinates = [0.375, 0.375] (dimensionless)
+test generate_sobol_points_block_1 ... ok
+squared discrepancies: L2-star=0.0162278163580247, centered=0.02419704861111116, wrap-around=0.012683256172840274, mixture=0.023399321630656722
+test compute_point_set_discrepancy_block_1 ... ok
+test guide_index_covers_readme_task_groups_and_questions ... ok
+scrambled Halton = [0.6547428204443363, 0.830595445139821]; Owen Sobol = [0.985793658936732, 0.10785889233633769]; Owen VDC = 0.21839402253971565
+test readme_rust_blocks_match_executable_tests ... ok
+test readme_quick_start_block_1 ... ok
+generator = [1, 3]; lattice = [0.125, 0.375]; shifted = [0.625, 0.625]
+test scramble_quasi_monte_carlo_points_block_1 ... ok
+test guide_rust_blocks_match_executable_tests ... ok
+test generate_rank_1_lattice_points_block_1 ... ok
+test readme_function_index_covers_root_exports ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/embedded_lattice.rs (target/debug/build/ricemath-qmc/d5bf572922a37c57/out/embedded_lattice-d5bf572922a37c57)
+
+running 3 tests
+test embedded_prefixes_period_and_integer_agreement ... ok
+test oracle_f32 ... ok
+test oracle_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-qmc/b72f355825a84177/out/fixtures-b72f355825a84177)
+
+running 3 tests
+test the_hard_cases_have_rows ... ok
+test tolerance_factors_have_their_floor ... ok
+test both_files_of_each_pair_hold_the_plan ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-qmc/f87c234a2c9eecbb/out/fn_docs-f87c234a2c9eecbb)
+
+running 6 tests
+test given_complete_docs_when_linted_then_pass ... ok
+test given_crate_when_linted_then_all_public_functions_pass ... ok
+test given_missing_sections_when_linted_then_report_location ... ok
+test given_fenced_or_detached_headings_when_linted_then_reject ... ok
+test given_non_items_and_private_functions_when_linted_then_ignore ... ok
+test given_result_return_when_linted_then_require_errors ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/halton.rs (target/debug/build/ricemath-qmc/0f4258f589a12adc/out/halton-0f4258f589a12adc)
+
+running 6 tests
+test a_bad_dimension_changes_nothing ... ok
+test coordinates_are_radical_inverses ... ok
+test each_coordinate_is_stratified ... ok
+test the_bases_are_the_first_primes ... ok
+test nth_prime_replays_the_fixtures ... ok
+test halton_point_replays_the_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/hash.rs (target/debug/build/ricemath-qmc/1919395cbee747d9/out/hash-1919395cbee747d9)
+
+running 4 tests
+test dimension_seed_is_the_stated_formula ... ok
+test mix64_is_a_bijection_on_a_sample ... ok
+test mix64_replays_the_fixtures ... ok
+test dimension_seed_replays_the_fixtures ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/interlaced_sobol.rs (target/debug/build/ricemath-qmc/41fa95a303bf0ff9/out/interlaced_sobol-41fa95a303bf0ff9)
+
+running 9 tests
+test alpha_two_stratifies_output_coordinate_zero ... ok
+test errors_preserve_every_output_type_and_check_alpha_first ... ok
+test huge_alpha_is_an_alpha_error ... ok
+test bit_b_of_component_i_goes_to_bit_alpha_b_plus_i ... ok
+test f32_file_matches_bit_for_bit ... ok
+test every_coordinate_is_in_the_unit_interval ... ok
+test alpha_one_is_the_sobol_point ... ok
+test maximum_dimensions_match_fixed_point_conversion ... ok
+test f64_file_matches_bit_for_bit ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/lattice.rs (target/debug/build/ricemath-qmc/df9f0d2684c30e65/out/lattice-df9f0d2684c30e65)
+
+running 9 tests
+test a_failed_check_changes_nothing ... ok
+test a_zero_shift_matches_the_lattice_point ... ok
+test korobov_steps_multiply_modulo_n ... ok
+test power_of_two_shifts_truncate_at_the_fixed_point_boundary ... ok
+test the_point_has_period_n ... ok
+test the_fibonacci_rule_is_stratified ... ok
+test korobov_generator_replays_the_fixtures ... ok
+test shifted_lattice_point_replays_the_fixtures ... ok
+test lattice_point_replays_the_fixtures ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/lattice_criterion.rs (target/debug/build/ricemath-qmc/c0dd5ea4619aa07a/out/lattice_criterion-c0dd5ea4619aa07a)
+
+running 3 tests
+test cbc_agreement_properties_and_errors ... ok
+test oracle_f32 ... ok
+test oracle_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/lms_sobol.rs (target/debug/build/ricemath-qmc/8b1169b0b79e83c8/out/lms_sobol-8b1169b0b79e83c8)
+
+running 4 tests
+test error_rows_leave_every_output_type_unchanged ... ok
+test f32_file_matches_bit_for_bit ... ok
+test f64_file_matches_bit_for_bit ... ok
+test stratification_and_net_property ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/mutants_1_discrepancy_lattice.rs (target/debug/build/ricemath-qmc/a9de54ed9859e7ab/out/mutants_1_discrepancy_lattice-a9de54ed9859e7ab)
+
+running 5 tests
+test halton_points_accepts_maximum_dimension ... ok
+test star_2d_single_point_x_strict ... ok
+test star_2d_single_point_y_strict ... ok
+test star_2d_open_count_is_divided_by_n ... ok
+test scrambled_base_2_has_64_digits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running tests/mutants_3_discrepancy_lattice.rs (target/debug/build/ricemath-qmc/047987ecd33eb419/out/mutants_3_discrepancy_lattice-047987ecd33eb419)
+
+running 9 tests
+test lattice_criterion_reduces_generator_modulo_point_count ... ok
+test affine_scramble_stays_in_unit_interval ... ok
+test lattice_criterion_dimension_limit ... ok
+test star_2d_equal_coordinate_work_is_sorted ... ok
+test star_work_sorts_repeated_coordinates ... ok
+test cbc_keeps_earlier_candidate_at_tolerance_boundary ... ok
+test star_work_preserves_two_equal_zero_bits ... ok
+test shifted_lattice_exact_wrap_returns_zero ... ok
+test permuted_base_two_can_represent_zero_exactly ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_5_float_exact.rs (target/debug/build/ricemath-qmc/1b6406f3ff755118/out/mutants_5_float_exact-1b6406f3ff755118)
+
+running 2 tests
+test nan_inputs_with_low_payload_bits_narrow_to_nan ... ok
+test values_far_below_half_the_least_f32_subnormal_narrow_to_signed_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_discrepancy_float.rs (target/debug/build/ricemath-qmc/939bf3b41ea218bd/out/mutants_6_discrepancy_float-939bf3b41ea218bd)
+
+running 2 tests
+test star_2d_with_ties_and_a_coordinate_equal_to_one ... ok
+test star_1d_sorts_descending_and_tied_input ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_discrepancy_float.rs (target/debug/build/ricemath-qmc/979e36a22dedbbf6/out/mutants_8_discrepancy_float-979e36a22dedbbf6)
+
+running 3 tests
+test shift_below_two_to_minus_64_is_dropped ... ok
+test shift_of_two_to_minus_64_moves_the_point_f32 ... ok
+test shift_of_two_to_minus_64_moves_the_point_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_discrepancy_float.rs (target/debug/build/ricemath-qmc/50440ee40d0e5485/out/mutants_9_discrepancy_float-50440ee40d0e5485)
+
+running 7 tests
+test shifted_lattice_at_exponent_boundaries ... ok
+test scrambled_base_two_is_a_digit_permutation ... ok
+test float_conversions_at_boundaries ... ok
+test cbc_components_are_in_the_lower_half ... ok
+test star_1d_unsorted_ties_and_zero_gap ... ok
+test star_2d_ties_and_unit_boundary ... ok
+test wrap_around_single_point_sign ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-qmc/b5ff39cf26cc35ad/out/oracle_density-b5ff39cf26cc35ad)
+
+running 1 test
+test density_preserves_inputs_fills_gaps_and_saturates ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/owen.rs (target/debug/build/ricemath-qmc/cdfaae6fcc52230c/out/owen-cdfaae6fcc52230c)
+
+running 6 tests
+test scrambling_is_nested ... ok
+test sequence_uses_the_fixed_point_conversion ... ok
+test scrambling_is_a_bijection_on_samples ... ok
+test scrambled_sequence_is_stratified ... ok
+test owen_scramble_replays_the_fixtures ... ok
+test owen_van_der_corput_replays_the_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/owen_sobol.rs (target/debug/build/ricemath-qmc/9ab4192d0532c5be/out/owen_sobol-9ab4192d0532c5be)
+
+running 5 tests
+test two_seeds_give_different_points ... ok
+test coordinates_use_their_own_seed ... ok
+test bad_dimension_is_rejected_and_the_limit_is_accepted ... ok
+test scrambling_keeps_the_net_property ... ok
+test owen_sobol_point_replays_the_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/permuted.rs (target/debug/build/ricemath-qmc/ac59b9e04783ac47/out/permuted-ac59b9e04783ac47)
+
+running 7 tests
+test a_leap_is_the_halton_point_of_the_product ... ok
+test two_seeds_give_different_values ... ok
+test a_failed_leap_check_changes_nothing ... ok
+test the_first_power_of_the_base_is_stratified ... ok
+test scrambled_radical_inverse_replays_the_fixtures ... ok
+test scrambled_halton_point_replays_the_fixtures ... ok
+test leaped_halton_point_replays_the_fixtures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/permuted_halton.rs (target/debug/build/ricemath-qmc/733383e1daafcbff/out/permuted_halton-733383e1daafcbff)
+
+running 4 tests
+test zero_index_has_permuted_leading_zero_digits ... ok
+test all_coordinates_use_their_dimension_seed ... ok
+test f32_rows_match_both_routes_and_named_errors ... ok
+test f64_rows_match_both_routes_and_named_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/radical.rs (target/debug/build/ricemath-qmc/b70b629348ca80b8/out/radical-b70b629348ca80b8)
+
+running 8 tests
+test base_2_is_van_der_corput ... ok
+test the_fraction_has_the_stated_form ... ok
+test the_largest_index_stays_below_1 ... ok
+test the_first_indices_are_stratified ... ok
+test radical_inverse_exact_replays_the_fixtures ... ok
+test unit_from_u64_replays_the_fixtures ... ok
+test van_der_corput_replays_the_fixtures ... ok
+test radical_inverse_replays_the_fixtures ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-qmc/af537d20e2c84dcf/out/readme_for_users-af537d20e2c84dcf)
+
+running 4 tests
+test readme_has_install_example_and_licence_in_order ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_gives_each_language_a_status_and_a_document ... ok
+test readme_starts_with_the_crate_name_and_a_description ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-qmc/18c75f3af66f654f/out/replay_guard-18c75f3af66f654f)
+
+running 17 tests
+test absent_fixture_column_is_rejected - should panic ... ok
+test malformed_number_is_rejected - should panic ... ok
+test malformed_integer_is_rejected - should panic ... ok
+test replay_discrepancy_rejects_a_missing_input_check - should panic ... ok
+test replay_discrepancy_rejects_a_small_relative_error - should panic ... ok
+test replay_integers_rejects_a_wrong_value - should panic ... ok
+test helpers_accept_the_discrepancy_oracle ... ok
+test replay_points_rejects_a_wrong_error_name - should panic ... ok
+test stratification_checks_boundaries_and_invalid_values ... ok
+test the_property_helpers_reject_bad_sets ... ok
+test helpers_accept_the_integer_oracle ... ok
+test replay_points_rejects_a_missing_input_check - should panic ... ok
+test replay_points_rejects_a_coordinate_too_many - should panic ... ok
+test replay_points_rejects_rounding_to_nearest - should panic ... ok
+test replay_points_rejects_a_value_off_by_one_unit_in_the_last_place - should panic ... ok
