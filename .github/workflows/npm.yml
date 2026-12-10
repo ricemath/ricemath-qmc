@@ -7,6 +7,8 @@ on:
   push:
     tags: ["npm-v*"]
   workflow_dispatch:
+env:
+  RUSTUP_TOOLCHAIN: 1.100.1
 permissions:
   contents: read
 jobs:
@@ -32,7 +34,7 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME does not equal npm-v$version from wasm/js/package.json" >&2
             exit 1
           fi
-      - run: wasm/build-npm.sh
+      - run: bash wasm/build-npm.sh
       - name: Fixture results for the replay
         run: |
           mkdir -p target/wasm
@@ -72,7 +74,7 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME does not equal npm-v$version from wasm/js/package.json" >&2
             exit 1
           fi
-      - run: wasm/build-npm.sh
+      - run: bash wasm/build-npm.sh
       - name: Publish
         working-directory: wasm/js
         run: npm publish --provenance --access public
