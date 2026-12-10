@@ -2,7 +2,6 @@ package qmc
 
 import (
 	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
