@@ -1763,3 +1763,41 @@ ok  	ricemath.com/qmc	6.962s
    Compiling ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121292-54bf46f7a73e4fa89e5f5b7673714334/demand-24bc5bb76d5140d4a8fbefa56c210ba8-20261210-024828/work/wasm)
     Finished `release` profile [optimized] target(s) in 5.16s
 types check: 3 exports; 46 Functions members
+wasm replay: 115786 fixture rows with equal bits
+wasm replay: 9020 fresh rows with equal bits
+TAP version 13
+# Subtest: sections are in the order of the row
+ok 1 - sections are in the order of the row
+  ---
+  duration_ms: 2.485048
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// and none names ricemath-qmc-rust
+ok 2 - every link starts with https:// and none names ricemath-qmc-rust
+  ---
+  duration_ms: 1.84735
+  type: 'test'
+  ...
+# Subtest: a line that names ricemath-qmc-rust is found and named
+ok 3 - a line that names ricemath-qmc-rust is found and named
+  ---
+  duration_ms: 0.475172
+  type: 'test'
+  ...
+# Subtest: the first Node example prints the output of its comments
+ok 4 - the first Node example prints the output of its comments
+  ---
+  duration_ms: 65.477447
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 177.052417
+
+== Python: public ctypes replay, existing and fresh native records
