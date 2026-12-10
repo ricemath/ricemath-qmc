@@ -19,7 +19,7 @@ The pure Go package ports the 43 public functions checked by
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-qmc-rust/go`; the package name
+The module path is `ricemath.com/qmc`; the package name
 is `qmc`. Use Go 1.24 or newer. The package uses the standard library only,
 with no third-party modules and no cgo requirement.
 
@@ -27,15 +27,15 @@ Until publication, use a clone and add a local `replace` line to your own
 `go.mod` (adjust the relative path to your clone):
 
 ```go.mod
-require github.com/ricemath/ricemath-qmc-rust/go v0.0.0
+require ricemath.com/qmc v0.0.0
 
-replace github.com/ricemath/ricemath-qmc-rust/go => ../ricemath-qmc-rust/go
+replace ricemath.com/qmc => ../ricemath-qmc-rust/go
 ```
 
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-qmc-rust/go"
+import "ricemath.com/qmc"
 ```
 
 ## API
@@ -261,7 +261,7 @@ The remaining checked examples use the first `lattice_point` row in
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-qmc-rust/go/cgo` as `qmccgo` to call the
+Import `ricemath.com/qmc/cgo` as `qmccgo` to call the
 Rust implementation through the C library. First build its static library from
 the repository root:
 

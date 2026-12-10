@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io/fs"
 	"math"
-	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -20,7 +19,7 @@ func dataRowsOf[T Float](t *testing.T, base string) (rows [][]string, declared i
 	if is32[T]() {
 		name = base + "_f32.tsv"
 	}
-	raw, err := fs.ReadFile(os.DirFS("../tests/data"), name)
+	raw, err := fs.ReadFile(repoDir(t, "tests/data"), name)
 	if err != nil {
 		t.Fatal(err)
 	}
