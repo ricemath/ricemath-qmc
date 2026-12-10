@@ -1734,3 +1734,18 @@ all doctests ran in 0.72s; merged doctests compilation took 0.71s
 ok  	ricemath.com/qmc	90.736s
 ok  	ricemath.com/qmc/cgo	2.070s
 ?   	ricemath.com/qmc/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/qmc	0.055s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/qmc/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkWeightedL2StarDiscrepancySquaredGo-88     	       1	     10744 ns/op
+BenchmarkWeightedL2StarDiscrepancySquaredCgo-88    	       1	     20728 ns/op
+BenchmarkSobolPointU64Go-88                        	       1	       581.0 ns/op
+BenchmarkSobolPointU64Cgo-88                       	       1	     12602 ns/op
+PASS
+ok  	ricemath.com/qmc/cgo	0.052s
+?   	ricemath.com/qmc/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
