@@ -1731,3 +1731,6 @@ all doctests ran in 0.72s; merged doctests compilation took 0.71s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/qmc	90.736s
+ok  	ricemath.com/qmc/cgo	2.070s
+?   	ricemath.com/qmc/internal/fixture	[no test files]
