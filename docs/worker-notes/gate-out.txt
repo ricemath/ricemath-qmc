@@ -964,3 +964,233 @@ test tests::extended_f32::embedded6 ... ok
 test tests::extended_f32::embedded7 ... ok
 test tests::extended_f32::star0 ... ok
 test tests::extended_f32::star1 ... ok
+test tests::extended_f32::star2 ... ok
+test tests::extended_f32::cbc2 ... ok
+test tests::extended_f32::cbc5 ... ok
+test tests::extended_f32::star3 ... ok
+test tests::extended_f32::star5 ... ok
+test tests::extended_f32::star4 ... ok
+test tests::extended_f32::star6 ... ok
+test tests::extended_f32::symmetric0 ... ok
+test tests::extended_f32::symmetric1 ... ok
+test tests::extended_f32::symmetric2 ... ok
+test tests::extended_f32::star7 ... ok
+test tests::extended_f32::symmetric4 ... ok
+test tests::extended_f32::symmetric5 ... ok
+test tests::extended_f32::symmetric3 ... ok
+test tests::extended_f32::symmetric6 ... ok
+test tests::extended_f32::weighted1 ... ok
+test tests::extended_f32::symmetric7 ... ok
+test tests::extended_f32::weighted0 ... ok
+test tests::extended_f32::weighted2 ... ok
+test tests::extended_f32::weighted3 ... ok
+test tests::extended_f32::weighted4 ... ok
+test tests::extended_f32::weighted5 ... ok
+test tests::extended_f32::weighted6 ... ok
+test tests::extended_f32::weighted7 ... ok
+test tests::extended_f32::cbc4 ... ok
+test tests::extended_f32::cbc6 ... ok
+test tests::extended_f64::cbc1 ... ok
+test tests::extended_f64::cbc2 ... ok
+test tests::extended_f64::cbc0 ... ok
+test tests::extended_f64::cbc3 ... ok
+test tests::extended_f64::criterion0 ... ok
+test tests::extended_f64::criterion1 ... ok
+test tests::extended_f64::criterion2 ... ok
+test tests::extended_f64::criterion3 ... ok
+test tests::extended_f64::criterion4 ... ok
+test tests::extended_f64::criterion5 ... ok
+test tests::extended_f32::cbc0 ... ok
+test tests::extended_f64::criterion7 ... ok
+test tests::extended_f64::criterion6 ... ok
+test tests::extended_f64::cbc4 ... ok
+test tests::extended_f64::embedded1 ... ok
+test tests::extended_f64::embedded0 ... ok
+test tests::extended_f64::embedded2 ... ok
+test tests::extended_f64::embedded4 ... ok
+test tests::extended_f64::embedded3 ... ok
+test tests::extended_f64::embedded5 ... ok
+test tests::extended_f64::embedded6 ... ok
+test tests::extended_f64::embedded7 ... ok
+test tests::extended_f64::star0 ... ok
+test tests::extended_f64::star1 ... ok
+test tests::extended_f64::star2 ... ok
+test tests::extended_f64::star3 ... ok
+test tests::extended_f64::star4 ... ok
+test tests::extended_f64::star6 ... ok
+test tests::extended_f64::star5 ... ok
+test tests::extended_f64::symmetric0 ... ok
+test tests::extended_f64::symmetric1 ... ok
+test tests::extended_f64::symmetric2 ... ok
+test tests::extended_f64::star7 ... ok
+test tests::extended_f64::symmetric4 ... ok
+test tests::extended_f64::symmetric3 ... ok
+test tests::extended_f64::symmetric6 ... ok
+test tests::extended_f64::symmetric5 ... ok
+test tests::extended_f64::symmetric7 ... ok
+test tests::extended_f64::weighted0 ... ok
+test tests::extended_f64::weighted1 ... ok
+test tests::extended_f64::weighted2 ... ok
+test tests::extended_f64::weighted5 ... ok
+test tests::extended_f64::weighted4 ... ok
+test tests::extended_f64::weighted3 ... ok
+test tests::extended_f64::weighted7 ... ok
+test tests::given_ten_bad_calls_when_c_runs_then_details_and_outputs_survive ... ok
+test tests::extended_f64::weighted6 ... ok
+test tests::given_fresh_inputs_when_c_exports_run_then_native_bits_agree ... ok
+test tests::extended_f64::cbc5 ... ok
+test tests::extended_f64::cbc6 ... ok
+test tests::extended_f64::cbc7 ... ok
+test tests::new_replay1 ... ok
+test tests::new_replay0 ... ok
+test tests::new_replay2 ... ok
+test tests::new_replay3 ... ok
+test tests::replay ... ok
+test tests::new_replay4 ... ok
+test tests::new_replay5 ... ok
+test tests::new_replay6 ... ok
+test tests::new_replay7 ... ok
+test tests::extended_f32::cbc3 ... ok
+test tests::extended_f32::cbc7 ... ok
+
+test result: ok. 107 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.81s
+
+     Running tests/threads.rs (target/debug/build/ricemath-qmc-capi/26c6d9fb98c86019/out/threads-26c6d9fb98c86019)
+
+running 1 test
+test tests::threads ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-qmc-wasm/d0bbdcc6e0fa795f/out/ricemath_qmc_wasm-d0bbdcc6e0fa795f)
+
+running 9 tests
+test tests::errors_and_limits ... ok
+test tests::abi_recovers_after_malformed_calls ... ok
+test tests::bad_calls_clear_results ... ok
+test tests::names_follow_c_exports ... ok
+test tests::remaining_errors ... ok
+test tests::valid_f32 ... ok
+test tests::remaining_f32 ... ok
+test tests::valid_f64 ... ok
+test tests::remaining_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_qmc
+
+running 48 tests
+test src/batch.rs - batch::halton_points (line 37) ... ok
+test src/discrepancy.rs - discrepancy::l2_star_discrepancy_squared (line 365) ... ok
+test src/discrepancy.rs - discrepancy::star_discrepancy_1d (line 492) ... ok
+test src/batch.rs - batch::hammersley_point (line 105) ... ok
+test src/discrepancy.rs - discrepancy::centered_discrepancy_squared (line 439) ... ok
+test src/discrepancy.rs - discrepancy::star_discrepancy_2d (line 547) ... ok
+test src/discrepancy.rs - discrepancy::symmetric_discrepancy_squared (line 186) ... ok
+test src/discrepancy.rs - discrepancy::unanchored_discrepancy_squared (line 233) ... ok
+test src/discrepancy.rs - discrepancy::weighted_l2_star_discrepancy_squared (line 63) ... ok
+test src/discrepancy_periodic.rs - discrepancy_periodic::mixture_discrepancy_squared (line 144) ... ok
+test src/discrepancy_periodic.rs - discrepancy_periodic::wrap_around_discrepancy_squared (line 69) ... ok
+test src/halton.rs - halton::halton_point (line 70) ... ok
+test src/discrepancy.rs - discrepancy::weighted_centered_discrepancy_squared (line 91) ... ok
+test src/halton.rs - halton::nth_prime (line 33) ... ok
+test src/hash.rs - hash::mix64 (line 29) ... ok
+test src/hash.rs - hash::dimension_seed (line 62) ... ok
+test src/lattice.rs - lattice::embedded_lattice_point (line 522) ... ok
+test src/lattice.rs - lattice::cbc_generator (line 310) ... ok
+test src/lattice.rs - lattice::embedded_lattice_point_u64 (line 567) ... ok
+test src/lattice.rs - lattice::shifted_lattice_point (line 176) ... ok
+test src/lattice.rs - lattice::lattice_point (line 70) ... ok
+test src/lattice.rs - lattice::lattice_criterion (line 422) ... ok
+test src/lattice.rs - lattice::korobov_generator (line 117) ... ok
+test src/owen_sobol.rs - owen_sobol::lms_sobol_point_u64 (line 170) ... ok
+test src/owen.rs - owen::owen_scramble_u64 (line 54) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/permuted.rs - permuted::leaped_halton_point (line 186) ... ok
+test src/permuted.rs - permuted::permuted_halton_point (line 323) ... ok
+test src/owen.rs - owen::owen_van_der_corput (line 95) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/permuted.rs - permuted::permuted_radical_inverse (line 276) ... ok
+test src/owen_sobol.rs - owen_sobol::owen_sobol_point (line 61) ... ok
+test src/owen_sobol.rs - owen_sobol::digital_shift_sobol_point (line 124) ... ok
+test src/permuted.rs - permuted::scrambled_radical_inverse (line 41) ... ok
+test src/owen_sobol.rs - owen_sobol::lms_sobol_point (line 210) ... ok
+test src/permuted.rs - permuted::scrambled_halton_point (line 109) ... ok
+test src/radical.rs - radical::unit_from_u64 (line 150) ... ok
+test src/sobol.rs - sobol::interlaced_sobol_point (line 279) ... ok
+test src/radical.rs - radical::radical_inverse_exact (line 32) ... ok
+test src/radical.rs - radical::van_der_corput (line 118) ... ok
+test src/radical.rs - radical::radical_inverse (line 85) ... ok
+test src/sobol.rs - sobol::sobol_point_u64_with (line 318) ... ok
+test src/sobol.rs - sobol::sobol_point_with (line 368) ... ok
+test src/sobol.rs - sobol::sobol_points_with (line 423) ... ok
+test src/sobol_table.rs - sobol_table::SobolTable<D>::new (line 41) ... ok
+test src/sobol.rs - sobol::interlaced_sobol_point_u64 (line 236) ... ok
+test src/sobol.rs - sobol::sobol_point (line 145) ... ok
+test src/sobol.rs - sobol::sobol_point_u64 (line 100) ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.86s; merged doctests compilation took 0.84s
+   Doc-tests ricemath_qmc_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_qmc_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== the validation report equals docs/validation-report.json
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+points.tsv halton_points: Report { rows: 52, error_rows: 4, x_rows: 0, worst: 0.0 }
+points_f32.tsv halton_points: Report { rows: 52, error_rows: 4, x_rows: 0, worst: 0.0 }
+points.tsv hammersley_point: Report { rows: 94, error_rows: 3, x_rows: 39, worst: 0.0 }
+points_f32.tsv hammersley_point: Report { rows: 94, error_rows: 3, x_rows: 39, worst: 0.0 }
+discrepancy.tsv l2_star_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 16.40200859520023 }
+discrepancy_f32.tsv l2_star_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 43.82882164594822 }
+discrepancy.tsv centered_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 2.4561532183602557 }
+discrepancy_f32.tsv centered_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 54.369853056721254 }
+discrepancy.tsv wrap_around_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 147.771318844468 }
+discrepancy_f32.tsv wrap_around_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 40.1808621641075 }
+discrepancy.tsv mixture_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 83.24781640356838 }
+discrepancy_f32.tsv mixture_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 12.894228284343955 }
+integers.tsv nth_prime: Report { rows: 7, error_rows: 1, x_rows: 0, worst: 0.0 }
+points.tsv halton_point: Report { rows: 4962, error_rows: 2, x_rows: 640, worst: 0.0 }
+points_f32.tsv halton_point: Report { rows: 4962, error_rows: 2, x_rows: 640, worst: 0.0 }
+integers.tsv mix64: Report { rows: 6, error_rows: 0, x_rows: 0, worst: 0.0 }
+integers.tsv dimension_seed: Report { rows: 9, error_rows: 0, x_rows: 0, worst: 0.0 }
+points.tsv lattice_point: Report { rows: 124, error_rows: 2, x_rows: 122, worst: 0.0 }
+points_f32.tsv lattice_point: Report { rows: 124, error_rows: 2, x_rows: 122, worst: 0.0 }
+integers.tsv korobov_generator: Report { rows: 24, error_rows: 1, x_rows: 0, worst: 0.0 }
+points.tsv shifted_lattice_point: Report { rows: 90, error_rows: 3, x_rows: 0, worst: 0.0 }
+points_f32.tsv shifted_lattice_point: Report { rows: 90, error_rows: 3, x_rows: 0, worst: 0.0 }
+integers.tsv owen_scramble_u64: Report { rows: 36, error_rows: 0, x_rows: 0, worst: 0.0 }
+points.tsv owen_van_der_corput: Report { rows: 90, error_rows: 0, x_rows: 0, worst: 0.0 }
+points_f32.tsv owen_van_der_corput: Report { rows: 90, error_rows: 0, x_rows: 0, worst: 0.0 }
+points.tsv owen_sobol_point: Report { rows: 1142, error_rows: 2, x_rows: 0, worst: 0.0 }
+points_f32.tsv owen_sobol_point: Report { rows: 1142, error_rows: 2, x_rows: 0, worst: 0.0 }
+points.tsv scrambled_radical_inverse: Report { rows: 364, error_rows: 4, x_rows: 0, worst: 0.0 }
+points_f32.tsv scrambled_radical_inverse: Report { rows: 364, error_rows: 4, x_rows: 0, worst: 0.0 }
+points.tsv scrambled_halton_point: Report { rows: 1282, error_rows: 2, x_rows: 0, worst: 0.0 }
+points_f32.tsv scrambled_halton_point: Report { rows: 1282, error_rows: 2, x_rows: 0, worst: 0.0 }
+points.tsv leaped_halton_point: Report { rows: 192, error_rows: 3, x_rows: 0, worst: 0.0 }
+points_f32.tsv leaped_halton_point: Report { rows: 192, error_rows: 3, x_rows: 0, worst: 0.0 }
+integers.tsv radical_inverse_exact: Report { rows: 602, error_rows: 2, x_rows: 0, worst: 0.0 }
+points.tsv radical_inverse: Report { rows: 302, error_rows: 2, x_rows: 300, worst: 0.0 }
+points_f32.tsv radical_inverse: Report { rows: 302, error_rows: 2, x_rows: 300, worst: 0.0 }
+points.tsv van_der_corput: Report { rows: 30, error_rows: 0, x_rows: 20, worst: 0.0 }
+points_f32.tsv van_der_corput: Report { rows: 30, error_rows: 0, x_rows: 20, worst: 0.0 }
+points.tsv unit_from_u64: Report { rows: 13, error_rows: 0, x_rows: 13, worst: 0.0 }
+points_f32.tsv unit_from_u64: Report { rows: 13, error_rows: 0, x_rows: 13, worst: 0.0 }
+integers.tsv sobol_point_u64: Report { rows: 3242, error_rows: 2, x_rows: 0, worst: 0.0 }
+points.tsv sobol_point: Report { rows: 3242, error_rows: 2, x_rows: 20, worst: 0.0 }
+points_f32.tsv sobol_point: Report { rows: 3242, error_rows: 2, x_rows: 20, worst: 0.0 }
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121292-54bf46f7a73e4fa89e5f5b7673714334/demand-24bc5bb76d5140d4a8fbefa56c210ba8-20261210-024828/work)
