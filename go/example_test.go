@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	qmc "github.com/ricemath/ricemath-qmc-rust/go"
-	"github.com/ricemath/ricemath-qmc-rust/go/internal/fixture"
+	qmc "ricemath.com/qmc"
+	"ricemath.com/qmc/internal/fixture"
 )
 
 func ExampleWeightedL2StarDiscrepancySquared() {
@@ -30,7 +30,7 @@ func ExampleWeightedL2StarDiscrepancySquared() {
 // exampleFixtureSet reads the represented coordinates, preserving the fixture's
 // quantization rather than regenerating a different point set.
 func exampleFixtureSet(name string) []float64 {
-	table, err := fixture.Read("../tests/fixtures/sets.tsv")
+	table, err := fixture.Read("testdata/fixtures/sets.tsv")
 	if err != nil {
 		panic(err)
 	}

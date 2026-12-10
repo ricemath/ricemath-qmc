@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-qmc-rust/go/internal/fixture"
+	"ricemath.com/qmc/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
+	data, err := os.ReadFile(repoPath(t, "Cargo.toml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +60,7 @@ func TestErrors(t *testing.T) {
 func TestFixtureTables(t *testing.T) {
 	for name, count := range map[string]int{"cases": 12, "discrepancy": 48, "discrepancy_f32": 48, "integers": 3926, "points": 11979, "points_f32": 11979, "sets": 770} {
 		t.Run(name, func(t *testing.T) {
-			path := "../tests/fixtures/" + name + ".tsv"
+			path := "testdata/fixtures/" + name + ".tsv"
 			table, err := fixture.Read(path)
 			if err != nil {
 				t.Fatal(err)

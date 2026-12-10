@@ -257,7 +257,7 @@ exit 73`);
       assert.ok(cache, 'gate must use a writable cache in this checkout');
       writeFileSync(join(root, 'golangci-lint'), `#!/bin/bash
 if [[ "$XDG_CACHE_HOME" != '${root}/target/gate-cache' ]]; then exit 8; fi
-if [[ "$*" != 'run --allow-serial-runners ./...' ]]; then
+if [[ "$*" != 'run --allow-serial-runners --build-tags ricemath_capi ./...' ]]; then
   echo 'parallel golangci-lint is running' >&2
   exit 3
 fi

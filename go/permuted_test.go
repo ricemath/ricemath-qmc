@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ricemath/ricemath-qmc-rust/go/internal/fixture"
+	"ricemath.com/qmc/internal/fixture"
 )
 
 func TestScrambledHaltonPointFixtures(t *testing.T) {
@@ -48,7 +48,7 @@ func dataTable[T Float](t *testing.T, name string) table {
 	if is32[T]() {
 		name += "_f32"
 	}
-	tab, err := fixture.Read("../tests/data/" + name + ".tsv")
+	tab, err := fixture.Read(repoPath(t, "tests/data/"+name+".tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}

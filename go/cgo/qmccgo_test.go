@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package qmccgo
 
@@ -13,8 +13,8 @@ import (
 	"sync"
 	"testing"
 
-	qmc "github.com/ricemath/ricemath-qmc-rust/go"
-	"github.com/ricemath/ricemath-qmc-rust/go/internal/fixture"
+	qmc "ricemath.com/qmc"
+	"ricemath.com/qmc/internal/fixture"
 )
 
 func functions() map[string][2]any {
@@ -56,7 +56,18 @@ func checked[T any](t testing.TB, v T, err error) T {
 
 func read(t testing.TB, path string) *fixture.Table {
 	t.Helper()
-	v, err := fixture.Read("../../tests/" + path)
+	root := "../testdata/"
+	if !strings.HasPrefix(path, "fixtures/") {
+		// Repository-only file: it is not in the module zip.
+		root = "../../tests/"
+		if _, err := os.Stat(root + path); err != nil {
+			if os.Getenv("RICEMATH_REPO_TESTS") == "1" {
+				t.Fatalf("%s: not found: %v", root+path, err)
+			}
+			t.Skipf("%s: not in a clone of the repository", path)
+		}
+	}
+	v, err := fixture.Read(root + path)
 	return checked(t, v, err)
 }
 

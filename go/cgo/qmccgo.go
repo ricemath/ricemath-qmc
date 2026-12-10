@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package qmccgo
 
@@ -45,7 +45,7 @@ import (
 	"fmt"
 	"math/big"
 
-	qmc "github.com/ricemath/ricemath-qmc-rust/go"
+	qmc "ricemath.com/qmc"
 )
 
 // ptr supplies non-null storage for empty slices; C checks lengths itself.

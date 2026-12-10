@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-qmc-rust/go/internal/fixture"
+	"ricemath.com/qmc/internal/fixture"
 )
 
 // table is one fixture file with its name.
@@ -32,7 +32,7 @@ func readTable[T Float](t testing.TB, base string) table {
 // readFile reads tests/fixtures/<name>.
 func readFile(t testing.TB, name string) table {
 	t.Helper()
-	tab, err := fixture.Read("../tests/fixtures/" + name)
+	tab, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}
