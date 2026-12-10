@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package qmccgo
 
@@ -13,8 +13,8 @@ import (
 	"sync"
 	"testing"
 
-	qmc "github.com/ricemath/ricemath-qmc-rust/go"
-	"github.com/ricemath/ricemath-qmc-rust/go/internal/fixture"
+	qmc "ricemath.com/qmc"
+	"ricemath.com/qmc/internal/fixture"
 )
 
 func functions() map[string][2]any {
@@ -56,7 +56,7 @@ func checked[T any](t testing.TB, v T, err error) T {
 
 func read(t testing.TB, path string) *fixture.Table {
 	t.Helper()
-	v, err := fixture.Read("../../tests/" + path)
+	v, err := fixture.Read("../testdata/" + path)
 	return checked(t, v, err)
 }
 

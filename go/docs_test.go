@@ -20,6 +20,12 @@ func docsRead(t *testing.T, path string) string {
 	return string(data)
 }
 
+// docsRepo reads a document of the repository; the test skips outside a clone.
+func docsRepo(t *testing.T, rel string) string {
+	t.Helper()
+	return string(repoFile(t, rel))
+}
+
 type documentedExample struct {
 	name, code, output string
 }
@@ -85,7 +91,7 @@ func docsExampleMismatch(doc string, examples []documentedExample) error {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
+	doc := docsRepo(t, "docs/go.md")
 	examples := markedExamples(t, docsRead(t, "example_test.go"))
 	if err := docsExampleMismatch(doc, examples); err != nil {
 		t.Fatal(err)
@@ -103,7 +109,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
+	doc := docsRepo(t, "docs/go.md")
 	for rustName, function := range rustFunctionPorts() {
 		name := runtime.FuncForPC(reflect.ValueOf(function).Pointer()).Name()
 		name, _, _ = strings.Cut(name, "[")

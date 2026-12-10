@@ -87,7 +87,7 @@ func TestDimZeroAndACoordinateAboveOneAreInvalid(t *testing.T) {
 // dataRows returns the data rows of tests/data/<name>: whitespace-separated fields.
 func dataRows(t *testing.T, name string) [][]string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Clean("../tests/data/" + name))
+	data, err := os.ReadFile(repoPath(t, "tests/data/"+name))
 	if err != nil {
 		t.Fatal(err)
 	}
