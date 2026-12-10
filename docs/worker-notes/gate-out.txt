@@ -1756,3 +1756,10 @@ ok  	ricemath.com/qmc	6.962s
 ?   	ricemath.com/qmc/internal/fixture	[no test files]
 
 == C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121292-54bf46f7a73e4fa89e5f5b7673714334/demand-24bc5bb76d5140d4a8fbefa56c210ba8-20261210-024828/work)
+   Compiling ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121292-54bf46f7a73e4fa89e5f5b7673714334/demand-24bc5bb76d5140d4a8fbefa56c210ba8-20261210-024828/work/capi)
+   Compiling ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121292-54bf46f7a73e4fa89e5f5b7673714334/demand-24bc5bb76d5140d4a8fbefa56c210ba8-20261210-024828/work/wasm)
+    Finished `release` profile [optimized] target(s) in 5.16s
+types check: 3 exports; 46 Functions members
