@@ -1938,6 +1938,18 @@ fn line_tolerances(line: &str) -> Vec<(String, bool, f64)> {
     out
 }
 
+/// Name of a file as written in the report: forward slashes and no leading `/`.
+/// Windows paths use backslashes, so the separators are normalised first.
+fn report_file_name(relative: &str) -> String {
+    relative.replace('\\', "/").trim_start_matches('/').to_string()
+}
+
+#[test]
+fn given_a_windows_relative_path_when_named_for_the_report_then_it_has_forward_slashes() {
+    assert_eq!(report_file_name("tests\\common\\mod.rs"), "tests/common/mod.rs");
+    assert_eq!(report_file_name("/tests/qmc.rs"), "tests/qmc.rs");
+}
+
 /// One literal tolerance of a test file: file, enclosing function, literal, checked
 /// function (the strictest spec function named in the enclosing item) and whether it is wider.
 fn tolerance_scan() -> Vec<(String, String, String, String, bool)> {
@@ -1961,8 +1973,7 @@ fn tolerance_scan() -> Vec<(String, String, String, String, bool)> {
     for path in files {
         let text = fs::read_to_string(&path).unwrap();
         let lines: Vec<&str> = text.lines().collect();
-        let file = path.strip_prefix(root).unwrap().display().to_string();
-        let file = file.trim_start_matches('/').to_string();
+        let file = report_file_name(&path.strip_prefix(root).unwrap().display().to_string());
         for (i, line) in lines.iter().enumerate() {
             let t = line.trim_start();
             let compares = t.contains("abs()")
