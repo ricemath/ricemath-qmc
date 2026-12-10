@@ -53,7 +53,7 @@ def _blocked_import() -> dict:
     """Import pyrmathqmc in a new interpreter where the pyo3 module cannot be imported."""
     env = {k: v for k, v in os.environ.items() if k != "RICEMATH_QMC_BACKEND"}
     env["PYTHONPATH"] = os.pathsep.join(p for p in sys.path if p)
-    out = subprocess.run(  # noqa: S603 - fixed argv, no untrusted input
+    out = subprocess.run(
         [sys.executable, "-c", _BLOCKED], env=env, capture_output=True, text=True, check=True
     )
     return json.loads(out.stdout)

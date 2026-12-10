@@ -20,7 +20,7 @@ def test_readme_example_prints_the_readme_output() -> None:
     )
     assert found is not None
     code, expected = found.groups()
-    done = subprocess.run(  # noqa: S603 - fixed argv, no untrusted input
+    done = subprocess.run(
         [sys.executable, "-B", "-c", code],
         cwd=PYTHON_DIR,
         capture_output=True,
