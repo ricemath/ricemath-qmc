@@ -1941,12 +1941,18 @@ fn line_tolerances(line: &str) -> Vec<(String, bool, f64)> {
 /// Name of a file as written in the report: forward slashes and no leading `/`.
 /// Windows paths use backslashes, so the separators are normalised first.
 fn report_file_name(relative: &str) -> String {
-    relative.replace('\\', "/").trim_start_matches('/').to_string()
+    relative
+        .replace('\\', "/")
+        .trim_start_matches('/')
+        .to_string()
 }
 
 #[test]
 fn given_a_windows_relative_path_when_named_for_the_report_then_it_has_forward_slashes() {
-    assert_eq!(report_file_name("tests\\common\\mod.rs"), "tests/common/mod.rs");
+    assert_eq!(
+        report_file_name("tests\\common\\mod.rs"),
+        "tests/common/mod.rs"
+    );
     assert_eq!(report_file_name("/tests/qmc.rs"), "tests/qmc.rs");
 }
 
