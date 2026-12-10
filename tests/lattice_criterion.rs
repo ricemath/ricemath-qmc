@@ -69,7 +69,7 @@ fn cbc_agreement_properties_and_errors() {
             0.0_f64.to_bits()
         );
         let larger = lattice_criterion(n, &vector, &[2.0, 0.25, 0.0]).unwrap();
-        assert!(larger + 64.0 * f64::EPSILON >= actual);
+        assert!(larger + 25.0 * f64::EPSILON >= actual);
     }
     assert!(matches!(
         lattice_criterion(1, &[1], &[1.0]),

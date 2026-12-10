@@ -87,10 +87,10 @@ fn direct_coordinates_and_zero_weights() {
             let product = point.iter().zip(weights).fold(1.0, |p, (&x, w)| {
                 p * (1.0 + w * (6.0 * x * x - 6.0 * x + 1.0))
             });
-            assert!((product - work[usize::try_from(k).unwrap()]).abs() <= 64.0 * f64::EPSILON);
+            assert!((product - work[usize::try_from(k).unwrap()]).abs() <= 25.0 * f64::EPSILON);
             sum += product;
         }
-        assert!((e2 - (sum / <f64 as Float>::from_u64(n) - 1.0)).abs() <= 64.0 * f64::EPSILON);
+        assert!((e2 - (sum / <f64 as Float>::from_u64(n) - 1.0)).abs() <= 25.0 * f64::EPSILON);
         assert_eq!(out[2], 1);
         let zero = cbc_generator(n, &[0.0; 4], &mut out, &mut work).unwrap();
         assert_eq!(zero.to_bits(), 0.0_f64.to_bits());

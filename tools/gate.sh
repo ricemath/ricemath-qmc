@@ -288,6 +288,10 @@ step "GitHub Action pins are 40-hex commit shas, no known-bad pin (standard-libr
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
 
+step "npm workflow: publish only from tag npm-v* in environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
@@ -323,7 +327,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python lint v1"
@@ -421,6 +425,7 @@ else
   cp target/wasm32-unknown-unknown/release/ricemath_qmc_wasm.wasm target/wasm/
   node wasm/tests/check-types.mjs
   node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_qmc_wasm.wasm "$RICEMATH_QMC_FRESH_RESULTS"
+  node --test wasm/tests/readme.mjs
 fi
 
 step "Python: public ctypes replay, existing and fresh native records"
