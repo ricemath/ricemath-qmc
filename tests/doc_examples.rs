@@ -193,7 +193,11 @@ fn generate_rank_1_lattice_points_block_1() -> Result<(), Box<dyn core::error::E
 #[test]
 fn readme_and_guide_links_resolve() {
     // Given README and guides, when following each inline link, then its local target exists.
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    // Canonical root: on Windows canonicalize() adds the \\?\ prefix, so compare canonical forms.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .canonicalize()
+        .unwrap();
+    let root = root.as_path();
     let mut pages = vec![root.join("README.md")];
     pages.extend(
         std::fs::read_dir(root.join("docs/guide"))
