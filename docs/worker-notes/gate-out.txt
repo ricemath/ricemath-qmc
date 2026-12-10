@@ -1,0 +1,411 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ fails before cargo
+ok 1 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 25.9296
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 2 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 11.351524
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 3 - missing tool cc fails before cargo
+  ---
+  duration_ms: 12.40762
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 4 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 9.470774
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 5 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 12.49331
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 6 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 11.046609
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 7 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 12.594643
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 8 - missing tool go fails before cargo
+  ---
+  duration_ms: 12.972364
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 9 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 11.220521
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 10 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 11.259874
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 11 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 8.781787
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 12 - missing tool node fails before cargo
+  ---
+  duration_ms: 10.388557
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 13 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 10.792402
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 14 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 12.057302
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 15 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 10.93306
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 16 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 12.247251
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before cargo
+ok 17 - missing target thumbv7em-none-eabihf fails before cargo
+  ---
+  duration_ms: 15.60734
+  type: 'test'
+  ...
+# Subtest: rustup failure is explicit
+ok 18 - rustup failure is explicit
+  ---
+  duration_ms: 14.440973
+  type: 'test'
+  ...
+# Subtest: missing cargo fmt fails before builds
+ok 19 - missing cargo fmt fails before builds
+  ---
+  duration_ms: 17.049681
+  type: 'test'
+  ...
+# Subtest: missing cargo clippy fails before builds
+ok 20 - missing cargo clippy fails before builds
+  ---
+  duration_ms: 17.764467
+  type: 'test'
+  ...
+# Subtest: release files: real files pass
+ok 21 - release files: real files pass
+  ---
+  duration_ms: 62.087381
+  type: 'test'
+  ...
+# Subtest: release files: filled doi in CITATION.cff fails
+ok 22 - release files: filled doi in CITATION.cff fails
+  ---
+  duration_ms: 76.662207
+  type: 'test'
+  ...
+# Subtest: release files: filled doi in .zenodo.json fails
+ok 23 - release files: filled doi in .zenodo.json fails
+  ---
+  duration_ms: 75.793451
+  type: 'test'
+  ...
+# Subtest: release files: filled publication date fails
+ok 24 - release files: filled publication date fails
+  ---
+  duration_ms: 61.994859
+  type: 'test'
+  ...
+# Subtest: release files: filled creator orcid fails
+ok 25 - release files: filled creator orcid fails
+  ---
+  duration_ms: 76.196914
+  type: 'test'
+  ...
+# Subtest: release files: filled citation orcid fails
+ok 26 - release files: filled citation orcid fails
+  ---
+  duration_ms: 77.761039
+  type: 'test'
+  ...
+# Subtest: release files: filled citation release date fails
+ok 27 - release files: filled citation release date fails
+  ---
+  duration_ms: 79.099493
+  type: 'test'
+  ...
+# Subtest: release files: explicit empty citation fields pass
+ok 28 - release files: explicit empty citation fields pass
+  ---
+  duration_ms: 70.878589
+  type: 'test'
+  ...
+# Subtest: release files: null citation doi fails
+ok 29 - release files: null citation doi fails
+  ---
+  duration_ms: 71.471888
+  type: 'test'
+  ...
+# Subtest: release files: mismatched title fails
+ok 30 - release files: mismatched title fails
+  ---
+  duration_ms: 60.573573
+  type: 'test'
+  ...
+# Subtest: release files: incorrect license fails
+ok 31 - release files: incorrect license fails
+  ---
+  duration_ms: 64.285026
+  type: 'test'
+  ...
+# Subtest: version check: equal versions pass
+ok 32 - version check: equal versions pass
+  ---
+  duration_ms: 50.146575
+  type: 'test'
+  ...
+# Subtest: version check: a different version fails
+ok 33 - version check: a different version fails
+  ---
+  duration_ms: 48.63901
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 34 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 185.364364
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails
+ok 35 - crates.io package: an extra path fails
+  ---
+  duration_ms: 101.892752
+  type: 'test'
+  ...
+# Subtest: crates.io package: a missing LICENSE-MIT fails
+ok 36 - crates.io package: a missing LICENSE-MIT fails
+  ---
+  duration_ms: 125.838405
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 37 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 74.432675
+  type: 'test'
+  ...
+# Subtest: release workflow publishes only from a tag through trusted publishing
+ok 38 - release workflow publishes only from a tag through trusted publishing
+  ---
+  duration_ms: 1.660466
+  type: 'test'
+  ...
+# Subtest: gate workflow runs setup, prerequisites, and gate on push and pull request
+ok 39 - gate workflow runs setup, prerequisites, and gate on push and pull request
+  ---
+  duration_ms: 3.386536
+  type: 'test'
+  ...
+# Subtest: Go lint waits for another runner and preserves exit status 0
+ok 40 - Go lint waits for another runner and preserves exit status 0
+  ---
+  duration_ms: 7.566976
+  type: 'test'
+  ...
+# Subtest: Go lint waits for another runner and preserves exit status 7
+ok 41 - Go lint waits for another runner and preserves exit status 7
+  ---
+  duration_ms: 7.955518
+  type: 'test'
+  ...
+# Subtest: workflow check: unpinned action
+ok 42 - workflow check: unpinned action
+  ---
+  duration_ms: 84.85183
+  type: 'test'
+  ...
+# Subtest: workflow check: pinned action
+ok 43 - workflow check: pinned action
+  ---
+  duration_ms: 68.651111
+  type: 'test'
+  ...
+# Subtest: workflow check: unpinned action without list marker
+ok 44 - workflow check: unpinned action without list marker
+  ---
+  duration_ms: 74.341689
+  type: 'test'
+  ...
+# Subtest: workflow check: pin without tag
+ok 45 - workflow check: pin without tag
+  ---
+  duration_ms: 71.884848
+  type: 'test'
+  ...
+# Subtest: workflow check: no workflows
+ok 46 - workflow check: no workflows
+  ---
+  duration_ms: 102.446254
+  type: 'test'
+  ...
+# Subtest: workflow check: retired runner macos-13
+ok 47 - workflow check: retired runner macos-13
+  ---
+  duration_ms: 80.48404
+  type: 'test'
+  ...
+# Subtest: workflow check: retired runner macos-14 in matrix
+ok 48 - workflow check: retired runner macos-14 in matrix
+  ---
+  duration_ms: 80.954616
+  type: 'test'
+  ...
+# Subtest: workflow check: current runner macos-15
+ok 49 - workflow check: current runner macos-15
+  ---
+  duration_ms: 95.766196
+  type: 'test'
+  ...
+# Subtest: workflow check: current runner macos-15-intel
+ok 50 - workflow check: current runner macos-15-intel
+  ---
+  duration_ms: 64.485752
+  type: 'test'
+  ...
+# Subtest: workflow check: absent folder
+ok 51 - workflow check: absent folder
+  ---
+  duration_ms: 72.011419
+  type: 'test'
+  ...
+1..51
+# tests 51
+# suites 0
+# pass 51
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2664.143414
+
+== workflow actions are pinned by full commit hash
+
+== wheels.yml: py-v* trigger, publish job with PyPI trusted publishing
+
+== release files: CITATION.cff and .zenodo.json
+
+== version: python/pyproject.toml equals the root Cargo.toml
+
+== crates.io package: file list and size
+crates.io package: 89 files, archive 2875181 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 11 files match tests/fixtures/MANIFEST
+
+== GitHub Action pins are 40-hex commit shas, no known-bad pin (standard-library check)
+action pins: all workflow pins are 40-hex commit shas
+self-test OK: 3 cases
+
+== npm workflow: publish only from tag npm-v* in environment npm, manual run is a dry run (standard-library check)
+self-test OK: 6 cases
+npm workflow: publish rules hold in .github/workflows/npm.yml
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 33 specs, 45 functions, 45 implemented, all consistent
+
+== public functions have Usage, Examples, See also, and Result Errors sections
+check_fn_docs: 46 public functions, all required sections present
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Checking ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121292-54bf46f7a73e4fa89e5f5b7673714334/demand-24bc5bb76d5140d4a8fbefa56c210ba8-20261210-024828/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+
+== lint standard v1
+lint standard v1: ok, 0 baseline exceptions
+lint standard v1: ok, 0 baseline exceptions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.09s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-121292-54bf46f7a73e4fa89e5f5b7673714334/demand-24bc5bb76d5140d4a8fbefa56c210ba8-20261210-024828/work/capi/examples/example.c.
+1753 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-121292-54bf46f7a73e4fa89e5f5b7673714334/demand-24bc5bb76d5140d4a8fbefa56c210ba8-20261210-024828/work/capi/tests/smoke.c.
+5849 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121292-54bf46f7a73e4fa89e5f5b7673714334/demand-24bc5bb76d5140d4a8fbefa56c210ba8-20261210-024828/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.63s
+     Running unittests src/lib.rs (target/debug/build/ricemath-qmc/604ed98e7394a056/out/ricemath_qmc-604ed98e7394a056)
+
+running 13 tests
+test error::tests::errors_display ... ok
+test exact::tests::subnormal_ratio_truncates_at_the_least_position ... ok
+test error::tests::out_length_check ... ok
+test exact::tests::truncation_never_rounds_up ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::integer_conversions_round_ties_and_carries ... ok
+test float::tests::powers_of_two_are_exact ... ok
+test float::tests::narrowing_round_trips_and_rounds_midpoints_to_even ... ok
+test float::tests::rounded_shift_by_64_or_more_rounds_to_nearest_even ... ok
+test hash::tests::mix64_is_not_the_identity_and_depends_on_each_bit ... ok
+test lattice::tests::shifted_numerator_wraps_at_the_modulus ... ok
+test tests::version_is_set ... ok
+test permuted::uniform_tests::every_digit_position_is_a_bijection ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-qmc/eb583eafc7d80786/out/batch-eb583eafc7d80786)
+
+running 4 tests
+test checks_are_ordered_and_preserve_output ... ok
+test route_p_properties_for_both_types ... ok
+test batch_replays_f32 ... ok
+test batch_replays_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/cbc_generator.rs (target/debug/build/ricemath-qmc/50618f0ec7d49cbe/out/cbc_generator-50618f0ec7d49cbe)
+
+running 4 tests
+test direct_coordinates_and_zero_weights ... ok
+test validation_is_atomic_and_boundaries_work ... ok
+test oracle_f64 ... ok
