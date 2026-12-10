@@ -1749,3 +1749,10 @@ ok  	ricemath.com/qmc/cgo	0.052s
 ?   	ricemath.com/qmc/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/qmc	6.962s
+?   	ricemath.com/qmc/cgo	[no test files]
+?   	ricemath.com/qmc/internal/fixture	[no test files]
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
