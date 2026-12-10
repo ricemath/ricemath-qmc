@@ -1,0 +1,29 @@
+ricemath-qmc
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematical definitions in PLAN.md.
+
+1. The definitions (radical inverse, Halton, Hammersley, lattice rules, Sobol points, nested
+   scrambling, the discrepancies) are those of the quasi-Monte Carlo literature. No text
+   source was read for the seed; spec/*.yaml cite the authors with read: none. The scrambling
+   rules (affine digit permutation, hash-based nested scrambling) and the Sobol direction
+   numbers are this crate's own definitions. The direction numbers of Joe and Kuo are not
+   used and were not read.
+
+2. The constants of mix64 are those of the output step of SplitMix64 (Steele, Lea and Flood,
+   2014) as they are commonly given; no source was read.
+
+3. mpmath (Python package), version 1.3.0, BSD-3-Clause
+   Used only to compute the oracle values of the discrepancy fixtures (route O). No code of
+   it is in this repository; the generator imports it.
+
+4. scipy (Python package), version 1.16.3, BSD-3-Clause
+   Used only to compute the reference values of route X (scipy.stats.qmc: Halton, Sobol,
+   discrepancy). No code of it is in this repository; its source was not read.
+
+5. numpy (Python package), version 2.3.5, BSD-3-Clause
+   Used only by the generator: a second implementation of the hash-based scrambling in
+   uint64, and the float mirror that sets the tolerance factors of the discrepancy rows. No
+   code of it is in this repository.
