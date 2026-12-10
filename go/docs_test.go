@@ -142,7 +142,8 @@ func TestGoReadmeSections(t *testing.T) {
 
 // readmeOutputLine returns the line number of the first line of the text block.
 func readmeOutputLine(doc string) int {
-	return strings.Count(doc[:strings.Index(doc, "```text\n")], "\n") + 2
+	before, _, _ := strings.Cut(doc, "```text\n")
+	return strings.Count(before, "\n") + 2
 }
 
 // readmeExampleMismatch compares the go and text blocks of the README with example.
@@ -239,7 +240,7 @@ func TestGoFilesHaveNoReplaceLine(t *testing.T) {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		data, rerr := os.ReadFile(path)
+		data, rerr := os.ReadFile(filepath.Clean(path))
 		if rerr != nil {
 			return rerr
 		}
