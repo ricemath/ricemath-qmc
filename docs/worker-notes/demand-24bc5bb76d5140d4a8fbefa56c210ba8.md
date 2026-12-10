@@ -1,2 +1,3 @@
 Plan: move package comment to go/doc.go, add README/INSTALL/CHANGELOG/CONTRIBUTING in go/, update docs/go.md and README.md, add docs tests, run gate.
 - 2026-12-10T08:51:01Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-24bc5bb76d5140d4a8fbefa56c210ba8.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/qmc.go.
+- 2026-12-10T08:52:02Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-24bc5bb76d5140d4a8fbefa56c210ba8.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/qmc.go.
