@@ -2,6 +2,7 @@ package qmc
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -236,11 +237,12 @@ func TestGoChangelogTopVersion(t *testing.T) {
 func TestGoFilesHaveNoReplaceLine(t *testing.T) {
 	module := "ricemath.com" + "/qmc"
 	old := "github.com/ricemath/ricemath-qmc" + "-rust/go"
-	err := filepath.WalkDir(".", func(path string, d os.DirEntry, err error) error {
+	root := os.DirFS(".")
+	err := fs.WalkDir(root, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		data, rerr := os.ReadFile(filepath.Clean(path))
+		data, rerr := fs.ReadFile(root, path)
 		if rerr != nil {
 			return rerr
 		}
