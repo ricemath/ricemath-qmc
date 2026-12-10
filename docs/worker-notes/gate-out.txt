@@ -1560,3 +1560,174 @@ running 4 tests
 test invalid_inputs_leave_output_unchanged ... ok
 test fixture_inputs_match_all_paths ... ok
 test consecutive_batches_match_points ... ok
+test random_indices_match_legacy_and_batch ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.09s
+
+     Running tests/star_discrepancy.rs (target/debug/build/ricemath-qmc/8576f88b61a919be/out/star_discrepancy-8576f88b61a919be)
+
+running 11 tests
+test midpoints_and_single_point ... ok
+test largest_cross_replay_inputs_finish_promptly ... ok
+test prefix_counts_preserve_brute_force_bits ... ok
+test repeated_x_boundaries_finish_promptly ... ok
+test equal ... ok
+test zero ... ok
+test hammersley ... ok
+test halton ... ok
+test vdc ... ok
+test sobol ... ok
+test lattice ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-qmc/07232491f09acdeb/out/sverif-07232491f09acdeb)
+
+running 45 tests
+test given_100_fresh_values_when_lattice_shifted_then_zero_shift_and_modulo_addition_hold ... ok
+test given_cross_build_path_when_probe_target_is_read_then_triple_of_the_binary ... ok
+test given_c_header_when_names_counted_then_there_are_83_callables ... ok
+test given_d4_11_and_d4_12_when_report_read_then_yes_with_test_or_skipped_with_reason ... ok
+test given_d4_10_fifty_sets_when_permuted_reflected_shifted_then_discrepancies_invariant ... ok
+test given_d4_2_grid_when_radical_inverse_stratified_then_each_interval_hit_once ... ok
+test given_d4_12_random_sets_when_discrepancies_computed_then_no_negative_beyond_bound ... ok
+test given_d7_statements_when_report_read_then_each_has_command_and_output_or_skip_reason ... ok
+test given_denser_prior_table_when_one_input_of_a_call_is_shared_then_call_is_not_fresh ... ok
+test given_doc_scan_rules_when_applied_to_samples_then_they_detect_omissions ... ok
+test given_1000_fresh_inputs_when_seed_changes_then_at_least_99_percent_of_outputs_change ... ok
+test given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows ... ok
+test given_dod_when_report_read_then_every_statement_has_evidence ... ok
+test given_extreme_indices_when_every_u64_point_function_runs_then_ok_and_routes_agree ... ok
+test given_followups_when_read_then_each_block_has_testable_criteria ... ok
+test given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them ... ok
+test given_d4_7_coprime_grid_when_lattice_run_then_periodic_and_distinct ... ok
+test given_fresh_indices_when_sequences_compared_then_first_coordinates_agree ... ok
+test given_d4_11_fixed_seed_when_qmc_compared_with_iid_then_smaller_and_falling ... ok
+test given_later_list_matcher_when_applied_to_samples_then_it_detects_names ... ok
+test given_mutants_reports_when_counted_then_each_campaign_score_is_recorded ... ok
+test given_natural_sobol_order_when_index_used_then_it_is_not_gray_order ... ok
+test given_plan_later_list_when_read_then_it_names_no_specified_function ... ok
+test given_d4_3_grid_when_sobol_variants_checked_then_each_is_a_t_m_s_net ... ok
+test given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_absent_named ... ok
+test given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold ... ok
+test given_public_items_when_doc_comments_scanned_then_rules_are_stated_or_gaps_reported ... ok
+test given_point_ranges_and_competing_errors_when_called_then_first_fields_hold ... ok
+test given_range_ends_when_called_then_values_and_error_fields_hold ... ok
+test given_fresh_table_when_read_then_provenance_and_all_specs_are_present ... ok
+test given_route_o_entries_when_test_files_read_then_expected_values_come_from_oracle_tables ... ok
+test given_regenerated_table_when_header_read_then_package_versions_present_and_no_route_unavailable ... ok
+test given_fresh_binding_inputs_when_native_runs_then_wire_records_are_complete ... ok
+test given_spec_citations_when_compared_with_provenance_then_read_fields_match ... ok
+test given_spec_validation_entries_when_mapped_then_each_test_file_names_its_functions ... ok
+test given_tolerance_rules_when_applied_to_samples_then_they_read_the_literals ... ok
+test given_u64_index_and_u32_base_when_radical_nonzero_then_it_is_above_two_pow_minus_96 ... ok
+test given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset_terms ... ok
+test given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance_is_a_finding ... ok
+test given_random_inputs_when_scrambled_then_sample_is_injective ... ok
+test given_foreign_float_impl_when_rustc_compiles_it_then_sealed_trait_error ... ok
+test given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap ... ok
+test given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold ... ok
+test given_special_values_and_regime_ends_when_called_then_validation_precedence_holds ... ok
+test given_1000_fresh_points_when_every_point_function_runs_then_coordinates_are_in_unit_interval ... ok
+
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/symmetric_unanchored.rs (target/debug/build/ricemath-qmc/db611365c252dde0/out/symmetric_unanchored-db611365c252dde0)
+
+running 3 tests
+test unanchored_single_point_is_one_twelfth ... ok
+test replay_f64_and_properties ... ok
+test replay_f32_and_properties ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/weighted_discrepancy.rs (target/debug/build/ricemath-qmc/16094f6249c99767/out/weighted_discrepancy-16094f6249c99767)
+
+running 2 tests
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests ricemath_qmc
+
+running 48 tests
+test src/discrepancy.rs - discrepancy::l2_star_discrepancy_squared (line 365) ... ok
+test src/discrepancy.rs - discrepancy::symmetric_discrepancy_squared (line 186) ... ok
+test src/discrepancy.rs - discrepancy::centered_discrepancy_squared (line 439) ... ok
+test src/discrepancy.rs - discrepancy::star_discrepancy_1d (line 492) ... ok
+test src/batch.rs - batch::hammersley_point (line 105) ... ok
+test src/batch.rs - batch::halton_points (line 37) ... ok
+test src/discrepancy.rs - discrepancy::star_discrepancy_2d (line 547) ... ok
+test src/discrepancy.rs - discrepancy::weighted_centered_discrepancy_squared (line 91) ... ok
+test src/discrepancy.rs - discrepancy::unanchored_discrepancy_squared (line 233) ... ok
+test src/discrepancy.rs - discrepancy::weighted_l2_star_discrepancy_squared (line 63) ... ok
+test src/halton.rs - halton::halton_point (line 70) ... ok
+test src/discrepancy_periodic.rs - discrepancy_periodic::mixture_discrepancy_squared (line 144) ... ok
+test src/halton.rs - halton::nth_prime (line 33) ... ok
+test src/discrepancy_periodic.rs - discrepancy_periodic::wrap_around_discrepancy_squared (line 69) ... ok
+test src/hash.rs - hash::dimension_seed (line 62) ... ok
+test src/hash.rs - hash::mix64 (line 29) ... ok
+test src/lattice.rs - lattice::embedded_lattice_point (line 522) ... ok
+test src/lattice.rs - lattice::embedded_lattice_point_u64 (line 567) ... ok
+test src/lattice.rs - lattice::cbc_generator (line 310) ... ok
+test src/lattice.rs - lattice::korobov_generator (line 117) ... ok
+test src/lattice.rs - lattice::lattice_point (line 70) ... ok
+test src/lattice.rs - lattice::lattice_criterion (line 422) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/lattice.rs - lattice::shifted_lattice_point (line 176) ... ok
+test src/owen.rs - owen::owen_scramble_u64 (line 54) ... ok
+test src/owen.rs - owen::owen_van_der_corput (line 95) ... ok
+test src/owen_sobol.rs - owen_sobol::lms_sobol_point (line 210) ... ok
+test src/owen_sobol.rs - owen_sobol::owen_sobol_point (line 61) ... ok
+test src/owen_sobol.rs - owen_sobol::lms_sobol_point_u64 (line 170) ... ok
+test src/permuted.rs - permuted::leaped_halton_point (line 186) ... ok
+test src/permuted.rs - permuted::permuted_halton_point (line 323) ... ok
+test src/owen_sobol.rs - owen_sobol::digital_shift_sobol_point (line 124) ... ok
+test src/permuted.rs - permuted::permuted_radical_inverse (line 276) ... ok
+test src/permuted.rs - permuted::scrambled_halton_point (line 109) ... ok
+test src/radical.rs - radical::radical_inverse (line 85) ... ok
+test src/permuted.rs - permuted::scrambled_radical_inverse (line 41) ... ok
+test src/radical.rs - radical::van_der_corput (line 118) ... ok
+test src/radical.rs - radical::radical_inverse_exact (line 32) ... ok
+test src/radical.rs - radical::unit_from_u64 (line 150) ... ok
+test src/sobol.rs - sobol::interlaced_sobol_point_u64 (line 236) ... ok
+test src/sobol.rs - sobol::sobol_point_u64 (line 100) ... ok
+test src/sobol.rs - sobol::sobol_point (line 145) ... ok
+test src/sobol.rs - sobol::interlaced_sobol_point (line 279) ... ok
+test src/sobol.rs - sobol::sobol_point_u64_with (line 318) ... ok
+test src/sobol.rs - sobol::sobol_point_with (line 368) ... ok
+test src/sobol_table.rs - sobol_table::SobolTable<D>::new (line 41) ... ok
+test src/sobol.rs - sobol::sobol_points_with (line 423) ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.72s; merged doctests compilation took 0.71s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-121292-54bf46f7a73e4fa89e5f5b7673714334/demand-24bc5bb76d5140d4a8fbefa56c210ba8-20261210-024828/work/target/doc/ricemath_qmc/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+511 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
