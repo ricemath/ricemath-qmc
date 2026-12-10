@@ -176,7 +176,8 @@ See [docs/wasm.md](docs/wasm.md).
 
 The repository of this crate also contains a complete port for Go (`go/`, package `qmc`, standard library only, `float32` and `float64`).
 Status: complete, not yet published.
-See [docs/go.md](docs/go.md).
+Install: `go get ricemath.com/qmc@latest`.
+See https://pkg.go.dev/ricemath.com/qmc and [docs/go.md](docs/go.md).
 
 ### Perl
 
