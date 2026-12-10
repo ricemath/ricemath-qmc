@@ -3,7 +3,7 @@
 ## Status
 
 The pure Go package ports the 43 public functions checked by
-`TestEveryRustFunctionHasAGoFunction`. It is not published.
+`TestEveryRustFunctionHasAGoFunction`. Release tags have the form `go/vX.Y.Z`.
 
 | Go part | Status |
 |---|---|
@@ -23,14 +23,14 @@ The module path is `ricemath.com/qmc`; the package name
 is `qmc`. Use Go 1.24 or newer. The package uses the standard library only,
 with no third-party modules and no cgo requirement.
 
-Until publication, use a clone and add a local `replace` line to your own
-`go.mod` (adjust the relative path to your clone):
+Install it from the module proxy:
 
-```go.mod
-require ricemath.com/qmc v0.0.0
-
-replace ricemath.com/qmc => ../ricemath-qmc-rust/go
+```sh
+go get ricemath.com/qmc@latest
 ```
+
+See [go/README.md](../go/README.md) for the install steps, the version rule and
+the licence.
 
 Import it with:
 
