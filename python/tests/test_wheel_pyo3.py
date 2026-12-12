@@ -16,7 +16,7 @@ from collections.abc import Callable
 import pyrmathqmc
 import pytest
 
-# Import pyrmathqmc with pyrmathqmc._native_pyo3 blocked, and print the backend and the public names.
+# Import pyrmathqmc with pyrmathqmc._native_pyo3 blocked; print the backend and the names.
 _BLOCKED = textwrap.dedent(
     """
     import importlib.abc, inspect, json, sys
@@ -77,7 +77,7 @@ def test_native_module_in_use() -> None:
 
 
 def test_fallback_to_ctypes() -> None:
-    """Given no pyo3 module, when pyrmathqmc is imported, then ctypes is used with the same names."""
+    """Given no pyo3 module, when pyrmathqmc is imported, then ctypes gives the same names."""
     fallback = _blocked_import()
     assert fallback["backend"] == "ctypes"
     assert fallback["all"] == vars(pyrmathqmc)["__all__"]
