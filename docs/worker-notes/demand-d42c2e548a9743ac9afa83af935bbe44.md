@@ -30,3 +30,5 @@ Both long validations are still active with no new outcomes this interval; the n
 Validation remains slow at the session midpoint. Prior complete mutation runs already identified exactly the two equivalent fraction mutants; the fresh rerun has additionally reproduced the documented timeout, and the gate continues compiling workspace tests.
 No new tool output in this interval. The report count and three campaign tests passed earlier; awaiting full gate completion before declaring success.
 Verified the diff against the supplied merged commit: no capi/src/lib.rs changes, and the verification report changes only the campaign count and capi-13 score line. Whitespace validation passed; long validations remain active.
+No new mutation or workspace-test output this interval; unchanged production sources mean the prior completed mutation audit still applies. The final outstanding goal is obtaining the full gate result.
+Recorded fresh focused-test durations, the passing mutation baseline, and the reproduced timeout in the campaign document. Full mutation and gate processes are still active.

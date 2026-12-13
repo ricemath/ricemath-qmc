@@ -42,3 +42,9 @@ because the verification report lacked this campaign. The narrowly authorized
 update adds its score line and changes the campaign count from 23 to 24;
 the report-count regression now passes. A fresh mutation run and full gate
 are in progress.
+
+Continuation validation: all three focused tests passed in 0.01 seconds,
+and the verification-report campaign-count test passed in 0.01 seconds.
+The fresh cargo-mutants 27.1.0 rerun passed its unmodified baseline
+(102 seconds build, 61 seconds test) and reproduced the `copy_text`
+`-=` to `/=` timeout (98 seconds build, 310 seconds test).
