@@ -73,19 +73,19 @@ fn exported_fraction_errors_keep_output_and_identify_argument() {
         let mut out = marker;
         let mut d = detail();
         // SAFETY: out and d are distinct aligned exclusive writable locals.
-        let code = unsafe {
-            capi::rm_qmc_radical_inverse_exact(u64::MAX, base, &raw mut out, &raw mut d)
-        };
+        let code =
+            unsafe { capi::rm_qmc_radical_inverse_exact(u64::MAX, base, &raw mut out, &raw mut d) };
         assert_eq!(code, 513);
         check_kind(code, 1, c"invalid_input");
         assert_eq!(out, marker);
-        assert_eq!(d, capi::fault_of(&core_error, &["n", "base", "out"]).detail());
+        assert_eq!(
+            d,
+            capi::fault_of(&core_error, &["n", "base", "out"]).detail()
+        );
     }
     let mut d = detail();
     // SAFETY: a null output is explicitly supported; d is exclusive writable storage.
-    let code = unsafe {
-        capi::rm_qmc_radical_inverse_exact(0, 2, ptr::null_mut(), &raw mut d)
-    };
+    let code = unsafe { capi::rm_qmc_radical_inverse_exact(0, 2, ptr::null_mut(), &raw mut d) };
     assert_eq!(code, 771);
     check_kind(code, 3, c"null_pointer");
     assert_eq!((d.code, d.set), (771, 0));
