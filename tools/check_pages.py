@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the user pages: docs/pages/functions.md and each page with the user-page line.
 
 Standard library only. Use `--self-test` to run the built-in cases.
@@ -16,7 +15,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
     + [f"[{n} (under construction)]({UC}{k})" for n, k in [
         ("Java", "java"), ("Ada", "ada"), ("Kotlin", "kotlin"), ("Fortran", "fortran"),
         ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"), ("Excel", "excel"),
-        ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb")]])
+        ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"))])
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
@@ -54,14 +53,39 @@ def crate_functions(lib_text):
 
 def sections(text):
     """Return a list of (title, body) for each header of level 2 to 6."""
-    parts = re.split(r"^(#{2,6}) +(.*)$", text, flags=re.M)
+    parts = re.split(r"^(#{2,6}) +(.*)$", text, flags=re.MULTILINE)
     return [(parts[i + 1].strip().strip("`"), parts[i + 2]) for i in range(1, len(parts) - 2, 3)]
 
 
 def plain(body):
     """The 'In plain words' paragraph of a section, with the white space made single, or None."""
-    m = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", body, flags=re.S)
+    m = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", body, flags=re.DOTALL)
     return " ".join(m.group(1).split()) if m and m.group(1).strip() else None
+
+
+def banned_faults(text):
+    """Banned text outside a last `## Technical notes` section."""
+    head, tech = text, re.search(r"^## Technical notes\s*$", text, flags=re.MULTILINE)
+    if tech and not re.search(r"^## ", text[tech.end():], flags=re.MULTILINE):
+        head = text[:tech.start()]
+    return [f"banned text: {w}" for w in BANNED if w.lower() in head.lower()]
+
+
+def function_faults(text, funcs, ref):
+    """Faults in the function sections of a page."""
+    errs, found, wanted = [], set(), {key(f) for f in funcs}
+    for title, body in sections(text):
+        k = key(title)
+        if k in wanted:
+            found.add(k)
+            if plain(body) != ref.get(k):
+                errs.append(f"the In plain words paragraph of {title} differs from functions.md")
+    left = set()
+    for m in re.finditer(r"^Not in this language:(.*)$", text, flags=re.MULTILINE):
+        left |= {key(n) for n in re.findall(r"[\w:]+", m.group(1).replace("`", ""))}
+    errs += [f"no section for {f} and no 'Not in this language' line names it"
+             for f in funcs if key(f) not in found and key(f) not in left]
+    return errs
 
 
 def check_page(name, text, funcs, ref):
@@ -74,29 +98,11 @@ def check_page(name, text, funcs, ref):
         errs.append("the Languages line is missing or changed")
     if FOOTER not in text:
         errs.append("the footer text is missing or changed")
-    if base not in SPECIAL and not re.search(r"^## Release notes\s*$", text, flags=re.M):
+    if base not in SPECIAL and not re.search(r"^## Release notes\s*$", text, flags=re.MULTILINE):
         errs.append("## Release notes is missing")
-    head, tech = text, re.search(r"^## Technical notes\s*$", text, flags=re.M)
-    if tech and not re.search(r"^## ", text[tech.end():], flags=re.M):
-        head = text[:tech.start()]
-    for word in BANNED:
-        if word.lower() in head.lower():
-            errs.append(f"banned text: {word}")
-    if base in SPECIAL:
-        return [f"{name}: {e}" for e in errs]
-    found = set()
-    for title, body in sections(text):
-        k = key(title)
-        if k in {key(f) for f in funcs}:
-            found.add(k)
-            if plain(body) != ref.get(k):
-                errs.append(f"the In plain words paragraph of {title} differs from functions.md")
-    left = set()
-    for m in re.finditer(r"^Not in this language:(.*)$", text, flags=re.M):
-        left |= {key(n) for n in re.findall(r"[\w:]+", m.group(1).replace("`", ""))}
-    for f in funcs:
-        if key(f) not in found and key(f) not in left:
-            errs.append(f"no section for {f} and no 'Not in this language' line names it")
+    errs += banned_faults(text)
+    if base not in SPECIAL:
+        errs += function_faults(text, funcs, ref)
     return [f"{name}: {e}" for e in errs]
 
 
