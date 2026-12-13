@@ -18,3 +18,4 @@ Checked the declared gate's test commands so the final gate can provide workspac
 - 2026-12-13T21:22:54Z launcher: no commit for 60 s; 733 s elapsed. Files changed so far: docs/mutants/11-float-exact.md, docs/mutants/capi-13-fraction-value.md, docs/sverif/report.md, docs/worker-notes/demand-d42c2e548a9743ac9afa83af935bbe44.md, tests/mutants_11_float_exact.rs.
 Mutation testing continues without new output. The gate includes cargo test --offline --locked --workspace, so the final run will also satisfy the workspace-test requirement.
 Started the declared gate as a preliminary check while the slow mutation rerun continues; will repeat after mutation completion if required. No further implementation changes are planned.
+Both validation processes remain active; continuing to capture tool output directly rather than reading logfiles. Focused tests and report regression already passed.
