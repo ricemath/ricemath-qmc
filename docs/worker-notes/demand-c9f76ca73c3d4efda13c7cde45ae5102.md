@@ -17,3 +17,4 @@ C, JavaScript, Python and shell lint checks passed. The gate is compiling worksp
 First full mutation run finished: 74 tested in eight minutes, one caught and 73 unviable, so it provides no distinguishing evidence for the equivalent joins. Started the required exact repeat; workspace gate still running.
 - 2026-12-13T19:55:51Z launcher: no commit for 63 s; 913 s elapsed. Files changed so far: capi/tests/mutants_13_fraction_value.rs, docs/mutants/capi-13-fraction-value.md, docs/worker-notes/demand-c9f76ca73c3d4efda13c7cde45ae5102.md.
 - 2026-12-13T19:56:57Z launcher: no commit for 60 s; 980 s elapsed. Files changed so far: capi/tests/mutants_13_fraction_value.rs, docs/mutants/capi-13-fraction-value.md, docs/worker-notes/demand-c9f76ca73c3d4efda13c7cde45ae5102.md.
+Read structured mutation outcomes, not logfiles. Repeat baseline passed (36 seconds build, 25 seconds test), and its first two viable mutants were caught; recorded the first run limitation in the report.

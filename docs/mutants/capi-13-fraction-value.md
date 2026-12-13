@@ -23,4 +23,12 @@ iterations. The existing unit test
 
 ## Validation
 
-Validation is in progress; results will be recorded after the runs finish.
+The focused test target passed all three tests in 0.00 seconds. Formatting,
+Clippy with warnings as errors, fixture integrity and repository lint checks
+passed during the gate.
+
+The first exact cargo-mutants 27.1.0 run completed all 74 cases in eight
+minutes: one caught and 73 unviable, with no MISSED or TIMEOUT result.
+Its unmodified baseline passed (104 seconds build, 67 seconds test).
+Those unviable builds do not establish mutation coverage. The required
+repeat and full gate are still running; their final results will be recorded.
