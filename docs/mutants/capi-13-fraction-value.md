@@ -59,3 +59,6 @@ stage passed, including all three capi-13 tests, all 46 verification-report
 tests, C fixture replay, thread tests, and workspace doctests. The gate
 also passed its generated validation-report comparison and reached the
 host `--no-default-features` test stage.
+The host no_std tests and doctests subsequently passed, along with
+warning-free documentation, microcontroller builds, the generated C
+header check, and the C99 smoke test (511 checks).
