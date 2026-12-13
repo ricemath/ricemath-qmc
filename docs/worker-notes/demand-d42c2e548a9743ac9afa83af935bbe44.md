@@ -10,3 +10,4 @@ The report-count regression passes with 24 campaigns. The mutation baseline pass
 Mutation cases are running after the passing baseline; no new case results yet. The known nonterminating UTF-8 mutation may consume the automatically selected 310-second timeout.
 Still awaiting mutation-case outcomes; focused tests and the verification-report count test remain green. Next action remains the full declared project gate.
 No additional mutation output during this interval. I will record the fresh completed outcome in the campaign document, then run tools/gate.sh without changing production behavior.
+Updated the campaign's stale blocked-status paragraph to record the authorized report fix and passing regression; fresh mutation validation is still in progress.

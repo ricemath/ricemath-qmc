@@ -36,9 +36,9 @@ two MISSED and one TIMEOUT (exit status 3). Its baseline passed in 36
 seconds build and 25 seconds test. The MISSED cases were exactly the two
 fraction XOR replacements in the table; the TIMEOUT was exactly the
 text-copy division replacement above (127 seconds of testing). No additional
-MISSED cases were reported. The full gate exited 101 in
-`tests/sverif.rs::given_mutants_reports_when_counted_then_each_campaign_score_is_recorded`:
-the protected `docs/sverif/report.md` lacks this new campaign's score line
-and the updated campaign count. This task permits neither that report nor
-the checking test to change. Owner authorization is needed before updating
-the verification report and rerunning the gate; `GATE GREEN` was not reached.
+MISSED cases were reported. The initial gate stopped at
+`tests/sverif.rs::given_mutants_reports_when_counted_then_each_campaign_score_is_recorded`
+because the verification report lacked this campaign. The narrowly authorized
+update adds its score line and changes the campaign count from 23 to 24;
+the report-count regression now passes. A fresh mutation run and full gate
+are in progress.
