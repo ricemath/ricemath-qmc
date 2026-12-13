@@ -12,7 +12,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
     [f"[Rust]({BASE}README.md)", f"[Go]({BASE}go/README.md)", f"[Python]({BASE}python/README.md)",
      f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)", f"[C]({BASE}docs/c-api.md)",
      f"[R (under construction)]({UC}r)", f"[Perl]({BASE}docs/perl.md)"]
-    + [f"[{n} (under construction)]({UC}{k})" for n, k in [
+    + [f"[{n} (under construction)]({UC}{k})" for n, k in (
         ("Java", "java"), ("Ada", "ada"), ("Kotlin", "kotlin"), ("Fortran", "fortran"),
         ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"), ("Excel", "excel"),
         ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"))])
