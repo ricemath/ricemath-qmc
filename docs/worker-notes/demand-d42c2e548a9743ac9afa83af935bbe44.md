@@ -6,3 +6,4 @@ Verified the merged tests and equivalence reasoning; updated only the verificati
 All three fraction campaign tests pass in 0.01 seconds. The exact cargo-mutants 27.1.0 command found 74 cases; waiting for its baseline and results before the full gate.
 Mutation validation is still running; no production source edits are needed. The report update retains the existing live-mutant total and adds only the new equivalent campaign.
 Waiting for baseline compilation and mutation results; the two shifted-limb operands are disjoint for all u64 inputs, confirming equivalence independently of sampled tests.
+The report-count regression passes with 24 campaigns. The mutation baseline passed in 102 seconds build plus 61 seconds test; cargo-mutants selected a 310-second per-mutant test timeout.
