@@ -74,9 +74,7 @@ def check_page(name, text, funcs, ref):
         errs.append("the Languages line is missing or changed")
     if FOOTER not in text:
         errs.append("the footer text is missing or changed")
-    if base in SPECIAL:
-        return [f"{name}: {e}" for e in errs]
-    if not re.search(r"^## Release notes\s*$", text, flags=re.M):
+    if base not in SPECIAL and not re.search(r"^## Release notes\s*$", text, flags=re.M):
         errs.append("## Release notes is missing")
     head, tech = text, re.search(r"^## Technical notes\s*$", text, flags=re.M)
     if tech and not re.search(r"^## ", text[tech.end():], flags=re.M):
@@ -84,6 +82,8 @@ def check_page(name, text, funcs, ref):
     for word in BANNED:
         if word.lower() in head.lower():
             errs.append(f"banned text: {word}")
+    if base in SPECIAL:
+        return [f"{name}: {e}" for e in errs]
     found = set()
     for title, body in sections(text):
         k = key(title)
