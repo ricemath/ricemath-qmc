@@ -11,3 +11,4 @@ Clippy with warnings as errors passed, as did the repository lint baseline check
 The full mutation baseline passed (104 seconds build, 67 seconds test); its automatic timeout is 340 seconds. The gate has reached C lint and release compilation.
 - 2026-12-13T19:49:10Z launcher: no commit for 64 s; 512 s elapsed. Files changed so far: capi/tests/mutants_13_fraction_value.rs, docs/mutants/capi-13-fraction-value.md, docs/worker-notes/demand-c9f76ca73c3d4efda13c7cde45ae5102.md.
 - 2026-12-13T19:50:16Z launcher: no commit for 62 s; 579 s elapsed. Files changed so far: capi/tests/mutants_13_fraction_value.rs, docs/mutants/capi-13-fraction-value.md, docs/worker-notes/demand-c9f76ca73c3d4efda13c7cde45ae5102.md.
+C, JavaScript, Python and shell lint checks passed. The gate is compiling workspace tests; the full mutation run is testing altered programs after its successful baseline.
