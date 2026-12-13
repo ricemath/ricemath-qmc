@@ -31,4 +31,9 @@ The first exact cargo-mutants 27.1.0 run completed all 74 cases in eight
 minutes: one caught and 73 unviable, with no MISSED or TIMEOUT result.
 Its unmodified baseline passed (104 seconds build, 67 seconds test).
 Those unviable builds do not establish mutation coverage. The required
-repeat and full gate are still running; their final results will be recorded.
+repeat completed all 74 cases in eight minutes: 61 caught, ten unviable,
+two MISSED and one TIMEOUT (exit status 3). Its baseline passed in 36
+seconds build and 25 seconds test. The MISSED cases were exactly the two
+fraction XOR replacements in the table; the TIMEOUT was exactly the
+text-copy division replacement above (127 seconds of testing). No additional
+MISSED cases were reported. The full gate is still running.
