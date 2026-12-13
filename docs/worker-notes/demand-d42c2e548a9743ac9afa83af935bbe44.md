@@ -40,3 +40,5 @@ No new gate output this interval; the passing focused tests and report regressio
 Continuing to wait for the full gate; no gate failure has been reported. No unrelated files or production code have been changed during the wait.
 At roughly ten minutes remaining, the full gate is still compiling workspace tests and has emitted no failure. All implementation work is complete; waiting for validation rather than broadening scope.
 Gate remains active without further output; preserving the passing focused and report-count checks as confirmed evidence, and not claiming GATE GREEN before it appears.
+Workspace test compilation completed in 14 minutes 05 seconds. The gate is now executing tests; the initial core unit and batch tests passed.
+About five minutes remain. Workspace tests are passing, including all three capi-13 tests and all 46 sverif tests; later gate stages may exceed the session limit after the 14-minute compilation.
