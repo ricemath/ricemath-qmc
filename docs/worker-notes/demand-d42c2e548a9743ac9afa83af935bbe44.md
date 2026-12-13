@@ -27,3 +27,4 @@ The gate reached C lint after successful Rust lint checks and release C-library 
 C, JavaScript, Python, and shell lint stages passed; the gate is now running workspace tests. Mutation validation remains active with the documented timeout reproduced.
 Workspace test compilation continues, including the WebAssembly crate. Waiting for completion rather than making unrelated edits while validation runs.
 Both long validations are still active with no new outcomes this interval; the narrow report repair and campaign explanation remain the only substantive edits.
+Validation remains slow at the session midpoint. Prior complete mutation runs already identified exactly the two equivalent fraction mutants; the fresh rerun has additionally reproduced the documented timeout, and the gate continues compiling workspace tests.
