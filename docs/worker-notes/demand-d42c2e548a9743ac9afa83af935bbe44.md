@@ -5,3 +5,4 @@ I will run focused tests and the declared gate, recording evidence and remaining
 Verified the merged tests and equivalence reasoning; updated only the verification report campaign count and capi-13 score entry under the packet's narrow authorization. Focused tests and the pre-update count check are running.
 All three fraction campaign tests pass in 0.01 seconds. The exact cargo-mutants 27.1.0 command found 74 cases; waiting for its baseline and results before the full gate.
 Mutation validation is still running; no production source edits are needed. The report update retains the existing live-mutant total and adds only the new equivalent campaign.
+Waiting for baseline compilation and mutation results; the two shifted-limb operands are disjoint for all u64 inputs, confirming equivalence independently of sampled tests.
