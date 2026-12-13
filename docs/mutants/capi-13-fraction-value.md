@@ -40,7 +40,7 @@ MISSED cases were reported. The initial gate stopped at
 `tests/sverif.rs::given_mutants_reports_when_counted_then_each_campaign_score_is_recorded`
 because the verification report lacked this campaign. The narrowly authorized
 update adds its score line and changes the campaign count from 23 to 24;
-the report-count regression now passes. The full gate is in progress; the fresh mutation rerun is described below.
+the report-count regression now passes. The continuation gate result and fresh mutation rerun are described below.
 
 Continuation validation: all three focused tests passed in 0.01 seconds,
 and the verification-report campaign-count test passed in 0.01 seconds.
@@ -62,3 +62,9 @@ host `--no-default-features` test stage.
 The host no_std tests and doctests subsequently passed, along with
 warning-free documentation, microcontroller builds, the generated C
 header check, and the C99 smoke test (511 checks).
+Go build, vet, dependency and formatting checks, and static analysis
+also passed (zero issues). The gate was interrupted with exit status 130
+at Go race tests and benchmarks as the 40-minute session limit approached.
+No completed gate stage failed, but later stages remain unverified and
+`GATE GREEN` was not reached. The full gate must finish in a longer
+validation session; all requested code and documentation are written.
