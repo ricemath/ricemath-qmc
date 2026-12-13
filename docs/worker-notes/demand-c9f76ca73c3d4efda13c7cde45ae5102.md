@@ -6,3 +6,4 @@ Added three C-facing tests for radix-power boundaries, exact error details, and 
 Focused tests passed: three tests, 0.00 seconds. Gate passed fixture integrity and specification checks and reached formatting; mutation audit has enumerated 74 cases.
 - 2026-12-13T19:44:41Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: capi/tests/mutants_13_fraction_value.rs, docs/mutants/capi-13-fraction-value.md, docs/worker-notes/demand-c9f76ca73c3d4efda13c7cde45ae5102.md.
 Validation is still running after the focused pass; no production changes or additional source changes are required.
+Clippy with warnings as errors passed, as did the repository lint baseline checks. The gate and full mutation audit continue; the focused tests remain green.
