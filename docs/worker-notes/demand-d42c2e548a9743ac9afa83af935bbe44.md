@@ -3,3 +3,4 @@ I will verify the two reported mutants and the copy_text timeout explanation aga
 I will keep changes limited to the campaign, its tests, and any narrowly required report update.
 I will run focused tests and the declared gate, recording evidence and remaining limits here.
 Verified the merged tests and equivalence reasoning; updated only the verification report campaign count and capi-13 score entry under the packet's narrow authorization. Focused tests and the pre-update count check are running.
+All three fraction campaign tests pass in 0.01 seconds. The exact cargo-mutants 27.1.0 command found 74 cases; waiting for its baseline and results before the full gate.
