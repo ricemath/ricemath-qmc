@@ -26,3 +26,4 @@ Workspace Clippy and the repository lint standard passed with no baseline except
 The gate reached C lint after successful Rust lint checks and release C-library compilation. The fresh mutation run has so far reported only the expected copy_text timeout.
 C, JavaScript, Python, and shell lint stages passed; the gate is now running workspace tests. Mutation validation remains active with the documented timeout reproduced.
 Workspace test compilation continues, including the WebAssembly crate. Waiting for completion rather than making unrelated edits while validation runs.
+Both long validations are still active with no new outcomes this interval; the narrow report repair and campaign explanation remain the only substantive edits.
