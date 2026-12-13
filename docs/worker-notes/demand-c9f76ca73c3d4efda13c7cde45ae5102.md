@@ -14,3 +14,4 @@ The full mutation baseline passed (104 seconds build, 67 seconds test); its auto
 C, JavaScript, Python and shell lint checks passed. The gate is compiling workspace tests; the full mutation run is testing altered programs after its successful baseline.
 - 2026-12-13T19:52:29Z launcher: no commit for 65 s; 712 s elapsed. Files changed so far: capi/tests/mutants_13_fraction_value.rs, docs/mutants/capi-13-fraction-value.md, docs/worker-notes/demand-c9f76ca73c3d4efda13c7cde45ae5102.md.
 - 2026-12-13T19:53:34Z launcher: no commit for 60 s; 776 s elapsed. Files changed so far: capi/tests/mutants_13_fraction_value.rs, docs/mutants/capi-13-fraction-value.md, docs/worker-notes/demand-c9f76ca73c3d4efda13c7cde45ae5102.md.
+First full mutation run finished: 74 tested in eight minutes, one caught and 73 unviable, so it provides no distinguishing evidence for the equivalent joins. Started the required exact repeat; workspace gate still running.
