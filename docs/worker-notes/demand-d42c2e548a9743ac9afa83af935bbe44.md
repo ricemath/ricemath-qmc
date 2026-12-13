@@ -32,3 +32,4 @@ No new tool output in this interval. The report count and three campaign tests p
 Verified the diff against the supplied merged commit: no capi/src/lib.rs changes, and the verification report changes only the campaign count and capi-13 score line. Whitespace validation passed; long validations remain active.
 No new mutation or workspace-test output this interval; unchanged production sources mean the prior completed mutation audit still applies. The final outstanding goal is obtaining the full gate result.
 Recorded fresh focused-test durations, the passing mutation baseline, and the reproduced timeout in the campaign document. Full mutation and gate processes are still active.
+Fresh mutation run reported the documented numerator XOR mutant as MISSED (74 seconds build, 247 seconds test). Requested interruption of the redundant slow rerun to reserve the remaining time for the full gate; prior completed runs cover all 74 cases.
