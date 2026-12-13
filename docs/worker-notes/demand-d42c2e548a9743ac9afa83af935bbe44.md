@@ -19,3 +19,4 @@ Checked the declared gate's test commands so the final gate can provide workspac
 Mutation testing continues without new output. The gate includes cargo test --offline --locked --workspace, so the final run will also satisfy the workspace-test requirement.
 Started the declared gate as a preliminary check while the slow mutation rerun continues; will repeat after mutation completion if required. No further implementation changes are planned.
 Both validation processes remain active; continuing to capture tool output directly rather than reading logfiles. Focused tests and report regression already passed.
+Fresh mutation output reproduced copy_text:125 -= to /= TIMEOUT (98 seconds build, 310 seconds test), matching the documented unbounded mutant loop. Gate passed all 51 prerequisite tests and entered repository checks.
