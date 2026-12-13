@@ -53,3 +53,9 @@ The fresh rerun was interrupted with exit status 130 to reserve session
 time for the gate; it provides partial corroboration, not a new complete
 74-case result. The two completed runs recorded above remain the full
 mutation evidence for the unchanged C library and campaign tests.
+
+The continuation's `cargo test --offline --locked -j 2 --workspace`
+stage passed, including all three capi-13 tests, all 46 verification-report
+tests, C fixture replay, thread tests, and workspace doctests. The gate
+also passed its generated validation-report comparison and reached the
+host `--no-default-features` test stage.

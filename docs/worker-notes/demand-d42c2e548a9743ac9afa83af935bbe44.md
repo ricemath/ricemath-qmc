@@ -42,3 +42,4 @@ At roughly ten minutes remaining, the full gate is still compiling workspace tes
 Gate remains active without further output; preserving the passing focused and report-count checks as confirmed evidence, and not claiming GATE GREEN before it appears.
 Workspace test compilation completed in 14 minutes 05 seconds. The gate is now executing tests; the initial core unit and batch tests passed.
 About five minutes remain. Workspace tests are passing, including all three capi-13 tests and all 46 sverif tests; later gate stages may exceed the session limit after the 14-minute compilation.
+Full workspace tests and doctests passed, including C fixture replay and all verification-report checks. The gate's generated validation report comparison passed; it is compiling the host no_std test stage.
