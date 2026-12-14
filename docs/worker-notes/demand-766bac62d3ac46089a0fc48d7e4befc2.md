@@ -11,3 +11,4 @@ Full gate remains pending without additional output; all authorized edits are co
 Rust workspace tests, C replay tests, and documentation tests passed. The gate has advanced to host no_std tests; continuing validation without changing the resolution.
 Host no_std test compilation remains in progress. No failures have been reported; waiting for the full gate to finish.
 Host no_std compilation completed and tests are passing. The merged gate remains unchanged; waiting for subsequent language and standalone package checks.
+Host no_std tests, documentation checks, microcontroller builds, C smoke checks, and Go lint passed. Gate now runs Go race tests before standalone Go, Perl/CPAN, and MATLAB validation.
