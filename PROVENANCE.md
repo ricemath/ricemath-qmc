@@ -30,3 +30,22 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes, of scipy.stats.qmc or of another quasi-Monte Carlo library while writing this repository.
 Nothing was downloaded.
+
+## Citations
+
+Each citation has a source, a locator and a read value. The literature locators are `missing`. No source text was read for the definitions.
+
+| Source | Used for | Locator | Read |
+|---|---|---|---|
+| van der Corput (1935); Halton (1960); Hammersley (1960) | radical inverse, Halton and Hammersley points | missing | none |
+| Kocis and Whiten (1997) | leaped Halton sequence | missing | none |
+| Korobov (1959); Hlawka (1962); Sloan and Joe (1994) | lattice rules and Korobov vectors | missing | none |
+| Cranley and Patterson (1976) | random shift of a lattice | missing | none |
+| Owen (1995) | nested uniform scrambling | missing | none |
+| Sobol (1967); Bratley and Fox (1988) | Sobol sequence and direction number recurrence | missing | none |
+| Warnock (1972); Hickernell (1998); Zhou, Fang and Ning (2013) | L2-star, centered, wrap-around and mixture discrepancies | missing | none |
+| Steele, Lea and Flood (2014) | SplitMix64 output step (`mix64`) | missing | none |
+| scipy 1.16.3 (`scipy.stats.qmc`) | reference values only | not applicable | none (source not read) |
+| mpmath 1.3.0; numpy 2.3.5 | exact values at 50 digits; second implementation in the generator | documentation | documentation |
+
+Joe and Kuo direction numbers are not used and not read. Their licence check is pending.
