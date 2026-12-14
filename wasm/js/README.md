@@ -699,7 +699,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
   |---|---|---|---|---|
   | `nPoints` | `U64` (`bigint` or integer `number`) | none (count) | count of points of the set | 2 or more for the lattice functions |
   | `outLen` | `number` | none (count) | count of numbers to write: the dimension | 1 to 1000, less for some functions (see Errors) |
-  | `workLen` | `number` | none (count) | size of the scratch list | the count of points, exactly |
+  | `workLen` | `number` | none (count) | size of the scratch list | the length of `points` (star discrepancy) or `n_points` (CBC), exactly |
   | `weights` | `readonly number[]` | none | one weight for each dimension | each 0 or more |
 
 - **Result:** The generating vector, one whole number for each dimension, and the criterion of the finished lattice. JavaScript type: `CbcResult`. Fields: `generator` (the vector) and `criterion` (a number).
@@ -1294,11 +1294,11 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `workLen` | `number` | none (count) | size of the scratch list | the count of points, exactly |
+  | `workLen` | `number` | none (count) | size of the scratch list | the length of `points` (star discrepancy) or `n_points` (CBC), exactly |
   | `points` | `readonly number[]` | none (0 to 1) | the points, one after another | each number from 0 to 1; the length is a positive multiple of `dim` |
 
 - **Result:** A float from 0 to 1. It is the discrepancy itself, not the square. JavaScript type: `number`.
-- **Errors:** `QmcError` with `code` `invalid_input` (or `length_mismatch` for a wrong list length) when: The length of the scratch list is not the count of points, the list of points is empty, or a number is outside 0 to 1. Read `error.input` for the name of the input and `error.reason` for the text. Change that input to a value inside its limits.
+- **Errors:** `QmcError` with `code` `invalid_input` (or `length_mismatch` for a wrong list length) when: The length of the scratch list is not the length of `points`, the list of points is empty, or a number is outside 0 to 1. Read `error.input` for the name of the input and `error.reason` for the text. Change that input to a value inside its limits.
 - **Example:**
 
   ```js
@@ -1321,11 +1321,11 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `workLen` | `number` | none (count) | size of the scratch list | the count of points, exactly |
+  | `workLen` | `number` | none (count) | size of the scratch list | the length of `points` (star discrepancy) or `n_points` (CBC), exactly |
   | `points` | `readonly number[]` | none (0 to 1) | the points, one after another | each number from 0 to 1; the length is a positive multiple of `dim` |
 
 - **Result:** A float from 0 to 1. It is the discrepancy itself, not the square. JavaScript type: `number`.
-- **Errors:** `QmcError` with `code` `invalid_input` (or `length_mismatch` for a wrong list length) when: The length of the scratch list is not the count of points, the list of points is empty, the length is odd, or a number is outside 0 to 1. Read `error.input` for the name of the input and `error.reason` for the text. Change that input to a value inside its limits.
+- **Errors:** `QmcError` with `code` `invalid_input` (or `length_mismatch` for a wrong list length) when: The length of the scratch list is not the length of `points`, the list of points is empty, the length is odd, or a number is outside 0 to 1. Read `error.input` for the name of the input and `error.reason` for the text. Change that input to a value inside its limits.
 - **Example:**
 
   ```js
