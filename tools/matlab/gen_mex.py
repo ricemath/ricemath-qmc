@@ -48,7 +48,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         limits = ["UINT32_MAX" if t == "uint32_t" else "SIZE_MAX" if t == "size_t" else
                   "UINT64_MAX" for t, _ in args]
         cls = CLASSES.get(kind, "mxSTRUCT_CLASS")
-        entries.append(f'    {{"{name}", {len(args)}, {cls}, {{{", ".join(limits)}}}, call_{name}}},')
+        entries.append(
+            f'    {{"{name}", {len(args)}, {cls}, {{{", ".join(limits)}}}, call_{name}}},'
+        )
         inputs = ", ".join(n for _, n in args)
         files[f"+ricemath/+qmc/{name}.m"] = (
             f"function result = {name}({inputs})\n"
@@ -92,7 +94,7 @@ def main() -> int:
         old = path.read_text() if path.exists() else ""
         new = files.get(name, "")
         if options.check and old != new:
-            print("".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True),
+            print("".join(difflib.unified_diff(old.splitlines(keepends=True), new.splitlines(keepends=True),
                                              fromfile=name, tofile=name + " (generated)")), end="")
         elif not options.check:
             if name in stale:
