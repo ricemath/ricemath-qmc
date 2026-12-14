@@ -2,14 +2,14 @@
 
 // BEGIN GENERATED EXAMPLES
 fn example_quick_start_result() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, centered_discrepancy_squared, halton_points};
         let dim = 2;
@@ -24,20 +24,20 @@ fn example_quick_start_result() -> String {
         println!("{count} points, squared discrepancy {squared:.6}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_quick_start_error() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, radical_inverse};
         match radical_inverse::<f64>(5, 1) {
@@ -46,120 +46,120 @@ fn example_quick_start_error() -> String {
         }
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_radical_inverse() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, radical_inverse};
         let x = radical_inverse::<f64>(5, 3)?;
         println!("{x}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_radical_inverse_exact() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, radical_inverse_exact};
         let (num, den) = radical_inverse_exact(5, 3)?;
         println!("{num}/{den}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_van_der_corput() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, van_der_corput};
         let x: f64 = van_der_corput(5);
         println!("{x}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_unit_from_u64() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, unit_from_u64};
         let x: f64 = unit_from_u64(1 << 63);
         println!("{x}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_nth_prime() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, nth_prime};
         let prime = nth_prime(9)?;
         println!("{prime}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_halton_point() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, halton_point};
         let mut point = [0.0_f64; 3];
@@ -167,20 +167,20 @@ fn example_halton_point() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_halton_points() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, halton_points};
         let mut points = [0.0_f64; 6];
@@ -188,20 +188,20 @@ fn example_halton_points() -> String {
         println!("{points:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_hammersley_point() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, hammersley_point};
         let mut point = [0.0_f64; 2];
@@ -209,20 +209,20 @@ fn example_hammersley_point() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_leaped_halton_point() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, leaped_halton_point};
         let mut point = [0.0_f64; 2];
@@ -230,20 +230,20 @@ fn example_leaped_halton_point() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_sobol_point_u64() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, sobol_point_u64};
         let mut point = [0_u64; 2];
@@ -251,20 +251,20 @@ fn example_sobol_point_u64() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_sobol_point() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, sobol_point};
         let mut point = [0.0_f64; 2];
@@ -272,20 +272,20 @@ fn example_sobol_point() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_soboltable_new() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, sobol_point_with, sobol_table::SobolTable};
         let table = SobolTable::<4>::new(3)?;
@@ -294,20 +294,20 @@ fn example_soboltable_new() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_sobol_point_u64_with() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, sobol_point_u64_with, sobol_table::SobolTable};
         let table = SobolTable::<4>::new(3)?;
@@ -316,20 +316,20 @@ fn example_sobol_point_u64_with() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_sobol_point_with() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, sobol_point_with, sobol_table::SobolTable};
         let table = SobolTable::<4>::new(3)?;
@@ -338,20 +338,20 @@ fn example_sobol_point_with() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_sobol_points_with() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, sobol_points_with, sobol_table::SobolTable};
         let table = SobolTable::<2>::new(2)?;
@@ -360,20 +360,20 @@ fn example_sobol_points_with() -> String {
         println!("{points:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_lattice_point() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, lattice_point};
         let mut point = [0.0_f64; 2];
@@ -381,20 +381,20 @@ fn example_lattice_point() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_korobov_generator() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, korobov_generator};
         let mut generator = [0_u64; 4];
@@ -402,20 +402,20 @@ fn example_korobov_generator() -> String {
         println!("{generator:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_shifted_lattice_point() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, shifted_lattice_point};
         let mut point = [0.0_f64; 2];
@@ -423,80 +423,80 @@ fn example_shifted_lattice_point() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_mix64() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, mix64};
         let mixed = mix64(1);
         println!("{mixed}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_dimension_seed() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, dimension_seed};
         let seed = dimension_seed(42, 2);
         println!("{seed}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_scrambled_radical_inverse() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, scrambled_radical_inverse};
         let x = scrambled_radical_inverse::<f64>(5, 3, 42)?;
         println!("{x}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_scrambled_halton_point() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, scrambled_halton_point};
         let mut point = [0.0_f64; 3];
@@ -504,60 +504,60 @@ fn example_scrambled_halton_point() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_owen_scramble_u64() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, owen_scramble_u64};
         let scrambled = owen_scramble_u64(1 << 63, 42);
         println!("{scrambled}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_owen_van_der_corput() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, owen_van_der_corput};
         let x: f64 = owen_van_der_corput(5, 42);
         println!("{x}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_owen_sobol_point() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, owen_sobol_point};
         let mut point = [0.0_f64; 3];
@@ -565,20 +565,20 @@ fn example_owen_sobol_point() -> String {
         println!("{point:?}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_l2_star_discrepancy_squared() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, l2_star_discrepancy_squared};
         let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
@@ -586,20 +586,20 @@ fn example_l2_star_discrepancy_squared() -> String {
         println!("{squared:.6}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_centered_discrepancy_squared() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, centered_discrepancy_squared};
         let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
@@ -607,20 +607,20 @@ fn example_centered_discrepancy_squared() -> String {
         println!("{squared:.6}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_wrap_around_discrepancy_squared() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, wrap_around_discrepancy_squared};
         let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
@@ -628,20 +628,20 @@ fn example_wrap_around_discrepancy_squared() -> String {
         println!("{squared:.6}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
 fn example_mixture_discrepancy_squared() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
         ($($arg:tt)*) => {{
             writeln!(out, $($arg)*).unwrap();
         }};
     }
-    let result: Result<(), ricemath_qmc::Error> = (|| {
+    let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, mixture_discrepancy_squared};
         let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
@@ -649,12 +649,13 @@ fn example_mixture_discrepancy_squared() -> String {
         println!("{squared:.6}");
         Ok::<(), Error>(())
         // README example ends
-    })();
-    result.unwrap();
+    };
+    run().unwrap();
     out
 }
 
-const EXAMPLES: &[(&str, fn() -> String)] = &[
+type Example = (&'static str, fn() -> String);
+const EXAMPLES: &[Example] = &[
     ("quick_start_result", example_quick_start_result),
     ("quick_start_error", example_quick_start_error),
     ("radical_inverse", example_radical_inverse),
@@ -772,7 +773,7 @@ fn readme_examples_run_and_print_the_text_below_them() {
         );
         let printed = run();
         if printed != *shown {
-            wrong.push_str(&format!("<<{name}>>{printed}<<end>>\n"));
+            let _ = writeln!(wrong, "<<{name}>>{printed}<<end>>");
         }
     }
     assert!(
