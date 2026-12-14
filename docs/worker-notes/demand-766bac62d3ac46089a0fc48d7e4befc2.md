@@ -5,3 +5,4 @@ I will leave the resolved working tree for the launcher to commit; no git metada
 Resolved both conflict regions using the base's tracked Go archive and recursive Perl globs; retained standalone CPAN and MATLAB checks. Shell syntax passes; next run prerequisite tests and the gate.
 All 82 prerequisite regression tests passed. The launcher cleared conflict stages during verification, so block-preservation comparison uses the original blob and base ref instead. Full gate is running.
 Verified the resolved gate equals the base gate plus exactly the standalone CPAN test block; no conflict markers. Syntax and lint checks pass; the full gate has reached Rust tests.
+Direct git-show comparisons were affected by output shortening, so verified the compact diff instead: one additive CPAN hunk against base and no removed lines. Rust test compilation is still running; no source changes are needed.
