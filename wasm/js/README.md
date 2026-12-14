@@ -120,6 +120,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `radicalInverse`
 
 - **In plain words:** Gives the mirrored-digit number of an index in any base that you pick. Use it when you need one number of a quasi-random sequence in one base.
+
 - **Call:** `qmc.f64.radicalInverse(n, base)` returns `number`. For single precision, call `qmc.f32.radicalInverse(n, base)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -147,6 +148,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `radicalInverseExact`
 
 - **In plain words:** Gives the same mirrored-digit number as `radical_inverse`, but as an exact fraction. Use it when a rounding error is not allowed.
+
 - **Call:** `qmc.f64.radicalInverseExact(n, base)` returns `Fraction`. For single precision, call `qmc.f32.radicalInverseExact(n, base)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -173,6 +175,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `vanDerCorput`
 
 - **In plain words:** Gives the point of index `n` of the simplest quasi-random sequence, in one dimension. Use it to place sample points on a line from 0 to 1.
+
 - **Call:** `qmc.f64.vanDerCorput(n)` returns `number`. For single precision, call `qmc.f32.vanDerCorput(n)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -199,6 +202,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `unitFromU64`
 
 - **In plain words:** Turns a fixed-point whole number into a float below 1. Use it when you have the whole-number form of a point and need a float.
+
 - **Call:** `qmc.f64.unitFromU64(x)` returns `number`. For single precision, call `qmc.f32.unitFromU64(x)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -225,6 +229,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `nthPrime`
 
 - **In plain words:** Tells you which prime number is at a given place in the list of primes. Use it to see which base a Halton number uses.
+
 - **Call:** `qmc.f64.nthPrime(j)` returns `number`. For single precision, call `qmc.f32.nthPrime(j)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -251,6 +256,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `haltonPoint`
 
 - **In plain words:** Fills one point of a Halton sequence. Use it when you need the next point in a space with many settings.
+
 - **Call:** `qmc.f64.haltonPoint(n, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.haltonPoint(n, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -278,6 +284,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `haltonPoints`
 
 - **In plain words:** Fills many Halton points at one time. Use it when you need a block of points in a row.
+
 - **Call:** `qmc.f64.haltonPoints(start, dim, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.haltonPoints(start, dim, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -306,6 +313,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `hammersleyPoint`
 
 - **In plain words:** Fills one point of a Hammersley set, when you know the total count of points in advance. Use it when the count of points is fixed.
+
 - **Call:** `qmc.f64.hammersleyPoint(i, nPoints, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.hammersleyPoint(i, nPoints, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -334,6 +342,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `leapedHaltonPoint`
 
 - **In plain words:** Fills one Halton point, but it skips ahead by a fixed step. Use it when you want to share one sequence between several workers.
+
 - **Call:** `qmc.f64.leapedHaltonPoint(n, leap, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.leapedHaltonPoint(n, leap, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -362,6 +371,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `sobolPointU64`
 
 - **In plain words:** Fills one Sobol point as fixed-point whole numbers. Use it when you want bits and no rounding.
+
 - **Call:** `qmc.f64.sobolPointU64(n, outLen)` returns `readonly bigint[]`. For single precision, call `qmc.f32.sobolPointU64(n, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -387,6 +397,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `sobolPoint`
 
 - **In plain words:** Fills one Sobol point as floats. Use it when you need quasi-random points in a space with up to 1000 settings.
+
 - **Call:** `qmc.f64.sobolPoint(n, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.sobolPoint(n, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -414,6 +425,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `sobolPointU64With`
 
 - **In plain words:** Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it when you want bits and speed.
+
 - **Call:** `qmc.f64.sobolPointU64With(dim, n, outLen)` returns `readonly bigint[]`. For single precision, call `qmc.f32.sobolPointU64With(dim, n, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -440,6 +452,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `sobolPointWith`
 
 - **In plain words:** Fills one Sobol point as floats, with a table that you made before. Use it when you make many points and want to save time.
+
 - **Call:** `qmc.f64.sobolPointWith(dim, n, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.sobolPointWith(dim, n, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -468,6 +481,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `sobolPointsWith`
 
 - **In plain words:** Fills a block of Sobol points in a row, with a table that you made before. Use it when you need many points at one time.
+
 - **Call:** `qmc.f64.sobolPointsWith(dim, start, count, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.sobolPointsWith(dim, start, count, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -497,6 +511,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `interlacedSobolPointU64`
 
 - **In plain words:** Fills one higher-order Sobol point as whole numbers. Use it for smooth functions, where a higher order gives a faster fall of the error.
+
 - **Call:** `qmc.f64.interlacedSobolPointU64(n, alpha, outLen)` returns `readonly bigint[]`. For single precision, call `qmc.f32.interlacedSobolPointU64(n, alpha, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -523,6 +538,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `interlacedSobolPoint`
 
 - **In plain words:** Fills one higher-order Sobol point. Use it for smooth functions, where a higher order gives a faster fall of the error.
+
 - **Call:** `qmc.f64.interlacedSobolPoint(n, alpha, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.interlacedSobolPoint(n, alpha, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -551,6 +567,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `latticePoint`
 
 - **In plain words:** Gives one point of a lattice rule. Use it when you have a list of whole numbers that fits your problem and a fixed count of points.
+
 - **Call:** `qmc.f64.latticePoint(n, nPoints, outLen, generator)` returns `readonly number[]`. For single precision, call `qmc.f32.latticePoint(n, nPoints, outLen, generator)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -580,6 +597,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `korobovGenerator`
 
 - **In plain words:** Makes a generating vector from one whole number. Use it when you want a lattice rule and you have no vector of your own.
+
 - **Call:** `qmc.f64.korobovGenerator(a, nPoints, outLen)` returns `readonly bigint[]`. For single precision, call `qmc.f32.korobovGenerator(a, nPoints, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -606,6 +624,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `shiftedLatticePoint`
 
 - **In plain words:** Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many different but equally good copies of a lattice rule.
+
 - **Call:** `qmc.f64.shiftedLatticePoint(n, nPoints, outLen, generator, shift)` returns `readonly number[]`. For single precision, call `qmc.f32.shiftedLatticePoint(n, nPoints, outLen, generator, shift)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -636,6 +655,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `embeddedLatticePoint`
 
 - **In plain words:** Fills one point of a lattice rule that you can extend: the first 2 to the power `m` points are a lattice for each `m` up to `m_max`. Use it when you do not know the count of points before you start.
+
 - **Call:** `qmc.f64.embeddedLatticePoint(i, mMax, outLen, generator)` returns `readonly number[]`. For single precision, call `qmc.f32.embeddedLatticePoint(i, mMax, outLen, generator)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -665,6 +685,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `embeddedLatticePointU64`
 
 - **In plain words:** Gives the same point as `embedded_lattice_point`, but as whole numerators. Use it when a rounding error is not allowed.
+
 - **Call:** `qmc.f64.embeddedLatticePointU64(i, mMax, outLen, generator)` returns `readonly bigint[]`. For single precision, call `qmc.f32.embeddedLatticePointU64(i, mMax, outLen, generator)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -692,6 +713,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `cbcGenerator`
 
 - **In plain words:** Builds a generating vector for a lattice rule, one number at a time, so that the error criterion stays small. Use it when you want a lattice rule that fits your weights.
+
 - **Call:** `qmc.f64.cbcGenerator(nPoints, outLen, workLen, weights)` returns `CbcResult`. For single precision, call `qmc.f32.cbcGenerator(nPoints, outLen, workLen, weights)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -720,6 +742,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `latticeCriterion`
 
 - **In plain words:** Tells you how good a lattice rule is for a set of weights. A smaller number is better. Use it to compare generating vectors.
+
 - **Call:** `qmc.f64.latticeCriterion(nPoints, generator, weights)` returns `number`. For single precision, call `qmc.f32.latticeCriterion(nPoints, generator, weights)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -748,6 +771,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `mix64`
 
 - **In plain words:** Turns a whole number into a very different whole number. Use it to make a good key from a simple key such as 1, 2 or 3.
+
 - **Call:** `qmc.f64.mix64(x)` returns `bigint`. It has no `f32` form: a whole-number function gives the same result for both.
 - **Inputs:**
 
@@ -772,6 +796,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `dimensionSeed`
 
 - **In plain words:** Makes a separate key for each dimension from one main key. Use it so that each number of a point gets its own scramble.
+
 - **Call:** `qmc.f64.dimensionSeed(seed, j)` returns `bigint`. For single precision, call `qmc.f32.dimensionSeed(seed, j)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -797,6 +822,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `scrambledRadicalInverse`
 
 - **In plain words:** Gives a mirrored-digit number whose digits you scrambled with a seed. Use it when you need one scrambled number in a prime base.
+
 - **Call:** `qmc.f64.scrambledRadicalInverse(n, base, seed)` returns `number`. For single precision, call `qmc.f32.scrambledRadicalInverse(n, base, seed)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -825,6 +851,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `scrambledHaltonPoint`
 
 - **In plain words:** Fills one Halton point with scrambled digits. Use it when you want many different but equally good Halton sets, for example to measure the error of an estimate.
+
 - **Call:** `qmc.f64.scrambledHaltonPoint(n, seed, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.scrambledHaltonPoint(n, seed, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -853,6 +880,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `permutedRadicalInverse`
 
 - **In plain words:** Gives the mirrored-digit number of an index, with the digits permuted by a seed. Use it to get a different but equally even sequence for each seed.
+
 - **Call:** `qmc.f64.permutedRadicalInverse(n, base, seed)` returns `number`. For single precision, call `qmc.f32.permutedRadicalInverse(n, base, seed)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -881,6 +909,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `permutedHaltonPoint`
 
 - **In plain words:** Fills one Halton point with permuted digits. Use it when plain Halton points show a pattern in many dimensions.
+
 - **Call:** `qmc.f64.permutedHaltonPoint(n, seed, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.permutedHaltonPoint(n, seed, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -909,6 +938,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `owenScrambleU64`
 
 - **In plain words:** Scrambles a fixed-point number with Owen scrambling. Use it when you want a scrambled base 2 number in whole-number form.
+
 - **Call:** `qmc.f64.owenScrambleU64(x, seed)` returns `bigint`. It has no `f32` form: a whole-number function gives the same result for both.
 - **Inputs:**
 
@@ -934,6 +964,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `owenVanDerCorput`
 
 - **In plain words:** Gives the point of index `n` of the base 2 sequence, scrambled by the Owen method. Use it in one dimension when you want many even copies that differ.
+
 - **Call:** `qmc.f64.owenVanDerCorput(n, seed)` returns `number`. For single precision, call `qmc.f32.owenVanDerCorput(n, seed)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -961,6 +992,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `owenSobolPoint`
 
 - **In plain words:** Fills one Sobol point with Owen scrambling. Use it when you want many different but equally good Sobol sets, for example to measure the error of an estimate.
+
 - **Call:** `qmc.f64.owenSobolPoint(n, seed, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.owenSobolPoint(n, seed, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -989,6 +1021,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `digitalShiftSobolPoint`
 
 - **In plain words:** Fills one Sobol point and then shifts its bits with a key made from the seed. Use it to get many different but even Sobol sets.
+
 - **Call:** `qmc.f64.digitalShiftSobolPoint(n, seed, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.digitalShiftSobolPoint(n, seed, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1017,6 +1050,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `lmsSobolPointU64`
 
 - **In plain words:** Fills one scrambled Sobol point as whole numbers. Use it when you want your own conversion to floats.
+
 - **Call:** `qmc.f64.lmsSobolPointU64(n, seed, outLen)` returns `readonly bigint[]`. For single precision, call `qmc.f32.lmsSobolPointU64(n, seed, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1043,6 +1077,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `lmsSobolPoint`
 
 - **In plain words:** Fills one scrambled Sobol point with the linear matrix scramble. Use it to get many even Sobol sets from seeds.
+
 - **Call:** `qmc.f64.lmsSobolPoint(n, seed, outLen)` returns `readonly number[]`. For single precision, call `qmc.f32.lmsSobolPoint(n, seed, outLen)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1071,6 +1106,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `l2StarDiscrepancySquared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of points. A smaller number is better.
+
 - **Call:** `qmc.f64.l2StarDiscrepancySquared(dim, points)` returns `number`. For single precision, call `qmc.f32.l2StarDiscrepancySquared(dim, points)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1098,6 +1134,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `centeredDiscrepancySquared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the centered measure. Use it when the corners of the unit cube must not count more than the middle.
+
 - **Call:** `qmc.f64.centeredDiscrepancySquared(dim, points)` returns `number`. For single precision, call `qmc.f32.centeredDiscrepancySquared(dim, points)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1125,6 +1162,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `wrapAroundDiscrepancySquared`
 
 - **In plain words:** Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps around. Use it for sets that repeat, such as lattice rules.
+
 - **Call:** `qmc.f64.wrapAroundDiscrepancySquared(dim, points)` returns `number`. For single precision, call `qmc.f32.wrapAroundDiscrepancySquared(dim, points)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1152,6 +1190,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `mixtureDiscrepancySquared`
 
 - **In plain words:** Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views. Use it when you want one number that is fair to both.
+
 - **Call:** `qmc.f64.mixtureDiscrepancySquared(dim, points)` returns `number`. For single precision, call `qmc.f32.mixtureDiscrepancySquared(dim, points)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1179,6 +1218,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `symmetricDiscrepancySquared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the symmetric measure. Use it when a point and its mirror image in the cube must count the same.
+
 - **Call:** `qmc.f64.symmetricDiscrepancySquared(dim, points)` returns `number`. For single precision, call `qmc.f32.symmetricDiscrepancySquared(dim, points)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1206,6 +1246,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `unanchoredDiscrepancySquared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the unanchored measure. Use it when boxes that touch no corner must count too.
+
 - **Call:** `qmc.f64.unanchoredDiscrepancySquared(dim, points)` returns `number`. For single precision, call `qmc.f32.unanchoredDiscrepancySquared(dim, points)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1233,6 +1274,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `weightedL2StarDiscrepancySquared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the L2 star measure and one weight for each dimension. Use it when some dimensions matter more.
+
 - **Call:** `qmc.f64.weightedL2StarDiscrepancySquared(dim, points, weights)` returns `number`. For single precision, call `qmc.f32.weightedL2StarDiscrepancySquared(dim, points, weights)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1261,6 +1303,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `weightedCenteredDiscrepancySquared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the centered measure and one weight for each dimension. Use it when some dimensions matter more.
+
 - **Call:** `qmc.f64.weightedCenteredDiscrepancySquared(dim, points, weights)` returns `number`. For single precision, call `qmc.f32.weightedCenteredDiscrepancySquared(dim, points, weights)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1289,6 +1332,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `starDiscrepancy1d`
 
 - **In plain words:** Tells you the star discrepancy of points on a line. It is not squared. Use it when you need the largest gap between the count of points and the ideal count.
+
 - **Call:** `qmc.f64.starDiscrepancy1d(workLen, points)` returns `number`. For single precision, call `qmc.f32.starDiscrepancy1d(workLen, points)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 
@@ -1316,6 +1360,7 @@ Not in this language: SobolTable::new. The `sobolPointWith` family takes the dim
 ### `starDiscrepancy2d`
 
 - **In plain words:** Tells you the star discrepancy of points on a plane. It is not squared. Use it when you need the largest gap between the count of points and the ideal count.
+
 - **Call:** `qmc.f64.starDiscrepancy2d(workLen, points)` returns `number`. For single precision, call `qmc.f32.starDiscrepancy2d(workLen, points)`: it rounds float inputs to `f32` and gives an `f32` result as a JavaScript number.
 - **Inputs:**
 

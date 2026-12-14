@@ -143,6 +143,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `radical_inverse`
 
 - **In plain words:** Gives the mirrored-digit number of an index in any base that you pick. Use it when you need one number of a quasi-random sequence in one base.
+
 - **Call:** `int32_t rm_qmc_radical_inverse(uint64_t n, uint32_t base, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_radical_inverse_f32(uint64_t n, uint32_t base, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -180,6 +181,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `radical_inverse_exact`
 
 - **In plain words:** Gives the same mirrored-digit number as `radical_inverse`, but as an exact fraction. Use it when a rounding error is not allowed.
+
 - **Call:** `int32_t rm_qmc_radical_inverse_exact(uint64_t n, uint32_t base, rm_qmc_fraction *out, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -216,6 +218,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `van_der_corput`
 
 - **In plain words:** Gives the point of index `n` of the simplest quasi-random sequence, in one dimension. Use it to place sample points on a line from 0 to 1.
+
 - **Call:** `int32_t rm_qmc_van_der_corput(uint64_t n, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_van_der_corput_f32(uint64_t n, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -252,6 +255,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `unit_from_u64`
 
 - **In plain words:** Turns a fixed-point whole number into a float below 1. Use it when you have the whole-number form of a point and need a float.
+
 - **Call:** `int32_t rm_qmc_unit_from_u64(uint64_t x, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_unit_from_u64_f32(uint64_t x, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -288,6 +292,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `nth_prime`
 
 - **In plain words:** Tells you which prime number is at a given place in the list of primes. Use it to see which base a Halton number uses.
+
 - **Call:** `int32_t rm_qmc_nth_prime(size_t j, uint32_t *out, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -323,6 +328,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `halton_point`
 
 - **In plain words:** Fills one point of a Halton sequence. Use it when you need the next point in a space with many settings.
+
 - **Call:** `int32_t rm_qmc_halton_point(uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_halton_point_f32(uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -361,6 +367,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `halton_points`
 
 - **In plain words:** Fills many Halton points at one time. Use it when you need a block of points in a row.
+
 - **Call:** `int32_t rm_qmc_halton_points(uint64_t start, size_t dim, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_halton_points_f32(uint64_t start, size_t dim, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -400,6 +407,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `hammersley_point`
 
 - **In plain words:** Fills one point of a Hammersley set, when you know the total count of points in advance. Use it when the count of points is fixed.
+
 - **Call:** `int32_t rm_qmc_hammersley_point(uint64_t i, uint64_t n_points, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_hammersley_point_f32(uint64_t i, uint64_t n_points, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -439,6 +447,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `leaped_halton_point`
 
 - **In plain words:** Fills one Halton point, but it skips ahead by a fixed step. Use it when you want to share one sequence between several workers.
+
 - **Call:** `int32_t rm_qmc_leaped_halton_point(uint64_t n, uint64_t leap, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_leaped_halton_point_f32(uint64_t n, uint64_t leap, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -478,6 +487,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `sobol_point_u64`
 
 - **In plain words:** Fills one Sobol point as fixed-point whole numbers. Use it when you want bits and no rounding.
+
 - **Call:** `int32_t rm_qmc_sobol_point_u64(uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -515,6 +525,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `sobol_point`
 
 - **In plain words:** Fills one Sobol point as floats. Use it when you need quasi-random points in a space with up to 1000 settings.
+
 - **Call:** `int32_t rm_qmc_sobol_point(uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_sobol_point_f32(uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -553,6 +564,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `SobolTable::new`
 
 - **In plain words:** Makes a table of direction numbers that you keep and reuse. Use it when you make many Sobol points and want to save time.
+
 - **Call:** `int32_t rm_qmc_sobol_table_init(size_t dim, rm_qmc_sobol_table *out, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -587,6 +599,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `sobol_point_u64_with`
 
 - **In plain words:** Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it when you want bits and speed.
+
 - **Call:** `int32_t rm_qmc_sobol_point_u64_with(const rm_qmc_sobol_table *table, uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -627,6 +640,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `sobol_point_with`
 
 - **In plain words:** Fills one Sobol point as floats, with a table that you made before. Use it when you make many points and want to save time.
+
 - **Call:** `int32_t rm_qmc_sobol_point_with(const rm_qmc_sobol_table *table, uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_sobol_point_with_f32(const rm_qmc_sobol_table *table, uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -668,6 +682,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `sobol_points_with`
 
 - **In plain words:** Fills a block of Sobol points in a row, with a table that you made before. Use it when you need many points at one time.
+
 - **Call:** `int32_t rm_qmc_sobol_points_with(const rm_qmc_sobol_table *table, uint64_t start, size_t count, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_sobol_points_with_f32(const rm_qmc_sobol_table *table, uint64_t start, size_t count, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -710,6 +725,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `interlaced_sobol_point_u64`
 
 - **In plain words:** Fills one higher-order Sobol point as whole numbers. Use it for smooth functions, where a higher order gives a faster fall of the error.
+
 - **Call:** `int32_t rm_qmc_interlaced_sobol_point_u64(uint64_t n, uint32_t alpha, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -748,6 +764,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `interlaced_sobol_point`
 
 - **In plain words:** Fills one higher-order Sobol point. Use it for smooth functions, where a higher order gives a faster fall of the error.
+
 - **Call:** `int32_t rm_qmc_interlaced_sobol_point(uint64_t n, uint32_t alpha, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_interlaced_sobol_point_f32(uint64_t n, uint32_t alpha, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -787,6 +804,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `lattice_point`
 
 - **In plain words:** Gives one point of a lattice rule. Use it when you have a list of whole numbers that fits your problem and a fixed count of points.
+
 - **Call:** `int32_t rm_qmc_lattice_point(uint64_t n, uint64_t n_points, const uint64_t *generator, size_t generator_len, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_lattice_point_f32(uint64_t n, uint64_t n_points, const uint64_t *generator, size_t generator_len, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -829,6 +847,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `korobov_generator`
 
 - **In plain words:** Makes a generating vector from one whole number. Use it when you want a lattice rule and you have no vector of your own.
+
 - **Call:** `int32_t rm_qmc_korobov_generator(uint64_t a, uint64_t n_points, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -867,6 +886,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `shifted_lattice_point`
 
 - **In plain words:** Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many different but equally good copies of a lattice rule.
+
 - **Call:** `int32_t rm_qmc_shifted_lattice_point(uint64_t n, uint64_t n_points, const uint64_t *generator, size_t generator_len, const double *shift, size_t shift_len, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_shifted_lattice_point_f32(uint64_t n, uint64_t n_points, const uint64_t *generator, size_t generator_len, const float *shift, size_t shift_len, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -912,6 +932,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `embedded_lattice_point`
 
 - **In plain words:** Fills one point of a lattice rule that you can extend: the first 2 to the power `m` points are a lattice for each `m` up to `m_max`. Use it when you do not know the count of points before you start.
+
 - **Call:** `int32_t rm_qmc_embedded_lattice_point(uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_embedded_lattice_point_f32(uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -954,6 +975,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `embedded_lattice_point_u64`
 
 - **In plain words:** Gives the same point as `embedded_lattice_point`, but as whole numerators. Use it when a rounding error is not allowed.
+
 - **Call:** `int32_t rm_qmc_embedded_lattice_point_u64(uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -995,6 +1017,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `cbc_generator`
 
 - **In plain words:** Builds a generating vector for a lattice rule, one number at a time, so that the error criterion stays small. Use it when you want a lattice rule that fits your weights.
+
 - **Call:** `int32_t rm_qmc_cbc_generator(uint64_t n_points, const double *weights, size_t weights_len, uint64_t *out, size_t out_len, double *work, size_t work_len, double *criterion, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_cbc_generator_f32(uint64_t n_points, const float *weights, size_t weights_len, uint64_t *out, size_t out_len, float *work, size_t work_len, float *criterion, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1040,6 +1063,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `lattice_criterion`
 
 - **In plain words:** Tells you how good a lattice rule is for a set of weights. A smaller number is better. Use it to compare generating vectors.
+
 - **Call:** `int32_t rm_qmc_lattice_criterion(uint64_t n_points, const uint64_t *generator, size_t generator_len, const double *weights, size_t weights_len, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_lattice_criterion_f32(uint64_t n_points, const uint64_t *generator, size_t generator_len, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1082,6 +1106,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `mix64`
 
 - **In plain words:** Turns a whole number into a very different whole number. Use it to make a good key from a simple key such as 1, 2 or 3.
+
 - **Call:** `int32_t rm_qmc_mix64(uint64_t x, uint64_t *out, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -1117,6 +1142,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `dimension_seed`
 
 - **In plain words:** Makes a separate key for each dimension from one main key. Use it so that each number of a point gets its own scramble.
+
 - **Call:** `int32_t rm_qmc_dimension_seed(uint64_t seed, size_t j, uint64_t *out, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -1153,6 +1179,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `scrambled_radical_inverse`
 
 - **In plain words:** Gives a mirrored-digit number whose digits you scrambled with a seed. Use it when you need one scrambled number in a prime base.
+
 - **Call:** `int32_t rm_qmc_scrambled_radical_inverse(uint64_t n, uint32_t base, uint64_t seed, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_scrambled_radical_inverse_f32(uint64_t n, uint32_t base, uint64_t seed, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1191,6 +1218,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `scrambled_halton_point`
 
 - **In plain words:** Fills one Halton point with scrambled digits. Use it when you want many different but equally good Halton sets, for example to measure the error of an estimate.
+
 - **Call:** `int32_t rm_qmc_scrambled_halton_point(uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_scrambled_halton_point_f32(uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1230,6 +1258,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `permuted_radical_inverse`
 
 - **In plain words:** Gives the mirrored-digit number of an index, with the digits permuted by a seed. Use it to get a different but equally even sequence for each seed.
+
 - **Call:** `int32_t rm_qmc_permuted_radical_inverse(uint64_t n, uint32_t base, uint64_t seed, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_permuted_radical_inverse_f32(uint64_t n, uint32_t base, uint64_t seed, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1268,6 +1297,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `permuted_halton_point`
 
 - **In plain words:** Fills one Halton point with permuted digits. Use it when plain Halton points show a pattern in many dimensions.
+
 - **Call:** `int32_t rm_qmc_permuted_halton_point(uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_permuted_halton_point_f32(uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1307,6 +1337,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `owen_scramble_u64`
 
 - **In plain words:** Scrambles a fixed-point number with Owen scrambling. Use it when you want a scrambled base 2 number in whole-number form.
+
 - **Call:** `int32_t rm_qmc_owen_scramble_u64(uint64_t x, uint64_t seed, uint64_t *out, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -1343,6 +1374,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `owen_van_der_corput`
 
 - **In plain words:** Gives the point of index `n` of the base 2 sequence, scrambled by the Owen method. Use it in one dimension when you want many even copies that differ.
+
 - **Call:** `int32_t rm_qmc_owen_van_der_corput(uint64_t n, uint64_t seed, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_owen_van_der_corput_f32(uint64_t n, uint64_t seed, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1380,6 +1412,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `owen_sobol_point`
 
 - **In plain words:** Fills one Sobol point with Owen scrambling. Use it when you want many different but equally good Sobol sets, for example to measure the error of an estimate.
+
 - **Call:** `int32_t rm_qmc_owen_sobol_point(uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_owen_sobol_point_f32(uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1419,6 +1452,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `digital_shift_sobol_point`
 
 - **In plain words:** Fills one Sobol point and then shifts its bits with a key made from the seed. Use it to get many different but even Sobol sets.
+
 - **Call:** `int32_t rm_qmc_digital_shift_sobol_point(uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_digital_shift_sobol_point_f32(uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1458,6 +1492,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `lms_sobol_point_u64`
 
 - **In plain words:** Fills one scrambled Sobol point as whole numbers. Use it when you want your own conversion to floats.
+
 - **Call:** `int32_t rm_qmc_lms_sobol_point_u64(uint64_t n, uint64_t seed, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Inputs:**
 
@@ -1496,6 +1531,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `lms_sobol_point`
 
 - **In plain words:** Fills one scrambled Sobol point with the linear matrix scramble. Use it to get many even Sobol sets from seeds.
+
 - **Call:** `int32_t rm_qmc_lms_sobol_point(uint64_t n, uint64_t seed, double *out, size_t out_len, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_lms_sobol_point_f32(uint64_t n, uint64_t seed, float *out, size_t out_len, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1535,6 +1571,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `l2_star_discrepancy_squared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of points. A smaller number is better.
+
 - **Call:** `int32_t rm_qmc_l2_star_discrepancy_squared(const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_l2_star_discrepancy_squared_f32(const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1574,6 +1611,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `centered_discrepancy_squared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the centered measure. Use it when the corners of the unit cube must not count more than the middle.
+
 - **Call:** `int32_t rm_qmc_centered_discrepancy_squared(const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_centered_discrepancy_squared_f32(const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1613,6 +1651,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `wrap_around_discrepancy_squared`
 
 - **In plain words:** Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps around. Use it for sets that repeat, such as lattice rules.
+
 - **Call:** `int32_t rm_qmc_wrap_around_discrepancy_squared(const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_wrap_around_discrepancy_squared_f32(const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1652,6 +1691,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `mixture_discrepancy_squared`
 
 - **In plain words:** Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views. Use it when you want one number that is fair to both.
+
 - **Call:** `int32_t rm_qmc_mixture_discrepancy_squared(const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_mixture_discrepancy_squared_f32(const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1691,6 +1731,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `symmetric_discrepancy_squared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the symmetric measure. Use it when a point and its mirror image in the cube must count the same.
+
 - **Call:** `int32_t rm_qmc_symmetric_discrepancy_squared(const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_symmetric_discrepancy_squared_f32(const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1730,6 +1771,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `unanchored_discrepancy_squared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the unanchored measure. Use it when boxes that touch no corner must count too.
+
 - **Call:** `int32_t rm_qmc_unanchored_discrepancy_squared(const double *points, size_t points_len, size_t dim, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_unanchored_discrepancy_squared_f32(const float *points, size_t points_len, size_t dim, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1769,6 +1811,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `weighted_l2_star_discrepancy_squared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the L2 star measure and one weight for each dimension. Use it when some dimensions matter more.
+
 - **Call:** `int32_t rm_qmc_weighted_l2_star_discrepancy_squared(const double *points, size_t points_len, size_t dim, const double *weights, size_t weights_len, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_weighted_l2_star_discrepancy_squared_f32(const float *points, size_t points_len, size_t dim, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1811,6 +1854,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `weighted_centered_discrepancy_squared`
 
 - **In plain words:** Tells you how uneven a set of points is, with the centered measure and one weight for each dimension. Use it when some dimensions matter more.
+
 - **Call:** `int32_t rm_qmc_weighted_centered_discrepancy_squared(const double *points, size_t points_len, size_t dim, const double *weights, size_t weights_len, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_weighted_centered_discrepancy_squared_f32(const float *points, size_t points_len, size_t dim, const float *weights, size_t weights_len, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1853,6 +1897,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `star_discrepancy_1d`
 
 - **In plain words:** Tells you the star discrepancy of points on a line. It is not squared. Use it when you need the largest gap between the count of points and the ideal count.
+
 - **Call:** `int32_t rm_qmc_star_discrepancy_1d(const double *points, size_t points_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_star_discrepancy_1d_f32(const float *points, size_t points_len, float *work, size_t work_len, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
@@ -1894,6 +1939,7 @@ Each example below is a whole program. It links with the static or shared librar
 ### `star_discrepancy_2d`
 
 - **In plain words:** Tells you the star discrepancy of points on a plane. It is not squared. Use it when you need the largest gap between the count of points and the ideal count.
+
 - **Call:** `int32_t rm_qmc_star_discrepancy_2d(const double *points, size_t points_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);`
 - **Single precision:** `int32_t rm_qmc_star_discrepancy_2d_f32(const float *points, size_t points_len, float *work, size_t work_len, float *out, rm_qmc_error_detail *detail);` It uses `float` in place of `double`, and the same method.
 - **Inputs:**
