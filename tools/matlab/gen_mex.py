@@ -1,15 +1,12 @@
 """Generate MEX adapters and namespace wrappers from the C ABI."""
-
 import argparse
 import difflib
 import re
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 CLASSES = {"double": "mxDOUBLE_CLASS", "uint64_t": "mxUINT64_CLASS", "uint32_t": "mxUINT32_CLASS"}
-
 def array_input(
     kind: str, pointer: str, arg: str, index: int
 ) -> tuple[list[str], dict[str, str], list[str]]:
@@ -26,7 +23,6 @@ def array_input(
     cast = "" if kind == "uint64_t" else f"({kind})"
     line = f"    const {kind} {arg} = {cast}scalar_integer(args[{index}], {limit});"
     return [line], {arg: arg}, []
-
 def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[list[str], str]:
     """Hide pointer lengths and scratch storage, preserving the C argument order."""
     params = re.findall(r"(const )?(\w+) (\*?)(\w+)", signature)
@@ -87,7 +83,6 @@ def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[l
         "    (void)single;\n" + "\n".join(setup) + "\n}"
     )
     return inputs, adapter
-
 def wrapper(name: str, inputs: str, *, array: bool = False) -> str:
     """Render a wrapper with throwing and full-detail return forms."""
     shape = ("Buffers return columns; slice lengths and scratch are automatic." if array else
@@ -101,7 +96,6 @@ def wrapper(name: str, inputs: str, *, array: bool = False) -> str:
             f"% {COPYRIGHT}\n\n    if nargout > 1\n"
             f"        [result, err] = ricemath_qmc_call('{name}', {inputs});\n"
             f"    else\n        result = ricemath_qmc_call('{name}', {inputs});\n    end\nend\n")
-
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Parse every numeric export, generating scalar or array adapters."""
     header = (ROOT / "capi/include/ricemath_qmc.h").read_text()
@@ -159,7 +153,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         + "\n".join(array_entries) + "\n};\n"
     )
     return files, names, skipped
-
 def main() -> int:
     """Write generated files or compare their exact contents in memory."""
     parser = argparse.ArgumentParser(description=__doc__)
