@@ -1,16 +1,12 @@
 """Generate scalar MEX adapters and namespace wrappers from the C ABI."""
-
 import argparse
 import difflib
 import re
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 CLASSES = {"double": "mxDOUBLE_CLASS", "uint64_t": "mxUINT64_CLASS", "uint32_t": "mxUINT32_CLASS"}
-
-
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Parse exports, excluding slices, buffers, and table storage."""
     header = (ROOT / "capi/include/ricemath_qmc.h").read_text()
@@ -75,8 +71,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         + "\n".join(entries) + "\n};\n"
     )
     return files, names, skipped
-
-
 def main() -> int:
     """Write generated files or compare their exact contents in memory."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -106,7 +100,5 @@ def main() -> int:
     return int(options.check and (bool(stale) or any(
         not (DEST / n).exists() or (DEST / n).read_text() != s for n, s in files.items()
     )))
-
-
 if __name__ == "__main__":
     raise SystemExit(main())
