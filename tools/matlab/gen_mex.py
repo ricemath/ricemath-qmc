@@ -88,6 +88,19 @@ def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[l
     )
     return inputs, adapter
 
+def wrapper(name: str, inputs: str, array: bool = False) -> str:
+    """Render a wrapper with throwing and full-detail return forms."""
+    shape = "Buffers return columns; slice lengths and scratch are automatic." if array else "Inputs broadcast; output has the broadcast shape."
+    return (f"function [result, err] = {name}({inputs})\n"
+            f"% {name.upper()} Call the C library; single inputs select single precision.\n"
+            f"% Usage: [result, err] = ricemath.qmc.{name}({inputs})\n"
+            "% Inputs: real vectors, scalar counts, or an unchanged sobol_table_init table.\n"
+            "% out_len counts elements; CBC returns generator and criterion fields.\n"
+            f"% {shape}\n% Errors: ricemath:qmc:<kind>, or full C detail in err.\n"
+            f"% {COPYRIGHT}\n\n    if nargout > 1\n"
+            f"        [result, err] = ricemath_qmc_call('{name}', {inputs});\n"
+            f"    else\n        result = ricemath_qmc_call('{name}', {inputs});\n    end\nend\n")
+
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Parse every numeric export, generating scalar or array adapters."""
     header = (ROOT / "capi/include/ricemath_qmc.h").read_text()
@@ -109,21 +122,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             array_adapters.append(adapter)
             array_entries.append(f'    {{"{name}", {len(inputs)}, array_{name}}},')
             arguments = ", ".join(inputs)
-            files[f"+ricemath/+qmc/{name}.m"] = (
-                f"function [result, err] = {name}({arguments})\n"
-                f"% {name.upper()} Call the C ABI with real vectors and scalar counts.\n"
-                f"% Usage: [result, err] = ricemath.qmc.{name}({arguments})\n"
-                "% Slice lengths and scratch buffers are automatic; out_len counts elements.\n"
-                "% Output buffers are columns; single inputs select single precision.\n"
-                "% CBC returns generator and criterion; tables contain dim and storage.\n"
-                "% Table inputs must be unchanged results of sobol_table_init.\n"
-                "% Errors throw ricemath:qmc:<kind>, or return full C detail in err.\n"
-                f"% {COPYRIGHT}\n\n"
-                "    if nargout > 1\n"
-                f"        [result, err] = ricemath_qmc_call('{name}', {arguments});\n"
-                "    else\n"
-                f"        result = ricemath_qmc_call('{name}', {arguments});\n    end\nend\n"
-            )
+            files[f"+ricemath/+qmc/{name}.m"] = wrapper(name, arguments, array=True)
             continue
         kind, args = params[-2].split()[0], [p.split() for p in params[:-2]]
         names.append(name)
@@ -144,18 +143,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         bounds = ", ".join(limits)
         entries.append(f'    {{"{name}", {len(args)}, {cls}, {{{bounds}}}, call_{name}}},')
         inputs = ", ".join(n for _, n in args)
-        files[f"+ricemath/+qmc/{name}.m"] = (
-            f"function [result, err] = {name}({inputs})\n"
-            f"% {name.upper()} Evaluate the C library {name} function.\n"
-            f"% Usage: result = ricemath.qmc.{name}({inputs})\n"
-            f"% Inputs: {inputs}; real integer counts, indices or seeds (dimensionless).\n"
-            "% Inputs broadcast; a single input selects single precision.\n"
-            "% Output: C scalar or fraction fields, with the broadcast input shape.\n"
-            "% Errors: ricemath:qmc:<C kind>, with C field and reason text.\n"
-            f"% {COPYRIGHT}\n\n"
-            f"    if nargout > 1\n        [result, err] = ricemath_qmc_call('{name}', {inputs});\n"
-            f"    else\n        result = ricemath_qmc_call('{name}', {inputs});\n    end\nend\n"
-        )
+        files[f"+ricemath/+qmc/{name}.m"] = wrapper(name, inputs)
     files["+ricemath/+qmc/version.m"] = (
         "function result = version()\n% VERSION Return the C library version string.\n"
         "% Usage: result = ricemath.qmc.version(); no inputs; output is text.\n"

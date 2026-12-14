@@ -1,11 +1,10 @@
 function [result, err] = lms_sobol_point_u64(n, seed, out_len)
-% LMS_SOBOL_POINT_U64 Call the C ABI with real vectors and scalar counts.
+% LMS_SOBOL_POINT_U64 Call the C library; single inputs select single precision.
 % Usage: [result, err] = ricemath.qmc.lms_sobol_point_u64(n, seed, out_len)
-% Slice lengths and scratch buffers are automatic; out_len counts elements.
-% Output buffers are columns; single inputs select single precision.
-% CBC returns generator and criterion; tables contain dim and storage.
-% Table inputs must be unchanged results of sobol_table_init.
-% Errors throw ricemath:qmc:<kind>, or return full C detail in err.
+% Inputs: real vectors, scalar counts, or an unchanged sobol_table_init table.
+% out_len counts elements; CBC returns generator and criterion fields.
+% Buffers return columns; slice lengths and scratch are automatic.
+% Errors: ricemath:qmc:<kind>, or full C detail in err.
 % Copyright (c) 2026 Kevin J. Rice
 
     if nargout > 1

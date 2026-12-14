@@ -19,6 +19,23 @@ typedef struct {
 static void invalid(const char *text) {
     mexErrMsgIdAndTxt("ricemath:qmc:invalid_input", "%s", text);
 }
+static double real_at(const mxArray *a, mwIndex i) {
+    switch (mxGetClassID(a)) {
+#define REAL_VALUE(id, type) case (id): return (double)((const type *)mxGetData(a))[i]
+        REAL_VALUE(mxDOUBLE_CLASS, double);
+        REAL_VALUE(mxSINGLE_CLASS, float);
+        REAL_VALUE(mxUINT64_CLASS, uint64_t);
+        REAL_VALUE(mxINT64_CLASS, int64_t);
+        REAL_VALUE(mxUINT32_CLASS, uint32_t);
+        REAL_VALUE(mxINT32_CLASS, int32_t);
+        REAL_VALUE(mxUINT16_CLASS, uint16_t);
+        REAL_VALUE(mxINT16_CLASS, int16_t);
+        REAL_VALUE(mxUINT8_CLASS, uint8_t);
+        REAL_VALUE(mxINT8_CLASS, int8_t);
+        default: invalid("Expected numeric input"); return 0;
+#undef REAL_VALUE
+    }
+}
 static uint64_t integer_at(const mxArray *a, mwIndex i, uint64_t limit) {
     uint64_t result = 0;
     if (mxIsUint64(a)) {
@@ -28,20 +45,7 @@ static uint64_t integer_at(const mxArray *a, mwIndex i, uint64_t limit) {
         if (value < 0) { invalid("Expected a nonnegative integer"); }
         result = (uint64_t)value;
     } else {
-        double value = 0;
-        switch (mxGetClassID(a)) {
-#define READ_VALUE(id, type) case (id): value = (double)((const type *)mxGetData(a))[i]; break
-            READ_VALUE(mxDOUBLE_CLASS, double);
-            READ_VALUE(mxSINGLE_CLASS, float);
-            READ_VALUE(mxUINT32_CLASS, uint32_t);
-            READ_VALUE(mxINT32_CLASS, int32_t);
-            READ_VALUE(mxUINT16_CLASS, uint16_t);
-            READ_VALUE(mxINT16_CLASS, int16_t);
-            READ_VALUE(mxUINT8_CLASS, uint8_t);
-            READ_VALUE(mxINT8_CLASS, int8_t);
-            default: invalid("Expected a real numeric array"); break;
-        }
-#undef READ_VALUE
+        const double value = real_at(a, i);
         if (!isfinite(value) || value < 0 || value >= 0x1p64 || floor(value) != value) {
             invalid("Expected an integer in [0, 2^64)");
         }
@@ -61,23 +65,6 @@ static uint64_t scalar_integer(const mxArray *a, uint64_t limit) {
     return integer_at(a, 0, limit);
 }
 static size_t nonzero(size_t n) { return n == 0 ? 1 : n; }
-static double real_at(const mxArray *a, mwIndex i) {
-    switch (mxGetClassID(a)) {
-#define REAL_VALUE(id, type) case (id): return (double)((const type *)mxGetData(a))[i]
-        REAL_VALUE(mxDOUBLE_CLASS, double);
-        REAL_VALUE(mxSINGLE_CLASS, float);
-        REAL_VALUE(mxUINT64_CLASS, uint64_t);
-        REAL_VALUE(mxINT64_CLASS, int64_t);
-        REAL_VALUE(mxUINT32_CLASS, uint32_t);
-        REAL_VALUE(mxINT32_CLASS, int32_t);
-        REAL_VALUE(mxUINT16_CLASS, uint16_t);
-        REAL_VALUE(mxINT16_CLASS, int16_t);
-        REAL_VALUE(mxUINT8_CLASS, uint8_t);
-        REAL_VALUE(mxINT8_CLASS, int8_t);
-        default: invalid("Expected numeric input"); return 0;
-#undef REAL_VALUE
-    }
-}
 static void *vector_data(const mxArray *a, mxClassID type) {
     numeric(a);
     if (mxGetNumberOfDimensions(a) != 2 || (mxGetM(a) > 1 && mxGetN(a) > 1)) {

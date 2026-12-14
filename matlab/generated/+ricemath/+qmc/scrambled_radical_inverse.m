@@ -1,10 +1,10 @@
 function [result, err] = scrambled_radical_inverse(n, base, seed)
-% SCRAMBLED_RADICAL_INVERSE Evaluate the C library scrambled_radical_inverse function.
-% Usage: result = ricemath.qmc.scrambled_radical_inverse(n, base, seed)
-% Inputs: n, base, seed; real integer counts, indices or seeds (dimensionless).
-% Inputs broadcast; a single input selects single precision.
-% Output: C scalar or fraction fields, with the broadcast input shape.
-% Errors: ricemath:qmc:<C kind>, with C field and reason text.
+% SCRAMBLED_RADICAL_INVERSE Call the C library; single inputs select single precision.
+% Usage: [result, err] = ricemath.qmc.scrambled_radical_inverse(n, base, seed)
+% Inputs: real vectors, scalar counts, or an unchanged sobol_table_init table.
+% out_len counts elements; CBC returns generator and criterion fields.
+% Inputs broadcast; output has the broadcast shape.
+% Errors: ricemath:qmc:<kind>, or full C detail in err.
 % Copyright (c) 2026 Kevin J. Rice
 
     if nargout > 1
