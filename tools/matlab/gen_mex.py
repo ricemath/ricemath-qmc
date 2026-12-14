@@ -72,8 +72,8 @@ def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[l
         call = f"single ? rm_qmc_{name}_f32({arguments}) : {call}"
     setup.extend((
         f"    const int32_t status = {call};",
-        f"    if (status == 0) {{ memcpy(mxGetData(*result), out, "
-        f"({length}) * mxGetElementSize(*result)); }}",
+        (f"    if (status == 0) {{ memcpy(mxGetData(*result), out, "
+         f"({length}) * mxGetElementSize(*result)); }}"),
     ))
     if output == "rm_qmc_sobol_table":
         setup.append("    *result = table_result(*result, args[0]);")
