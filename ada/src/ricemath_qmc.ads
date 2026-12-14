@@ -53,4 +53,13 @@ is
    function Message (E : Error) return String;
    --  The Rust Display text of the error.
 
+   generic
+      type Real is digits <>;
+   package Generic_Constants with
+     SPARK_Mode => Off  --  Real is a generic float type
+   is
+      Max_Dimension_Real : constant Real := Real (Max_Dimension);
+   end Generic_Constants;
+   --  The public constants of the crate as values of the float type Real.
+
 end Ricemath_Qmc;
