@@ -41,7 +41,6 @@ print(q.l2_star_discrepancy_squared(points, 2))
 ```
 
 It prints this:
-
 ```text
 [0.625, 0.7777777777777777, 0.039999999999999994]
 [0.75, 0.25, 0.75]
@@ -64,7 +63,6 @@ except q.InvalidInputError as error:
 ```
 
 It prints this:
-
 ```text
 invalid_input
 base
