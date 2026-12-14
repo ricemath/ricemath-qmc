@@ -23,3 +23,4 @@ The full project gate is still active. I am waiting for its checks to complete b
 Workspace tests reached README index validation and found the new functions missing from the index table (their page sections already exist). I will add the five index rows and rerun the documentation test and full gate.
 Added all five README index rows and clarified the batch return type. All eleven documentation example/index tests now pass. Restarted the full gate; the compiled workspace should let the remaining checks proceed directly.
 Waiting for the restarted full gate; no code changes during its checks.
+A separate README contract requires backtick function headings and complete API sections. Expanded the five Rust sections with calls, typed inputs, results, errors, examples and methods, and placed them before Errors. Rechecking both README contracts before the next gate run.
