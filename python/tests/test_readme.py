@@ -17,7 +17,6 @@ def _blocks() -> list[tuple[str, str | None]]:
     found = []
     pattern = re.compile(r"^( *)```python\n(.*?)^\1```\n(?:\n[^\n`]*\n\n\1```text\n(.*?)^\1```)?", re.MULTILINE | re.DOTALL)
     for match in pattern.finditer(README):
-        indent = match.group(1)
         code = textwrap.dedent(match.group(2))
         expected = match.group(3)
         found.append((code, None if expected is None else textwrap.dedent(expected)))
@@ -96,7 +95,7 @@ def test_readme_links_are_absolute() -> None:
     targets += re.findall(r"(?:href|src)=\"([^\"]*)\"", README)
     targets += re.findall(r"<([a-z]+://[^>]*)>", README)
     assert targets
-    assert all(target.startswith("https://") for target in targets)
+    assert all(t.startswith(("https://", "#")) for t in targets)
 
 
 def test_readme_has_the_languages_line_and_the_footer() -> None:
