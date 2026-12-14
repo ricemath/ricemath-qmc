@@ -1,14 +1,15 @@
 with AUnit.Reporters.Text;
 with AUnit.Run;
+with Ada.Command_Line;
 with Ricemath_Qmc_Suite;
-with GNAT.OS_Lib;
 
 procedure Test_Main is
-   procedure Runner is new AUnit.Run.Test_Runner (Ricemath_Qmc_Suite.Suite);
+   function Runner is new AUnit.Run.Test_Runner_With_Status
+     (Ricemath_Qmc_Suite.Suite);
    Reporter : AUnit.Reporters.Text.Text_Reporter;
+   use type AUnit.Status;
 begin
-   Runner (Reporter);
-   if not Ricemath_Qmc_Suite.All_Passed then
-      GNAT.OS_Lib.OS_Exit (1);
+   if Runner (Reporter) /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;
 end Test_Main;
