@@ -7,7 +7,6 @@ Some jobs need many sample points that cover a space evenly. Random points leave
 `pyrmathqmc` is the Python package of this library. It is for people who write Python. You do not need to know Rust.
 
 ## Install
-
 ```sh
 pip install pyrmathqmc
 ```
@@ -30,7 +29,6 @@ For more, read the [install guide](https://github.com/ricemath/ricemath-qmc/blob
 The [Python document](https://github.com/ricemath/ricemath-qmc/blob/main/docs/python.md) says how the package works inside.
 
 ## Quick start
-
 This program gets a result. It makes one Halton point, one Sobol point and eight Halton points in two dimensions. Then it calculates the squared L2-star discrepancy of the eight points.
 
 ```python
@@ -76,7 +74,6 @@ True
 ```
 
 ## Functions
-
 Pass arguments by position or by name. Most functions with a `float` result also have an `_f32` form. An `_f32` function calculates in `f32` and returns the exact `f32` values as Python floats. Click a name to read its section.
 
 - Radical inverses and van der Corput: [`radical_inverse`](#radical_inverse), [`radical_inverse_exact`](#radical_inverse_exact), [`van_der_corput`](#van_der_corput), [`nth_prime`](#nth_prime).
@@ -96,13 +93,10 @@ Pass arguments by position or by name. Most functions with a `float` result also
 Not in this language: `halton_points`, `hammersley_point`, `SobolTable::new`. Use `halton_point` in a loop and `sobol_table_init`.
 
 The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator). The result class `SobolTable` is described in [`sobol_table_init`](#sobol_table_init).
-
 ### `radical_inverse`
 - **In plain words:** Gives the mirrored-digit number of an index in any base that you pick. Use it when you need one number of a quasi-random sequence in one base.
-
 - **Call:** `radical_inverse(n: int, base: int) -> float`. The `_f32` form is `radical_inverse_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -118,13 +112,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.7777777777777777
   ```
 - **Method:** It builds the exact fraction from the digits of the index and then cuts it to the float type.
-
 ### `radical_inverse_exact`
 - **In plain words:** Gives the same mirrored-digit number as `radical_inverse`, but as an exact fraction. Use it when a rounding error is not allowed.
-
 - **Call:** `radical_inverse_exact(n: int, base: int) -> tuple[int, int]`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -140,13 +131,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   (3, 8)
   ```
 - **Method:** It reads the digits of the index and sums each digit over a power of the base, with whole numbers only.
-
 ### `van_der_corput`
 - **In plain words:** Gives the point of index `n` of the simplest quasi-random sequence, in one dimension. Use it to place sample points on a line from 0 to 1.
-
 - **Call:** `van_der_corput(n: int) -> float`. The `_f32` form is `van_der_corput_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -161,13 +149,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.375
   ```
 - **Method:** It mirrors the bits of the index across the point and cuts the result to the float type.
-
 ### `nth_prime`
 - **In plain words:** Tells you which prime number is at a given place in the list of primes. Use it to see which base a Halton number uses.
-
 - **Call:** `nth_prime(j: int) -> int`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `j` | `int` | place | Place in the list of primes. Place 0 is the prime 2. | 0 to 999 |
@@ -182,13 +167,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   31
   ```
 - **Method:** It reads the number from a fixed table of the first 1000 primes.
-
 ### `halton_point`
 - **In plain words:** Fills one point of a Halton sequence. Use it when you need the next point in a space with many settings.
-
 - **Call:** `halton_point(n: int, out: int) -> list[float]`. The `_f32` form is `halton_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -204,13 +186,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.625, 0.7777777777777777, 0.039999999999999994]
   ```
 - **Method:** It takes the radical inverse of the index in the prime base of each place.
-
 ### `leaped_halton_point`
 - **In plain words:** Fills one Halton point, but it skips ahead by a fixed step. Use it when you want to share one sequence between several workers.
-
 - **Call:** `leaped_halton_point(n: int, leap: int, out: int) -> list[float]`. The `_f32` form is `leaped_halton_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -229,13 +208,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.9375, 0.25925925925925924]
   ```
 - **Method:** It multiplies the index by the step and takes the Halton point at that index.
-
 ### `scrambled_radical_inverse`
 - **In plain words:** Gives a mirrored-digit number whose digits you scrambled with a seed. Use it when you need one scrambled number in a prime base.
-
 - **Call:** `scrambled_radical_inverse(n: int, base: int, seed: int) -> float`. The `_f32` form is `scrambled_radical_inverse_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -252,13 +228,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.019873530897295242
   ```
 - **Method:** It changes each digit with a rule that the seed sets and then builds the radical inverse.
-
 ### `scrambled_halton_point`
 - **In plain words:** Fills one Halton point with scrambled digits. Use it when you want many different but equally good Halton sets, for example to measure the error of an estimate.
-
 - **Call:** `scrambled_halton_point(n: int, seed: int, out: int) -> list[float]`. The `_f32` form is `scrambled_halton_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -275,13 +248,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.9948996415087387, 0.5540725379887089, 0.045874924271234574]
   ```
 - **Method:** It scrambles each number with its own key from `dimension_seed`.
-
 ### `permuted_radical_inverse`
 - **In plain words:** Gives the mirrored-digit number of an index in a prime base, with the digits shuffled by a seed. Use it to break the patterns of a plain radical inverse.
-
 - **Call:** `permuted_radical_inverse(n: int, base: int, seed: int) -> float`. The `_f32` form is `permuted_radical_inverse_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -298,13 +268,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.4203549168667342
   ```
 - **Method:** It applies a Fisher–Yates permutation to every digit of the index, also to the zero digits above the last digit.
-
 ### `permuted_halton_point`
 - **In plain words:** Gives one Halton point with the digits shuffled by a seed. Use it when plain Halton points show patterns.
-
 - **Call:** `permuted_halton_point(n: int, seed: int, out: int) -> list[float]`. The `_f32` form is `permuted_halton_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -321,13 +288,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.9405376324566481, 0.14313704987179057, 0.8471782143155918]
   ```
 - **Method:** It applies a Fisher–Yates permutation to every digit, with its own permutation for each prime base.
-
 ### `sobol_point`
 - **In plain words:** Fills one Sobol point as floats. Use it when you need quasi-random points in a space with up to 1000 settings.
-
 - **Call:** `sobol_point(n: int, out: int) -> list[float]`. The `_f32` form is `sobol_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -343,13 +307,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.625, 0.125, 0.375]
   ```
 - **Method:** It makes the fixed-point point and cuts it to the float type.
-
 ### `sobol_point_u64`
 - **In plain words:** Fills one Sobol point as fixed-point whole numbers. Use it when you want bits and no rounding.
-
 - **Call:** `sobol_point_u64(n: int, out: int) -> list[int]`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -365,13 +326,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [11529215046068469760, 2305843009213693952, 6917529027641081856]
   ```
 - **Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
-
 ### `interlaced_sobol_point`
 - **In plain words:** Gives one Sobol point with interlaced digits. Use it for smooth functions. The interlacing factor `alpha` sets the order.
-
 - **Call:** `interlaced_sobol_point(n: int, alpha: int, out: int) -> list[float]`. The `_f32` form is `interlaced_sobol_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -390,13 +348,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.546875, 0.234375, 0.796875]
   ```
 - **Method:** It interlaces the digits of `alpha` Sobol coordinates into one coordinate (a higher-order digital net).
-
 ### `interlaced_sobol_point_u64`
 - **In plain words:** Gives the same point as `interlaced_sobol_point`, as fixed-point whole numbers. Use it when you need all the bits.
-
 - **Call:** `interlaced_sobol_point_u64(n: int, alpha: int, out: int) -> list[int]`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -415,13 +370,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [10088063165309911040, 4323455642275676160, 14699749183737298944]
   ```
 - **Method:** It makes the same point as `interlaced_sobol_point` and gives the 64-bit fixed-point whole numbers.
-
 ### `sobol_table_init`
 - **In plain words:** Builds the table of direction numbers for a Sobol sequence of a given dimension. Make the table once, then use it for many points.
-
 - **Call:** `sobol_table_init(dim: int) -> SobolTable`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `dim` | `int` | count of numbers | The dimension of the table. | 1 to 64 |
@@ -437,13 +389,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   SobolTable
   ```
 - **Method:** It builds the direction numbers with the own table of this library and keeps them in an object.
-
 ### `sobol_point_with`
 - **In plain words:** Fills one Sobol point as floats, with a table that you made before. Use it when you make many points and want to save time.
-
 - **Call:** `sobol_point_with(table: SobolTable, n: int, out: int) -> list[float]`. The `_f32` form is `sobol_point_with_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `table` | `SobolTable` | none | A table from `sobol_table_init`. | The dimension of the table is at least `out` |
@@ -461,13 +410,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.625, 0.125, 0.375]
   ```
 - **Method:** It builds the fixed-point point from the stored numbers and cuts it to the float type.
-
 ### `sobol_point_u64_with`
 - **In plain words:** Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it when you want bits and speed.
-
 - **Call:** `sobol_point_u64_with(table: SobolTable, n: int, out: int) -> list[int]`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `table` | `SobolTable` | none | A table from `sobol_table_init`. | The dimension of the table is at least `out` |
@@ -485,13 +431,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [11529215046068469760, 2305843009213693952, 6917529027641081856]
   ```
 - **Method:** It combines the stored direction numbers with the exclusive-or operation.
-
 ### `sobol_points_with`
 - **In plain words:** Fills a block of Sobol points in a row, with a table that you made before. Use it when you need many points at one time.
-
 - **Call:** `sobol_points_with(table: SobolTable, start: int, count: int, out: int) -> list[float]`. The `_f32` form is `sobol_points_with_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `table` | `SobolTable` | none | A table from `sobol_table_init`. | The dimension of the table is at least `out` |
@@ -510,13 +453,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.25, 0.75, 0.25, 0.75, 0.25, 0.75]
   ```
 - **Method:** It makes each point from the stored numbers and cuts it to the float type.
-
 ### `owen_sobol_point`
 - **In plain words:** Fills one Sobol point with Owen scrambling. Use it when you want many different but equally good Sobol sets, for example to measure the error of an estimate.
-
 - **Call:** `owen_sobol_point(n: int, seed: int, out: int) -> list[float]`. The `_f32` form is `owen_sobol_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -533,13 +473,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.4197503947440014, 0.38331105496138607, 0.4662700684724619]
   ```
 - **Method:** It makes the fixed-point Sobol point and scrambles each number with its own key from `dimension_seed`.
-
 ### `digital_shift_sobol_point`
 - **In plain words:** Gives one Sobol point that you moved by a random digital shift from a seed. Use it to get many different but equally good Sobol sets.
-
 - **Call:** `digital_shift_sobol_point(n: int, seed: int, out: int) -> list[float]`. The `_f32` form is `digital_shift_sobol_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -556,13 +493,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.5295641188100598, 0.9484871179702334, 0.6956197887973423]
   ```
 - **Method:** It adds a random digital shift, made from the seed, to the bits of each Sobol coordinate.
-
 ### `lms_sobol_point`
 - **In plain words:** Gives one Sobol point with a linear matrix scramble and a digital shift, from a seed. Use it to get many different Sobol sets for error estimates.
-
 - **Call:** `lms_sobol_point(n: int, seed: int, out: int) -> list[float]`. The `_f32` form is `lms_sobol_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -579,13 +513,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.7255499130809904, 0.8801517270910658, 0.5537320255375]
   ```
 - **Method:** It scrambles the Sobol bits with a random linear matrix and then adds a digital shift. Both come from the seed.
-
 ### `lms_sobol_point_u64`
 - **In plain words:** Gives the same point as `lms_sobol_point`, as fixed-point whole numbers. Use it when you need all the bits.
-
 - **Call:** `lms_sobol_point_u64(n: int, seed: int, out: int) -> list[int]`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -602,13 +533,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [13384033559307240174, 16235933655682346099, 10214552960507066015]
   ```
 - **Method:** It makes the same point as `lms_sobol_point` and gives the 64-bit fixed-point whole numbers.
-
 ### `owen_scramble_u64`
 - **In plain words:** Scrambles a fixed-point number with Owen scrambling. Use it when you want a scrambled base 2 number in whole-number form.
-
 - **Call:** `owen_scramble_u64(x: int, seed: int) -> int`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `x` | `int` | none | A whole number. | 0 to 2^64 − 1 |
@@ -624,13 +552,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   16911414667428907855
   ```
 - **Method:** It flips each bit by a rule that depends on the key and on the bits above it. It is not safe for secrets.
-
 ### `owen_van_der_corput`
 - **In plain words:** Gives the point of index `n` of the base 2 sequence, scrambled by the Owen method. Use it in one dimension when you want many even copies that differ.
-
 - **Call:** `owen_van_der_corput(n: int, seed: int) -> float`. The `_f32` form is `owen_van_der_corput_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -646,13 +571,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.4745868820952175
   ```
 - **Method:** It mirrors the bits of the index, scrambles them with `owen_scramble_u64` and cuts the result.
-
 ### `lattice_point`
 - **In plain words:** Gives one point of a lattice rule. Use it when you have a list of whole numbers that fits your problem and a fixed count of points.
-
 - **Call:** `lattice_point(n: int, n_points: int, generator: Sequence[int], out: int) -> list[float]`. The `_f32` form is `lattice_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -672,13 +594,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.1875, 0.3125]
   ```
 - **Method:** Each number is the index times the generator number, reduced to the remainder of a division by `n_points`, divided by `n_points`.
-
 ### `shifted_lattice_point`
 - **In plain words:** Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many different but equally good copies of a lattice rule.
-
 - **Call:** `shifted_lattice_point(n: int, n_points: int, generator: Sequence[int], shift: Sequence[float], out: int) -> list[float]`. The `_f32` form is `shifted_lattice_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
@@ -701,13 +620,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.2875, 0.5125]
   ```
 - **Method:** It takes the lattice point, adds the shift and drops the whole part.
-
 ### `embedded_lattice_point`
 - **In plain words:** Gives one point of a lattice rule that you can extend: the count of points doubles each time. Use it when you do not know the final count of points.
-
 - **Call:** `embedded_lattice_point(i: int, m_max: int, generator: Sequence[int], out: int) -> list[float]`. The `_f32` form is `embedded_lattice_point_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `i` | `int` | index | Index of the point. | 0 to 2^64 − 1 |
@@ -727,13 +643,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [0.625, 0.375]
   ```
 - **Method:** It makes a rank-1 lattice point in base 2 that stays valid when the count of points doubles.
-
 ### `embedded_lattice_point_u64`
 - **In plain words:** Gives the same point as `embedded_lattice_point`, as whole numbers. Use it when you need the exact numerators.
-
 - **Call:** `embedded_lattice_point_u64(i: int, m_max: int, generator: Sequence[int], out: int) -> list[int]`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `i` | `int` | index | Index of the point. | 0 to 2^64 − 1 |
@@ -753,13 +666,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [10, 6]
   ```
 - **Method:** It makes the same base-2 lattice point and gives the exact numerators. They have the denominator 2^m_max.
-
 ### `korobov_generator`
 - **In plain words:** Makes a generating vector from one whole number. Use it when you want a lattice rule and you have no vector of your own.
-
 - **Call:** `korobov_generator(a: int, n_points: int, out: int) -> list[int]`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `a` | `int` | none | The whole number whose powers make the vector. | 0 to 2^64 − 1 |
@@ -776,13 +686,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   [1, 3, 9, 11]
   ```
 - **Method:** It multiplies by `a` at each step and keeps the remainder of the division by `n_points`.
-
 ### `cbc_generator`
 - **In plain words:** Builds a generating vector for a lattice rule, one number at a time, and gives its criterion. Use it when you need a good lattice rule for a fixed count of points.
-
 - **Call:** `cbc_generator(n_points: int, weights: Sequence[float], out: int, work: int) -> CbcGenerator`. The `_f32` form is `cbc_generator_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n_points` | `int` | count of points | The count of points in the lattice rule. | 2 to 2^20 |
@@ -803,13 +710,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   CbcGenerator(generator=[1, 7], criterion=0.039825439453125)
   ```
 - **Method:** It builds the vector component by component and keeps the number that gives the smallest criterion.
-
 ### `lattice_criterion`
 - **In plain words:** Gives the weighted squared L2 criterion of a lattice rule that you supply. A smaller number means a better rule.
-
 - **Call:** `lattice_criterion(n_points: int, generator: Sequence[int], weights: Sequence[float]) -> float`. The `_f32` form is `lattice_criterion_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n_points` | `int` | count of points | The count of points in the lattice rule. | 2 to 2^20 |
@@ -829,13 +733,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.039825439453125
   ```
 - **Method:** It sums a weighted squared L2 criterion over the points of the lattice rule.
-
 ### `l2_star_discrepancy_squared`
 - **In plain words:** Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of points. A smaller number is better.
-
 - **Call:** `l2_star_discrepancy_squared(points: Sequence[float], dim: int) -> float`. The `_f32` form is `l2_star_discrepancy_squared_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `points` | `Sequence[float]` | unit interval | Flat list of coordinates. The coordinates of one point are next to each other. | Not empty. The length is a multiple of `dim`. Each value is from 0 to 1. |
@@ -853,13 +754,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.02631111111111123
   ```
 - **Method:** It sums closed-form terms over all points and all pairs of points.
-
 ### `centered_discrepancy_squared`
 - **In plain words:** Tells you how uneven a set of points is, with the centered measure. Use it when the corners of the unit cube must not count more than the middle.
-
 - **Call:** `centered_discrepancy_squared(points: Sequence[float], dim: int) -> float`. The `_f32` form is `centered_discrepancy_squared_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `points` | `Sequence[float]` | unit interval | Flat list of coordinates. The coordinates of one point are next to each other. | Not empty. The length is a multiple of `dim`. Each value is from 0 to 1. |
@@ -877,13 +775,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.03631111111111096
   ```
 - **Method:** It sums closed-form terms over all points and all pairs of points.
-
 ### `wrap_around_discrepancy_squared`
 - **In plain words:** Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps around. Use it for sets that repeat, such as lattice rules.
-
 - **Call:** `wrap_around_discrepancy_squared(points: Sequence[float], dim: int) -> float`. The `_f32` form is `wrap_around_discrepancy_squared_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `points` | `Sequence[float]` | unit interval | Flat list of coordinates. The coordinates of one point are next to each other. | Not empty. The length is a multiple of `dim`. Each value is from 0 to 1. |
@@ -901,13 +796,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.053422222222222704
   ```
 - **Method:** It sums a closed-form term over all pairs of points, with distances that wrap around.
-
 ### `mixture_discrepancy_squared`
 - **In plain words:** Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views. Use it when you want one number that is fair to both.
-
 - **Call:** `mixture_discrepancy_squared(points: Sequence[float], dim: int) -> float`. The `_f32` form is `mixture_discrepancy_squared_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `points` | `Sequence[float]` | unit interval | Flat list of coordinates. The coordinates of one point are next to each other. | Not empty. The length is a multiple of `dim`. Each value is from 0 to 1. |
@@ -925,13 +817,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.05886388888888838
   ```
 - **Method:** It sums closed-form terms over all points and all pairs of points.
-
 ### `symmetric_discrepancy_squared`
 - **In plain words:** Gives the squared symmetric L2 discrepancy of a point set. Use it to compare how even two point sets are.
-
 - **Call:** `symmetric_discrepancy_squared(points: Sequence[float], dim: int) -> float`. The `_f32` form is `symmetric_discrepancy_squared_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `points` | `Sequence[float]` | unit interval | Flat list of coordinates. The coordinates of one point are next to each other. | Not empty. The length is a multiple of `dim`. Each value is from 0 to 1. |
@@ -949,13 +838,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.3009777777777778
   ```
 - **Method:** It sums the closed-form symmetric L2 terms over all pairs of points.
-
 ### `unanchored_discrepancy_squared`
 - **In plain words:** Gives the squared unanchored L2 discrepancy of a point set. Use it to compare how even two point sets are, with no fixed corner as the start of the boxes.
-
 - **Call:** `unanchored_discrepancy_squared(points: Sequence[float], dim: int) -> float`. The `_f32` form is `unanchored_discrepancy_squared_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `points` | `Sequence[float]` | unit interval | Flat list of coordinates. The coordinates of one point are next to each other. | Not empty. The length is a multiple of `dim`. Each value is from 0 to 1. |
@@ -973,13 +859,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.004894444444444441
   ```
 - **Method:** It sums the closed-form unanchored L2 terms over all pairs of points.
-
 ### `weighted_l2_star_discrepancy_squared`
 - **In plain words:** Gives the squared L2-star discrepancy of a point set when each coordinate has its own weight. Use it when some coordinates matter more than others.
-
 - **Call:** `weighted_l2_star_discrepancy_squared(points: Sequence[float], dim: int, weights: Sequence[float]) -> float`. The `_f32` form is `weighted_l2_star_discrepancy_squared_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `points` | `Sequence[float]` | unit interval | Flat list of coordinates. The coordinates of one point are next to each other. | Not empty. The length is a multiple of `dim`. Each value is from 0 to 1. |
@@ -1000,13 +883,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.052977777777777124
   ```
 - **Method:** It sums the product-weighted L2-star terms over all pairs of points.
-
 ### `weighted_centered_discrepancy_squared`
 - **In plain words:** Gives the squared centered discrepancy of a point set when each coordinate has its own weight. Use it when some coordinates matter more than others.
-
 - **Call:** `weighted_centered_discrepancy_squared(points: Sequence[float], dim: int, weights: Sequence[float]) -> float`. The `_f32` form is `weighted_centered_discrepancy_squared_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `points` | `Sequence[float]` | unit interval | Flat list of coordinates. The coordinates of one point are next to each other. | Not empty. The length is a multiple of `dim`. Each value is from 0 to 1. |
@@ -1027,13 +907,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.027322222222222248
   ```
 - **Method:** It sums the product-weighted centered terms over all pairs of points.
-
 ### `star_discrepancy_1d`
 - **In plain words:** Gives the star discrepancy of points on a line. The result is exact. Use it when the points have one coordinate.
-
 - **Call:** `star_discrepancy_1d(points: Sequence[float], work: int) -> float`. The `_f32` form is `star_discrepancy_1d_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `points` | `Sequence[float]` | unit interval | Flat list of coordinates. The coordinates of one point are next to each other. | Not empty. The length is a multiple of `dim`. Each value is from 0 to 1. |
@@ -1051,13 +928,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.30000000000000004
   ```
 - **Method:** It finds the exact maximum over the grid of the point coordinates (supremum norm).
-
 ### `star_discrepancy_2d`
 - **In plain words:** Gives the star discrepancy of points on a plane. The result is exact. Use it when each point has two coordinates.
-
 - **Call:** `star_discrepancy_2d(points: Sequence[float], work: int) -> float`. The `_f32` form is `star_discrepancy_2d_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `points` | `Sequence[float]` | unit interval | Flat list of coordinates. The coordinates of one point are next to each other. | Not empty. The length is a multiple of `dim`. Each value is from 0 to 1. |
@@ -1075,13 +949,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   0.4666666666666666
   ```
 - **Method:** It finds the exact maximum over the grid of the point coordinates (supremum norm).
-
 ### `mix64`
 - **In plain words:** Turns a whole number into a very different whole number. Use it to make a good key from a simple key such as 1, 2 or 3.
-
 - **Call:** `mix64(x: int) -> int`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `x` | `int` | none | A whole number. | 0 to 2^64 − 1 |
@@ -1096,13 +967,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   10451216379200822465
   ```
 - **Method:** It mixes the bits with fixed shifts, exclusive-or steps and multiplications. It is not safe for secrets.
-
 ### `dimension_seed`
 - **In plain words:** Makes a separate key for each dimension from one main key. Use it so that each number of a point gets its own scramble.
-
 - **Call:** `dimension_seed(seed: int, j: int) -> int`
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `seed` | `int` | none | Key of the scramble. The same seed gives the same result. | 0 to 2^64 − 1 |
@@ -1118,13 +986,10 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   17027085370592858547
   ```
 - **Method:** It mixes the main key with the mixed place number.
-
 ### `unit_from_u64`
 - **In plain words:** Turns a fixed-point whole number into a float below 1. Use it when you have the whole-number form of a point and need a float.
-
 - **Call:** `unit_from_u64(x: int) -> float`. The `_f32` form is `unit_from_u64_f32`, with the same arguments.
 - **Inputs:**
-
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `x` | `int` | none | A whole number. | 0 to 2^64 − 1 |
@@ -1142,7 +1007,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
 
 
 ## Errors
-
 A failed calculation raises a subclass of `QmcError`. Each class is also a built-in Python exception class:
 
 | Exception | Also a subclass of | When |
@@ -1177,12 +1041,9 @@ except q.InvalidInputError as error:
     print(error.kind_name)
     print(error.name)
     print(error.reason)
-    print(error.status)
-    print(isinstance(error, ValueError))
 ```
 
 ## Number types
-
 - A list input can be a list of numbers.
 - Use nonnegative integers that fit 64 bits.
 - An `out` or `work` argument is a number of elements, not a buffer.
@@ -1195,7 +1056,6 @@ except q.InvalidInputError as error:
 - A fixed-point whole number `x` stands for `x` divided by 2^64.
 
 ## Accuracy
-
 The package returns the same result bits as the Rust core.
 Point functions truncate exact fractions toward zero.
 The [validation report](https://github.com/ricemath/ricemath-qmc/blob/main/docs/validation-report.json) compares the Rust core with reference values.
@@ -1203,7 +1063,6 @@ For each function in the report, it gives the number of test rows and the larges
 These values apply to the test inputs only. They are not an error limit for other inputs.
 
 ## Release notes
-
 Newest first. The [full list of changes](https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md) covers all languages.
 
 ### 0.1.1 (2026-12-13)
@@ -1213,7 +1072,6 @@ Newest first. The [full list of changes](https://github.com/ricemath/ricemath-qm
 - See the [Python document](https://github.com/ricemath/ricemath-qmc/blob/main/docs/python.md).
 
 ## Help
-
 To report a problem or ask a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-qmc/issues).
 
 ---
