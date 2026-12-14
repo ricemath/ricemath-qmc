@@ -167,7 +167,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `RadicalInverse`
 
-- **In plain words:** Gives the mirrored-digit number of an index in any base that you pick. Use it when you need one number of a quasi-random sequence in one base.
+**In plain words:** Gives the mirrored-digit number of an index in any base that you pick. Use it when you need one number of a quasi-random sequence in one base.
+
 - **Call:** `func RadicalInverse[T Float](n uint64, base uint32) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.RadicalInverse[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -199,7 +200,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `RadicalInverseExact`
 
-- **In plain words:** Gives the same mirrored-digit number as `radical_inverse`, but as an exact fraction. Use it when a rounding error is not allowed.
+**In plain words:** Gives the same mirrored-digit number as `radical_inverse`, but as an exact fraction. Use it when a rounding error is not allowed.
+
 - **Call:** `func RadicalInverseExact(n uint64, base uint32) (num, den *big.Int, err error)`
 - **Single precision:** None. This function uses whole numbers, so it has one form.
 - **Inputs:**
@@ -231,7 +233,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `VanDerCorput`
 
-- **In plain words:** Gives the point of index `n` of the simplest quasi-random sequence, in one dimension. Use it to place sample points on a line from 0 to 1.
+**In plain words:** Gives the point of index `n` of the simplest quasi-random sequence, in one dimension. Use it to place sample points on a line from 0 to 1.
+
 - **Call:** `func VanDerCorput[T Float](n uint64) T`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.VanDerCorput[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -257,7 +260,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `UnitFromU64`
 
-- **In plain words:** Turns a fixed-point whole number into a float below 1. Use it when you have the whole-number form of a point and need a float.
+**In plain words:** Turns a fixed-point whole number into a float below 1. Use it when you have the whole-number form of a point and need a float.
+
 - **Call:** `func UnitFromU64[T Float](x uint64) T`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.UnitFromU64[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -283,7 +287,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `NthPrime`
 
-- **In plain words:** Tells you which prime number is at a given place in the list of primes. Use it to see which base a Halton number uses.
+**In plain words:** Tells you which prime number is at a given place in the list of primes. Use it to see which base a Halton number uses.
+
 - **Call:** `func NthPrime(j int) (uint32, error)`
 - **Single precision:** None. This function uses whole numbers, so it has one form.
 - **Inputs:**
@@ -314,7 +319,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `HaltonPoint`
 
-- **In plain words:** Fills one point of a Halton sequence. Use it when you need the next point in a space with many settings.
+**In plain words:** Fills one point of a Halton sequence. Use it when you need the next point in a space with many settings.
+
 - **Call:** `func HaltonPoint[T Float](n uint64, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.HaltonPoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -347,7 +353,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `ScrambledRadicalInverse`
 
-- **In plain words:** Gives a mirrored-digit number whose digits you scrambled with a seed. Use it when you need one scrambled number in a prime base.
+**In plain words:** Gives a mirrored-digit number whose digits you scrambled with a seed. Use it when you need one scrambled number in a prime base.
+
 - **Call:** `func ScrambledRadicalInverse[T Float](n uint64, base uint32, seed uint64) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.ScrambledRadicalInverse[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -380,7 +387,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `ScrambledHaltonPoint`
 
-- **In plain words:** Fills one Halton point with scrambled digits. Use it when you want many different but equally good Halton sets, for example to measure the error of an estimate.
+**In plain words:** Fills one Halton point with scrambled digits. Use it when you want many different but equally good Halton sets, for example to measure the error of an estimate.
+
 - **Call:** `func ScrambledHaltonPoint[T Float](n, seed uint64, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.ScrambledHaltonPoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -414,7 +422,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `LeapedHaltonPoint`
 
-- **In plain words:** Fills one Halton point, but it skips ahead by a fixed step. Use it when you want to share one sequence between several workers.
+**In plain words:** Fills one Halton point, but it skips ahead by a fixed step. Use it when you want to share one sequence between several workers.
+
 - **Call:** `func LeapedHaltonPoint[T Float](n, leap uint64, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.LeapedHaltonPoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -448,7 +457,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `PermutedRadicalInverse`
 
-- **In plain words:** Gives the mirrored-digit number of an index in a prime base, after a full shuffle of the digits by a seed. Use it when a simple scramble is not enough.
+**In plain words:** Gives the mirrored-digit number of an index in a prime base, after a full shuffle of the digits by a seed. Use it when a simple scramble is not enough.
+
 - **Call:** `func PermutedRadicalInverse[T Float](n uint64, base uint32, seed uint64) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.PermutedRadicalInverse[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -481,7 +491,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `PermutedHaltonPoint`
 
-- **In plain words:** Fills one Halton point where each number has its own full digit shuffle. Use it when you want a strongly scrambled Halton point.
+**In plain words:** Fills one Halton point where each number has its own full digit shuffle. Use it when you want a strongly scrambled Halton point.
+
 - **Call:** `func PermutedHaltonPoint[T Float](n, seed uint64, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.PermutedHaltonPoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -514,7 +525,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `SobolPointU64`
 
-- **In plain words:** Fills one Sobol point as fixed-point whole numbers. Use it when you want bits and no rounding.
+**In plain words:** Fills one Sobol point as fixed-point whole numbers. Use it when you want bits and no rounding.
+
 - **Call:** `func SobolPointU64(n uint64, out []uint64) error`
 - **Single precision:** None. This function uses whole numbers, so it has one form.
 - **Inputs:**
@@ -547,7 +559,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `SobolPoint`
 
-- **In plain words:** Fills one Sobol point as floats. Use it when you need quasi-random points in a space with up to 1000 settings.
+**In plain words:** Fills one Sobol point as floats. Use it when you need quasi-random points in a space with up to 1000 settings.
+
 - **Call:** `func SobolPoint[T Float](n uint64, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.SobolPoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -580,7 +593,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `InterlacedSobolPointU64`
 
-- **In plain words:** Fills one interlaced Sobol point as fixed-point whole numbers. Use it for higher-order integration rules.
+**In plain words:** Fills one interlaced Sobol point as fixed-point whole numbers. Use it for higher-order integration rules.
+
 - **Call:** `func InterlacedSobolPointU64(n uint64, alpha uint32, out []uint64) error`
 - **Single precision:** None. This function uses whole numbers, so it has one form.
 - **Inputs:**
@@ -614,7 +628,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `InterlacedSobolPoint`
 
-- **In plain words:** Fills one interlaced Sobol point as floats. Use it for higher-order integration rules.
+**In plain words:** Fills one interlaced Sobol point as floats. Use it for higher-order integration rules.
+
 - **Call:** `func InterlacedSobolPoint[T Float](n uint64, alpha uint32, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.InterlacedSobolPoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -648,7 +663,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `NewSobolTable`
 
-- **In plain words:** Makes a table of direction numbers that you keep and reuse. Use it when you make many Sobol points and want to save time.
+**In plain words:** Makes a table of direction numbers that you keep and reuse. Use it when you make many Sobol points and want to save time.
+
 - **Call:** `func NewSobolTable[T Float](dim int) (*SobolTable[T], error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.NewSobolTable[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -683,7 +699,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `SobolPointU64With`
 
-- **In plain words:** Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it when you want bits and speed.
+**In plain words:** Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it when you want bits and speed.
+
 - **Call:** `func SobolPointU64With[T Float](table *SobolTable[T], n uint64, out []uint64) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.SobolPointU64With[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -720,7 +737,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `SobolPointWith`
 
-- **In plain words:** Fills one Sobol point as floats, with a table that you made before. Use it when you make many points and want to save time.
+**In plain words:** Fills one Sobol point as floats, with a table that you made before. Use it when you make many points and want to save time.
+
 - **Call:** `func SobolPointWith[T Float](table *SobolTable[T], n uint64, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.SobolPointWith[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -757,7 +775,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `SobolPointsWith`
 
-- **In plain words:** Fills a block of Sobol points in a row, with a table that you made before. Use it when you need many points at one time.
+**In plain words:** Fills a block of Sobol points in a row, with a table that you made before. Use it when you need many points at one time.
+
 - **Call:** `func SobolPointsWith[T Float](table *SobolTable[T], start uint64, count int, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.SobolPointsWith[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -796,7 +815,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `LatticePoint`
 
-- **In plain words:** Gives one point of a lattice rule. Use it when you have a list of whole numbers that fits your problem and a fixed count of points.
+**In plain words:** Gives one point of a lattice rule. Use it when you have a list of whole numbers that fits your problem and a fixed count of points.
+
 - **Call:** `func LatticePoint[T Float](n, nPoints uint64, generator []uint64, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.LatticePoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -831,7 +851,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `KorobovGenerator`
 
-- **In plain words:** Makes a generating vector from one whole number. Use it when you want a lattice rule and you have no vector of your own.
+**In plain words:** Makes a generating vector from one whole number. Use it when you want a lattice rule and you have no vector of your own.
+
 - **Call:** `func KorobovGenerator(a, nPoints uint64, out []uint64) error`
 - **Single precision:** None. This function uses whole numbers, so it has one form.
 - **Inputs:**
@@ -864,7 +885,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `ShiftedLatticePoint`
 
-- **In plain words:** Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many different but equally good copies of a lattice rule.
+**In plain words:** Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many different but equally good copies of a lattice rule.
+
 - **Call:** `func ShiftedLatticePoint[T Float](n, nPoints uint64, generator []uint64, shift, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.ShiftedLatticePoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -900,7 +922,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `CbcGenerator`
 
-- **In plain words:** Finds a good generating vector for a lattice rule, one number at a time. Use it when you need a lattice rule that fits your weights.
+**In plain words:** Finds a good generating vector for a lattice rule, one number at a time. Use it when you need a lattice rule that fits your weights.
+
 - **Call:** `func CbcGenerator[T Float](nPoints uint64, weights []T, out []uint64, work []T) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.CbcGenerator[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -937,7 +960,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `LatticeCriterion`
 
-- **In plain words:** Tells how good a generating vector is for a lattice rule. Use it to compare two vectors.
+**In plain words:** Tells how good a generating vector is for a lattice rule. Use it to compare two vectors.
+
 - **Call:** `func LatticeCriterion[T Float](nPoints uint64, generator []uint64, weights []T) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.LatticeCriterion[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -971,7 +995,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `EmbeddedLatticePoint`
 
-- **In plain words:** Fills one point of a lattice sequence that you can extend by doubling the count of points. Use it when you do not know the final count of points.
+**In plain words:** Fills one point of a lattice sequence that you can extend by doubling the count of points. Use it when you do not know the final count of points.
+
 - **Call:** `func EmbeddedLatticePoint[T Float](i uint64, mMax uint32, generator []uint64, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.EmbeddedLatticePoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1006,7 +1031,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `EmbeddedLatticePointU64`
 
-- **In plain words:** Fills one point of the extensible lattice sequence as whole numbers. Use it when you want the exact numerators.
+**In plain words:** Fills one point of the extensible lattice sequence as whole numbers. Use it when you want the exact numerators.
+
 - **Call:** `func EmbeddedLatticePointU64(i uint64, mMax uint32, generator, out []uint64) error`
 - **Single precision:** None. This function uses whole numbers, so it has one form.
 - **Inputs:**
@@ -1041,7 +1067,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `Mix64`
 
-- **In plain words:** Turns a whole number into a very different whole number. Use it to make a good key from a simple key such as 1, 2 or 3.
+**In plain words:** Turns a whole number into a very different whole number. Use it to make a good key from a simple key such as 1, 2 or 3.
+
 - **Call:** `func Mix64(x uint64) uint64`
 - **Single precision:** None. This function uses whole numbers, so it has one form.
 - **Inputs:**
@@ -1067,7 +1094,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `DimensionSeed`
 
-- **In plain words:** Makes a separate key for each dimension from one main key. Use it so that each number of a point gets its own scramble.
+**In plain words:** Makes a separate key for each dimension from one main key. Use it so that each number of a point gets its own scramble.
+
 - **Call:** `func DimensionSeed(seed uint64, j int) uint64`
 - **Single precision:** None. This function uses whole numbers, so it has one form.
 - **Inputs:**
@@ -1094,7 +1122,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `OwenScrambleU64`
 
-- **In plain words:** Scrambles a fixed-point number with Owen scrambling. Use it when you want a scrambled base 2 number in whole-number form.
+**In plain words:** Scrambles a fixed-point number with Owen scrambling. Use it when you want a scrambled base 2 number in whole-number form.
+
 - **Call:** `func OwenScrambleU64(x, seed uint64) uint64`
 - **Single precision:** None. This function uses whole numbers, so it has one form.
 - **Inputs:**
@@ -1121,7 +1150,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `OwenVanDerCorput`
 
-- **In plain words:** Gives the point of index `n` of the base 2 sequence, scrambled by the Owen method. Use it in one dimension when you want many even copies that differ.
+**In plain words:** Gives the point of index `n` of the base 2 sequence, scrambled by the Owen method. Use it in one dimension when you want many even copies that differ.
+
 - **Call:** `func OwenVanDerCorput[T Float](n, seed uint64) T`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.OwenVanDerCorput[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1148,7 +1178,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `OwenSobolPoint`
 
-- **In plain words:** Fills one Sobol point with Owen scrambling. Use it when you want many different but equally good Sobol sets, for example to measure the error of an estimate.
+**In plain words:** Fills one Sobol point with Owen scrambling. Use it when you want many different but equally good Sobol sets, for example to measure the error of an estimate.
+
 - **Call:** `func OwenSobolPoint[T Float](n, seed uint64, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.OwenSobolPoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1182,7 +1213,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `DigitalShiftSobolPoint`
 
-- **In plain words:** Fills one Sobol point with a random digital shift. Use it to make many different but equally even Sobol sets.
+**In plain words:** Fills one Sobol point with a random digital shift. Use it to make many different but equally even Sobol sets.
+
 - **Call:** `func DigitalShiftSobolPoint[T Float](n, seed uint64, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.DigitalShiftSobolPoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1215,7 +1247,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `LmsSobolPointU64`
 
-- **In plain words:** Fills one scrambled Sobol point as fixed-point whole numbers. Use it for a linear matrix scramble with exact bits.
+**In plain words:** Fills one scrambled Sobol point as fixed-point whole numbers. Use it for a linear matrix scramble with exact bits.
+
 - **Call:** `func LmsSobolPointU64(n, seed uint64, out []uint64) error`
 - **Single precision:** None. This function uses whole numbers, so it has one form.
 - **Inputs:**
@@ -1248,7 +1281,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `LmsSobolPoint`
 
-- **In plain words:** Fills one scrambled Sobol point as floats. Use it for a linear matrix scramble.
+**In plain words:** Fills one scrambled Sobol point as floats. Use it for a linear matrix scramble.
+
 - **Call:** `func LmsSobolPoint[T Float](n, seed uint64, out []T) error`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.LmsSobolPoint[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1281,7 +1315,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `L2StarDiscrepancySquared`
 
-- **In plain words:** Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of points. A smaller number is better.
+**In plain words:** Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of points. A smaller number is better.
+
 - **Call:** `func L2StarDiscrepancySquared[T Float](points []T, dim int) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.L2StarDiscrepancySquared[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1315,7 +1350,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `WeightedL2StarDiscrepancySquared`
 
-- **In plain words:** Tells how uneven a set of points is, with a weight for each dimension, from the corner at 0. Use it when some dimensions matter more than others.
+**In plain words:** Tells how uneven a set of points is, with a weight for each dimension, from the corner at 0. Use it when some dimensions matter more than others.
+
 - **Call:** `func WeightedL2StarDiscrepancySquared[T Float](points []T, dim int, weights []T) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.WeightedL2StarDiscrepancySquared[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1350,7 +1386,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `CenteredDiscrepancySquared`
 
-- **In plain words:** Tells you how uneven a set of points is, with the centered measure. Use it when the corners of the unit cube must not count more than the middle.
+**In plain words:** Tells you how uneven a set of points is, with the centered measure. Use it when the corners of the unit cube must not count more than the middle.
+
 - **Call:** `func CenteredDiscrepancySquared[T Float](points []T, dim int) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.CenteredDiscrepancySquared[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1384,7 +1421,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `WeightedCenteredDiscrepancySquared`
 
-- **In plain words:** Tells how uneven a set of points is, with a weight for each dimension, from the centre of the cube. Use it when some dimensions matter more than others.
+**In plain words:** Tells how uneven a set of points is, with a weight for each dimension, from the centre of the cube. Use it when some dimensions matter more than others.
+
 - **Call:** `func WeightedCenteredDiscrepancySquared[T Float](points []T, dim int, weights []T) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.WeightedCenteredDiscrepancySquared[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1419,7 +1457,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `SymmetricDiscrepancySquared`
 
-- **In plain words:** Tells how uneven a set of points is, when the cube is treated as symmetric. Use it as a second opinion next to the other discrepancies.
+**In plain words:** Tells how uneven a set of points is, when the cube is treated as symmetric. Use it as a second opinion next to the other discrepancies.
+
 - **Call:** `func SymmetricDiscrepancySquared[T Float](points []T, dim int) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.SymmetricDiscrepancySquared[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1453,7 +1492,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `UnanchoredDiscrepancySquared`
 
-- **In plain words:** Tells how uneven a set of points is, with boxes that need not touch a corner. Use it as a second opinion next to the other discrepancies.
+**In plain words:** Tells how uneven a set of points is, with boxes that need not touch a corner. Use it as a second opinion next to the other discrepancies.
+
 - **Call:** `func UnanchoredDiscrepancySquared[T Float](points []T, dim int) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.UnanchoredDiscrepancySquared[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1487,7 +1527,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `WrapAroundDiscrepancySquared`
 
-- **In plain words:** Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps around. Use it for sets that repeat, such as lattice rules.
+**In plain words:** Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps around. Use it for sets that repeat, such as lattice rules.
+
 - **Call:** `func WrapAroundDiscrepancySquared[T Float](points []T, dim int) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.WrapAroundDiscrepancySquared[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1521,7 +1562,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `MixtureDiscrepancySquared`
 
-- **In plain words:** Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views. Use it when you want one number that is fair to both.
+**In plain words:** Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views. Use it when you want one number that is fair to both.
+
 - **Call:** `func MixtureDiscrepancySquared[T Float](points []T, dim int) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.MixtureDiscrepancySquared[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1555,7 +1597,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `StarDiscrepancy1d`
 
-- **In plain words:** Gives the star discrepancy of points on a line. This is the discrepancy itself, not its square. Use it for a quick check of one-dimensional points.
+**In plain words:** Gives the star discrepancy of points on a line. This is the discrepancy itself, not its square. Use it for a quick check of one-dimensional points.
+
 - **Call:** `func StarDiscrepancy1d[T Float](points, work []T) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.StarDiscrepancy1d[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
@@ -1588,7 +1631,8 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 
 ### `StarDiscrepancy2d`
 
-- **In plain words:** Gives the star discrepancy of points on a plane. This is the discrepancy itself, not its square. Use it for a check of two-dimensional points.
+**In plain words:** Gives the star discrepancy of points on a plane. This is the discrepancy itself, not its square. Use it for a check of two-dimensional points.
+
 - **Call:** `func StarDiscrepancy2d[T Float](points, work []T) (T, error)`
 - **Single precision:** The type `T` can be `float32` or `float64`. Pass `float32` slices, or write `qmc.StarDiscrepancy2d[float32](...)`. The result then has the type `float32`.
 - **Inputs:**
