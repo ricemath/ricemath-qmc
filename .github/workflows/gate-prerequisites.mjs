@@ -53,20 +53,23 @@ if (process.argv[2] === '--check-workflows') {
 
   // Given the gate requirements, setup must supply each missing runner prerequisite.
   const setupRequirements = [
-      ['wasm32-unknown-unknown', /rustup target add[^\n]*\bwasm32-unknown-unknown\b/],
-      ['thumbv7em-none-eabihf', /rustup target add[^\n]*\bthumbv7em-none-eabihf\b/],
-      ['maturin', /\bmaturin==\d+\.\d+\.\d+\b/],
-      ['pytest', /\bpytest==\d+\.\d+\.\d+\b/],
-      ['ruff', /\bruff==\d+\.\d+\.\d+\b/],
-      ['FFI::Platypus', /\bFFI::Platypus@\d+\.\d+\b/],
-      ['Test2::Suite', /\bTest2::Suite@\d+\.\d+\b/],
-      ['perlcritic', /\bPerl::Critic@\d+\.\d+\b/],
-      ['perltidy', /\bPerl::Tidy@\d+\b/],
-      ['typescript', /\btypescript@\d+\.\d+\.\d+\b/],
-      ['gofumpt', /mvdan\.cc\/gofumpt@v\d+\.\d+\.\d+/],
-      ['goimports', /golang\.org\/x\/tools\/cmd\/goimports@v\d+\.\d+\.\d+/],
-      ['staticcheck', /honnef\.co\/go\/tools\/cmd\/staticcheck@v\d+\.\d+\.\d+/],
-      ['golangci-lint', /github\.com\/golangci\/golangci-lint\/v2\/cmd\/golangci-lint@v\d+\.\d+\.\d+/],
+    ['wasm32-unknown-unknown', /rustup target add[^\n]*\bwasm32-unknown-unknown\b/],
+    ['thumbv7em-none-eabihf', /rustup target add[^\n]*\bthumbv7em-none-eabihf\b/],
+    ['maturin', /\bmaturin==\d+\.\d+\.\d+\b/],
+    ['pytest', /\bpytest==\d+\.\d+\.\d+\b/],
+    ['setuptools', /\bsetuptools==\d+\.\d+\.\d+\b/],
+    ['wheel', /\bwheel==\d+\.\d+\.\d+\b/],
+    ['cpanm', /MIYAGAWA\/App-cpanminus-\d+\.\d+\.tar\.gz/],
+    ['ruff', /\bruff==\d+\.\d+\.\d+\b/],
+    ['FFI::Platypus', /\bFFI::Platypus@\d+\.\d+\b/],
+    ['Test2::Suite', /\bTest2::Suite@\d+\.\d+\b/],
+    ['perlcritic', /\bPerl::Critic@\d+\.\d+\b/],
+    ['perltidy', /\bPerl::Tidy@\d+\b/],
+    ['typescript', /\btypescript@\d+\.\d+\.\d+\b/],
+    ['gofumpt', /mvdan\.cc\/gofumpt@v\d+\.\d+\.\d+/],
+    ['goimports', /golang\.org\/x\/tools\/cmd\/goimports@v\d+\.\d+\.\d+/],
+    ['staticcheck', /honnef\.co\/go\/tools\/cmd\/staticcheck@v\d+\.\d+\.\d+/],
+    ['golangci-lint', /github\.com\/golangci\/golangci-lint\/v2\/cmd\/golangci-lint@v\d+\.\d+\.\d+/],
   ];
   function checkSetup(setup) {
     const commands = setup.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
@@ -127,6 +130,19 @@ if (process.argv[2] === '--check-workflows') {
     assert.match(setupText, /-MTest2::V0/);
   });
 
+  test('each gate workflow uses the same pinned runtimes before setup', () => {
+    for (const name of ['ci.yml', 'release.yml', 'release-ci.yml']) {
+      const workflow = readFileSync(new URL(name, import.meta.url), 'utf8');
+      const gateJob = workflow.split('      - run: nice -n 10 tools/gate.sh')[0];
+      assert.match(gateJob, /runs-on: ubuntu-24\.04/);
+      assert.match(gateJob, /(?:toolchain: |rustup toolchain install )1\.100\.1/);
+      assert.match(gateJob, /node-version: '22\.22\.1'/);
+      assert.match(gateJob, /go-version: '1\.26\.11'/);
+      assert.match(gateJob, /python-version: '3\.12\.12'/);
+      assert.ok(gateJob.indexOf('python-version:') < gateJob.indexOf('run: bash .github/workflows/gate-setup.sh'));
+    }
+  });
+
   // Given tracked lockfiles, execute setup without network and inspect each fetch argument.
   function runSetup(t, { failedTool, lockfiles } = {}) {
     const root = temporary(t);
@@ -146,7 +162,7 @@ if (process.argv[2] === '--check-workflows') {
     ]);
     for (const name of stubNames) {
       let body = `printf '%s\\n' '${name}'\nexit ${name === failedTool ? 23 : 0}`;
-      if (name === 'git') body = `printf '%s\\0' ${locks.map((lock) => `'${lock}'`).join(' ')}`;
+      if (name === 'git' && name !== failedTool) body = `printf '%s\\0' ${locks.map((lock) => `'${lock}'`).join(' ')}`;
       if (name === 'cargo' && name !== failedTool) body = 'printf "fetch:"; printf "<%s>" "$@"; printf "\\n"';
       if (name === 'dirname') body = 'printf "%s\\n" "${1%/*}"';
       writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
@@ -170,7 +186,7 @@ if (process.argv[2] === '--check-workflows') {
     assert.equal(result.status, 0, result.stderr);
     assert.ok(result.stdout.includes('<other workspace/Cargo.toml>'));
   });
-  for (const failedTool of ['sudo', 'python3', 'cpan', 'cpanm', 'rustup', 'go', 'cargo']) {
+  for (const failedTool of ['sudo', 'python3', 'cpan', 'cpanm', 'rustup', 'go', 'cargo', 'git']) {
     test(`Given ${failedTool} fails, when setup runs, then it fails before the gate`, (t) => {
       assert.equal(runSetup(t, { failedTool }).result.status, 23);
     });

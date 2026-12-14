@@ -27,6 +27,6 @@ go install golang.org/x/tools/cmd/goimports@v0.31.0
 go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 # Each lockfile owns its manifest, including workspaces outside the root workspace.
-while IFS= read -r -d '' lockfile; do
+git ls-files -z -- Cargo.lock '**/Cargo.lock' | while IFS= read -r -d '' lockfile; do
   cargo fetch --locked --manifest-path "${lockfile%Cargo.lock}Cargo.toml"
-done < <(git ls-files -z -- Cargo.lock '**/Cargo.lock')
+done
