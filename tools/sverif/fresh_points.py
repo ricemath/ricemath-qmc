@@ -124,6 +124,10 @@ OLD_FLOATS = {FLOATS[kind](float(v)).value.hex() for r in (*OLD, *PRIOR)
               for kind in ("f32", "f64") if v not in ("nan", "inf", "-inf")}
 
 
+class SeededRandom(random.Random):
+    """The seeded Mersenne generator that makes the test points; it is not for secrets."""
+
+
 def fresh_float(kind: str, rng: random.Random) -> float:
     """Draw a float of the type that no prior table holds (freshness witness for float inputs)."""
     while True:
@@ -744,13 +748,13 @@ def header_text() -> str:
 
 
 if __name__ == "__main__":
-    rng = random.Random(20261206)
+    rng = SeededRandom(20261206)
     used_primes = {int(r["n"]) for r in (*OLD, *PRIOR) if r.get("function") == "nth_prime"}
     PRIME_INDICES = rng.sample([i for i in range(1000) if i not in used_primes], SAMPLES)
     output = [row for kind in ("f32", "f64") for sample in range(SAMPLES)
               for row in sample_rows(kind, sample, rng)]
     # The grids use their own stream, so the sampled rows above stay the same.
-    grid_rng = random.Random(20261207)
+    grid_rng = SeededRandom(20261207)
     output += [row for kind in ("f32", "f64") for grid, count in GRIDS for sample in range(count)
                for row in sample_rows(kind, sample, grid_rng, grid)]
     OUT.parent.mkdir(parents=True, exist_ok=True)
