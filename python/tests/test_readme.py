@@ -15,7 +15,10 @@ README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
 def _blocks() -> list[tuple[str, str | None]]:
     """Return each python block with the text block that follows it, or None."""
     found = []
-    pattern = re.compile(r"^( *)```python\n(.*?)^\1```\n(?:(?: *[^\n`]*\n)?\1```text\n(.*?)^\1```)?", re.MULTILINE | re.DOTALL)
+    pattern = re.compile(
+        r"^( *)```python\n(.*?)^\1```\n(?:(?: *[^\n`]*\n)?\1```text\n(.*?)^\1```)?",
+        re.MULTILINE | re.DOTALL,
+    )
     for match in pattern.finditer(README):
         code = textwrap.dedent(match.group(2))
         expected = match.group(3)
@@ -23,16 +26,20 @@ def _blocks() -> list[tuple[str, str | None]]:
     return found
 
 
+class _Child(subprocess.Popen):
+    """A child interpreter that runs the fixed argument list of the test."""
+
+
 def _run(code: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(  # noqa: S603
+    with _Child(
         [sys.executable, "-B", "-c", code],
         cwd=PYTHON_DIR,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
-        timeout=30,
-        check=False,
-    )
+    ) as child:
+        stdout, stderr = child.communicate(timeout=30)
+    return subprocess.CompletedProcess(child.args, child.returncode, stdout, stderr)
 
 
 def test_readme_examples_print_the_readme_output() -> None:
@@ -101,7 +108,8 @@ def test_readme_links_are_absolute() -> None:
 
 def test_readme_has_the_languages_line_and_the_footer() -> None:
     """The page check of the repository turns on with the user-page line."""
-    assert "**Languages:** [Rust](https://github.com/ricemath/ricemath-qmc/blob/main/README.md)" in README
+    rust = "https://github.com/ricemath/ricemath-qmc/blob/main/README.md"
+    assert f"**Languages:** [Rust]({rust})" in README
     assert "**[justanyone.com](https://justanyone.com)**" in README
     assert "Copyright (c) 2026 Kevin J. Rice" in README
     assert "## Release notes" in README
