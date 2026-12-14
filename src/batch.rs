@@ -140,3 +140,160 @@ pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Resul
     }
     Ok(())
 }
+
+mod kernel;
+
+/// A batch slice has the wrong number of lanes. No output is written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum BatchError {
+    /// A slice length differs from the number of input point sets.
+    LengthMismatch {
+        /// The slice name: `"dims"` or `"out"`.
+        name: &'static str,
+        /// The number of input point sets.
+        expected: usize,
+        /// The supplied slice length.
+        got: usize,
+    },
+}
+
+impl core::fmt::Display for BatchError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::LengthMismatch {
+                name,
+                expected,
+                got,
+            } => write!(f, "length of {name} is {got}, it must be {expected}"),
+        }
+    }
+}
+impl core::error::Error for BatchError {}
+
+/// The active batch kernel: `"scalar"`.
+///
+/// # Usage
+/// Use this to report which kernel runs the batch functions.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_qmc::batch_kernel(), "scalar");
+/// ```
+/// # See also
+/// [`l2_star_discrepancy_squared_batch`].
+#[must_use]
+pub fn batch_kernel() -> &'static str {
+    "scalar"
+}
+
+/// Apply [`crate::l2_star_discrepancy_squared`] to independent point sets.
+///
+/// # Usage
+/// `points[i]` is a row-major point set with dimension `dims[i]`.
+/// All three slices must have the same length. Empty batches are valid.
+/// Each output is the scalar result or scalar error for that lane, in `T`.
+/// Lanes run in stack chunks of at most 64, without allocation.
+/// # Errors
+/// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before
+/// writing any output. A scalar error is stored in its lane; other lanes run.
+/// # Examples
+/// ```
+/// use ricemath_qmc::{l2_star_discrepancy_squared, l2_star_discrepancy_squared_batch};
+/// let points = [0.5_f64];
+/// let mut out = [Ok(0.0)];
+/// l2_star_discrepancy_squared_batch(&[&points], &[1], &mut out).unwrap();
+/// assert_eq!(out[0], l2_star_discrepancy_squared(&points, 1));
+/// ```
+/// # See also
+/// [`crate::l2_star_discrepancy_squared`], [`batch_kernel`].
+pub fn l2_star_discrepancy_squared_batch<T: Float>(
+    points: &[&[T]],
+    dims: &[usize],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    kernel::run(points, dims, out, crate::l2_star_discrepancy_squared)
+}
+
+/// Apply [`crate::centered_discrepancy_squared`] to independent point sets.
+///
+/// # Usage
+/// `points[i]` is a row-major point set with dimension `dims[i]`.
+/// All three slices must have the same length. Empty batches are valid.
+/// Each output is the scalar result or scalar error for that lane, in `T`.
+/// Lanes run in stack chunks of at most 64, without allocation.
+/// # Errors
+/// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before
+/// writing any output. A scalar error is stored in its lane; other lanes run.
+/// # Examples
+/// ```
+/// use ricemath_qmc::{centered_discrepancy_squared, centered_discrepancy_squared_batch};
+/// let points = [0.5_f64];
+/// let mut out = [Ok(0.0)];
+/// centered_discrepancy_squared_batch(&[&points], &[1], &mut out).unwrap();
+/// assert_eq!(out[0], centered_discrepancy_squared(&points, 1));
+/// ```
+/// # See also
+/// [`crate::centered_discrepancy_squared`], [`batch_kernel`].
+pub fn centered_discrepancy_squared_batch<T: Float>(
+    points: &[&[T]],
+    dims: &[usize],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    kernel::run(points, dims, out, crate::centered_discrepancy_squared)
+}
+
+/// Apply [`crate::wrap_around_discrepancy_squared`] to independent point sets.
+///
+/// # Usage
+/// `points[i]` is a row-major point set with dimension `dims[i]`.
+/// All three slices must have the same length. Empty batches are valid.
+/// Each output is the scalar result or scalar error for that lane, in `T`.
+/// Lanes run in stack chunks of at most 64, without allocation.
+/// # Errors
+/// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before
+/// writing any output. A scalar error is stored in its lane; other lanes run.
+/// # Examples
+/// ```
+/// use ricemath_qmc::{wrap_around_discrepancy_squared, wrap_around_discrepancy_squared_batch};
+/// let points = [0.5_f64];
+/// let mut out = [Ok(0.0)];
+/// wrap_around_discrepancy_squared_batch(&[&points], &[1], &mut out).unwrap();
+/// assert_eq!(out[0], wrap_around_discrepancy_squared(&points, 1));
+/// ```
+/// # See also
+/// [`crate::wrap_around_discrepancy_squared`], [`batch_kernel`].
+pub fn wrap_around_discrepancy_squared_batch<T: Float>(
+    points: &[&[T]],
+    dims: &[usize],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    kernel::run(points, dims, out, crate::wrap_around_discrepancy_squared)
+}
+
+/// Apply [`crate::mixture_discrepancy_squared`] to independent point sets.
+///
+/// # Usage
+/// `points[i]` is a row-major point set with dimension `dims[i]`.
+/// All three slices must have the same length. Empty batches are valid.
+/// Each output is the scalar result or scalar error for that lane, in `T`.
+/// Lanes run in stack chunks of at most 64, without allocation.
+/// # Errors
+/// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before
+/// writing any output. A scalar error is stored in its lane; other lanes run.
+/// # Examples
+/// ```
+/// use ricemath_qmc::{mixture_discrepancy_squared, mixture_discrepancy_squared_batch};
+/// let points = [0.5_f64];
+/// let mut out = [Ok(0.0)];
+/// mixture_discrepancy_squared_batch(&[&points], &[1], &mut out).unwrap();
+/// assert_eq!(out[0], mixture_discrepancy_squared(&points, 1));
+/// ```
+/// # See also
+/// [`crate::mixture_discrepancy_squared`], [`batch_kernel`].
+pub fn mixture_discrepancy_squared_batch<T: Float>(
+    points: &[&[T]],
+    dims: &[usize],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    kernel::run(points, dims, out, crate::mixture_discrepancy_squared)
+}

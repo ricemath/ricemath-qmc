@@ -105,15 +105,32 @@ fn checks_are_ordered_and_preserve_output() {
 
 // Given independent sets, batch lanes must retain scalar bits and scalar errors.
 type Scalar<T> = fn(&[T], usize) -> Result<T, Error>;
-type Batch<T> = fn(&[&[T]], &[usize], &mut [Result<T, Error>]) -> Result<(), ricemath_qmc::BatchError>;
+type Batch<T> =
+    fn(&[&[T]], &[usize], &mut [Result<T, Error>]) -> Result<(), ricemath_qmc::BatchError>;
 
 fn batch_pairs<T: Float>() -> [(&'static str, Scalar<T>, Batch<T>); 4] {
     use ricemath_qmc::*;
     [
-        ("l2_star_discrepancy_squared", l2_star_discrepancy_squared, l2_star_discrepancy_squared_batch),
-        ("centered_discrepancy_squared", centered_discrepancy_squared, centered_discrepancy_squared_batch),
-        ("wrap_around_discrepancy_squared", wrap_around_discrepancy_squared, wrap_around_discrepancy_squared_batch),
-        ("mixture_discrepancy_squared", mixture_discrepancy_squared, mixture_discrepancy_squared_batch),
+        (
+            "l2_star_discrepancy_squared",
+            l2_star_discrepancy_squared,
+            l2_star_discrepancy_squared_batch,
+        ),
+        (
+            "centered_discrepancy_squared",
+            centered_discrepancy_squared,
+            centered_discrepancy_squared_batch,
+        ),
+        (
+            "wrap_around_discrepancy_squared",
+            wrap_around_discrepancy_squared,
+            wrap_around_discrepancy_squared_batch,
+        ),
+        (
+            "mixture_discrepancy_squared",
+            mixture_discrepancy_squared,
+            mixture_discrepancy_squared_batch,
+        ),
     ]
 }
 
@@ -149,7 +166,10 @@ fn batch_checks<T: Float>() {
                 let mut out = vec![Ok(T::ZERO); 200];
                 batch(&inputs, &[1; 200], &mut out).unwrap();
                 for (input, actual) in inputs.iter().zip(out) {
-                    assert_eq!(actual.map(|v| v.to_f64().to_bits()), scalar(input, 1).map(|v| v.to_f64().to_bits()));
+                    assert_eq!(
+                        actual.map(|v| v.to_f64().to_bits()),
+                        scalar(input, 1).map(|v| v.to_f64().to_bits())
+                    );
                 }
             }
         }
@@ -164,10 +184,21 @@ fn batch_checks<T: Float>() {
         // Given either wrong length, no output may be written, including when both fail.
         for count in [0, 1, 2, 63, 64, 65, 200] {
             let inputs = vec![good.as_slice(); count];
-            for (dims_len, out_len, field) in [(count + 1, count, "dims"), (count, count + 1, "out"), (count + 1, count + 1, "dims")] {
+            for (dims_len, out_len, field) in [
+                (count + 1, count, "dims"),
+                (count, count + 1, "out"),
+                (count + 1, count + 1, "dims"),
+            ] {
                 let mut out = vec![Ok(T::HALF); out_len];
                 let original = out.clone();
-                assert_eq!(batch(&inputs, &vec![1; dims_len], &mut out), Err(ricemath_qmc::BatchError::LengthMismatch { name: field, expected: count, got: count + 1 }));
+                assert_eq!(
+                    batch(&inputs, &vec![1; dims_len], &mut out),
+                    Err(ricemath_qmc::BatchError::LengthMismatch {
+                        name: field,
+                        expected: count,
+                        got: count + 1
+                    })
+                );
                 assert_eq!(out, original);
             }
         }
@@ -175,7 +206,11 @@ fn batch_checks<T: Float>() {
 }
 
 #[test]
-fn given_fixture_sets_when_batched_then_scalar_bits_f64() { batch_checks::<f64>(); }
+fn given_fixture_sets_when_batched_then_scalar_bits_f64() {
+    batch_checks::<f64>();
+}
 
 #[test]
-fn given_fixture_sets_when_batched_then_scalar_bits_f32() { batch_checks::<f32>(); }
+fn given_fixture_sets_when_batched_then_scalar_bits_f32() {
+    batch_checks::<f32>();
+}

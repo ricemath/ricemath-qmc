@@ -95,7 +95,11 @@ pub use error::Error;
 pub use float::Float;
 
 // Root-level re-exports of every public function.
-pub use batch::{halton_points, hammersley_point};
+pub use batch::{
+    BatchError, batch_kernel, centered_discrepancy_squared_batch, halton_points, hammersley_point,
+    l2_star_discrepancy_squared_batch, mixture_discrepancy_squared_batch,
+    wrap_around_discrepancy_squared_batch,
+};
 pub use discrepancy::{centered_discrepancy_squared, l2_star_discrepancy_squared};
 pub use discrepancy_periodic::{mixture_discrepancy_squared, wrap_around_discrepancy_squared};
 pub use halton::{MAX_DIMENSION, halton_point, nth_prime};
