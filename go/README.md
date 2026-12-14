@@ -1703,6 +1703,11 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 If a function fails or a page is wrong, open an issue at [the issues page](https://github.com/ricemath/ricemath-qmc/issues).
 
+The batch discrepancy functions and `batch_kernel` are in the Rust library only.
+
+Not in this language: `l2_star_discrepancy_squared_batch`, `centered_discrepancy_squared_batch`, `wrap_around_discrepancy_squared_batch`, `mixture_discrepancy_squared_batch`, `batch_kernel`
+
+
 ## Technical notes
 
 The module path is `ricemath.com/qmc`. A release tag will have the form `go/vX.Y.Z`. Version v0 makes no promise of stability. The Sobol directions are the own numbers of this library, in natural index order. They are not the numbers of Joe and Kuo, and the quality in high dimensions is not tuned. Affine Halton scrambling supports the first 1000 primes. The full digit permutations support the first 54 primes.

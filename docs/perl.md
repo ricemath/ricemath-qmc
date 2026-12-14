@@ -1678,6 +1678,11 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 If a function fails or a page is wrong, open an issue at [the issues page](https://github.com/ricemath/ricemath-qmc/issues).
 
+The batch discrepancy functions and `batch_kernel` are in the Rust library only.
+
+Not in this language: `l2_star_discrepancy_squared_batch`, `centered_discrepancy_squared_batch`, `wrap_around_discrepancy_squared_batch`, `mixture_discrepancy_squared_batch`, `batch_kernel`
+
+
 ## Technical notes
 
 FFI::Platypus calls the existing C library, so Perl uses the Rust numerical

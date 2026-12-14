@@ -2140,6 +2140,11 @@ Newest first. The [full list of changes](https://github.com/ricemath/ricemath-qm
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-qmc/issues).
 
+The batch discrepancy functions and `batch_kernel` are in the Rust library only.
+
+Not in this language: `l2_star_discrepancy_squared_batch`, `centered_discrepancy_squared_batch`, `wrap_around_discrepancy_squared_batch`, `mixture_discrepancy_squared_batch`, `batch_kernel`
+
+
 ## Technical notes
 
 `capi/` is a thin C layer over the Rust crate, with no formula of its own.

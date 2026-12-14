@@ -157,50 +157,54 @@ fn batch_checks<T: Float>() {
                 }
             }
         }
-        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.5, 1.5] {
-            let good = [T::HALF];
-            let invalid = [T::from_f64(bad)];
-            for index in [0, 63, 64, 65, 199] {
-                let mut inputs = vec![good.as_slice(); 200];
-                inputs[index] = &invalid;
-                let mut out = vec![Ok(T::ZERO); 200];
-                batch(&inputs, &[1; 200], &mut out).unwrap();
-                for (input, actual) in inputs.iter().zip(out) {
-                    assert_eq!(
-                        actual.map(|v| v.to_f64().to_bits()),
-                        scalar(input, 1).map(|v| v.to_f64().to_bits())
-                    );
-                }
-            }
-        }
+        batch_errors(scalar, batch);
+    }
+}
+
+fn batch_errors<T: Float>(scalar: Scalar<T>, batch: Batch<T>) {
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.5, 1.5] {
         let good = [T::HALF];
-        let inputs: [&[T]; 4] = [&good, &[], &good, &good];
-        let dims = [1, 1, 0, 2];
-        let mut out = [Ok(T::ZERO); 4];
-        batch(&inputs, &dims, &mut out).unwrap();
-        for ((input, dim), actual) in inputs.iter().zip(dims).zip(out) {
-            assert_eq!(actual, scalar(input, dim));
-        }
-        // Given either wrong length, no output may be written, including when both fail.
-        for count in [0, 1, 2, 63, 64, 65, 200] {
-            let inputs = vec![good.as_slice(); count];
-            for (dims_len, out_len, field) in [
-                (count + 1, count, "dims"),
-                (count, count + 1, "out"),
-                (count + 1, count + 1, "dims"),
-            ] {
-                let mut out = vec![Ok(T::HALF); out_len];
-                let original = out.clone();
+        let invalid = [T::from_f64(bad)];
+        for index in [0, 63, 64, 65, 199] {
+            let mut inputs = vec![good.as_slice(); 200];
+            inputs[index] = &invalid;
+            let mut out = vec![Ok(T::ZERO); 200];
+            batch(&inputs, &[1; 200], &mut out).unwrap();
+            for (input, actual) in inputs.iter().zip(out) {
                 assert_eq!(
-                    batch(&inputs, &vec![1; dims_len], &mut out),
-                    Err(ricemath_qmc::BatchError::LengthMismatch {
-                        name: field,
-                        expected: count,
-                        got: count + 1
-                    })
+                    actual.map(|v| v.to_f64().to_bits()),
+                    scalar(input, 1).map(|v| v.to_f64().to_bits())
                 );
-                assert_eq!(out, original);
             }
+        }
+    }
+    let good = [T::HALF];
+    let inputs: [&[T]; 4] = [&good, &[], &good, &good];
+    let dims = [1, 1, 0, 2];
+    let mut out = [Ok(T::ZERO); 4];
+    batch(&inputs, &dims, &mut out).unwrap();
+    for ((input, dim), actual) in inputs.iter().zip(dims).zip(out) {
+        assert_eq!(actual, scalar(input, dim));
+    }
+    // Given either wrong length, no output may be written, including when both fail.
+    for count in [0, 1, 2, 63, 64, 65, 200] {
+        let inputs = vec![good.as_slice(); count];
+        for (dims_len, out_len, field) in [
+            (count + 1, count, "dims"),
+            (count, count + 1, "out"),
+            (count + 1, count + 1, "dims"),
+        ] {
+            let mut out = vec![Ok(T::HALF); out_len];
+            let original = out.clone();
+            assert_eq!(
+                batch(&inputs, &vec![1; dims_len], &mut out),
+                Err(ricemath_qmc::BatchError::LengthMismatch {
+                    name: field,
+                    expected: count,
+                    got: count + 1
+                })
+            );
+            assert_eq!(out, original);
         }
     }
 }

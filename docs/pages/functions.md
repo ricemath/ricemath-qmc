@@ -463,6 +463,37 @@ Some jobs need many sample points that cover a space evenly. Random points leave
 
 **Method:** It sums closed-form terms over all points and all pairs of points.
 
+## Batch discrepancies
+
+### l2_star_discrepancy_squared_batch
+
+**In plain words:** Computes `l2_star_discrepancy_squared` for each separate point set. Use it to check many sets in one call.
+
+Pass the point sets, their dimensions, and an output slice of the same length. Each output holds a value or its scalar error. A wrong slice length returns `BatchError` and leaves all outputs unchanged. Empty batches are valid. Both `f32` and `f64` keep the scalar result bits.
+
+### centered_discrepancy_squared_batch
+
+**In plain words:** Computes `centered_discrepancy_squared` for each separate point set. Use it to check many sets in one call.
+
+Pass the point sets, their dimensions, and an output slice of the same length. Each output holds a value or its scalar error. A wrong slice length returns `BatchError` and leaves all outputs unchanged. Empty batches are valid. Both `f32` and `f64` keep the scalar result bits.
+
+### wrap_around_discrepancy_squared_batch
+
+**In plain words:** Computes `wrap_around_discrepancy_squared` for each separate point set. Use it to check many sets in one call.
+
+Pass the point sets, their dimensions, and an output slice of the same length. Each output holds a value or its scalar error. A wrong slice length returns `BatchError` and leaves all outputs unchanged. Empty batches are valid. Both `f32` and `f64` keep the scalar result bits.
+
+### mixture_discrepancy_squared_batch
+
+**In plain words:** Computes `mixture_discrepancy_squared` for each separate point set. Use it to check many sets in one call.
+
+Pass the point sets, their dimensions, and an output slice of the same length. Each output holds a value or its scalar error. A wrong slice length returns `BatchError` and leaves all outputs unchanged. Empty batches are valid. Both `f32` and `f64` keep the scalar result bits.
+
+### batch_kernel
+
+**In plain words:** Gives the name of the batch kernel in use. The name is `scalar`.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

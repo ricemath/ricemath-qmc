@@ -1,0 +1,38 @@
+# Independent reference routes are inherited from the scalar definitions.
+name: discrepancy_batch
+module: batch
+status: implemented
+row: QMC-SIMD-1-BATCH-API-SCALAR-KERNELS
+functions: [l2_star_discrepancy_squared_batch, centered_discrepancy_squared_batch, wrap_around_discrepancy_squared_batch, mixture_discrepancy_squared_batch, batch_kernel]
+signatures: |
+  pub fn l2_star_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn centered_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn wrap_around_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn mixture_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn batch_kernel() -> &'static str
+summary: "four independent squared discrepancy batches and the active kernel name"
+fixture: discrepancy.tsv all
+formula: |
+  out[i] = the corresponding scalar discrepancy(points[i], dims[i]).
+  Keep every scalar operation in its original order. No fused multiply-add.
+  All slice lengths equal points.len(); check dims first, then out.
+  A length error returns BatchError::LengthMismatch { name, expected, got }
+  without writing output. Empty batches succeed. Each lane stores its scalar
+  Result, including errors, independently. Chunks have at most 64 stack lanes.
+  batch_kernel() returns "scalar"; it has no input and cannot fail.
+range_note: "f32 and f64, identical bits and input rules to the scalar APIs; no allocation"
+citations:
+  - source: "The scalar definitions in spec/l2_star_discrepancy.yaml, spec/centered_discrepancy.yaml, spec/wrap_around_discrepancy.yaml and spec/mixture_discrepancy.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Existing mpmath fixture rows replayed through each batch function in both types"
+    test: tests/batch.rs
+  - route: X
+    what: "Existing scipy columns replayed through each batch function in both types"
+    test: tests/batch.rs
+  - route: P
+    what: "Scalar bits and errors, counts 0/1/63/64/65/200, isolated invalid lanes, length failures preserve output, and scalar kernel name"
+    test: tests/batch.rs
+types: [f32, f64]

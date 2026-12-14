@@ -1026,6 +1026,11 @@ Newest first. The [full list of changes](https://github.com/ricemath/ricemath-qm
 ## Help
 To report a problem or ask a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-qmc/issues).
 
+The batch discrepancy functions and `batch_kernel` are in the Rust library only.
+
+Not in this language: `l2_star_discrepancy_squared_batch`, `centered_discrepancy_squared_batch`, `wrap_around_discrepancy_squared_batch`, `mixture_discrepancy_squared_batch`, `batch_kernel`
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
