@@ -22,6 +22,8 @@ cpanm --local-lib "$HOME/perl5" --notest \
 # Check the imports that syntax checks need, before any build starts.
 perl -MFFI::Platypus::Record -MFFI::Platypus::Buffer -MTest2::V0 -MPerl::Critic -MPerl::Tidy -e1
 python3 -c 'import venv, pytest, setuptools, wheel'
+export GOBIN="$HOME/.local/bin"
+mkdir -p "$GOBIN"
 go install mvdan.cc/gofumpt@v0.8.0
 go install golang.org/x/tools/cmd/goimports@v0.31.0
 go install honnef.co/go/tools/cmd/staticcheck@v0.8.2

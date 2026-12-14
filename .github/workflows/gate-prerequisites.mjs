@@ -143,6 +143,13 @@ if (process.argv[2] === '--check-workflows') {
     }
   });
 
+  test('pinned Go tools are installed in the first tool directory used by the gate', () => {
+    assert.match(setupText, /export GOBIN="\$HOME\/\.local\/bin"/);
+    assert.match(setupText, /mkdir -p "\$GOBIN"/);
+    assert.ok(setupText.indexOf('export GOBIN=') < setupText.indexOf('go install '));
+    assert.match(gateText, /export PATH="\$HOME\/\.cargo\/bin:\$HOME\/\.local\/bin:/);
+  });
+
   // Given tracked lockfiles, execute setup without network and inspect each fetch argument.
   function runSetup(t, { failedTool, lockfiles } = {}) {
     const root = temporary(t);
