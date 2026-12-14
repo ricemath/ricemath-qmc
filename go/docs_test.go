@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -127,10 +128,10 @@ func TestGoReadmeSections(t *testing.T) {
 	doc := goReadme(t)
 	last := -1
 	heads := []string{
-		"# qmc\n",
+		"# qmc, for Go\n", "**Languages:**",
 		"[![Go Reference](https://pkg.go.dev/badge/ricemath.com/qmc.svg)](https://pkg.go.dev/ricemath.com/qmc)",
-		"## Install\n", "## Example\n", "## Functions\n", "## Errors\n",
-		"## Accuracy\n", "## Versions\n", "## Documentation\n", "## License\n",
+		"## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n", "## Number types\n",
+		"## Accuracy\n", "## Release notes\n", "## Help\n", "## Technical notes\n",
 	}
 	for _, h := range heads {
 		i := strings.Index(doc, h)
@@ -139,77 +140,118 @@ func TestGoReadmeSections(t *testing.T) {
 		}
 		last = i
 	}
+	if !strings.Contains(doc, "<!-- user-page -->") {
+		t.Fatal("README.md: missing the user-page marker")
+	}
 }
 
-// readmeOutputLine returns the line number of the first line of the text block.
-func readmeOutputLine(doc string) int {
-	before, _, _ := strings.Cut(doc, "```text\n")
-	return strings.Count(before, "\n") + 2
+// readmeBlock is a go block of the README with the text block after it.
+type readmeBlock struct {
+	code, output string
+	line         int
 }
 
-// readmeExampleMismatch compares the go and text blocks of the README with example.
-func readmeExampleMismatch(doc string, example documentedExample) error {
-	_, after, _ := strings.Cut(doc, "## Example\n")
-	_, goBlock, ok := strings.Cut(after, "```go\n")
-	if !ok {
-		return fmt.Errorf("README.md: missing go block")
-	}
-	goBlock, rest, _ := strings.Cut(goBlock, "```\n")
-	_, body, ok := strings.Cut(goBlock, "func main() {\n")
-	if !ok {
-		return fmt.Errorf("README.md: missing func main")
-	}
-	body = strings.TrimSuffix(body, "}\n")
-	body = strings.ReplaceAll(body, "\n\t", "\n")
-	body = strings.TrimPrefix(body, "\t")
-	if body != example.code {
-		return fmt.Errorf("README.md: go block differs from the example code")
-	}
-	_, out, ok := strings.Cut(rest, "```text\n")
-	if !ok {
-		return fmt.Errorf("README.md: missing text block")
-	}
-	out, _, _ = strings.Cut(out, "```\n")
-	want := strings.Split(example.output, "\n")
-	got := strings.Split(out, "\n")
-	line := readmeOutputLine(doc)
-	for i := 0; i < len(want) || i < len(got); i++ {
-		w, g := "<missing>", "<missing>"
-		if i < len(want) {
-			w = want[i]
+func readmeBlocks(doc string) []readmeBlock {
+	pattern := regexp.MustCompile("(?ms)^( *)```go\n(.*?)^ *```\n\n *```text\n(.*?)^ *```\n")
+	found := pattern.FindAllStringSubmatchIndex(doc, -1)
+	blocks := make([]readmeBlock, 0, len(found))
+	for _, m := range found {
+		indent := doc[m[2]:m[3]]
+		strip := func(text string) string {
+			split := strings.Split(text, "\n")
+			lines := make([]string, 0, len(split))
+			for _, l := range split {
+				lines = append(lines, strings.TrimPrefix(l, indent))
+			}
+			return strings.Join(lines, "\n")
 		}
-		if i < len(got) {
-			g = got[i]
-		}
-		if w != g {
-			return fmt.Errorf("README.md:%d: output got %q, want %q", line+i, g, w)
-		}
+		blocks = append(blocks, readmeBlock{
+			code:   strip(doc[m[4]:m[5]]),
+			output: strip(doc[m[6]:m[7]]),
+			line:   strings.Count(doc[:m[0]], "\n") + 1,
+		})
 	}
-	return nil
+	return blocks
 }
 
-func TestGoReadmeHoldsTheExample(t *testing.T) {
-	doc := goReadme(t)
-	examples := markedExamples(t, docsRead(t, "example_test.go"))
-	if err := readmeExampleMismatch(doc, examples[0]); err != nil {
+// runGoProgram runs source as a main program that uses this module and returns its output.
+func runGoProgram(t *testing.T, source string) string {
+	t.Helper()
+	root, err := filepath.Abs(".")
+	if err != nil {
 		t.Fatal(err)
 	}
-	t.Run("changed output names the line", func(t *testing.T) {
-		changed := strings.Replace(doc, "```text\n"+examples[0].output, "```text\nchanged\n", 1)
-		err := readmeExampleMismatch(changed, examples[0])
-		want := fmt.Sprintf("README.md:%d:", readmeOutputLine(doc))
-		if err == nil || !strings.Contains(err.Error(), want) {
-			t.Fatalf("want error at %s, got %v", want, err)
+	dir := t.TempDir()
+	mod := "module docsrun\n\ngo 1.24\n\nrequire ricemath.com/qmc v0.0.0\n\nrepl" + "ace ricemath.com" + "/qmc => " + root + "\n"
+	for name, text := range map[string]string{"go.mod": mod, "main.go": source} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
 		}
-	})
+	}
+	cmd := exec.Command("go", "run", ".")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "GOWORK=off")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("go run failed: %v\n%s", err, out)
+	}
+	return string(out)
+}
+
+// TestGoReadmeExamplesRun runs each example block of the README and compares its output.
+func TestGoReadmeExamplesRun(t *testing.T) {
+	blocks := readmeBlocks(goReadme(t))
+	if len(blocks) < 40 {
+		t.Fatalf("found %d example blocks, want at least 40", len(blocks))
+	}
+	var fragments []readmeBlock
+	for _, b := range blocks {
+		if strings.Contains(b.code, "package main") {
+			if got := runGoProgram(t, b.code); got != b.output {
+				t.Errorf("README.md:%d: output got %q, want %q", b.line, got, b.output)
+			}
+		} else {
+			fragments = append(fragments, b)
+		}
+	}
+	var src strings.Builder
+	src.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"math\"\n\t\"math/big\"\n\n\tqmc \"ricemath.com/qmc\"\n)\n\n")
+	src.WriteString("var _ = errors.Is\nvar _ = math.Pi\nvar _ = big.NewInt\nvar _ = qmc.MaxDimension\n\n")
+	for i, b := range fragments {
+		fmt.Fprintf(&src, "func example%d() {\n%s}\n\n", i, b.code)
+	}
+	src.WriteString("func main() {\n")
+	for i := range fragments {
+		fmt.Fprintf(&src, "\tfmt.Println(\"@@%d\")\n\texample%d()\n", i, i)
+	}
+	src.WriteString("}\n")
+	parts := strings.Split(runGoProgram(t, src.String()), "@@")
+	if len(parts) != len(fragments)+1 {
+		t.Fatalf("got %d outputs, want %d", len(parts)-1, len(fragments))
+	}
+	for i, b := range fragments {
+		_, got, _ := strings.Cut(parts[i+1], "\n")
+		if got != b.output {
+			t.Errorf("README.md:%d: output got %q, want %q", b.line, got, b.output)
+		}
+	}
 }
 
 func TestGoDocumentLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(docsRead(t, name), -1) {
+		doc := docsRead(t, name)
+		prose := regexp.MustCompile("(?ms)^ *```.*?^ *```").ReplaceAllString(doc, "")
+		prose = regexp.MustCompile("`[^`\n]*`").ReplaceAllString(prose, "")
+		for _, m := range link.FindAllStringSubmatch(prose, -1) {
 			target := m[1]
 			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			if anchor, ok := strings.CutPrefix(target, "#"); ok {
+				if !regexp.MustCompile("(?mi)^#+ `?" + regexp.QuoteMeta(anchor) + "`?$").MatchString(doc) {
+					t.Errorf("%s: anchor %q has no heading", name, target)
+				}
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
