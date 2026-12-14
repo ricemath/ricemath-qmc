@@ -1,6 +1,10 @@
 # ricemath-qmc
 
-This Rust crate calculates quasi-Monte Carlo (QMC) points and point-set discrepancies for engineers and scientists.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-qmc/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qmc/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qmc/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qmc/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qmc/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-qmc/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#vb)
+
+Some jobs need many sample points that cover a space evenly. Random points leave gaps and make clumps. This library makes points that spread out more evenly than random points. These points are called quasi-random points. Use them to estimate an average, to test a design with many settings, or to place sample points in a simulation. For example, a builder wants to test a roof design. The builder picks 1000 combinations of span, slope and load. The points cover the range of combinations without big gaps. A person who writes software uses the library, for example an engineer, a scientist or a data analyst. The library gives the same points on every computer. It needs no other library.
+
+This Rust crate calculates quasi-Monte Carlo (QMC) points and point-set discrepancies.
 It uses the van der Corput, Halton, Hammersley, Sobol and rank-1 lattice methods.
 It also scrambles points and calculates squared L2 discrepancies.
 All results are dimensionless.
@@ -11,6 +15,8 @@ All results are dimensionless.
 - Point coordinates have the same bits on every platform.
 
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-qmc
@@ -23,9 +29,22 @@ ricemath-qmc = "0.1"
 ```
 
 For `no_std`, use `ricemath-qmc = { version = "0.1", default-features = false }`.
-The package name has hyphens. Rust code imports `ricemath_qmc`.
 
-## Example
+- Supported Rust: version 1.85 or newer (edition 2024).
+- Released versions on crates.io: 0.1.0 and 0.1.1 (both 2026-12-08).
+- Platforms: the point functions give the same bits on every platform. The release tests run on Linux x86_64 and aarch64, macOS arm64 and Windows x86_64. They also run on the big-endian s390x and the riscv64 targets. The crate builds for `thumbv7em-none-eabihf` (no operating system).
+
+The package name has a hyphen. Rust code imports `ricemath_qmc`:
+
+```text
+use ricemath_qmc::halton_points;
+```
+
+## Quick start
+
+Each example is the body of a function that returns `Result<(), Error>`.
+The `?` sign passes an error to the caller.
+A test in [tests/doc_examples.rs](https://github.com/ricemath/ricemath-qmc/blob/main/tests/doc_examples.rs) runs each example and compares its printed result with the text below it.
 
 This example writes consecutive Halton points into your slice.
 Then it calculates their centered discrepancy.
@@ -40,26 +59,45 @@ let squared = centered_discrepancy_squared(&points, dim)?;
 assert!(squared.is_finite());
 assert!(squared >= 0.0);
 assert_eq!(points.len() / dim, 8);
+println!("{} points, centered discrepancy squared {squared:.6}", points.len() / dim);
 Ok::<(), Error>(())
 ```
 
-Put this code in a function that returns `Result<(), Error>`.
-The test `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs) runs it.
+```text
+
+```
+
+This example shows an error.
+A base of 1 is not valid, so the function gives an error and no value.
+
+```rust
+use ricemath_qmc::{Error, radical_inverse};
+match radical_inverse::<f64>(5, 1) {
+    Ok(x) => println!("value {x}"),
+    Err(error) => println!("error: {error}"),
+}
+Ok::<(), Error>(())
+```
+
+```text
+
+```
 
 ## What you can calculate
 
-- [Compute radical inverses and van der Corput sequences](docs/guide/compute-radical-inverse.md), including exact integer fractions.
-- [Generate Halton and Hammersley points](docs/guide/generate-halton-and-hammersley-points.md), including leaped Halton and batches.
-- [Generate Sobol points](docs/guide/generate-sobol-points.md), including fixed-point values and caller-owned cached tables.
-- [Generate rank-1 lattice points](docs/guide/generate-rank-1-lattice-points.md) with Korobov vectors and Cranley–Patterson shifts.
-- [Scramble quasi-Monte Carlo points](docs/guide/scramble-quasi-monte-carlo-points.md) with affine Halton digits or hash-based Owen scrambling.
-- [Compute point-set discrepancy](docs/guide/compute-point-set-discrepancy.md): squared L2-star (Warnock), centered, wrap-around and mixture discrepancies.
+- [Compute radical inverses and van der Corput sequences](https://github.com/ricemath/ricemath-qmc/blob/main/docs/guide/compute-radical-inverse.md), including exact integer fractions.
+- [Generate Halton and Hammersley points](https://github.com/ricemath/ricemath-qmc/blob/main/docs/guide/generate-halton-and-hammersley-points.md), including leaped Halton and batches.
+- [Generate Sobol points](https://github.com/ricemath/ricemath-qmc/blob/main/docs/guide/generate-sobol-points.md), including fixed-point values and caller-owned cached tables.
+- [Generate rank-1 lattice points](https://github.com/ricemath/ricemath-qmc/blob/main/docs/guide/generate-rank-1-lattice-points.md) with Korobov vectors and Cranley–Patterson shifts.
+- [Scramble quasi-Monte Carlo points](https://github.com/ricemath/ricemath-qmc/blob/main/docs/guide/scramble-quasi-monte-carlo-points.md) with affine Halton digits or hash-based Owen scrambling.
+- [Compute point-set discrepancy](https://github.com/ricemath/ricemath-qmc/blob/main/docs/guide/compute-point-set-discrepancy.md): squared L2-star (Warnock), centered, wrap-around and mixture discrepancies.
 
-To select a page, use the [guide index and “Which function do I need?” map](docs/guide/index.md).
+To select a page, use the [guide index and "Which function do I need?" map](https://github.com/ricemath/ricemath-qmc/blob/main/docs/guide/index.md).
 
 ## Functions
 
-This table lists each public function that [src/lib.rs](src/lib.rs) re-exports.
+This table is the index of the public functions that the crate root re-exports.
+Each name links to its section below.
 All quantities are dimensionless. Indices, counts, bases, seeds and generator entries are integers.
 Float coordinates are in `[0, 1)`. A fixed-point integer represents its value divided by `2^64`.
 Functions that write a slice return `Result<(), Error>`. The table gives the content of the output.
@@ -67,45 +105,1180 @@ Other functions that can fail return `Result<value, Error>`.
 
 | Function | Returns or writes (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| `radical_inverse_exact` | `(num, den)`, exact unitless fraction | `n`: index; `base`: integer radix | Reverses base digits; base at least 2. |
-| `radical_inverse` | Unitless radical inverse | `n`: index; `base`: integer radix | Exact fraction truncated to `f32` or `f64`. |
-| `van_der_corput` | Unitless base-2 radical inverse | `n`: index | Infallible; includes index zero. |
-| `unit_from_u64` | Unitless float `x / 2^64`, truncated | `x`: fixed-point integer | Infallible; even the maximum input stays below 1. |
-| `nth_prime` | Integer prime base | `j`: zero-based coordinate index | First 1000 primes, from 2 to 7919. |
-| `halton_point` | Unitless coordinates in `out` | `n`: index; `out.len()`: dimension | Prime bases; point zero is the origin. |
-| `halton_points` | Unitless coordinates, row by row | `start`: index; `dim`: coordinate count; `out`: slice | Consecutive points; empty output allowed. |
-| `hammersley_point` | Unitless coordinates in `out` | `i`: index; `n_points`: count; `out.len()`: dimension | First coordinate is `i / n_points`. |
-| `scrambled_radical_inverse` | Unitless scrambled radical inverse | `n`: index; `base`: prime radix; `seed`: integer | Affine digit permutations; first 1000 prime bases only. |
-| `scrambled_halton_point` | Unitless coordinates in `out` | `n`: index; `seed`: integer; `out.len()`: dimension | Per-coordinate seeds; affine digit permutations. |
-| `leaped_halton_point` | Unitless coordinates in `out` | `n`: index; `leap`: positive integer; `out.len()`: dimension | Halton at `n * leap`; denominator bounds apply. |
-| `lattice_point` | Unitless coordinates in `out` | `n`: index; `n_points`: count; `generator`: integer vector | Rank-1 rule; index has period `n_points`. |
-| `korobov_generator` | Integer residues in `out` | `a`: integer multiplier; `n_points`: modulus/count | Powers of `a` modulo `n_points`; empty output allowed. |
-| `shifted_lattice_point` | Unitless shifted coordinates in `out` | Lattice inputs; `shift`: unitless coordinate offsets | Shifts quantized down to multiples of `2^-64`, then added modulo 1. |
-| `mix64` | Mixed 64-bit integer | `x`: integer | SplitMix64 output step; not a cryptographic hash. |
-| `dimension_seed` | 64-bit integer seed | `seed`: integer; `j`: coordinate index | Infallible coordinate seed derivation. |
-| `owen_scramble_u64` | Scrambled fixed-point integer | `x`: fixed-point integer; `seed`: integer | Infallible hash-based nested uniform scrambling. |
-| `owen_van_der_corput` | Unitless scrambled base-2 radical inverse | `n`: index; `seed`: integer | Infallible; nested uniform scrambling. |
-| `sobol_point_u64` | Fixed-point integers in `out` | `n`: index; `out.len()`: dimension | Natural index order; crate-defined direction numbers. |
-| `sobol_point` | Unitless coordinates in `out` | `n`: index; `out.len()`: dimension | Truncated floats from the fixed-point Sobol values. |
-| `sobol_point_u64_with` | Fixed-point integers in `out` | `table`: cached directions; `n`: index; `out`: slice | Nonempty coordinate prefix of the table. |
-| `sobol_point_with` | Unitless coordinates in `out` | `table`: cached directions; `n`: index; `out`: slice | Same natural-order values as `sobol_point`. |
-| `sobol_points_with` | Unitless coordinates, row by row | `table`: cached directions; `start`: index; `count`: points | Output length must equal `count * table dimension`. |
-| `owen_sobol_point` | Unitless scrambled coordinates in `out` | `n`: index; `seed`: integer; `out.len()`: dimension | Per-coordinate hash-based Owen scrambling. |
-| `l2_star_discrepancy_squared` | Squared L2-star discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Warnock formula; returns the square. |
-| `centered_discrepancy_squared` | Squared centered L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell centered discrepancy. |
-| `wrap_around_discrepancy_squared` | Squared wrap-around L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell periodic discrepancy. |
-| `mixture_discrepancy_squared` | Squared mixture discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Zhou, Fang and Ning mixture discrepancy. |
+| [`radical_inverse_exact`](#radical_inverse_exact) | `(num, den)`, exact unitless fraction | `n`: index; `base`: integer radix | Reverses base digits; base at least 2. |
+| [`radical_inverse`](#radical_inverse) | Unitless radical inverse | `n`: index; `base`: integer radix | Exact fraction truncated to `f32` or `f64`. |
+| [`van_der_corput`](#van_der_corput) | Unitless base-2 radical inverse | `n`: index | Infallible; includes index zero. |
+| [`unit_from_u64`](#unit_from_u64) | Unitless float `x / 2^64`, truncated | `x`: fixed-point integer | Infallible; even the maximum input stays below 1. |
+| [`nth_prime`](#nth_prime) | Integer prime base | `j`: zero-based coordinate index | First 1000 primes, from 2 to 7919. |
+| [`halton_point`](#halton_point) | Unitless coordinates in `out` | `n`: index; `out.len()`: dimension | Prime bases; point zero is the origin. |
+| [`halton_points`](#halton_points) | Unitless coordinates, row by row | `start`: index; `dim`: coordinate count; `out`: slice | Consecutive points; empty output allowed. |
+| [`hammersley_point`](#hammersley_point) | Unitless coordinates in `out` | `i`: index; `n_points`: count; `out.len()`: dimension | First coordinate is `i / n_points`. |
+| [`scrambled_radical_inverse`](#scrambled_radical_inverse) | Unitless scrambled radical inverse | `n`: index; `base`: prime radix; `seed`: integer | Affine digit permutations; first 1000 prime bases only. |
+| [`scrambled_halton_point`](#scrambled_halton_point) | Unitless coordinates in `out` | `n`: index; `seed`: integer; `out.len()`: dimension | Per-coordinate seeds; affine digit permutations. |
+| [`leaped_halton_point`](#leaped_halton_point) | Unitless coordinates in `out` | `n`: index; `leap`: positive integer; `out.len()`: dimension | Halton at `n * leap`; denominator bounds apply. |
+| [`lattice_point`](#lattice_point) | Unitless coordinates in `out` | `n`: index; `n_points`: count; `generator`: integer vector | Rank-1 rule; index has period `n_points`. |
+| [`korobov_generator`](#korobov_generator) | Integer residues in `out` | `a`: integer multiplier; `n_points`: modulus/count | Powers of `a` modulo `n_points`; empty output allowed. |
+| [`shifted_lattice_point`](#shifted_lattice_point) | Unitless shifted coordinates in `out` | Lattice inputs; `shift`: unitless coordinate offsets | Shifts quantized down to multiples of `2^-64`, then added modulo 1. |
+| [`mix64`](#mix64) | Mixed 64-bit integer | `x`: integer | SplitMix64 output step; not a cryptographic hash. |
+| [`dimension_seed`](#dimension_seed) | 64-bit integer seed | `seed`: integer; `j`: coordinate index | Infallible coordinate seed derivation. |
+| [`owen_scramble_u64`](#owen_scramble_u64) | Scrambled fixed-point integer | `x`: fixed-point integer; `seed`: integer | Infallible hash-based nested uniform scrambling. |
+| [`owen_van_der_corput`](#owen_van_der_corput) | Unitless scrambled base-2 radical inverse | `n`: index; `seed`: integer | Infallible; nested uniform scrambling. |
+| [`sobol_point_u64`](#sobol_point_u64) | Fixed-point integers in `out` | `n`: index; `out.len()`: dimension | Natural index order; crate-defined direction numbers. |
+| [`sobol_point`](#sobol_point) | Unitless coordinates in `out` | `n`: index; `out.len()`: dimension | Truncated floats from the fixed-point Sobol values. |
+| [`SobolTable::new`](#soboltablenew) | A `SobolTable` (direction numbers you own) | `dim`: active dimension | Needed by the cached Sobol functions; `1 <= dim <= min(D, 1000)`. |
+| [`sobol_point_u64_with`](#sobol_point_u64_with) | Fixed-point integers in `out` | `table`: cached directions; `n`: index; `out`: slice | Nonempty coordinate prefix of the table. |
+| [`sobol_point_with`](#sobol_point_with) | Unitless coordinates in `out` | `table`: cached directions; `n`: index; `out`: slice | Same natural-order values as `sobol_point`. |
+| [`sobol_points_with`](#sobol_points_with) | Unitless coordinates, row by row | `table`: cached directions; `start`: index; `count`: points | Output length must equal `count * table dimension`. |
+| [`owen_sobol_point`](#owen_sobol_point) | Unitless scrambled coordinates in `out` | `n`: index; `seed`: integer; `out.len()`: dimension | Per-coordinate hash-based Owen scrambling. |
+| [`l2_star_discrepancy_squared`](#l2_star_discrepancy_squared) | Squared L2-star discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Warnock formula; returns the square. |
+| [`centered_discrepancy_squared`](#centered_discrepancy_squared) | Squared centered L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell centered discrepancy. |
+| [`wrap_around_discrepancy_squared`](#wrap_around_discrepancy_squared) | Squared wrap-around L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell periodic discrepancy. |
+| [`mixture_discrepancy_squared`](#mixture_discrepancy_squared) | Squared mixture discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Zhou, Fang and Ning mixture discrepancy. |
 
 For the cached Sobol functions, make a table with `ricemath_qmc::sobol_table::SobolTable::<D>::new(dim)`.
-It returns `Result<SobolTable<D>, Error>`. It requires `1 <= dim <= min(D, 1000)`.
+It requires `1 <= dim <= min(D, 1000)`.
 The type is public in its module. The crate root does not re-export it.
 
 Sobol uses the direction numbers of this crate, in natural index order. Coordinate zero is van der Corput.
 These numbers differ from the Joe–Kuo direction numbers in other libraries. The quality in high dimensions is not tuned.
 Halton scrambling uses affine permutations of digits. It does not select uniformly from all digit permutations.
-For the exact definitions, see design points Q5, Q7 and Q8 in [PLAN.md](PLAN.md).
 
-## Errors and number types
+### `radical_inverse`
+
+- **In plain words:** Gives the mirrored-digit number of an index in any base that you pick. Use it when you need one number of a quasi-random sequence in one base.
+
+- **Call:**
+
+```rust
+pub fn radical_inverse<T: Float>(n: u64, base: u32) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index | a whole number from 0 to 18446744073709551615 (2 to the power 64, minus 1) |
+  | `base` | `u32` | none (digit base) | the base of the digits | a whole number from 2 to 4294967295 |
+
+- **Result:** type `Result<T, Error>`. A float (`f32` or `f64`) from 0 up to, but not including, 1. Index 0 gives 0.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `base` is below 2.
+  - What to correct: change the input to fit the limits in the Inputs table.
+  - `T` is `f32` or `f64`. The sealed trait `Float` is implemented for these two types only.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, radical_inverse};
+let x = radical_inverse::<f64>(5, 3)?;
+println!("{x}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It builds the exact fraction from the digits of the index and then cuts it to the float type.
+
+### `radical_inverse_exact`
+
+- **In plain words:** Gives the same mirrored-digit number as `radical_inverse`, but as an exact fraction. Use it when a rounding error is not allowed.
+
+- **Call:**
+
+```rust
+pub fn radical_inverse_exact(n: u64, base: u32) -> Result<(u128, u128), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index | a whole number from 0 to 18446744073709551615 |
+  | `base` | `u32` | none (digit base) | the base of the digits | a whole number from 2 to 4294967295 |
+
+- **Result:** type `Result<(u128, u128), Error>`. A pair of whole numbers: numerator and denominator. The fraction is from 0 up to, but not including, 1. Index 0 gives `(0, 1)`. The pair is not always in lowest terms.
+  The pair `(u128, u128)` has no named fields: the first number is the numerator and the second is the denominator.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `base` is below 2.
+  - What to correct: change the input to fit the limits in the Inputs table.
+  - `Error` is `#[non_exhaustive]`. `InvalidInput { name: &'static str, reason: &'static str }` gives the input name and the reason. `LengthMismatch { name: &'static str, expected: usize, got: usize }` gives the slice name, the length that it must have and the length that it has. All fields are public. `Error` implements `Display`, `Debug`, `Clone`, `Copy`, `PartialEq`, `Eq` and `core::error::Error`.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, radical_inverse_exact};
+let (num, den) = radical_inverse_exact(5, 3)?;
+println!("{num}/{den}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It reads the digits of the index and sums each digit over a power of the base, with whole numbers only.
+
+### `van_der_corput`
+
+- **In plain words:** Gives the point of index `n` of the simplest quasi-random sequence, in one dimension. Use it to place sample points on a line from 0 to 1.
+
+- **Call:**
+
+```rust
+pub fn van_der_corput<T: Float>(n: u64) -> T
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index | a whole number from 0 to 18446744073709551615 |
+
+- **Result:** type `T`. A float (`f32` or `f64`) from 0 up to, but not including, 1.
+
+- **Errors:** none. The function cannot fail.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, van_der_corput};
+let x: f64 = van_der_corput(5);
+println!("{x}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It mirrors the bits of the index across the point and cuts the result to the float type.
+
+### `unit_from_u64`
+
+- **In plain words:** Turns a fixed-point whole number into a float below 1. Use it when you have the whole-number form of a point and need a float.
+
+- **Call:**
+
+```rust
+pub fn unit_from_u64<T: Float>(x: u64) -> T
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `u64` | fixed point: value times 2^64 | a fixed-point number | a whole number from 0 to 18446744073709551615. It stands for `x` divided by 2 to the power 64 |
+
+- **Result:** type `T`. A float (`f32` or `f64`) from 0 up to, but not including, 1. For example, 2 to the power 63 gives 0.5.
+
+- **Errors:** none. The function cannot fail.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, unit_from_u64};
+let x: f64 = unit_from_u64(1 << 63);
+println!("{x}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It divides by 2 to the power 64 as an exact fraction and cuts the result, so it never reaches 1.
+
+### `nth_prime`
+
+- **In plain words:** Tells you which prime number is at a given place in the list of primes. Use it to see which base a Halton number uses.
+
+- **Call:**
+
+```rust
+pub fn nth_prime(j: usize) -> Result<u32, Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `j` | `usize` | count | place in the list | counted from 0, a whole number from 0 to 999 |
+
+- **Result:** type `Result<u32, Error>`. A prime number. Place 0 gives 2 and place 999 gives 7919.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `j` is 1000 or more.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, nth_prime};
+let prime = nth_prime(9)?;
+println!("{prime}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It reads the number from a fixed table of the first 1000 primes.
+
+### `halton_point`
+
+- **In plain words:** Fills one point of a Halton sequence. Use it when you need the next point in a space with many settings.
+
+- **Call:**
+
+```rust
+pub fn halton_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index of the point | a whole number from 0 to 18446744073709551615 |
+  | `out` | `&mut [T]` | none (unitless) | the list that receives the point. Its length is the dimension | from 1 to 1000 |
+
+- **Result:** type `Result<(), Error>`. The list holds one number for each dimension, each from 0 up to, but not including, 1. Number `j` uses the prime at place `j` as its base. Point 0 is all zeros.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: The length of `out` is 0 or above 1000. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, halton_point};
+let mut point = [0.0_f64; 3];
+halton_point(5, &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It takes the radical inverse of the index in the prime base of each place.
+
+### `halton_points`
+
+- **In plain words:** Fills many Halton points at one time. Use it when you need a block of points in a row.
+
+- **Call:**
+
+```rust
+pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `start` | `u64` | index (count from 0) | index of the first point | a whole number. The index of the last point must not pass 18446744073709551615 |
+  | `dim` | `usize` | count | the count of numbers in one point | from 1 to 1000 |
+  | `out` | `&mut [T]` | none (unitless) | the list that receives the points | one point after another. Its length must be a multiple of `dim`. It can be empty |
+
+- **Result:** type `Result<(), Error>`. The list holds the points of index `start`, `start + 1` and on. Each number is from 0 up to, but not including, 1.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `dim` is 0 or above 1000, or the length of `out` is not a multiple of `dim`, or the last index passes 18446744073709551615. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, halton_points};
+let mut points = [0.0_f64; 6];
+halton_points(0, 2, &mut points)?;
+println!("{points:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It calls the single-point rule for each row.
+
+### `hammersley_point`
+
+- **In plain words:** Fills one point of a Hammersley set, when you know the total count of points in advance. Use it when the count of points is fixed.
+
+- **Call:**
+
+```rust
+pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `i` | `u64` | index (count from 0) | index of the point | a whole number below `n_points` |
+  | `n_points` | `u64` | count | the total count of points in the set | a whole number from 1 to 18446744073709551615 |
+  | `out` | `&mut [T]` | none (unitless) | the list that receives the point. Its length is the dimension | from 1 to 1000 |
+
+- **Result:** type `Result<(), Error>`. The first number is `i` divided by `n_points`. The other numbers are radical inverses in the bases 2, 3, 5 and on. Each is from 0 up to, but not including, 1.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: The length of `out` is 0 or above 1000, or `n_points` is 0, or `i` is not below `n_points`. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, hammersley_point};
+let mut point = [0.0_f64; 2];
+hammersley_point(3, 8, &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It sets the first number to the fraction `i / n_points` and takes radical inverses for the rest.
+
+### `leaped_halton_point`
+
+- **In plain words:** Fills one Halton point, but it skips ahead by a fixed step. Use it when you want to share one sequence between several workers.
+
+- **Call:**
+
+```rust
+pub fn leaped_halton_point<T: Float>(n: u64, leap: u64, out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index of the point | a whole number. The product of `n` and `leap` must not pass 18446744073709551615 |
+  | `leap` | `u64` | none (whole number) | the step | a whole number from 1 to 18446744073709551615 |
+  | `out` | `&mut [T]` | none (unitless) | the list that receives the point. Its length is the dimension | from 1 to 1000 |
+
+- **Result:** type `Result<(), Error>`. The Halton point at index `n` times `leap`. Each number is from 0 up to, but not including, 1.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: The length of `out` is 0 or above 1000, or `leap` is 0, or `n` times `leap` is too large. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, leaped_halton_point};
+let mut point = [0.0_f64; 2];
+leaped_halton_point(3, 5, &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It multiplies the index by the step and takes the Halton point at that index.
+
+### `sobol_point_u64`
+
+- **In plain words:** Fills one Sobol point as fixed-point whole numbers. Use it when you want bits and no rounding.
+
+- **Call:**
+
+```rust
+pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index of the point | a whole number from 0 to 18446744073709551615 |
+  | `out` | `&mut [u64]` | same as the result | the list that receives the point. Its length is the dimension | from 1 to 1000 |
+
+- **Result:** type `Result<(), Error>`. One whole number for each dimension. Each stands for `x` divided by 2 to the power 64. Point 0 is all zeros.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: The length of `out` is 0 or above 1000. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, sobol_point_u64};
+let mut point = [0_u64; 2];
+sobol_point_u64(3, &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
+
+### `sobol_point`
+
+- **In plain words:** Fills one Sobol point as floats. Use it when you need quasi-random points in a space with up to 1000 settings.
+
+- **Call:**
+
+```rust
+pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index of the point | a whole number from 0 to 18446744073709551615 |
+  | `out` | `&mut [T]` | none (unitless) | the list that receives the point. Its length is the dimension | from 1 to 1000 |
+
+- **Result:** type `Result<(), Error>`. One float (`f32` or `f64`) for each dimension, each from 0 up to, but not including, 1. The direction numbers belong to this library, so the points differ from other libraries. They are not tuned for high dimensions.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: The length of `out` is 0 or above 1000. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, sobol_point};
+let mut point = [0.0_f64; 2];
+sobol_point(3, &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It makes the fixed-point point and cuts it to the float type.
+
+### `SobolTable::new`
+
+- **In plain words:** Makes a table of direction numbers that you keep and reuse. Use it when you make many Sobol points and want to save time.
+
+- **Call:**
+
+```rust
+pub fn new(dim: usize) -> Result<SobolTable<D>, Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `dim` | `usize` | count | the count of active dimensions | a whole number from 1 to 1000. It must not be above the capacity `D` that you pick when you write the code |
+
+- **Result:** type `Result<SobolTable<D>, Error>`. A table that holds the direction numbers for `dim` dimensions. You own the table. It needs no extra memory from the system.
+  `SobolTable<D>` is a public struct in the module `ricemath_qmc::sobol_table`. Its fields are private. It stores the direction numbers for up to `D` dimensions and the active dimension `dim`. The crate root does not re-export it.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `dim` is 0, or above 1000, or above the capacity `D`.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, sobol_point_with, sobol_table::SobolTable};
+let table = SobolTable::<4>::new(3)?;
+let mut point = [0.0_f64; 3];
+sobol_point_with(&table, 3, &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It computes the direction numbers once and stores them in an array.
+
+### `sobol_point_u64_with`
+
+- **In plain words:** Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it when you want bits and speed.
+
+- **Call:**
+
+```rust
+pub fn sobol_point_u64_with<const D: usize>(table: &SobolTable<D>, n: u64, out: &mut [u64]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `&SobolTable<D>` | none (whole number) | a table from `SobolTable::new` | see the meaning |
+  | `n` | `u64` | index (count from 0) | index of the point | a whole number from 0 to 18446744073709551615 |
+  | `out` | `&mut [u64]` | same as the result | the list that receives the point. Its length is from 1 to the active dimension of the table. A shorter list gets the first numbers of the point | see the meaning |
+
+- **Result:** type `Result<(), Error>`. One whole number for each place of `out`. Each stands for `x` divided by 2 to the power 64.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `out` is empty or longer than the active dimension of the table. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, sobol_point_u64_with, sobol_table::SobolTable};
+let table = SobolTable::<4>::new(3)?;
+let mut point = [0_u64; 3];
+sobol_point_u64_with(&table, 3, &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It combines the stored direction numbers with the exclusive-or operation.
+
+### `sobol_point_with`
+
+- **In plain words:** Fills one Sobol point as floats, with a table that you made before. Use it when you make many points and want to save time.
+
+- **Call:**
+
+```rust
+pub fn sobol_point_with<T: Float, const D: usize>(table: &SobolTable<D>, n: u64, out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `&SobolTable<D>` | none (whole number) | a table from `SobolTable::new` | see the meaning |
+  | `n` | `u64` | index (count from 0) | index of the point | a whole number from 0 to 18446744073709551615 |
+  | `out` | `&mut [T]` | none (unitless) | the list that receives the point. Its length is from 1 to the active dimension of the table | see the meaning |
+
+- **Result:** type `Result<(), Error>`. One float (`f32` or `f64`) for each place of `out`, each from 0 up to, but not including, 1.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `out` is empty or longer than the active dimension of the table. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, sobol_point_with, sobol_table::SobolTable};
+let table = SobolTable::<4>::new(3)?;
+let mut point = [0.0_f64; 2];
+sobol_point_with(&table, 5, &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It builds the fixed-point point from the stored numbers and cuts it to the float type.
+
+### `sobol_points_with`
+
+- **In plain words:** Fills a block of Sobol points in a row, with a table that you made before. Use it when you need many points at one time.
+
+- **Call:**
+
+```rust
+pub fn sobol_points_with<T: Float, const D: usize>(table: &SobolTable<D>, start: u64, count: usize, out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `&SobolTable<D>` | none (whole number) | a table from `SobolTable::new` | see the meaning |
+  | `start` | `u64` | index (count from 0) | index of the first point | a whole number. The index of the last point must not pass 18446744073709551615 |
+  | `count` | `usize` | none (whole number) | how many points to make | a whole number |
+  | `out` | `&mut [T]` | none (unitless) | the list that receives the points | one point after another. Its length must be `count` times the active dimension of the table |
+
+- **Result:** type `Result<(), Error>`. The points of index `start`, `start + 1` and on. Each number is from 0 up to, but not including, 1.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }` or `Error::LengthMismatch { name, expected, got }`.
+  - Cause: `count` times the dimension is too large, or the length of `out` is wrong, or the last index passes 18446744073709551615. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, sobol_points_with, sobol_table::SobolTable};
+let table = SobolTable::<2>::new(2)?;
+let mut points = [0.0_f64; 8];
+sobol_points_with(&table, 0, 4, &mut points)?;
+println!("{points:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It makes each point from the stored numbers and cuts it to the float type.
+
+### `lattice_point`
+
+- **In plain words:** Gives one point of a lattice rule. Use it when you have a list of whole numbers that fits your problem and a fixed count of points.
+
+- **Call:**
+
+```rust
+pub fn lattice_point<T: Float>(n: u64, n_points: u64, generator: &[u64], out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index of the point | any whole number from 0 to 18446744073709551615. The points repeat after `n_points` points |
+  | `n_points` | `u64` | count | the count of points in the rule | a whole number from 1 to 18446744073709551615 |
+  | `generator` | `&[u64]` | none (whole number) | the generating vector | a list of whole numbers. Its length must equal the length of `out` |
+  | `out` | `&mut [T]` | none (unitless) | the list that receives the point. It must not be empty | see the meaning |
+
+- **Result:** type `Result<(), Error>`. One number for each dimension, each from 0 up to, but not including, 1.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }` or `Error::LengthMismatch { name, expected, got }`.
+  - Cause: `n_points` is 0, or `out` is empty, or `generator` and `out` differ in length. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, lattice_point};
+let mut point = [0.0_f64; 2];
+lattice_point(3, 8, &[1, 3], &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** Each number is the index times the generator number, reduced to the remainder of a division by `n_points`, divided by `n_points`.
+
+### `korobov_generator`
+
+- **In plain words:** Makes a generating vector from one whole number. Use it when you want a lattice rule and you have no vector of your own.
+
+- **Call:**
+
+```rust
+pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `u64` | none (whole number) | the base number | a whole number from 0 to 18446744073709551615 |
+  | `n_points` | `u64` | count | the count of points in the rule | a whole number from 1 to 18446744073709551615 |
+  | `out` | `&mut [u64]` | same as the result | the list that receives the vector. Its length is the dimension | see the meaning |
+
+- **Result:** type `Result<(), Error>`. The list holds 1, `a`, `a` squared and on, each as the remainder of a division by `n_points`. Each number is from 0 up to, but not including, `n_points`.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `n_points` is 0. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, korobov_generator};
+let mut generator = [0_u64; 4];
+korobov_generator(3, 17, &mut generator)?;
+println!("{generator:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It multiplies by `a` at each step and keeps the remainder of the division by `n_points`.
+
+### `shifted_lattice_point`
+
+- **In plain words:** Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many different but equally good copies of a lattice rule.
+
+- **Call:**
+
+```rust
+pub fn shifted_lattice_point<T: Float>(n: u64, n_points: u64, generator: &[u64], shift: &[T], out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index of the point | any whole number from 0 to 18446744073709551615 |
+  | `n_points` | `u64` | count | the count of points in the rule | a whole number from 1 to 18446744073709551615 |
+  | `generator` | `&[u64]` | none (whole number) | the generating vector | a list of whole numbers. Its length must equal the length of `out` |
+  | `shift` | `&[T]` | none (unitless) | the shifts | a list of floats. Each is from 0 up to, but not including, 1. Its length must equal the length of `out` |
+  | `out` | `&mut [T]` | none (unitless) | the list that receives the point. It must not be empty | see the meaning |
+
+- **Result:** type `Result<(), Error>`. One number for each dimension, each from 0 up to, but not including, 1. A shift of 0 gives the plain lattice point.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }` or `Error::LengthMismatch { name, expected, got }`.
+  - Cause: `n_points` is 0, or `out` is empty, or a shift is not a finite number from 0 up to, but not including, 1, or `generator` or `shift` differs in length from `out`. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, shifted_lattice_point};
+let mut point = [0.0_f64; 2];
+shifted_lattice_point(3, 8, &[1, 3], &[0.25, 0.5], &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It takes the lattice point, adds the shift and drops the whole part.
+
+### `mix64`
+
+- **In plain words:** Turns a whole number into a very different whole number. Use it to make a good key from a simple key such as 1, 2 or 3.
+
+- **Call:**
+
+```rust
+pub fn mix64(x: u64) -> u64
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `u64` | fixed point: value times 2^64 | any whole number from 0 to 18446744073709551615 | see the meaning |
+
+- **Result:** type `u64`. A whole number from 0 to 18446744073709551615. The same input always gives the same result.
+
+- **Errors:** none. The function cannot fail.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, mix64};
+let mixed = mix64(1);
+println!("{mixed}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It mixes the bits with fixed shifts, exclusive-or steps and multiplications. It is not safe for secrets.
+
+### `dimension_seed`
+
+- **In plain words:** Makes a separate key for each dimension from one main key. Use it so that each number of a point gets its own scramble.
+
+- **Call:**
+
+```rust
+pub fn dimension_seed(seed: u64, j: usize) -> u64
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `seed` | `u64` | none (seed) | the main key | any whole number from 0 to 18446744073709551615 |
+  | `j` | `usize` | count | the place of the dimension | counted from 0. Any whole number that fits the type `usize` |
+
+- **Result:** type `u64`. A whole number from 0 to 18446744073709551615.
+
+- **Errors:** none. The function cannot fail.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, dimension_seed};
+let seed = dimension_seed(42, 2);
+println!("{seed}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It mixes the main key with the mixed place number.
+
+### `scrambled_radical_inverse`
+
+- **In plain words:** Gives a mirrored-digit number whose digits you scrambled with a seed. Use it when you need one scrambled number in a prime base.
+
+- **Call:**
+
+```rust
+pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index | a whole number from 0 to 18446744073709551615 |
+  | `base` | `u32` | none (digit base) | a prime number from 2 to 7919. It must be one of the first 1000 primes | see the meaning |
+  | `seed` | `u64` | none (seed) | the key | any whole number from 0 to 18446744073709551615 |
+
+- **Result:** type `Result<T, Error>`. A float (`f32` or `f64`) from 0 up to, but not including, 1. Index 0 does not always give 0.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `base` is not one of the first 1000 primes.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, scrambled_radical_inverse};
+let x = scrambled_radical_inverse::<f64>(5, 3, 42)?;
+println!("{x}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It changes each digit with a rule that the seed sets and then builds the radical inverse.
+
+### `scrambled_halton_point`
+
+- **In plain words:** Fills one Halton point with scrambled digits. Use it when you want many different but equally good Halton sets, for example to measure the error of an estimate.
+
+- **Call:**
+
+```rust
+pub fn scrambled_halton_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index of the point | a whole number from 0 to 18446744073709551615 |
+  | `seed` | `u64` | none (seed) | the key | any whole number from 0 to 18446744073709551615 |
+  | `out` | `&mut [T]` | none (unitless) | the list that receives the point. Its length is the dimension | from 1 to 1000 |
+
+- **Result:** type `Result<(), Error>`. One float (`f32` or `f64`) for each dimension, each from 0 up to, but not including, 1.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: The length of `out` is 0 or above 1000. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, scrambled_halton_point};
+let mut point = [0.0_f64; 3];
+scrambled_halton_point(5, 42, &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It scrambles each number with its own key from `dimension_seed`.
+
+### `owen_scramble_u64`
+
+- **In plain words:** Scrambles a fixed-point number with Owen scrambling. Use it when you want a scrambled base 2 number in whole-number form.
+
+- **Call:**
+
+```rust
+pub fn owen_scramble_u64(x: u64, seed: u64) -> u64
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `u64` | fixed point: value times 2^64 | a fixed-point number | any whole number from 0 to 18446744073709551615 |
+  | `seed` | `u64` | none (seed) | the key | any whole number from 0 to 18446744073709551615 |
+
+- **Result:** type `u64`. A whole number from 0 to 18446744073709551615. Two different inputs give two different results for the same seed.
+
+- **Errors:** none. The function cannot fail.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, owen_scramble_u64};
+let scrambled = owen_scramble_u64(1 << 63, 42);
+println!("{scrambled}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It flips each bit by a rule that depends on the key and on the bits above it. It is not safe for secrets.
+
+### `owen_van_der_corput`
+
+- **In plain words:** Gives the point of index `n` of the base 2 sequence, scrambled by the Owen method. Use it in one dimension when you want many even copies that differ.
+
+- **Call:**
+
+```rust
+pub fn owen_van_der_corput<T: Float>(n: u64, seed: u64) -> T
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index | a whole number from 0 to 18446744073709551615 |
+  | `seed` | `u64` | none (seed) | the key | any whole number from 0 to 18446744073709551615 |
+
+- **Result:** type `T`. A float (`f32` or `f64`) from 0 up to, but not including, 1.
+
+- **Errors:** none. The function cannot fail.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, owen_van_der_corput};
+let x: f64 = owen_van_der_corput(5, 42);
+println!("{x}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It mirrors the bits of the index, scrambles them with `owen_scramble_u64` and cuts the result.
+
+### `owen_sobol_point`
+
+- **In plain words:** Fills one Sobol point with Owen scrambling. Use it when you want many different but equally good Sobol sets, for example to measure the error of an estimate.
+
+- **Call:**
+
+```rust
+pub fn owen_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `u64` | index (count from 0) | index of the point | a whole number from 0 to 18446744073709551615 |
+  | `seed` | `u64` | none (seed) | the key | any whole number from 0 to 18446744073709551615. Keep it the same for all points of one set |
+  | `out` | `&mut [T]` | none (unitless) | the list that receives the point. Its length is the dimension | from 1 to 1000 |
+
+- **Result:** type `Result<(), Error>`. One float (`f32` or `f64`) for each dimension, each from 0 up to, but not including, 1.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: The length of `out` is 0 or above 1000. The list stays as it was.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, owen_sobol_point};
+let mut point = [0.0_f64; 3];
+owen_sobol_point(5, 42, &mut point)?;
+println!("{point:?}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It makes the fixed-point Sobol point and scrambles each number with its own key from `dimension_seed`.
+
+### `l2_star_discrepancy_squared`
+
+- **In plain words:** Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of points. A smaller number is better.
+
+- **Call:**
+
+```rust
+pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `points` | `&[T]` | none (unitless) | a list of floats | one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim` |
+  | `dim` | `usize` | count | the count of numbers in one point | a whole number of 1 or more |
+
+- **Result:** type `Result<T, Error>`. A float that is 0 or more. It is the square of the discrepancy.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `dim` is 0, or the length of `points` is not a positive multiple of `dim`, or a number is not a number or is outside 0 to 1.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, l2_star_discrepancy_squared};
+let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let squared = l2_star_discrepancy_squared(&points, 2)?;
+println!("{squared:.6}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It sums closed-form terms over all points and all pairs of points.
+
+### `centered_discrepancy_squared`
+
+- **In plain words:** Tells you how uneven a set of points is, with the centered measure. Use it when the corners of the unit cube must not count more than the middle.
+
+- **Call:**
+
+```rust
+pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `points` | `&[T]` | none (unitless) | a list of floats | one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim` |
+  | `dim` | `usize` | count | the count of numbers in one point | a whole number of 1 or more |
+
+- **Result:** type `Result<T, Error>`. A float that is 0 or more. It is the square of the discrepancy.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `dim` is 0, or the length of `points` is not a positive multiple of `dim`, or a number is not a number or is outside 0 to 1.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, centered_discrepancy_squared};
+let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let squared = centered_discrepancy_squared(&points, 2)?;
+println!("{squared:.6}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It sums closed-form terms over all points and all pairs of points.
+
+### `wrap_around_discrepancy_squared`
+
+- **In plain words:** Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps around. Use it for sets that repeat, such as lattice rules.
+
+- **Call:**
+
+```rust
+pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `points` | `&[T]` | none (unitless) | a list of floats | one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim` |
+  | `dim` | `usize` | count | the count of numbers in one point | a whole number of 1 or more |
+
+- **Result:** type `Result<T, Error>`. A float that is 0 or more. It is the square of the discrepancy.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `dim` is 0, or the length of `points` is not a positive multiple of `dim`, or a number is not a number or is outside 0 to 1.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, wrap_around_discrepancy_squared};
+let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let squared = wrap_around_discrepancy_squared(&points, 2)?;
+println!("{squared:.6}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It sums a closed-form term over all pairs of points, with distances that wrap around.
+
+### `mixture_discrepancy_squared`
+
+- **In plain words:** Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views. Use it when you want one number that is fair to both.
+
+- **Call:**
+
+```rust
+pub fn mixture_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `points` | `&[T]` | none (unitless) | a list of floats | one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim` |
+  | `dim` | `usize` | count | the count of numbers in one point | a whole number of 1 or more |
+
+- **Result:** type `Result<T, Error>`. A float that is 0 or more. It is the square of the discrepancy.
+
+- **Errors:** the function returns `Error::InvalidInput { name, reason }`.
+  - Cause: `dim` is 0, or the length of `points` is not a positive multiple of `dim`, or a number is not a number or is outside 0 to 1.
+  - What to correct: change the input to fit the limits in the Inputs table.
+
+- **Example:**
+
+```rust
+use ricemath_qmc::{Error, mixture_discrepancy_squared};
+let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let squared = mixture_discrepancy_squared(&points, 2)?;
+println!("{squared:.6}");
+Ok::<(), Error>(())
+```
+
+```text
+
+```
+
+- **Method:** It sums closed-form terms over all points and all pairs of points.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-qmc/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-qmc/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+## Errors
 
 The root type `Error` is non-exhaustive. It implements `Display` and `core::error::Error`.
 `Error::InvalidInput { name, reason }` identifies a domain or shape error.
@@ -132,71 +1305,73 @@ Each function checks its input before it changes the output. For the order of th
 Discrepancy functions accept boundary coordinates, which include 1.
 They have no limit on point count or dimension. Their work is proportional to `n * n * dim`.
 
+## Number types
+
 Float functions use the sealed `Float` trait. Only `f32` and `f64` implement it.
 To select the type, give a typed output slice or a type parameter such as `van_der_corput::<f32>(n)`.
 Point functions truncate exact fractions toward zero. Thus coordinates stay below 1 and have platform-independent bits.
 Discrepancy arithmetic uses the selected float type. Its tests use tolerances.
+Fixed-point values are `u64` integers. A value `x` stands for `x / 2^64`.
+Indices, counts and seeds are `u64` or `usize`. Bases are `u32`.
 
-## Accuracy and validation
+## Accuracy
 
-The [validation report](docs/validation-report.json) records 27,980 typed fixture rows for 25 functions.
-These rows include 64 error cases. Also, 2,404 rows have route X comparisons.
-Route O uses exact integer fractions for points and mpmath at 50 digits for discrepancies.
-Point and integer rows agree bit for bit.
-Route X uses scipy reference values where the methods match.
-For the rules of this crate, route X uses independent generator calculations.
-Route P checks mathematical properties in Rust tests ([PLAN.md](PLAN.md)).
-Discrepancy `worst` values give the error in units of `epsilon * scale`.
-They describe these fixtures only. They are not an accuracy bound for other inputs.
-[tests/sobol_table.rs](tests/sobol_table.rs) checks the three cached Sobol functions separately.
-The report has no separate measurements for them and no count for route P.
+The [validation report](https://github.com/ricemath/ricemath-qmc/blob/main/docs/validation-report.json) lists what the tests compared.
 
-## Other languages
+- It records 27,980 test cases for 25 functions, with `f32` and `f64` counted apart.
+- 64 of the cases check that a wrong input gives an error.
+- 2,404 cases compare the result with the scipy reference library where both methods match.
+- Point and integer results agree bit for bit with exact integer fractions.
+- Discrepancy results are compared with exact values that mpmath calculates at 50 digits.
+- The largest error is 147.8 in units of `epsilon * scale`, for `wrap_around_discrepancy_squared` with `f64`. Here `epsilon` is the rounding step of the float type, and `scale` is the size of the exact value.
+- Other checks test mathematical properties in Rust tests.
 
-### Python
+These numbers describe the test cases only. They are not an accuracy bound for other inputs.
+[tests/sobol_table.rs](https://github.com/ricemath/ricemath-qmc/blob/main/tests/sobol_table.rs) checks the three cached Sobol functions separately.
+The report has no separate measurements for them.
 
-The repository of this crate also contains a binding over the C library for Python (`python/pyrmathqmc`, ctypes, PyPI name `pyrmathqmc`, platform wheels).
-Status: complete, not yet published.
-See [docs/python.md](docs/python.md).
+## Sources
 
-### C
+The code is new. It is written from the mathematical definitions. No code of another library is ported.
+The methods and their authors:
 
-The repository of this crate also contains a binding for C (`capi/`: static, shared and `no_std` static libraries, Rust result bits, `unsafe` only at the boundary).
-Status: complete, not yet published.
-See [docs/c-api.md](docs/c-api.md).
-
-### WebAssembly and JavaScript
-
-The repository of this crate also contains a binding for WebAssembly and JavaScript (`f64` and `f32`, Node and browsers).
-Status: complete, not yet published.
-Install the JavaScript package with `npm install @ricemath/qmc` (Node 22 or later, ES module).
-See [docs/wasm.md](docs/wasm.md).
-
-### Go
-
-The repository of this crate also contains a complete port for Go (`go/`, package `qmc`, standard library only, `float32` and `float64`).
-Status: complete, not yet published.
-Install: `go get ricemath.com/qmc@latest`.
-See https://pkg.go.dev/ricemath.com/qmc and [docs/go.md](docs/go.md).
-
-### Perl
-
-The repository of this crate also contains a binding over the C library for Perl (`perl/`, FFI::Platypus).
-Status: complete, not yet published.
-See [docs/perl.md](docs/perl.md).
-
-## Citations and licence
-
-The [specifications](spec/) record `read: none` for all citations. No source text was read for the definitions.
-The literature locators are `missing`. This page claims no page or equation locator.
-
-- Radical inverse and point sets: van der Corput (1935), Halton (1960), Hammersley (1960); leaped Halton: Kocis and Whiten (1997).
-- Lattice rules: Korobov (1959), Hlawka (1962), Sloan and Joe (1994); shifts: Cranley and Patterson (1976).
-- Nested uniform scrambling: Owen (1995); Sobol sequence and recurrence: Sobol (1967), Bratley and Fox (1988).
+- Radical inverse and point sets: van der Corput (1935), Halton (1960), Hammersley (1960). Leaped Halton: Kocis and Whiten (1997).
+- Lattice rules: Korobov (1959), Hlawka (1962), Sloan and Joe (1994). Shifts: Cranley and Patterson (1976).
+- Nested uniform scrambling: Owen (1995). Sobol sequence and recurrence: Sobol (1967), Bratley and Fox (1988).
 - Discrepancies: Warnock (1972), Hickernell (1998), Zhou, Fang and Ning (2013).
 - SplitMix64 output step: Steele, Lea and Flood (2014).
-- Validation software: mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3 (BSD-3-Clause each). Scipy citations record `read: none` and reference-value use only; its source was not read. See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
+- Test software: mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 (BSD-3-Clause each). The tests use scipy for reference values only. Its source was not read.
 
-Joe and Kuo direction numbers are not used or read. Their licence check is pending.
+The works above are named by author and year. This page gives no page or equation number.
+The direction numbers of Joe and Kuo are not used.
+For the full list with the licence and the reading status of each source, see [PROVENANCE.md](https://github.com/ricemath/ricemath-qmc/blob/main/PROVENANCE.md).
 
-Licence: `MIT OR Apache-2.0`, as in [Cargo.toml](Cargo.toml). See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+## Release notes
+
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md).
+
+### 0.1.1 (2026-12-08)
+
+- Release 0.1.1 of the crate on crates.io.
+
+### 0.1.0 (2026-12-08)
+
+- First release on crates.io.
+- Radical inverses and conversions: `radical_inverse`, `radical_inverse_exact`, `van_der_corput`, `unit_from_u64`.
+- Halton and Hammersley points: `nth_prime`, `halton_point`, `halton_points`, `hammersley_point`, `scrambled_radical_inverse`, `scrambled_halton_point`, `leaped_halton_point`.
+- Rank-1 lattice rules: `lattice_point`, `korobov_generator`, `shifted_lattice_point`.
+- Scrambling and coordinate seeds: `mix64`, `dimension_seed`, `owen_scramble_u64`, `owen_van_der_corput`, `owen_sobol_point`.
+- Sobol points with the direction numbers of this crate: `sobol_point_u64`, `sobol_point`. Caller-owned cached directions: `SobolTable::new`, `sobol_point_u64_with`, `sobol_point_with`, `sobol_points_with`.
+- Squared discrepancies: `l2_star_discrepancy_squared`, `centered_discrepancy_squared`, `wrap_around_discrepancy_squared`, `mixture_discrepancy_squared`.
+- Every function works with `f32` and `f64`. The crate has no dependencies, uses no unsafe code, works without the standard library and does not allocate memory. Results are the same on every platform.
+
+## Help
+
+To report a problem or ask a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-qmc/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-qmc/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-qmc/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
