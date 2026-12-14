@@ -15,6 +15,9 @@ use FindBin    qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Qmc;
 
+if ( !-e File::Spec->catfile( $Bin, q{..}, q{..}, '.git' ) ) {
+    skip_all('repository checkout required');
+}
 my $make       = $Config{make} || 'make';
 my @candidates = map { File::Spec->catfile( $_, $make ) } File::Spec->path();
 if ( !grep { -f $_ && -x _ } @candidates ) {
@@ -49,7 +52,7 @@ my $ran = eval {
         diag($output) if !$success;
     }
     my $archive = File::Spec->catfile( $copy_root,
-        'Math-RiceMath-Qmc-' . $Math::RiceMath::Qmc::VERSION . '.tar.gz' );
+        'Math-RiceMath-Qmc-v0.1.1.tar.gz' );
     ok( -s $archive,
         'Given make dist, when complete, then a nonempty tarball exists in the temporary copy' );
     if ( -s $archive ) {

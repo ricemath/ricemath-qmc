@@ -8,6 +8,9 @@ use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Qmc;
 
+if ( !-e File::Spec->catfile( $Bin, q{..}, q{..}, '.git' ) ) {
+    skip_all('repository checkout required');
+}
 my $root     = File::Spec->catdir( $Bin, q{..}, q{..} );
 my $doc_path = File::Spec->catfile( $root, 'docs', 'perl.md' );
 my $script   = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );

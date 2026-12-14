@@ -4,12 +4,15 @@ use strict;
 use warnings;
 use autodie;
 use Test2::V0;
-use lib 'perl/t/lib';
+use lib 'perl/t/lib', 't/lib';
 use Replay;
 use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
 
 my $path = $ENV{RICEMATH_QMC_RESULTS};
+if ( !$path && !-e '.git' ) {
+    skip_all('repository checkout required for the fixture replay');
+}
 bail_out('RICEMATH_QMC_RESULTS must name the Rust fixture results file') if !$path;
 my $names = Replay::names();
 is( [ sort @{$names} ], Replay::catalog(), 'Replay table covers the wire catalog' );

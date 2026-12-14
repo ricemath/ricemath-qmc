@@ -8,6 +8,7 @@ use autodie;
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($Bin);
+use version ();
 
 # Load at runtime so the syntax gate also works without the optional test dependency.
 require Test2::V0;
@@ -15,6 +16,10 @@ Test2::V0->import();
 
 my $dist     = File::Spec->catdir( $Bin, q{..} );
 my $manifest = File::Spec->catfile( $dist, 'MANIFEST' );
+
+# Files that Makefile.PL, make and make dist generate in an unpacked tarball.
+my $generated = qr{ \A (?: META [.] (?: yml | json ) | MYMETA [.] .* | Makefile (?: [.] old )?
+    | pm_to_blib | blib / .* ) \z }xms;
 ok( -f $manifest, 'Given the dist, when inspected, then MANIFEST exists' );
 
 my @listed;
@@ -22,6 +27,7 @@ if ( -f $manifest ) {
     open my $handle, '<', $manifest;
     while ( my $line = <$handle> ) {
         chomp $line;
+        next if $line =~ $generated;
         push @listed, $line;
     }
     close $handle;
@@ -31,7 +37,9 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
-            push @actual, File::Spec->abs2rel( $File::Find::name, $dist );
+            my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
+            return if $relative =~ $generated;
+            push @actual, $relative;
         },
     },
     $dist
@@ -46,20 +54,26 @@ for my $file (@listed) {
 
 my $loaded = eval { require Math::RiceMath::Qmc; 1 };
 ok( $loaded, 'Given the module, when required, then it loads' );
-open my $cargo, '<', File::Spec->catfile( $dist, q{..}, 'Cargo.toml' );
-my $version;
-while ( my $line = <$cargo> ) {
-    if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
-        $version = $1;
-        last;
+my $cargo_path = File::Spec->catfile( $dist, q{..}, 'Cargo.toml' );
+if ( -f $cargo_path ) {
+    open my $cargo, '<', $cargo_path;
+    my $version;
+    while ( my $line = <$cargo> ) {
+        if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
+            $version = $1;
+            last;
+        }
+    }
+    close $cargo;
+    ok( defined $version, 'Cargo package version exists' );
+    if ($loaded) {
+        ( my $perl_version = $Math::RiceMath::Qmc::VERSION ) =~ s/\A v//xms;
+        is( $perl_version, $version,
+            'Given Cargo.toml, when compared, then the Perl version matches' );
     }
 }
-close $cargo;
-ok( defined $version, 'Cargo package version exists' );
-if ($loaded) {
-    is( $Math::RiceMath::Qmc::VERSION, $version,
-        'Given Cargo.toml, when compared, then the Perl version matches' );
-}
+ok( version::is_strict($Math::RiceMath::Qmc::VERSION),
+    'Given the module version, when checked, then it is a strict CPAN version' );
 done_testing();
 
 1;
