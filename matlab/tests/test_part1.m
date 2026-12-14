@@ -18,9 +18,6 @@ end
 %!         assert(numel(rows) >= 12);
 %!         for k = 1:12
 %!             row = strsplit(rows{k}, sprintf('\t'));
-%!             if ~strcmp(row{7}, '0')
-%!                 continue;
-%!             end
 %!             args = cellfun(decode, strsplit(row{5}, ','), 'UniformOutput', false);
 %!             if which ~= 2
 %!                 args{2} = typecast(args{2}, 'double');
