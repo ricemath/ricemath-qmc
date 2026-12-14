@@ -61,18 +61,20 @@ def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[l
     if output == "double":
         cls = "single ? mxSINGLE_CLASS : mxDOUBLE_CLASS"
     length = "out_len" if buffered else "4097" if output == "rm_qmc_sobol_table" else "1"
-    setup.append(f"    *result = mxCreateNumericMatrix((mwSize)({length}), 1, {cls}, mxREAL);")
-    setup.append(f"    void *out = mxCalloc(nonzero({length}), mxGetElementSize(*result));")
+    setup.extend((
+        f"    *result = mxCreateNumericMatrix((mwSize)({length}), 1, {cls}, mxREAL);",
+        f"    void *out = mxCalloc(nonzero({length}), mxGetElementSize(*result));",
+    ))
     values["out"] = "out" if output != "rm_qmc_sobol_table" else "(rm_qmc_sobol_table *)out"
     arguments = ", ".join(values[n] for _, _, _, n in params[:-1]) + ", detail"
     call = f"rm_qmc_{name}({arguments})"
     if single:
         call = f"single ? rm_qmc_{name}_f32({arguments}) : {call}"
-    setup.append(f"    const int32_t status = {call};")
-    setup.append(
+    setup.extend((
+        f"    const int32_t status = {call};",
         f"    if (status == 0) {{ memcpy(mxGetData(*result), out, "
-        f"({length}) * mxGetElementSize(*result)); }}"
-    )
+        f"({length}) * mxGetElementSize(*result)); }}",
+    ))
     if output == "rm_qmc_sobol_table":
         setup.append("    *result = table_result(*result, args[0]);")
     if name == "cbc_generator":
