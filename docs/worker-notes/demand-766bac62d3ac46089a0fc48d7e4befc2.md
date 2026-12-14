@@ -22,3 +22,4 @@ WebAssembly replay passed all 115786 fixture and 9020 fresh rows with equal bits
 Python ctypes replay passed 115494 rows. The wheel built with both native components; installed-wheel replay and tests are running outside the repository.
 Installed-wheel replay passed 115494 rows and both wheel tests passed. Gate now compiles and checks the PyO3 extension; no failures reported.
 PyO3 checks passed (13 tests passed, 1 skipped). Resolved Perl glob discovery passed syntax, POD, perlcritic, and perltidy checks; Perl runtime suite is running.
+Perl distribution, smoke, and API tests passed. Perl fixture replay remains running before the retained standalone CPAN tarball check.
