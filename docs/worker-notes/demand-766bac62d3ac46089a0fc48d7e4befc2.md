@@ -12,3 +12,4 @@ Go race tests are still running; gate has reported no failure. Retaining all exi
 Go race tests, cross builds, and standalone module tests passed. Gate has advanced to binding examples and replay.
 Gate reached WebAssembly type checks (3 exports, 46 Functions members); native and Go checks remain green. Waiting for binding replay.
 WebAssembly and ctypes replay passed; Python wheel built successfully. Gate is validating the installed wheel before Perl packaging.
+Python wheel and extension checks passed. Perl syntax, POD, and perlcritic checks passed; gate is running formatting and full Perl tests.
