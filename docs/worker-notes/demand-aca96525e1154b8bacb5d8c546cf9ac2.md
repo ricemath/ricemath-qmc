@@ -19,3 +19,5 @@ Clippy, specifications, page checks, public API documentation and lint baselines
 The expanded batch suite also passes in no_std mode: six tests in 2.85 seconds. Workspace compilation is still in progress in the full gate; no further code changes are needed so far.
 The full project gate is still active. I am waiting for its checks to complete before handing off the change.
 The full project gate is still active. I am waiting for its checks to complete before handing off the change.
+The full project gate is still active. I am waiting for its checks to complete before handing off the change.
+Workspace tests reached README index validation and found the new functions missing from the index table (their page sections already exist). I will add the five index rows and rerun the documentation test and full gate.
