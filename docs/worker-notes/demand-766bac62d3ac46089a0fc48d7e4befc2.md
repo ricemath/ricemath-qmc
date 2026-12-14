@@ -8,3 +8,4 @@ Shell syntax and git diff checks pass; no unresolved index entries. The gate is 
 Focused Perl distribution validation passed: 2 files, 39 assertions. Gate prerequisite suite passed all 82 tests; full gate is in Rust tests.
 Compared tools/gate.sh with origin/dev-001: all base content is preserved; the only addition is the standalone CPAN tarball validation. Rust core tests have progressed to C binding replay.
 Gate passed Rust, C lint and smoke checks, validation report, no_std checks, and Go static analysis (0 issues); now running Go race tests. No code defect reproduced.
+Go race tests are still running; gate has reported no failure. Retaining all existing checks and waiting for completion.
