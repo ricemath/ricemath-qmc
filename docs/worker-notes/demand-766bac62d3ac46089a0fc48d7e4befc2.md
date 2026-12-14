@@ -4,3 +4,5 @@ Validate the shell script and focused loader checks, then run the project gate.
 Leave the resolved tree for the launcher to commit; do not write git metadata.
 
 Gate inspection: no conflict markers; existing resolution includes standalone CPAN packaging and base checks. Starting shell validation and full gate to locate the timeout.
+Shell syntax and git diff checks pass; no unresolved index entries. The gate is running; inspecting existing distribution tests for focused validation.
+Focused Perl distribution validation passed: 2 files, 39 assertions. Gate prerequisite suite passed all 82 tests; full gate is in Rust tests.
