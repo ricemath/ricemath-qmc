@@ -6,3 +6,4 @@ function result = version()
 
     result = ricemath_qmc_call('version');
 end
+% Hand edit

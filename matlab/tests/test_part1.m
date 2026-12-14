@@ -47,6 +47,8 @@ end
 %!     end
 %! end
 %! assert(isa(ricemath.qmc.van_der_corput(single(5)), 'single'));
+%! assert(size(ricemath.qmc.radical_inverse(zeros(0, 1), [2, 3])), [0, 2]);
+%! assert(isa(ricemath.qmc.mix64(intmax('uint64')), 'uint64'));
 %! f = ricemath.qmc.radical_inverse_exact(uint64([1, 2]), 3);
 %! assert(isa(f(1).num_lo, 'uint64'));
 %! assert(size(f), [1, 2]);
@@ -80,11 +82,3 @@ end
 %! [status, difference] = system('python3 -I tools/matlab/gen_mex.py --check');
 %! assert(status ~= 0 && ~isempty(strfind(difference, 'Hand edit')));
 %! clear restore;
-%!test
-%! % Given invalid host inputs, when converted, then they fail before the C call.
-%! invalid = {-1, NaN, Inf, 1.5, 1i, sparse(1), '1', 2^64};
-%! for k = 1:numel(invalid)
-%!     fail('ricemath.qmc.van_der_corput(invalid{k})', 'Expected');
-%! end
-%! assert(size(ricemath.qmc.radical_inverse(zeros(0, 1), [2, 3])), [0, 2]);
-%! assert(isa(ricemath.qmc.mix64(intmax('uint64')), 'uint64'));

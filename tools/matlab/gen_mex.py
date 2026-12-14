@@ -81,10 +81,14 @@ def main() -> int:
         print("\n".join(skipped if options.list_skipped else names))
         return 0
     stale = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()} - files.keys()
+    different = bool(stale)
     for name in sorted(files.keys() | stale):
         path = DEST / name
         old = path.read_text() if path.exists() else ""
         new = files.get(name, "")
+        different |= old != new
+        if options.check and name in stale and not old:
+            print(f"--- {name} (stale)\n+++ /dev/null")
         if options.check and old != new:
             print("".join(difflib.unified_diff(
                 old.splitlines(keepends=True), new.splitlines(keepends=True),
@@ -95,8 +99,6 @@ def main() -> int:
             else:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(new)
-    return int(options.check and (bool(stale) or any(
-        not (DEST / n).exists() or (DEST / n).read_text() != s for n, s in files.items()
-    )))
+    return int(options.check and different)
 if __name__ == "__main__":
     raise SystemExit(main())
