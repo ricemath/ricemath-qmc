@@ -745,6 +745,7 @@ fn tested_body(name: &str) -> String {
 
 #[test]
 fn readme_examples_run_and_print_the_text_below_them() {
+    use core::fmt::Write as _;
     // Given each README Rust example, when its tested copy runs, then the copy has the same
     // text and prints the text block that follows the example.
     let readme = include_str!("../README.md");
