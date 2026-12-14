@@ -4,6 +4,11 @@ This file lists what is new for a user. The list of functions is in [docs/pages/
 
 ## Unreleased
 
+- Add four Rust batch discrepancy functions with scalar results per lane and typed length errors.
+- Report the batch kernel with `batch_kernel`.
+
+## Unreleased
+
 - The C library, the Go module and the Perl module are in this repository. They are in no package registry. Build them from a checkout. See [docs/c-api.md](docs/c-api.md), [docs/go.md](docs/go.md) and [docs/perl.md](docs/perl.md).
 
 ## JavaScript and TypeScript package `@ricemath/qmc` 0.1.1 (2026-12-11)

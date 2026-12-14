@@ -24,8 +24,8 @@ use ricemath_qmc::{
     sobol_point_u64, unit_from_u64, van_der_corput, wrap_around_discrepancy_squared,
 };
 
-/// 14 point functions and 4 discrepancies for two types, and 7 integer functions.
-const ENTRIES: usize = (14 + 4) * 2 + 7;
+/// 14 point functions, 4 discrepancies and 4 batches for two types, and 7 integer functions.
+const ENTRIES: usize = (14 + 8) * 2 + 7;
 
 /// The report lines, one for each function and type.
 #[derive(Debug, Default)]
@@ -147,11 +147,48 @@ fn sobol_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
     Ok(out)
 }
 
+type Batch<T> =
+    fn(&[&[T]], &[usize], &mut [Result<T, Error>]) -> Result<(), ricemath_qmc::BatchError>;
+
+fn batch_report<T: Float>(name: &str, batch: Batch<T>) -> common::Report {
+    common::replay_discrepancy::<T, _>(name, |points, dim| {
+        let mut out = [Ok(T::ZERO)];
+        batch(&[points], &[dim], &mut out).unwrap();
+        out[0]
+    })
+}
+
 fn replay_all() -> Lines {
     let mut l = Lines::default();
     // batch
     l.points("halton_points", halton_points_case, halton_points_case);
     l.points("hammersley_point", hammersley_case, hammersley_case);
+    // Batch lanes use the independent scalar reference rows.
+    for (name, batch64, batch32) in [
+        (
+            "l2_star_discrepancy_squared",
+            ricemath_qmc::l2_star_discrepancy_squared_batch::<f64> as Batch<f64>,
+            ricemath_qmc::l2_star_discrepancy_squared_batch::<f32> as Batch<f32>,
+        ),
+        (
+            "centered_discrepancy_squared",
+            ricemath_qmc::centered_discrepancy_squared_batch::<f64> as Batch<f64>,
+            ricemath_qmc::centered_discrepancy_squared_batch::<f32> as Batch<f32>,
+        ),
+        (
+            "wrap_around_discrepancy_squared",
+            ricemath_qmc::wrap_around_discrepancy_squared_batch::<f64> as Batch<f64>,
+            ricemath_qmc::wrap_around_discrepancy_squared_batch::<f32> as Batch<f32>,
+        ),
+        (
+            "mixture_discrepancy_squared",
+            ricemath_qmc::mixture_discrepancy_squared_batch::<f64> as Batch<f64>,
+            ricemath_qmc::mixture_discrepancy_squared_batch::<f32> as Batch<f32>,
+        ),
+    ] {
+        l.add(&format!("{name}_batch"), "f64", batch_report(name, batch64));
+        l.add(&format!("{name}_batch"), "f32", batch_report(name, batch32));
+    }
     // discrepancy
     l.discrepancy(
         "l2_star_discrepancy_squared",
