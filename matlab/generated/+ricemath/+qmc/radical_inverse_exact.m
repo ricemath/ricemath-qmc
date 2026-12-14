@@ -1,4 +1,4 @@
-function result = radical_inverse_exact(n, base)
+function [result, err] = radical_inverse_exact(n, base)
 % RADICAL_INVERSE_EXACT Evaluate the C library radical_inverse_exact function.
 % Usage: result = ricemath.qmc.radical_inverse_exact(n, base)
 % Inputs: n, base; real integer counts, indices or seeds (dimensionless).
@@ -7,5 +7,9 @@ function result = radical_inverse_exact(n, base)
 % Errors: ricemath:qmc:<C kind>, with C field and reason text.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_qmc_call('radical_inverse_exact', n, base);
+    if nargout > 1
+        [result, err] = ricemath_qmc_call('radical_inverse_exact', n, base);
+    else
+        result = ricemath_qmc_call('radical_inverse_exact', n, base);
+    end
 end

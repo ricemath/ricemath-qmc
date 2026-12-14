@@ -1,4 +1,4 @@
-"""Generate scalar MEX adapters and namespace wrappers from the C ABI."""
+"""Generate MEX adapters and namespace wrappers from the C ABI."""
 import argparse
 import difflib
 import re
@@ -8,12 +8,82 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 CLASSES = {"double": "mxDOUBLE_CLASS", "uint64_t": "mxUINT64_CLASS", "uint32_t": "mxUINT32_CLASS"}
+def array_adapter(name, signature, exports):
+    """Hide pointer lengths and scratch storage, preserving the C argument order."""
+    params = re.findall(r"(const )?(\w+) (\*?)(\w+)", signature)
+    types = {n: t for _, t, _, n in params}
+    inputs, setup, cleanup, values = [], [], [], {}
+    single = name + "_f32" in exports
+    buffered = "out_len" in types
+    output = types["out"]
+    for const, kind, pointer, arg in params[:-1]:
+        if arg.endswith("_len"):
+            continue
+        if arg == "out":
+            continue
+        if arg in ("work", "criterion"):
+            length = "n_points" if name == "cbc_generator" else "points_len"
+            size = values[length] if arg == "work" else "1"
+            setup.append(f"    void *{arg} = mxCalloc(nonzero({size}), single ? sizeof(float) : sizeof(double));")
+            cleanup.append(f"    mxFree({arg});")
+            values[arg] = arg
+            if arg == "work":
+                values["work_len"] = size
+            continue
+        index = len(inputs)
+        inputs.append(arg)
+        if kind == "rm_qmc_sobol_table":
+            setup.append(f"    rm_qmc_sobol_table table;\n    read_table(args[{index}], &table);")
+            values[arg] = "&table"
+        elif pointer:
+            cls = "mxUINT64_CLASS" if kind == "uint64_t" else "single ? mxSINGLE_CLASS : mxDOUBLE_CLASS"
+            setup.append(f"    void *{arg} = vector_data(args[{index}], {cls});")
+            cleanup.append(f"    mxFree({arg});")
+            values[arg] = arg
+            values[arg + "_len"] = f"(size_t)mxGetNumberOfElements(args[{index}])"
+        else:
+            limit = "UINT32_MAX" if kind == "uint32_t" else "SIZE_MAX" if kind == "size_t" else "UINT64_MAX"
+            setup.append(f"    const {kind} {arg} = ({kind})scalar_integer(args[{index}], {limit});")
+            values[arg] = arg
+    if buffered:
+        source = "generator_len" if "generator_len" in values else "weights_len"
+        if source in values:
+            length = values[source]
+        else:
+            inputs.append("out_len")
+            length = f"(size_t)scalar_integer(args[{len(inputs)-1}], SIZE_MAX)"
+        setup.append(f"    const size_t out_len = {length};")
+        values["out_len"] = "out_len"
+    cls = CLASSES.get(output, "mxUINT64_CLASS")
+    if output == "double":
+        cls = "single ? mxSINGLE_CLASS : mxDOUBLE_CLASS"
+    length = "out_len" if buffered else "4097" if output == "rm_qmc_sobol_table" else "1"
+    setup.append(f"    *result = mxCreateNumericMatrix({length}, 1, {cls}, mxREAL);")
+    setup.append(f"    void *out = mxCalloc(nonzero({length}), mxGetElementSize(*result));")
+    values["out"] = "out" if output != "rm_qmc_sobol_table" else "(rm_qmc_sobol_table *)out"
+    arguments = ", ".join(values[n] for _, _, _, n in params[:-1]) + ", detail"
+    call = f"rm_qmc_{name}({arguments})"
+    if single:
+        call = f"single ? rm_qmc_{name}_f32({arguments}) : {call}"
+    setup.append(f"    const int32_t status = {call};")
+    setup.append(f"    if (status == 0) {{ memcpy(mxGetData(*result), out, ({length}) * mxGetElementSize(*result)); }}")
+    if output == "rm_qmc_sobol_table":
+        setup.append('    *result = table_result(*result, args[0]);')
+    if name == "cbc_generator":
+        setup.append('    *result = cbc_result(*result, criterion, single);')
+    setup += ["    mxFree(out);", *cleanup, "    return status;"]
+    adapter = (f"static int32_t array_{name}(const mxArray *const *args, int single,\n"
+               "                            mxArray **result, rm_qmc_error_detail *detail) {\n"
+               "    (void)single;\n" + "\n".join(setup) + "\n}")
+    return inputs, adapter
+
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
-    """Parse exports, excluding slices, buffers, and table storage."""
+    """Parse every numeric export, generating scalar or array adapters."""
     header = (ROOT / "capi/include/ricemath_qmc.h").read_text()
     exports = dict(re.findall(r"int32_t rm_qmc_(\w+)\(([^;]+)\);", header))
     files = {"miss_hit.cfg": "enable: false\n"}
     names, skipped, adapters, entries = ["version"], [], [], []
+    array_adapters, array_entries = [], []
     for name, signature in exports.items():
         if name.endswith("_f32") or name == "error_kind":
             continue
@@ -23,7 +93,24 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             r"(?:double|uint64_t|uint32_t|rm_qmc_fraction) \*out, rm_qmc_error_detail \*detail",
             signature,
         ):
-            skipped.append(name)
+            inputs, adapter = array_adapter(name, signature, exports)
+            names.append(name)
+            array_adapters.append(adapter)
+            array_entries.append(f'    {{"{name}", {len(inputs)}, array_{name}}},')
+            arguments = ", ".join(inputs)
+            files[f"+ricemath/+qmc/{name}.m"] = (
+                f"function [result, err] = {name}({arguments})\n"
+                f"% {name.upper()} Call the C ABI with real vectors and scalar counts.\n"
+                f"% Usage: [result, err] = ricemath.qmc.{name}({arguments})\n"
+                "% Slice lengths and scratch buffers are automatic; out_len counts elements.\n"
+                "% Output buffers are columns; single inputs select single precision.\n"
+                "% CBC returns generator and criterion fields. Tables have dim and storage fields.\n"
+                "% Table inputs must be unchanged results of sobol_table_init.\n"
+                "% Errors throw ricemath:qmc:<kind>, or return full C detail in err.\n"
+                f"% {COPYRIGHT}\n\n"
+                f"    if nargout > 1\n        [result, err] = ricemath_qmc_call('{name}', {arguments});\n"
+                f"    else\n        result = ricemath_qmc_call('{name}', {arguments});\n    end\nend\n"
+            )
             continue
         kind, args = params[-2].split()[0], [p.split() for p in params[:-2]]
         names.append(name)
@@ -43,7 +130,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         entries.append(f'    {{"{name}", {len(args)}, {cls}, {{{bounds}}}, call_{name}}},')
         inputs = ", ".join(n for _, n in args)
         files[f"+ricemath/+qmc/{name}.m"] = (
-            f"function result = {name}({inputs})\n"
+            f"function [result, err] = {name}({inputs})\n"
             f"% {name.upper()} Evaluate the C library {name} function.\n"
             f"% Usage: result = ricemath.qmc.{name}({inputs})\n"
             f"% Inputs: {inputs}; real integer counts, indices or seeds (dimensionless).\n"
@@ -51,7 +138,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             "% Output: C scalar or fraction fields, with the broadcast input shape.\n"
             "% Errors: ricemath:qmc:<C kind>, with C field and reason text.\n"
             f"% {COPYRIGHT}\n\n"
-            f"    result = ricemath_qmc_call('{name}', {inputs});\nend\n"
+            f"    if nargout > 1\n        [result, err] = ricemath_qmc_call('{name}', {inputs});\n"
+            f"    else\n        result = ricemath_qmc_call('{name}', {inputs});\n    end\nend\n"
         )
     files["+ricemath/+qmc/version.m"] = (
         "function result = version()\n% VERSION Return the C library version string.\n"
@@ -63,6 +151,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         "/* Generated by tools/matlab/gen_mex.py; do not edit. */\n"
         + "\n".join(adapters) + "\nstatic const Binding bindings[] = {\n"
         + "\n".join(entries) + "\n};\n"
+        + "\n".join(array_adapters) + "\nstatic const ArrayBinding array_bindings[] = {\n"
+        + "\n".join(array_entries) + "\n};\n"
     )
     return files, names, skipped
 def main() -> int:
@@ -73,7 +163,7 @@ def main() -> int:
     options = parser.parse_args()
     files, names, skipped = generate()
     if options.list or options.list_skipped:
-        print("\n".join(skipped if options.list_skipped else names))
+        print("\n".join(skipped if options.list_skipped else names), end="" if options.list_skipped and not skipped else "\n")
         return 0
     stale = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()} - files.keys()
     different = bool(stale)
