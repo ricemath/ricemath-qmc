@@ -47,6 +47,49 @@ if (process.argv[2] === '--check-workflows') {
     return root;
   }
 
+  const setupPath = new URL('gate-setup.sh', import.meta.url);
+  const setupText = readFileSync(setupPath, 'utf8');
+  const gateText = readFileSync(gate, 'utf8');
+
+  // Given the gate requirements, setup must supply each missing runner prerequisite.
+  function checkSetup(setup) {
+    const requirements = [
+      ['wasm32-unknown-unknown', /rustup target add[^\n]*\bwasm32-unknown-unknown\b/],
+      ['thumbv7em-none-eabihf', /rustup target add[^\n]*\bthumbv7em-none-eabihf\b/],
+      ['maturin', /\bmaturin==\d+\.\d+\.\d+\b/],
+      ['pytest', /\bpytest==\d+\.\d+\.\d+\b/],
+      ['ruff', /\bruff==\d+\.\d+\.\d+\b/],
+      ['FFI::Platypus', /\bFFI::Platypus@\d+\.\d+\b/],
+      ['Test2::Suite', /\bTest2::Suite@\d+\.\d+\b/],
+      ['perlcritic', /\bPerl::Critic@\d+\.\d+\b/],
+      ['perltidy', /\bPerl::Tidy@\d+\b/],
+      ['typescript', /\btypescript@\d+\.\d+\.\d+\b/],
+      ['gofumpt', /mvdan\.cc\/gofumpt@v\d+\.\d+\.\d+/],
+      ['goimports', /golang\.org\/x\/tools\/cmd\/goimports@v\d+\.\d+\.\d+/],
+      ['staticcheck', /honnef\.co\/go\/tools\/cmd\/staticcheck@v\d+\.\d+\.\d+/],
+      ['golangci-lint', /github\.com\/golangci\/golangci-lint\/v2\/cmd\/golangci-lint@v\d+\.\d+\.\d+/],
+    ];
+    const commands = setup.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
+    for (const [name, pattern] of requirements) {
+      assert.match(commands, pattern, `setup must install ${name} with a fixed version`);
+    }
+  }
+
+  test('Given the gate, when setup is checked, then all prerequisites are supplied', () => {
+    checkSetup(setupText);
+  });
+
+  for (const [name, pattern] of [
+    ['maturin', /maturin==[\d.]+/],
+    ['FFI::Platypus', /FFI::Platypus@[\d.]+/],
+    ['wasm32-unknown-unknown', /wasm32-unknown-unknown/g],
+    ['gofumpt', /mvdan\.cc\/gofumpt@v[\d.]+/],
+  ]) {
+    test(`Given ${name} removed from setup, when checked, then it fails and names ${name}`, () => {
+      assert.throws(() => checkSetup(setupText.replace(pattern, 'removed')), { message: new RegExp(name) });
+    });
+  }
+
   function runGate(t, { missing, installed = targets, rustupFails = false, component } = {}) {
     const root = temporary(t);
     const bin = join(root, 'bin');
