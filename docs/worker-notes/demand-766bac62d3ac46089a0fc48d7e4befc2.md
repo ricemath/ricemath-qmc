@@ -17,3 +17,4 @@ Go race tests still have no new output. Focused validation is complete and green
 Go race tests and one-shot benchmarks passed. Gate advanced to Go cross builds, followed by the preserved standalone module check.
 All Go cross builds passed. The gate is exercising the resolved archive-based standalone Go module check.
 Resolved standalone Go archive check passed, including build, vet, tests, and tidy. Gate now checks static and shared C examples.
+C static/shared examples passed. WebAssembly release build and types passed; Node fixture replay is running.
