@@ -7,3 +7,4 @@ Shell syntax and 52 focused Perl distribution/loader assertions pass; the full g
 All 52 focused assertions finished in two seconds. Full-gate C and language lint stages passed; waiting for the existing numerical suite before attributing the timeout.
 Aligned the MATLAB fixture-results invocation with the existing optimized WebAssembly invocation; it executes the same numerical replay and avoids rebuilding/running its wrapper without optimization.
 The workspace suite and validation-report comparison passed; no conflict markers or whitespace errors remain. The gate is progressing through no_std tests with every check retained.
+No_std numerical replays continue to pass, including the existing CBC oracle tests; the only code edit remains the optimization setting for the MATLAB fixture generator.
