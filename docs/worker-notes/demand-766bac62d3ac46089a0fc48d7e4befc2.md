@@ -21,3 +21,4 @@ C static/shared examples passed. WebAssembly release build and types passed; Nod
 WebAssembly replay passed all 115786 fixture and 9020 fresh rows with equal bits; Node documentation tests passed. Gate advanced to Python ctypes replay.
 Python ctypes replay passed 115494 rows. The wheel built with both native components; installed-wheel replay and tests are running outside the repository.
 Installed-wheel replay passed 115494 rows and both wheel tests passed. Gate now compiles and checks the PyO3 extension; no failures reported.
+PyO3 checks passed (13 tests passed, 1 skipped). Resolved Perl glob discovery passed syntax, POD, perlcritic, and perltidy checks; Perl runtime suite is running.
