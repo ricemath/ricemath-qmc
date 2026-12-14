@@ -14,3 +14,4 @@ Host no_std compilation completed and tests are passing. The merged gate remains
 Host no_std tests, documentation checks, microcontroller builds, C smoke checks, and Go lint passed. Gate now runs Go race tests before standalone Go, Perl/CPAN, and MATLAB validation.
 Go race tests remain running without further output or failures. No edits since the conflict resolution; continuing the required gate.
 Go race tests still have no new output. Focused validation is complete and green; awaiting full gate completion without expanding task scope.
+Go race tests and one-shot benchmarks passed. Gate advanced to Go cross builds, followed by the preserved standalone module check.
