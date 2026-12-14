@@ -5,6 +5,7 @@ use warnings;
 use autodie;
 use Archive::Tar;
 use CPAN::Meta;
+use JSON::PP qw(decode_json);
 use Config;
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
@@ -59,7 +60,9 @@ my $ran = eval {
         my $tar = Archive::Tar->new;
         ok( $tar->read( $archive, 1 ),
             'Given the tarball, when read, then it is a valid compressed archive' );
-        my $metadata = CPAN::Meta->new( CPAN::Meta->load_file('META.json')->as_struct,
+        my $metadata
+            = CPAN::Meta->new(
+            decode_json( $tar->get_content('Math-RiceMath-Qmc-v0.1.1/META.json') ),
             { lazy_validation => 0 } );
         my $meta = $metadata->as_struct;
         is( $meta->{'meta-spec'}{version},

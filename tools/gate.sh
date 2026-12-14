@@ -612,7 +612,8 @@ PY_FRESH_PERL
   (cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
   tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Qmc-v0.1.1.tar.gz" -C "$PERL_UNPACK_TMP"
   (cd "$PERL_UNPACK_TMP/Math-RiceMath-Qmc-v0.1.1" && perl Makefile.PL && \
-    RICEMATH_QMC_LIB="$REPO_ROOT/target/release/libricemath_qmc_capi.so" make test)
+    env -u RICEMATH_QMC_RESULTS -u RICEMATH_QMC_FRESH_RESULTS \
+      RICEMATH_QMC_LIB="$REPO_ROOT/target/release/libricemath_qmc_capi.so" make test)
   rm -rf "$PERL_SRC_TMP" "$PERL_UNPACK_TMP"
 fi
 
