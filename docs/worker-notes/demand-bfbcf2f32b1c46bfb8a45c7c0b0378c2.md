@@ -1,2 +1,3 @@
 - Bloat finding: cut python/README.md from 1746 to 1224 lines (errors as bullets, fewer blank lines).
 - test_readme.py regex loosened for the new layout; its tests and tools/check_pages.py pass.
+- 2026-12-14T09:47:04Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-bfbcf2f32b1c46bfb8a45c7c0b0378c2.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
