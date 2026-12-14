@@ -52,8 +52,7 @@ if (process.argv[2] === '--check-workflows') {
   const gateText = readFileSync(gate, 'utf8');
 
   // Given the gate requirements, setup must supply each missing runner prerequisite.
-  function checkSetup(setup) {
-    const requirements = [
+  const setupRequirements = [
       ['wasm32-unknown-unknown', /rustup target add[^\n]*\bwasm32-unknown-unknown\b/],
       ['thumbv7em-none-eabihf', /rustup target add[^\n]*\bthumbv7em-none-eabihf\b/],
       ['maturin', /\bmaturin==\d+\.\d+\.\d+\b/],
@@ -68,25 +67,112 @@ if (process.argv[2] === '--check-workflows') {
       ['goimports', /golang\.org\/x\/tools\/cmd\/goimports@v\d+\.\d+\.\d+/],
       ['staticcheck', /honnef\.co\/go\/tools\/cmd\/staticcheck@v\d+\.\d+\.\d+/],
       ['golangci-lint', /github\.com\/golangci\/golangci-lint\/v2\/cmd\/golangci-lint@v\d+\.\d+\.\d+/],
-    ];
+  ];
+  function checkSetup(setup) {
     const commands = setup.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
-    for (const [name, pattern] of requirements) {
-      assert.match(commands, pattern, `setup must install ${name} with a fixed version`);
-    }
+    const missing = setupRequirements.filter(([, pattern]) => !pattern.test(commands)).map(([name]) => name);
+    assert.deepEqual(missing, [], `setup must install with fixed versions: ${missing.join(', ')}`);
   }
 
   test('Given the gate, when setup is checked, then all prerequisites are supplied', () => {
     checkSetup(setupText);
   });
 
-  for (const [name, pattern] of [
-    ['maturin', /maturin==[\d.]+/],
-    ['FFI::Platypus', /FFI::Platypus@[\d.]+/],
-    ['wasm32-unknown-unknown', /wasm32-unknown-unknown/g],
-    ['gofumpt', /mvdan\.cc\/gofumpt@v[\d.]+/],
-  ]) {
+  for (const [name, pattern] of setupRequirements) {
     test(`Given ${name} removed from setup, when checked, then it fails and names ${name}`, () => {
-      assert.throws(() => checkSetup(setupText.replace(pattern, 'removed')), { message: new RegExp(name) });
+      assert.throws(() => checkSetup(setupText.replace(pattern, 'removed')), (error) => error.message.includes(name));
+    });
+  }
+
+  // Given a new gate requirement, require an explicit provider instead of a silent skip.
+  test('gate commands and imports have a setup or image provider', () => {
+    const imageTools = new Set([
+      'awk', 'basename', 'bash', 'c++', 'cc', 'clang-tidy', 'cmp', 'cp', 'cppcheck',
+      'diff', 'dirname', 'find', 'g++', 'gcc', 'git', 'grep', 'make', 'mkdir', 'mktemp',
+      'nice', 'perl', 'podchecker', 'prove', 'rm', 'sort', 'tar', 'test', 'env',
+    ]);
+    const providers = new Map([
+      ['cargo', /rustup toolchain install 1\.100\.1/],
+      ['rustup', /rustup toolchain install 1\.100\.1/],
+      ['node', /node-version: '22\.22\.1'/],
+      ['go', /go-version: '1\.26\.11'/],
+      ['python3', /python-version: '3\.12\.12'/],
+      ['tsc', /typescript@/], ['perlcritic', /Perl::Critic@/],
+      ['perltidy', /Perl::Tidy@/],
+      ...setupRequirements.map(([name, pattern]) => [name, pattern]),
+    ]);
+    const workflow = readFileSync(new URL('ci.yml', import.meta.url), 'utf8');
+    const declared = gateText.match(/^for tool in (.*); do$/m)[1].split(' ');
+    const conditional = [...gateText.matchAll(/command -v ([\w+-]+)/g)].map((match) => match[1]);
+    for (const tool of new Set([...declared, ...conditional, 'python3', 'perl', 'podchecker', 'prove'])) {
+      if (imageTools.has(tool)) {
+        assert.ok(setupText.includes(tool), `setup must check image tool ${tool}`);
+      } else {
+        assert.ok(providers.has(tool), `gate tool ${tool} needs a setup provider`);
+        assert.match(setupText + workflow, providers.get(tool), `setup must supply ${tool}`);
+      }
+    }
+    for (const target of new Set([...gateText.matchAll(/(?:require_target |--target |grep -qx )([a-z0-9]+(?:-[a-z0-9]+){2,})/g)]
+      .map((match) => match[1]))) {
+      assert.match(setupText, new RegExp(`rustup target add[^\n]*${target}`), `setup must add ${target}`);
+    }
+    for (const component of ['clippy', 'rustfmt']) {
+      assert.match(workflow, new RegExp(`--component [^\n]*${component}`));
+    }
+    for (const module of ['venv', 'pytest', 'setuptools', 'wheel']) {
+      assert.ok(setupText.includes(module), `setup must supply Python module ${module}`);
+    }
+    assert.match(setupText, /-MFFI::Platypus::Record/);
+    assert.match(setupText, /-MFFI::Platypus::Buffer/);
+    assert.match(setupText, /-MTest2::V0/);
+  });
+
+  // Given tracked lockfiles, execute setup without network and inspect each fetch argument.
+  function runSetup(t, { failedTool, lockfiles } = {}) {
+    const root = temporary(t);
+    const bin = join(root, 'bin');
+    const workflows = join(root, '.github/workflows');
+    mkdirSync(bin);
+    mkdirSync(workflows, { recursive: true });
+    writeFileSync(join(workflows, 'gate-setup.sh'), setupText);
+    const tracked = spawnSync('git', ['ls-files', '-z', '--', 'Cargo.lock', '**/Cargo.lock'], {
+      cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(tracked.status, 0, tracked.stderr);
+    const locks = lockfiles ?? tracked.stdout.split('\0').filter(Boolean);
+    const stubNames = new Set([
+      ...setupText.match(/for tool in ([\s\S]*?); do/)[1].replaceAll('\\', '').split(/\s+/).filter(Boolean),
+      'rustup', 'sudo', 'python3', 'cpanm', 'go', 'cargo', 'git',
+    ]);
+    for (const name of stubNames) {
+      let body = `printf '%s\\n' '${name}'\nexit ${name === failedTool ? 23 : 0}`;
+      if (name === 'git') body = `printf '%s\\0' ${locks.map((lock) => `'${lock}'`).join(' ')}`;
+      if (name === 'cargo' && name !== failedTool) body = 'printf "fetch:"; printf "<%s>" "$@"; printf "\\n"';
+      if (name === 'dirname') body = 'printf "%s\\n" "${1%/*}"';
+      writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+    }
+    const result = spawnSync('/bin/bash', [join(workflows, 'gate-setup.sh')], {
+      cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.ifError(result.error);
+    return { result, locks };
+  }
+
+  test('Given each repository Cargo.lock, when setup runs, then its manifest is fetched with --locked', (t) => {
+    const { result, locks } = runSetup(t);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(locks.includes('python/pyo3/Cargo.lock'));
+    assert.deepEqual(result.stdout.split('\n').filter((line) => line.startsWith('fetch:')),
+      locks.map((lock) => `fetch:<fetch><--locked><--manifest-path><${lock.replace(/Cargo.lock$/, 'Cargo.toml')}>`));
+  });
+  test('Given a new lockfile with spaces, when setup runs, then it fetches its own manifest', (t) => {
+    const { result } = runSetup(t, { lockfiles: ['Cargo.lock', 'other workspace/Cargo.lock'] });
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.includes('<other workspace/Cargo.toml>'));
+  });
+  for (const failedTool of ['sudo', 'python3', 'cpan', 'cpanm', 'rustup', 'go', 'cargo']) {
+    test(`Given ${failedTool} fails, when setup runs, then it fails before the gate`, (t) => {
+      assert.equal(runSetup(t, { failedTool }).result.status, 23);
     });
   }
 
