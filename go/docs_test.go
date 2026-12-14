@@ -153,12 +153,14 @@ type readmeBlock struct {
 
 func readmeBlocks(doc string) []readmeBlock {
 	pattern := regexp.MustCompile("(?ms)^( *)```go\n(.*?)^ *```\n\n *```text\n(.*?)^ *```\n")
-	var blocks []readmeBlock
-	for _, m := range pattern.FindAllStringSubmatchIndex(doc, -1) {
+	found := pattern.FindAllStringSubmatchIndex(doc, -1)
+	blocks := make([]readmeBlock, 0, len(found))
+	for _, m := range found {
 		indent := doc[m[2]:m[3]]
 		strip := func(text string) string {
-			var lines []string
-			for _, l := range strings.Split(text, "\n") {
+			split := strings.Split(text, "\n")
+			lines := make([]string, 0, len(split))
+			for _, l := range split {
 				lines = append(lines, strings.TrimPrefix(l, indent))
 			}
 			return strings.Join(lines, "\n")
