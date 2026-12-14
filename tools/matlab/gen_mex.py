@@ -83,7 +83,8 @@ def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[l
         call = f"single ? rm_qmc_{name}_f32({arguments}) : {call}"
     setup.append(f"    const int32_t status = {call};")
     setup.append(
-        f"    if (status == 0) {{ memcpy(mxGetData(*result), out, ({length}) * mxGetElementSize(*result)); }}"
+        f"    if (status == 0) {{ memcpy(mxGetData(*result), out, "
+        f"({length}) * mxGetElementSize(*result)); }}"
     )
     if output == "rm_qmc_sobol_table":
         setup.append("    *result = table_result(*result, args[0]);")
@@ -125,12 +126,14 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                 f"% Usage: [result, err] = ricemath.qmc.{name}({arguments})\n"
                 "% Slice lengths and scratch buffers are automatic; out_len counts elements.\n"
                 "% Output buffers are columns; single inputs select single precision.\n"
-                "% CBC returns generator and criterion fields. Tables have dim and storage fields.\n"
+                "% CBC returns generator and criterion; tables contain dim and storage.\n"
                 "% Table inputs must be unchanged results of sobol_table_init.\n"
                 "% Errors throw ricemath:qmc:<kind>, or return full C detail in err.\n"
                 f"% {COPYRIGHT}\n\n"
-                f"    if nargout > 1\n        [result, err] = ricemath_qmc_call('{name}', {arguments});\n"
-                f"    else\n        result = ricemath_qmc_call('{name}', {arguments});\n    end\nend\n"
+                "    if nargout > 1\n"
+                f"        [result, err] = ricemath_qmc_call('{name}', {arguments});\n"
+                "    else\n"
+                f"        result = ricemath_qmc_call('{name}', {arguments});\n    end\nend\n"
             )
             continue
         kind, args = params[-2].split()[0], [p.split() for p in params[:-2]]

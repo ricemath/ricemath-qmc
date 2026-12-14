@@ -3,7 +3,7 @@ function [result, err] = embedded_lattice_point_u64(i, m_max, generator)
 % Usage: [result, err] = ricemath.qmc.embedded_lattice_point_u64(i, m_max, generator)
 % Slice lengths and scratch buffers are automatic; out_len counts elements.
 % Output buffers are columns; single inputs select single precision.
-% CBC returns generator and criterion fields. Tables have dim and storage fields.
+% CBC returns generator and criterion; tables contain dim and storage.
 % Table inputs must be unchanged results of sobol_table_init.
 % Errors throw ricemath:qmc:<kind>, or return full C detail in err.
 % Copyright (c) 2026 Kevin J. Rice
