@@ -16,3 +16,4 @@ Go race tests remain running without further output or failures. No edits since 
 Go race tests still have no new output. Focused validation is complete and green; awaiting full gate completion without expanding task scope.
 Go race tests and one-shot benchmarks passed. Gate advanced to Go cross builds, followed by the preserved standalone module check.
 All Go cross builds passed. The gate is exercising the resolved archive-based standalone Go module check.
+Resolved standalone Go archive check passed, including build, vet, tests, and tidy. Gate now checks static and shared C examples.
