@@ -178,7 +178,8 @@ base: must be at least 2
 
 ### `radical_inverse`
 
-- **In plain words:** Gives the mirrored-digit number of an index in any base that you pick. Use it when you need one number of a quasi-random sequence in one base.
+**In plain words:** Gives the mirrored-digit number of an index in any base that you pick. Use it when you need one number of a quasi-random sequence in one base.
+
 - **Call:** `radical_inverse(n, base)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `radical_inverse_f32(n, base)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -206,7 +207,8 @@ base: must be at least 2
 
 ### `radical_inverse_exact`
 
-- **In plain words:** Gives the same mirrored-digit number as `radical_inverse`, but as an exact fraction. Use it when a rounding error is not allowed.
+**In plain words:** Gives the same mirrored-digit number as `radical_inverse`, but as an exact fraction. Use it when a rounding error is not allowed.
+
 - **Call:** `radical_inverse_exact(n, base)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -235,7 +237,8 @@ base: must be at least 2
 
 ### `van_der_corput`
 
-- **In plain words:** Gives the point of index `n` of the simplest quasi-random sequence, in one dimension. Use it to place sample points on a line from 0 to 1.
+**In plain words:** Gives the point of index `n` of the simplest quasi-random sequence, in one dimension. Use it to place sample points on a line from 0 to 1.
+
 - **Call:** `van_der_corput(n)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `van_der_corput_f32(n)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -261,7 +264,8 @@ base: must be at least 2
 
 ### `unit_from_u64`
 
-- **In plain words:** Turns a fixed-point whole number into a float below 1. Use it when you have the whole-number form of a point and need a float.
+**In plain words:** Turns a fixed-point whole number into a float below 1. Use it when you have the whole-number form of a point and need a float.
+
 - **Call:** `unit_from_u64(x)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `unit_from_u64_f32(x)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -287,7 +291,8 @@ base: must be at least 2
 
 ### `nth_prime`
 
-- **In plain words:** Tells you which prime number is at a given place in the list of primes. Use it to see which base a Halton number uses.
+**In plain words:** Tells you which prime number is at a given place in the list of primes. Use it to see which base a Halton number uses.
+
 - **Call:** `nth_prime(j)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -314,7 +319,8 @@ base: must be at least 2
 
 ### `halton_point`
 
-- **In plain words:** Fills one point of a Halton sequence. Use it when you need the next point in a space with many settings.
+**In plain words:** Fills one point of a Halton sequence. Use it when you need the next point in a space with many settings.
+
 - **Call:** `halton_point(n, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `halton_point_f32(n, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -345,7 +351,8 @@ base: must be at least 2
 
 ### `halton_points`
 
-- **In plain words:** Fills many Halton points at one time. Use it when you need a block of points in a row.
+**In plain words:** Fills many Halton points at one time. Use it when you need a block of points in a row.
+
 - **Call:** `halton_points(start, dim, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `halton_points_f32(start, dim, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -377,7 +384,8 @@ base: must be at least 2
 
 ### `hammersley_point`
 
-- **In plain words:** Fills one point of a Hammersley set, when you know the total count of points in advance. Use it when the count of points is fixed.
+**In plain words:** Fills one point of a Hammersley set, when you know the total count of points in advance. Use it when the count of points is fixed.
+
 - **Call:** `hammersley_point(i, n_points, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `hammersley_point_f32(i, n_points, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -409,7 +417,8 @@ base: must be at least 2
 
 ### `scrambled_radical_inverse`
 
-- **In plain words:** Gives a mirrored-digit number whose digits you scrambled with a seed. Use it when you need one scrambled number in a prime base.
+**In plain words:** Gives a mirrored-digit number whose digits you scrambled with a seed. Use it when you need one scrambled number in a prime base.
+
 - **Call:** `scrambled_radical_inverse(n, base, seed)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `scrambled_radical_inverse_f32(n, base, seed)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -438,7 +447,8 @@ base: must be at least 2
 
 ### `scrambled_halton_point`
 
-- **In plain words:** Fills one Halton point with scrambled digits. Use it when you want many different but equally good Halton sets, for example to measure the error of an estimate.
+**In plain words:** Fills one Halton point with scrambled digits. Use it when you want many different but equally good Halton sets, for example to measure the error of an estimate.
+
 - **Call:** `scrambled_halton_point(n, seed, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `scrambled_halton_point_f32(n, seed, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -470,7 +480,8 @@ base: must be at least 2
 
 ### `leaped_halton_point`
 
-- **In plain words:** Fills one Halton point, but it skips ahead by a fixed step. Use it when you want to share one sequence between several workers.
+**In plain words:** Fills one Halton point, but it skips ahead by a fixed step. Use it when you want to share one sequence between several workers.
+
 - **Call:** `leaped_halton_point(n, leap, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `leaped_halton_point_f32(n, leap, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -502,7 +513,8 @@ base: must be at least 2
 
 ### `permuted_radical_inverse`
 
-- **In plain words:** Gives the mirrored-digit number of an index in a prime base, after a full shuffle of the digits by a seed. Use it when a simple scramble is not enough.
+**In plain words:** Gives the mirrored-digit number of an index in a prime base, after a full shuffle of the digits by a seed. Use it when a simple scramble is not enough.
+
 - **Call:** `permuted_radical_inverse(n, base, seed)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `permuted_radical_inverse_f32(n, base, seed)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -531,7 +543,8 @@ base: must be at least 2
 
 ### `permuted_halton_point`
 
-- **In plain words:** Fills one Halton point where each number has its own full digit shuffle. Use it when you want a strongly scrambled Halton point.
+**In plain words:** Fills one Halton point where each number has its own full digit shuffle. Use it when you want a strongly scrambled Halton point.
+
 - **Call:** `permuted_halton_point(n, seed, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `permuted_halton_point_f32(n, seed, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -562,7 +575,8 @@ base: must be at least 2
 
 ### `sobol_point_u64`
 
-- **In plain words:** Fills one Sobol point as fixed-point whole numbers. Use it when you want bits and no rounding.
+**In plain words:** Fills one Sobol point as fixed-point whole numbers. Use it when you want bits and no rounding.
+
 - **Call:** `sobol_point_u64(n, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -593,7 +607,8 @@ base: must be at least 2
 
 ### `sobol_point`
 
-- **In plain words:** Fills one Sobol point as floats. Use it when you need quasi-random points in a space with up to 1000 settings.
+**In plain words:** Fills one Sobol point as floats. Use it when you need quasi-random points in a space with up to 1000 settings.
+
 - **Call:** `sobol_point(n, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `sobol_point_f32(n, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -624,7 +639,8 @@ base: must be at least 2
 
 ### `interlaced_sobol_point_u64`
 
-- **In plain words:** Fills one interlaced Sobol point as fixed-point whole numbers. Use it for higher-order integration rules.
+**In plain words:** Fills one interlaced Sobol point as fixed-point whole numbers. Use it for higher-order integration rules.
+
 - **Call:** `interlaced_sobol_point_u64(n, alpha, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -656,7 +672,8 @@ base: must be at least 2
 
 ### `interlaced_sobol_point`
 
-- **In plain words:** Fills one interlaced Sobol point as floats. Use it for higher-order integration rules.
+**In plain words:** Fills one interlaced Sobol point as floats. Use it for higher-order integration rules.
+
 - **Call:** `interlaced_sobol_point(n, alpha, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `interlaced_sobol_point_f32(n, alpha, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -688,7 +705,8 @@ base: must be at least 2
 
 ### `SobolTable::new`
 
-- **In plain words:** Makes a table of direction numbers that you keep and reuse. Use it when you make many Sobol points and want to save time.
+**In plain words:** Makes a table of direction numbers that you keep and reuse. Use it when you make many Sobol points and want to save time.
+
 - **Call:** `sobol_table_init(dim)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -718,7 +736,8 @@ base: must be at least 2
 
 ### `sobol_point_u64_with`
 
-- **In plain words:** Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it when you want bits and speed.
+**In plain words:** Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it when you want bits and speed.
+
 - **Call:** `sobol_point_u64_with(table, n, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -750,7 +769,8 @@ base: must be at least 2
 
 ### `sobol_point_with`
 
-- **In plain words:** Fills one Sobol point as floats, with a table that you made before. Use it when you make many points and want to save time.
+**In plain words:** Fills one Sobol point as floats, with a table that you made before. Use it when you make many points and want to save time.
+
 - **Call:** `sobol_point_with(table, n, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `sobol_point_with_f32(table, n, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -782,7 +802,8 @@ base: must be at least 2
 
 ### `sobol_points_with`
 
-- **In plain words:** Fills a block of Sobol points in a row, with a table that you made before. Use it when you need many points at one time.
+**In plain words:** Fills a block of Sobol points in a row, with a table that you made before. Use it when you need many points at one time.
+
 - **Call:** `sobol_points_with(table, start, count, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `sobol_points_with_f32(table, start, count, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -816,7 +837,8 @@ base: must be at least 2
 
 ### `lattice_point`
 
-- **In plain words:** Gives one point of a lattice rule. Use it when you have a list of whole numbers that fits your problem and a fixed count of points.
+**In plain words:** Gives one point of a lattice rule. Use it when you have a list of whole numbers that fits your problem and a fixed count of points.
+
 - **Call:** `lattice_point(n, n_points, generator, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `lattice_point_f32(n, n_points, generator, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -849,7 +871,8 @@ base: must be at least 2
 
 ### `korobov_generator`
 
-- **In plain words:** Makes a generating vector from one whole number. Use it when you want a lattice rule and you have no vector of your own.
+**In plain words:** Makes a generating vector from one whole number. Use it when you want a lattice rule and you have no vector of your own.
+
 - **Call:** `korobov_generator(a, n_points, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -880,7 +903,8 @@ base: must be at least 2
 
 ### `shifted_lattice_point`
 
-- **In plain words:** Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many different but equally good copies of a lattice rule.
+**In plain words:** Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many different but equally good copies of a lattice rule.
+
 - **Call:** `shifted_lattice_point(n, n_points, generator, shift, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `shifted_lattice_point_f32(n, n_points, generator, shift, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -914,7 +938,8 @@ base: must be at least 2
 
 ### `cbc_generator`
 
-- **In plain words:** Finds a good generating vector for a lattice rule, one number at a time. Use it when you need a lattice rule that fits your weights.
+**In plain words:** Finds a good generating vector for a lattice rule, one number at a time. Use it when you need a lattice rule that fits your weights.
+
 - **Call:** `cbc_generator(n_points, weights, out, work)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `cbc_generator_f32(n_points, weights, out, work)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -948,7 +973,8 @@ base: must be at least 2
 
 ### `lattice_criterion`
 
-- **In plain words:** Tells how good a generating vector is for a lattice rule. Use it to compare two vectors.
+**In plain words:** Tells how good a generating vector is for a lattice rule. Use it to compare two vectors.
+
 - **Call:** `lattice_criterion(n_points, generator, weights)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `lattice_criterion_f32(n_points, generator, weights)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -978,7 +1004,8 @@ base: must be at least 2
 
 ### `embedded_lattice_point`
 
-- **In plain words:** Fills one point of a lattice sequence that you can extend by doubling the count of points. Use it when you do not know the final count of points.
+**In plain words:** Fills one point of a lattice sequence that you can extend by doubling the count of points. Use it when you do not know the final count of points.
+
 - **Call:** `embedded_lattice_point(i, m_max, generator, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `embedded_lattice_point_f32(i, m_max, generator, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1011,7 +1038,8 @@ base: must be at least 2
 
 ### `embedded_lattice_point_u64`
 
-- **In plain words:** Fills one point of the extensible lattice sequence as whole numbers. Use it when you want the exact numerators.
+**In plain words:** Fills one point of the extensible lattice sequence as whole numbers. Use it when you want the exact numerators.
+
 - **Call:** `embedded_lattice_point_u64(i, m_max, generator, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -1044,7 +1072,8 @@ base: must be at least 2
 
 ### `mix64`
 
-- **In plain words:** Turns a whole number into a very different whole number. Use it to make a good key from a simple key such as 1, 2 or 3.
+**In plain words:** Turns a whole number into a very different whole number. Use it to make a good key from a simple key such as 1, 2 or 3.
+
 - **Call:** `mix64(x)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -1070,7 +1099,8 @@ base: must be at least 2
 
 ### `dimension_seed`
 
-- **In plain words:** Makes a separate key for each dimension from one main key. Use it so that each number of a point gets its own scramble.
+**In plain words:** Makes a separate key for each dimension from one main key. Use it so that each number of a point gets its own scramble.
+
 - **Call:** `dimension_seed(seed, j)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -1097,7 +1127,8 @@ base: must be at least 2
 
 ### `owen_scramble_u64`
 
-- **In plain words:** Scrambles a fixed-point number with Owen scrambling. Use it when you want a scrambled base 2 number in whole-number form.
+**In plain words:** Scrambles a fixed-point number with Owen scrambling. Use it when you want a scrambled base 2 number in whole-number form.
+
 - **Call:** `owen_scramble_u64(x, seed)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -1124,7 +1155,8 @@ base: must be at least 2
 
 ### `owen_van_der_corput`
 
-- **In plain words:** Gives the point of index `n` of the base 2 sequence, scrambled by the Owen method. Use it in one dimension when you want many even copies that differ.
+**In plain words:** Gives the point of index `n` of the base 2 sequence, scrambled by the Owen method. Use it in one dimension when you want many even copies that differ.
+
 - **Call:** `owen_van_der_corput(n, seed)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `owen_van_der_corput_f32(n, seed)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1151,7 +1183,8 @@ base: must be at least 2
 
 ### `owen_sobol_point`
 
-- **In plain words:** Fills one Sobol point with Owen scrambling. Use it when you want many different but equally good Sobol sets, for example to measure the error of an estimate.
+**In plain words:** Fills one Sobol point with Owen scrambling. Use it when you want many different but equally good Sobol sets, for example to measure the error of an estimate.
+
 - **Call:** `owen_sobol_point(n, seed, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `owen_sobol_point_f32(n, seed, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1183,7 +1216,8 @@ base: must be at least 2
 
 ### `digital_shift_sobol_point`
 
-- **In plain words:** Fills one Sobol point with a random digital shift. Use it to make many different but equally even Sobol sets.
+**In plain words:** Fills one Sobol point with a random digital shift. Use it to make many different but equally even Sobol sets.
+
 - **Call:** `digital_shift_sobol_point(n, seed, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `digital_shift_sobol_point_f32(n, seed, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1214,7 +1248,8 @@ base: must be at least 2
 
 ### `lms_sobol_point_u64`
 
-- **In plain words:** Fills one scrambled Sobol point as fixed-point whole numbers. Use it for a linear matrix scramble with exact bits.
+**In plain words:** Fills one scrambled Sobol point as fixed-point whole numbers. Use it for a linear matrix scramble with exact bits.
+
 - **Call:** `lms_sobol_point_u64(n, seed, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** None. This function has one form.
 - **Inputs:**
@@ -1245,7 +1280,8 @@ base: must be at least 2
 
 ### `lms_sobol_point`
 
-- **In plain words:** Fills one scrambled Sobol point as floats. Use it for a linear matrix scramble.
+**In plain words:** Fills one scrambled Sobol point as floats. Use it for a linear matrix scramble.
+
 - **Call:** `lms_sobol_point(n, seed, out)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `lms_sobol_point_f32(n, seed, out)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1276,7 +1312,8 @@ base: must be at least 2
 
 ### `l2_star_discrepancy_squared`
 
-- **In plain words:** Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of points. A smaller number is better.
+**In plain words:** Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of points. A smaller number is better.
+
 - **Call:** `l2_star_discrepancy_squared(points, dim)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `l2_star_discrepancy_squared_f32(points, dim)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1306,7 +1343,8 @@ base: must be at least 2
 
 ### `weighted_l2_star_discrepancy_squared`
 
-- **In plain words:** Tells how uneven a set of points is, with a weight for each dimension, from the corner at 0. Use it when some dimensions matter more than others.
+**In plain words:** Tells how uneven a set of points is, with a weight for each dimension, from the corner at 0. Use it when some dimensions matter more than others.
+
 - **Call:** `weighted_l2_star_discrepancy_squared(points, dim, weights)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `weighted_l2_star_discrepancy_squared_f32(points, dim, weights)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1337,7 +1375,8 @@ base: must be at least 2
 
 ### `centered_discrepancy_squared`
 
-- **In plain words:** Tells you how uneven a set of points is, with the centered measure. Use it when the corners of the unit cube must not count more than the middle.
+**In plain words:** Tells you how uneven a set of points is, with the centered measure. Use it when the corners of the unit cube must not count more than the middle.
+
 - **Call:** `centered_discrepancy_squared(points, dim)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `centered_discrepancy_squared_f32(points, dim)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1367,7 +1406,8 @@ base: must be at least 2
 
 ### `weighted_centered_discrepancy_squared`
 
-- **In plain words:** Tells how uneven a set of points is, with a weight for each dimension, from the centre of the cube. Use it when some dimensions matter more than others.
+**In plain words:** Tells how uneven a set of points is, with a weight for each dimension, from the centre of the cube. Use it when some dimensions matter more than others.
+
 - **Call:** `weighted_centered_discrepancy_squared(points, dim, weights)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `weighted_centered_discrepancy_squared_f32(points, dim, weights)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1398,7 +1438,8 @@ base: must be at least 2
 
 ### `symmetric_discrepancy_squared`
 
-- **In plain words:** Tells how uneven a set of points is, when the cube is treated as symmetric. Use it as a second opinion next to the other discrepancies.
+**In plain words:** Tells how uneven a set of points is, when the cube is treated as symmetric. Use it as a second opinion next to the other discrepancies.
+
 - **Call:** `symmetric_discrepancy_squared(points, dim)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `symmetric_discrepancy_squared_f32(points, dim)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1428,7 +1469,8 @@ base: must be at least 2
 
 ### `unanchored_discrepancy_squared`
 
-- **In plain words:** Tells how uneven a set of points is, with boxes that need not touch a corner. Use it as a second opinion next to the other discrepancies.
+**In plain words:** Tells how uneven a set of points is, with boxes that need not touch a corner. Use it as a second opinion next to the other discrepancies.
+
 - **Call:** `unanchored_discrepancy_squared(points, dim)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `unanchored_discrepancy_squared_f32(points, dim)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1458,7 +1500,8 @@ base: must be at least 2
 
 ### `wrap_around_discrepancy_squared`
 
-- **In plain words:** Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps around. Use it for sets that repeat, such as lattice rules.
+**In plain words:** Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps around. Use it for sets that repeat, such as lattice rules.
+
 - **Call:** `wrap_around_discrepancy_squared(points, dim)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `wrap_around_discrepancy_squared_f32(points, dim)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1488,7 +1531,8 @@ base: must be at least 2
 
 ### `mixture_discrepancy_squared`
 
-- **In plain words:** Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views. Use it when you want one number that is fair to both.
+**In plain words:** Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views. Use it when you want one number that is fair to both.
+
 - **Call:** `mixture_discrepancy_squared(points, dim)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `mixture_discrepancy_squared_f32(points, dim)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1518,7 +1562,8 @@ base: must be at least 2
 
 ### `star_discrepancy_1d`
 
-- **In plain words:** Gives the star discrepancy of points on a line. This is the discrepancy itself, not its square. Use it for a quick check of one-dimensional points.
+**In plain words:** Gives the star discrepancy of points on a line. This is the discrepancy itself, not its square. Use it for a quick check of one-dimensional points.
+
 - **Call:** `star_discrepancy_1d(points, work)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `star_discrepancy_1d_f32(points, work)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
@@ -1547,7 +1592,8 @@ base: must be at least 2
 
 ### `star_discrepancy_2d`
 
-- **In plain words:** Gives the star discrepancy of points on a plane. This is the discrepancy itself, not its square. Use it for a check of two-dimensional points.
+**In plain words:** Gives the star discrepancy of points on a plane. This is the discrepancy itself, not its square. Use it for a check of two-dimensional points.
+
 - **Call:** `star_discrepancy_2d(points, work)` (module `Math::RiceMath::Qmc`)
 - **Single precision:** `star_discrepancy_2d_f32(points, work)`. It computes in single precision and returns a Perl number that holds that value.
 - **Inputs:**
