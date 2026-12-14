@@ -2,15 +2,15 @@
 //! The tests read the files as text and use no network.
 use std::fs;
 
-fn root(path: &str) -> String {
+fn root(path: &str) -> Result<String, String> {
     let full = format!("{}/../{}", env!("CARGO_MANIFEST_DIR"), path);
-    fs::read_to_string(&full).unwrap_or_else(|e| panic!("{full}: {e}"))
+    fs::read_to_string(&full).map_err(|e| format!("{full}: {e}"))
 }
 
 /// Returns the part of the workflow text that is the `release` job.
-fn release_job(text: &str) -> &str {
-    let start = text.find("\n  release:\n").expect("release job");
-    &text[start..]
+fn release_job(text: &str) -> Result<&str, String> {
+    let start = text.find("\n  release:\n").ok_or("no release job")?;
+    Ok(&text[start..])
 }
 
 fn check_workflow(text: &str) -> Result<(), String> {
@@ -29,7 +29,7 @@ fn check_workflow(text: &str) -> Result<(), String> {
         .lines()
         .filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:"))
     {
-        let spec = line.split("uses:").nth(1).unwrap().trim();
+        let spec = line.split("uses:").nth(1).ok_or("no uses")?.trim();
         let (_, rest) = spec.split_once('@').ok_or(format!("no pin: {line}"))?;
         let sha = rest.split_whitespace().next().unwrap_or("");
         if sha.len() != 40 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
@@ -47,7 +47,7 @@ fn check_workflow(text: &str) -> Result<(), String> {
             return Err(format!("missing target {target}"));
         }
     }
-    let job = release_job(text);
+    let job = release_job(text)?;
     let cond = job
         .lines()
         .find(|l| l.trim_start().starts_with("if:"))
@@ -65,38 +65,43 @@ fn check_workflow(text: &str) -> Result<(), String> {
 }
 
 #[test]
-fn workflow_passes_on_head() {
-    check_workflow(&root(".github/workflows/c-release.yml")).unwrap();
+fn workflow_passes_on_head() -> Result<(), String> {
+    check_workflow(&root(".github/workflows/c-release.yml")?)
 }
 
 #[test]
-fn workflow_fails_if_dispatch_can_release() {
-    let text = root(".github/workflows/c-release.yml").replace(
+fn workflow_fails_if_dispatch_can_release() -> Result<(), String> {
+    let text = root(".github/workflows/c-release.yml")?.replace(
         "github.event_name == 'push' && ",
         "github.event_name == 'workflow_dispatch' || ",
     );
     assert!(check_workflow(&text).is_err());
+    Ok(())
 }
 
 #[test]
-fn workflow_fails_if_pin_removed() {
-    let text = root(".github/workflows/c-release.yml").replacen(
+fn workflow_fails_if_pin_removed() -> Result<(), String> {
+    let text = root(".github/workflows/c-release.yml")?.replacen(
         "@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "@v7",
         1,
     );
     assert!(check_workflow(&text).is_err());
+    Ok(())
 }
 
 #[test]
-fn docs_have_prebuilt_archives() {
-    let doc = root("docs/c-api.md");
+fn docs_have_prebuilt_archives() -> Result<(), String> {
+    let doc = root("docs/c-api.md")?;
     for want in [
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-qmc/releases",
         "ricemath-qmc-capi-<version>-<target>",
         "sha256sum -c SHA256SUMS.txt",
     ] {
-        assert!(doc.contains(want), "missing {want}");
+        if !doc.contains(want) {
+            return Err(format!("missing {want}"));
+        }
     }
+    Ok(())
 }
