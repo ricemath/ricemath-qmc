@@ -162,6 +162,8 @@ fn batch_report<T: Float>(name: &str, batch: Batch<T>) -> common::Report {
 }
 
 fn replay_batches(l: &mut Lines) {
+    l.points("halton_points", halton_points_case, halton_points_case);
+    l.points("hammersley_point", hammersley_case, hammersley_case);
     // Batch lanes use the independent scalar reference rows.
     let batches: [(&str, Batch<f64>, Batch<f32>); 4] = [
         (
@@ -193,9 +195,6 @@ fn replay_batches(l: &mut Lines) {
 
 fn replay_all() -> Lines {
     let mut l = Lines::default();
-    // batch
-    l.points("halton_points", halton_points_case, halton_points_case);
-    l.points("hammersley_point", hammersley_case, hammersley_case);
     replay_batches(&mut l);
     // discrepancy
     l.discrepancy(

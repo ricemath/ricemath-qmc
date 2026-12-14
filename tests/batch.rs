@@ -157,6 +157,22 @@ fn batch_checks<T: Float>() {
                 }
             }
         }
+        // Mixed shapes and values catch lane swaps, repeated lanes and stale chunk tails.
+        let inputs: Vec<_> = sets
+            .values()
+            .cycle()
+            .take(200)
+            .map(|(p, _)| p.as_slice())
+            .collect();
+        let dims: Vec<_> = sets.values().cycle().take(200).map(|(_, d)| *d).collect();
+        let mut out = vec![Ok(T::ZERO); 200];
+        batch(&inputs, &dims, &mut out).unwrap();
+        for ((p, d), actual) in inputs.iter().zip(dims).zip(out) {
+            assert_eq!(
+                actual.map(|v| v.to_f64().to_bits()),
+                scalar(p, d).map(|v| v.to_f64().to_bits())
+            );
+        }
         batch_errors(scalar, batch);
     }
 }
@@ -193,7 +209,13 @@ fn batch_errors<T: Float>(scalar: Scalar<T>, batch: Batch<T>) {
             (count + 1, count, "dims"),
             (count, count + 1, "out"),
             (count + 1, count + 1, "dims"),
+            (count.saturating_sub(1), count, "dims"),
+            (count, count.saturating_sub(1), "out"),
         ] {
+            let got = if field == "dims" { dims_len } else { out_len };
+            if got == count {
+                continue;
+            }
             let mut out = vec![Ok(T::HALF); out_len];
             let original = out.clone();
             assert_eq!(
@@ -201,7 +223,7 @@ fn batch_errors<T: Float>(scalar: Scalar<T>, batch: Batch<T>) {
                 Err(ricemath_qmc::BatchError::LengthMismatch {
                     name: field,
                     expected: count,
-                    got: count + 1
+                    got
                 })
             );
             assert_eq!(out, original);
