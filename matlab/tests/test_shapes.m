@@ -2,7 +2,6 @@ function test_shapes()
     % TEST_SHAPES Verify slice and buffer bindings against native Rust bits.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!test
 %! % Given an unbound buffer function, when called, then it returns a column.
 %! assert(size(ricemath.qmc.halton_point(5, 3)), [3, 1]);
@@ -14,7 +13,6 @@ end
 %! catch err
 %!     assert(err.identifier, 'ricemath:qmc:length_mismatch');
 %! end
-
 %!test
 %! % Given these valid inputs, when every new wrapper runs in either precision,
 %! % then its bits equal one direct native Rust run of the corresponding core
@@ -117,17 +115,14 @@ end
 %! % Given an invalid length, when error output is requested, then all C detail survives.
 %! [value, err] = ricemath.qmc.shifted_lattice_point(1, 8, uint64([1, 3]), 0.5);
 %! assert(isempty(value));
-%! assert(err.code, int32(1282));
-%! assert(err.set, uint32(3));
-%! assert(err.expected, uint64(2));
-%! assert(err.found, uint64(1));
+%! assert(err.code, int32(1282)); assert(err.set, uint32(3));
+%! assert(err.expected, uint64(2)); assert(err.found, uint64(1));
 %! assert(err.field, 'shift');
 %! assert(all(isfield(err, {'index', 'expected_value', 'found_value', 'reason'})));
 %! [value, err] = ricemath.qmc.radical_inverse(1, 1);
 %! assert(isempty(value) && err.code ~= 0);
 %! [value, err] = ricemath.qmc.halton_point(5, 3);
-%! assert(err.code, int32(0));
-%! assert(size(value), [3, 1]);
+%! assert(err.code == 0 && isequal(size(value), [3, 1]));
 %!test
 %! % Given allowed empty buffers, when called, then their column shape is retained.
 %! assert(size(ricemath.qmc.korobov_generator(3, 8, 0)), [0, 1]);
@@ -158,5 +153,4 @@ end
 %!test
 %! % Given the complete ABI, when skipped adapters are listed, then stdout is empty.
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
-%! assert(status, 0);
-%! assert(isempty(skipped));
+%! assert(status == 0 && isempty(skipped));
