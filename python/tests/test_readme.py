@@ -24,10 +24,11 @@ def _blocks() -> list[tuple[str, str | None]]:
 
 
 def _run(code: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
+    return subprocess.run(  # noqa: S603
         [sys.executable, "-B", "-c", code],
         cwd=PYTHON_DIR,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
         timeout=30,
         check=False,
