@@ -88,9 +88,10 @@ def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[l
     )
     return inputs, adapter
 
-def wrapper(name: str, inputs: str, array: bool = False) -> str:
+def wrapper(name: str, inputs: str, *, array: bool = False) -> str:
     """Render a wrapper with throwing and full-detail return forms."""
-    shape = "Buffers return columns; slice lengths and scratch are automatic." if array else "Inputs broadcast; output has the broadcast shape."
+    shape = ("Buffers return columns; slice lengths and scratch are automatic." if array else
+             "Inputs broadcast; output has the broadcast shape.")
     return (f"function [result, err] = {name}({inputs})\n"
             f"% {name.upper()} Call the C library; single inputs select single precision.\n"
             f"% Usage: [result, err] = ricemath.qmc.{name}({inputs})\n"
