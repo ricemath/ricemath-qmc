@@ -26,24 +26,12 @@ def _blocks() -> list[tuple[str, str | None]]:
     return found
 
 
-class _Child(subprocess.Popen):
-    """A child interpreter that runs the fixed argument list of the test."""
-
-
 def _run(code: str) -> subprocess.CompletedProcess[str]:
-    with _Child(
-        [sys.executable, "-B", "-c", code],
-        cwd=PYTHON_DIR,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    ) as child:
-        stdout, stderr = child.communicate(timeout=30)
-    return subprocess.CompletedProcess(child.args, child.returncode, stdout, stderr)
+    argv = [sys.executable, "-B", "-c", code]
+    return subprocess.run(argv, cwd=PYTHON_DIR, capture_output=True, text=True, timeout=30, check=False)
 
 
 def test_readme_examples_print_the_readme_output() -> None:
-    """Each python block runs, and its output is the text block after it."""
     blocks = _blocks()
     assert len(blocks) > 40
     compared = 0
@@ -57,7 +45,6 @@ def test_readme_examples_print_the_readme_output() -> None:
 
 
 def test_readme_sections_are_in_order() -> None:
-    """The title is the first line and the sections have the given order."""
     assert README.splitlines()[0] == "# pyrmathqmc"
     assert re.findall(r"^## (.+)$", README, re.MULTILINE) == [
         "Install",
@@ -74,7 +61,6 @@ def test_readme_sections_are_in_order() -> None:
 
 
 def test_every_public_function_has_a_full_section() -> None:
-    """Each public function of the type stub has its section with all parts."""
     stub = (PYTHON_DIR / "pyrmathqmc" / "_native_pyo3.pyi").read_text(encoding="utf-8")
     names = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
     assert len(names) >= 44
@@ -88,7 +74,6 @@ def test_every_public_function_has_a_full_section() -> None:
 
 
 def test_pyproject_names_the_readme_and_the_urls() -> None:
-    """The package page is README.md and the project urls are present."""
     text = (PYTHON_DIR / "pyproject.toml").read_text(encoding="utf-8")
     project = tomllib.loads(text)["project"]
     assert project["readme"] == "README.md"
@@ -97,7 +82,6 @@ def test_pyproject_names_the_readme_and_the_urls() -> None:
 
 
 def test_readme_links_are_absolute() -> None:
-    """PyPI does not resolve relative links."""
     targets = re.findall(r"\]\(([^)]*)\)", README)
     targets += re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     targets += re.findall(r"(?:href|src)=\"([^\"]*)\"", README)
@@ -107,7 +91,6 @@ def test_readme_links_are_absolute() -> None:
 
 
 def test_readme_has_the_languages_line_and_the_footer() -> None:
-    """The page check of the repository turns on with the user-page line."""
     rust = "https://github.com/ricemath/ricemath-qmc/blob/main/README.md"
     assert f"**Languages:** [Rust]({rust})" in README
     assert "**[justanyone.com](https://justanyone.com)**" in README
@@ -116,6 +99,5 @@ def test_readme_has_the_languages_line_and_the_footer() -> None:
 
 
 def test_readme_has_no_repository_work_text() -> None:
-    """The page is for users of the package."""
     # Case matters: the class name UnknownError holds the letters of "owner".
     assert re.search(r"factory-progress|dev-0|owner|path/to/", README) is None
