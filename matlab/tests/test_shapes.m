@@ -15,9 +15,8 @@ end
 %!     assert(err.identifier, 'ricemath:qmc:length_mismatch');
 %! end
 %!test
-%! % Given these valid inputs, when every new wrapper runs in either precision,
-%! % then its bits equal one direct native Rust run of the corresponding core
-%! % function (rustc, crate 0.1.1); the rows below were emitted by that run.
+%! % Given valid inputs, when wrappers run, then bits equal one native Rust core run
+%! % (rustc, crate 0.1.1); the rows below were emitted by that run.
 %! table = ricemath.qmc.sobol_table_init(3);
 %! p = [0.25,0.5,0.75,0.125];
 %! rows = {
