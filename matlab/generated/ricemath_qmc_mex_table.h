@@ -70,7 +70,7 @@ static const Binding bindings[] = {
 static int32_t array_halton_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[1], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -82,8 +82,8 @@ static int32_t array_halton_point(const mxArray *const *args, int single,
 static int32_t array_scrambled_halton_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
-    const uint64_t seed = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
+    const uint64_t seed = scalar_integer(args[1], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -95,8 +95,8 @@ static int32_t array_scrambled_halton_point(const mxArray *const *args, int sing
 static int32_t array_leaped_halton_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
-    const uint64_t leap = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
+    const uint64_t leap = scalar_integer(args[1], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -108,8 +108,8 @@ static int32_t array_leaped_halton_point(const mxArray *const *args, int single,
 static int32_t array_permuted_halton_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
-    const uint64_t seed = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
+    const uint64_t seed = scalar_integer(args[1], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -121,8 +121,8 @@ static int32_t array_permuted_halton_point(const mxArray *const *args, int singl
 static int32_t array_owen_sobol_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
-    const uint64_t seed = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
+    const uint64_t seed = scalar_integer(args[1], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -134,8 +134,8 @@ static int32_t array_owen_sobol_point(const mxArray *const *args, int single,
 static int32_t array_digital_shift_sobol_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
-    const uint64_t seed = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
+    const uint64_t seed = scalar_integer(args[1], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -147,8 +147,8 @@ static int32_t array_digital_shift_sobol_point(const mxArray *const *args, int s
 static int32_t array_lms_sobol_point_u64(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
-    const uint64_t seed = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
+    const uint64_t seed = scalar_integer(args[1], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, mxUINT64_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -160,8 +160,8 @@ static int32_t array_lms_sobol_point_u64(const mxArray *const *args, int single,
 static int32_t array_lms_sobol_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
-    const uint64_t seed = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
+    const uint64_t seed = scalar_integer(args[1], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -173,8 +173,8 @@ static int32_t array_lms_sobol_point(const mxArray *const *args, int single,
 static int32_t array_hammersley_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t i = (uint64_t)scalar_integer(args[0], UINT64_MAX);
-    const uint64_t n_points = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t i = scalar_integer(args[0], UINT64_MAX);
+    const uint64_t n_points = scalar_integer(args[1], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -186,7 +186,7 @@ static int32_t array_hammersley_point(const mxArray *const *args, int single,
 static int32_t array_halton_points(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t start = (uint64_t)scalar_integer(args[0], UINT64_MAX);
+    const uint64_t start = scalar_integer(args[0], UINT64_MAX);
     const size_t dim = (size_t)scalar_integer(args[1], SIZE_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
@@ -199,8 +199,8 @@ static int32_t array_halton_points(const mxArray *const *args, int single,
 static int32_t array_korobov_generator(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t a = (uint64_t)scalar_integer(args[0], UINT64_MAX);
-    const uint64_t n_points = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t a = scalar_integer(args[0], UINT64_MAX);
+    const uint64_t n_points = scalar_integer(args[1], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, mxUINT64_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -212,13 +212,13 @@ static int32_t array_korobov_generator(const mxArray *const *args, int single,
 static int32_t array_lattice_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
-    const uint64_t n_points = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
+    const uint64_t n_points = scalar_integer(args[1], UINT64_MAX);
     void *generator = vector_data(args[2], mxUINT64_CLASS);
-    const size_t out_len = (size_t)mxGetNumberOfElements(args[2]);
+    const size_t out_len = mxGetNumberOfElements(args[2]);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_lattice_point_f32(n, n_points, generator, (size_t)mxGetNumberOfElements(args[2]), out, out_len, detail) : rm_qmc_lattice_point(n, n_points, generator, (size_t)mxGetNumberOfElements(args[2]), out, out_len, detail);
+    const int32_t status = single ? rm_qmc_lattice_point_f32(n, n_points, generator, mxGetNumberOfElements(args[2]), out, out_len, detail) : rm_qmc_lattice_point(n, n_points, generator, mxGetNumberOfElements(args[2]), out, out_len, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (out_len) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(generator);
@@ -227,14 +227,14 @@ static int32_t array_lattice_point(const mxArray *const *args, int single,
 static int32_t array_shifted_lattice_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
-    const uint64_t n_points = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
+    const uint64_t n_points = scalar_integer(args[1], UINT64_MAX);
     void *generator = vector_data(args[2], mxUINT64_CLASS);
     void *shift = vector_data(args[3], single ? mxSINGLE_CLASS : mxDOUBLE_CLASS);
-    const size_t out_len = (size_t)mxGetNumberOfElements(args[2]);
+    const size_t out_len = mxGetNumberOfElements(args[2]);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_shifted_lattice_point_f32(n, n_points, generator, (size_t)mxGetNumberOfElements(args[2]), shift, (size_t)mxGetNumberOfElements(args[3]), out, out_len, detail) : rm_qmc_shifted_lattice_point(n, n_points, generator, (size_t)mxGetNumberOfElements(args[2]), shift, (size_t)mxGetNumberOfElements(args[3]), out, out_len, detail);
+    const int32_t status = single ? rm_qmc_shifted_lattice_point_f32(n, n_points, generator, mxGetNumberOfElements(args[2]), shift, mxGetNumberOfElements(args[3]), out, out_len, detail) : rm_qmc_shifted_lattice_point(n, n_points, generator, mxGetNumberOfElements(args[2]), shift, mxGetNumberOfElements(args[3]), out, out_len, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (out_len) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(generator);
@@ -244,14 +244,14 @@ static int32_t array_shifted_lattice_point(const mxArray *const *args, int singl
 static int32_t array_cbc_generator(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n_points = (uint64_t)scalar_integer(args[0], UINT64_MAX);
+    const uint64_t n_points = scalar_integer(args[0], UINT64_MAX);
     void *weights = vector_data(args[1], single ? mxSINGLE_CLASS : mxDOUBLE_CLASS);
     void *work = mxCalloc(nonzero(n_points), single ? sizeof(float) : sizeof(double));
     void *criterion = mxCalloc(nonzero(1), single ? sizeof(float) : sizeof(double));
-    const size_t out_len = (size_t)mxGetNumberOfElements(args[1]);
+    const size_t out_len = mxGetNumberOfElements(args[1]);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, mxUINT64_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_cbc_generator_f32(n_points, weights, (size_t)mxGetNumberOfElements(args[1]), out, out_len, work, n_points, criterion, detail) : rm_qmc_cbc_generator(n_points, weights, (size_t)mxGetNumberOfElements(args[1]), out, out_len, work, n_points, criterion, detail);
+    const int32_t status = single ? rm_qmc_cbc_generator_f32(n_points, weights, mxGetNumberOfElements(args[1]), out, out_len, work, n_points, criterion, detail) : rm_qmc_cbc_generator(n_points, weights, mxGetNumberOfElements(args[1]), out, out_len, work, n_points, criterion, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (out_len) * mxGetElementSize(*result)); }
     *result = cbc_result(*result, criterion, single);
     mxFree(out);
@@ -263,12 +263,12 @@ static int32_t array_cbc_generator(const mxArray *const *args, int single,
 static int32_t array_lattice_criterion(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n_points = (uint64_t)scalar_integer(args[0], UINT64_MAX);
+    const uint64_t n_points = scalar_integer(args[0], UINT64_MAX);
     void *generator = vector_data(args[1], mxUINT64_CLASS);
     void *weights = vector_data(args[2], single ? mxSINGLE_CLASS : mxDOUBLE_CLASS);
     *result = mxCreateNumericMatrix((mwSize)(1), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(1), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_lattice_criterion_f32(n_points, generator, (size_t)mxGetNumberOfElements(args[1]), weights, (size_t)mxGetNumberOfElements(args[2]), out, detail) : rm_qmc_lattice_criterion(n_points, generator, (size_t)mxGetNumberOfElements(args[1]), weights, (size_t)mxGetNumberOfElements(args[2]), out, detail);
+    const int32_t status = single ? rm_qmc_lattice_criterion_f32(n_points, generator, mxGetNumberOfElements(args[1]), weights, mxGetNumberOfElements(args[2]), out, detail) : rm_qmc_lattice_criterion(n_points, generator, mxGetNumberOfElements(args[1]), weights, mxGetNumberOfElements(args[2]), out, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (1) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(generator);
@@ -278,13 +278,13 @@ static int32_t array_lattice_criterion(const mxArray *const *args, int single,
 static int32_t array_embedded_lattice_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t i = (uint64_t)scalar_integer(args[0], UINT64_MAX);
+    const uint64_t i = scalar_integer(args[0], UINT64_MAX);
     const uint32_t m_max = (uint32_t)scalar_integer(args[1], UINT32_MAX);
     void *generator = vector_data(args[2], mxUINT64_CLASS);
-    const size_t out_len = (size_t)mxGetNumberOfElements(args[2]);
+    const size_t out_len = mxGetNumberOfElements(args[2]);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_embedded_lattice_point_f32(i, m_max, generator, (size_t)mxGetNumberOfElements(args[2]), out, out_len, detail) : rm_qmc_embedded_lattice_point(i, m_max, generator, (size_t)mxGetNumberOfElements(args[2]), out, out_len, detail);
+    const int32_t status = single ? rm_qmc_embedded_lattice_point_f32(i, m_max, generator, mxGetNumberOfElements(args[2]), out, out_len, detail) : rm_qmc_embedded_lattice_point(i, m_max, generator, mxGetNumberOfElements(args[2]), out, out_len, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (out_len) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(generator);
@@ -293,13 +293,13 @@ static int32_t array_embedded_lattice_point(const mxArray *const *args, int sing
 static int32_t array_embedded_lattice_point_u64(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t i = (uint64_t)scalar_integer(args[0], UINT64_MAX);
+    const uint64_t i = scalar_integer(args[0], UINT64_MAX);
     const uint32_t m_max = (uint32_t)scalar_integer(args[1], UINT32_MAX);
     void *generator = vector_data(args[2], mxUINT64_CLASS);
-    const size_t out_len = (size_t)mxGetNumberOfElements(args[2]);
+    const size_t out_len = mxGetNumberOfElements(args[2]);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, mxUINT64_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
-    const int32_t status = rm_qmc_embedded_lattice_point_u64(i, m_max, generator, (size_t)mxGetNumberOfElements(args[2]), out, out_len, detail);
+    const int32_t status = rm_qmc_embedded_lattice_point_u64(i, m_max, generator, mxGetNumberOfElements(args[2]), out, out_len, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (out_len) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(generator);
@@ -308,7 +308,7 @@ static int32_t array_embedded_lattice_point_u64(const mxArray *const *args, int 
 static int32_t array_sobol_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[1], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -320,7 +320,7 @@ static int32_t array_sobol_point(const mxArray *const *args, int single,
 static int32_t array_sobol_point_u64(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[1], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, mxUINT64_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -332,7 +332,7 @@ static int32_t array_sobol_point_u64(const mxArray *const *args, int single,
 static int32_t array_interlaced_sobol_point_u64(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
     const uint32_t alpha = (uint32_t)scalar_integer(args[1], UINT32_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, mxUINT64_CLASS, mxREAL);
@@ -345,7 +345,7 @@ static int32_t array_interlaced_sobol_point_u64(const mxArray *const *args, int 
 static int32_t array_interlaced_sobol_point(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
-    const uint64_t n = (uint64_t)scalar_integer(args[0], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[0], UINT64_MAX);
     const uint32_t alpha = (uint32_t)scalar_integer(args[1], UINT32_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
@@ -372,7 +372,7 @@ static int32_t array_sobol_point_u64_with(const mxArray *const *args, int single
     (void)single;
     rm_qmc_sobol_table table;
     read_table(args[0], &table);
-    const uint64_t n = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[1], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, mxUINT64_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -386,7 +386,7 @@ static int32_t array_sobol_point_with(const mxArray *const *args, int single,
     (void)single;
     rm_qmc_sobol_table table;
     read_table(args[0], &table);
-    const uint64_t n = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t n = scalar_integer(args[1], UINT64_MAX);
     const size_t out_len = (size_t)scalar_integer(args[2], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(out_len), mxGetElementSize(*result));
@@ -400,7 +400,7 @@ static int32_t array_sobol_points_with(const mxArray *const *args, int single,
     (void)single;
     rm_qmc_sobol_table table;
     read_table(args[0], &table);
-    const uint64_t start = (uint64_t)scalar_integer(args[1], UINT64_MAX);
+    const uint64_t start = scalar_integer(args[1], UINT64_MAX);
     const size_t count = (size_t)scalar_integer(args[2], SIZE_MAX);
     const size_t out_len = (size_t)scalar_integer(args[3], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(out_len), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
@@ -417,7 +417,7 @@ static int32_t array_l2_star_discrepancy_squared(const mxArray *const *args, int
     const size_t dim = (size_t)scalar_integer(args[1], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(1), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(1), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_l2_star_discrepancy_squared_f32(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_l2_star_discrepancy_squared(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail);
+    const int32_t status = single ? rm_qmc_l2_star_discrepancy_squared_f32(points, mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_l2_star_discrepancy_squared(points, mxGetNumberOfElements(args[0]), dim, out, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (1) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(points);
@@ -430,7 +430,7 @@ static int32_t array_centered_discrepancy_squared(const mxArray *const *args, in
     const size_t dim = (size_t)scalar_integer(args[1], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(1), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(1), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_centered_discrepancy_squared_f32(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_centered_discrepancy_squared(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail);
+    const int32_t status = single ? rm_qmc_centered_discrepancy_squared_f32(points, mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_centered_discrepancy_squared(points, mxGetNumberOfElements(args[0]), dim, out, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (1) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(points);
@@ -443,7 +443,7 @@ static int32_t array_wrap_around_discrepancy_squared(const mxArray *const *args,
     const size_t dim = (size_t)scalar_integer(args[1], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(1), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(1), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_wrap_around_discrepancy_squared_f32(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_wrap_around_discrepancy_squared(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail);
+    const int32_t status = single ? rm_qmc_wrap_around_discrepancy_squared_f32(points, mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_wrap_around_discrepancy_squared(points, mxGetNumberOfElements(args[0]), dim, out, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (1) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(points);
@@ -456,7 +456,7 @@ static int32_t array_mixture_discrepancy_squared(const mxArray *const *args, int
     const size_t dim = (size_t)scalar_integer(args[1], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(1), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(1), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_mixture_discrepancy_squared_f32(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_mixture_discrepancy_squared(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail);
+    const int32_t status = single ? rm_qmc_mixture_discrepancy_squared_f32(points, mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_mixture_discrepancy_squared(points, mxGetNumberOfElements(args[0]), dim, out, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (1) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(points);
@@ -469,7 +469,7 @@ static int32_t array_symmetric_discrepancy_squared(const mxArray *const *args, i
     const size_t dim = (size_t)scalar_integer(args[1], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(1), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(1), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_symmetric_discrepancy_squared_f32(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_symmetric_discrepancy_squared(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail);
+    const int32_t status = single ? rm_qmc_symmetric_discrepancy_squared_f32(points, mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_symmetric_discrepancy_squared(points, mxGetNumberOfElements(args[0]), dim, out, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (1) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(points);
@@ -482,7 +482,7 @@ static int32_t array_unanchored_discrepancy_squared(const mxArray *const *args, 
     const size_t dim = (size_t)scalar_integer(args[1], SIZE_MAX);
     *result = mxCreateNumericMatrix((mwSize)(1), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(1), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_unanchored_discrepancy_squared_f32(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_unanchored_discrepancy_squared(points, (size_t)mxGetNumberOfElements(args[0]), dim, out, detail);
+    const int32_t status = single ? rm_qmc_unanchored_discrepancy_squared_f32(points, mxGetNumberOfElements(args[0]), dim, out, detail) : rm_qmc_unanchored_discrepancy_squared(points, mxGetNumberOfElements(args[0]), dim, out, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (1) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(points);
@@ -496,7 +496,7 @@ static int32_t array_weighted_l2_star_discrepancy_squared(const mxArray *const *
     void *weights = vector_data(args[2], single ? mxSINGLE_CLASS : mxDOUBLE_CLASS);
     *result = mxCreateNumericMatrix((mwSize)(1), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(1), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_weighted_l2_star_discrepancy_squared_f32(points, (size_t)mxGetNumberOfElements(args[0]), dim, weights, (size_t)mxGetNumberOfElements(args[2]), out, detail) : rm_qmc_weighted_l2_star_discrepancy_squared(points, (size_t)mxGetNumberOfElements(args[0]), dim, weights, (size_t)mxGetNumberOfElements(args[2]), out, detail);
+    const int32_t status = single ? rm_qmc_weighted_l2_star_discrepancy_squared_f32(points, mxGetNumberOfElements(args[0]), dim, weights, mxGetNumberOfElements(args[2]), out, detail) : rm_qmc_weighted_l2_star_discrepancy_squared(points, mxGetNumberOfElements(args[0]), dim, weights, mxGetNumberOfElements(args[2]), out, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (1) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(points);
@@ -511,7 +511,7 @@ static int32_t array_weighted_centered_discrepancy_squared(const mxArray *const 
     void *weights = vector_data(args[2], single ? mxSINGLE_CLASS : mxDOUBLE_CLASS);
     *result = mxCreateNumericMatrix((mwSize)(1), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(1), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_weighted_centered_discrepancy_squared_f32(points, (size_t)mxGetNumberOfElements(args[0]), dim, weights, (size_t)mxGetNumberOfElements(args[2]), out, detail) : rm_qmc_weighted_centered_discrepancy_squared(points, (size_t)mxGetNumberOfElements(args[0]), dim, weights, (size_t)mxGetNumberOfElements(args[2]), out, detail);
+    const int32_t status = single ? rm_qmc_weighted_centered_discrepancy_squared_f32(points, mxGetNumberOfElements(args[0]), dim, weights, mxGetNumberOfElements(args[2]), out, detail) : rm_qmc_weighted_centered_discrepancy_squared(points, mxGetNumberOfElements(args[0]), dim, weights, mxGetNumberOfElements(args[2]), out, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (1) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(points);
@@ -522,10 +522,10 @@ static int32_t array_star_discrepancy_1d(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
     void *points = vector_data(args[0], single ? mxSINGLE_CLASS : mxDOUBLE_CLASS);
-    void *work = mxCalloc(nonzero((size_t)mxGetNumberOfElements(args[0])), single ? sizeof(float) : sizeof(double));
+    void *work = mxCalloc(nonzero(mxGetNumberOfElements(args[0])), single ? sizeof(float) : sizeof(double));
     *result = mxCreateNumericMatrix((mwSize)(1), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(1), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_star_discrepancy_1d_f32(points, (size_t)mxGetNumberOfElements(args[0]), work, (size_t)mxGetNumberOfElements(args[0]), out, detail) : rm_qmc_star_discrepancy_1d(points, (size_t)mxGetNumberOfElements(args[0]), work, (size_t)mxGetNumberOfElements(args[0]), out, detail);
+    const int32_t status = single ? rm_qmc_star_discrepancy_1d_f32(points, mxGetNumberOfElements(args[0]), work, mxGetNumberOfElements(args[0]), out, detail) : rm_qmc_star_discrepancy_1d(points, mxGetNumberOfElements(args[0]), work, mxGetNumberOfElements(args[0]), out, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (1) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(points);
@@ -536,10 +536,10 @@ static int32_t array_star_discrepancy_2d(const mxArray *const *args, int single,
                             mxArray **result, rm_qmc_error_detail *detail) {
     (void)single;
     void *points = vector_data(args[0], single ? mxSINGLE_CLASS : mxDOUBLE_CLASS);
-    void *work = mxCalloc(nonzero((size_t)mxGetNumberOfElements(args[0])), single ? sizeof(float) : sizeof(double));
+    void *work = mxCalloc(nonzero(mxGetNumberOfElements(args[0])), single ? sizeof(float) : sizeof(double));
     *result = mxCreateNumericMatrix((mwSize)(1), 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     void *out = mxCalloc(nonzero(1), mxGetElementSize(*result));
-    const int32_t status = single ? rm_qmc_star_discrepancy_2d_f32(points, (size_t)mxGetNumberOfElements(args[0]), work, (size_t)mxGetNumberOfElements(args[0]), out, detail) : rm_qmc_star_discrepancy_2d(points, (size_t)mxGetNumberOfElements(args[0]), work, (size_t)mxGetNumberOfElements(args[0]), out, detail);
+    const int32_t status = single ? rm_qmc_star_discrepancy_2d_f32(points, mxGetNumberOfElements(args[0]), work, mxGetNumberOfElements(args[0]), out, detail) : rm_qmc_star_discrepancy_2d(points, mxGetNumberOfElements(args[0]), work, mxGetNumberOfElements(args[0]), out, detail);
     if (status == 0) { memcpy(mxGetData(*result), out, (1) * mxGetElementSize(*result)); }
     mxFree(out);
     mxFree(points);

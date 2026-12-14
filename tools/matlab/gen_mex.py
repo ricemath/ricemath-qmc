@@ -40,10 +40,11 @@ def array_adapter(name, signature, exports):
             setup.append(f"    void *{arg} = vector_data(args[{index}], {cls});")
             cleanup.append(f"    mxFree({arg});")
             values[arg] = arg
-            values[arg + "_len"] = f"(size_t)mxGetNumberOfElements(args[{index}])"
+            values[arg + "_len"] = f"mxGetNumberOfElements(args[{index}])"
         else:
             limit = "UINT32_MAX" if kind == "uint32_t" else "SIZE_MAX" if kind == "size_t" else "UINT64_MAX"
-            setup.append(f"    const {kind} {arg} = ({kind})scalar_integer(args[{index}], {limit});")
+            cast = "" if kind == "uint64_t" else f"({kind})"
+            setup.append(f"    const {kind} {arg} = {cast}scalar_integer(args[{index}], {limit});")
             values[arg] = arg
     if buffered:
         source = "generator_len" if "generator_len" in values else "weights_len"

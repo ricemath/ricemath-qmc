@@ -83,7 +83,7 @@ static void *vector_data(const mxArray *a, mxClassID type) {
     if (mxGetNumberOfDimensions(a) != 2 || (mxGetM(a) > 1 && mxGetN(a) > 1)) {
         invalid("Expected a real vector");
     }
-    const size_t n = (size_t)mxGetNumberOfElements(a);
+    const size_t n = mxGetNumberOfElements(a);
     void *data = mxCalloc(nonzero(n), type == mxSINGLE_CLASS ? sizeof(float) : sizeof(uint64_t));
     for (mwIndex i = 0; i < (mwIndex)n; ++i) {
         if (type == mxUINT64_CLASS) { ((uint64_t *)data)[i] = integer_at(a, i, UINT64_MAX); }
@@ -226,6 +226,11 @@ static void finish_result(int nlhs, mxArray *plhs[], const rm_qmc_error_detail *
     }
     if (nlhs == 2) { plhs[1] = error_result(detail); }
 }
+static int single_inputs(int nrhs, const mxArray *prhs[]) {
+    int single = 0;
+    for (int i = 1; i < nrhs; ++i) { single |= mxIsSingle(prhs[i]); }
+    return single;
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[128];
     if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
@@ -257,8 +262,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     for (size_t k = 0; k < ARRAY_COUNT; ++k) {
         if (strcmp(name, array_bindings[k].name) == 0 && nrhs == array_bindings[k].argc + 1) {
-            int single = 0;
-            for (int i = 1; i < nrhs; ++i) { single |= mxIsSingle(prhs[i]); }
+            const int single = single_inputs(nrhs, prhs);
             (void)array_bindings[k].call(prhs + 1, single, &plhs[0], &detail);
             finish_result(nlhs, plhs, &detail);
             return;
