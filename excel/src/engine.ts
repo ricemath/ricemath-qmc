@@ -1,4 +1,4 @@
-import { QmcError } from "../../wasm/js/qmc.js";
+import { QmcError, STATUS } from "../../wasm/js/qmc.js";
 import type { Module } from "../../wasm/js/qmc.js";
 
 /** Excel error codes that the functions return. */
@@ -27,13 +27,26 @@ export function setErrorFactory(factory: ErrorFactory): void {
   makeError = factory;
 }
 
+/** An Excel `#NUM!` error that names the input. */
+export function numError(input: string): Error {
+  return makeError("#NUM!", `invalid input: ${input}`);
+}
+
+/** Check that a number is a whole number in `[min, max]`; throw `#NUM!` naming the input. */
+export function checkInteger(input: string, value: number, min: number, max: number): number {
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw numError(input);
+  }
+  return value;
+}
+
 /** Run a wrapper call and map `QmcError` to an Excel error; other exceptions pass. */
 export function call<T>(fn: () => T): T {
   try {
     return fn();
   } catch (error) {
     if (error instanceof QmcError) {
-      if (error.code === "INVALID_INPUT" || error.code === "LENGTH_MISMATCH") {
+      if (error.status === STATUS.INVALID_INPUT || error.status === STATUS.LENGTH_MISMATCH) {
         throw makeError("#NUM!", `invalid input: ${error.input}`);
       }
       throw makeError("#VALUE!", `${error.code}: ${error.reason}`);
