@@ -144,6 +144,7 @@ pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Resul
 mod kernel;
 
 /// A batch slice has the wrong number of lanes. No output is written.
+/// The accepted length range is exactly the number of input point sets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum BatchError {
@@ -171,7 +172,7 @@ impl core::fmt::Display for BatchError {
 }
 impl core::error::Error for BatchError {}
 
-/// The active batch kernel: `"scalar"`.
+/// The active batch kernel: `"scalar"`. Its result has no numeric range.
 ///
 /// # Usage
 /// Use this to report which kernel runs the batch functions.
@@ -191,7 +192,7 @@ pub fn batch_kernel() -> &'static str {
 /// # Usage
 /// `points[i]` is a row-major point set with dimension `dims[i]`.
 /// All three slices must have the same length. Empty batches are valid.
-/// Each output is the scalar result or scalar error for that lane, in `T`.
+/// Each output keeps the scalar bits and range rules for both float types, `f32` and `f64`.
 /// Lanes run in stack chunks of at most 64, without allocation.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before
@@ -219,7 +220,7 @@ pub fn l2_star_discrepancy_squared_batch<T: Float>(
 /// # Usage
 /// `points[i]` is a row-major point set with dimension `dims[i]`.
 /// All three slices must have the same length. Empty batches are valid.
-/// Each output is the scalar result or scalar error for that lane, in `T`.
+/// Each output keeps the scalar bits and range rules for both float types, `f32` and `f64`.
 /// Lanes run in stack chunks of at most 64, without allocation.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before
@@ -247,7 +248,7 @@ pub fn centered_discrepancy_squared_batch<T: Float>(
 /// # Usage
 /// `points[i]` is a row-major point set with dimension `dims[i]`.
 /// All three slices must have the same length. Empty batches are valid.
-/// Each output is the scalar result or scalar error for that lane, in `T`.
+/// Each output keeps the scalar bits and range rules for both float types, `f32` and `f64`.
 /// Lanes run in stack chunks of at most 64, without allocation.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before
@@ -275,7 +276,7 @@ pub fn wrap_around_discrepancy_squared_batch<T: Float>(
 /// # Usage
 /// `points[i]` is a row-major point set with dimension `dims[i]`.
 /// All three slices must have the same length. Empty batches are valid.
-/// Each output is the scalar result or scalar error for that lane, in `T`.
+/// Each output keeps the scalar bits and range rules for both float types, `f32` and `f64`.
 /// Lanes run in stack chunks of at most 64, without allocation.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before
