@@ -422,6 +422,45 @@ tar -xf "$tmp/go.tar" -C "$tmp"
 )
 rm -rf "$tmp"
 
+# Ada steps. The object folder is in target/ada, so the tree stays clean.
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  (cd ada && gprbuild -q -P ricemath_qmc.gpr)
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  (cd ada && gnatformat --check -P ricemath_qmc.gpr)
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  (cd ada && gnatcheck --subdirs=../target/ada/check -P ricemath_qmc.gpr -rules -from=gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2, silver (SPARK units)"
+if command -v gnatprove >/dev/null 2>&1; then
+  (cd ada && gnatprove -P ricemath_qmc.gpr --level=2 --mode=silver --warnings=error --subdirs=../target/ada/prove)
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests.gpr >/dev/null 2>&1; then
+  (cd ada && gprbuild -q -P tests.gpr)
+  target/ada/bin/test_main
+else
+  echo "SKIPPED: gprbuild or aunit"
+fi
+
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_qmc_capi.a -ldl -lpthread -lm -o target/capi/example
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_qmc_capi -lm -o target/capi/example-shared

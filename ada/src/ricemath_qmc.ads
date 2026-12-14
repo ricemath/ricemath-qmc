@@ -1,5 +1,6 @@
 --  Ricemath_Qmc: quasi-Monte Carlo library, Ada port of the Rust crate.
 --  Errors are values, not exceptions.
+
 package Ricemath_Qmc
   with SPARK_Mode => On
 is
@@ -12,12 +13,15 @@ is
    --  One kind for each variant of the Rust Error enum.
 
    type Error
-     (Kind : Error_Kind; Name_Length : Natural; Reason_Length : Natural)
+     (Kind          : Error_Kind;
+      Name_Length   : Natural;
+      Reason_Length : Natural)
    is record
       Name : String (1 .. Name_Length);
       case Kind is
          when Invalid_Input =>
             Reason : String (1 .. Reason_Length);
+
          when Length_Mismatch =>
             Expected : Natural;
             Got      : Natural;
@@ -25,14 +29,21 @@ is
    end record;
 
    function Invalid_Input_Error (Name, Reason : String) return Error
-   is (Kind => Invalid_Input, Name_Length => Name'Length,
-       Reason_Length => Reason'Length, Name => Name, Reason => Reason)
+   is (Kind          => Invalid_Input,
+       Name_Length   => Name'Length,
+       Reason_Length => Reason'Length,
+       Name          => Name,
+       Reason        => Reason)
    with Pre => Name'First = 1 and then Reason'First = 1;
 
    function Length_Mismatch_Error
      (Name : String; Expected, Got : Natural) return Error
-   is (Kind => Length_Mismatch, Name_Length => Name'Length,
-       Reason_Length => 0, Name => Name, Expected => Expected, Got => Got)
+   is (Kind          => Length_Mismatch,
+       Name_Length   => Name'Length,
+       Reason_Length => 0,
+       Name          => Name,
+       Expected      => Expected,
+       Got           => Got)
    with Pre => Name'First = 1;
 
    function Image (Value : Natural) return String

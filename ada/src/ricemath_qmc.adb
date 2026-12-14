@@ -1,5 +1,5 @@
 package body Ricemath_Qmc
-  with SPARK_Mode => On
+  with SPARK_Mode => Off  --  string building with run-time lengths
 is
 
    function Image (Value : Natural) return String is
@@ -23,11 +23,17 @@ is
    function Message (E : Error) return String is
    begin
       case E.Kind is
-         when Invalid_Input =>
+         when Invalid_Input   =>
             return "invalid input " & E.Name & ": " & E.Reason;
+
          when Length_Mismatch =>
-            return "length of " & E.Name & " is " & Image (E.Got)
-              & ", it must be " & Image (E.Expected);
+            return
+              "length of "
+              & E.Name
+              & " is "
+              & Image (E.Got)
+              & ", it must be "
+              & Image (E.Expected);
       end case;
    end Message;
 

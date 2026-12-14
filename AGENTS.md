@@ -102,3 +102,5 @@ Carry errors as `Fault`; each export ends with `finish`, after panic catching.
 Check nulls, convert, call the core, write successful outputs, then write details and return.
 The code identifies the C argument; `field` preserves the core name.
 Use one detail struct per call in progress; the library stores no error state.
+
+9. The Ada crate `ada/` (Alire crate `ricemath_qmc`, Ada 2022) ports the public API; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`) and do not edit the Ada steps of `tools/gate.sh`. They keep those steps green. An error is a value, not an exception. A unit with float arithmetic has `SPARK_Mode => Off` with a one-line reason. A lint exception is `pragma Warnings (Off, "text", Reason => "why")` or `pragma Annotate (GNATcheck, Exempt_On, "Rule", "why")`, each with a reason and the specific rule named. The build folder is `target/ada` (variable `RICEMATH_ADA_OBJ`).
