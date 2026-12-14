@@ -19,3 +19,4 @@ All Go cross builds passed. The gate is exercising the resolved archive-based st
 Resolved standalone Go archive check passed, including build, vet, tests, and tidy. Gate now checks static and shared C examples.
 C static/shared examples passed. WebAssembly release build and types passed; Node fixture replay is running.
 WebAssembly replay passed all 115786 fixture and 9020 fresh rows with equal bits; Node documentation tests passed. Gate advanced to Python ctypes replay.
+Python ctypes replay passed 115494 rows. The wheel built with both native components; installed-wheel replay and tests are running outside the repository.
