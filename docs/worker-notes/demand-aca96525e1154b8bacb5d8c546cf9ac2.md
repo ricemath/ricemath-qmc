@@ -18,3 +18,4 @@ Clippy, specifications, page checks, public API documentation and lint baselines
 - 2026-12-14T23:39:24Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/c-api.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-aca96525e1154b8bacb5d8c546cf9ac2.md, examples/validation_report.rs, go/README.md, python/README.md, spec/discrepancy_batch.yaml, src/batch.rs.
 The expanded batch suite also passes in no_std mode: six tests in 2.85 seconds. Workspace compilation is still in progress in the full gate; no further code changes are needed so far.
 The full project gate is still active. I am waiting for its checks to complete before handing off the change.
+The full project gate is still active. I am waiting for its checks to complete before handing off the change.
