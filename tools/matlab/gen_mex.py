@@ -33,8 +33,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         call = f"rm_qmc_{name}({casts}, out, detail)"
         if name + "_f32" in exports:
             call = f"single ? rm_qmc_{name}_f32({casts}, out, detail) : {call}"
-        else:
-            adapters.append(f"/* {name}: precision independent. */")
         adapters.extend([
             f"static int32_t call_{name}(const uint64_t *a, int single,",
             "                         void *out, rm_qmc_error_detail *detail) {",
@@ -75,9 +73,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
 def main() -> int:
     """Write generated files or compare their exact contents in memory."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    parser.add_argument("--list", action="store_true")
-    parser.add_argument("--list-skipped", action="store_true")
+    for flag in ("--check", "--list", "--list-skipped"):
+        parser.add_argument(flag, action="store_true")
     options = parser.parse_args()
     files, names, skipped = generate()
     if options.list or options.list_skipped:

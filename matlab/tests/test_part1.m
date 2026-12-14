@@ -10,8 +10,9 @@ end
 %! names = {'radical_inverse', 'owen_van_der_corput', 'scrambled_radical_inverse'};
 %! ids = [0, 3, 9];
 %! decode = @(h) bitor(bitshift(uint64(hex2dec(h(1:8))), 32), uint64(hex2dec(h(9:16))));
+%! for precision = {'f64', 'f32'}
 %! for which = 1:3
-%!     rows = regexp(text, sprintf('(?m)^R\tf64\t%d\t[^\n]+', ids(which)), 'match');
+%!     rows = regexp(text, sprintf('(?m)^R\t%s\t%d\t[^\n]+', precision{1}, ids(which)), 'match');
 %!     assert(numel(rows) >= 12);
 %!     for k = [1:10, numel(rows) - 1, numel(rows)]
 %!         row = strsplit(rows{k}, sprintf('\t'));
@@ -23,9 +24,17 @@ end
 %!             args{2} = typecast(args{2}, 'double');
 %!         end
 %!         expected = typecast(decode(row{6}), 'double');
+%!         if strcmp(precision{1}, 'f32') && args{1} > 2^24
+%!             continue;
+%!         end
+%!         if strcmp(precision{1}, 'f32')
+%!             args{1} = single(args{1});
+%!             expected = single(expected);
+%!         end
 %!         actual = feval(['ricemath.qmc.' names{which}], args{:});
-%!         assert(typecast(actual, 'uint64'), typecast(expected, 'uint64'));
+%!         assert(typecast(actual, 'uint8'), typecast(expected, 'uint8'));
 %!     end
+%! end
 %! end
 %!test
 %! % Given column and row inputs, when expanded, then shape and scalar bits agree.

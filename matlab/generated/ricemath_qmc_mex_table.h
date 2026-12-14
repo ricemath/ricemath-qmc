@@ -14,25 +14,21 @@ static int32_t call_unit_from_u64(const uint64_t *a, int single,
     (void)single;
     return single ? rm_qmc_unit_from_u64_f32((uint64_t)a[0], out, detail) : rm_qmc_unit_from_u64((uint64_t)a[0], out, detail);
 }
-/* radical_inverse_exact: precision independent. */
 static int32_t call_radical_inverse_exact(const uint64_t *a, int single,
                          void *out, rm_qmc_error_detail *detail) {
     (void)single;
     return rm_qmc_radical_inverse_exact((uint64_t)a[0], (uint32_t)a[1], out, detail);
 }
-/* nth_prime: precision independent. */
 static int32_t call_nth_prime(const uint64_t *a, int single,
                          void *out, rm_qmc_error_detail *detail) {
     (void)single;
     return rm_qmc_nth_prime((size_t)a[0], out, detail);
 }
-/* mix64: precision independent. */
 static int32_t call_mix64(const uint64_t *a, int single,
                          void *out, rm_qmc_error_detail *detail) {
     (void)single;
     return rm_qmc_mix64((uint64_t)a[0], out, detail);
 }
-/* dimension_seed: precision independent. */
 static int32_t call_dimension_seed(const uint64_t *a, int single,
                          void *out, rm_qmc_error_detail *detail) {
     (void)single;
@@ -43,7 +39,6 @@ static int32_t call_owen_van_der_corput(const uint64_t *a, int single,
     (void)single;
     return single ? rm_qmc_owen_van_der_corput_f32((uint64_t)a[0], (uint64_t)a[1], out, detail) : rm_qmc_owen_van_der_corput((uint64_t)a[0], (uint64_t)a[1], out, detail);
 }
-/* owen_scramble_u64: precision independent. */
 static int32_t call_owen_scramble_u64(const uint64_t *a, int single,
                          void *out, rm_qmc_error_detail *detail) {
     (void)single;
