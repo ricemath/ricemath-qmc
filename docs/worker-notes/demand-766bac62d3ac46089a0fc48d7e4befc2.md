@@ -10,3 +10,4 @@ Compared tools/gate.sh with origin/dev-001: all base content is preserved; the o
 Gate passed Rust, C lint and smoke checks, validation report, no_std checks, and Go static analysis (0 issues); now running Go race tests. No code defect reproduced.
 Go race tests are still running; gate has reported no failure. Retaining all existing checks and waiting for completion.
 Go race tests, cross builds, and standalone module tests passed. Gate has advanced to binding examples and replay.
+Gate reached WebAssembly type checks (3 exports, 46 Functions members); native and Go checks remain green. Waiting for binding replay.
