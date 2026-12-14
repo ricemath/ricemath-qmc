@@ -603,6 +603,17 @@ records.extend(Path(sys.argv[1]).read_text().splitlines()[:-1])
 path.write_text("\n".join([*records, f"END {len(records)}", ""]))
 PY_FRESH_PERL
   RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+  step "Perl: standalone CPAN tarball test outside the repository"
+  REPO_ROOT="$PWD"
+  PERL_SRC_TMP="$(mktemp -d)"
+  PERL_UNPACK_TMP="$(mktemp -d)"
+  cp -R perl/. "$PERL_SRC_TMP/"
+  (cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
+  tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Qmc-v0.1.1.tar.gz" -C "$PERL_UNPACK_TMP"
+  (cd "$PERL_UNPACK_TMP/Math-RiceMath-Qmc-v0.1.1" && perl Makefile.PL && \
+    RICEMATH_QMC_LIB="$REPO_ROOT/target/release/libricemath_qmc_capi.so" make test)
+  rm -rf "$PERL_SRC_TMP" "$PERL_UNPACK_TMP"
 fi
 
 printf '\nGATE GREEN\n'
