@@ -1,15 +1,31 @@
-# Changelog
+# Release notes
+
+This file lists what is new for a user. The list of functions is in [docs/pages/functions.md](docs/pages/functions.md).
 
 ## Unreleased
 
-- Python package `python/ricemath_qmc` (ctypes over the C library, checked example, not published); see [docs/python.md](docs/python.md).
+- The C library, the Go module and the Perl module are in this repository. They are in no package registry. Build them from a checkout. See [docs/c-api.md](docs/c-api.md), [docs/go.md](docs/go.md) and [docs/perl.md](docs/perl.md).
 
-- WebAssembly module and private JavaScript wrapper with f64 and f32 calls, type declarations, fixture replay and a checked example; see [docs/wasm.md](docs/wasm.md) (not published).
+## JavaScript and TypeScript package `@ricemath/qmc` 0.1.1 (2026-12-11)
 
-- C library `capi/` (static and shared library, `no_std` static library, generated header `capi/include/ricemath_qmc.h`, every function in f64 and f32, a caller-owned Sobol table, not published).
+- First release on npm.
+- A WebAssembly module with a JavaScript wrapper. Each function works with `f64` and `f32`.
+- Type declarations for TypeScript.
+- See [docs/wasm.md](docs/wasm.md).
 
-## 0.1.0 (not yet published)
+## Python package `pyrmathqmc` 0.1.1 (2026-12-13)
 
+- First release on PyPI.
+- The package calls the C library. It has the same functions as the Rust crate.
+- See [docs/python.md](docs/python.md).
+
+## Rust crate `ricemath-qmc` 0.1.1 (2026-12-08)
+
+- Release 0.1.1 of the crate on crates.io.
+
+## Rust crate `ricemath-qmc` 0.1.0 (2026-12-08)
+
+- First release on crates.io.
 - Exact radical inverses and conversions: `radical_inverse`, `radical_inverse_exact`,
   `van_der_corput`, `unit_from_u64`.
 - Halton and Hammersley points: `nth_prime`, `halton_point`, `halton_points`,
@@ -23,10 +39,7 @@
   `sobol_point_with`, `sobol_points_with`.
 - Squared discrepancies: `l2_star_discrepancy_squared`, `centered_discrepancy_squared`,
   `wrap_around_discrepancy_squared`, `mixture_discrepancy_squared`.
-- Sealed `Float` trait for f32 and f64, `Error`, exact fraction truncation, `no_std`,
-  caller slices, no allocation, no unsafe code and no dependencies.
-- [Validation report](docs/validation-report.json): exact oracle agreement for point and
-  integer functions, and measured route O discrepancy errors for f64 and f32. The gate
-  regenerates and compares the report. Independent references and properties supplement it.
-- README function table and [owner release checklist](docs/release-checklist-0.1.md).
-  Publishing remains disabled until the owner completes the first-publish steps.
+- Every function works with `f32` and `f64`. The crate has no dependencies, uses no unsafe code,
+  works without the standard library and does not allocate memory. Results are the same on every
+  platform.
+- A [validation report](docs/validation-report.json) shows how the results agree with exact reference values.
