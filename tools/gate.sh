@@ -408,12 +408,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-<<<<<<< HEAD
-cp -R go "$tmp/go"
-=======
 git archive --format=tar --output="$tmp/go.tar" HEAD go
 tar -xf "$tmp/go.tar" -C "$tmp"
->>>>>>> origin/dev-001
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -545,13 +541,9 @@ fi
 
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-<<<<<<< HEAD
-mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print | sort)
-=======
 shopt -s globstar nullglob
 PERL_FILES=(perl/**/Makefile.PL perl/**/*.pl perl/**/*.pm perl/**/*.t)
 shopt -u globstar nullglob
->>>>>>> origin/dev-001
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${PERL_FILES[@]}"; do

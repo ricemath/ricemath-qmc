@@ -2,3 +2,5 @@ I will resolve the existing merge conflict in tools/gate.sh while preserving bot
 I will inspect the plan, provenance rules, and conflicting gate sections before editing.
 I will run focused shell validation and the repository gate, recording any environment limitations.
 I will leave the resolved working tree for the launcher to commit; no git metadata writes will be made.
+Resolved both conflict regions using the base's tracked Go archive and recursive Perl globs; retained standalone CPAN and MATLAB checks. Shell syntax passes; next run prerequisite tests and the gate.
+All 82 prerequisite regression tests passed. The launcher cleared conflict stages during verification, so block-preservation comparison uses the original blob and base ref instead. Full gate is running.
