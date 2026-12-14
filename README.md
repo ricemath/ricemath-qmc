@@ -101,7 +101,7 @@ This table is the index of the public functions that the crate root re-exports.
 Each name links to its section below.
 All quantities are dimensionless. Indices, counts, bases, seeds and generator entries are integers.
 Float coordinates are in `[0, 1)`. A fixed-point integer represents its value divided by `2^64`.
-Functions that write a slice return `Result<(), Error>`. The table gives the content of the output.
+Point functions that write a slice return `Result<(), Error>`. Batch discrepancy functions return `Result<(), BatchError>` and store a scalar result or error per lane. The table gives the content of the output.
 Other functions that can fail return `Result<value, Error>`.
 
 | Function | Returns or writes (units) | Main inputs (units) | Note |
@@ -135,6 +135,11 @@ Other functions that can fail return `Result<value, Error>`.
 | [`centered_discrepancy_squared`](#centered_discrepancy_squared) | Squared centered L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell centered discrepancy. |
 | [`wrap_around_discrepancy_squared`](#wrap_around_discrepancy_squared) | Squared wrap-around L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell periodic discrepancy. |
 | [`mixture_discrepancy_squared`](#mixture_discrepancy_squared) | Squared mixture discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Zhou, Fang and Ning mixture discrepancy. |
+| [`l2_star_discrepancy_squared_batch`](#l2_star_discrepancy_squared_batch) | Scalar result or error per lane (unitless) | `points`: point sets; `dims`: dimensions; `out`: results | Equal slice lengths; scalar bits in both types. |
+| [`centered_discrepancy_squared_batch`](#centered_discrepancy_squared_batch) | Scalar result or error per lane (unitless) | `points`: point sets; `dims`: dimensions; `out`: results | Equal slice lengths; scalar bits in both types. |
+| [`wrap_around_discrepancy_squared_batch`](#wrap_around_discrepancy_squared_batch) | Scalar result or error per lane (unitless) | `points`: point sets; `dims`: dimensions; `out`: results | Equal slice lengths; scalar bits in both types. |
+| [`mixture_discrepancy_squared_batch`](#mixture_discrepancy_squared_batch) | Scalar result or error per lane (unitless) | `points`: point sets; `dims`: dimensions; `out`: results | Equal slice lengths; scalar bits in both types. |
+| [`batch_kernel`](#batch_kernel) | Kernel name | None | Returns `"scalar"`. |
 
 For the cached Sobol functions, make a table with `ricemath_qmc::sobol_table::SobolTable::<D>::new(dim)`.
 It requires `1 <= dim <= min(D, 1000)`.

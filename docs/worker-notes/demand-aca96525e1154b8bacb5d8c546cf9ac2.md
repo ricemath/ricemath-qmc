@@ -21,3 +21,4 @@ The full project gate is still active. I am waiting for its checks to complete b
 The full project gate is still active. I am waiting for its checks to complete before handing off the change.
 The full project gate is still active. I am waiting for its checks to complete before handing off the change.
 Workspace tests reached README index validation and found the new functions missing from the index table (their page sections already exist). I will add the five index rows and rerun the documentation test and full gate.
+Added all five README index rows and clarified the batch return type. All eleven documentation example/index tests now pass. Restarted the full gate; the compiled workspace should let the remaining checks proceed directly.
