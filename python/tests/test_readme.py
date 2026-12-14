@@ -4,6 +4,7 @@
 import re
 import subprocess
 import sys
+import textwrap
 import tomllib
 from pathlib import Path
 
@@ -11,16 +12,20 @@ PYTHON_DIR = Path(__file__).resolve().parents[1]
 README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
 
 
-def test_readme_example_prints_the_readme_output() -> None:
-    """The first python block prints the text of the block after it."""
-    found = re.search(
-        r"^```python\n(.*?)^```\n.*?^```text\n(.*?)^```$",
-        README,
-        re.MULTILINE | re.DOTALL,
-    )
-    assert found is not None
-    code, expected = found.groups()
-    done = subprocess.run(
+def _blocks() -> list[tuple[str, str | None]]:
+    """Return each python block with the text block that follows it, or None."""
+    found = []
+    pattern = re.compile(r"^( *)```python\n(.*?)^\1```\n(?:\n[^\n`]*\n\n\1```text\n(.*?)^\1```)?", re.MULTILINE | re.DOTALL)
+    for match in pattern.finditer(README):
+        indent = match.group(1)
+        code = textwrap.dedent(match.group(2))
+        expected = match.group(3)
+        found.append((code, None if expected is None else textwrap.dedent(expected)))
+    return found
+
+
+def _run(code: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
         [sys.executable, "-B", "-c", code],
         cwd=PYTHON_DIR,
         capture_output=True,
@@ -28,8 +33,20 @@ def test_readme_example_prints_the_readme_output() -> None:
         timeout=30,
         check=False,
     )
-    assert done.returncode == 0, done.stderr
-    assert done.stdout == expected
+
+
+def test_readme_examples_print_the_readme_output() -> None:
+    """Each python block runs, and its output is the text block after it."""
+    blocks = _blocks()
+    assert len(blocks) > 40
+    compared = 0
+    for code, expected in blocks:
+        done = _run(code)
+        assert done.returncode == 0, (code, done.stderr)
+        if expected is not None:
+            assert done.stdout == expected, code
+            compared += 1
+    assert compared > 40
 
 
 def test_readme_sections_are_in_order() -> None:
@@ -37,14 +54,30 @@ def test_readme_sections_are_in_order() -> None:
     assert README.splitlines()[0] == "# pyrmathqmc"
     assert re.findall(r"^## (.+)$", README, re.MULTILINE) == [
         "Install",
-        "Example",
-        "What you can calculate",
-        "Errors and number types",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
         "Accuracy",
-        "Rust core",
-        "Licence",
+        "Release notes",
+        "Help",
     ]
     assert "pip install pyrmathqmc" in README
+    assert README.rstrip().endswith("<!-- user-page -->")
+
+
+def test_every_public_function_has_a_full_section() -> None:
+    """Each public function of the type stub has its section with all parts."""
+    stub = (PYTHON_DIR / "pyrmathqmc" / "_native_pyo3.pyi").read_text(encoding="utf-8")
+    names = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
+    assert len(names) >= 44
+    parts = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
+    for name in names:
+        match = re.search(rf"^### `{name}`\n(.*?)(?=^### |^## )", README, re.MULTILINE | re.DOTALL)
+        assert match is not None, name
+        for part in parts:
+            assert f"**{part}:**" in match.group(1), (name, part)
+        assert f"`{name}(" in match.group(1), name
 
 
 def test_pyproject_names_the_readme_and_the_urls() -> None:
@@ -64,6 +97,14 @@ def test_readme_links_are_absolute() -> None:
     targets += re.findall(r"<([a-z]+://[^>]*)>", README)
     assert targets
     assert all(target.startswith("https://") for target in targets)
+
+
+def test_readme_has_the_languages_line_and_the_footer() -> None:
+    """The page check of the repository turns on with the user-page line."""
+    assert "**Languages:** [Rust](https://github.com/ricemath/ricemath-qmc/blob/main/README.md)" in README
+    assert "**[justanyone.com](https://justanyone.com)**" in README
+    assert "Copyright (c) 2026 Kevin J. Rice" in README
+    assert "## Release notes" in README
 
 
 def test_readme_has_no_repository_work_text() -> None:
