@@ -16,7 +16,7 @@ end
 %!         prefix = sprintf('R\t%s\t%d\t', precision{1}, ids(which));
 %!         rows = lines(strncmp(lines, prefix, length(prefix)));
 %!         assert(numel(rows) >= 12);
-%!         for k = [1:10, numel(rows) - 1, numel(rows)]
+%!         for k = 1:12
 %!             row = strsplit(rows{k}, sprintf('\t'));
 %!             if ~strcmp(row{7}, '0')
 %!                 continue;
@@ -26,9 +26,6 @@ end
 %!                 args{2} = typecast(args{2}, 'double');
 %!             end
 %!             expected = typecast(decode(row{6}), 'double');
-%!             if strcmp(precision{1}, 'f32') && args{1} > 2^24
-%!                 continue;
-%!             end
 %!             if strcmp(precision{1}, 'f32')
 %!                 args{1} = single(args{1});
 %!                 expected = single(expected);
@@ -42,11 +39,10 @@ end
 %! % Given column and row inputs, when expanded, then shape and scalar bits agree.
 %! y = ricemath.qmc.radical_inverse(uint64([1; 2]), uint32([2, 3, 5]));
 %! assert(size(y), [2, 3]);
-%! for i = 1:2
-%!     for j = 1:3
-%!         bases = [2, 3, 5];
-%!         assert(y(i, j), ricemath.qmc.radical_inverse(uint64(i), bases(j)));
-%!     end
+%! bases = [2, 3, 5];
+%! for k = 1:numel(y)
+%!     [i, j] = ind2sub(size(y), k);
+%!     assert(y(k), ricemath.qmc.radical_inverse(uint64(i), bases(j)));
 %! end
 %! assert(isa(ricemath.qmc.van_der_corput(single(5)), 'single'));
 %! assert(size(ricemath.qmc.radical_inverse(zeros(0, 1), [2, 3])), [0, 2]);

@@ -59,10 +59,6 @@ static mwIndex input_index(const mxArray *a, const mwSize *shape, mwSize nd, mwI
     }
     return result;
 }
-static mxArray *fraction_array(mwSize nd, const mwSize *shape) {
-    const char *fields[] = {"num_lo", "num_hi", "den_lo", "den_hi"};
-    return mxCreateStructArray(nd, shape, 4, fields);
-}
 static void fraction_set(mxArray *out, mwIndex i, const rm_qmc_fraction *f) {
     const uint64_t values[] = {f->num_lo, f->num_hi, f->den_lo, f->den_hi};
     for (int k = 0; k < 4; ++k) {
@@ -99,7 +95,8 @@ static mxArray *evaluate(const Binding *b, const mxArray *const *args) {
     int single = 0;
     mwSize *shape = broadcast_shape(b, args, &nd, &single);
     const mxClassID type = single && b->type == mxDOUBLE_CLASS ? mxSINGLE_CLASS : b->type;
-    mxArray *out = type == mxSTRUCT_CLASS ? fraction_array(nd, shape) :
+    const char *fields[] = {"num_lo", "num_hi", "den_lo", "den_hi"};
+    mxArray *out = type == mxSTRUCT_CLASS ? mxCreateStructArray(nd, shape, 4, fields) :
         mxCreateNumericArray(nd, shape, type, mxREAL);
     for (mwIndex i = 0; i < (mwIndex)mxGetNumberOfElements(out); ++i) {
         uint64_t values[3] = {0};
