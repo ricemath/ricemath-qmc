@@ -10,25 +10,22 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 CLASSES = {"double": "mxDOUBLE_CLASS", "uint64_t": "mxUINT64_CLASS", "uint32_t": "mxUINT32_CLASS"}
 
-
 def array_input(
     kind: str, pointer: str, arg: str, index: int
 ) -> tuple[list[str], dict[str, str], list[str]]:
     """Convert one public argument to C storage and associated length."""
     if kind == "rm_qmc_sobol_table":
-        return [f"    rm_qmc_sobol_table table;\n    read_table(args[{index}], &table);"], {arg: "&table"}, []
+        line = f"    rm_qmc_sobol_table table;\n    read_table(args[{index}], &table);"
+        return [line], {arg: "&table"}, []
     if pointer:
         cls = "mxUINT64_CLASS" if kind == "uint64_t" else "single ? mxSINGLE_CLASS : mxDOUBLE_CLASS"
-        return (
-            [f"    void *{arg} = vector_data(args[{index}], {cls});"],
-            {arg: arg, arg + "_len": f"mxGetNumberOfElements(args[{index}])"},
-            [f"    mxFree({arg});"],
-        )
+        line = f"    void *{arg} = vector_data(args[{index}], {cls});"
+        values = {arg: arg, arg + "_len": f"mxGetNumberOfElements(args[{index}])"}
+        return [line], values, [f"    mxFree({arg});"]
     limit = {"uint32_t": "UINT32_MAX", "size_t": "SIZE_MAX"}.get(kind, "UINT64_MAX")
     cast = "" if kind == "uint64_t" else f"({kind})"
     line = f"    const {kind} {arg} = {cast}scalar_integer(args[{index}], {limit});"
     return [line], {arg: arg}, []
-
 
 def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[list[str], str]:
     """Hide pointer lengths and scratch storage, preserving the C argument order."""
@@ -90,7 +87,6 @@ def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[l
         "    (void)single;\n" + "\n".join(setup) + "\n}"
     )
     return inputs, adapter
-
 
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Parse every numeric export, generating scalar or array adapters."""
@@ -174,7 +170,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         + "\n".join(array_entries) + "\n};\n"
     )
     return files, names, skipped
-
 
 def main() -> int:
     """Write generated files or compare their exact contents in memory."""
