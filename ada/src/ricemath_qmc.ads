@@ -11,7 +11,8 @@ is
    type Error_Kind is (Invalid_Input, Length_Mismatch);
    --  One kind for each variant of the Rust Error enum.
 
-   type Error (Kind : Error_Kind; Name_Length : Natural; Reason_Length : Natural)
+   type Error
+     (Kind : Error_Kind; Name_Length : Natural; Reason_Length : Natural)
    is record
       Name : String (1 .. Name_Length);
       case Kind is

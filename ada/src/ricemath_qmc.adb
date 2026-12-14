@@ -13,7 +13,11 @@ is
          exit when Rest = 0 or else Pos = 1;
          Pos := Pos - 1;
       end loop;
-      return Digits_Text (Pos .. 10);
+      declare
+         Result : constant String (1 .. 11 - Pos) := Digits_Text (Pos .. 10);
+      begin
+         return Result;
+      end;
    end Image;
 
    function Message (E : Error) return String is

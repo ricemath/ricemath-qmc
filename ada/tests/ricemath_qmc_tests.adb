@@ -1,7 +1,6 @@
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Qmc.Float_Constants;
 with Ricemath_Qmc.Long_Float_Constants;
 
