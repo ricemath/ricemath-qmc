@@ -2,7 +2,6 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
-with Ricemath_Qmc;
 with Ricemath_Qmc.Float_Constants;
 with Ricemath_Qmc.Long_Float_Constants;
 
@@ -49,10 +48,12 @@ package body Ricemath_Qmc_Tests is
 
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      Rust_Max : constant Natural := Natural'Value ("1000");  --  MAX_DIMENSION in src/halton.rs
    begin
-      Assert (Max_Dimension = 1000, "Max_Dimension");
-      Assert (Float_Constants.Max_Dimension_Real = 1000.0, "Float constant");
-      Assert (Long_Float_Constants.Max_Dimension_Real = 1000.0, "Long_Float constant");
+      Assert (Max_Dimension = Rust_Max, "Max_Dimension");
+      Assert (Float_Constants.Max_Dimension_Real = Float (Rust_Max), "Float constant");
+      Assert (Long_Float_Constants.Max_Dimension_Real = Long_Float (Rust_Max),
+              "Long_Float constant");
    end Test_Constants;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
