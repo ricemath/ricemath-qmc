@@ -58,7 +58,7 @@ def array_adapter(name, signature, exports):
     if output == "double":
         cls = "single ? mxSINGLE_CLASS : mxDOUBLE_CLASS"
     length = "out_len" if buffered else "4097" if output == "rm_qmc_sobol_table" else "1"
-    setup.append(f"    *result = mxCreateNumericMatrix({length}, 1, {cls}, mxREAL);")
+    setup.append(f"    *result = mxCreateNumericMatrix((mwSize)({length}), 1, {cls}, mxREAL);")
     setup.append(f"    void *out = mxCalloc(nonzero({length}), mxGetElementSize(*result));")
     values["out"] = "out" if output != "rm_qmc_sobol_table" else "(rm_qmc_sobol_table *)out"
     arguments = ", ".join(values[n] for _, _, _, n in params[:-1]) + ", detail"

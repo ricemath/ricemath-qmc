@@ -243,7 +243,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
             mxSetCell(plhs[0], i + 1, mxCreateString(bindings[i].name));
         }
         for (mwIndex i = 0; i < (mwIndex)ARRAY_COUNT; ++i) {
-            mxSetCell(plhs[0], i + BINDING_COUNT + 1, mxCreateString(array_bindings[i].name));
+            mxSetCell(plhs[0], i + (mwIndex)BINDING_COUNT + 1, mxCreateString(array_bindings[i].name));
         }
         finish_result(nlhs, plhs, &detail);
         return;
