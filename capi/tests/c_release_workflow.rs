@@ -14,12 +14,21 @@ fn release_job(text: &str) -> &str {
 }
 
 fn check_workflow(text: &str) -> Result<(), String> {
-    for want in ["'v*'", "'c-v*'", "workflow_dispatch:", "permissions:\n  contents: read", "SHA256SUMS.txt"] {
+    for want in [
+        "'v*'",
+        "'c-v*'",
+        "workflow_dispatch:",
+        "permissions:\n  contents: read",
+        "SHA256SUMS.txt",
+    ] {
         if !text.contains(want) {
             return Err(format!("missing {want}"));
         }
     }
-    for line in text.lines().filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:")) {
+    for line in text
+        .lines()
+        .filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:"))
+    {
         let spec = line.split("uses:").nth(1).unwrap().trim();
         let (_, rest) = spec.split_once('@').ok_or(format!("no pin: {line}"))?;
         let sha = rest.split_whitespace().next().unwrap_or("");
@@ -71,8 +80,11 @@ fn workflow_fails_if_dispatch_can_release() {
 
 #[test]
 fn workflow_fails_if_pin_removed() {
-    let text = root(".github/workflows/c-release.yml")
-        .replacen("@3d3c42e5aac5ba805825da76410c181273ba90b1", "@v7", 1);
+    let text = root(".github/workflows/c-release.yml").replacen(
+        "@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "@v7",
+        1,
+    );
     assert!(check_workflow(&text).is_err());
 }
 
