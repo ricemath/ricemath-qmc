@@ -15,7 +15,7 @@ README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
 def _blocks() -> list[tuple[str, str | None]]:
     """Return each python block with the text block that follows it, or None."""
     found = []
-    pattern = re.compile(r"^( *)```python\n(.*?)^\1```\n(?: *[^\n`]*\n\1```text\n(.*?)^\1```)?", re.MULTILINE | re.DOTALL)
+    pattern = re.compile(r"^( *)```python\n(.*?)^\1```\n(?:(?: *[^\n`]*\n)?\1```text\n(.*?)^\1```)?", re.MULTILINE | re.DOTALL)
     for match in pattern.finditer(README):
         code = textwrap.dedent(match.group(2))
         expected = match.group(3)

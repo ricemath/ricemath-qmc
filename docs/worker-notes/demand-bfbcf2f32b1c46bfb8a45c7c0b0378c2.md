@@ -1,0 +1,2 @@
+- Bloat finding: cut python/README.md from 1746 to 1224 lines (errors as bullets, fewer blank lines).
+- test_readme.py regex loosened for the new layout; its tests and tools/check_pages.py pass.

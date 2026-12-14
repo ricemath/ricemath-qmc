@@ -108,14 +108,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
   | `base` | `int` | digit base | The base in which the digits of the index are written. | 2 to 4294967295 |
 - **Result:** A `float` from 0 up to, but not including, 1.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `base` is below 2. Use `base` of 2 or more.
+- **Errors:** `InvalidInputError` (`ValueError`): `base` is below 2. Use `base` of 2 or more.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.radical_inverse(5, 3))
   ```
-  This prints:
   ```text
   0.7777777777777777
   ```
@@ -132,14 +130,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
   | `base` | `int` | digit base | The base in which the digits of the index are written. | 2 to 4294967295 |
 - **Result:** A `tuple[int, int]`: numerator and denominator of an exact fraction from 0 up to, but not including, 1. Index 0 gives `(0, 1)`. The pair is not always in lowest terms.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `base` is below 2. Use `base` of 2 or more.
+- **Errors:** `InvalidInputError` (`ValueError`): `base` is below 2. Use `base` of 2 or more.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.radical_inverse_exact(6, 2))
   ```
-  This prints:
   ```text
   (3, 8)
   ```
@@ -161,7 +157,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.van_der_corput(6))
   ```
-  This prints:
   ```text
   0.375
   ```
@@ -177,14 +172,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   |---|---|---|---|---|
   | `j` | `int` | place | Place in the list of primes. Place 0 is the prime 2. | 0 to 999 |
 - **Result:** An `int`: the prime at place `j`. Place 0 gives 2.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `j` is 1000 or more. Use `j` from 0 to 999.
+- **Errors:** `InvalidInputError` (`ValueError`): `j` is 1000 or more. Use `j` from 0 to 999.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.nth_prime(10))
   ```
-  This prints:
   ```text
   31
   ```
@@ -201,14 +194,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The dimension: how many numbers the point has. | 1 to 1000 |
 - **Result:** A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+- **Errors:** `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.halton_point(5, 3))
   ```
-  This prints:
   ```text
   [0.625, 0.7777777777777777, 0.039999999999999994]
   ```
@@ -234,7 +225,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.leaped_halton_point(5, 3, 2))
   ```
-  This prints:
   ```text
   [0.9375, 0.25925925925925924]
   ```
@@ -252,14 +242,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `base` | `int` | digit base | The base in which the digits of the index are written. | 2 to 4294967295 |
   | `seed` | `int` | none | Key of the scramble. The same seed gives the same result. | 0 to 2^64 − 1 |
 - **Result:** A `float` from 0 up to, but not including, 1.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `base` is below 2. Use `base` of 2 or more.
+- **Errors:** `InvalidInputError` (`ValueError`): `base` is below 2. Use `base` of 2 or more.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.scrambled_radical_inverse(5, 3, 7))
   ```
-  This prints:
   ```text
   0.019873530897295242
   ```
@@ -277,14 +265,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `seed` | `int` | none | Key of the scramble. The same seed gives the same result. | 0 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The dimension: how many numbers the point has. | 1 to 1000 |
 - **Result:** A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+- **Errors:** `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.scrambled_halton_point(5, 7, 3))
   ```
-  This prints:
   ```text
   [0.9948996415087387, 0.5540725379887089, 0.045874924271234574]
   ```
@@ -302,14 +288,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `base` | `int` | digit base | The base in which the digits of the index are written. | One of the first 54 primes (2 to 251) |
   | `seed` | `int` | none | Key of the scramble. The same seed gives the same result. | 0 to 2^64 − 1 |
 - **Result:** A `float` from 0 up to, but not including, 1.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `base` is not one of the first 54 primes. Use a prime from 2 to 251.
+- **Errors:** `InvalidInputError` (`ValueError`): `base` is not one of the first 54 primes. Use a prime from 2 to 251.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.permuted_radical_inverse(5, 3, 42))
   ```
-  This prints:
   ```text
   0.4203549168667342
   ```
@@ -327,14 +311,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `seed` | `int` | none | Key of the scramble. The same seed gives the same result. | 0 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The dimension: how many numbers the point has. | 1 to 1000 |
 - **Result:** A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+- **Errors:** `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.permuted_halton_point(5, 42, 3))
   ```
-  This prints:
   ```text
   [0.9405376324566481, 0.14313704987179057, 0.8471782143155918]
   ```
@@ -351,14 +333,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The dimension: how many numbers the point has. | 1 to 1000 |
 - **Result:** A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+- **Errors:** `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.sobol_point(5, 3))
   ```
-  This prints:
   ```text
   [0.625, 0.125, 0.375]
   ```
@@ -375,14 +355,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The dimension: how many numbers the point has. | 1 to 1000 |
 - **Result:** A `list[int]` with `out` fixed-point whole numbers. The whole number `x` stands for `x` divided by 2^64.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+- **Errors:** `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.sobol_point_u64(5, 3))
   ```
-  This prints:
   ```text
   [11529215046068469760, 2305843009213693952, 6917529027641081856]
   ```
@@ -408,7 +386,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.interlaced_sobol_point(5, 2, 3))
   ```
-  This prints:
   ```text
   [0.546875, 0.234375, 0.796875]
   ```
@@ -434,7 +411,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.interlaced_sobol_point_u64(5, 2, 3))
   ```
-  This prints:
   ```text
   [10088063165309911040, 4323455642275676160, 14699749183737298944]
   ```
@@ -450,15 +426,13 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   |---|---|---|---|---|
   | `dim` | `int` | count of numbers | The dimension of the table. | 1 to 64 |
 - **Result:** A `SobolTable` object. Pass it to `sobol_point_with`, `sobol_point_u64_with` and `sobol_points_with`. Keep the object while you use it.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `dim` is 0 or above 64. Use `dim` from 1 to 64.
+- **Errors:** `InvalidInputError` (`ValueError`): `dim` is 0 or above 64. Use `dim` from 1 to 64.
 - **Example:**
   ```python
   import pyrmathqmc as q
   t = q.sobol_table_init(3)
   print(type(t).__name__)
   ```
-  This prints:
   ```text
   SobolTable
   ```
@@ -476,15 +450,13 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The dimension: how many numbers the point has. | 1 to 1000 |
 - **Result:** A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `out` is 0 or more than the dimension of the table. Use `out` from 1 to the dimension of the table.
+- **Errors:** `InvalidInputError` (`ValueError`): `out` is 0 or more than the dimension of the table. Use `out` from 1 to the dimension of the table.
 - **Example:**
   ```python
   import pyrmathqmc as q
   t = q.sobol_table_init(3)
   print(q.sobol_point_with(t, 5, 3))
   ```
-  This prints:
   ```text
   [0.625, 0.125, 0.375]
   ```
@@ -502,15 +474,13 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `n` | `int` | index | Position of the point in the sequence. The first point has index 0. | 0 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The dimension: how many numbers the point has. | 1 to 1000 |
 - **Result:** A `list[int]` with `out` fixed-point whole numbers. The whole number `x` stands for `x` divided by 2^64.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `out` is 0 or more than the dimension of the table. Use `out` from 1 to the dimension of the table.
+- **Errors:** `InvalidInputError` (`ValueError`): `out` is 0 or more than the dimension of the table. Use `out` from 1 to the dimension of the table.
 - **Example:**
   ```python
   import pyrmathqmc as q
   t = q.sobol_table_init(3)
   print(q.sobol_point_u64_with(t, 5, 3))
   ```
-  This prints:
   ```text
   [11529215046068469760, 2305843009213693952, 6917529027641081856]
   ```
@@ -529,15 +499,13 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `count` | `int` | count of points | How many points to make. | 1 or more |
   | `out` | `int` | count of numbers | Length of the flat result. | `count` times the dimension of the table |
 - **Result:** A flat `list[float]` with `out` numbers. The coordinates of each point are next to each other. Each is from 0 up to, but not including, 1.
-- **Errors:**
-  - `LengthMismatchError` (`ValueError`): `out` is not `count` times the dimension of the table. Set `out` to `count` times the dimension of the table.
+- **Errors:** `LengthMismatchError` (`ValueError`): `out` is not `count` times the dimension of the table. Set `out` to `count` times the dimension of the table.
 - **Example:**
   ```python
   import pyrmathqmc as q
   t = q.sobol_table_init(3)
   print(q.sobol_points_with(t, 0, 4, 12))
   ```
-  This prints:
   ```text
   [0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.25, 0.75, 0.25, 0.75, 0.25, 0.75]
   ```
@@ -555,14 +523,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `seed` | `int` | none | Key of the scramble. The same seed gives the same result. | 0 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The dimension: how many numbers the point has. | 1 to 1000 |
 - **Result:** A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+- **Errors:** `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.owen_sobol_point(5, 1, 3))
   ```
-  This prints:
   ```text
   [0.4197503947440014, 0.38331105496138607, 0.4662700684724619]
   ```
@@ -580,14 +546,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `seed` | `int` | none | Key of the scramble. The same seed gives the same result. | 0 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The dimension: how many numbers the point has. | 1 to 1000 |
 - **Result:** A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+- **Errors:** `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.digital_shift_sobol_point(5, 42, 3))
   ```
-  This prints:
   ```text
   [0.5295641188100598, 0.9484871179702334, 0.6956197887973423]
   ```
@@ -605,14 +569,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `seed` | `int` | none | Key of the scramble. The same seed gives the same result. | 0 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The dimension: how many numbers the point has. | 1 to 1000 |
 - **Result:** A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+- **Errors:** `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.lms_sobol_point(5, 42, 3))
   ```
-  This prints:
   ```text
   [0.7255499130809904, 0.8801517270910658, 0.5537320255375]
   ```
@@ -630,14 +592,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `seed` | `int` | none | Key of the scramble. The same seed gives the same result. | 0 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The dimension: how many numbers the point has. | 1 to 1000 |
 - **Result:** A `list[int]` with `out` fixed-point whole numbers. The whole number `x` stands for `x` divided by 2^64.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+- **Errors:** `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.lms_sobol_point_u64(5, 42, 3))
   ```
-  This prints:
   ```text
   [13384033559307240174, 16235933655682346099, 10214552960507066015]
   ```
@@ -660,7 +620,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.owen_scramble_u64(5, 1))
   ```
-  This prints:
   ```text
   16911414667428907855
   ```
@@ -683,7 +642,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.owen_van_der_corput(5, 1))
   ```
-  This prints:
   ```text
   0.4745868820952175
   ```
@@ -710,7 +668,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.lattice_point(3, 16, [1, 7], 2))
   ```
-  This prints:
   ```text
   [0.1875, 0.3125]
   ```
@@ -740,7 +697,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.shifted_lattice_point(3, 16, [1, 7], [0.1, 0.2], 2))
   ```
-  This prints:
   ```text
   [0.2875, 0.5125]
   ```
@@ -767,7 +723,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.embedded_lattice_point(5, 4, [1, 7], 2))
   ```
-  This prints:
   ```text
   [0.625, 0.375]
   ```
@@ -794,7 +749,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.embedded_lattice_point_u64(5, 4, [1, 7], 2))
   ```
-  This prints:
   ```text
   [10, 6]
   ```
@@ -812,14 +766,12 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   | `n_points` | `int` | count of points | The count of points in the lattice rule. | 1 to 2^64 − 1 |
   | `out` | `int` | count of numbers | The length of the vector. | At least 1 |
 - **Result:** A `list[int]` with `out` whole numbers: 1, `a`, `a` squared and on, each as the remainder of a division by `n_points`.
-- **Errors:**
-  - `InvalidInputError` (`ValueError`): `n_points` is 0. Use `n_points` of 1 or more.
+- **Errors:** `InvalidInputError` (`ValueError`): `n_points` is 0. Use `n_points` of 1 or more.
 - **Example:**
   ```python
   import pyrmathqmc as q
   print(q.korobov_generator(3, 16, 4))
   ```
-  This prints:
   ```text
   [1, 3, 9, 11]
   ```
@@ -847,7 +799,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.cbc_generator(16, [1.0, 1.0], 2, 16))
   ```
-  This prints:
   ```text
   CbcGenerator(generator=[1, 7], criterion=0.039825439453125)
   ```
@@ -874,7 +825,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.lattice_criterion(16, [1, 7], [1.0, 1.0]))
   ```
-  This prints:
   ```text
   0.039825439453125
   ```
@@ -899,7 +849,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.l2_star_discrepancy_squared([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], 2))
   ```
-  This prints:
   ```text
   0.02631111111111123
   ```
@@ -924,7 +873,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.centered_discrepancy_squared([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], 2))
   ```
-  This prints:
   ```text
   0.03631111111111096
   ```
@@ -949,7 +897,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.wrap_around_discrepancy_squared([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], 2))
   ```
-  This prints:
   ```text
   0.053422222222222704
   ```
@@ -974,7 +921,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.mixture_discrepancy_squared([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], 2))
   ```
-  This prints:
   ```text
   0.05886388888888838
   ```
@@ -999,7 +945,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.symmetric_discrepancy_squared([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], 2))
   ```
-  This prints:
   ```text
   0.3009777777777778
   ```
@@ -1024,7 +969,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.unanchored_discrepancy_squared([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], 2))
   ```
-  This prints:
   ```text
   0.004894444444444441
   ```
@@ -1052,7 +996,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.weighted_l2_star_discrepancy_squared([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], 2, [1.0, 1.0]))
   ```
-  This prints:
   ```text
   0.052977777777777124
   ```
@@ -1080,7 +1023,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.weighted_centered_discrepancy_squared([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], 2, [1.0, 0.5]))
   ```
-  This prints:
   ```text
   0.027322222222222248
   ```
@@ -1105,7 +1047,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.star_discrepancy_1d([0.1, 0.4, 0.7], 3))
   ```
-  This prints:
   ```text
   0.30000000000000004
   ```
@@ -1130,7 +1071,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.star_discrepancy_2d([0.1, 0.2, 0.4, 0.5, 0.7, 0.9], 6))
   ```
-  This prints:
   ```text
   0.4666666666666666
   ```
@@ -1152,7 +1092,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.mix64(1))
   ```
-  This prints:
   ```text
   10451216379200822465
   ```
@@ -1175,7 +1114,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.dimension_seed(1, 2))
   ```
-  This prints:
   ```text
   17027085370592858547
   ```
@@ -1197,7 +1135,6 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   import pyrmathqmc as q
   print(q.unit_from_u64(2**63))
   ```
-  This prints:
   ```text
   0.5
   ```
