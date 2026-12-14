@@ -605,4 +605,70 @@ PY_FRESH_PERL
   RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+excel_need() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    echo "FAILED: $1 is not installed; it is required for the Excel steps"
+    exit 1
+  fi
+}
+
+step "Excel: functions.json matches the JSDoc"
+excel_need node
+if [ -f excel/tools/addin.mjs ] && [ -f excel/functions.json ]; then
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs or excel/functions.json does not exist yet"
+fi
+
+step "Excel: tsc --strict --noEmit"
+excel_need tsc
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  tsc -p excel/tsconfig.json --noEmit --types node --typeRoots "$JS_TOOLS/node_modules/@types" \
+    --allowImportingTsExtensions --rootDir . excel/tests/*.ts
+else
+  echo "FAILED: @types/node is not installed under $JS_TOOLS"
+  exit 1
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+excel_need eslint
+excel_need prettier
+if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  echo "FAILED: typescript-eslint is not installed under $JS_TOOLS"
+  exit 1
+fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
+  | grep -vE 'eslint-disable-next-line [@a-zA-Z0-9/_-]+ -- .+'; then
+  echo "FAILED: an eslint-disable needs a rule and ' -- <reason>' (lines above)"
+  exit 1
+fi
+
+step "Excel: manifest check"
+if [ -f excel/tools/addin.mjs ] && [ -f excel/manifest.xml ]; then
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/tools/addin.mjs or excel/manifest.xml does not exist yet"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+excel_need node
+if [ ! -f target/wasm/ricemath_qmc_wasm.wasm ] || [ ! -f target/wasm/fixture_results.tsv ]; then
+  echo "FAILED: target/wasm/ricemath_qmc_wasm.wasm or fixture_results.tsv is missing"
+  exit 1
+fi
+RICEMATH_QMC_WASM="$PWD/target/wasm/ricemath_qmc_wasm.wasm" RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  excel_need tsc
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
 printf '\nGATE GREEN\n'
