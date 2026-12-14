@@ -6,35 +6,37 @@ end
 %!test
 %! % Given native Rust fixture output from one gate run, when three scalar
 %! % modules run, then their typecast bits match that run exactly.
-%! text = fileread(getenv('RICEMATH_QMC_RESULTS'));
+%! lines = regexp(fileread(getenv('RICEMATH_QMC_RESULTS')), ...
+%!     '(?m)^R\tf(?:32|64)\t(?:0|3|9)\t[^\n]+', 'match');
 %! names = {'radical_inverse', 'owen_van_der_corput', 'scrambled_radical_inverse'};
 %! ids = [0, 3, 9];
 %! decode = @(h) bitor(bitshift(uint64(hex2dec(h(1:8))), 32), uint64(hex2dec(h(9:16))));
 %! for precision = {'f64', 'f32'}
-%! for which = 1:3
-%!     rows = regexp(text, sprintf('(?m)^R\t%s\t%d\t[^\n]+', precision{1}, ids(which)), 'match');
-%!     assert(numel(rows) >= 12);
-%!     for k = [1:10, numel(rows) - 1, numel(rows)]
-%!         row = strsplit(rows{k}, sprintf('\t'));
-%!         if ~strcmp(row{7}, '0')
-%!             continue;
+%!     for which = 1:3
+%!         prefix = sprintf('R\t%s\t%d\t', precision{1}, ids(which));
+%!         rows = lines(strncmp(lines, prefix, length(prefix)));
+%!         assert(numel(rows) >= 12);
+%!         for k = [1:10, numel(rows) - 1, numel(rows)]
+%!             row = strsplit(rows{k}, sprintf('\t'));
+%!             if ~strcmp(row{7}, '0')
+%!                 continue;
+%!             end
+%!             args = cellfun(decode, strsplit(row{5}, ','), 'UniformOutput', false);
+%!             if which ~= 2
+%!                 args{2} = typecast(args{2}, 'double');
+%!             end
+%!             expected = typecast(decode(row{6}), 'double');
+%!             if strcmp(precision{1}, 'f32') && args{1} > 2^24
+%!                 continue;
+%!             end
+%!             if strcmp(precision{1}, 'f32')
+%!                 args{1} = single(args{1});
+%!                 expected = single(expected);
+%!             end
+%!             actual = feval(['ricemath.qmc.' names{which}], args{:});
+%!             assert(typecast(actual, 'uint8'), typecast(expected, 'uint8'));
 %!         end
-%!         args = cellfun(decode, strsplit(row{5}, ','), 'UniformOutput', false);
-%!         if which ~= 2
-%!             args{2} = typecast(args{2}, 'double');
-%!         end
-%!         expected = typecast(decode(row{6}), 'double');
-%!         if strcmp(precision{1}, 'f32') && args{1} > 2^24
-%!             continue;
-%!         end
-%!         if strcmp(precision{1}, 'f32')
-%!             args{1} = single(args{1});
-%!             expected = single(expected);
-%!         end
-%!         actual = feval(['ricemath.qmc.' names{which}], args{:});
-%!         assert(typecast(actual, 'uint8'), typecast(expected, 'uint8'));
 %!     end
-%! end
 %! end
 %!test
 %! % Given column and row inputs, when expanded, then shape and scalar bits agree.

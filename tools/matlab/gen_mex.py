@@ -18,34 +18,29 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         if name.endswith("_f32") or name == "error_kind":
             continue
         params = signature.split(", ")
-        if not re.fullmatch(r"(double|uint64_t|uint32_t|rm_qmc_fraction) \*out", params[-2]) or any(
-            "*" in p for p in params[:-2]
+        if not re.fullmatch(
+            r"(?:(?:uint64_t|uint32_t|size_t) \w+, )+"
+            r"(?:double|uint64_t|uint32_t|rm_qmc_fraction) \*out, rm_qmc_error_detail \*detail",
+            signature,
         ):
             skipped.append(name)
             continue
-        kind = params[-2].split()[0]
-        args = [p.split() for p in params[:-2]]
-        if any(t not in {"uint64_t", "uint32_t", "size_t"} for t, _ in args):
-            skipped.append(name)
-            continue
+        kind, args = params[-2].split()[0], [p.split() for p in params[:-2]]
         names.append(name)
         casts = ", ".join(f"({t})a[{i}]" for i, (t, _) in enumerate(args))
         call = f"rm_qmc_{name}({casts}, out, detail)"
         if name + "_f32" in exports:
             call = f"single ? rm_qmc_{name}_f32({casts}, out, detail) : {call}"
-        adapters.extend([
-            f"static int32_t call_{name}(const uint64_t *a, int single,",
-            "                         void *out, rm_qmc_error_detail *detail) {",
-            "    (void)single;",
-            f"    return {call};",
-            "}",
-        ])
+        adapters.append(
+            f"static int32_t call_{name}(const uint64_t *a, int single,\n"
+            "                         void *out, rm_qmc_error_detail *detail) {\n"
+            f"    (void)single;\n    return {call};\n}}"
+        )
         limits = ["UINT32_MAX" if t == "uint32_t" else "SIZE_MAX" if t == "size_t" else
                   "UINT64_MAX" for t, _ in args]
         cls = CLASSES.get(kind, "mxSTRUCT_CLASS")
-        entries.append(
-            f'    {{"{name}", {len(args)}, {cls}, {{{", ".join(limits)}}}, call_{name}}},'
-        )
+        bounds = ", ".join(limits)
+        entries.append(f'    {{"{name}", {len(args)}, {cls}, {{{bounds}}}, call_{name}}},')
         inputs = ", ".join(n for _, n in args)
         files[f"+ricemath/+qmc/{name}.m"] = (
             f"function result = {name}({inputs})\n"
