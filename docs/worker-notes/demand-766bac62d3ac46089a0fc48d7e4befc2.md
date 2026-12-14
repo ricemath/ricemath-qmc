@@ -11,3 +11,4 @@ Gate passed Rust, C lint and smoke checks, validation report, no_std checks, and
 Go race tests are still running; gate has reported no failure. Retaining all existing checks and waiting for completion.
 Go race tests, cross builds, and standalone module tests passed. Gate has advanced to binding examples and replay.
 Gate reached WebAssembly type checks (3 exports, 46 Functions members); native and Go checks remain green. Waiting for binding replay.
+WebAssembly and ctypes replay passed; Python wheel built successfully. Gate is validating the installed wheel before Perl packaging.
