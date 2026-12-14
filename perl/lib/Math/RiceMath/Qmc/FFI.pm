@@ -49,9 +49,8 @@ sub search_dirs {
     my ($os) = @_;
     $os //= $^O;
     my $separator = $os eq 'MSWin32' ? qr/;/xms : qr/:/xms;
-    my @dirs
-        = grep { defined && length }
-        map    { split $separator, $_ // q{} }
+    my @dirs      = grep { defined && length }
+        map { split $separator, $_ // q{} }
         ( $ENV{LD_LIBRARY_PATH}, $ENV{DYLD_LIBRARY_PATH}, $os eq 'MSWin32' ? $ENV{PATH} : undef );
     return ( @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
 }
