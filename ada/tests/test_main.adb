@@ -68,11 +68,11 @@ procedure Test_Main is
    overriding procedure Register_Tests (T : in out Test_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Version'Access, "Version equals Cargo.toml");
+        (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Texts'Access, "Error texts equal the Rust text");
+        (T, Test_Texts'Unrestricted_Access, "Error texts equal the Rust text");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Constants'Access, "Constants for both float types");
+        (T, Test_Constants'Unrestricted_Access, "Constants for both float types");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is
