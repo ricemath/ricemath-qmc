@@ -37,15 +37,68 @@ use File::Spec;
 use Math::RiceMath::Qmc::Error;
 my $ffi;
 
-sub library {
-    my $root = dirname(
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return ( 'ricemath_qmc_capi.dll', 'libricemath_qmc_capi.dll' ) if $os eq 'MSWin32';
+    return ('libricemath_qmc_capi.dylib')                         if $os eq 'darwin';
+    return ('libricemath_qmc_capi.so');
+}
+
+sub search_dirs {
+    my ($os) = @_;
+    $os //= $^O;
+    my @dirs = grep { defined && length } map { split /[:;]/xms, $_ // q{} }
+        ( $ENV{LD_LIBRARY_PATH}, $ENV{DYLD_LIBRARY_PATH}, $os eq 'MSWin32' ? $ENV{PATH} : undef );
+    return ( @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+}
+
+sub first_file {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( @{$dirs} ) {
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub find_library {
+    my ($os)  = @_;
+    my @names = library_names($os);
+    my $root  = dirname(
         dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
-    my $default = File::Spec->catfile( $root, 'target', 'release',
-        'libricemath_qmc_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
-    my $path = $ENV{RICEMATH_QMC_LIB} // $default;
+    my $default = File::Spec->catfile( $root, 'target', 'release', $names[-1] );
+    my $given   = $ENV{RICEMATH_QMC_LIB};
+    if ( defined $given && length $given ) {
+        return $given if -f $given;
+        Math::RiceMath::Qmc::Error->library_not_found(
+            "C library missing: RICEMATH_QMC_LIB ($given) is not a file; repository default ($default)"
+        );
+    }
+    my $found;
+    if ( eval { require Alien::RiceMath; 1 } ) {
+        my @dirs = eval { Alien::RiceMath->dynamic_libs };
+        ($found) = grep { -f } @dirs;
+    }
+    $found //= first_file(
+        [ map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Qmc' ) } @INC ],
+        \@names );
+    if ( !$found && eval { require FFI::CheckLib; 1 } ) {
+        $found = eval { FFI::CheckLib::find_lib( lib => 'ricemath_qmc_capi' ) };
+    }
+    $found //= first_file( [ search_dirs($os) ], \@names );
+    $found //= first_file( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+    return $found if $found;
     Math::RiceMath::Qmc::Error->library_not_found(
-        "C library missing: RICEMATH_QMC_LIB ($path); repository default ($default)")
-        if !-f $path;
+        "C library missing: set RICEMATH_QMC_LIB to $names[0]; repository default ($default);"
+            . ' prebuilt archives: https://github.com/ricemath/ricemath-qmc/releases' );
+    return;
+}
+
+sub library {
+    my $path = find_library();
     my $library = FFI::Platypus->new( api => 2 );
     $library->lib($path);
     Math::RiceMath::Qmc::FFI::Detail::initialize();
