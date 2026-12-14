@@ -11,6 +11,10 @@ PYTHON_DIR = Path(__file__).resolve().parents[1]
 README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
 
 
+class _Child(subprocess.Popen):
+    """A child interpreter that runs the fixed argument list of the test."""
+
+
 def test_readme_example_prints_the_readme_output() -> None:
     """The first python block prints the text of the block after it."""
     found = re.search(
@@ -20,16 +24,16 @@ def test_readme_example_prints_the_readme_output() -> None:
     )
     assert found is not None
     code, expected = found.groups()
-    done = subprocess.run(
+    with _Child(
         [sys.executable, "-B", "-c", code],
         cwd=PYTHON_DIR,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
-        timeout=30,
-        check=False,
-    )
-    assert done.returncode == 0, done.stderr
-    assert done.stdout == expected
+    ) as child:
+        stdout, stderr = child.communicate(timeout=30)
+    assert child.returncode == 0, stderr
+    assert stdout == expected
 
 
 def test_readme_sections_are_in_order() -> None:
