@@ -25,9 +25,8 @@ static uint64_t integer_at(const mxArray *a, mwIndex i, uint64_t limit) {
         if (value < 0) { invalid("Expected a nonnegative integer"); }
         result = (uint64_t)value;
     } else {
-        const mxArray *scalar = a;
         double value = 0;
-        switch (mxGetClassID(scalar)) {
+        switch (mxGetClassID(a)) {
 #define READ_VALUE(id, type) case (id): value = (double)((const type *)mxGetData(a))[i]; break
             READ_VALUE(mxDOUBLE_CLASS, double);
             READ_VALUE(mxSINGLE_CLASS, float);
