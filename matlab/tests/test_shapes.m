@@ -2,6 +2,7 @@ function test_shapes()
     % TEST_SHAPES Verify slice and buffer bindings against native Rust bits.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!test
 %! % Given an unbound buffer function, when called, then it returns a column.
 %! assert(size(ricemath.qmc.halton_point(5, 3)), [3, 1]);
