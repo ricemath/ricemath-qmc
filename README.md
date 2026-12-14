@@ -64,7 +64,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+8 points, centered discrepancy squared 0.024197
 ```
 
 This example shows an error.
@@ -80,7 +80,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+error: invalid input base: must be at least 2
 ```
 
 ## What you can calculate
@@ -177,7 +177,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+0.7777777777777777
 ```
 
 - **Method:** It builds the exact fraction from the digits of the index and then cuts it to the float type.
@@ -217,7 +217,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+7/9
 ```
 
 - **Method:** It reads the digits of the index and sums each digit over a power of the base, with whole numbers only.
@@ -252,7 +252,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+0.625
 ```
 
 - **Method:** It mirrors the bits of the index across the point and cuts the result to the float type.
@@ -287,7 +287,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+0.5
 ```
 
 - **Method:** It divides by 2 to the power 64 as an exact fraction and cuts the result, so it never reaches 1.
@@ -324,7 +324,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+29
 ```
 
 - **Method:** It reads the number from a fixed table of the first 1000 primes.
@@ -363,7 +363,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.625, 0.7777777777777777, 0.039999999999999994]
 ```
 
 - **Method:** It takes the radical inverse of the index in the prime base of each place.
@@ -403,7 +403,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.0, 0.0, 0.5, 0.3333333333333333, 0.25, 0.6666666666666666]
 ```
 
 - **Method:** It calls the single-point rule for each row.
@@ -443,7 +443,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.375, 0.75]
 ```
 
 - **Method:** It sets the first number to the fraction `i / n_points` and takes radical inverses for the rest.
@@ -483,7 +483,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.9375, 0.25925925925925924]
 ```
 
 - **Method:** It multiplies the index by the step and takes the Halton point at that index.
@@ -522,7 +522,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[13835058055282163712, 4611686018427387904]
 ```
 
 - **Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
@@ -561,7 +561,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.75, 0.25]
 ```
 
 - **Method:** It makes the fixed-point point and cuts it to the float type.
@@ -601,7 +601,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.75, 0.25, 0.75]
 ```
 
 - **Method:** It computes the direction numbers once and stores them in an array.
@@ -642,7 +642,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[13835058055282163712, 4611686018427387904, 13835058055282163712]
 ```
 
 - **Method:** It combines the stored direction numbers with the exclusive-or operation.
@@ -683,7 +683,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.625, 0.125]
 ```
 
 - **Method:** It builds the fixed-point point from the stored numbers and cuts it to the float type.
@@ -725,7 +725,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.0, 0.0, 0.5, 0.5, 0.25, 0.75, 0.75, 0.25]
 ```
 
 - **Method:** It makes each point from the stored numbers and cuts it to the float type.
@@ -766,7 +766,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.375, 0.125]
 ```
 
 - **Method:** Each number is the index times the generator number, reduced to the remainder of a division by `n_points`, divided by `n_points`.
@@ -806,7 +806,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[1, 3, 9, 10]
 ```
 
 - **Method:** It multiplies by `a` at each step and keeps the remainder of the division by `n_points`.
@@ -848,7 +848,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.625, 0.625]
 ```
 
 - **Method:** It takes the lattice point, adds the shift and drops the whole part.
@@ -883,7 +883,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+10451216379200822465
 ```
 
 - **Method:** It mixes the bits with fixed shifts, exclusive-or steps and multiplications. It is not safe for secrets.
@@ -919,7 +919,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+4875857236239627170
 ```
 
 - **Method:** It mixes the main key with the mixed place number.
@@ -958,7 +958,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+0.8261569444167128
 ```
 
 - **Method:** It changes each digit with a rule that the seed sets and then builds the radical inverse.
@@ -998,7 +998,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.6725459585211794, 0.8466541897583731, 0.5533560245475613]
 ```
 
 - **Method:** It scrambles each number with its own key from `dimension_seed`.
@@ -1034,7 +1034,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+9460108544052354054
 ```
 
 - **Method:** It flips each bit by a rule that depends on the key and on the bits above it. It is not safe for secrets.
@@ -1070,7 +1070,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+0.647769116199957
 ```
 
 - **Method:** It mirrors the bits of the index, scrambles them with `owen_scramble_u64` and cuts the result.
@@ -1110,7 +1110,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+[0.2611369196839805, 0.4799621676976476, 0.935005526001998]
 ```
 
 - **Method:** It makes the fixed-point Sobol point and scrambles each number with its own key from `dimension_seed`.
@@ -1149,7 +1149,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+0.010403
 ```
 
 - **Method:** It sums closed-form terms over all points and all pairs of points.
@@ -1188,7 +1188,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+0.018216
 ```
 
 - **Method:** It sums closed-form terms over all points and all pairs of points.
@@ -1227,7 +1227,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+0.035699
 ```
 
 - **Method:** It sums a closed-form term over all pairs of points, with distances that wrap around.
@@ -1266,7 +1266,7 @@ Ok::<(), Error>(())
 ```
 
 ```text
-
+0.032413
 ```
 
 - **Method:** It sums closed-form terms over all points and all pairs of points.

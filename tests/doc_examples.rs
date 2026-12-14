@@ -721,7 +721,7 @@ fn tested_body(name: &str) -> String {
         .skip_while(|line| !line.contains("// README example begins"))
         .skip(1)
         .take_while(|line| !line.contains("// README example ends"))
-        .map(|line| line.strip_prefix("        ").unwrap_or(line))
+        .map(|line| line.strip_prefix("            ").unwrap_or(line))
         .collect::<Vec<_>>()
         .join("\n")
 }
