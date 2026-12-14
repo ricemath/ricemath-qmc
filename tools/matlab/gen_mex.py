@@ -94,7 +94,8 @@ def main() -> int:
         old = path.read_text() if path.exists() else ""
         new = files.get(name, "")
         if options.check and old != new:
-            print("".join(difflib.unified_diff(old.splitlines(keepends=True), new.splitlines(keepends=True),
+            print("".join(difflib.unified_diff(
+                old.splitlines(keepends=True), new.splitlines(keepends=True),
                                              fromfile=name, tofile=name + " (generated)")), end="")
         elif not options.check:
             if name in stale:

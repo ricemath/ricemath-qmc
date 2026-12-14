@@ -1,6 +1,6 @@
 function test_part1()
-% TEST_PART1 Verify scalar bindings, broadcasting, errors, and generated coverage.
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Verify scalar bindings, broadcasting, errors, and generated coverage.
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
@@ -8,10 +8,29 @@ end
 %! % modules run, then their typecast bits match that run exactly.
 %! lines = strsplit(fileread(getenv('RICEMATH_QMC_RESULTS')), '\n');
 %! names = {'radical_inverse', 'owen_van_der_corput', 'scrambled_radical_inverse'};
-%! for k = 1:numel(names)
-%!     rows = lines(strncmp(lines, [names{k} sprintf('\t')], length(names{k}) + 1));
-%!     assert(~isempty(rows));
+%! ids = [0, 3, 9];
+%! decode = @(h) bitor(bitshift(uint64(hex2dec(h(1:8))), 32), uint64(hex2dec(h(9:16))));
+%! counts = zeros(1, 3);
+%! for k = 1:numel(lines)
+%!     row = strsplit(lines{k}, sprintf('\t'));
+%!     if numel(row) ~= 8 || ~strcmp(row{7}, '0')
+%!         continue;
+%!     end
+%!     which = find(ids == str2double(row{3}));
+%!     if isempty(which) || counts(which) >= 12
+%!         continue;
+%!     end
+%!     inputs = strsplit(row{5}, ',');
+%!     args = cellfun(decode, inputs, 'UniformOutput', false);
+%!     if which ~= 2
+%!         args{2} = typecast(args{2}, 'double');
+%!     end
+%!     expected = typecast(decode(row{6}), 'double');
+%!     actual = feval(['ricemath.qmc.' names{which}], args{:});
+%!     assert(typecast(actual, 'uint64'), typecast(expected, 'uint64'));
+%!     counts(which) = counts(which) + 1;
 %! end
+%! assert(all(counts == 12));
 
 %!test
 %! % Given column and row inputs, when expanded, then shape and scalar bits agree.

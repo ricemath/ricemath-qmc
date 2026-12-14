@@ -82,7 +82,7 @@ static mxArray *evaluate(const Binding *b, const mxArray *const *args) {
         if (mxGetNumberOfDimensions(args[k]) > nd) { nd = mxGetNumberOfDimensions(args[k]); }
         single |= mxIsSingle(args[k]);
     }
-    mwSize *shape = mxCalloc(nd, sizeof(*shape));
+    mwSize *shape = mxCalloc((size_t)nd, sizeof(*shape));
     for (mwSize d = 0; d < nd; ++d) {
         shape[d] = 1;
         for (int k = 0; k < b->argc; ++k) {
@@ -95,7 +95,7 @@ static mxArray *evaluate(const Binding *b, const mxArray *const *args) {
     const mxClassID type = single && b->type == mxDOUBLE_CLASS ? mxSINGLE_CLASS : b->type;
     mxArray *out = type == mxSTRUCT_CLASS ? fraction_array(nd, shape) :
         mxCreateNumericArray(nd, shape, type, mxREAL);
-    for (mwIndex i = 0; i < mxGetNumberOfElements(out); ++i) {
+    for (mwIndex i = 0; i < (mwIndex)mxGetNumberOfElements(out); ++i) {
         uint64_t values[3] = {0};
         for (int k = 0; k < b->argc; ++k) {
             values[k] = integer_at(args[k], input_index(args[k], shape, nd, i), b->limits[k]);
@@ -103,7 +103,7 @@ static mxArray *evaluate(const Binding *b, const mxArray *const *args) {
         rm_qmc_fraction fraction = {0};
         rm_qmc_error_detail detail = {0};
         void *dest = type == mxSTRUCT_CLASS ? (void *)&fraction :
-            (void *)((unsigned char *)mxGetData(out) + i * mxGetElementSize(out));
+            (void *)((unsigned char *)mxGetData(out) + (size_t)i * mxGetElementSize(out));
         const int32_t status = b->call(values, single, dest, &detail);
         if (status != 0) {
             char identifier[96];
@@ -128,7 +128,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
         plhs[0] = mxCreateCellMatrix(BINDING_COUNT + 1, 1);
         mxSetCell(plhs[0], 0, mxCreateString("version"));
-        for (mwIndex i = 0; i < BINDING_COUNT; ++i) {
+        for (mwIndex i = 0; i < (mwIndex)BINDING_COUNT; ++i) {
             mxSetCell(plhs[0], i + 1, mxCreateString(bindings[i].name));
         }
         return;
