@@ -130,7 +130,7 @@ func TestGoReadmeSections(t *testing.T) {
 		"# qmc\n",
 		"[![Go Reference](https://pkg.go.dev/badge/ricemath.com/qmc.svg)](https://pkg.go.dev/ricemath.com/qmc)",
 		"## Install\n", "## Example\n", "## Functions\n", "## Errors\n",
-		"## Accuracy\n", "## Versions\n", "## Documentation\n", "## Licence\n",
+		"## Accuracy\n", "## Versions\n", "## Documentation\n", "## License\n",
 	}
 	for _, h := range heads {
 		i := strings.Index(doc, h)
