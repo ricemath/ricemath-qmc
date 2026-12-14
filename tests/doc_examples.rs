@@ -276,7 +276,7 @@ fn example_sobol_point() -> String {
     out
 }
 
-fn example_soboltable__new() -> String {
+fn example_soboltable_new() -> String {
     use std::fmt::Write as _;
     let mut out = String::new();
     macro_rules! println {
@@ -667,7 +667,7 @@ const EXAMPLES: &[(&str, fn() -> String)] = &[
     ("leaped_halton_point", example_leaped_halton_point),
     ("sobol_point_u64", example_sobol_point_u64),
     ("sobol_point", example_sobol_point),
-    ("soboltable__new", example_soboltable__new),
+    ("soboltable_new", example_soboltable_new),
     ("sobol_point_u64_with", example_sobol_point_u64_with),
     ("sobol_point_with", example_sobol_point_with),
     ("sobol_points_with", example_sobol_points_with),

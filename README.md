@@ -149,7 +149,7 @@ Halton scrambling uses affine permutations of digits. It does not select uniform
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn radical_inverse<T: Float>(n: u64, base: u32) -> Result<T, Error>
 ```
 
@@ -188,7 +188,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn radical_inverse_exact(n: u64, base: u32) -> Result<(u128, u128), Error>
 ```
 
@@ -228,7 +228,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn van_der_corput<T: Float>(n: u64) -> T
 ```
 
@@ -263,7 +263,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn unit_from_u64<T: Float>(x: u64) -> T
 ```
 
@@ -298,7 +298,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn nth_prime(j: usize) -> Result<u32, Error>
 ```
 
@@ -335,7 +335,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn halton_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -374,7 +374,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -414,7 +414,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -454,7 +454,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn leaped_halton_point<T: Float>(n: u64, leap: u64, out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -494,7 +494,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error>
 ```
 
@@ -533,7 +533,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -572,7 +572,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn new(dim: usize) -> Result<SobolTable<D>, Error>
 ```
 
@@ -612,7 +612,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn sobol_point_u64_with<const D: usize>(table: &SobolTable<D>, n: u64, out: &mut [u64]) -> Result<(), Error>
 ```
 
@@ -653,7 +653,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn sobol_point_with<T: Float, const D: usize>(table: &SobolTable<D>, n: u64, out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -694,7 +694,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn sobol_points_with<T: Float, const D: usize>(table: &SobolTable<D>, start: u64, count: usize, out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -736,7 +736,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn lattice_point<T: Float>(n: u64, n_points: u64, generator: &[u64], out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -777,7 +777,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), Error>
 ```
 
@@ -817,7 +817,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn shifted_lattice_point<T: Float>(n: u64, n_points: u64, generator: &[u64], shift: &[T], out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -859,7 +859,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn mix64(x: u64) -> u64
 ```
 
@@ -894,7 +894,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn dimension_seed(seed: u64, j: usize) -> u64
 ```
 
@@ -930,7 +930,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Result<T, Error>
 ```
 
@@ -969,7 +969,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn scrambled_halton_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -1009,7 +1009,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn owen_scramble_u64(x: u64, seed: u64) -> u64
 ```
 
@@ -1045,7 +1045,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn owen_van_der_corput<T: Float>(n: u64, seed: u64) -> T
 ```
 
@@ -1081,7 +1081,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn owen_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -1121,7 +1121,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
 ```
 
@@ -1160,7 +1160,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
 ```
 
@@ -1199,7 +1199,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
 ```
 
@@ -1238,7 +1238,7 @@ Ok::<(), Error>(())
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn mixture_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error>
 ```
 
