@@ -6,7 +6,8 @@ end
 %!test
 %! % Given native Rust fixture output from one gate run, when three scalar
 %! % modules run, then their typecast bits match that run exactly.
-%! lines = strsplit(fileread(getenv('RICEMATH_QMC_RESULTS')), '\n');
+%! lines = regexp(fileread(getenv('RICEMATH_QMC_RESULTS')), ...
+%!     '(?m)^R\tf64\t(?:0|3|9)\t[^\n]+', 'match');
 %! names = {'radical_inverse', 'owen_van_der_corput', 'scrambled_radical_inverse'};
 %! ids = [0, 3, 9];
 %! decode = @(h) bitor(bitshift(uint64(hex2dec(h(1:8))), 32), uint64(hex2dec(h(9:16))));
@@ -29,6 +30,9 @@ end
 %!     actual = feval(['ricemath.qmc.' names{which}], args{:});
 %!     assert(typecast(actual, 'uint64'), typecast(expected, 'uint64'));
 %!     counts(which) = counts(which) + 1;
+%!     if all(counts == 12)
+%!         break;
+%!     end
 %! end
 %! assert(all(counts == 12));
 

@@ -72,18 +72,19 @@ static void fraction_set(mxArray *out, mwIndex i, const rm_qmc_fraction *f) {
         mxSetFieldByNumber(out, i, k, value);
     }
 }
-static mxArray *evaluate(const Binding *b, const mxArray *const *args) {
-    mwSize nd = 2;
-    int single = 0;
+static mwSize *broadcast_shape(const Binding *b, const mxArray *const *args,
+                               mwSize *nd, int *single) {
+    *nd = 2;
+    *single = 0;
     for (int k = 0; k < b->argc; ++k) {
         if (!mxIsNumeric(args[k]) || mxIsComplex(args[k]) || mxIsSparse(args[k])) {
             invalid("Expected full real numeric arrays");
         }
-        if (mxGetNumberOfDimensions(args[k]) > nd) { nd = mxGetNumberOfDimensions(args[k]); }
-        single |= mxIsSingle(args[k]);
+        if (mxGetNumberOfDimensions(args[k]) > *nd) { *nd = mxGetNumberOfDimensions(args[k]); }
+        *single |= mxIsSingle(args[k]);
     }
-    mwSize *shape = mxCalloc((size_t)nd, sizeof(*shape));
-    for (mwSize d = 0; d < nd; ++d) {
+    mwSize *shape = mxCalloc((size_t)*nd, sizeof(*shape));
+    for (mwSize d = 0; d < *nd; ++d) {
         shape[d] = 1;
         for (int k = 0; k < b->argc; ++k) {
             const mwSize size = d < mxGetNumberOfDimensions(args[k]) ?
@@ -92,6 +93,12 @@ static mxArray *evaluate(const Binding *b, const mxArray *const *args) {
             if (size != 1) { shape[d] = size; }
         }
     }
+    return shape;
+}
+static mxArray *evaluate(const Binding *b, const mxArray *const *args) {
+    mwSize nd = 2;
+    int single = 0;
+    mwSize *shape = broadcast_shape(b, args, &nd, &single);
     const mxClassID type = single && b->type == mxDOUBLE_CLASS ? mxSINGLE_CLASS : b->type;
     mxArray *out = type == mxSTRUCT_CLASS ? fraction_array(nd, shape) :
         mxCreateNumericArray(nd, shape, type, mxREAL);
