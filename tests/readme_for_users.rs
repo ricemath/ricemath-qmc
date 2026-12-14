@@ -14,7 +14,12 @@ fn readme_starts_with_name_languages_and_a_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-qmc"));
     assert_eq!(lines.next(), Some(""));
-    assert!(lines.next().unwrap_or_default().starts_with("**Languages:** "));
+    assert!(
+        lines
+            .next()
+            .unwrap_or_default()
+            .starts_with("**Languages:** ")
+    );
     let head = README.split("\n## Install").next().unwrap_or_default();
     assert!(head.contains("Some jobs need many sample points"));
     assert!(head.contains("This Rust crate calculates "));
@@ -38,7 +43,10 @@ fn readme_has_the_sections_in_order() {
     for (heading, line) in order.iter().zip(&lines) {
         assert!(line.is_some(), "no heading: {heading}");
     }
-    assert!(lines.windows(2).all(|w| w[0] < w[1]), "wrong order: {lines:?}");
+    assert!(
+        lines.windows(2).all(|w| w[0] < w[1]),
+        "wrong order: {lines:?}"
+    );
     assert!(README.contains("cargo add ricemath-qmc"));
     assert_eq!(line_of("## Other languages"), None);
 }
@@ -89,7 +97,10 @@ fn readme_has_a_section_for_each_public_function() {
 fn readme_has_release_notes_footer_and_no_progress_table() {
     // Given README.md, when searched, then it has dated release notes, the footer, and no
     // progress table.
-    let notes = README.split("\n## Release notes\n").nth(1).unwrap_or_default();
+    let notes = README
+        .split("\n## Release notes\n")
+        .nth(1)
+        .unwrap_or_default();
     assert!(notes.contains("0.1.1 (2026-12-08)"));
     assert!(notes.contains("0.1.0 (2026-12-08)"));
     assert!(README.contains("[justanyone.com](https://justanyone.com)"));

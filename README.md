@@ -58,13 +58,14 @@ assert!(points.iter().all(|x| (0.0..1.0).contains(x)));
 let squared = centered_discrepancy_squared(&points, dim)?;
 assert!(squared.is_finite());
 assert!(squared >= 0.0);
-assert_eq!(points.len() / dim, 8);
-println!("{} points, centered discrepancy squared {squared:.6}", points.len() / dim);
+let count = points.len() / dim;
+assert_eq!(count, 8);
+println!("{count} points, squared discrepancy {squared:.6}");
 Ok::<(), Error>(())
 ```
 
 ```text
-8 points, centered discrepancy squared 0.024197
+8 points, squared discrepancy 0.024197
 ```
 
 This example shows an error.
