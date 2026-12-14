@@ -23,3 +23,4 @@ Python ctypes replay passed 115494 rows. The wheel built with both native compon
 Installed-wheel replay passed 115494 rows and both wheel tests passed. Gate now compiles and checks the PyO3 extension; no failures reported.
 PyO3 checks passed (13 tests passed, 1 skipped). Resolved Perl glob discovery passed syntax, POD, perlcritic, and perltidy checks; Perl runtime suite is running.
 Perl distribution, smoke, and API tests passed. Perl fixture replay remains running before the retained standalone CPAN tarball check.
+Perl repository suite passed all 524 tests. Standalone CPAN tarball passed 406 tests outside the repository. MATLAB generation and lint checks passed; final Octave tests are running.
