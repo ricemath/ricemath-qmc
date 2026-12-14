@@ -3,6 +3,8 @@ use 5.020;
 use strict;
 use warnings;
 use autodie;
+use File::Spec;
+use FindBin qw($Bin);
 use Test2::V0;
 use lib 'perl/t/lib', 't/lib';
 use Replay;
@@ -10,7 +12,7 @@ use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
 
 my $path = $ENV{RICEMATH_QMC_RESULTS};
-if ( !$path && !-e '.git' ) {
+if ( !$path && !-e File::Spec->catfile( $Bin, q{..}, q{..}, '.git' ) ) {
     skip_all('repository checkout required for the fixture replay');
 }
 bail_out('RICEMATH_QMC_RESULTS must name the Rust fixture results file') if !$path;
@@ -65,7 +67,7 @@ if ($first) {
     local $ENV{RICEMATH_QMC_RESULTS} = undef;
     delete $ENV{RICEMATH_QMC_RESULTS};
     my $errors = gensym();
-    my $pid    = open3( undef, my $output, $errors, $^X, '-Iperl/lib', __FILE__ );
+    my $pid    = open3( undef, my $output, $errors, $^X, "-I$Bin/../lib", __FILE__ );
     my $text   = do { local $/ = undef; <$output> };
     close $output;
     my $stderr = do { local $/ = undef; <$errors> };

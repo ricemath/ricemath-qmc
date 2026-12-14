@@ -41,14 +41,17 @@ sub library_names {
     my ($os) = @_;
     $os //= $^O;
     return ( 'ricemath_qmc_capi.dll', 'libricemath_qmc_capi.dll' ) if $os eq 'MSWin32';
-    return ('libricemath_qmc_capi.dylib')                         if $os eq 'darwin';
+    return ('libricemath_qmc_capi.dylib')                          if $os eq 'darwin';
     return ('libricemath_qmc_capi.so');
 }
 
 sub search_dirs {
     my ($os) = @_;
     $os //= $^O;
-    my @dirs = grep { defined && length } map { split /[:;]/xms, $_ // q{} }
+    my $separator = $os eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my @dirs
+        = grep { defined && length }
+        map    { split $separator, $_ // q{} }
         ( $ENV{LD_LIBRARY_PATH}, $ENV{DYLD_LIBRARY_PATH}, $os eq 'MSWin32' ? $ENV{PATH} : undef );
     return ( @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
 }
@@ -74,31 +77,32 @@ sub find_library {
     if ( defined $given && length $given ) {
         return $given if -f $given;
         Math::RiceMath::Qmc::Error->library_not_found(
-            "C library missing: RICEMATH_QMC_LIB ($given) is not a file; repository default ($default)"
-        );
+            "C library missing: RICEMATH_QMC_LIB ($given) is not a file; repository default ($default);"
+                . ' prebuilt archives: https://github.com/ricemath/ricemath-qmc/releases' );
     }
     my $found;
     if ( eval { require Alien::RiceMath; 1 } ) {
         my @dirs = eval { Alien::RiceMath->dynamic_libs };
-        ($found) = grep { -f } @dirs;
+        ($found) = grep {-f} @dirs;
     }
-    $found //= first_file(
+    $found
+        //= first_file(
         [ map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Qmc' ) } @INC ],
         \@names );
     if ( !$found && eval { require FFI::CheckLib; 1 } ) {
         $found = eval { FFI::CheckLib::find_lib( lib => 'ricemath_qmc_capi' ) };
     }
-    $found //= first_file( [ search_dirs($os) ], \@names );
+    $found //= first_file( [ search_dirs($os) ],                                 \@names );
     $found //= first_file( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
     return $found if $found;
     Math::RiceMath::Qmc::Error->library_not_found(
-        "C library missing: set RICEMATH_QMC_LIB to $names[0]; repository default ($default);"
+              "C library missing: set RICEMATH_QMC_LIB to $names[0]; repository default ($default);"
             . ' prebuilt archives: https://github.com/ricemath/ricemath-qmc/releases' );
     return;
 }
 
 sub library {
-    my $path = find_library();
+    my $path    = find_library();
     my $library = FFI::Platypus->new( api => 2 );
     $library->lib($path);
     Math::RiceMath::Qmc::FFI::Detail::initialize();
@@ -176,7 +180,9 @@ Math::RiceMath::Qmc::FFI - Internal C ABI loader and records
 
 =head1 DESCRIPTION
 
-Loads RICEMATH_QMC_LIB, or the repository target/release shared library.
+Searches RICEMATH_QMC_LIB first. Then checks optional Alien::RiceMath, installed
+share directories, optional FFI::CheckLib, system paths and the repository build.
+Uses .so on Linux, .dylib on macOS and .dll on Windows.
 Detail and Fraction records follow the C header. binding creates a wrapper;
 invoke owns buffers and a separate error detail for each call.
 

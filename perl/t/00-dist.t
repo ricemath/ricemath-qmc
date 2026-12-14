@@ -18,8 +18,9 @@ my $dist     = File::Spec->catdir( $Bin, q{..} );
 my $manifest = File::Spec->catfile( $dist, 'MANIFEST' );
 
 # Files that Makefile.PL, make and make dist generate in an unpacked tarball.
-my $generated = qr{ \A (?: META [.] (?: yml | json ) | MYMETA [.] .* | Makefile (?: [.] old )?
-    | pm_to_blib | blib / .* ) \z }xms;
+my $metadata  = qr{ (?: META [.] (?: yml | json ) | MYMETA [.] .* ) }xms;
+my $build     = qr{ (?: Makefile (?: [.] old )? | pm_to_blib | blib / .* ) }xms;
+my $generated = qr{ \A (?: $metadata | $build ) \z }xms;
 ok( -f $manifest, 'Given the dist, when inspected, then MANIFEST exists' );
 
 my @listed;

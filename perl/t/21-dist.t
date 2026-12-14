@@ -51,8 +51,7 @@ my $ran = eval {
                 . ' runs, then it succeeds' );
         diag($output) if !$success;
     }
-    my $archive = File::Spec->catfile( $copy_root,
-        'Math-RiceMath-Qmc-v0.1.1.tar.gz' );
+    my $archive = File::Spec->catfile( $copy_root, 'Math-RiceMath-Qmc-v0.1.1.tar.gz' );
     ok( -s $archive,
         'Given make dist, when complete, then a nonempty tarball exists in the temporary copy' );
     if ( -s $archive ) {
