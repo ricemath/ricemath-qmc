@@ -67,8 +67,11 @@ my $ran = eval {
         my $meta = $metadata->as_struct;
         is( $meta->{'meta-spec'}{version},
             2, 'Given make distmeta, when validated, then metadata uses spec 2' );
-        is( $meta->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'Metadata names the author' );
-        is( $meta->{license}, [qw(mit apache_2_0)], 'Metadata lists both licenses' );
+        is( $meta->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'Metadata names the author' );
+
+        # MakeMaker can retain LICENSE when it merges the additional license array.
+        my %licenses = map { $_ => 1 } @{ $meta->{license} };
+        is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'Metadata lists both licenses' );
         is( $meta->{resources},
             {   homepage   => 'https://github.com/ricemath/ricemath-qmc/blob/HEAD/docs/perl.md',
                 repository => {
