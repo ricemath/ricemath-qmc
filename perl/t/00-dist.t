@@ -5,7 +5,8 @@ use strict;
 use warnings;
 use autodie;
 
-use File::Find qw(find);
+use ExtUtils::Manifest qw(maniread);
+use File::Find         qw(find);
 use File::Spec;
 use FindBin qw($Bin);
 use version ();
@@ -25,13 +26,7 @@ ok( -f $manifest, 'Given the dist, when inspected, then MANIFEST exists' );
 
 my @listed;
 if ( -f $manifest ) {
-    open my $handle, '<', $manifest;
-    while ( my $line = <$handle> ) {
-        chomp $line;
-        next if $line =~ $generated;
-        push @listed, $line;
-    }
-    close $handle;
+    @listed = grep { $_ !~ $generated } keys %{ maniread($manifest) };
 }
 my @actual;
 find(

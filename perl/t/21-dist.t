@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use autodie;
 use Archive::Tar;
+use CPAN::Meta;
 use Config;
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
@@ -58,7 +59,26 @@ my $ran = eval {
         my $tar = Archive::Tar->new;
         ok( $tar->read( $archive, 1 ),
             'Given the tarball, when read, then it is a valid compressed archive' );
+        my $metadata = CPAN::Meta->new( CPAN::Meta->load_file('META.json')->as_struct,
+            { lazy_validation => 0 } );
+        my $meta = $metadata->as_struct;
+        is( $meta->{'meta-spec'}{version},
+            2, 'Given make distmeta, when validated, then metadata uses spec 2' );
+        is( $meta->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'Metadata names the author' );
+        is( $meta->{license}, [qw(mit apache_2_0)], 'Metadata lists both licenses' );
+        is( $meta->{resources},
+            {   homepage   => 'https://github.com/ricemath/ricemath-qmc/blob/HEAD/docs/perl.md',
+                repository => {
+                    type => 'git',
+                    url  => 'https://github.com/ricemath/ricemath-qmc.git',
+                    web  => 'https://github.com/ricemath/ricemath-qmc',
+                },
+                bugtracker => { web => 'https://github.com/ricemath/ricemath-qmc/issues' },
+            },
+            'Given make distmeta, when read, then all resource URLs match'
+        );
         my @members = $tar->list_files;
+
         for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t lib/Math/RiceMath/Qmc.pm))
         {
             ok( scalar( grep {m{ / \Q$required\E \z }xms} @members ),
