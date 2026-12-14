@@ -1,6 +1,6 @@
 // README test: node --test wasm/tests/readme.mjs
-// Runs the first "## Example (Node)" code block of wasm/js/README.md on the built package and compares
-// its output with the expected output in the comments. Checks the section order, the links and the repository name.
+// Runs each js example block of wasm/js/README.md on the built package and compares its output with the
+// text block after it. Checks the section order, the links and the repository name.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { execFileSync } from "node:child_process";
@@ -14,8 +14,8 @@ const js = join(root, "wasm/js");
 const readme = readFileSync(join(js, "README.md"), "utf8");
 const lines = readme.split("\n");
 
-const SECTIONS = ["# @ricemath/qmc", "## Install", "## Example (Node)", "## Example (browser)", "## Functions",
-  "## Errors", "## Numbers and accuracy", "## Documentation", "## Licence"];
+const SECTIONS = ["# @ricemath/qmc", "## Install", "## Quick start", "## Functions", "## Errors", "## Number types",
+  "## Accuracy", "## Release notes", "## Help", "## Technical notes"];
 
 /** Lines that name the old repository name: "line N: text". */
 function oldNameLines(text) {
@@ -29,15 +29,33 @@ function linkTargets(text) {
   return targets;
 }
 
+/** Pairs of a js block and the text block right after it: line, code, expected. */
+function exampleBlocks() {
+  const out = [];
+  for (let k = 0; k < lines.length; k++) {
+    if (lines[k].trim() !== "```js") continue;
+    const ind = lines[k].length - lines[k].trimStart().length;
+    const close = lines.findIndex((l, j) => j > k && l.trim() === "```");
+    if (lines[close + 1].trim() !== "" || lines[close + 2]?.trim() !== "```text") continue;
+    const end = lines.findIndex((l, j) => j > close + 2 && l.trim() === "```");
+    out.push({
+      line: k + 1,
+      code: lines.slice(k + 1, close).map((l) => l.slice(ind)).join("\n"),
+      expected: lines.slice(close + 3, end).map((l) => l.slice(ind)),
+    });
+  }
+  return out;
+}
+
 test("sections are in the order of the row", () => {
   const found = lines.filter((l) => /^#{1,2} /.test(l));
   assert.deepEqual(found, SECTIONS);
 });
 
-test("every link starts with https:// and none names ricemath-qmc-rust", () => {
+test("every link is absolute https:// or a # link, and none names ricemath-qmc-rust", () => {
   const targets = linkTargets(readme);
   assert(targets.length > 0, "no link found");
-  for (const t of targets) assert(t.startsWith("https://"), `link does not start with https://: ${t}`);
+  for (const t of targets) assert(t.startsWith("https://") || t.startsWith("#"), `bad link: ${t}`);
   assert.deepEqual(oldNameLines(readme), [], "lines name ricemath-qmc-rust");
 });
 
@@ -46,16 +64,11 @@ test("a line that names ricemath-qmc-rust is found and named", () => {
   assert(linkTargets("[x](http://a) https://b").some((t) => !t.startsWith("https://")));
 });
 
-test("the first Node example prints the output of its comments", { timeout: 60_000 }, (t) => {
+test("every js example prints the text block after it", { timeout: 55_000 }, (t) => {
   const wasm = [join(js, "qmc.wasm"), join(root, "target/wasm/ricemath_qmc_wasm.wasm")].find(existsSync);
   assert(wasm, "qmc.wasm missing: run wasm/build-npm.sh or the gate build step first");
-  const start = lines.indexOf("## Example (Node)");
-  const open = lines.findIndex((l, k) => k > start && l === "```js");
-  const close = lines.findIndex((l, k) => k > open && l === "```");
-  assert(start >= 0 && open > start && close > open, "no js block in the Node example");
-  const block = lines.slice(open + 1, close);
-  const expected = block.flatMap((l) => (/^\s*\/\/ /.test(l) ? [l.replace(/^\s*\/\/ /, "")] : []));
-  assert(expected.length > 0, "no expected output in the comments");
+  const blocks = exampleBlocks();
+  assert(blocks.length >= 40, `only ${blocks.length} example blocks found`);
 
   const dir = mkdtempSync(join(tmpdir(), "qmc-readme-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -64,7 +77,11 @@ test("the first Node example prints the output of its comments", { timeout: 60_0
   writeFileSync(join(dir, "package.json"), '{"name":"app","private":true,"type":"module"}\n');
   for (const f of ["package.json", "qmc.js", "qmc.d.ts"]) copyFileSync(join(js, f), join(pkg, f));
   copyFileSync(wasm, join(pkg, "qmc.wasm"));
-  writeFileSync(join(dir, "example.mjs"), block.join("\n") + "\n");
-  const out = execFileSync(process.execPath, ["example.mjs"], { cwd: dir, encoding: "utf8" });
-  assert.deepEqual(out.trimEnd().split("\n"), expected);
+  const prelude = 'import { load, QmcError, STATUS } from "@ricemath/qmc";\nconst qmc = await load();\n';
+  for (const b of blocks) {
+    const code = /^import /m.test(b.code) ? b.code : prelude + b.code;
+    writeFileSync(join(dir, "example.mjs"), code + "\n");
+    const out = execFileSync(process.execPath, ["example.mjs"], { cwd: dir, encoding: "utf8" });
+    assert.deepEqual(out.trimEnd().split("\n"), b.expected, `example at README line ${b.line}`);
+  }
 });
