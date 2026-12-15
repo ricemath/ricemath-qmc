@@ -19,3 +19,4 @@ MATLAB MEX build and C lint passed; the full Octave suite is running with packag
 Full MATLAB replay passed: 115786 rows, 280 error cases, zero differences. Excel checks are running before the final Windows XLL harness.
 Excel wrapper comparisons and input-validation checks have passed so far; continuing the same gate run without changing code, tests, or gate settings.
 Excel fixture replay remains active without new output or a reported failure; awaiting completion before the XLL stage.
+All 74 Excel tests passed; XLL cross compilation and lint passed. The final Wine harness is now running.
