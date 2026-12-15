@@ -9,46 +9,39 @@ const path = process.env.RICEMATH_QMC_WASM;
 assert.ok(path, "RICEMATH_QMC_WASM is not set");
 const module = await load(await readFile(path));
 setEngine(module);
-const cases: [string, string, (number | string)[], (number | bigint)[]][] = [
-  ["UNIT_FROM_U64", "unitFromU64", [0], [0n]],
-  ["NTH_PRIME", "nthPrime", [0], [0]],
-  ["HALTON_POINT", "haltonPoint", [0, 1], [0n, 1]],
+const cases: [string, (number | string)[], (number | bigint)[]][] = [
+  ["UNIT_FROM_U64", [0], [0n]],
+  ["NTH_PRIME", [0], [0]],
+  ["HALTON_POINT", [0, 1], [0n, 1]],
 ];
 for (const name of ["SCRAMBLED", "PERMUTED"]) {
-  const prefix = name.toLowerCase();
-  cases.push([`${name}_RADICAL_INVERSE`, `${prefix}RadicalInverse`, [0, 2, 0], [0n, 2, 0n]]);
-  cases.push([`${name}_HALTON_POINT`, `${prefix}HaltonPoint`, [0, 0, 1], [0n, 0n, 1]]);
+  cases.push([`${name}_RADICAL_INVERSE`, [0, 2, 0], [0n, 2, 0n]]);
+  cases.push([`${name}_HALTON_POINT`, [0, 0, 1], [0n, 0n, 1]]);
 }
-for (const [id, member] of [
-  ["LEAPED_HALTON_POINT", "leapedHaltonPoint"],
-  ["OWEN_SOBOL_POINT", "owenSobolPoint"],
-  ["DIGITAL_SHIFT_SOBOL_POINT", "digitalShiftSobolPoint"],
-  ["LMS_SOBOL_POINT_U64", "lmsSobolPointU64"],
-  ["LMS_SOBOL_POINT", "lmsSobolPoint"],
+for (const id of [
+  "LEAPED_HALTON_POINT",
+  "OWEN_SOBOL_POINT",
+  "DIGITAL_SHIFT_SOBOL_POINT",
+  "LMS_SOBOL_POINT_U64",
+  "LMS_SOBOL_POINT",
 ] as const)
-  cases.push([id, member, [0, 1, 1], [0n, 1n, 1]]);
+  cases.push([id, [0, 1, 1], [0n, 1n, 1]]);
 for (const suffix of ["", "_U64"]) {
-  const member = `sobolPoint${suffix ? "U64" : ""}`;
-  cases.push([`SOBOL_POINT${suffix}`, member, [0, 1], [0n, 1]]);
-  cases.push([`SOBOL_POINT${suffix}_WITH`, `${member}With`, [2, 0, 1], [2, 0n, 1]]);
-  cases.push([
-    `INTERLACED_SOBOL_POINT${suffix}`,
-    `interlacedSobolPoint${suffix ? "U64" : ""}`,
-    [0, 1, 1],
-    [0n, 1, 1],
-  ]);
+  cases.push([`SOBOL_POINT${suffix}`, [0, 1], [0n, 1]]);
+  cases.push([`SOBOL_POINT${suffix}_WITH`, [2, 0, 1], [2, 0n, 1]]);
+  cases.push([`INTERLACED_SOBOL_POINT${suffix}`, [0, 1, 1], [0n, 1, 1]]);
 }
-cases.push(["SOBOL_POINTS_WITH", "sobolPointsWith", [2, 0, 1, 2], [2, 0n, 1, 2]]);
+cases.push(["SOBOL_POINTS_WITH", [2, 0, 1, 2], [2, 0n, 1, 2]]);
 
 function cells(value: unknown): unknown {
   if (typeof value === "bigint")
     return value <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(value) : value.toString();
   return Array.isArray(value) ? (value as unknown[]).map((x) => [cells(x)]) : value;
 }
-for (const [id, member, args, native] of cases) {
-  await test(`${id} matches ${member} bit for bit for two inputs`, (): void => {
+for (const [id, args, native] of cases) {
+  await test(`${id} matches the wrapper bit for bit for two inputs`, (): void => {
     const fn = Reflect.get(functions, id) as (...a: (number | string)[]) => unknown;
-    assert.equal(typeof fn, "function", `missing custom function ${member}`);
+    assert.equal(typeof fn, "function", `missing custom function ${id}`);
     assert.deepEqual(fn(...args), cells(module.f64.call(id.toLowerCase(), native)));
     const position = id.includes("_WITH") ? 1 : 0;
     const next = [...args];
