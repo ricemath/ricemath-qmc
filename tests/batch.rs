@@ -207,6 +207,36 @@ fn batch_boundaries<T: Float>() {
             assert_eq!(out, vec![Ok(T::HALF); output_len]);
         }
     }
+    for dim in [1, 2, 7, 20] {
+        let sets: Vec<Vec<T>> = (0..17)
+            .map(|lane| {
+                (0..dim * 3)
+                    .map(|k| {
+                        T::from_f64(match (k + lane) % 11 {
+                            0 => -0.0,
+                            1 => 1.0,
+                            2 => f64::from_bits(1),
+                            3 => f64::from(f32::from_bits(1)),
+                            _ => {
+                                f64::from(u32::try_from((k * 31 + lane * 7) % 997).unwrap())
+                                    / 997.0
+                            }
+                        })
+                    })
+                    .collect()
+            })
+            .collect();
+        let points: Vec<&[T]> = sets.iter().map(Vec::as_slice).collect();
+        for (_, scalar, batch) in kernels::<T>() {
+            for count in [3, 4, 5, 7, 8, 9, 17] {
+                let mut out = vec![Ok(T::ZERO); count];
+                batch(&points[..count], &vec![dim; count], &mut out).unwrap();
+                for (result, p) in out.into_iter().zip(&points) {
+                    same_bits(result, scalar(p, dim));
+                }
+            }
+        }
+    }
 }
 
 #[test]
@@ -229,40 +259,3 @@ fn given_avx2_when_selected_then_batch_kernel_reports_avx2() {
     assert_eq!(batch_kernel(), expected);
 }
 
-#[test]
-fn given_distinct_lanes_when_batched_then_each_has_scalar_bits() {
-    fn check<T: Float>() {
-        for dim in [1, 2, 7, 20] {
-            let sets: Vec<Vec<T>> = (0..17)
-                .map(|lane| {
-                    (0..dim * 3)
-                        .map(|k| {
-                            T::from_f64(match (k + lane) % 11 {
-                                0 => -0.0,
-                                1 => 1.0,
-                                2 => f64::from_bits(1),
-                                3 => f64::from(f32::from_bits(1)),
-                                _ => {
-                                    f64::from(u32::try_from((k * 31 + lane * 7) % 997).unwrap())
-                                        / 997.0
-                                }
-                            })
-                        })
-                        .collect()
-                })
-                .collect();
-            let points: Vec<&[T]> = sets.iter().map(Vec::as_slice).collect();
-            for (_, scalar, batch) in kernels::<T>() {
-                for count in [3, 4, 5, 7, 8, 9, 17] {
-                    let mut out = vec![Ok(T::ZERO); count];
-                    batch(&points[..count], &vec![dim; count], &mut out).unwrap();
-                    for (result, p) in out.into_iter().zip(&points) {
-                        same_bits(result, scalar(p, dim));
-                    }
-                }
-            }
-        }
-    }
-    check::<f32>();
-    check::<f64>();
-}
