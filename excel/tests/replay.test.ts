@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load } from "../../wasm/js/qmc.js";
-import { setEngine } from "../src/engine.ts";
+import { engine, setEngine } from "../src/engine.ts";
 import * as f from "../src/functions.ts";
 import {
   bitsToNumber,
