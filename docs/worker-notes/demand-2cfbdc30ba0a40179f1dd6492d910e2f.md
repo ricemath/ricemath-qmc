@@ -29,3 +29,5 @@ MEX gateway checking passed; Octave tests are running before the final Excel gat
 Octave passed; final Excel type, lint and formatting checks passed, and the complete Node replay suite is running in the gate.
 All 20 part3 tests passed inside the gate; complete Excel fixture replay is the remaining active check.
 - 2026-12-15T03:14:39Z launcher: no commit for 60 s; 1435 s elapsed. Files changed so far: docs/worker-notes/demand-2cfbdc30ba0a40179f1dd6492d910e2f.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts.
+Final replay process remains active; all completed gate checks are green.
+Finished: tools/gate.sh exited 0 with GATE GREEN; 74 Excel tests passed and all 64,146 f64 reference lines replayed bit for bit. The existing add-in build step skipped because excel/tools/addin.mjs is absent. Launcher handles commits; no git writes or publication performed.
