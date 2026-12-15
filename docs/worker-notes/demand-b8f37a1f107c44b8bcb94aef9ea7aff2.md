@@ -14,3 +14,4 @@ Go race tests passed (125 seconds), as did benchmarks, cross builds, and standal
 C documentation example and WebAssembly tests passed, including 115786 fixture rows and 9020 fresh rows with equal bits; Python replay is running.
 Python ctypes replay passed for 115494 fixture rows; the wheel built successfully and its isolated install/replay checks are running.
 Installed-wheel pyo3 replay passed for 115494 rows; Python extension tests passed (13 passed, 1 skipped). Perl syntax and lint passed; prove is running.
+Perl passed 631 repository tests and 504 standalone package checks; MATLAB generated-file/style/lint checks passed, and MEX C lint is running.
