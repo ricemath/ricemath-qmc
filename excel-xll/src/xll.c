@@ -52,7 +52,7 @@ typedef struct { uint64_t a, b, c, d; double *p, *q; size_t pn, qn; } Request;
 static XLOPER12 *finish_call(int32_t status, const double *out, const uint64_t *u, size_t n, int integers) {
     if (status != 0) { return error_result(rm_qmc_error_kind(status) == RM_QMC_INVALID_INPUT ? xlerrNum : xlerrValue); }
     if (n == 1) { result.xltype = xltypeNum; result.val.num = integers ? (double)u[0] : out[0]; return &result; }
-    for (size_t i = 0; i < n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = integers ? (double)u[i] : out[i]; }
+    for (size_t i = 0; i < n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = integers == 2 && i + 1 == n ? out[0] : (integers ? (double)u[i] : out[i]); }
     result.xltype = xltypeMulti; result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)n; return &result;
 }
 typedef int32_t (*Core)(Request *, double *, uint64_t *, size_t *, int *);
@@ -99,7 +99,7 @@ static int32_t core_weighted_l2_star_discrepancy_squared(Request *r, double *o, 
 static int32_t core_weighted_centered_discrepancy_squared(Request *r, double *o, uint64_t *u, size_t *n, int *t) { (void)r; (void)o; (void)u; (void)n; (void)t; return rm_qmc_weighted_centered_discrepancy_squared(r->p, r->pn, (size_t)r->d, r->q, r->qn, o, NULL); }
 static int32_t core_star_discrepancy_1d(Request *r, double *o, uint64_t *u, size_t *n, int *t) { (void)r; (void)o; (void)u; (void)n; (void)t; if (r->d > 1000000) { return RM_QMC_INVALID_INPUT; } double *w = calloc((size_t)r->d + 1, sizeof(double)); if (w == NULL) { return RM_QMC_NULL_POINTER; } int32_t s = rm_qmc_star_discrepancy_1d(r->p, r->pn, w, (size_t)r->d, o, NULL); free(w); return s; }
 static int32_t core_star_discrepancy_2d(Request *r, double *o, uint64_t *u, size_t *n, int *t) { (void)r; (void)o; (void)u; (void)n; (void)t; if (r->d > 1000000) { return RM_QMC_INVALID_INPUT; } double *w = calloc((size_t)r->d + 1, sizeof(double)); if (w == NULL) { return RM_QMC_NULL_POINTER; } int32_t s = rm_qmc_star_discrepancy_2d(r->p, r->pn, w, (size_t)r->d, o, NULL); free(w); return s; }
-static int32_t core_cbc_generator(Request *r, double *o, uint64_t *u, size_t *n, int *t) { (void)r; (void)o; (void)u; (void)n; (void)t; *n = (size_t)r->c; *t = 1; if (*n > 1000 || r->d > 1000000) { return RM_QMC_INVALID_INPUT; } double *w = calloc((size_t)r->d + 1, sizeof(double)); if (w == NULL) { return RM_QMC_NULL_POINTER; } double score = 0; int32_t s = rm_qmc_cbc_generator(r->a, r->p, r->pn, u, *n, w, (size_t)r->d, &score, NULL); free(w); o[0] = score; return s; }
+static int32_t core_cbc_generator(Request *r, double *o, uint64_t *u, size_t *n, int *t) { (void)r; (void)o; (void)u; (void)n; (void)t; *n = (size_t)r->c; *t = 1; if (*n > 1000 || r->d > 1000000) { return RM_QMC_INVALID_INPUT; } double *w = calloc((size_t)r->d + 1, sizeof(double)); if (w == NULL) { return RM_QMC_NULL_POINTER; } double score = 0; int32_t s = rm_qmc_cbc_generator(r->a, r->p, r->pn, u, *n, w, (size_t)r->d, &score, NULL); free(w); o[0] = score; ++*n; *t = 2; return s; }
 static int32_t core_lattice_criterion(Request *r, double *o, uint64_t *u, size_t *n, int *t) { (void)r; (void)o; (void)u; (void)n; (void)t; uint64_t g[1000]; if (!generator(r, g)) { return RM_QMC_INVALID_INPUT; } return rm_qmc_lattice_criterion(r->a, g, r->pn, r->q, r->qn, o, NULL); }
 static int32_t core_embedded_lattice_point(Request *r, double *o, uint64_t *u, size_t *n, int *t) { (void)r; (void)o; (void)u; (void)n; (void)t; uint64_t g[1000]; if (!generator(r, g)) { return RM_QMC_INVALID_INPUT; } *n = (size_t)r->c; if (*n > 1000) { return RM_QMC_INVALID_INPUT; } if (r->b > UINT32_MAX) { return RM_QMC_INVALID_INPUT; } return rm_qmc_embedded_lattice_point(r->a, (uint32_t)r->b, g, r->pn, o, *n, NULL); }
 static int32_t core_radical_inverse_exact(Request *r, double *o, uint64_t *u, size_t *n, int *t) { (void)r; (void)o; (void)u; (void)n; (void)t; if (r->b > UINT32_MAX) { return RM_QMC_INVALID_INPUT; } rm_qmc_fraction f = {0}; *n = 4; *t = 1; int32_t s = rm_qmc_radical_inverse_exact(r->a, (uint32_t)r->b, &f, NULL); u[0] = f.num_lo; u[1] = f.num_hi; u[2] = f.den_lo; u[3] = f.den_hi; return s; }
@@ -149,11 +149,11 @@ static int32_t core_interlaced_sobol_point(Request *r, double *o, uint64_t *u, s
 #undef UDF
 static int register_one(XLOPER12 *module, const char *procedure, const char *type, const char *name, const char *help) {
     const char *texts[] = {procedure, type, name, "a,b,c,d,e", "", "ricemath qmc", "", "", help,
-                          "Row-major points in [0,1] (dimensionless)", "Positive integer dimension", "Nonnegative weights (dimensionless)"};
-    XCHAR storage[12][256] = {{0}};
-    XLOPER12 values[12] = {0};
-    XLOPER12 *args[13] = {module};
-    for (size_t i = 0; i < 12; ++i) {
+                          "Row-major points in [0,1] (dimensionless)", "Positive integer dimension", "Nonnegative weights (dimensionless)", "Integer size", "Integer size"};
+    XCHAR storage[14][256] = {{0}};
+    XLOPER12 values[14] = {0};
+    XLOPER12 *args[15] = {module};
+    for (size_t i = 0; i < 14; ++i) {
         size_t n = strlen(texts[i]);
         if (n > 255) { return 0; }
         storage[i][0] = (XCHAR)n;
@@ -163,7 +163,7 @@ static int register_one(XLOPER12 *module, const char *procedure, const char *typ
     args[5]->xltype = xltypeNum; args[5]->val.num = 1;
     if (registration_count >= 43) { return 0; }
     XLOPER12 *id = &registrations[registration_count];
-    if (callback(xlfRegister, (int)strlen(type) + 7, args, id) != xlretSuccess || id->xltype != xltypeNum) { return 0; }
+    if (callback(xlfRegister, (int)strlen(type) + 8, args, id) != xlretSuccess || id->xltype != xltypeNum) { return 0; }
     ++registration_count; return 1;
 }
 int WINAPI xlAutoClose(void) {

@@ -9,8 +9,10 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
 #include <string.h>
-static unsigned registered[4];
+static unsigned registered[43];
 static unsigned failures;
 static unsigned freed;
 static unsigned unregistered;
@@ -41,7 +43,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
         if (!same_text(args[1], expected[row].procedure)) { continue; }
         check(same_text(args[2], expected[row].type), "registration type");
         check(same_text(args[3], expected[row].name), "registration name");
-        check(count == (strcmp(expected[row].type, TYPE_weighted) == 0 ? 13 : 12), "registration arity");
+        check(count == ((int)strlen(expected[row].type) + 8), "registration arity");
         check(args[5]->xltype == xltypeNum && args[5]->val.num == 1, "macro type");
         check(same_text(args[6], "ricemath qmc"), "category"); check(same_text(args[9], expected[row].help), "help");
         ++registered[row]; result->xltype = xltypeNum; result->val.num = (double)(row + 1); return xlretSuccess;
@@ -55,7 +57,10 @@ static uint64_t bits(double value) {
     uint64_t word = 0; memcpy(&word, &value, sizeof(word)); return word;
 }
 #define UDF(name, id, shape, help) static void test_##name(HMODULE dll);
-#include "udf_list.h"
+UDF(symmetric_discrepancy_squared, SYMMETRIC_DISCREPANCY_SQUARED, plain, "")
+UDF(unanchored_discrepancy_squared, UNANCHORED_DISCREPANCY_SQUARED, plain, "")
+UDF(weighted_l2_star_discrepancy_squared, WEIGHTED_L2_STAR_DISCREPANCY_SQUARED, weighted, "")
+UDF(weighted_centered_discrepancy_squared, WEIGHTED_CENTERED_DISCREPANCY_SQUARED, weighted, "")
 #undef UDF
 #define UDF(name, id, shape, help) static void test_##name(HMODULE dll) { TEST_BODY(name, id, shape) }
 #define CALL_weighted(name) rm_qmc_##name(raw, 4, 2, raw, 2, &expected, NULL)
@@ -84,13 +89,100 @@ static uint64_t bits(double value) {
         cells[0].xltype = xltypeStr; actual = RUN_##shape(2); \
         check(actual->xltype == xltypeErr && actual->val.err == xlerrValue, "nonnumeric cell"); \
     }
-#include "udf_list.h"
+UDF(symmetric_discrepancy_squared, SYMMETRIC_DISCREPANCY_SQUARED, plain, "")
+UDF(unanchored_discrepancy_squared, UNANCHORED_DISCREPANCY_SQUARED, plain, "")
+UDF(weighted_l2_star_discrepancy_squared, WEIGHTED_L2_STAR_DISCREPANCY_SQUARED, weighted, "")
+UDF(weighted_centered_discrepancy_squared, WEIGHTED_CENTERED_DISCREPANCY_SQUARED, weighted, "")
 #undef UDF
 static void exercise(HMODULE dll) {
 #define UDF(name, id, shape, help) test_##name(dll);
-#include "udf_list.h"
+UDF(symmetric_discrepancy_squared, SYMMETRIC_DISCREPANCY_SQUARED, plain, "")
+UDF(unanchored_discrepancy_squared, UNANCHORED_DISCREPANCY_SQUARED, plain, "")
+UDF(weighted_l2_star_discrepancy_squared, WEIGHTED_L2_STAR_DISCREPANCY_SQUARED, weighted, "")
+UDF(weighted_centered_discrepancy_squared, WEIGHTED_CENTERED_DISCREPANCY_SQUARED, weighted, "")
 #undef UDF
 }
+typedef XLOPER12 *(WINAPI *Call_b)(double a);
+typedef XLOPER12 *(WINAPI *Call_bb)(double a, double b);
+typedef XLOPER12 *(WINAPI *Call_bbb)(double a, double b, double c);
+typedef XLOPER12 *(WINAPI *Call_bbbb)(double a, double b, double c, double d);
+typedef XLOPER12 *(WINAPI *Call_bbqb)(double a, double b, XLOPER12 *p, double c);
+typedef XLOPER12 *(WINAPI *Call_bbqqb)(double a, double b, XLOPER12 *p, XLOPER12 *q, double c);
+typedef XLOPER12 *(WINAPI *Call_bqbb)(double a, XLOPER12 *p, double c, double d);
+typedef XLOPER12 *(WINAPI *Call_bqq)(double a, XLOPER12 *p, XLOPER12 *q);
+typedef XLOPER12 *(WINAPI *Call_qb)(XLOPER12 *p, double d);
+typedef XLOPER12 *(WINAPI *Call_plain)(XLOPER12 *p, double d);
+typedef XLOPER12 *(WINAPI *Call_weighted)(XLOPER12 *p, double d, XLOPER12 *q);
+static double floating(uint64_t word) { double value = 0; memcpy(&value, &word, sizeof(value)); return value; }
+static int exact_input(uint64_t word) { return word <= UINT64_C(9007199254740992); }
+static XLOPER12 *replay_call(HMODULE dll, unsigned id, const uint64_t *a, size_t an, int *unavailable) {
+    XLOPER12 *cells = calloc(an + 1, sizeof(XLOPER12)); if (cells == NULL) { return NULL; }
+    for (size_t i = 0; i < an; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = floating(a[i]); }
+    XLOPER12 p = {.val.array = {cells, 1, (int32_t)an}, .xltype = xltypeMulti}; XLOPER12 q = p;
+    (void)q; XLOPER12 *out = NULL; int wide = 0;
+    switch (id) {
+    case 0: { union { FARPROC address; Call_bb call; } fn = {.address = GetProcAddress(dll, "xll_radical_inverse")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], floating(a[1])); break; }
+    case 1: { union { FARPROC address; Call_b call; } fn = {.address = GetProcAddress(dll, "xll_van_der_corput")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0]); break; }
+    case 2: { union { FARPROC address; Call_b call; } fn = {.address = GetProcAddress(dll, "xll_unit_from_u64")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0]); break; }
+    case 3: { union { FARPROC address; Call_bb call; } fn = {.address = GetProcAddress(dll, "xll_owen_van_der_corput")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1]); break; }
+    case 4: { union { FARPROC address; Call_b call; } fn = {.address = GetProcAddress(dll, "xll_nth_prime")}; if (fn.address == NULL) { *unavailable = 2; break; } out = fn.call(floating(a[0])); break; }
+    case 5: { union { FARPROC address; Call_b call; } fn = {.address = GetProcAddress(dll, "xll_mix64")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0]); break; }
+    case 6: { union { FARPROC address; Call_bb call; } fn = {.address = GetProcAddress(dll, "xll_dimension_seed")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], floating(a[1])); break; }
+    case 7: { union { FARPROC address; Call_bb call; } fn = {.address = GetProcAddress(dll, "xll_owen_scramble_u64")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1]); break; }
+    case 8: { union { FARPROC address; Call_bb call; } fn = {.address = GetProcAddress(dll, "xll_halton_point")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], floating(a[1])); break; }
+    case 9: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_scrambled_radical_inverse")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[2])) { wide = 1; } out = fn.call((double)a[0], floating(a[1]), (double)a[2]); break; }
+    case 10: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_scrambled_halton_point")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1], floating(a[2])); break; }
+    case 11: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_leaped_halton_point")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1], floating(a[2])); break; }
+    case 12: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_owen_sobol_point")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1], floating(a[2])); break; }
+    case 13: *unavailable = 2; break;
+    case 14: *unavailable = 2; break;
+    case 15: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_korobov_generator")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1], floating(a[2])); break; }
+    case 16: { union { FARPROC address; Call_bbqb call; } fn = {.address = GetProcAddress(dll, "xll_lattice_point")}; if (fn.address == NULL) { *unavailable = 2; break; } size_t gn = an - 3; p.val.array.lparray += 3; p.val.array.columns = (int32_t)gn; for (size_t k = 0; k < gn; ++k) { if (!exact_input(a[3 + k])) { wide = 1; } p.val.array.lparray[k].val.num = (double)a[3 + k]; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1], &p, floating(a[2])); break; }
+    case 17: { union { FARPROC address; Call_bbqqb call; } fn = {.address = GetProcAddress(dll, "xll_shifted_lattice_point")}; if (fn.address == NULL) { *unavailable = 2; break; } size_t gn = (size_t)floating(a[3]); p.val.array.lparray += 4; p.val.array.columns = (int32_t)gn; for (size_t k = 0; k < gn; ++k) { if (!exact_input(a[4 + k])) { wide = 1; } p.val.array.lparray[k].val.num = (double)a[4 + k]; } q.val.array.lparray += 4 + gn; q.val.array.columns = (int32_t)(an - 4 - gn); if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1], &p, &q, floating(a[2])); break; }
+    case 18: { union { FARPROC address; Call_bb call; } fn = {.address = GetProcAddress(dll, "xll_sobol_point")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], floating(a[1])); break; }
+    case 19: { union { FARPROC address; Call_bb call; } fn = {.address = GetProcAddress(dll, "xll_sobol_point_u64")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], floating(a[1])); break; }
+    case 20: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_sobol_point_u64_with")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[1])) { wide = 1; } out = fn.call(floating(a[0]), (double)a[1], floating(a[2])); break; }
+    case 21: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_sobol_point_with")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[1])) { wide = 1; } out = fn.call(floating(a[0]), (double)a[1], floating(a[2])); break; }
+    case 22: { union { FARPROC address; Call_bbbb call; } fn = {.address = GetProcAddress(dll, "xll_sobol_points_with")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[1])) { wide = 1; } out = fn.call(floating(a[0]), (double)a[1], floating(a[2]), floating(a[3])); break; }
+    case 23: { union { FARPROC address; Call_plain call; } fn = {.address = GetProcAddress(dll, "xll_l2_star_discrepancy_squared")}; if (fn.address == NULL) { *unavailable = 2; break; } p.val.array.lparray += 1; p.val.array.columns -= 1; out = fn.call(&p, floating(a[0])); break; }
+    case 24: { union { FARPROC address; Call_plain call; } fn = {.address = GetProcAddress(dll, "xll_centered_discrepancy_squared")}; if (fn.address == NULL) { *unavailable = 2; break; } p.val.array.lparray += 1; p.val.array.columns -= 1; out = fn.call(&p, floating(a[0])); break; }
+    case 25: { union { FARPROC address; Call_plain call; } fn = {.address = GetProcAddress(dll, "xll_wrap_around_discrepancy_squared")}; if (fn.address == NULL) { *unavailable = 2; break; } p.val.array.lparray += 1; p.val.array.columns -= 1; out = fn.call(&p, floating(a[0])); break; }
+    case 26: { union { FARPROC address; Call_plain call; } fn = {.address = GetProcAddress(dll, "xll_mixture_discrepancy_squared")}; if (fn.address == NULL) { *unavailable = 2; break; } p.val.array.lparray += 1; p.val.array.columns -= 1; out = fn.call(&p, floating(a[0])); break; }
+    case 27: { union { FARPROC address; Call_plain call; } fn = {.address = GetProcAddress(dll, "xll_symmetric_discrepancy_squared")}; if (fn.address == NULL) { *unavailable = 2; break; } p.val.array.lparray += 1; p.val.array.columns -= 1; out = fn.call(&p, floating(a[0])); break; }
+    case 28: { union { FARPROC address; Call_plain call; } fn = {.address = GetProcAddress(dll, "xll_unanchored_discrepancy_squared")}; if (fn.address == NULL) { *unavailable = 2; break; } p.val.array.lparray += 1; p.val.array.columns -= 1; out = fn.call(&p, floating(a[0])); break; }
+    case 29: { union { FARPROC address; Call_weighted call; } fn = {.address = GetProcAddress(dll, "xll_weighted_l2_star_discrepancy_squared")}; if (fn.address == NULL) { *unavailable = 2; break; } size_t pn = (size_t)floating(a[1]); p.val.array.lparray += 2; p.val.array.columns = (int32_t)pn; q.val.array.lparray += 2 + pn; q.val.array.columns = (int32_t)(an - 2 - pn); out = fn.call(&p, floating(a[0]), &q); break; }
+    case 30: { union { FARPROC address; Call_weighted call; } fn = {.address = GetProcAddress(dll, "xll_weighted_centered_discrepancy_squared")}; if (fn.address == NULL) { *unavailable = 2; break; } size_t pn = (size_t)floating(a[1]); p.val.array.lparray += 2; p.val.array.columns = (int32_t)pn; q.val.array.lparray += 2 + pn; q.val.array.columns = (int32_t)(an - 2 - pn); out = fn.call(&p, floating(a[0]), &q); break; }
+    case 31: { union { FARPROC address; Call_qb call; } fn = {.address = GetProcAddress(dll, "xll_star_discrepancy_1d")}; if (fn.address == NULL) { *unavailable = 2; break; } p.val.array.lparray += 1; p.val.array.columns -= 1; out = fn.call(&p, floating(a[0])); break; }
+    case 32: { union { FARPROC address; Call_qb call; } fn = {.address = GetProcAddress(dll, "xll_star_discrepancy_2d")}; if (fn.address == NULL) { *unavailable = 2; break; } p.val.array.lparray += 1; p.val.array.columns -= 1; out = fn.call(&p, floating(a[0])); break; }
+    case 33: { union { FARPROC address; Call_bqbb call; } fn = {.address = GetProcAddress(dll, "xll_cbc_generator")}; if (fn.address == NULL) { *unavailable = 2; break; } p.val.array.lparray += 3; p.val.array.columns -= 3; if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], &p, floating(a[1]), floating(a[2])); break; }
+    case 34: { union { FARPROC address; Call_bqq call; } fn = {.address = GetProcAddress(dll, "xll_lattice_criterion")}; if (fn.address == NULL) { *unavailable = 2; break; } size_t gn = (size_t)floating(a[1]); p.val.array.lparray += 2; p.val.array.columns = (int32_t)gn; for (size_t k = 0; k < gn; ++k) { if (!exact_input(a[2 + k])) { wide = 1; } p.val.array.lparray[k].val.num = (double)a[2 + k]; } q.val.array.lparray += 2 + gn; q.val.array.columns = (int32_t)(an - 2 - gn); if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], &p, &q); break; }
+    case 35: { union { FARPROC address; Call_bbqb call; } fn = {.address = GetProcAddress(dll, "xll_embedded_lattice_point")}; if (fn.address == NULL) { *unavailable = 2; break; } size_t gn = an - 3; p.val.array.lparray += 3; p.val.array.columns = (int32_t)gn; for (size_t k = 0; k < gn; ++k) { if (!exact_input(a[3 + k])) { wide = 1; } p.val.array.lparray[k].val.num = (double)a[3 + k]; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], floating(a[1]), &p, floating(a[2])); break; }
+    case 36: { union { FARPROC address; Call_bb call; } fn = {.address = GetProcAddress(dll, "xll_radical_inverse_exact")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], floating(a[1])); break; }
+    case 37: { union { FARPROC address; Call_bbqb call; } fn = {.address = GetProcAddress(dll, "xll_embedded_lattice_point_u64")}; if (fn.address == NULL) { *unavailable = 2; break; } size_t gn = an - 3; p.val.array.lparray += 3; p.val.array.columns = (int32_t)gn; for (size_t k = 0; k < gn; ++k) { if (!exact_input(a[3 + k])) { wide = 1; } p.val.array.lparray[k].val.num = (double)a[3 + k]; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], floating(a[1]), &p, floating(a[2])); break; }
+    case 38: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_permuted_radical_inverse")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[2])) { wide = 1; } out = fn.call((double)a[0], floating(a[1]), (double)a[2]); break; }
+    case 39: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_permuted_halton_point")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1], floating(a[2])); break; }
+    case 40: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_digital_shift_sobol_point")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1], floating(a[2])); break; }
+    case 41: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_lms_sobol_point_u64")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1], floating(a[2])); break; }
+    case 42: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_lms_sobol_point")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call((double)a[0], (double)a[1], floating(a[2])); break; }
+    case 43: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_interlaced_sobol_point_u64")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], floating(a[1]), floating(a[2])); break; }
+    case 44: { union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_interlaced_sobol_point")}; if (fn.address == NULL) { *unavailable = 2; break; } if (!exact_input(a[0])) { wide = 1; } out = fn.call((double)a[0], floating(a[1]), floating(a[2])); break; }
+    default: break;
+    }
+    if (wide) { *unavailable = 1; } free(cells); return out;
+}
+static int replay_equal(unsigned id, const XLOPER12 *actual, const uint64_t *expected, size_t en, int status) {
+    if (actual == NULL) { return 0; }
+    if (status != 0) { return actual->xltype == xltypeErr && actual->val.err == (rm_qmc_error_kind(status) == RM_QMC_INVALID_INPUT ? xlerrNum : xlerrValue); }
+    size_t n = actual->xltype == xltypeNum ? 1 : (actual->xltype == xltypeMulti ? (size_t)actual->val.array.columns : 0);
+    if (n != en) { return 0; }
+    int integers = id == 5 || id == 6 || id == 7 || id == 15 || id == 19 || id == 20 || id == 33 || id == 36 || id == 37 || id == 41 || id == 43;
+    for (size_t i = 0; i < n; ++i) {
+        const XLOPER12 *cell = n == 1 ? actual : &actual->val.array.lparray[i];
+        double value = integers && !(id == 33 && i + 1 == n) ? (double)expected[i] : floating(expected[i]);
+        if (cell->xltype != xltypeNum || bits(cell->val.num) != bits(value)) { return 0; }
+    } return 1;
+}
+#include "replay.c"
 int main(int argc, char **argv) {
     _Static_assert(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149, "Excel function numbers");
     WCHAR path[1024];
@@ -102,11 +194,11 @@ int main(int argc, char **argv) {
     check(open.address != NULL && close.address != NULL, "lifecycle exports");
     if (open.address != NULL && close.address != NULL) {
         check(open.call() == 1, "xlAutoOpen");
-        for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1, "registered once"); }
-        exercise(dll); check(freed > 1, "Excel allocations released"); check(close.call() == 1 && unregistered == 4, "xlAutoClose unregisters all rows");
+        for (size_t i = 0; i < 43; ++i) { check(registered[i] == 1, "registered once"); }
+        exercise(dll); replay(dll, argc > 2 ? argv[2] : "missing-results"); check(freed > 1, "Excel allocations released"); check(close.call() == 1 && unregistered == 43, "xlAutoClose unregisters all rows");
         reject_registration = 1; check(open.call() == 0, "registration failure");
     }
     check(FreeLibrary(dll) != 0, "FreeLibrary");
-    (void)printf("XLL: 4 registrations and UDF bit/error checks; %u failures\n", failures);
+    (void)printf("XLL: 43 registrations and UDF bit/error checks; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
