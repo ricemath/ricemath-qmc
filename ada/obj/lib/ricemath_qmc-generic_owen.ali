@@ -1,0 +1,99 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_LONG_LONG_INTEGERS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_qmc.generic_owen%b  ricemath_qmc-generic_owen.adb  8f280a80 NE OO PK GE
+Z interfaces%s		interfac.ads		interfac.ali
+W ricemath_qmc%s	ricemath_qmc.adb	ricemath_qmc.ali
+Z ricemath_qmc.generic_float_helpers%s  ricemath_qmc-generic_float_helpers.adb  ricemath_qmc-generic_float_helpers.ali
+W ricemath_qmc.generic_radical%s  ricemath_qmc-generic_radical.adb  ricemath_qmc-generic_radical.ali
+W ricemath_qmc.hash%s	ricemath_qmc-hash.adb	ricemath_qmc-hash.ali
+
+U ricemath_qmc.generic_owen%s  ricemath_qmc-generic_owen.ads  64dc976e BN EE NE OO PK GE
+W interfaces%s		interfac.ads		interfac.ali
+W ricemath_qmc%s	ricemath_qmc.adb	ricemath_qmc.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_qmc.ads	20261215160959 4582c550 ricemath_qmc%s
+D ricemath_qmc-generic_float_helpers.ads  20261215160959 2ce31c17 ricemath_qmc.generic_float_helpers%s
+D ricemath_qmc-generic_float_helpers.adb  20261215160959 c23806c4 ricemath_qmc.generic_float_helpers%b
+D ricemath_qmc-generic_owen.ads  20261215160959 b04fabff ricemath_qmc.generic_owen%s
+D ricemath_qmc-generic_owen.adb  20261215160959 817ccede ricemath_qmc.generic_owen%b
+D ricemath_qmc-generic_radical.ads  20261215160959 a301890d ricemath_qmc.generic_radical%s
+D ricemath_qmc-generic_radical.adb  20261215160959 13d989dc ricemath_qmc.generic_radical%b
+D ricemath_qmc-hash.ads	20261215160959 1d1ae6ac ricemath_qmc.hash%s
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [generic_owen ricemath_qmc 5 22 none]
+X 4 interfac.ads
+38K9*Interfaces 233e15 8|1w6 10r19 9|8r13 16r42 18r12 20r49 22r21
+84M9*Unsigned_64 8|10r30 9|8r24
+166V13*Shift_Left{84M9} 9|20s60 22s32
+171V13*Shift_Right{84M9} 9|16s53 18s23
+X 5 ricemath_qmc.ads
+4K9*Ricemath_Qmc 65e17 8|5r9 22r5 9|1r6 2r6 4r14 7r21 30r5
+X 8 ricemath_qmc-generic_owen.ads
+4F9 Real 18r56 9|7r51 27r56
+5k22*Generic_Owen 5|4k9 8|4z9 22l18 22e30 9|4b27 30l18 30t30
+10M12*U64{4|84M9} 12r42 12r54 18r44 9|10r42 10r54 11r16 12r16 13r16 27r44
+12V13*Owen_Scramble_U64{10M12} 12>32 12>35 9|10b13 25l8 25t25 28s25
+12m32 X{10M12} 9|10b32 11r23 16r66
+12m35 Seed{10M12} 9|10b35 20r18
+18V13*Owen_Van_Der_Corput{4F9} 18>34 18>37 9|27b13
+18m34 N{10M12} 9|28r60
+18m37 Seed{10M12} 9|28r64
+X 9 ricemath_qmc-generic_owen.adb
+7K12 R[10|5] 28r8 28r44
+11m7 Y{8|10M12} 22m10 22r15 24r14
+12m7 Prefix{8|10M12} 16m10 20r39
+13m7 Flip{8|10M12} 17m10 22r44
+15i11 J{integer} 16r24 16r74 20r75 22r55
+X 10 ricemath_qmc-generic_radical.ads
+5k22*Generic_Radical 9|1w19 7r34 10|72e33
+48V13 Reverse_Bits{12M12[9|7]} 9|28s46[7]
+68V13 Unit_From_U64{8|4F9} 9|28s10[7]
+X 12 ricemath_qmc-hash.ads
+3K22*Hash 9|2w19 19r15 20r27 12|22e22
+11V13*Mix64{9M12} 9|19s20 20s32
+

@@ -1,0 +1,83 @@
+[
+{
+  "name": "Ricemath_Qmc.Version",
+  "location": "ricemath_qmc.ads:7:4",
+  "Size": 40,
+  "Alignment": 8
+}
+,
+{
+  "name": "Ricemath_Qmc.Error_Kind",
+  "location": "ricemath_qmc.ads:12:9",
+  "Object_Size": 8,
+  "Value_Size": 1,
+  "Alignment": 1
+}
+,
+{
+  "name": "Ricemath_Qmc.Error",
+  "location": "ricemath_qmc.ads:15:9",
+  "Object_Size": 34359738464,
+  "Value_Size": "??",
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Kind",
+      "discriminant": 1,
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 8
+    },
+    {
+      "name": "Name_Length",
+      "discriminant": 2,
+      "Position":  4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Reason_Length",
+      "discriminant": 3,
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Name",
+      "Position": 12,
+      "First_Bit": 0,
+      "Size": "??"
+    }
+  ],
+  "variant" : [
+    {
+      "present": "??",
+      "record": [
+        {
+          "name": "Reason",
+          "Position": "??",
+          "First_Bit": 0,
+          "Size": "??"
+        }
+      ]
+    },
+    {
+      "present": 1,
+      "record": [
+        {
+          "name": "Expected",
+          "Position": "??",
+          "First_Bit": 0,
+          "Size": 32
+        },
+        {
+          "name": "Got",
+          "Position": "??",
+          "First_Bit": 0,
+          "Size": 32
+        }
+      ]
+    }
+  ]
+}
+]
