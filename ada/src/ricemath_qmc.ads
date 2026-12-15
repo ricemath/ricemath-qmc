@@ -56,7 +56,7 @@ is
    generic
       type Real is digits <>;
    package Generic_Constants with
-     SPARK_Mode => Off  --  Real is a generic float type
+       SPARK_Mode => Off  --  Real is a generic float type
    is
       Max_Dimension_Real : constant Real := Real (Max_Dimension);
    end Generic_Constants;
