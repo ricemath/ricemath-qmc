@@ -23,3 +23,4 @@ Go cross builds, standalone Go module tests and C API examples passed; WebAssemb
 Consolidated point-result formatting to keep the full change within the line budget; corrected a transient edit error and reran focused validation.
 Final point-output helper change passes typed lint and all 20 part3 tests in 0.31 seconds; gate is building Python bindings.
 Python binding compilation and checks continue without a reported gate failure.
+Python checks passed; Perl formatting and the initial Perl tests passed, with fixture replay still running.
