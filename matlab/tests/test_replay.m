@@ -180,6 +180,7 @@ function values = slots(text)
     assert(all(hex(:, 17) == ','));
     digits = double(hex(:, 1:16)) - double('0');
     letters = digits >= double('a') - double('0');
+    assert(all((digits(:) >= 0 & digits(:) <= 9) | letters(:)));
     digits(letters) = digits(letters) - 39;
     assert(all(digits(:) >= 0 & digits(:) < 16));
     powers = 16.^(7:-1:0)';
