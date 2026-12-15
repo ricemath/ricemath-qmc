@@ -7,6 +7,20 @@ use core::arch::x86_64::{
     _mm256_sub_ps,
 };
 
+fn coefficients<T: Float>(dim: usize, n: usize, method: u8) -> [T; 3] {
+    let base = T::from_f64(match method {
+        0 => 1.0 / 3.0, 1 => 13.0 / 12.0, 2 => 4.0 / 3.0, _ => 19.0 / 12.0,
+    });
+    let mut t1 = T::ONE;
+    let mut c1 = if method == 0 { T::ONE } else { T::from_f64(2.0) };
+    for k in 0..dim {
+        t1 = t1 * base;
+        if method == 0 && k > 0 { c1 = c1 * T::HALF; }
+    }
+    if method == 2 { t1 = -t1; }
+    [t1, c1, T::from_u64(n as u64)]
+}
+
 macro_rules! packed {
     ($name:ident, $t:ty, $lanes:literal, $set:ident, $load:ident, $store:ident,
      $add:ident, $sub:ident, $mul:ident, $div:ident, $max:ident, $andnot:ident) => {
@@ -31,24 +45,8 @@ macro_rules! packed {
                 // SAFETY: values contains exactly the number of lanes read, unaligned is allowed.
                 unsafe { $load(values.as_ptr()) }
             };
-            let mut t1 = one;
-            let mut c1 = if method == 0 { one } else { c(2.0) };
-            let base = c(match method {
-                0 => 1.0 / 3.0,
-                1 => 13.0 / 12.0,
-                2 => 4.0 / 3.0,
-                _ => 19.0 / 12.0,
-            });
-            for k in 0..dim {
-                t1 = $mul(t1, base);
-                if method == 0 && k > 0 {
-                    c1 = $mul(c1, half);
-                }
-            }
-            if method == 2 {
-                t1 = $sub(c(-0.0), t1);
-            }
             let n = points.first().map_or(0, |p| p.len() / dim);
+            let [t1, c1, count] = coefficients::<$t>(dim, n, method).map(|x| $set(x));
             let mut s1 = c(0.0);
             let mut s2 = c(0.0);
             for i in 0..n {
@@ -97,7 +95,6 @@ macro_rules! packed {
                     s2 = $add(s2, prod);
                 }
             }
-            let count = $set(<$t as Float>::from_u64(n as u64));
             let first = if method == 2 {
                 $sub(t1, c(0.0))
             } else {
