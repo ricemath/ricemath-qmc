@@ -21,3 +21,7 @@ Excel wrapper comparisons and input-validation checks have passed so far; contin
 Excel fixture replay remains active without new output or a reported failure; awaiting completion before the XLL stage.
 All 74 Excel tests passed; XLL cross compilation and lint passed. The final Wine harness is now running.
 The final Wine harness remains active without output; every preceding gate stage has passed. Awaiting its exit status.
+The gate exited 1 at its final Wine harness: wineserver cannot mkdir /run/user/1000/wine/server-802-172661d because the filesystem is read-only.
+Every earlier gate stage passed, including default/no_std Rust tests, C smoke checks, Go, WebAssembly, Python, Perl, full MATLAB replay (zero differences), and all 74 Excel tests.
+No code defect was reproduced. The only remaining validation is the final XLL Wine harness in an environment with a writable Wine runtime directory; changing the gate or unrelated code is not justified.
+Final: retained the existing conflict-free MATLAB resolution with the Rust-only batch notice and base documentation; added this required work record. Git writes and commits remain the launcher's responsibility.
