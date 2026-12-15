@@ -727,8 +727,8 @@ An array length does not match the required length.
 
 =item C<Math::RiceMath::Qmc::Error::NullPointer>
 
-The C boundary received a null pointer where a value was required.
-The Perl wrapper supplies its own buffers for normal calls.
+The C boundary received a null pointer where a value was required. The Perl wrapper supplies its own buffers for normal
+calls.
 
 =item C<Math::RiceMath::Qmc::Error::Panic>
 
@@ -740,22 +740,18 @@ The C library reported an unknown error kind.
 
 =item C<Math::RiceMath::Qmc::Error::LibraryNotFound>
 
-The loader could not find the native library. Its message names C<RICEMATH_QMC_LIB>,
-the repository default path and the prebuilt release page.
-This class has a C<message> hash field. Its numerical detail accessors return C<undef>.
+The loader could not find the native library. Its message names C<RICEMATH_QMC_LIB>, the repository default path and the
+prebuilt release page. This class has a C<message> hash field. Its numerical detail accessors return C<undef>.
 
 =back
 
-All classes inherit from L<Math::RiceMath::Qmc::Error> and stringify to their message.
-For C errors, the read-only accessors C<status>, C<kind>, C<kind_name>, C<field>,
-C<reason> and C<position> identify the failure. C<status> is the full C status.
-C<kind> is its low byte. C<kind_name> is C<invalid_input>, C<length_mismatch>,
-C<null_pointer>, C<panic> or C<unknown_error>.
-C<field> preserves the core argument name. C<position> is the zero-based C argument
-position, or C<undef> when absent. It can differ from the Perl argument position.
-C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return values
-only when the C detail marks them as set. Otherwise they return C<undef>.
-Each call owns a separate detail record. The library stores no error state.
+All classes inherit from L<Math::RiceMath::Qmc::Error> and stringify to their message. For C errors, the read-only accessors
+C<status>, C<kind>, C<kind_name>, C<field>, C<reason> and C<position> identify the failure. C<status> is the full C status.
+C<kind> is its low byte. C<kind_name> is C<invalid_input>, C<length_mismatch>, C<null_pointer>, C<panic> or C<unknown_error>.
+C<field> preserves the core argument name. C<position> is the zero-based C argument position, or C<undef> when absent. It can
+differ from the Perl argument position. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return values
+only when the C detail marks them as set. Otherwise they return C<undef>. Each call owns a separate detail record. The
+library stores no error state.
 
     my $ok = eval { radical_inverse(5, 1); 1 };
     my $error = $@;
@@ -763,52 +759,42 @@ Each call owns a separate detail record. The library stores no error state.
         printf "%s: %s\n", $error->field, $error->reason;
     }
 
-A wrong argument count or an array argument that is not an array reference causes
-a plain Perl exception from the binding. FFI loading or symbol errors can also
-raise Perl exceptions. Use C<eval> to catch errors.
+A wrong argument count or an array argument that is not an array reference causes a plain Perl exception from the binding.
+FFI loading or symbol errors can also raise Perl exceptions. Use C<eval> to catch errors.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Inputs and scalar results are plain Perl numbers. Full-range indices, seeds and
-generating vectors require a Perl with 64-bit integers. Their range is 0 through
-18446744073709551615. Do not convert large integers to floats before a call.
-Use an exact integer or a decimal integer string that Perl can convert exactly.
-A string does not restore bits already lost in a float. Counts and coordinate
-indices must also fit the platform's C<size_t> type.
+Inputs and scalar results are plain Perl numbers. Full-range indices, seeds and generating vectors require a Perl with 64-bit
+integers. Their range is 0 through 18446744073709551615. Do not convert large integers to floats before a call. Use an exact
+integer or a decimal integer string that Perl can convert exactly. A string does not restore bits already lost in a float.
+Counts and coordinate indices must also fit the platform's C<size_t> type.
 
-Functions without C<_f32> compute floating results in double precision.
-Functions with C<_f32> compute in single precision and return a Perl number that
-holds that value. Point results truncate the exact fraction to the largest value
-of the selected type that does not exceed it. Coordinates stay in C<[0, 1)>.
-Discrepancies accept finite coordinates in C<[0, 1]>.
-Names ending in C<_squared> return the square. Star discrepancy functions return
-the discrepancy itself. Floating discrepancy sums can have rounding error.
+Functions without C<_f32> compute floating results in double precision. Functions with C<_f32> compute in single precision
+and return a Perl number that holds that value. Point results truncate the exact fraction to the largest value of the
+selected type that does not exceed it. Coordinates stay in C<[0, 1)>. Discrepancies accept finite coordinates in C<[0, 1]>.
+Names ending in C<_squared> return the square. Star discrepancy functions return the discrepancy itself. Floating discrepancy
+sums can have rounding error.
 
-Fixed-point outputs represent C<x / 2^64>, except C<embedded_lattice_point_u64>,
-which represents C<x / 2^m_max>. The Fraction record has C<num_lo>, C<num_hi>,
-C<den_lo> and C<den_hi> accessors. Reconstruct each integer as C<lo + 2^64 * hi>
-with exact integer arithmetic. The fraction need not be reduced.
-The owned Table record from C<sobol_table_init> must be passed unchanged to the
-C<_with> functions. Reuse it across calls.
+Fixed-point outputs represent C<x / 2^64>, except C<embedded_lattice_point_u64>, which represents C<x / 2^m_max>. The
+Fraction record has C<num_lo>, C<num_hi>, C<den_lo> and C<den_hi> accessors. Reconstruct each integer as C<lo + 2^64 * hi>
+with exact integer arithmetic. The fraction need not be reduced. The owned Table record from C<sobol_table_init> must be
+passed unchanged to the C<_with> functions. Reuse it across calls.
 
-Point and integer reference comparisons agree bit for bit. Discrepancies were
-compared with separate reference programs using decimal values with 50 digits.
-The report covers 27980 rows for 43 function-and-type pairs. Its largest error is
-147.8 units of machine epsilon times the value's scale, for double-precision
-wrap-around discrepancy. This describes tested rows only. It is not an error
-bound for other inputs. Perl tests compare C library results with Rust results.
-The Rust core allocates no memory. The Perl binding allocates its buffers.
+Point and integer reference comparisons agree bit for bit. Discrepancies were compared with separate reference programs using
+decimal values with 50 digits. The report covers 27980 rows for 43 function-and-type pairs. Its largest error is 147.8 units
+of machine epsilon times the value's scale, for double-precision wrap-around discrepancy. This describes tested rows only. It
+is not an error bound for other inputs. Perl tests compare C library results with Rust results. The Rust core allocates no
+memory. The Perl binding allocates its buffers.
 
 =head1 SEE ALSO
 
 L<Math::RiceMath::Qmc::Error>, L<Math::RiceMath::Qmc::FFI>, L<Math::RiceMath>,
-L<https://github.com/ricemath/ricemath-qmc/blob/HEAD/docs/perl.md>,
-L<https://ricemath.com/>.
+L<https://github.com/ricemath/ricemath-qmc/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.
 
 =head1 SUPPORT
 
-Report problems at L<https://github.com/ricemath/ricemath-qmc/issues>.
-Read the module page at L<https://metacpan.org/pod/Math::RiceMath::Qmc>.
+Report problems at L<https://github.com/ricemath/ricemath-qmc/issues>. Read the module page at
+L<https://metacpan.org/pod/Math::RiceMath::Qmc>.
 
 =head1 AUTHOR
 
@@ -816,8 +802,7 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>.
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2026 Kevin J. Rice.
-Licensed under MIT OR Apache-2.0, at your option.
-L<https://justanyone.com> is the author's home page.
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. L<https://justanyone.com> is the author's
+home page.
 
 =cut
