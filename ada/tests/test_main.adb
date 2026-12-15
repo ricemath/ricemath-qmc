@@ -10,6 +10,7 @@ with Ada.Command_Line;
 with Ricemath_Qmc;
 with Ricemath_Qmc.Generic_Float_Helpers;
 with Fixtures;
+with Discrepancy_Tests;
 with Interfaces;
 with Ada.Exceptions;
 
@@ -292,6 +293,12 @@ is
 
    overriding procedure Register_Tests (T : in out Test_Case) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Discrepancy_Tests.Test_Replay'Access,
+         "Discrepancy fixtures replay in f64 and f32");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Discrepancy_Tests.Test_Rules'Access,
+         "Discrepancy errors and known values");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Replay'Unrestricted_Access, "Replay accepts and rejects O/X/P results");
       AUnit.Test_Cases.Registration.Register_Routine

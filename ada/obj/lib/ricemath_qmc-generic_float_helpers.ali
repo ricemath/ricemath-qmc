@@ -1,0 +1,93 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_qmc.generic_float_helpers%b  ricemath_qmc-generic_float_helpers.adb  eedb1ad3 NE OO PK GE
+W ricemath_qmc%s	ricemath_qmc.adb	ricemath_qmc.ali
+
+U ricemath_qmc.generic_float_helpers%s  ricemath_qmc-generic_float_helpers.ads  f8702086 BN EE NE OO PK GE
+W interfaces%s		interfac.ads		interfac.ali
+W ricemath_qmc%s	ricemath_qmc.adb	ricemath_qmc.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_qmc.ads	20261215133531 4582c550 ricemath_qmc%s
+D ricemath_qmc-generic_float_helpers.ads  20261215133531 2ce31c17 ricemath_qmc.generic_float_helpers%s
+D ricemath_qmc-generic_float_helpers.adb  20261215133531 c23806c4 ricemath_qmc.generic_float_helpers%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [generic_float_helpers ricemath_qmc 5 22 none]
+X 4 interfac.ads
+38K9*Interfaces 233e15 6|1w6 23r31 7|15r31
+84M9*Unsigned_64 6|23r42 7|15r42
+X 5 ricemath_qmc.ads
+4K9*Ricemath_Qmc 65e17 6|5r9 36r5 7|1r14 52r5
+X 6 ricemath_qmc-generic_float_helpers.ads
+4F9 Real 11r31 12r31 13r31 14r43 16r6 16r30 18r28 21r50 23r62 25r29 27r31
+. 27r44 29r29 31r32 33r37 33r63 7|5r28 7r14 7r37 10r50 12r14 15r62 17r14
+. 20r29 25r31 25r44 30r29 35r32 37r50 40r37 40r63 41r28 41r36 42r19 49r23
+5k22*Generic_Float_Helpers 5|4k9 6|4z9 36l18 36e39 7|1b27 52l18 52t39
+11*4*Zero{4F9}
+12*4*One{4F9}
+13*4*Half{4F9}
+14i4*Mantissa_Digits{positive}
+15i4*Least_Position{positive}
+18V13*Epsilon{4F9} 7|5b13 8l8 8t15
+21V13*From_F64{4F9} 21>23 7|10b13 13l8 13t16
+21f23 Value{long_float} 7|10b23 12r20
+23V13*From_U64{4F9} 23>23 7|15b13 18l8 18t16
+23m23 Value{4|84M9} 7|15b23 17r20
+25V13*To_F64{long_float} 25>21 7|20b13 23l8 23t14
+25*21 Value{4F9} 7|20b21 22r26
+27V13*Absolute{4F9} 27>23 7|25b13 28l8 28t16
+27*23 Value{4F9} 7|25b23 27r18
+29V13*Is_NaN{boolean} 29>21 7|30b13 33l8 33t14
+29*21 Value{4F9} 7|30b21 32r14 32r23
+31V13*Is_Finite{boolean} 31>24 7|35b13 38l8 38t17
+31*24 Value{4F9} 7|35b24 37r14 37r22 37r41
+33V13*Times_Pow2_Neg{4F9} 33>29 33>43 7|40b13 50l8 50t22
+33*29 Value{4F9} 7|40b29 42r27
+33i43 K{natural} 7|40b43 43r30
+X 7 ricemath_qmc-generic_float_helpers.adb
+41*7 Step{6|4F9} 46r29
+42*7 Result{6|4F9} 46m10 46r20 49r14
+43i7 Remaining{natural} 45r13 47m10 47r23 49r43
+
