@@ -89,10 +89,7 @@ const bindings = new Map<number, Binding>([
   [37, { kind: "u", run: (a) => f.EMBEDDED_LATTICE_POINT_U64(a.u(0), a.d(1), a.us(3), a.d(2)) }],
 ]);
 
-function weighted(
-  a: Slots,
-  fn: (p: number[][], dim: number, w: number[][]) => number,
-): number {
+function weighted(a: Slots, fn: (p: number[][], dim: number, w: number[][]) => number): number {
   const end = 2 + a.d(1);
   return fn(a.doubles(2, end), a.d(0), a.doubles(end));
 }
@@ -152,7 +149,9 @@ await test("the replay rows of every bound function give the same bits", async (
   }
   assert.ok(replayed > 0, "no line was replayed");
   const rest = [...unbound.values()].reduce((a, b) => a + b, 0);
-  console.log(`excel replay: ${String(replayed)} lines with equal bits, ${String(rest)} not bound yet`);
+  console.log(
+    `excel replay: ${String(replayed)} lines with equal bits, ${String(rest)} not bound yet`,
+  );
 });
 
 await test("each labelled fixture row exists and the row counts are known", async (): Promise<void> => {
@@ -165,7 +164,9 @@ await test("each labelled fixture row exists and the row counts are known", asyn
     ["discrepancy_f32.tsv", 48],
     ["integers.tsv", 3926],
   ] as const) {
-    const table = await readFixture(new URL(`../../tests/fixtures/${name}`, import.meta.url).pathname);
+    const table = await readFixture(
+      new URL(`../../tests/fixtures/${name}`, import.meta.url).pathname,
+    );
     counts.set(`fixtures/${name}`, table.length);
     assert.equal(table.length, rows, name);
   }
