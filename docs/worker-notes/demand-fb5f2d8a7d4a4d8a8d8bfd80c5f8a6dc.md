@@ -5,3 +5,4 @@ Run focused harness checks and the configured gate; record limitations and repla
 Replay parser written first; existing native stream has 45 functions, with two batch functions outside this row. Building shared checked shapes for the 39 additions.
 Added all 43 registration rows (four existing plus 39); shared wrappers check scalar integers and coerce ranges. Next connect replay calls and compile with strict flags.
 Connected replay through typed GetProcAddress pointers, retaining original error checks. Cross-target C library build started; strict C compilation is the first focused check.
+Strict C compile passed. Initial manual link lacked Rust native system libraries; resolving from cargo's declared native-static-libs. Full gate is running in parallel.
