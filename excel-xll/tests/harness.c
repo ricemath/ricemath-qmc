@@ -24,7 +24,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
 #define UDF(name, id, shape, help) \
     if (same_text(args[1], "xll_" #name)) { \
         check(same_text(args[2], TYPE_##shape) && same_text(args[3], "QMC." #id), "registration type/name"); \
-        check(same_text(args[6], "ricemath qmc") && same_text(args[10], help), "category/help"); \
+        check(same_text(args[6], "ricemath qmc") && same_text(args[9], help), "category/help"); \
         ++registered[row]; result->xltype = xltypeNum; result->val.num = (double)(row + 1); return xlretSuccess; \
     } ++row;
 #include "udf_list.h"
