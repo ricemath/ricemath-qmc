@@ -2244,3 +2244,135 @@ ok 3 - an invalid input throws \#NUM! naming the input
   duration_ms: 5.424655
   type: 'test'
   ...
+# Subtest: the gate type-checks source and tests without mixing project and file arguments
+ok 4 - the gate type-checks source and tests without mixing project and file arguments
+  ---
+  duration_ms: 3274.68317
+  type: 'test'
+  ...
+# Subtest: typed lint applies to Excel source and tests from the repository root
+ok 5 - typed lint applies to Excel source and tests from the repository root
+  ---
+  duration_ms: 4413.391077
+  type: 'test'
+  ...
+# Subtest: UNIT_FROM_U64 matches the wrapper bit for bit for two inputs
+ok 6 - UNIT_FROM_U64 matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 5.346431
+  type: 'test'
+  ...
+# Subtest: NTH_PRIME matches the wrapper bit for bit for two inputs
+ok 7 - NTH_PRIME matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.742044
+  type: 'test'
+  ...
+# Subtest: HALTON_POINT matches the wrapper bit for bit for two inputs
+ok 8 - HALTON_POINT matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 2.359353
+  type: 'test'
+  ...
+# Subtest: SCRAMBLED_RADICAL_INVERSE matches the wrapper bit for bit for two inputs
+ok 9 - SCRAMBLED_RADICAL_INVERSE matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.843175
+  type: 'test'
+  ...
+# Subtest: SCRAMBLED_HALTON_POINT matches the wrapper bit for bit for two inputs
+ok 10 - SCRAMBLED_HALTON_POINT matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 1.231482
+  type: 'test'
+  ...
+# Subtest: PERMUTED_RADICAL_INVERSE matches the wrapper bit for bit for two inputs
+ok 11 - PERMUTED_RADICAL_INVERSE matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 1.064501
+  type: 'test'
+  ...
+# Subtest: PERMUTED_HALTON_POINT matches the wrapper bit for bit for two inputs
+ok 12 - PERMUTED_HALTON_POINT matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.978042
+  type: 'test'
+  ...
+# Subtest: LEAPED_HALTON_POINT matches the wrapper bit for bit for two inputs
+ok 13 - LEAPED_HALTON_POINT matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.623018
+  type: 'test'
+  ...
+# Subtest: OWEN_SOBOL_POINT matches the wrapper bit for bit for two inputs
+ok 14 - OWEN_SOBOL_POINT matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 1.149431
+  type: 'test'
+  ...
+# Subtest: DIGITAL_SHIFT_SOBOL_POINT matches the wrapper bit for bit for two inputs
+ok 15 - DIGITAL_SHIFT_SOBOL_POINT matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.956041
+  type: 'test'
+  ...
+# Subtest: LMS_SOBOL_POINT_U64 matches the wrapper bit for bit for two inputs
+ok 16 - LMS_SOBOL_POINT_U64 matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.866713
+  type: 'test'
+  ...
+# Subtest: LMS_SOBOL_POINT matches the wrapper bit for bit for two inputs
+ok 17 - LMS_SOBOL_POINT matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.60895
+  type: 'test'
+  ...
+# Subtest: SOBOL_POINT matches the wrapper bit for bit for two inputs
+ok 18 - SOBOL_POINT matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.555119
+  type: 'test'
+  ...
+# Subtest: SOBOL_POINT_WITH matches the wrapper bit for bit for two inputs
+ok 19 - SOBOL_POINT_WITH matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.818161
+  type: 'test'
+  ...
+# Subtest: INTERLACED_SOBOL_POINT matches the wrapper bit for bit for two inputs
+ok 20 - INTERLACED_SOBOL_POINT matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.741085
+  type: 'test'
+  ...
+# Subtest: SOBOL_POINT_U64 matches the wrapper bit for bit for two inputs
+ok 21 - SOBOL_POINT_U64 matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.528046
+  type: 'test'
+  ...
+# Subtest: SOBOL_POINT_U64_WITH matches the wrapper bit for bit for two inputs
+ok 22 - SOBOL_POINT_U64_WITH matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.622097
+  type: 'test'
+  ...
+# Subtest: INTERLACED_SOBOL_POINT_U64 matches the wrapper bit for bit for two inputs
+ok 23 - INTERLACED_SOBOL_POINT_U64 matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.643341
+  type: 'test'
+  ...
+# Subtest: SOBOL_POINTS_WITH matches the wrapper bit for bit for two inputs
+ok 24 - SOBOL_POINTS_WITH matches the wrapper bit for bit for two inputs
+  ---
+  duration_ms: 0.648372
+  type: 'test'
+  ...
+# Subtest: integer controls reject nonfinite, fractional, and out-of-range values
+ok 25 - integer controls reject nonfinite, fractional, and out-of-range values
+  ---
+  duration_ms: 3.900599
+  type: 'test'
+  ...
