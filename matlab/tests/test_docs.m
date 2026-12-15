@@ -31,7 +31,8 @@ function test_docs()
         check_section(doc, names{k});
     end
     assert(~isempty(strfind(doc, '<!-- user-page -->')), 'Missing user-page marker');
-    banned = {'dev-0', 'PLAN.md', 'mutants', 'route O', 'route X', 'names no overlap', '## Status', '## Why this route'};
+    banned = {'dev-0', 'PLAN.md', 'mutants', 'route O', 'route X', ...
+              'names no overlap', '## Status', '## Why this route'};
     for k = 1:numel(banned)
         assert(isempty(strfind(doc, banned{k})), ['Banned text: ' banned{k}]);
     end
