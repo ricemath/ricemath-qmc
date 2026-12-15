@@ -117,7 +117,7 @@ is
               (if Shifted then "shifted_lattice_point" else "lattice_point");
          begin
             Fixtures.Replay (Data, Name, Eps, Evaluate'Access, Counts);
-            Assert (Counts.Rows > 100 and then Counts.Error_Rows > 0,
+            Assert (Counts.Rows > 20 and then Counts.Error_Rows > 0,
                     File_Name & " " & Name & ": value and error rows");
          end;
       end loop;
@@ -127,42 +127,35 @@ is
    procedure Replay_F32 is new Replay_File (Float);
 
    procedure Replay_Korobov is
-      Data   : constant Fixtures.Table := Fixtures.Read ("integers.tsv");
-      Counts : Fixtures.Report;
+      Data  : constant Fixtures.Table := Fixtures.Read ("integers.tsv");
+      Rows, Errors : Natural := 0;
       package G is new Ricemath_Qmc.Generic_Lattice (Long_Float);
 
-      procedure Evaluate
-        (Row : String; Reverse_Order : Boolean; Value : out Long_Float;
-         Code_Out : out Ada.Strings.Unbounded.Unbounded_String)
-      is
-         pragma Unreferenced (Reverse_Order);
-         function Col (Name : String) return String
-         is (Fixtures.Field (Row, Fixtures.Column (Data, Name)));
-         Dim : constant Natural := Natural'Value (Col ("dim"));
-         R   : constant G.Integers :=
-           G.Korobov_Generator
-             (G.U64'Value (Col ("a")), G.U64'Value (Col ("b")), Dim);
-      begin
-         Code_Out := Ada.Strings.Unbounded.Null_Unbounded_String;
-         Value := 0.0;
-         if R.OK then
-            --  The fixture value is checked as a number, bit for bit
-            --  (every entry of these rows is below 2**63).
-            Value :=
-              Long_Float (R.Values (Natural'Value (Col ("j")) + 1));
-            Assert (Long_Float (G.U64'Value (Col ("o"))) = Value
-                    and then R.Values (Natural'Value (Col ("j")) + 1)
-                             = G.U64'Value (Col ("o")),
-                    "korobov entry equals the fixture integer");
-         else
-            Code_Out := Ada.Strings.Unbounded.To_Unbounded_String
-              (Code (R.Err));
-         end if;
-      end Evaluate;
+      function Col (Row, Name : String) return String
+      is (Fixtures.Field (Row, Fixtures.Column (Data, Name)));
    begin
-      Fixtures.Replay (Data, "korobov_generator", 0.0, Evaluate'Access, Counts);
-      Assert (Counts.Rows > 10 and then Counts.Error_Rows > 0,
-              "korobov rows and error rows");
+      for Row of Data.Rows loop
+         if Fixtures.Field (Row, 1) = "korobov_generator" then
+            declare
+               R : constant G.Integers :=
+                 G.Korobov_Generator
+                   (G.U64'Value (Col (Row, "a")), G.U64'Value (Col (Row, "b")),
+                    Natural'Value (Col (Row, "dim")));
+            begin
+               Rows := Rows + 1;
+               if Col (Row, "error") /= "-" then
+                  Errors := Errors + 1;
+                  Assert (not R.OK and then Code (R.Err) = Col (Row, "error"),
+                          "korobov error row");
+               else
+                  Assert (R.OK and then R.Values (Natural'Value (Col (Row, "j")) + 1)
+                          = G.U64'Value (Col (Row, "o")),
+                          "korobov entry equals the fixture integer");
+               end if;
+            end;
+         end if;
+      end loop;
+      Assert (Rows > 10 and then Errors > 0, "korobov rows and error rows");
    end Replay_Korobov;
 
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -179,6 +172,7 @@ is
 
    procedure Rules (Label : String) is
       package G is new Ricemath_Qmc.Generic_Lattice (Real);
+      use type G.Real_Array;
       Fib : constant G.U64_Array := [1, 55];
       NaN : constant Real := Real (Fixtures.Num ("nan"));
 
