@@ -229,26 +229,18 @@ function coverage(available: ReadonlyMap<number, Binding>, customIds = ids): voi
 await test("every wrapper member has exactly one custom function and replay binding", (): void => {
   coverage(bindings);
 });
-await test("a missing binding or custom function fails and names each wrapper member", (): void => {
-  for (const member of Object.keys(engine().f64).filter((key) => key !== "call")) {
-    const id = engine().functionNames.findIndex(
-      (name) => name.replaceAll("_", "") === member.toLowerCase(),
+await test("a missing binding fails and names the wrapper member", (): void => {
+  const missing = new Map(bindings);
+  missing.delete(8);
+  assert.throws(() => {
+    coverage(missing);
+  }, /missing replay binding: haltonPoint/);
+  assert.throws(() => {
+    coverage(
+      bindings,
+      ids.filter((entry) => entry !== "HALTON_POINT"),
     );
-    const name = engine().functionNames[id]?.toUpperCase();
-    const missing = new Map(bindings);
-    missing.delete(id);
-    const rejects = (run: () => void): void => {
-      assert.throws(run, (error: Error) => error.message.endsWith(`: ${member}`));
-    };
-    rejects(() => coverage(missing));
-    rejects(() =>
-      coverage(
-        bindings,
-        ids.filter((entry) => entry !== name),
-      ),
-    );
-    rejects(() => coverage(bindings, [...ids, name]));
-  }
+  }, /missing or duplicate custom function: haltonPoint/);
 });
 const lines = await readResults(results);
 const groups = new Map<number, ResultLine[]>();

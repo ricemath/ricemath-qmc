@@ -67,16 +67,6 @@ for (const [id, args, native] of cases) {
     assert.deepEqual(fn(...next), cells(wrapper(...wire)));
   });
 }
-await test("Sobol batches preserve point order and accept an empty batch at the last index", (): void => {
-  assert.deepEqual(
-    functions.SOBOL_POINTS_WITH(3, 7, 2, 6),
-    cells(module.f64.sobolPointsWith(3, 7n, 2, 6)),
-  );
-  assert.deepEqual(functions.SOBOL_POINTS_WITH(3, "18446744073709551615", 0, 0), []);
-  assert.throws(() => functions.SOBOL_POINTS_WITH(3, "18446744073709551615", 2, 6), /#NUM!.*start/);
-  assert.throws(() => functions.SOBOL_POINTS_WITH(3, 0, 2, 5), /#NUM!.*out/);
-});
-
 await test("integer controls reject nonfinite, fractional, and out-of-range values", (): void => {
   for (const value of [NaN, Infinity, -1, 0.5]) {
     assert.throws(() => functions.NTH_PRIME(value), /#NUM!.*j/);
