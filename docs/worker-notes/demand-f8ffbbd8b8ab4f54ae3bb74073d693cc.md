@@ -15,3 +15,5 @@ Validation monitoring continues: waiting for active gate/native producer command
 Native reference producer completed successfully. Full Rust/C/wasm host tests and doctests passed; gate now compiles no_std tests. Running all Excel Node tests against the native reference output.
 Reviewing the complete merged diff against the task line cap; consolidated overlapping error tests and replay mutation assertions while preserving coverage. Broader gate still runs.
 Native reference file contains 115786 R records across both precisions (about 480 MB); full Excel replay is still running. Consolidated tests to respect the row line cap; no_std Rust tests now run successfully.
+Replay compared all 64146 f64 R lines with equal bits. A new mutation assertion was too strict about Node assertion message suffixes; replaced it with a focused named-member regex check. Final regression checks are underway.
+Named-member guard passes. Filtering replay tests skips replay bodies and correctly trips its unconditional all-lines assertion; final validation will use the complete unfiltered gate suite. Retained all 64146-row coverage.

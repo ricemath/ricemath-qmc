@@ -488,7 +488,9 @@ export function PERMUTED_RADICAL_INVERSE(n: U64In, base: number, seed: U64In): n
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function SCRAMBLED_HALTON_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return point(() => engine().f64.scrambledHaltonPoint(u64("n", n), u64("seed", seed), int("out", out)));
+  return point(() =>
+    engine().f64.scrambledHaltonPoint(u64("n", n), u64("seed", seed), int("out", out)),
+  );
 }
 /** Halton point with Fisher-Yates digit permutations.
  * @customfunction PERMUTED_HALTON_POINT
@@ -510,7 +512,9 @@ export function PERMUTED_HALTON_POINT(n: U64In, seed: U64In, out: number): numbe
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function LEAPED_HALTON_POINT(n: U64In, leap: U64In, out: number): number[][] {
-  return point(() => engine().f64.leapedHaltonPoint(u64("n", n), u64("leap", leap), int("out", out)));
+  return point(() =>
+    engine().f64.leapedHaltonPoint(u64("n", n), u64("leap", leap), int("out", out)),
+  );
 }
 /** Sobol point with nested uniform scrambling.
  * @customfunction OWEN_SOBOL_POINT
@@ -530,7 +534,9 @@ export function OWEN_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][]
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function DIGITAL_SHIFT_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return point(() => engine().f64.digitalShiftSobolPoint(u64("n", n), u64("seed", seed), int("out", out)));
+  return point(() =>
+    engine().f64.digitalShiftSobolPoint(u64("n", n), u64("seed", seed), int("out", out)),
+  );
 }
 /** Fixed-point Sobol point with matrix scrambling and a digital shift.
  * @customfunction LMS_SOBOL_POINT_U64
@@ -540,7 +546,9 @@ export function DIGITAL_SHIFT_SOBOL_POINT(n: U64In, seed: U64In, out: number): n
  * @returns A column of fixed-point numerators in 2^-64 units; digit text above 2^53.
  */
 export function LMS_SOBOL_POINT_U64(n: U64In, seed: U64In, out: number): IntegerColumn {
-  return fixedPoint(() => engine().f64.lmsSobolPointU64(u64("n", n), u64("seed", seed), int("out", out)));
+  return fixedPoint(() =>
+    engine().f64.lmsSobolPointU64(u64("n", n), u64("seed", seed), int("out", out)),
+  );
 }
 /** Sobol point with matrix scrambling and a digital shift.
  * @customfunction LMS_SOBOL_POINT

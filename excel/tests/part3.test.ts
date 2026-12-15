@@ -16,16 +16,8 @@ const cases: [string, (number | string)[], (number | bigint)[]][] = [
   ["HALTON_POINT", [0, 3], [0n, 3]],
 ];
 for (const name of ["SCRAMBLED", "PERMUTED"]) {
-  cases.push([
-    `${name}_RADICAL_INVERSE`,
-    [7, 3, MAX],
-    [7n, 3, BigInt(MAX)],
-  ]);
-  cases.push([
-    `${name}_HALTON_POINT`,
-    [7, MAX, 3],
-    [7n, BigInt(MAX), 3],
-  ]);
+  cases.push([`${name}_RADICAL_INVERSE`, [7, 3, MAX], [7n, 3, BigInt(MAX)]]);
+  cases.push([`${name}_HALTON_POINT`, [7, MAX, 3], [7n, BigInt(MAX), 3]]);
 }
 for (const id of [
   "LEAPED_HALTON_POINT",
