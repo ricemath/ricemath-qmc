@@ -167,7 +167,6 @@ A function with a vector result gives a column. A scalar function broadcasts siz
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.cbc_generator(n_points, weights);
@@ -195,19 +194,15 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 p = ricemath.qmc.halton_point(uint64(5), 2);
 d = ricemath.qmc.centered_discrepancy_squared(p, 2);
 fprintf('%.12g\n', d);
 ```
-
 It prints:
-
 ```text
 0.290147569444
 ```
-
 **Method:** It sums closed-form terms over all points and all pairs of points.
 
 ### `digital_shift_sobol_point`
@@ -229,7 +224,6 @@ It prints:
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.digital_shift_sobol_point(n, seed, out_len);
@@ -257,7 +251,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.dimension_seed(seed, j);
@@ -286,7 +279,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.embedded_lattice_point(i, m_max, generator);
@@ -315,7 +307,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.embedded_lattice_point_u64(i, m_max, generator);
@@ -343,18 +334,14 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 p = ricemath.qmc.halton_point(uint64(5), 2);
 fprintf('%.12g %.12g\n', p);
 ```
-
 It prints:
-
 ```text
 0.625 0.777777777778
 ```
-
 **Method:** It takes the radical inverse of the index in the prime base of each place.
 
 ### `halton_points`
@@ -376,7 +363,6 @@ It prints:
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.halton_points(start, dim, out_len);
@@ -405,7 +391,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.hammersley_point(i, n_points, out_len);
@@ -434,7 +419,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.interlaced_sobol_point(n, alpha, out_len);
@@ -463,7 +447,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.interlaced_sobol_point_u64(n, alpha, out_len);
@@ -492,7 +475,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.korobov_generator(a, n_points, out_len);
@@ -520,7 +502,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.l2_star_discrepancy_squared(points, dim);
@@ -549,7 +530,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.lattice_criterion(n_points, generator, weights);
@@ -578,18 +558,14 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 l = ricemath.qmc.lattice_point(uint64(5), uint64(8), uint64([1, 3]));
 fprintf('%.12g %.12g\n', l);
 ```
-
 It prints:
-
 ```text
 0.625 0.875
 ```
-
 **Method:** Each number is the index times the generator number, reduced to the remainder of a division by `n_points`, divided by `n_points`.
 
 ### `leaped_halton_point`
@@ -611,7 +587,6 @@ It prints:
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.leaped_halton_point(n, leap, out_len);
@@ -640,7 +615,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.lms_sobol_point(n, seed, out_len);
@@ -669,7 +643,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.lms_sobol_point_u64(n, seed, out_len);
@@ -696,7 +669,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.mix64(x);
@@ -724,7 +696,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.mixture_discrepancy_squared(points, dim);
@@ -751,7 +722,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.nth_prime(j);
@@ -779,7 +749,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.owen_scramble_u64(x, seed);
@@ -808,7 +777,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.owen_sobol_point(n, seed, out_len);
@@ -836,7 +804,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.owen_van_der_corput(n, seed);
@@ -865,7 +832,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.permuted_halton_point(n, seed, out_len);
@@ -894,7 +860,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.permuted_radical_inverse(n, base, seed);
@@ -922,18 +887,14 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 x = ricemath.qmc.radical_inverse(uint64(5), 3);
 fprintf('%.12g\n', x);
 ```
-
 It prints:
-
 ```text
 0.777777777778
 ```
-
 **Method:** It builds the exact fraction from the digits of the index and then cuts it to the float type.
 
 ### `radical_inverse_exact`
@@ -954,7 +915,6 @@ It prints:
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.radical_inverse_exact(n, base);
@@ -983,7 +943,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.scrambled_halton_point(n, seed, out_len);
@@ -1012,7 +971,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.scrambled_radical_inverse(n, base, seed);
@@ -1042,7 +1000,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.shifted_lattice_point(n, n_points, generator, shift);
@@ -1070,18 +1027,14 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 s = ricemath.qmc.sobol_point(uint64(5), 2, 'single');
 fprintf('%.12g %.12g\n', s);
 ```
-
 It prints:
-
 ```text
 0.625 0.125
 ```
-
 **Method:** It makes the fixed-point point and cuts it to the float type.
 
 ### `sobol_point_u64`
@@ -1102,7 +1055,6 @@ It prints:
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.sobol_point_u64(n, out_len);
@@ -1131,7 +1083,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.sobol_point_u64_with(table, n, out_len);
@@ -1160,7 +1111,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.sobol_point_with(table, n, out_len);
@@ -1190,7 +1140,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.sobol_points_with(table, start, count, out_len);
@@ -1217,7 +1166,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.sobol_table_init(dim);
@@ -1246,7 +1194,6 @@ Not in this language: SobolTable::new (use `sobol_table_init`).
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.star_discrepancy_1d(points);
@@ -1273,7 +1220,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.star_discrepancy_2d(points);
@@ -1301,7 +1247,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.symmetric_discrepancy_squared(points, dim);
@@ -1329,7 +1274,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.unanchored_discrepancy_squared(points, dim);
@@ -1356,7 +1300,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.unit_from_u64(x);
@@ -1383,7 +1326,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.van_der_corput(n);
@@ -1406,7 +1348,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** none. This function has one output and cannot fail.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.version();
@@ -1435,7 +1376,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.weighted_centered_discrepancy_squared(points, dim, weights);
@@ -1464,7 +1404,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.weighted_l2_star_discrepancy_squared(points, dim, weights);
@@ -1492,7 +1431,6 @@ The printed output of this call is not recorded here yet.
 **Errors:** a value out of range gives the identifier `ricemath:qmc:invalid_input` (for example `base` below 2). A vector of the wrong length gives `ricemath:qmc:length_mismatch`. The identifiers `ricemath:qmc:null_pointer`, `ricemath:qmc:panic` and `ricemath:qmc:unknown_error` show a fault in the library: report them. To fix `invalid_input`, read the Limits column and the `reason` field of the error. Catch the error with `try` and `catch`, or use two outputs.
 
 **Example:**
-
 ```matlab
 % Replace each argument with your own value from the Inputs table.
 result = ricemath.qmc.wrap_around_discrepancy_squared(points, dim);
