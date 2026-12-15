@@ -2048,3 +2048,55 @@ Python replay (ctypes): 115494 fixture rows with equal bits (f64 and f32)
 📦 Including files matching "pyrmathqmc/_lib/*"
 📦 Built wheel for abi3 Python ≥ 3.11 to target/wheels/pyrmathqmc-0.1.1-cp311-abi3-linux_x86_64.whl
 wheel library: pyrmathqmc/_lib/libricemath_qmc_capi.so pyo3 module: pyrmathqmc/_native_pyo3.abi3.so pyrmathqmc/_native_pyo3.pyi
+Python replay (pyo3): 115494 fixture rows with equal bits (f64 and f32)
+..                                                                       [100%]
+2 passed in 0.23s
+
+== Python: pyo3 extension pyrmathqmc._native_pyo3 (python/pyo3, outside the root workspace)
+All checks passed!
+5 files already formatted
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.67s
+............s.                                                           [100%]
+13 passed, 1 skipped in 0.73s
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Qmc/Error.pm syntax OK
+perl/lib/Math/RiceMath/Qmc/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Qmc/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Qmc/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Qmc.pm syntax OK
+perl/lib/Math/RiceMath/Qmc.pm pod syntax OK.
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Qmc/Error.pm source OK
+perl/lib/Math/RiceMath/Qmc/FFI.pm source OK
+perl/lib/Math/RiceMath/Qmc.pm source OK
+perl/t/lib/Replay.pm source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.19s
