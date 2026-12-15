@@ -21,9 +21,7 @@ export function WEIGHTED_L2_STAR_DISCREPANCY_SQUARED(
   weights: number[][],
 ): number {
   const d = checkInteger("dim", dim, 0, MAX_DIM);
-  return call(() =>
-    engine().f64.weightedL2StarDiscrepancySquared(d, flat(points), flat(weights)),
-  );
+  return call(() => engine().f64.weightedL2StarDiscrepancySquared(d, flat(points), flat(weights)));
 }
 
 /**

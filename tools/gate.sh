@@ -671,10 +671,10 @@ step "Excel: tsc --strict --noEmit"
 excel_need tsc
 tsc -p excel/tsconfig.json --noEmit
 if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-  excel_tmp="$(mktemp -d)"
-  printf '{"extends":"%s/excel/tsconfig.json","compilerOptions":{"types":["node"],"typeRoots":["%s/node_modules/@types"],"allowImportingTsExtensions":true,"rootDir":"%s"},"include":["%s/excel/src/**/*.ts","%s/excel/tests/*.ts","%s/wasm/js/qmc.d.ts"]}\n' \
-    "$PWD" "$JS_TOOLS" "$PWD" "$PWD" "$PWD" "$PWD" >"$excel_tmp/tsconfig.json"
-  tsc -p "$excel_tmp/tsconfig.json" --noEmit
+  tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext \
+    --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax \
+    --noUncheckedIndexedAccess --skipLibCheck --types node \
+    --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 else
   echo "FAILED: @types/node is not installed under $JS_TOOLS"
   exit 1
