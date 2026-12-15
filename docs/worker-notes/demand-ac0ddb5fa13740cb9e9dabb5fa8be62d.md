@@ -17,3 +17,4 @@ The gate found one documentation-contract scan failure: batch_kernel needs the l
 - 2026-12-15T06:08:31Z launcher: no commit for 61 s; 678 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, docs/worker-notes/demand-ac0ddb5fa13740cb9e9dabb5fa8be62d.md, spec/discrepancy_batch.yaml, src/batch.rs, src/batch/kernel.rs, src/lib.rs, src/simd/mod.rs, src/simd/x86_64.rs, tests/batch.rs, tests/sverif.rs.
 The documentation scan now passes. SIMD clippy and all eight focused tests pass; gather changes reduced the fixture run to 17 seconds. The gate rerun is rebuilding workspace tests.
 Gate verification continues with two cargo jobs; waiting for completion before handoff.
+Gate verification continues with two cargo jobs; waiting for completion before handoff.
