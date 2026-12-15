@@ -119,7 +119,9 @@ fn readme_links_are_absolute_or_in_page() {
     for part in README.split("](").skip(1) {
         let target = part.split(')').next().unwrap_or_default();
         assert!(
-            target.starts_with("https://") || target.starts_with('#') || target == "docs/matlab.md"
+            target.starts_with("https://")
+                || target.starts_with('#')
+                || target == "docs/matlab.md"
                 || target == "docs/excel-xll.md",
             "relative link: {target}"
         );
