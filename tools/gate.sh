@@ -4,12 +4,19 @@
 # "GATE GREEN".
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
+  if [ "$1" = AUnit ]; then
+    RICEMATH_ADA_OBJ="$PWD/target/ada" gprls -P ada/tests.gpr >/dev/null 2>&1 || fail "required tool AUnit is not installed"
+    return
+  fi
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
 require_target() {
@@ -21,7 +28,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint node ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -421,6 +428,25 @@ tar -xf "$tmp/go.tar" -C "$tmp"
   go mod tidy -diff
 )
 rm -rf "$tmp"
+
+# Ada steps. The object folder is in target/ada, so the tree stays clean.
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+
+step "Ada: build with warnings as errors (ada/)"
+(cd ada && nice -n 10 gprbuild -q -j2 -P ricemath_qmc.gpr)
+
+step "Ada: gnatformat --check"
+(cd ada && gnatformat --check -P ricemath_qmc.gpr)
+
+step "Ada: gnatcheck"
+(cd ada && gnatcheck -P ricemath_qmc.gpr -rules -from=gnatcheck.rules)
+
+step "Ada: gnatprove level 2, silver (SPARK units)"
+(cd ada && nice -n 10 gnatprove -P ricemath_qmc.gpr --level=2 --mode=silver --warnings=error -j2)
+
+step "Ada: AUnit tests for Float and Long_Float"
+(cd ada && nice -n 10 gprbuild -q -j2 -P tests.gpr)
+target/ada/bin/test_main
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_qmc_capi.a -ldl -lpthread -lm -o target/capi/example

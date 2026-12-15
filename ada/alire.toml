@@ -1,0 +1,7 @@
+name = "ricemath_qmc"
+version = "0.1.1"
+description = "Quasi-Monte Carlo point sets: Halton, Sobol, lattice, Owen scrambling"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_qmc.gpr"]
+maintainers = ["ricemath"]
+maintainers-logins = ["ricemath"]
