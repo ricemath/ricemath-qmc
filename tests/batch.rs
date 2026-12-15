@@ -113,15 +113,34 @@ type Batch<T> = fn(&[&[T]], &[usize], &mut [Result<T, Error>]) -> Result<(), Bat
 
 fn kernels<T: Float>() -> [(&'static str, Scalar<T>, Batch<T>); 4] {
     [
-        ("l2_star_discrepancy_squared", ricemath_qmc::l2_star_discrepancy_squared, l2_star_discrepancy_squared_batch),
-        ("centered_discrepancy_squared", ricemath_qmc::centered_discrepancy_squared, centered_discrepancy_squared_batch),
-        ("wrap_around_discrepancy_squared", ricemath_qmc::wrap_around_discrepancy_squared, wrap_around_discrepancy_squared_batch),
-        ("mixture_discrepancy_squared", ricemath_qmc::mixture_discrepancy_squared, mixture_discrepancy_squared_batch),
+        (
+            "l2_star_discrepancy_squared",
+            ricemath_qmc::l2_star_discrepancy_squared,
+            l2_star_discrepancy_squared_batch,
+        ),
+        (
+            "centered_discrepancy_squared",
+            ricemath_qmc::centered_discrepancy_squared,
+            centered_discrepancy_squared_batch,
+        ),
+        (
+            "wrap_around_discrepancy_squared",
+            ricemath_qmc::wrap_around_discrepancy_squared,
+            wrap_around_discrepancy_squared_batch,
+        ),
+        (
+            "mixture_discrepancy_squared",
+            ricemath_qmc::mixture_discrepancy_squared,
+            mixture_discrepancy_squared_batch,
+        ),
     ]
 }
 
 fn same_bits<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
-    assert_eq!(actual.map(|x| x.to_f64().to_bits()), expected.map(|x| x.to_f64().to_bits()));
+    assert_eq!(
+        actual.map(|x| x.to_f64().to_bits()),
+        expected.map(|x| x.to_f64().to_bits())
+    );
 }
 
 fn batch_fixture_routes<T: Float>() {
@@ -172,7 +191,14 @@ fn batch_boundaries<T: Float>() {
             (vec![], 2, "dims", 1, 0),
         ] {
             let mut out = vec![Ok(T::HALF); output_len];
-            assert_eq!(batch(&[&point], &dims, &mut out), Err(BatchError::LengthMismatch { name: field, expected, got }));
+            assert_eq!(
+                batch(&[&point], &dims, &mut out),
+                Err(BatchError::LengthMismatch {
+                    name: field,
+                    expected,
+                    got
+                })
+            );
             assert_eq!(out, vec![Ok(T::HALF); output_len]);
         }
     }

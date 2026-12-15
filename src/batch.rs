@@ -140,3 +140,157 @@ pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Resul
     }
     Ok(())
 }
+
+mod kernel;
+
+/// A batch shape error. No output is written when this error is returned.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum BatchError {
+    /// A slice has a different length from the number of point sets.
+    LengthMismatch {
+        /// The argument: `dims` or `out`.
+        name: &'static str,
+        /// The number of point sets.
+        expected: usize,
+        /// The supplied length.
+        got: usize,
+    },
+}
+
+impl core::fmt::Display for BatchError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::LengthMismatch {
+                name,
+                expected,
+                got,
+            } => {
+                write!(f, "{name}: expected length {expected}, got {got}")
+            }
+        }
+    }
+}
+impl core::error::Error for BatchError {}
+
+/// Name of the active batch kernel.
+/// # Usage
+/// Returns `"scalar"` in this release, for both float types.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_qmc::batch_kernel(), "scalar");
+/// ```
+/// # See also
+/// [`l2_star_discrepancy_squared_batch`].
+#[must_use]
+pub fn batch_kernel() -> &'static str {
+    "scalar"
+}
+
+/// Compute [`crate::l2_star_discrepancy_squared`] independently for each point set.
+/// # Usage
+/// `points[i]` is a row-major point set with dimension `dims[i]`.
+/// All three slices must have the same length; empty batches are valid.
+/// Each output is the scalar result or error for that lane. Other lanes still run.
+/// Work and arithmetic order are those of the scalar function. No allocation is used.
+/// Both `f32` and `f64` are accepted, with the same bits as their scalar calls.
+/// # Errors
+/// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before writing.
+/// Scalar input errors are stored in `out[i]`, with their original field and reason.
+/// # Examples
+/// ```
+/// use ricemath_qmc::l2_star_discrepancy_squared_batch;
+/// let mut out = [Ok(0.0_f64)];
+/// l2_star_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();
+/// assert!(out[0].unwrap().is_finite());
+/// ```
+/// # See also
+/// [`crate::l2_star_discrepancy_squared`], [`batch_kernel`].
+pub fn l2_star_discrepancy_squared_batch<T: Float>(
+    points: &[&[T]],
+    dims: &[usize],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    kernel::run(points, dims, out, crate::l2_star_discrepancy_squared)
+}
+
+/// Compute [`crate::centered_discrepancy_squared`] independently for each point set.
+/// # Usage
+/// `points[i]` is a row-major point set with dimension `dims[i]`.
+/// All three slices must have the same length; empty batches are valid.
+/// Each output is the scalar result or error for that lane. Other lanes still run.
+/// Work and arithmetic order are those of the scalar function. No allocation is used.
+/// Both `f32` and `f64` are accepted, with the same bits as their scalar calls.
+/// # Errors
+/// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before writing.
+/// Scalar input errors are stored in `out[i]`, with their original field and reason.
+/// # Examples
+/// ```
+/// use ricemath_qmc::centered_discrepancy_squared_batch;
+/// let mut out = [Ok(0.0_f64)];
+/// centered_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();
+/// assert!(out[0].unwrap().is_finite());
+/// ```
+/// # See also
+/// [`crate::centered_discrepancy_squared`], [`batch_kernel`].
+pub fn centered_discrepancy_squared_batch<T: Float>(
+    points: &[&[T]],
+    dims: &[usize],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    kernel::run(points, dims, out, crate::centered_discrepancy_squared)
+}
+
+/// Compute [`crate::wrap_around_discrepancy_squared`] independently for each point set.
+/// # Usage
+/// `points[i]` is a row-major point set with dimension `dims[i]`.
+/// All three slices must have the same length; empty batches are valid.
+/// Each output is the scalar result or error for that lane. Other lanes still run.
+/// Work and arithmetic order are those of the scalar function. No allocation is used.
+/// Both `f32` and `f64` are accepted, with the same bits as their scalar calls.
+/// # Errors
+/// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before writing.
+/// Scalar input errors are stored in `out[i]`, with their original field and reason.
+/// # Examples
+/// ```
+/// use ricemath_qmc::wrap_around_discrepancy_squared_batch;
+/// let mut out = [Ok(0.0_f64)];
+/// wrap_around_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();
+/// assert!(out[0].unwrap().is_finite());
+/// ```
+/// # See also
+/// [`crate::wrap_around_discrepancy_squared`], [`batch_kernel`].
+pub fn wrap_around_discrepancy_squared_batch<T: Float>(
+    points: &[&[T]],
+    dims: &[usize],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    kernel::run(points, dims, out, crate::wrap_around_discrepancy_squared)
+}
+
+/// Compute [`crate::mixture_discrepancy_squared`] independently for each point set.
+/// # Usage
+/// `points[i]` is a row-major point set with dimension `dims[i]`.
+/// All three slices must have the same length; empty batches are valid.
+/// Each output is the scalar result or error for that lane. Other lanes still run.
+/// Work and arithmetic order are those of the scalar function. No allocation is used.
+/// Both `f32` and `f64` are accepted, with the same bits as their scalar calls.
+/// # Errors
+/// Returns [`BatchError::LengthMismatch`] for `dims`, then `out`, before writing.
+/// Scalar input errors are stored in `out[i]`, with their original field and reason.
+/// # Examples
+/// ```
+/// use ricemath_qmc::mixture_discrepancy_squared_batch;
+/// let mut out = [Ok(0.0_f64)];
+/// mixture_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();
+/// assert!(out[0].unwrap().is_finite());
+/// ```
+/// # See also
+/// [`crate::mixture_discrepancy_squared`], [`batch_kernel`].
+pub fn mixture_discrepancy_squared_batch<T: Float>(
+    points: &[&[T]],
+    dims: &[usize],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    kernel::run(points, dims, out, crate::mixture_discrepancy_squared)
+}

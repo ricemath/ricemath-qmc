@@ -3,3 +3,4 @@ Read the plan and permitted sources, then select arithmetic candidates from the 
 Write failing bitwise comparison tests before implementation; preserve scalar errors per lane.
 Update required specifications and inventories, then run focused tests and the project gate.
 Selected the four original L2 discrepancy functions: arithmetic dominates and loop bounds depend only on input shape; batch lanes preserve the full scalar order. Next write fixture and length tests before implementation.
+The new test failed on the missing batch API before implementation. Added scalar dispatch in chunks of at most 64, validated both lengths before writes, and kept scalar errors in caller-owned Result lanes. Focused tests now running.
