@@ -1,7 +1,6 @@
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Fixtures;
-with Interfaces;
 with Ricemath_Qmc.Generic_Float_Helpers;
 with Ricemath_Qmc.Generic_Owen_Sobol;
 
@@ -10,7 +9,6 @@ package body Owen_Sobol_Tests with
 is
    use AUnit.Assertions;
    use Ricemath_Qmc;
-   use type Interfaces.Unsigned_64;
 
    function Code (E : Error) return String
    is ((if E.Kind = Invalid_Input then "invalid:" else "length:") & E.Name);
@@ -123,10 +121,10 @@ is
       for M in 1 .. 10 loop
          Assert (Is_Net (M), "net property, m" & M'Image);
       end loop;
-      for N in [U64 (0), 1, 77] loop
+      for N in 0 .. 77 loop
          declare
-            A : constant S64.Point := S64.Owen_Sobol_Point (N, 1, 4);
-            B : constant S64.Point := S64.Owen_Sobol_Point (N, 2, 4);
+            A : constant S64.Point := S64.Owen_Sobol_Point (U64 (N), 1, 4);
+            B : constant S64.Point := S64.Owen_Sobol_Point (U64 (N), 2, 4);
             use type S64.Real_Array;
          begin
             Assert (A.Values /= B.Values, "two seeds differ, n" & N'Image);
