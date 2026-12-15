@@ -18,6 +18,21 @@ function test_errors()
                                                      uint64([1 3]), 0.5), err);
     [result, err] = ricemath.qmc.van_der_corput(uint64(1));
     assert(result == 0.5 && isempty(err));
+    % Given a coordinate error, when either output form runs, then unset fields stay absent.
+    for precision = {'double', 'single'}
+        points = cast([0.5, NaN], precision{1});
+        [result, err] = ricemath.qmc.centered_discrepancy_squared(points, 1);
+        assert(isempty(result));
+        assert(err.status == 257 && strcmp(err.kind_name, 'invalid_input'));
+        assert(strcmp(err.field, 'points') && ~isfield(err, 'index') && ~isfield(err, 'found_value'));
+        assert(~isfield(err, 'expected') && ~isfield(err, 'expected_value'));
+        check_throw(@() ricemath.qmc.centered_discrepancy_squared(points, 1), err);
+    end
+    % Given a failed broadcast, when two outputs run, then no partial result escapes.
+    [result, err] = ricemath.qmc.radical_inverse(uint64([1, 2]), [2, 1]);
+    assert(isempty(result) && err.status == 513);
+    [result, err] = ricemath.qmc.van_der_corput(uint64(2));
+    assert(result == 0.25 && isempty(err));
 end
 
 function check_throw(call, expected)
@@ -32,22 +47,3 @@ end
 
 %!test
 %! test_errors();
-
-%!test
-%! % Given a coordinate error, when either output form runs, then set fields survive.
-%! for precision = {'double', 'single'}
-%!     points = cast([0.5, NaN], precision{1});
-%!     [result, err] = ricemath.qmc.centered_discrepancy_squared(points, 1);
-%!     assert(isempty(result));
-%!     assert(err.status == 257 && strcmp(err.kind_name, 'invalid_input'));
-%!     assert(strcmp(err.field, 'points') && err.index == 1 && isnan(err.found_value));
-%!     assert(~isfield(err, 'expected') && ~isfield(err, 'expected_value'));
-%!     check_throw(@() ricemath.qmc.centered_discrepancy_squared(points, 1), err);
-%! end
-
-%!test
-%! % Given a failed broadcast, when two outputs run, then no partial result escapes.
-%! [result, err] = ricemath.qmc.radical_inverse(uint64([1, 2]), [2, 1]);
-%! assert(isempty(result) && err.status == 513);
-%! [result, err] = ricemath.qmc.van_der_corput(uint64(2));
-%! assert(result == 0.25 && isempty(err));
