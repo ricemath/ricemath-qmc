@@ -3045,3 +3045,71 @@ SKIPPED: excel/tools/addin.mjs or excel/functions.json does not exist yet
 == Excel: tsc --strict --noEmit
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+manifest.xml is valid (4 URLs, namespace QMC)
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: functions-json --check and check-manifest pass on the head
+ok 1 - functions-json --check and check-manifest pass on the head
+  ---
+  duration_ms: 252.454816
+  type: 'test'
+  ...
+# Subtest: one changed @param makes --check fail and name the function
+ok 2 - one changed @param makes --check fail and name the function
+  ---
+  duration_ms: 135.802391
+  type: 'test'
+  ...
+# Subtest: a @param without text fails and names the function
+ok 3 - a @param without text fails and names the function
+  ---
+  duration_ms: 152.001977
+  type: 'test'
+  ...
+# Subtest: a wrong namespace, version or resource fails check-manifest
+ok 4 - a wrong namespace, version or resource fails check-manifest
+  ---
+  duration_ms: 547.178953
+  type: 'test'
+  ...
+# Subtest: the map of register.ts holds every id of functions.json and no other
+ok 5 - the map of register.ts holds every id of functions.json and no other
+  ---
+  duration_ms: 10.414011
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 6 - engine() before setEngine throws
+  ---
+  duration_ms: 2.791347
+  type: 'test'
+  ...
+# Subtest: each function equals the wrapper member bit for bit
+ok 7 - each function equals the wrapper member bit for bit
+  ---
+  duration_ms: 47.363875
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! naming the input
+ok 8 - an invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 9.001182
+  type: 'test'
+  ...
+# Subtest: the gate type-checks source and tests without mixing project and file arguments
+ok 9 - the gate type-checks source and tests without mixing project and file arguments
+  ---
+  duration_ms: 5093.981783
+  type: 'test'
+  ...
+# Subtest: typed lint applies to Excel source and tests from the repository root
+ok 10 - typed lint applies to Excel source and tests from the repository root
+  ---
+  duration_ms: 8533.114971
+  type: 'test'
+  ...
