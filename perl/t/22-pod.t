@@ -41,7 +41,7 @@ my $source = do { local $/ = undef; <$module> };
 close $module;
 my ($pod) = $source =~ / ^ __END__ \n (.*) \z/xms;
 $pod //= q{};
-my @sections = $pod =~ / ^ =head1 [ ] (.+) $/xmsg;
+my @sections = $pod =~ / ^ =head1 [ ] ([^\n]+) $/xmsg;
 is( \@sections,
     [   'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS',
         'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',
