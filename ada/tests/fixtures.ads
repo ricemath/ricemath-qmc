@@ -1,4 +1,5 @@
 with Ada.Containers.Indefinite_Vectors;
+with Ada.Strings.Unbounded;
 
 package Fixtures is
    --  Reader of the files of tests/fixtures/ (.tsv) and the replay rules.
@@ -38,7 +39,21 @@ package Fixtures is
    is (K * Eps * Scale);
    --  The tolerance of a discrepancy row: k * eps * scale.
 
-   function Bit_Equal (Got, Want : Long_Float) return Boolean
-   is (Got = Want or else (Got /= Got and then Want /= Want));
-   --  The rule of a row with ulps 0.
+   function Bit_Equal (Got, Want : Long_Float) return Boolean;
+   --  Compare the IEEE representations, including signed zero and NaN payloads.
+
+   type Report is record
+      Rows, Error_Rows, X_Rows : Natural := 0;
+   end record;
+
+   procedure Replay
+     (T : Table; Function_Name : String; Eps : Long_Float;
+      Evaluate : not null access procedure
+        (Row : String; Reverse_Order : Boolean; Value : out Long_Float;
+         Code : out Ada.Strings.Unbounded.Unbounded_String);
+      Counts : out Report);
+   --  Replay point coordinates or discrepancies for one function. The callback
+   --  reads arguments from Row and returns a coordinate or an error code.
+   --  For discrepancies it must also support reversed point order.
+   --  Rejects failed O/X/P checks and reports all failed data row numbers.
 end Fixtures;
