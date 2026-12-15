@@ -4,6 +4,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 
 | Source | Version | Licence | May read | Use |
 |---|---|---|---|---|
+| Microsoft Excel C API reference (public documentation on Microsoft Learn) | Owner-approved 2026-12-04 | interoperability facts only; SDK files not used | no source text read in this offline row | Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
 | mpmath | 1.3.0 | BSD-3-Clause | documentation | the oracle of the discrepancies (route O), imported by `tools/oracle/oracle.py` |
 | scipy (`scipy.stats.qmc`) | 1.16.3 | BSD-3-Clause | documentation | route X values (`Halton`, `Sobol`, `discrepancy`); source not read |
 | numpy | 2.3.5 | BSD-3-Clause | documentation | the second implementation of the scrambling (`uint64`) and the float mirror of the discrepancies in the generator |
