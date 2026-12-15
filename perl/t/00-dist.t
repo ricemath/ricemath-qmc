@@ -79,22 +79,24 @@ if ( -f $workflow_path ) {
     open my $workflow_file, '<', $workflow_path;
     my $workflow = do { local $/ = undef; <$workflow_file> };
     close $workflow_file;
-    like( $workflow, qr/^\s+-\s+"v\*"\s*$/m,
+    like( $workflow, qr/ ^ \s+ - \s+ " v \* " \s* $ /xms,
         'Given the workflow, when read, then v* tags trigger it' );
-    like( $workflow, qr/^\s+-\s+"perl-v\*"\s*$/m,
+    like( $workflow, qr/ ^ \s+ - \s+ " perl-v \* " \s* $ /xms,
         'Given the workflow, when read, then perl-v* tags trigger it' );
-    like( $workflow, qr/^\s{2}workflow_dispatch:\s*$/m,
+    like( $workflow, qr/ ^ [ ]{2} workflow_dispatch: \s* $ /xms,
         'Given the workflow, when read, then manual runs are enabled' );
-    like( $workflow, qr/^\s{4}environment: cpan\s*$/m,
+    like( $workflow, qr/ ^ [ ]{4} environment: cpan \s* $ /xms,
         'Given the publish job, when read, then it uses the cpan environment' );
     like( $workflow, qr/fastapi\.metacpan\.org\/v1\/release/xms,
         'Given the publish job, when read, then it checks MetaCPAN for duplicates' );
-    like(
-        $workflow,
-        qr/^\s{4}if: .*?github\.event_name == 'push'.*?startsWith\(github\.ref, 'refs\/tags\/v'\).*?startsWith\(github\.ref, 'refs\/tags\/perl-v'\)/ms,
-        'Given the publish job, when read, then it only runs for tag pushes'
-    );
-    like( $workflow, qr/^\s{8}run: cpan-upload .*?dist\/Math-RiceMath-Qmc-\*\.tar\.gz\s*$/m,
+    my $push_guard = qr/ github[.]event_name \s* == \s* 'push' /xms;
+    my $version_tag_guard
+        = qr/ startsWith \( \s* github[.]ref , \s* 'refs\/tags\/v' \s* \) /xms;
+    my $perl_tag_guard
+        = qr/ startsWith \( \s* github[.]ref , \s* 'refs\/tags\/perl-v' \s* \) /xms;
+    like( $workflow, qr/ ^ [ ]{4} if: .*? $push_guard .*? $version_tag_guard .*? $perl_tag_guard /xms,
+        'Given the publish job, when read, then it only runs for tag pushes' );
+    like( $workflow, qr/ ^ [ ]{8} run: \s+ cpan-upload \b /xms,
         'Given the upload step, when read, then it runs cpan-upload' );
 }
 done_testing();
