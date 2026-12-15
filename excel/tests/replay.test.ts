@@ -20,7 +20,10 @@ type Binding = { kind: Kind; run: (a: Slots) => unknown };
 
 /** Argument slots of one line, read as the wire says. */
 class Slots {
-  constructor(private readonly slots: readonly string[]) {}
+  private readonly slots: readonly string[];
+  constructor(slots: readonly string[]) {
+    this.slots = slots;
+  }
   get length(): number {
     return this.slots.length;
   }
@@ -172,5 +175,11 @@ await test("each labelled fixture row exists and the row counts are known", asyn
     if (known !== undefined) {
       assert.ok(row >= 1 && row <= known, `${line.label} is outside its file`);
     }
+  }
+});
+
+await test("invalid unsigned integer text returns #NUM! naming the input", (): void => {
+  for (const value of ["", "-1", "1.5", "18446744073709551616", "0x10"]) {
+    assert.throws(() => f.MIX64(value), /#NUM!.*x/);
   }
 });
