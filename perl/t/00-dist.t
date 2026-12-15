@@ -104,9 +104,11 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
             qr/fastapi\.metacpan\.org\/v1\/release/xms,
             'Given the publish job, when read, then it checks MetaCPAN for duplicates'
         );
-        my $push_guard        = qr/ github[.]event_name \s* == \s* 'push' /xms;
-        my $version_tag_guard = qr/ startsWith \( \s* github[.]ref , \s* 'refs\/tags\/v' \s* \) /xms;
-        my $perl_tag_guard = qr/ startsWith \( \s* github[.]ref , \s* 'refs\/tags\/perl-v' \s* \) /xms;
+        my $push_guard = qr/ github[.]event_name \s* == \s* 'push' /xms;
+        my $version_tag_guard
+            = qr/ startsWith \( \s* github[.]ref , \s* 'refs\/tags\/v' \s* \) /xms;
+        my $perl_tag_guard
+            = qr/ startsWith \( \s* github[.]ref , \s* 'refs\/tags\/perl-v' \s* \) /xms;
         like(
             $workflow,
             qr/ ^ [ ]{4} if: .*? $push_guard .*? $version_tag_guard .*? $perl_tag_guard /xms,

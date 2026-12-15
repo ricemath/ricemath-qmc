@@ -36,3 +36,5 @@ Once it reaches Perl, I will confirm both the source tests and unpacked distribu
 - 2026-12-15T00:42:10Z launcher: no commit for 60 s; 1546 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T00:43:11Z launcher: no commit for 60 s; 1607 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T00:44:12Z launcher: no commit for 60 s; 1667 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+The repository-only branch now keeps the workflow assertions out of the CPAN archive; the repository workflow, docs, and distribution tests all pass.
+I am restarting the declared gate so the standalone tarball path and remaining platform checks verify the final state.
