@@ -5,3 +5,4 @@ Run focused checks and the declared gate if implementation is needed.
 Part 1 supplies four discrepancy batch functions; no benchmark no-selection document exists. Implement packed lanes with scalar fallback for mixed or invalid shapes.
 AVX2 fixture replay passed for both types in 33 seconds. Clippy requests a shorter kernel function and a parameter rename; lint policy also needs rustfmt-stable matching.
 Separated scalar coefficients from packed summation to meet function-size limits; preserved the required module declaration with rustfmt skip. Checking all-target clippy and lint regression cases next.
+Lint policy and mutation checks pass. Added distinct-lane, tail, endpoint, and subnormal cases; started the full project gate.
