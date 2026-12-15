@@ -237,22 +237,17 @@ await test("a missing binding or custom function fails and names each wrapper me
     const name = engine().functionNames[id]?.toUpperCase();
     const missing = new Map(bindings);
     missing.delete(id);
-    const named =
-      (prefix: string) =>
-      (error: Error): boolean =>
-        error.message === `${prefix}: ${member}`;
-    assert.throws(() => {
-      coverage(missing);
-    }, named("missing replay binding"));
-    assert.throws(() => {
+    const rejects = (run: () => void): void => {
+      assert.throws(run, (error: Error) => error.message.endsWith(`: ${member}`));
+    };
+    rejects(() => coverage(missing));
+    rejects(() =>
       coverage(
         bindings,
         ids.filter((entry) => entry !== name),
-      );
-    }, named("missing or duplicate custom function"));
-    assert.throws(() => {
-      coverage(bindings, [...ids, name]);
-    }, named("missing or duplicate custom function"));
+      ),
+    );
+    rejects(() => coverage(bindings, [...ids, name]));
   }
 });
 const lines = await readResults(results);

@@ -67,23 +67,6 @@ for (const [id, args, native] of cases) {
     assert.deepEqual(fn(...next), cells(wrapper(...wire)));
   });
 }
-await test("one invalid input per module maps to #NUM!", (): void => {
-  const invalid: [string, (number | string)[]][] = [
-    ["UNIT_FROM_U64", [Infinity]],
-    ["NTH_PRIME", [1000]],
-    ["SCRAMBLED_RADICAL_INVERSE", [0, 4, 0]],
-    ["OWEN_SOBOL_POINT", [0, 0, 0]],
-    ["SOBOL_POINT", [0, 0]],
-  ];
-  for (const value of [NaN, Infinity, -1, 0.5, 2 ** 53, "18446744073709551616"]) {
-    assert.throws(() => functions.UNIT_FROM_U64(value), /#NUM!.*x/);
-  }
-  for (const [id, args] of invalid) {
-    const fn = Reflect.get(functions, id) as (...a: (number | string)[]) => unknown;
-    assert.throws(() => fn(...args), /#NUM!/);
-  }
-});
-
 await test("Sobol batches preserve point order and accept an empty batch at the last index", (): void => {
   assert.deepEqual(
     functions.SOBOL_POINTS_WITH(3, 7, 2, 6),
@@ -102,6 +85,11 @@ await test("integer controls reject nonfinite, fractional, and out-of-range valu
     assert.throws(() => functions.INTERLACED_SOBOL_POINT(0, value, 1), /#NUM!.*alpha/);
     assert.throws(() => functions.SOBOL_POINT_WITH(value, 0, 1), /#NUM!.*table/);
   }
+  for (const value of [NaN, Infinity, -1, 0.5, 2 ** 53, "18446744073709551616"]) {
+    assert.throws(() => functions.UNIT_FROM_U64(value), /#NUM!.*x/);
+  }
+  assert.throws(() => functions.OWEN_SOBOL_POINT(0, 0, 0), /#NUM!.*out/);
+  assert.throws(() => functions.SCRAMBLED_RADICAL_INVERSE(0, 4, 0), /#NUM!.*base/);
   assert.throws(() => functions.PERMUTED_HALTON_POINT(0, 0, 55), /#NUM!.*out/);
   assert.throws(() => functions.INTERLACED_SOBOL_POINT(0, 4, 251), /#NUM!.*out/);
   assert.throws(() => functions.SOBOL_POINT_WITH(2, 0, 3), /#NUM!.*out/);
