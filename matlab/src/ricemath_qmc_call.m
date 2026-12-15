@@ -12,6 +12,7 @@ function [result, err] = ricemath_qmc_call(name, varargin)
     if detail.code == 0
         return
     end
+    result = [];
     kinds = {'invalid_input', 'length_mismatch', 'null_pointer', 'panic', 'unknown_error'};
     kind = double(bitand(detail.code, int32(255)));
     kind_name = 'unknown';

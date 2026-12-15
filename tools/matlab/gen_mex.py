@@ -24,6 +24,17 @@ def array_input(
     cast = "" if kind == "uint64_t" else f"({kind})"
     line = f"    const {kind} {arg} = {cast}scalar_integer(args[{index}], {limit});"
     return [line], {arg: arg}, []
+def output_length(inputs: list[str], values: dict[str, str]) -> str:
+    """Build the optional or required output length without changing argument order."""
+    source = "generator_len" if "generator_len" in values else "weights_len"
+    if source in values:
+        index = len(inputs)
+        return (
+            f"(nargs > {index} ? (size_t)scalar_integer(args[{index}], SIZE_MAX) : "
+            f"{values[source]})"
+        )
+    inputs.append("out_len")
+    return f"(size_t)scalar_integer(args[{len(inputs) - 1}], SIZE_MAX)"
 def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[list[str], str, int]:
     """Hide pointer lengths and scratch storage, preserving the C argument order."""
     params = re.findall(r"(const )?(\w+) (\*?)(\w+)", signature)
@@ -55,14 +66,8 @@ def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[l
         cleanup.append(f"    mxFree({arg});")
         values[arg], values[arg + "_len"] = arg, size
     if buffered:
-        source = "generator_len" if "generator_len" in values else "weights_len"
-        if source in values:
-            index = len(inputs)
-            length = f"(nargs > {index} ? (size_t)scalar_integer(args[{index}], SIZE_MAX) : {values[source]})"
-            optional += 1
-        else:
-            inputs.append("out_len")
-            length = f"(size_t)scalar_integer(args[{len(inputs) - 1}], SIZE_MAX)"
+        length = output_length(inputs, values)
+        optional += int(derived)
         setup.append(f"    const size_t out_len = {length};")
         values["out_len"] = "out_len"
     cls = CLASSES.get(output, "mxUINT64_CLASS")
