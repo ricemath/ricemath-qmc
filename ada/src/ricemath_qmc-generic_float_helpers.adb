@@ -1,5 +1,5 @@
-package body Ricemath_Qmc.Generic_Float_Helpers with
-    SPARK_Mode => Off  --  float arithmetic on a generic float type
+package body Ricemath_Qmc.Generic_Float_Helpers
+  with SPARK_Mode => Off  --  float arithmetic on a generic float type
 is
 
    function Epsilon return Real
