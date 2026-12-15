@@ -2209,3 +2209,38 @@ warning: called from
     test_pkg>check_install at line 62 column 5
     test_pkg at line 5 column 9
 
+MATLAB replay: 115786 rows, 280 errors, 0 differences
+MATLAB replay seconds: 37.359
+
+== Excel: functions.json matches the JSDoc
+SKIPPED: excel/tools/addin.mjs or excel/functions.json does not exist yet
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+SKIPPED: excel/tools/addin.mjs or excel/manifest.xml does not exist yet
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: engine() before setEngine throws
+ok 1 - engine() before setEngine throws
+  ---
+  duration_ms: 2.947459
+  type: 'test'
+  ...
+# Subtest: each function equals the wrapper member bit for bit
+ok 2 - each function equals the wrapper member bit for bit
+  ---
+  duration_ms: 22.808284
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! naming the input
+ok 3 - an invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 5.424655
+  type: 'test'
+  ...
