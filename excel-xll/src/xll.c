@@ -47,6 +47,8 @@ static int read_slice(XLOPER12 *input, double **data, size_t *length) {
  * specify the dimension of a C-initialized table; outputs are caller-sized rows.
  * Integer outputs (including fraction limbs) use Excel numeric conversion. */
 static int integer(double x) { return x >= 0 && x <= 9007199254740992.0 && floor(x) == x; }
+/* Decode a validated integer without retaining floating arithmetic in allocation sizes. */
+static uint64_t integer_value(double x) { if (x == 0) { return 0; } uint64_t word = 0; memcpy(&word, &x, sizeof(word)); unsigned exponent = (unsigned)((word >> 52) & 2047) - 1023; uint64_t mantissa = (word & UINT64_C(0xfffffffffffff)) | (UINT64_C(1) << 52); return exponent >= 52 ? mantissa << (exponent - 52) : mantissa >> (52 - exponent); }
 static _Thread_local XLOPER12 cells[16384];
 typedef struct { uint64_t a, b, c, d; double *p, *q; size_t pn, qn; } Request;
 static XLOPER12 *finish_call(int32_t status, const double *out, const uint64_t *u, size_t n, int integers) {
@@ -59,7 +61,7 @@ typedef struct { double f[16384]; uint64_t u[16384]; size_t n; int kind; } Outpu
 typedef int32_t (*Core)(const Request *, Output *);
 static XLOPER12 *invoke(Core core, double a, double b, double c, double d, XLOPER12 *p, XLOPER12 *q) {
     if (!integer(a) || !integer(b) || !integer(c) || !integer(d)) { return error_result(xlerrNum); }
-    Request r = {.a = (uint64_t)a, .b = (uint64_t)b, .c = (uint64_t)c, .d = (uint64_t)d};
+    Request r = {.a = integer_value(a), .b = integer_value(b), .c = integer_value(c), .d = integer_value(d)};
     int ok = (p == NULL || read_slice(p, &r.p, &r.pn)) && (q == NULL || read_slice(q, &r.q, &r.qn));
     Output out = {.n = 1};
     int32_t status = ok ? core(&r, &out) : RM_QMC_NULL_POINTER;
