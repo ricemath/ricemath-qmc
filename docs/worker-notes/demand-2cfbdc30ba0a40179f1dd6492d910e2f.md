@@ -25,3 +25,4 @@ Final point-output helper change passes typed lint and all 20 part3 tests in 0.3
 Python binding compilation and checks continue without a reported gate failure.
 Python checks passed; Perl formatting and the initial Perl tests passed, with fixture replay still running.
 Perl checks passed; MATLAB generated files, style, lint and metrics passed, and MEX gateway checking is active.
+MEX gateway checking passed; Octave tests are running before the final Excel gate steps.
