@@ -60,14 +60,36 @@ await test("the document has the user-page structure and no internal terms", ():
   assert.ok(doc.startsWith("# "));
   assert.ok(doc.includes("\n**Languages:**"));
   let last = -1;
-  for (const heading of ["Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy", "Release notes", "Help", "Technical notes"]) {
+  for (const heading of [
+    "Install",
+    "Quick start",
+    "Functions",
+    "Errors",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
+  ]) {
     const at = doc.indexOf(`\n## ${heading}\n`);
     assert.ok(at > last, `missing or misplaced section: ${heading}`);
     last = at;
   }
   assert.ok(doc.includes("https://justanyone.com"));
   assert.ok(doc.trimEnd().endsWith("<!-- user-page -->"));
-  for (const banned of ["## Status", "## Why this route", "## Lint and tests", "PLAN.md", "dev-0", "mutants", "fixture", "route O", "route X", "names no overlap", "TODO"]) {
+  for (const banned of [
+    "## Status",
+    "## Why this route",
+    "## Lint and tests",
+    "PLAN.md",
+    "dev-0",
+    "mutants",
+    "fixture",
+    "route O",
+    "route X",
+    "names no overlap",
+    "TODO",
+  ]) {
     assert.ok(!doc.includes(banned), `banned term: ${banned}`);
   }
 });
@@ -81,9 +103,20 @@ await test("every function has its own section with the 7 fields", async (): Pro
     const section = parts.find((p) => p.startsWith(`${id}\``));
     assert.ok(section !== undefined, `no ### section for ${id}`);
     const body = section.split("\n## ")[0] ?? section;
-    for (const field of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+    for (const field of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
       assert.ok(body.includes(`**${field}:**`), `${id} lacks **${field}:**`);
     }
-    assert.ok(body.includes("| Name | Type | Unit | Meaning | Limits |"), `${id} lacks the inputs table`);
+    assert.ok(
+      body.includes("| Name | Type | Unit | Meaning | Limits |"),
+      `${id} lacks the inputs table`,
+    );
   }
 });
