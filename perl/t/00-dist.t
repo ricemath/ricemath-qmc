@@ -70,6 +70,30 @@ if ( -f $cargo_path ) {
 }
 ok( version::is_strict($Math::RiceMath::Qmc::VERSION),
     'Given the module version, when checked, then it is a strict CPAN version' );
+
+# The CPAN publish workflow lives in the repository, one level above the dist.
+my $workflow_path = File::Spec->catfile( $dist, q{..}, '.github', 'workflows', 'cpan.yml' );
+ok( -f $workflow_path, 'Given the repository, when inspected, then cpan.yml exists' );
+if ( -f $workflow_path ) {
+    open my $workflow_file, '<', $workflow_path;
+    my $workflow = do { local $/ = undef; <$workflow_file> };
+    close $workflow_file;
+    like( $workflow, qr/^ \s+ - \s+ "v[*]" \s* $/xms,
+        'Given cpan.yml, when read, then it triggers on v* tags' );
+    like( $workflow, qr/^ \s+ - \s+ "perl-v[*]" \s* $/xms,
+        'Given cpan.yml, when read, then it triggers on perl-v* tags' );
+    like( $workflow, qr/^ \s* workflow_dispatch: \s* $/xms,
+        'Given cpan.yml, when read, then it triggers on workflow_dispatch' );
+    like( $workflow, qr/^ \s+ environment: \s+ cpan \s* $/xms,
+        'Given cpan.yml, when read, then the publish job uses environment cpan' );
+    like( $workflow, qr{ fastapi [.] metacpan [.] org /v1/release/ }xms,
+        'Given cpan.yml, when read, then it checks MetaCPAN for duplicates' );
+    like( $workflow, qr/ cpan-upload \s+ -u \s+ "\$PAUSE_USER" /xms,
+        'Given cpan.yml, when read, then it uploads with cpan-upload' );
+    like( $workflow,
+        qr/ if: \s+ github[.]event_name \s == \s 'push' \s && \s startsWith\(github[.]ref, \s 'refs\/tags\/'\) /xms,
+        'Given cpan.yml, when read, then cpan-upload runs on tag pushes only' );
+}
 done_testing();
 
 1;
