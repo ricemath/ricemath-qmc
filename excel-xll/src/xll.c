@@ -22,11 +22,11 @@ static void release(XLOPER12 *value) {
     (void)callback(xlFree, 1, args, NULL);
 }
 static int copy_multi(const XLOPER12 *value, double **data, size_t *length) {
-    if ((value->xltype & ~(uint32_t)xlbitXLFree) != xltypeMulti || value->val.array.rows <= 0 || value->val.array.columns <= 0) { return 0; }
+    if ((value->xltype & ~(uint32_t)xlbitXLFree) != xltypeMulti || value->val.array.rows <= 0 || value->val.array.columns < 0) { return 0; }
     size_t rows = (size_t)value->val.array.rows;
     size_t columns = (size_t)value->val.array.columns;
-    if (rows > SIZE_MAX / columns || rows * columns > SIZE_MAX / sizeof(double) || value->val.array.lparray == NULL) { return 0; }
-    *length = rows * columns; *data = malloc(*length * sizeof(double));
+    if (rows > SIZE_MAX / columns || rows * columns >= SIZE_MAX / sizeof(double) || value->val.array.lparray == NULL) { return 0; }
+    *length = rows * columns; *data = malloc((*length + 1) * sizeof(double));
     if (*data == NULL) { return 0; }
     for (size_t i = 0; i < *length; ++i) {
         const XLOPER12 *cell = &value->val.array.lparray[i];

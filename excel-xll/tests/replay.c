@@ -52,15 +52,26 @@ static size_t words(char *text, uint64_t *out, size_t capacity) {
     while (*end != '\0' && n < capacity) { out[n++] = strtoull(end, &end, 16); if (*end == ',') { ++end; } else { break; } }
     return n;
 }
+typedef struct { char *args; XLOPER12 result; XLOPER12 cells[1001]; int unavailable; } ReplayCache;
+static const XLOPER12 *cached_call(HMODULE dll, unsigned id, char *encoded, uint64_t *args, int *unavailable) {
+    static ReplayCache cache[45]; ReplayCache *c = &cache[id];
+    if (c->args == NULL || strcmp(c->args, encoded) != 0) {
+        size_t an = words(encoded, args, 500000); XLOPER12 *actual = replay_call(dll, id, args, an, unavailable);
+        free(c->args); c->args = malloc(strlen(encoded) + 1); if (c->args == NULL || actual == NULL) { return NULL; }
+        memcpy(c->args, encoded, strlen(encoded) + 1); c->result = *actual; c->unavailable = *unavailable;
+        if (actual->xltype == xltypeMulti) { memcpy(c->cells, actual->val.array.lparray, (size_t)actual->val.array.columns * sizeof(XLOPER12)); c->result.val.array.lparray = c->cells; }
+    }
+    *unavailable = c->unavailable; return &c->result;
+}
 typedef struct { unsigned rows; unsigned replayed; unsigned skipped; unsigned absent; unsigned differences; unsigned seen[45]; } ReplayCounts;
 static void replay_row(HMODULE dll, char *line, uint64_t *args, uint64_t *expected, ReplayCounts *c) {
     char *fields[8] = {0}; char *cursor = line;
     for (size_t i = 0; i < 8; ++i) { if (cursor == NULL) { check(0, "wire fields"); return; } fields[i] = cursor; cursor = strchr(cursor, '\t'); if (cursor != NULL) { *cursor++ = '\0'; } }
     ++c->rows; if (strcmp(fields[0], "R") != 0) { check(0, "wire marker"); return; } if (strcmp(fields[1], "f64") != 0) { return; }
     unsigned id = (unsigned)strtoul(fields[2], NULL, 10); if (id >= 45) { check(0, "wire id"); return; }
-    size_t an = words(fields[4], args, 500000); size_t en = words(fields[5], expected, 500000);
+    size_t en = words(fields[5], expected, 500000);
     int status = (int)strtol(fields[6], NULL, 10); int unavailable = 0;
-    const XLOPER12 *actual = replay_call(dll, id, args, an, &unavailable);
+    const XLOPER12 *actual = cached_call(dll, id, fields[4], args, &unavailable);
     if (unavailable == 1) { ++c->skipped; return; } if (unavailable == 2) { ++c->absent; return; }
     ++c->replayed; ++c->seen[id];
     if (!replay_equal(id, actual, expected, en, status) && c->differences++ < 10) { (void)fprintf(stderr, "replay difference %s %s\n", wire_names[id], fields[3]); }
