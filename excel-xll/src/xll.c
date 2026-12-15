@@ -38,7 +38,7 @@ static int read_slice(XLOPER12 *input, double **data, size_t *length) {
 typedef int32_t (*PlainCore)(const double *, size_t, size_t, double *, rm_qmc_error_detail *);
 typedef int32_t (*WeightedCore)(const double *, size_t, size_t, const double *, size_t, double *, rm_qmc_error_detail *);
 static XLOPER12 *calculate(XLOPER12 *points, double dim, XLOPER12 *weights, PlainCore plain, WeightedCore weighted) {
-    if (!isfinite(dim) || dim < 1 || dim > 9007199254740992.0 || floor(dim) != dim) { return error_result(xlerrNum); }
+    if (!(dim >= 1 && dim <= 9007199254740992.0) || floor(dim) != dim) { return error_result(xlerrNum); }
     double *p = NULL, *w = NULL, output = 0;
     size_t pn = 0, wn = 0;
     int32_t status = RM_QMC_OK;
@@ -62,10 +62,10 @@ static XLOPER12 *calculate(XLOPER12 *points, double dim, XLOPER12 *weights, Plai
 #include "udf_list.h"
 #undef UDF
 static int register_one(XLOPER12 *module, const char *procedure, const char *type, const char *name, const char *help) {
-    const char *texts[] = {procedure, type, name, "points,dim,weights", "", "ricemath qmc", "", "", help,
+    const char *texts[] = {procedure, type, name, (strcmp(type, TYPE_weighted) == 0 ? "points,dim,weights" : "points,dim"), "", "ricemath qmc", "", "", help,
                           "Row-major points in [0,1] (dimensionless)", "Positive integer dimension", "Nonnegative weights (dimensionless)"};
     XCHAR storage[12][256] = {{0}};
-    XLOPER12 values[12] = {{0}}, *args[13] = {module};
+    XLOPER12 values[12] = {0}, *args[13] = {module};
     for (size_t i = 0; i < 12; ++i) {
         size_t n = strlen(texts[i]);
         if (n > 255) { return 0; }
@@ -76,7 +76,7 @@ static int register_one(XLOPER12 *module, const char *procedure, const char *typ
     values[4].xltype = xltypeNum; values[4].val.num = 1;
     if (registration_count >= 4) { return 0; }
     XLOPER12 *id = &registrations[registration_count];
-    if (callback(xlfRegister, 13, args, id) != xlretSuccess || id->xltype != xltypeNum) { return 0; }
+    if (callback(xlfRegister, strcmp(type, TYPE_weighted) == 0 ? 13 : 12, args, id) != xlretSuccess || id->xltype != xltypeNum) { return 0; }
     ++registration_count; return 1;
 }
 int WINAPI xlAutoClose(void) {
