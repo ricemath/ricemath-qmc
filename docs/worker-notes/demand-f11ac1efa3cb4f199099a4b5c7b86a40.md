@@ -27,3 +27,5 @@ The gate has started its binding examples and packaging checks; I will continue 
 - 2026-12-15T00:34:06Z launcher: no commit for 60 s; 1062 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T00:35:07Z launcher: no commit for 60 s; 1122 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T00:36:07Z launcher: no commit for 60 s; 1183 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+Perl regression assertions now pass syntax, tidy, critic, and prove after the earlier gate rejection.
+The gate rerun is progressing through the cached workspace checks; I will confirm the Perl tarball test and final status.
