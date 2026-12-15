@@ -23,3 +23,4 @@ The gate found the README requires seven structured parts per function section. 
 Focused README and executable-document tests pass (17 tests). The final gate passed all documentation and lint stages again and is rebuilding the workspace tests after the final documentation edits.
 Final gate workspace rebuild completed in 33.34 seconds. Batch replay passed in 8.37 seconds; README, fixture, discrepancy and point-function suites pass. Waiting for the remaining gate stages.
 The full workspace tests and 53 Rust doctests passed. The generated validation report matches the committed file exactly. The gate is now building and testing without the default std feature.
+The no_std test build completed in 1m54s and its core unit tests pass. The same batch and integration suites are running in no_std mode; the default-feature workspace and report checks are already green.
