@@ -119,12 +119,13 @@ is
    function To_Point (Fixed : Fixed_Point) return Point is
    begin
       if not Fixed.OK then
-         return (OK            => False,
-                 Kind          => Fixed.Kind,
-                 Name_Length   => Fixed.Name_Length,
-                 Reason_Length => Fixed.Reason_Length,
-                 Dim           => 0,
-                 Err           => Fixed.Err);
+         return
+           (OK            => False,
+            Kind          => Fixed.Kind,
+            Name_Length   => Fixed.Name_Length,
+            Reason_Length => Fixed.Reason_Length,
+            Dim           => 0,
+            Err           => Fixed.Err);
       end if;
       return Result : Point (True, Invalid_Input, 0, 0, Fixed.Dim) do
          for J in 1 .. Fixed.Dim loop
@@ -149,8 +150,7 @@ is
    is (To_Point (Sobol_Point_U64 (N, Dim)));
 
    --  Bit B (0 = top) of part I goes to bit Alpha * B + I; 64 bits kept.
-   function Interlace
-     (Parts : Direction_Row; Components : Natural) return U64
+   function Interlace (Parts : Direction_Row; Components : Natural) return U64
    is
       Value : U64 := 0;
       Count : Natural := 0;
@@ -201,12 +201,13 @@ is
         "must be 1 to the maximum dimension and fit the capacity";
    begin
       if Dim = 0 or else Dim > Max_Dimension or else Dim > Capacity then
-         return (OK            => False,
-                 Kind          => Invalid_Input,
-                 Name_Length   => 3,
-                 Reason_Length => Reason'Length,
-                 Capacity      => Capacity,
-                 Err           => Invalid_Input_Error ("dim", Reason));
+         return
+           (OK            => False,
+            Kind          => Invalid_Input,
+            Name_Length   => 3,
+            Reason_Length => Reason'Length,
+            Capacity      => Capacity,
+            Err           => Invalid_Input_Error ("dim", Reason));
       end if;
       return Result : Table_Result (True, Invalid_Input, 0, 0, Capacity) do
          Result.Table.Dim := Dim;
@@ -256,8 +257,8 @@ is
       Bit : Natural;
    begin
       if D /= 0 and then Count > Natural'Last / D then
-         return Fail_Point
-           ("count", "count times dimension must fit in usize");
+         return
+           Fail_Point ("count", "count times dimension must fit in usize");
       end if;
       if Count > 0 and then Start > U64'Last - U64 (Count - 1) then
          return Fail_Point ("start", "the last index must fit in u64");
