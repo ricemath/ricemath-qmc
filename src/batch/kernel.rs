@@ -19,7 +19,7 @@ pub(super) fn run<T: Float>(
             });
         }
     }
-    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    #[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
     if crate::simd::run(points, dims, out, method) {
         return Ok(());
     }

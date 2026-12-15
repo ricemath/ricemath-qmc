@@ -176,11 +176,11 @@ impl core::error::Error for BatchError {}
 
 /// Name of the active batch kernel.
 /// # Usage
-/// The return range is `"avx2"` when the optional SIMD kernel is available, or `"scalar"`.
+/// The return range is `"avx2"` or `"neon"` when the optional SIMD kernel is available, or `"scalar"`.
 /// Set `RICEMATH_QMC_FORCE_SCALAR` before building to force scalar kernels for testing.
 /// # Examples
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_qmc::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_qmc::batch_kernel()));
 /// ```
 /// # See also
 /// [`l2_star_discrepancy_squared_batch`].
@@ -188,7 +188,11 @@ impl core::error::Error for BatchError {}
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }

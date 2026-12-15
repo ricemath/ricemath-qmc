@@ -240,7 +240,11 @@ fn batch_boundaries<T: Float>() {
 
 #[test]
 fn given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent() {
-    #[cfg(not(all(feature = "simd", feature = "std", target_arch = "x86_64")))]
+    #[cfg(not(all(
+        feature = "simd",
+        feature = "std",
+        any(target_arch = "x86_64", target_arch = "aarch64")
+    )))]
     assert_eq!(batch_kernel(), "scalar");
     batch_boundaries::<f64>();
     batch_boundaries::<f32>();
@@ -253,6 +257,11 @@ fn given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent(
             "scalar"
         };
         assert_eq!(batch_kernel(), expected);
+    }
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "aarch64"))]
+    {
+        let forced = option_env!("RICEMATH_QMC_FORCE_SCALAR").is_some();
+        assert_eq!(batch_kernel(), if forced { "scalar" } else { "neon" });
     }
 }
 

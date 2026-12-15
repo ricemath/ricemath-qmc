@@ -28,9 +28,10 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node qemu-aarch64 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
+require_target aarch64-unknown-linux-gnu
 require_target thumbv7em-none-eabihf
 cargo fmt --version >/dev/null 2>&1 || fail "required cargo fmt component is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required cargo clippy component is not installed"
@@ -355,6 +356,10 @@ cargo test --offline --locked $J --features simd
 RICEMATH_QMC_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
 cargo test --offline --locked $J --no-default-features --features simd --test batch
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
 
 step "the validation report equals docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json

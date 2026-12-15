@@ -9,12 +9,12 @@ import test from 'node:test';
 const script = fileURLToPath(import.meta.url);
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
+  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'gnat', 'gprbuild', 'gprls',
-  'gnatformat', 'gnatcheck', 'gnatprove', 'node', 'ruff', 'rustup',
+  'gnatformat', 'gnatcheck', 'gnatprove', 'node', 'qemu-aarch64', 'ruff', 'rustup',
   'staticcheck', 'tsc',
 ];
-const targets = ['thumbv7em-none-eabihf'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf'];
 
 function checkWorkflows(directory) {
   if (!directory || !readdirSync(directory).length) return;
@@ -108,6 +108,7 @@ if (process.argv[2] === '--check-workflows') {
       ['node', /node-version: '22\.22\.1'/],
       ['go', /go-version: '1\.26\.11'/],
       ['python3', /python-version: '3\.12\.12'/],
+      ['aarch64-linux-gnu-gcc', /gcc-aarch64-linux-gnu/], ['qemu-aarch64', /qemu-user/],
       ['tsc', /typescript@/], ['perlcritic', /Perl::Critic@/],
       ['perltidy', /Perl::Tidy@/],
       ...setupRequirements.map(([name, pattern]) => [name, pattern]),
