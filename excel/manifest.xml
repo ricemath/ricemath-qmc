@@ -1,52 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The URLs on https://localhost:3000/ are a placeholder for sideloading; replace them when
-     the add-in is hosted. -->
-<OfficeApp
-  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+<!-- The URLs on https://localhost:3000/ are a placeholder for sideloading. -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
-  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
-  xsi:type="TaskPaneApp"
->
+  xsi:type="TaskPaneApp">
   <Id>7b0f3c52-4d1e-4a86-9c35-2e6a81d4f9b7</Id>
   <Version>0.1.0.0</Version>
   <ProviderName>ricemath</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="QMC functions" />
   <Description DefaultValue="Quasi-Monte Carlo point sets and discrepancy measures." />
-  <Hosts>
-    <Host Name="Workbook" />
-  </Hosts>
+  <Hosts><Host Name="Workbook" /></Hosts>
   <Requirements>
     <Sets DefaultMinVersion="1.1">
       <Set Name="CustomFunctionsRuntime" MinVersion="1.1" />
       <Set Name="SharedRuntime" MinVersion="1.1" />
     </Sets>
   </Requirements>
-  <DefaultSettings>
-    <SourceLocation DefaultValue="https://localhost:3000/functions.html" />
-  </DefaultSettings>
+  <DefaultSettings><SourceLocation DefaultValue="https://localhost:3000/functions.html" /></DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
-  <VersionOverrides
-    xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
-    xsi:type="VersionOverridesV1_0"
-  >
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+    xsi:type="VersionOverridesV1_0">
     <Hosts>
       <Host xsi:type="Workbook">
-        <Runtimes>
-          <Runtime resid="Functions.Page.Url" lifetime="long" />
-        </Runtimes>
+        <Runtimes><Runtime resid="Functions.Page.Url" lifetime="long" /></Runtimes>
         <AllFormFactors>
           <ExtensionPoint xsi:type="CustomFunctions">
-            <Script>
-              <SourceLocation resid="Functions.Script.Url" />
-            </Script>
-            <Page>
-              <SourceLocation resid="Functions.Page.Url" />
-            </Page>
-            <Metadata>
-              <SourceLocation resid="Functions.Metadata.Url" />
-            </Metadata>
+            <Script><SourceLocation resid="Functions.Script.Url" /></Script>
+            <Page><SourceLocation resid="Functions.Page.Url" /></Page>
+            <Metadata><SourceLocation resid="Functions.Metadata.Url" /></Metadata>
             <Namespace resid="Functions.Namespace" />
           </ExtensionPoint>
         </AllFormFactors>
@@ -58,9 +40,7 @@
         <bt:Url id="Functions.Page.Url" DefaultValue="https://localhost:3000/functions.html" />
         <bt:Url id="Functions.Metadata.Url" DefaultValue="https://localhost:3000/functions.json" />
       </bt:Urls>
-      <bt:ShortStrings>
-        <bt:String id="Functions.Namespace" DefaultValue="QMC" />
-      </bt:ShortStrings>
+      <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="QMC" /></bt:ShortStrings>
     </Resources>
   </VersionOverrides>
 </OfficeApp>
