@@ -32,3 +32,4 @@ Full MATLAB replay passed with 115786 rows and zero differences. Excel TypeScrip
 Excel Node tests have passed the wrapper equality and input-validation cases so far. Gate is continuing; no further edits to the resolved page.
 Excel Node suite is still running without new output this minute; completed checks remain green. Continue waiting for the full gate result.
 All 74 Excel Node tests passed with exact-bit replay. Gate advanced to XLL cross build and lint; Windows static-library build passed.
+XLL cross build and lint completed; gate is running the UDF harness under Wine. No gate failure has been reported.
