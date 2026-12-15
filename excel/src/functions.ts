@@ -401,9 +401,7 @@ export function VAN_DER_CORPUT(n: U64In): number {
 }
 
 /** The loaded double-precision wrapper. */
-function api(): ReturnType<typeof engine>["f64"] {
-  return engine().f64;
-}
+const api = (): ReturnType<typeof engine>["f64"] => engine().f64;
 type IntegerColumn = (number | string)[][];
 /** Check a whole number and its range before passing it to wasm. */
 function int(name: string, value: number, max = 1000, min = 1): number {
