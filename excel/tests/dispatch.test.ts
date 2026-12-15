@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load } from "../../wasm/js/qmc.js";
@@ -18,11 +19,11 @@ const POINTS = [
 const FLAT = POINTS.flat();
 const WEIGHTS = [[1], [0.5]];
 
-test("engine() before setEngine throws", (): void => {
+await test("engine() before setEngine throws", (): void => {
   assert.throws(() => engine(), /not loaded/);
 });
 
-test("each function equals the wrapper member bit for bit", async (): Promise<void> => {
+await test("each function equals the wrapper member bit for bit", async (): Promise<void> => {
   const path = process.env["RICEMATH_QMC_WASM"];
   assert.ok(path !== undefined && path !== "", "RICEMATH_QMC_WASM is not set");
   const module = await load(await readFile(path));
@@ -43,10 +44,36 @@ test("each function equals the wrapper member bit for bit", async (): Promise<vo
   same(UNANCHORED_DISCREPANCY_SQUARED(POINTS, 2), f64.unanchoredDiscrepancySquared(2, FLAT));
 });
 
-test("an invalid input throws #NUM! naming the input", async (): Promise<void> => {
+await test("an invalid input throws #NUM! naming the input", async (): Promise<void> => {
   const path = process.env["RICEMATH_QMC_WASM"];
   assert.ok(path !== undefined && path !== "", "RICEMATH_QMC_WASM is not set");
   setEngine(await load(await readFile(path)));
   assert.throws(() => SYMMETRIC_DISCREPANCY_SQUARED(POINTS, 1.5), /#NUM!.*dim/);
   assert.throws(() => SYMMETRIC_DISCREPANCY_SQUARED([[2]], 1), /#NUM!.*points/);
+});
+
+await test("the gate type-checks source and tests without mixing project and file arguments", async (): Promise<void> => {
+  const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+  const block = gate.split('step "Excel: tsc --strict --noEmit"')[1]?.split("\nstep ")[0];
+  assert.ok(block);
+  const result = spawnSync("bash", ["-ec", `excel_need() { command -v "$1"; }\n${block}`], {
+    cwd: new URL("../../", import.meta.url),
+    env: {
+      ...process.env,
+      JS_TOOLS: process.env["RICEMATH_JS_TOOLS"] ?? `${process.env["HOME"]}/.local/share/ricemath-js-tools`,
+    },
+    encoding: "utf8",
+    timeout: 20000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+await test("typed lint applies to Excel source and tests from the repository root", (): void => {
+  const tools = process.env["RICEMATH_JS_TOOLS"] ?? `${process.env["HOME"]}/.local/share/ricemath-js-tools`;
+  const result = spawnSync(`${tools}/node_modules/.bin/eslint`, [
+    "--config", "excel/eslint.config.mjs", "--max-warnings", "0", "excel/src", "excel/tests",
+  ], { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 20000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
 });
