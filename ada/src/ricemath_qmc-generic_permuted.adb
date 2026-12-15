@@ -74,10 +74,10 @@ is
    function Scrambled_Radical_Inverse
      (N : U64; Base : U32; Seed : U64) return Scalar
    is
-      B      : constant U64 := U64 (Base);
-      Index  : U64 := N;
-      Num    : R.U128 := 0;
-      Den    : R.U128 := 1;
+      B                 : constant U64 := U64 (Base);
+      Index             : U64 := N;
+      Num               : R.U128 := 0;
+      Den               : R.U128 := 1;
       H, A, C, D, Digit : U64;
    begin
       if not Is_Base (Base, 7919) then
@@ -114,8 +114,10 @@ is
          for J in 1 .. Dim loop
             Result.Values (J) :=
               Scrambled_Radical_Inverse
-                (N, U32 (T.Nth_Prime (J - 1).Value),
-                 Hash.Dimension_Seed (Seed, U64 (J - 1))).Value;
+                (N,
+                 U32 (T.Nth_Prime (J - 1).Value),
+                 Hash.Dimension_Seed (Seed, U64 (J - 1)))
+                .Value;
          end loop;
       end return;
    end Scrambled_Halton_Point;
@@ -152,7 +154,7 @@ is
    function Leaped_Halton_Point
      (N : U64; Leap : U64; Dim : Natural) return Point
    is
-      Index : constant R.U128 := R.U128 (N) * R.U128 (Leap);
+      Index    : constant R.U128 := R.U128 (N) * R.U128 (Leap);
       Num, Den : R.U128;
       Fits     : Boolean;
    begin
@@ -249,8 +251,10 @@ is
          for J in 1 .. Dim loop
             Result.Values (J) :=
               Permuted_Radical_Inverse
-                (N, U32 (T.Nth_Prime (J - 1).Value),
-                 Hash.Dimension_Seed (Seed, U64 (J - 1))).Value;
+                (N,
+                 U32 (T.Nth_Prime (J - 1).Value),
+                 Hash.Dimension_Seed (Seed, U64 (J - 1)))
+                .Value;
          end loop;
       end return;
    end Permuted_Halton_Point;

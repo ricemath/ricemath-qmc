@@ -1,2 +1,4 @@
 - Ada permuted package and tests already exist in ada/. Missing: owen_sobol.
 - Plan: add Generic_Owen_Sobol (own direction numbers built at elaboration, as in go/owen_sobol.go), tests Owen_Sobol_Tests, register in test_main.adb.
+- Done: package, tests, registration. Library and tests build with warnings as errors; gnatformat clean.
+- Not done: running test_main and tools/gate.sh (the sandbox refused to execute them); gnatcheck is not installed here.

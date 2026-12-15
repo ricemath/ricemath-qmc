@@ -33,17 +33,19 @@ is
       return False;
    end Is_Primitive;
 
-   function Directions (J : Natural; Degree : Natural; Poly : U64)
-      return Direction_Row
+   function Directions
+     (J : Natural; Degree : Natural; Poly : U64) return Direction_Row
    is
-      M : Direction_Row := [others => 0];
+      M              : Direction_Row := [others => 0];
       Earlier, Value : U64;
    begin
       --  M (K - 1) holds m_K of the plan: initial numbers, then recurrence.
       for K in 1 .. Degree loop
          M (K - 1) :=
-           2 * (Hash.Mix64 (Interfaces.Shift_Left (U64 (J), 8) or U64 (K))
-                mod Interfaces.Shift_Left (1, K - 1)) + 1;
+           2
+           * (Hash.Mix64 (Interfaces.Shift_Left (U64 (J), 8) or U64 (K))
+              mod Interfaces.Shift_Left (1, K - 1))
+           + 1;
       end loop;
       for K in Degree + 1 .. 64 loop
          Earlier := M (K - Degree - 1);
@@ -151,14 +153,13 @@ is
    --  Linear matrix scramble of X with the seed S, without the shift.
    function Lms (X, S : U64) return U64 is
       Y, W, Mask, Masked : U64;
-      Bit   : U64;
-      Parity : U64;
+      Bit                : U64;
+      Parity             : U64;
    begin
       Y := 0;
       for Row in 0 .. 63 loop
          Mask :=
-           (if Row = 0 then 0
-            else Interfaces.Shift_Left (U64'Last, 64 - Row));
+           (if Row = 0 then 0 else Interfaces.Shift_Left (U64'Last, 64 - Row));
          W := Hash.Mix64 (S xor Hash.Mix64 (U64 (Row) + 1)) and Mask;
          Masked := X and W;
          Parity := 0;
