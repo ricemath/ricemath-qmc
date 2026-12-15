@@ -120,5 +120,8 @@ It fails and prints the first different line when this block differs.
 
 <!-- expected output of the XLL harness example -->
 ```text
-PLACEHOLDER
+QMC.VAN_DER_CORPUT(5) = 0.625
+QMC.HALTON_POINT(3, 1) = 0.75
+QMC.OWEN_VAN_DER_CORPUT(5, 7) = 0.966552177723
+QMC.NTH_PRIME(-1) = #NUM!
 ```
