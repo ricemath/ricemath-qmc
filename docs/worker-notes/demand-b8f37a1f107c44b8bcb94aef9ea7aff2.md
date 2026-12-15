@@ -12,3 +12,4 @@ No new gate output this minute. The merge resolution and Octave documentation te
 - 2026-12-15T06:06:21Z launcher: no commit for 61 s; 459 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-b8f37a1f107c44b8bcb94aef9ea7aff2.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts, matlab/tests/test_docs.m, perl/MANIFEST, perl/lib/Math/RiceMath/Qmc.pm, perl/t/22-pod.t, tools/check_pages.py.
 Rust compilation finished after 3m50s. The gate is running the Rust suite; batch API tests and documentation tests passed, with no failures reported so far.
 The standard Rust tests and fixture validation completed successfully. Gate has moved to the no-default-features build and tests; continue waiting for its final status.
+The no_std build finished and its unit and batch tests pass so far. Full gate continues through the remaining no_std and binding checks; focused MATLAB checks remain green.
