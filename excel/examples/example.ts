@@ -55,6 +55,6 @@ row("=QMC.CENTERED_DISCREPANCY_SQUARED(A1:A2, 1)", () =>
 );
 row("=QMC.LATTICE_POINT(3, 89, B1:B2, 2)", () => LATTICE_POINT(3, 89, [[1], [55]], 2));
 row("=QMC.RADICAL_INVERSE(5, 1)", () => RADICAL_INVERSE(5, 1));
-row("=QMC.SOBOL_POINTS_WITH(1, 0, 16777217, 16777217)", () =>
-  SOBOL_POINTS_WITH(1, 0, 16777217, 16777217),
+row("=QMC.LATTICE_POINT(0, 7, <16777217 cells>, 1)", () =>
+  LATTICE_POINT(0, 7, [new Array<number>(16777217).fill(1)], 1),
 );
