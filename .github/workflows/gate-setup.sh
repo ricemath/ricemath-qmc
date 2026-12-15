@@ -10,6 +10,9 @@ for tool in bash git nice awk basename cmp cp diff dirname find grep mkdir mktem
   cc c++ gcc g++ clang-tidy cppcheck perl cpan podchecker prove make; do
   command -v "$tool" >/dev/null || { echo "setup: missing image tool $tool" >&2; exit 1; }
 done
+sudo apt-get update
+sudo apt-get install -y gnat gprbuild libaunit22-dev alire
+sudo alr -n install --prefix="$HOME/.local" gnatformat gnatcheck gnatprove
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user ruff==0.17.6 maturin==1.16.0 pytest==9.0.2 \

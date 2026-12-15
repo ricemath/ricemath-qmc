@@ -56,6 +56,13 @@ if (process.argv[2] === '--check-workflows') {
   const setupRequirements = [
     ['wasm32-unknown-unknown', /rustup target add[^\n]*\bwasm32-unknown-unknown\b/],
     ['thumbv7em-none-eabihf', /rustup target add[^\n]*\bthumbv7em-none-eabihf\b/],
+    ['gnat', /apt-get install[^\n]*\bgnat\b/],
+    ['gprbuild', /apt-get install[^\n]*\bgprbuild\b/],
+    ['gprls', /apt-get install[^\n]*\bgprbuild\b/],
+    ['AUnit', /apt-get install[^\n]*\blibaunit22-dev\b/],
+    ['gnatformat', /alr -n install[^\n]*\bgnatformat\b/],
+    ['gnatcheck', /alr -n install[^\n]*\bgnatcheck\b/],
+    ['gnatprove', /alr -n install[^\n]*\bgnatprove\b/],
     ['maturin', /\bmaturin==\d+\.\d+\.\d+\b/],
     ['pytest', /\bpytest==\d+\.\d+\.\d+\b/],
     ['setuptools', /\bsetuptools==\d+\.\d+\.\d+\b/],

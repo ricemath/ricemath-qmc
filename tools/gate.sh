@@ -4,6 +4,9 @@
 # "GATE GREEN".
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -21,7 +24,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint node ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove node ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -426,40 +429,21 @@ rm -rf "$tmp"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 
 step "Ada: build with warnings as errors (ada/)"
-if command -v gprbuild >/dev/null 2>&1; then
-  (cd ada && gprbuild -q -P ricemath_qmc.gpr)
-else
-  echo "SKIPPED: gprbuild"
-fi
+gprls -P ada/tests.gpr >/dev/null 2>&1 || fail "required library AUnit is not installed"
+(cd ada && nice -n 10 gprbuild -q -j2 -P ricemath_qmc.gpr)
 
 step "Ada: gnatformat --check"
-if command -v gnatformat >/dev/null 2>&1; then
-  (cd ada && gnatformat --check -P ricemath_qmc.gpr)
-else
-  echo "SKIPPED: gnatformat"
-fi
+(cd ada && gnatformat --check -P ricemath_qmc.gpr)
 
 step "Ada: gnatcheck"
-if command -v gnatcheck >/dev/null 2>&1; then
-  (cd ada && gnatcheck --subdirs=../target/ada/check -P ricemath_qmc.gpr -rules -from=gnatcheck.rules)
-else
-  echo "SKIPPED: gnatcheck"
-fi
+(cd ada && gnatcheck -P ricemath_qmc.gpr -rules -from=gnatcheck.rules)
 
 step "Ada: gnatprove level 2, silver (SPARK units)"
-if command -v gnatprove >/dev/null 2>&1; then
-  (cd ada && gnatprove -P ricemath_qmc.gpr --level=2 --mode=silver --warnings=error --subdirs=../target/ada/prove)
-else
-  echo "SKIPPED: gnatprove"
-fi
+(cd ada && nice -n 10 gnatprove -P ricemath_qmc.gpr --level=2 --mode=silver --warnings=error -j2)
 
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests.gpr >/dev/null 2>&1; then
-  (cd ada && gprbuild -q -P tests.gpr)
-  target/ada/bin/test_main
-else
-  echo "SKIPPED: gprbuild or aunit"
-fi
+(cd ada && nice -n 10 gprbuild -q -j2 -P tests.gpr)
+target/ada/bin/test_main
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_qmc_capi.a -ldl -lpthread -lm -o target/capi/example
