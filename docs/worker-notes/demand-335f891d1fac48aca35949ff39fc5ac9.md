@@ -1,2 +1,0 @@
-- Checked tree: clean, no conflict markers; ada/obj is git-ignored (/ada/obj/), so none of the 22 listed files is tracked on this head. Nothing to resolve.
-- Gate log shows every cargo test step passing up to the aarch64 batch run, then "gate timed out". No failing test or error line. No code cause to fix; the gate needs a longer time limit.
