@@ -1289,6 +1289,94 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+### `batch_kernel`
+
+- **In plain words:** Show the batch method in use. This release uses the scalar method.
+
+- **Call:** `batch_kernel() -> &'static str`.
+- **Inputs:** None.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | None | None | None | No input | None |
+
+- **Result:** The name `"scalar"`.
+- **Errors:** None.
+- **Example:** `assert_eq!(ricemath_qmc::batch_kernel(), "scalar");`
+- **Method:** Return the active kernel name.
+
+### `l2_star_discrepancy_squared_batch`
+
+- **In plain words:** Compute l2 star discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+- **Call:** `l2_star_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
+- **Inputs:** A point set and dimension per lane, and a caller output slice.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `points` | `&[&[T]]` | Unitless | Row-major point sets | Each scalar input rule applies |
+  | `dims` | `&[usize]` | Coordinate count | Dimension per lane | Length equals `points.len()` |
+  | `out` | `&mut [Result<T, Error>]` | Unitless square | Result per lane | Length equals `points.len()` |
+
+- **Result:** Each lane has the scalar bits or error, for `f32` and `f64`. Empty batches are valid.
+- **Errors:** `BatchError::LengthMismatch` checks `dims`, then `out`, before any write. Scalar errors stay in their lanes.
+- **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_qmc::l2_star_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();`
+- **Method:** Call the scalar function in chunks of at most 64 lanes. Use no allocation.
+
+### `centered_discrepancy_squared_batch`
+
+- **In plain words:** Compute centered discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+- **Call:** `centered_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
+- **Inputs:** A point set and dimension per lane, and a caller output slice.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `points` | `&[&[T]]` | Unitless | Row-major point sets | Each scalar input rule applies |
+  | `dims` | `&[usize]` | Coordinate count | Dimension per lane | Length equals `points.len()` |
+  | `out` | `&mut [Result<T, Error>]` | Unitless square | Result per lane | Length equals `points.len()` |
+
+- **Result:** Each lane has the scalar bits or error, for `f32` and `f64`. Empty batches are valid.
+- **Errors:** `BatchError::LengthMismatch` checks `dims`, then `out`, before any write. Scalar errors stay in their lanes.
+- **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_qmc::centered_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();`
+- **Method:** Call the scalar function in chunks of at most 64 lanes. Use no allocation.
+
+### `wrap_around_discrepancy_squared_batch`
+
+- **In plain words:** Compute wrap around discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+- **Call:** `wrap_around_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
+- **Inputs:** A point set and dimension per lane, and a caller output slice.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `points` | `&[&[T]]` | Unitless | Row-major point sets | Each scalar input rule applies |
+  | `dims` | `&[usize]` | Coordinate count | Dimension per lane | Length equals `points.len()` |
+  | `out` | `&mut [Result<T, Error>]` | Unitless square | Result per lane | Length equals `points.len()` |
+
+- **Result:** Each lane has the scalar bits or error, for `f32` and `f64`. Empty batches are valid.
+- **Errors:** `BatchError::LengthMismatch` checks `dims`, then `out`, before any write. Scalar errors stay in their lanes.
+- **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_qmc::wrap_around_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();`
+- **Method:** Call the scalar function in chunks of at most 64 lanes. Use no allocation.
+
+### `mixture_discrepancy_squared_batch`
+
+- **In plain words:** Compute mixture discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+- **Call:** `mixture_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
+- **Inputs:** A point set and dimension per lane, and a caller output slice.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `points` | `&[&[T]]` | Unitless | Row-major point sets | Each scalar input rule applies |
+  | `dims` | `&[usize]` | Coordinate count | Dimension per lane | Length equals `points.len()` |
+  | `out` | `&mut [Result<T, Error>]` | Unitless square | Result per lane | Length equals `points.len()` |
+
+- **Result:** Each lane has the scalar bits or error, for `f32` and `f64`. Empty batches are valid.
+- **Errors:** `BatchError::LengthMismatch` checks `dims`, then `out`, before any write. Scalar errors stay in their lanes.
+- **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_qmc::mixture_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();`
+- **Method:** Call the scalar function in chunks of at most 64 lanes. Use no allocation.
+
 ## Errors
 
 The root type `Error` is non-exhaustive. It implements `Display` and `core::error::Error`.
@@ -1356,34 +1444,6 @@ The methods and their authors:
 The works above are named by author and year. This page gives no page or equation number.
 The direction numbers of Joe and Kuo are not used.
 For the full list with the licence and the reading status of each source, see [PROVENANCE.md](https://github.com/ricemath/ricemath-qmc/blob/main/PROVENANCE.md).
-
-### batch_kernel
-
-**In plain words:** Show the batch method in use. This release uses the scalar method.
-
-### l2_star_discrepancy_squared_batch
-
-**In plain words:** Compute l2 star discrepancy squared for each point set. Each result has the same bits or error as a single call.
-
-Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
-
-### centered_discrepancy_squared_batch
-
-**In plain words:** Compute centered discrepancy squared for each point set. Each result has the same bits or error as a single call.
-
-Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
-
-### wrap_around_discrepancy_squared_batch
-
-**In plain words:** Compute wrap around discrepancy squared for each point set. Each result has the same bits or error as a single call.
-
-Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
-
-### mixture_discrepancy_squared_batch
-
-**In plain words:** Compute mixture discrepancy squared for each point set. Each result has the same bits or error as a single call.
-
-Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
 
 ## Release notes
 
