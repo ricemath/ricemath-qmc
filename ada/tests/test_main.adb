@@ -17,6 +17,7 @@ with Radical_Tests;
 with Owen_Sobol_Tests;
 with Permuted_Tests;
 with Sobol_Tests;
+with Doc_Tests;
 with Interfaces;
 with Ada.Exceptions;
 
@@ -337,6 +338,12 @@ is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Owen_Sobol_Tests.Test_Rules'Access,
          "Owen Sobol errors and Rust tests");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Doc_Tests.Test_Example'Access,
+         "The example of docs/ada.md equals the program and its output");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Doc_Tests.Test_Every_Function'Access,
+         "Every public Ada function is in docs/ada.md");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Sobol_Tests.Test_Replay'Access,
          "Sobol fixtures replay in f64 and f32");

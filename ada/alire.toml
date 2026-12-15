@@ -1,7 +1,11 @@
 name = "ricemath_qmc"
 version = "0.1.1"
-description = "Quasi-Monte Carlo point sets: Halton, Sobol, lattice, Owen scrambling"
+description = "Quasi-Monte Carlo points: Halton, Sobol, lattice, Owen scrambling"
+long-description = """Ricemath_qmc makes quasi-Monte Carlo point sets. These points fill the unit cube more evenly than random points, so integrals and simulations need fewer samples. The main functions give Halton, Sobol, lattice and Owen-scrambled points, permuted Halton points, and the discrepancy of a point set. It is the Ada port of the Rust library, and it gives the same numbers. An error is a value, not an exception. More at https://ricemath.com/qmc"""
+website = "https://ricemath.com/qmc"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
 licenses = "MIT OR Apache-2.0"
+tags = ["quasi-monte-carlo", "sobol", "halton", "random", "numerics"]
 project-files = ["ricemath_qmc.gpr"]
-maintainers = ["ricemath"]
-maintainers-logins = ["ricemath"]
