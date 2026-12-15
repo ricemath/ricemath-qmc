@@ -211,7 +211,8 @@ fn batch_boundaries<T: Float>() {
 
 #[test]
 fn given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent() {
-    assert!(["scalar", "avx2"].contains(&batch_kernel()));
+    #[cfg(not(all(feature = "simd", feature = "std", target_arch = "x86_64")))]
+    assert_eq!(batch_kernel(), "scalar");
     batch_boundaries::<f64>();
     batch_boundaries::<f32>();
 }
@@ -240,6 +241,7 @@ fn given_distinct_lanes_when_batched_then_each_has_scalar_bits() {
                                 0 => -0.0,
                                 1 => 1.0,
                                 2 => f64::from_bits(1),
+                                3 => f64::from(f32::from_bits(1)),
                                 _ => {
                                     f64::from(u32::try_from((k * 31 + lane * 7) % 997).unwrap())
                                         / 997.0

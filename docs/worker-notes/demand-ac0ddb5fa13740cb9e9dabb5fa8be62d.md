@@ -7,3 +7,4 @@ AVX2 fixture replay passed for both types in 33 seconds. Clippy requests a short
 Separated scalar coefficients from packed summation to meet function-size limits; preserved the required module declaration with rustfmt skip. Checking all-target clippy and lint regression cases next.
 Lint policy and mutation checks pass. Added distinct-lane, tail, endpoint, and subnormal cases; started the full project gate.
 Clippy passes with SIMD. The scalar override is a compile-time environment hook so library dispatch allocates nothing. The gate includes SIMD, forced-scalar, and no_std batch runs.
+The distinct-lane test passes in no_std mode and SIMD fixture replay passes again (35 seconds). The full gate has passed formatting, lint, fixture integrity, and packaging checks and is running workspace tests.
