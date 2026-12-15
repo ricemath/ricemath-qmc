@@ -1,29 +1,23 @@
 package main;
-
 use 5.020;
 use strict;
 use warnings;
 use autodie;
-
 use ExtUtils::Manifest qw(maniread);
 use File::Find         qw(find);
 use File::Spec;
 use FindBin qw($Bin);
 use version ();
-
 # Load at runtime so the syntax gate also works without the optional test dependency.
 require Test2::V0;
 Test2::V0->import();
-
 my $dist     = File::Spec->catdir( $Bin, q{..} );
 my $manifest = File::Spec->catfile( $dist, 'MANIFEST' );
-
 # Files that Makefile.PL, make and make dist generate in an unpacked tarball.
 my $metadata  = qr{ (?: META [.] (?: yml | json ) | MYMETA [.] .* ) }xms;
 my $build     = qr{ (?: Makefile (?: [.] old )? | pm_to_blib | blib / .* ) }xms;
 my $generated = qr{ \A (?: $metadata | $build ) \z }xms;
 ok( -f $manifest, 'Given the dist, when inspected, then MANIFEST exists' );
-
 my @listed;
 if ( -f $manifest ) {
     @listed = grep { $_ !~ $generated } keys %{ maniread($manifest) };
@@ -47,7 +41,6 @@ is( [ sort @listed ],
 for my $file (@listed) {
     ok( -f File::Spec->catfile( $dist, $file ), "MANIFEST entry exists: $file" );
 }
-
 my $loaded = eval { require Math::RiceMath::Qmc; 1 };
 ok( $loaded, 'Given the module, when required, then it loads' );
 my $cargo_path = File::Spec->catfile( $dist, q{..}, 'Cargo.toml' );
@@ -70,7 +63,6 @@ if ( -f $cargo_path ) {
 }
 ok( version::is_strict($Math::RiceMath::Qmc::VERSION),
     'Given the module version, when checked, then it is a strict CPAN version' );
-
 my $root          = File::Spec->catdir( $dist, q{..} );
 my $workflow_path = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
 if ( -e File::Spec->catfile( $root, '.git' ) ) {
@@ -85,7 +77,8 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
             [ qr/ ^ [ ]{2} workflow_dispatch: \s* $ /xms,    'manual trigger' ],
             [ qr/ ^ [ ]{4} environment: \s+ cpan \s* $ /xms, 'cpan environment' ],
             [ qr/fastapi\.metacpan\.org\/v1\/release/xms,    'MetaCPAN duplicate check' ],
-            [ qr/ ^ [ ]{8} run: \s+ cpan-upload \b /xms,     'cpan-upload step' ],
+            [ qr/ ^ [ ]{4} if: .*github\.event_name == 'push'.*refs/tags/v.*refs/tags/perl-v /xms, 'tag-only publish gate' ],
+            [ qr/ ^ [ ]{8} run: \s+ cpan-upload \b /xms, 'cpan-upload step' ],
             )
         {
             like( $workflow, $check->[0],
@@ -94,5 +87,4 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
     }
 }
 done_testing();
-
 1;

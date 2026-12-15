@@ -1,15 +1,12 @@
 name: CPAN
-
 on:
   push:
     tags:
       - "v*"
       - "perl-v*"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -40,7 +37,6 @@ jobs:
           name: cpan-dist
           path: perl/Math-RiceMath-Qmc-*.tar.gz
           if-no-files-found: error
-
   publish:
     needs: test
     if: >-
@@ -87,7 +83,6 @@ jobs:
           import sys
           import urllib.error
           import urllib.request
-
           url = "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Qmc-" + os.environ["VERSION"]
           try:
               with urllib.request.urlopen(url, timeout=20) as response:
