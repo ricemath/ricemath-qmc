@@ -9,8 +9,14 @@ import test from 'node:test';
 const script = fileURLToPath(import.meta.url);
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const tools = [
+<<<<<<< HEAD
   'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'node', 'qemu-aarch64', 'ruff', 'rustup',
+=======
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
+  'gofumpt', 'goimports', 'golangci-lint', 'gnat', 'gprbuild', 'gprls',
+  'gnatformat', 'gnatcheck', 'gnatprove', 'node', 'ruff', 'rustup',
+>>>>>>> 17013b4e5256d93ef27e0002877fa10271016eda
   'staticcheck', 'tsc',
 ];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf'];
@@ -55,6 +61,13 @@ if (process.argv[2] === '--check-workflows') {
   const setupRequirements = [
     ['wasm32-unknown-unknown', /rustup target add[^\n]*\bwasm32-unknown-unknown\b/],
     ['thumbv7em-none-eabihf', /rustup target add[^\n]*\bthumbv7em-none-eabihf\b/],
+    ['gnat', /apt-get install[^\n]*\bgnat\b/],
+    ['gprbuild', /apt-get install[^\n]*\bgprbuild\b/],
+    ['gprls', /apt-get install[^\n]*\bgprbuild\b/],
+    ['AUnit', /apt-get install[^\n]*\blibaunit22-dev\b/],
+    ['gnatformat', /alr -n install[^\n]*\bgnatformat\b/],
+    ['gnatcheck', /alr -n install[^\n]*\bgnatcheck\b/],
+    ['gnatprove', /alr -n install[^\n]*\bgnatprove\b/],
     ['maturin', /\bmaturin==\d+\.\d+\.\d+\b/],
     ['pytest', /\bpytest==\d+\.\d+\.\d+\b/],
     ['setuptools', /\bsetuptools==\d+\.\d+\.\d+\b/],
