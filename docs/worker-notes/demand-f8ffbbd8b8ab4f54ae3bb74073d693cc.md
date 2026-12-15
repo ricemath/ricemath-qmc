@@ -14,3 +14,4 @@ Validation monitoring continues: waiting for active gate/native producer command
 Validation monitoring continues: waiting for active gate/native producer commands; no further source edits are needed while builds run.
 Native reference producer completed successfully. Full Rust/C/wasm host tests and doctests passed; gate now compiles no_std tests. Running all Excel Node tests against the native reference output.
 Reviewing the complete merged diff against the task line cap; consolidated overlapping error tests and replay mutation assertions while preserving coverage. Broader gate still runs.
+Native reference file contains 115786 R records across both precisions (about 480 MB); full Excel replay is still running. Consolidated tests to respect the row line cap; no_std Rust tests now run successfully.
