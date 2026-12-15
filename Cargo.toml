@@ -28,6 +28,7 @@ name = "ricemath_qmc"
 [features]
 default = ["std"]
 std = []
+simd = []
 
 # No dependency (PLAN.md, design point Q1): the crate uses only integer arithmetic and the
 # basic float operations, so it needs no libm; there is no random number generator

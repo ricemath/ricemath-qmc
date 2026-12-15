@@ -176,15 +176,18 @@ impl core::error::Error for BatchError {}
 
 /// Name of the active batch kernel.
 /// # Usage
-/// The return range is the single name `"scalar"`, for both float types.
+/// Returns `"avx2"` when the optional SIMD kernel is available; otherwise `"scalar"`.
+/// Set `RICEMATH_QMC_FORCE_SCALAR` to force scalar kernels for testing.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_qmc::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_qmc::batch_kernel()));
 /// ```
 /// # See also
 /// [`l2_star_discrepancy_squared_batch`].
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::available() { return "avx2"; }
     "scalar"
 }
 
@@ -213,7 +216,7 @@ pub fn l2_star_discrepancy_squared_batch<T: Float>(
     dims: &[usize],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(points, dims, out, crate::l2_star_discrepancy_squared)
+    kernel::run(points, dims, out, crate::l2_star_discrepancy_squared, 0)
 }
 
 /// Compute [`crate::centered_discrepancy_squared`] independently for each point set.
@@ -241,7 +244,7 @@ pub fn centered_discrepancy_squared_batch<T: Float>(
     dims: &[usize],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(points, dims, out, crate::centered_discrepancy_squared)
+    kernel::run(points, dims, out, crate::centered_discrepancy_squared, 1)
 }
 
 /// Compute [`crate::wrap_around_discrepancy_squared`] independently for each point set.
@@ -269,7 +272,7 @@ pub fn wrap_around_discrepancy_squared_batch<T: Float>(
     dims: &[usize],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(points, dims, out, crate::wrap_around_discrepancy_squared)
+    kernel::run(points, dims, out, crate::wrap_around_discrepancy_squared, 2)
 }
 
 /// Compute [`crate::mixture_discrepancy_squared`] independently for each point set.
@@ -297,5 +300,5 @@ pub fn mixture_discrepancy_squared_batch<T: Float>(
     dims: &[usize],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(points, dims, out, crate::mixture_discrepancy_squared)
+    kernel::run(points, dims, out, crate::mixture_discrepancy_squared, 3)
 }

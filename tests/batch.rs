@@ -211,7 +211,7 @@ fn batch_boundaries<T: Float>() {
 
 #[test]
 fn given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent() {
-    assert_eq!(batch_kernel(), "scalar");
+    assert!(["scalar", "avx2"].contains(&batch_kernel()));
     batch_boundaries::<f64>();
     batch_boundaries::<f32>();
 }
