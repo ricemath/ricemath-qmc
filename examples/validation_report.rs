@@ -24,8 +24,8 @@ use ricemath_qmc::{
     sobol_point_u64, unit_from_u64, van_der_corput, wrap_around_discrepancy_squared,
 };
 
-/// 14 point functions and 4 discrepancies for two types, and 7 integer functions.
-const ENTRIES: usize = (14 + 4) * 2 + 7;
+/// 14 point functions and 8 discrepancies for two types, and 7 integer functions.
+const ENTRIES: usize = (14 + 8) * 2 + 7;
 
 /// The report lines, one for each function and type.
 #[derive(Debug, Default)]
@@ -147,6 +147,31 @@ fn sobol_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
     Ok(out)
 }
 
+fn replay_batches(l: &mut Lines) {
+    // Batch outputs replay the scalar oracle rows under their own report names.
+    macro_rules! batches {
+        ($($scalar:ident => $batch:ident),* $(,)?) => { $(
+            for kind in ["f64", "f32"] {
+                macro_rules! replay {
+                    ($t:ty) => { common::replay_discrepancy::<$t, _>(stringify!($scalar), |p, d| {
+                        let mut out = [Ok(<$t as Float>::ZERO)];
+                        ricemath_qmc::$batch(&[p], &[d], &mut out).unwrap();
+                        out[0]
+                    }) };
+                }
+                let report = if kind == "f64" { replay!(f64) } else { replay!(f32) };
+                l.add(stringify!($batch), kind, report);
+            }
+        )* };
+    }
+    batches! {
+        l2_star_discrepancy_squared => l2_star_discrepancy_squared_batch,
+        centered_discrepancy_squared => centered_discrepancy_squared_batch,
+        wrap_around_discrepancy_squared => wrap_around_discrepancy_squared_batch,
+        mixture_discrepancy_squared => mixture_discrepancy_squared_batch,
+    }
+}
+
 fn replay_all() -> Lines {
     let mut l = Lines::default();
     // batch
@@ -245,7 +270,9 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args_os()
         .nth(1)
         .ok_or("usage: validation_report <output path>")?;
-    let lines = replay_all().0;
+    let mut lines = replay_all();
+    replay_batches(&mut lines);
+    let lines = lines.0;
     assert_eq!(lines.len(), ENTRIES, "the number of report entries");
     std::fs::write(path, format!("[\n{}\n]\n", lines.join(",\n")))?;
     Ok(())

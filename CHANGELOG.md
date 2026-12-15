@@ -4,6 +4,8 @@ This file lists what is new for a user. The list of functions is in [docs/pages/
 
 ## Unreleased
 
+- Rust adds four discrepancy batch functions with scalar kernels, per-lane results, and typed length errors. `batch_kernel()` returns `"scalar"`.
+
 - The C library, the Go module and the Perl module are in this repository. They are in no package registry. Build them from a checkout. See [docs/c-api.md](docs/c-api.md), [docs/go.md](docs/go.md) and [docs/perl.md](docs/perl.md).
 
 ## JavaScript and TypeScript package `@ricemath/qmc` 0.1.1 (2026-12-11)
