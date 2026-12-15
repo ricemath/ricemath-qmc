@@ -52,26 +52,30 @@ static size_t words(char *text, uint64_t *out, size_t capacity) {
     while (*end != '\0' && n < capacity) { out[n++] = strtoull(end, &end, 16); if (*end == ',') { ++end; } else { break; } }
     return n;
 }
+typedef struct { unsigned rows; unsigned replayed; unsigned skipped; unsigned absent; unsigned differences; unsigned seen[45]; } ReplayCounts;
+static void replay_row(HMODULE dll, char *line, uint64_t *args, uint64_t *expected, ReplayCounts *c) {
+    char *fields[8] = {0}; char *cursor = line;
+    for (size_t i = 0; i < 8; ++i) { if (cursor == NULL) { check(0, "wire fields"); return; } fields[i] = cursor; cursor = strchr(cursor, '\t'); if (cursor != NULL) { *cursor++ = '\0'; } }
+    ++c->rows; if (strcmp(fields[0], "R") != 0) { check(0, "wire marker"); return; } if (strcmp(fields[1], "f64") != 0) { return; }
+    unsigned id = (unsigned)strtoul(fields[2], NULL, 10); if (id >= 45) { check(0, "wire id"); return; }
+    size_t an = words(fields[4], args, 500000); size_t en = words(fields[5], expected, 500000);
+    int status = (int)strtol(fields[6], NULL, 10); int unavailable = 0;
+    XLOPER12 *actual = replay_call(dll, id, args, an, &unavailable);
+    if (unavailable == 1) { ++c->skipped; return; } if (unavailable == 2) { ++c->absent; return; }
+    ++c->replayed; ++c->seen[id];
+    if (!replay_equal(id, actual, expected, en, status) && c->differences++ < 10) { (void)fprintf(stderr, "replay difference %s %s\n", wire_names[id], fields[3]); }
+}
 static void replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); check(file != NULL, "missing results file"); if (file == NULL) { return; }
     char *line = malloc(4000000); uint64_t *args = malloc(4000000); uint64_t *expected = malloc(4000000);
     if (line == NULL || args == NULL || expected == NULL) { check(0, "replay allocation"); free(line); free(args); free(expected); (void)fclose(file); return; }
-    unsigned rows = 0, replayed = 0, skipped = 0, absent = 0, differences = 0; unsigned seen[45] = {0}; unsigned end_rows = 0;
+    ReplayCounts c = {0}; unsigned end_rows = 0;
     while (fgets(line, 4000000, file) != NULL) {
-        if (sscanf(line, "END %u", &end_rows) == 1) { break; }
-        char *fields[8]; char *cursor = line;
-        for (size_t i = 0; i < 8; ++i) { fields[i] = cursor; cursor = strchr(cursor, '\t'); if (cursor == NULL) { break; } *cursor++ = '\0'; }
-        ++rows; if (strcmp(fields[1], "f64") != 0) { continue; }
-        unsigned id = (unsigned)strtoul(fields[2], NULL, 10); if (id >= 45) { check(0, "wire id"); continue; }
-        size_t an = words(fields[4], args, 500000); size_t en = words(fields[5], expected, 500000);
-        int status = (int)strtol(fields[6], NULL, 10); int unavailable = 0;
-        XLOPER12 *actual = replay_call(dll, id, args, an, &unavailable);
-        if (unavailable == 1) { ++skipped; continue; } if (unavailable == 2) { ++absent; continue; }
-        ++replayed; ++seen[id]; int equal = replay_equal(id, actual, expected, en, status);
-        if (!equal && differences++ < 10) { (void)fprintf(stderr, "replay difference %s %s\n", wire_names[id], fields[3]); }
+        if (strncmp(line, "END ", 4) == 0) { end_rows = (unsigned)strtoul(line + 4, NULL, 10); break; }
+        replay_row(dll, line, args, expected, &c);
     }
-    check(rows == end_rows && rows > 0, "replay END count"); check(differences == 0, "replay bits/errors");
-    for (size_t i = 0; i < 45; ++i) { if (i != 13 && i != 14) { check(seen[i] > 0, wire_names[i]); } }
-    (void)printf("XLL replay: %u rows, %u replayed, %u above 2^53, %u unregistered, %u differences\n", rows, replayed, skipped, absent, differences);
+    check(c.rows == end_rows && c.rows > 0, "replay END count"); check(c.differences == 0, "replay bits/errors");
+    for (size_t i = 0; i < 45; ++i) { if (i != 13 && i != 14) { check(c.seen[i] > 0, wire_names[i]); } }
+    (void)printf("XLL replay: %u rows, %u replayed, %u above 2^53, %u unregistered, %u differences\n", c.rows, c.replayed, c.skipped, c.absent, c.differences);
     free(expected); free(args); free(line); check(fclose(file) == 0, "close results file");
 }

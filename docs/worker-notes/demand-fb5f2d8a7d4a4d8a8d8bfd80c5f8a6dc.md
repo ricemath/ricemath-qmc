@@ -7,3 +7,4 @@ Added all 43 registration rows (four existing plus 39); shared wrappers check sc
 Connected replay through typed GetProcAddress pointers, retaining original error checks. Cross-target C library build started; strict C compilation is the first focused check.
 Strict C compile passed. Initial manual link lacked Rust native system libraries; resolving from cargo's declared native-static-libs. Full gate is running in parallel.
 - 2026-12-15T02:11:25Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: docs/worker-notes/demand-fb5f2d8a7d4a4d8a8d8bfd80c5f8a6dc.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
+Resolved native link library list; static analysis requested smaller replay helpers and uniform output contexts, now refactored. The permitted include exception is documented in tools/lint/baseline.txt. Wine initially could not create its server under /run/user/1000; testing a short runtime path.
