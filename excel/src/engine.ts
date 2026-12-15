@@ -46,7 +46,8 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error) {
     if (error instanceof QmcError) {
-      if (error.status === STATUS.INVALID_INPUT || error.status === STATUS.LENGTH_MISMATCH) {
+      const kind = error.status & 0xff;
+      if (kind === STATUS.INVALID_INPUT || kind === STATUS.LENGTH_MISMATCH) {
         throw makeError("#NUM!", `invalid input: ${error.input}`);
       }
       throw makeError("#VALUE!", `${error.code}: ${error.reason}`);
