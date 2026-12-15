@@ -143,7 +143,8 @@ pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Resul
 
 mod kernel;
 
-/// A batch shape error. No output is written when this error is returned.
+/// A batch shape error. Lengths range from zero to the size of a caller slice.
+/// No output is written when this error is returned.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum BatchError {
@@ -175,7 +176,7 @@ impl core::error::Error for BatchError {}
 
 /// Name of the active batch kernel.
 /// # Usage
-/// Returns `"scalar"` in this release, for both float types.
+/// The return range is the single name `"scalar"`, for both float types.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_qmc::batch_kernel(), "scalar");
@@ -191,6 +192,7 @@ pub fn batch_kernel() -> &'static str {
 /// # Usage
 /// `points[i]` is a row-major point set with dimension `dims[i]`.
 /// All three slices must have the same length; empty batches are valid.
+/// Coordinates must be in the range `[0, 1]`, as in the scalar function.
 /// Each output is the scalar result or error for that lane. Other lanes still run.
 /// Work and arithmetic order are those of the scalar function. No allocation is used.
 /// Both `f32` and `f64` are accepted, with the same bits as their scalar calls.
@@ -218,6 +220,7 @@ pub fn l2_star_discrepancy_squared_batch<T: Float>(
 /// # Usage
 /// `points[i]` is a row-major point set with dimension `dims[i]`.
 /// All three slices must have the same length; empty batches are valid.
+/// Coordinates must be in the range `[0, 1]`, as in the scalar function.
 /// Each output is the scalar result or error for that lane. Other lanes still run.
 /// Work and arithmetic order are those of the scalar function. No allocation is used.
 /// Both `f32` and `f64` are accepted, with the same bits as their scalar calls.
@@ -245,6 +248,7 @@ pub fn centered_discrepancy_squared_batch<T: Float>(
 /// # Usage
 /// `points[i]` is a row-major point set with dimension `dims[i]`.
 /// All three slices must have the same length; empty batches are valid.
+/// Coordinates must be in the range `[0, 1]`, as in the scalar function.
 /// Each output is the scalar result or error for that lane. Other lanes still run.
 /// Work and arithmetic order are those of the scalar function. No allocation is used.
 /// Both `f32` and `f64` are accepted, with the same bits as their scalar calls.
@@ -272,6 +276,7 @@ pub fn wrap_around_discrepancy_squared_batch<T: Float>(
 /// # Usage
 /// `points[i]` is a row-major point set with dimension `dims[i]`.
 /// All three slices must have the same length; empty batches are valid.
+/// Coordinates must be in the range `[0, 1]`, as in the scalar function.
 /// Each output is the scalar result or error for that lane. Other lanes still run.
 /// Work and arithmetic order are those of the scalar function. No allocation is used.
 /// Both `f32` and `f64` are accepted, with the same bits as their scalar calls.
