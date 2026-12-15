@@ -199,7 +199,7 @@ Single-precision form of L</unanchored_discrepancy_squared>. Call: C<unanchored_
 
 Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of points. A smaller number is better.
 Call: C<l2_star_discrepancy_squared(points, dim)>. Inputs: C<points>: array reference; a list of floats; one point after another. Each number is from 0 to 1. The length must be a positive multiple of C<dim>. C<dim>: integer; the count of numbers in one point; a whole number of 1 or more.
-Returns: Scalar number. A float that is 0 or more. It is the square of the discrepancy. Errors: C<InvalidInput>: C<dim> is 0, or the length of C<points> is not a positive multiple of C<dim>, or a number is not a number or is outside 0 to 1.
+Returns: Scalar number. A float that is the square of the discrepancy. Rounding can give a small negative value. Errors: C<InvalidInput>: C<dim> is 0, or the length of C<points> is not a positive multiple of C<dim>, or a number is not a number or is outside 0 to 1.
 
     my $points = [ 0.25, 0.75, 0.75, 0.25 ]; printf "%.6f\n", l2_star_discrepancy_squared( $points, 2 );
 
@@ -213,7 +213,7 @@ Single-precision form of L</l2_star_discrepancy_squared>. Call: C<l2_star_discre
 
 Tells you how uneven a set of points is, with the centered measure. Use it when the corners of the unit cube must not count more than the middle.
 Call: C<centered_discrepancy_squared(points, dim)>. Inputs: C<points>: array reference; a list of floats; one point after another. Each number is from 0 to 1. The length must be a positive multiple of C<dim>. C<dim>: integer; the count of numbers in one point; a whole number of 1 or more.
-Returns: Scalar number. A float that is 0 or more. It is the square of the discrepancy. Errors: C<InvalidInput>: C<dim> is 0, or the length of C<points> is not a positive multiple of C<dim>, or a number is not a number or is outside 0 to 1.
+Returns: Scalar number. A float that is the square of the discrepancy. Rounding can give a small negative value. Errors: C<InvalidInput>: C<dim> is 0, or the length of C<points> is not a positive multiple of C<dim>, or a number is not a number or is outside 0 to 1.
 
     my $points = [ 0.25, 0.75, 0.75, 0.25 ]; printf "%.6f\n", centered_discrepancy_squared( $points, 2 );
 
@@ -227,7 +227,7 @@ Single-precision form of L</centered_discrepancy_squared>. Call: C<centered_disc
 
 Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps around. Use it for sets that repeat, such as lattice rules.
 Call: C<wrap_around_discrepancy_squared(points, dim)>. Inputs: C<points>: array reference; a list of floats; one point after another. Each number is from 0 to 1. The length must be a positive multiple of C<dim>. C<dim>: integer; the count of numbers in one point; a whole number of 1 or more.
-Returns: Scalar number. A float that is 0 or more. It is the square of the discrepancy. Errors: C<InvalidInput>: C<dim> is 0, or the length of C<points> is not a positive multiple of C<dim>, or a number is not a number or is outside 0 to 1.
+Returns: Scalar number. A float that is the square of the discrepancy. Rounding can give a small negative value. Errors: C<InvalidInput>: C<dim> is 0, or the length of C<points> is not a positive multiple of C<dim>, or a number is not a number or is outside 0 to 1.
 
     my $points = [ 0.25, 0.75, 0.75, 0.25 ]; printf "%.6f\n", wrap_around_discrepancy_squared( $points, 2 );
 
@@ -241,7 +241,7 @@ Single-precision form of L</wrap_around_discrepancy_squared>. Call: C<wrap_aroun
 
 Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views. Use it when you want one number that is fair to both.
 Call: C<mixture_discrepancy_squared(points, dim)>. Inputs: C<points>: array reference; a list of floats; one point after another. Each number is from 0 to 1. The length must be a positive multiple of C<dim>. C<dim>: integer; the count of numbers in one point; a whole number of 1 or more.
-Returns: Scalar number. A float that is 0 or more. It is the square of the discrepancy. Errors: C<InvalidInput>: C<dim> is 0, or the length of C<points> is not a positive multiple of C<dim>, or a number is not a number or is outside 0 to 1.
+Returns: Scalar number. A float that is the square of the discrepancy. Rounding can give a small negative value. Errors: C<InvalidInput>: C<dim> is 0, or the length of C<points> is not a positive multiple of C<dim>, or a number is not a number or is outside 0 to 1.
 
     my $points = [ 0.25, 0.75, 0.75, 0.25 ]; printf "%.6f\n", mixture_discrepancy_squared( $points, 2 );
 
@@ -268,7 +268,7 @@ Single-precision form of L</star_discrepancy_1d>. Call: C<star_discrepancy_1d_f3
 =head2 star_discrepancy_2d
 
 Gives the star discrepancy of points on a plane. This is the discrepancy itself, not its square. Use it for a check of two-dimensional points.
-Call: C<star_discrepancy_2d(points, work)>. Inputs: C<points>: array reference; the points as pairs C<x; y>, one pair after another. Its length is even and not 0. Each number is from 0 to 1. C<work>: array reference; a scratch list of floats. Its length is at least the length of C<points>.
+Call: C<star_discrepancy_2d(points, work)>. Inputs: C<points>: array reference; the points as pairs C<x>, C<y>, one pair after another. Its length is even and not 0. Each number is from 0 to 1. C<work>: array reference; a scratch list of floats. Its length is at least the length of C<points>.
 Returns: Scalar number; updates C<work>. The star discrepancy, a number without a unit, from 0 to 1. Errors: C<InvalidInput>: C<points> is empty or has an odd length, or a coordinate is not from 0 to 1. The lists stay as they were. C<LengthMismatch>: C<work> is shorter than C<points>.
 
     my $points = [ 0.25, 0.75, 0.75, 0.25 ]; printf "%.6f\n", star_discrepancy_2d( $points, [ 0, 0, 0, 0 ] );
@@ -320,7 +320,7 @@ Returns: No value; updates C<out>. The list holds 1, C<a>, C<a> squared and on, 
 =head2 shifted_lattice_point
 
 Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many different but equally good copies of a lattice rule.
-Call: C<shifted_lattice_point(n, n_points, generator, shift, out)>. Inputs: C<n>: integer; index of the point; any whole number from 0 to 18446744073709551615. C<n_points>: integer; the count of points in the rule; a whole number from 1 to 18446744073709551615. C<generator>: array reference; the generating vector; a list of whole numbers. Its length must equal the length of C<out>. C<shift>: array reference; the shifts; a list of floats. Each is from 0 up to, but not including, 1. Its length must equal the length of C<out>. C<out>: array reference; the list that receives the point. It must not be empty.
+Call: C<shifted_lattice_point(n, n_points, generator, shift, out)>. Shifts are truncated to multiples of C<2^-64> before addition modulo 1. Inputs: C<n>: integer; index of the point; any whole number from 0 to 18446744073709551615. C<n_points>: integer; the count of points in the rule; a whole number from 1 to 18446744073709551615. C<generator>: array reference; the generating vector; a list of whole numbers. Its length must equal the length of C<out>. C<shift>: array reference; the shifts; a list of floats. Each is from 0 up to, but not including, 1. Its length must equal the length of C<out>. C<out>: array reference; the list that receives the point. It must not be empty.
 Returns: No value; updates C<out>. One number for each dimension, each from 0 up to, but not including, 1. A shift of 0 gives the plain lattice point. Errors: C<InvalidInput>: C<n_points> is 0, or C<out> is empty, or a shift is not a finite number from 0 up to, but not including, 1. The list stays as it was. C<LengthMismatch>: C<generator> or C<shift> differs in length from C<out>.
 
     my $out = [ (0) x 2 ]; shifted_lattice_point( 3, 8, [ 1, 3 ], [ 0.5, 0.25 ], $out ); print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
