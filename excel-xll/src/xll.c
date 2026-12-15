@@ -1,5 +1,8 @@
 #include "xll_abi.h"
 #include "ricemath_qmc.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,33 +17,37 @@ static void release(XLOPER12 *value) {
     XLOPER12 *args[] = {value};
     (void)callback(xlFree, 1, args, NULL);
 }
+static int copy_multi(const XLOPER12 *value, double **data, size_t *length) {
+    if ((value->xltype & ~(uint32_t)xlbitXLFree) != xltypeMulti || value->val.array.rows <= 0 || value->val.array.columns <= 0) { return 0; }
+    size_t rows = (size_t)value->val.array.rows;
+    size_t columns = (size_t)value->val.array.columns;
+    if (rows > SIZE_MAX / columns || rows * columns > SIZE_MAX / sizeof(double) || value->val.array.lparray == NULL) { return 0; }
+    *length = rows * columns; *data = malloc(*length * sizeof(double));
+    if (*data == NULL) { return 0; }
+    for (size_t i = 0; i < *length; ++i) {
+        const XLOPER12 *cell = &value->val.array.lparray[i];
+        if (cell->xltype != xltypeNum && cell->xltype != xltypeInt) { return 0; }
+        (*data)[i] = cell->xltype == xltypeNum ? cell->val.num : (double)cell->val.integer;
+    }
+    return 1;
+}
 static int read_slice(XLOPER12 *input, double **data, size_t *length) {
-    XLOPER12 converted = {0}, type = {.val.integer = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 converted = {0};
+    XLOPER12 type = {.val.integer = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || callback == NULL || callback(xlCoerce, 2, args, &converted) != xlretSuccess) { return 0; }
-    int ok = 0;
-    if ((converted.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti && converted.val.array.rows > 0 && converted.val.array.columns > 0) {
-        size_t rows = (size_t)converted.val.array.rows, columns = (size_t)converted.val.array.columns;
-        if (rows <= SIZE_MAX / columns && rows * columns <= SIZE_MAX / sizeof(double) && converted.val.array.lparray != NULL) {
-            *length = rows * columns; *data = malloc(*length * sizeof(double));
-            if (*data != NULL) {
-                ok = 1;
-                for (size_t i = 0; i < *length; ++i) {
-                    const XLOPER12 *cell = &converted.val.array.lparray[i];
-                    if (cell->xltype != xltypeNum && cell->xltype != xltypeInt) { ok = 0; break; }
-                    (*data)[i] = cell->xltype == xltypeNum ? cell->val.num : (double)cell->val.integer;
-                }
-            }
-        }
-    }
+    int ok = copy_multi(&converted, data, length);
     release(&converted); return ok;
 }
 typedef int32_t (*PlainCore)(const double *, size_t, size_t, double *, rm_qmc_error_detail *);
 typedef int32_t (*WeightedCore)(const double *, size_t, size_t, const double *, size_t, double *, rm_qmc_error_detail *);
 static XLOPER12 *calculate(XLOPER12 *points, double dim, XLOPER12 *weights, PlainCore plain, WeightedCore weighted) {
     if (!(dim >= 1 && dim <= 9007199254740992.0) || floor(dim) != dim) { return error_result(xlerrNum); }
-    double *p = NULL, *w = NULL, output = 0;
-    size_t pn = 0, wn = 0;
+    double *p = NULL;
+    double *w = NULL;
+    double output = 0;
+    size_t pn = 0;
+    size_t wn = 0;
     int32_t status = RM_QMC_OK;
     int ok = read_slice(points, &p, &pn);
     if (ok && weighted != NULL) { ok = read_slice(weights, &w, &wn); }
@@ -65,7 +72,8 @@ static int register_one(XLOPER12 *module, const char *procedure, const char *typ
     const char *texts[] = {procedure, type, name, (strcmp(type, TYPE_weighted) == 0 ? "points,dim,weights" : "points,dim"), "", "ricemath qmc", "", "", help,
                           "Row-major points in [0,1] (dimensionless)", "Positive integer dimension", "Nonnegative weights (dimensionless)"};
     XCHAR storage[12][256] = {{0}};
-    XLOPER12 values[12] = {0}, *args[13] = {module};
+    XLOPER12 values[12] = {0};
+    XLOPER12 *args[13] = {module};
     for (size_t i = 0; i < 12; ++i) {
         size_t n = strlen(texts[i]);
         if (n > 255) { return 0; }
@@ -81,7 +89,8 @@ static int register_one(XLOPER12 *module, const char *procedure, const char *typ
 }
 int WINAPI xlAutoClose(void) {
     while (registration_count > 0) {
-        XLOPER12 *args[] = {&registrations[--registration_count]}, ignored = {0};
+        XLOPER12 *args[] = {&registrations[--registration_count]};
+        XLOPER12 ignored = {0};
         (void)callback(xlfUnregister, 1, args, &ignored);
     }
     return 1;

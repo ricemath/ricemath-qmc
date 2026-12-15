@@ -1,8 +1,13 @@
 #include "xll_abi.h"
 #include "ricemath_qmc.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include <stdio.h>
 #include <string.h>
-static unsigned registered[4], failures, freed;
+static unsigned registered[4];
+static unsigned failures;
+static unsigned freed;
 static int reject_registration;
 static XCHAR module_name[] = {7, 'h', 'a', 'r', 'n', 'e', 's', 's'};
 static int same_text(const XLOPER12 *value, const char *text) {
@@ -34,30 +39,40 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
 typedef int (WINAPI *Lifecycle)(void);
 typedef XLOPER12 *(WINAPI *Weighted)(XLOPER12 *, double, XLOPER12 *);
 typedef XLOPER12 *(WINAPI *Plain)(XLOPER12 *, double);
-static void exercise(HMODULE dll) {
-    XLOPER12 cells[4] = {{.val.num = 0.125, .xltype = xltypeNum}, {.val.num = 0.75, .xltype = xltypeNum},
-                        {.val.num = 0.5, .xltype = xltypeNum}, {.val.num = 1.0, .xltype = xltypeNum}};
-    XLOPER12 points = {.val.array = {cells, 2, 2}, .xltype = xltypeMulti};
-    XLOPER12 weights = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
-    double raw[] = {0.125, 0.75, 0.5, 1.0}, expected = 0;
+static uint64_t bits(double value) {
+    uint64_t word = 0; memcpy(&word, &value, sizeof(word)); return word;
+}
+#define UDF(name, id, shape, help) static void test_##name(HMODULE dll);
+#include "udf_list.h"
+#undef UDF
+#define UDF(name, id, shape, help) static void test_##name(HMODULE dll) { TEST_BODY(name, id, shape) }
 #define CALL_weighted(name) rm_qmc_##name(raw, 4, 2, raw, 2, &expected, NULL)
 #define CALL_plain(name) rm_qmc_##name(raw, 4, 2, &expected, NULL)
 #define RUN_weighted(dim) symbol.weighted(&points, dim, &weights)
 #define RUN_plain(dim) symbol.plain(&points, dim)
-#define UDF(name, id, shape, help) { \
+#define TEST_BODY(name, id, shape) \
+    XLOPER12 cells[4] = {{.val.num = 0.125, .xltype = xltypeNum}, {.val.num = 0.75, .xltype = xltypeNum}, \
+                        {.val.num = 0.5, .xltype = xltypeNum}, {.val.num = 1.0, .xltype = xltypeNum}}; \
+    XLOPER12 points = {.val.array = {cells, 2, 2}, .xltype = xltypeMulti}; \
+    XLOPER12 weights = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti}; (void)weights; \
+    double raw[] = {0.125, 0.75, 0.5, 1.0}; double expected = 0; \
     union { FARPROC address; Weighted weighted; Plain plain; } symbol = {.address = GetProcAddress(dll, "xll_" #name)}; \
     check(symbol.address != NULL, "export " #name); \
     if (symbol.address != NULL) { \
         check(CALL_##shape(name) == RM_QMC_OK, "C reference"); \
         XLOPER12 *actual = RUN_##shape(2); \
-        check(actual->xltype == xltypeNum && memcmp(&actual->val.num, &expected, sizeof(expected)) == 0, "result bits " #id); \
+        check(actual->xltype == xltypeNum && bits(actual->val.num) == bits(expected), "result bits " #id); \
         actual = RUN_##shape(0); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid dimension"); \
         actual = RUN_##shape(9007199254740994.0); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "integer above 2^53"); \
         cells[0].val.num = -1; actual = RUN_##shape(2); \
         check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid coordinate"); cells[0].val.num = raw[0]; \
         cells[0].xltype = xltypeStr; actual = RUN_##shape(2); \
         check(actual->xltype == xltypeErr && actual->val.err == xlerrValue, "nonnumeric cell"); cells[0].xltype = xltypeNum; \
-    } }
+    }
+#include "udf_list.h"
+#undef UDF
+static void exercise(HMODULE dll) {
+#define UDF(name, id, shape, help) test_##name(dll);
 #include "udf_list.h"
 #undef UDF
 }
