@@ -16,3 +16,4 @@ Python ctypes replay passed for 115494 fixture rows; the wheel built successfull
 Installed-wheel pyo3 replay passed for 115494 rows; Python extension tests passed (13 passed, 1 skipped). Perl syntax and lint passed; prove is running.
 Perl passed 631 repository tests and 504 standalone package checks; MATLAB generated-file/style/lint checks passed, and MEX C lint is running.
 MATLAB MEX build and C lint passed; the full Octave suite is running with package-install warnings but no reported test failure.
+Full MATLAB replay passed: 115786 rows, 280 error cases, zero differences. Excel checks are running before the final Windows XLL harness.
