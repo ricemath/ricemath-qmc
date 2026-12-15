@@ -7,3 +7,4 @@ Started the full gate; prerequisite, provenance, API/spec and documentation chec
 Focused MATLAB test_docs passed (exit 0); git diff --check passed and git ls-files --unmerged is empty.
 The full gate passed all six batch tests and is running CBC fixture replay; no code failure has appeared.
 CBC fixture replay passed in 25 seconds; the gate continues through the Rust and no_std suites without failures.
+The gate passed default/no_std Rust suites, 53 doctests, the microcontroller build, 511 C smoke checks, and Go lint; it is now past the previously reported timeout point.
