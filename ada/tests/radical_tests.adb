@@ -74,15 +74,22 @@ is
          end if;
       end Evaluate;
    begin
-      for Name of [String'("radical_inverse"), "van_der_corput",
-                   "unit_from_u64", "owen_van_der_corput", "halton_point"]
-      loop
-         Fixtures.Replay (Data, Name, Eps, Evaluate'Access, Counts);
-         Assert (Counts.Rows > 10, File_Name & " " & Name & ": rows");
-         if Name = "radical_inverse" or else Name = "halton_point" then
-            Assert (Counts.Error_Rows > 0, Name & ": error rows");
-         end if;
-      end loop;
+      declare
+         procedure Run (Name : String) is
+         begin
+            Fixtures.Replay (Data, Name, Eps, Evaluate'Access, Counts);
+            Assert (Counts.Rows > 10, File_Name & " " & Name & ": rows");
+            if Name = "radical_inverse" or else Name = "halton_point" then
+               Assert (Counts.Error_Rows > 0, Name & ": error rows");
+            end if;
+         end Run;
+      begin
+         Run ("radical_inverse");
+         Run ("van_der_corput");
+         Run ("unit_from_u64");
+         Run ("owen_van_der_corput");
+         Run ("halton_point");
+      end;
    end Replay_File;
 
    procedure Replay_F64 is new Replay_File (Long_Float);

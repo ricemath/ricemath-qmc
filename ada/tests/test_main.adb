@@ -317,6 +317,12 @@ is
         (T, Lattice_Tests.Test_Rules'Access,
          "Lattice errors and Rust tests");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Radical_Tests.Test_Replay'Access,
+         "Radical, Owen and Halton fixtures replay in f64 and f32");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Radical_Tests.Test_Rules'Access,
+         "Radical, Owen and Halton errors and Rust tests");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Replay'Unrestricted_Access, "Replay accepts and rejects O/X/P results");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Fields'Unrestricted_Access, "CRLF and empty fields");

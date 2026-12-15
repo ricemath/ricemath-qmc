@@ -37,7 +37,7 @@ is
    begin
       if J >= Max_Dimension then
          return (OK => False, Kind => Invalid_Input, Name_Length => 1,
-                 Reason_Length => 28,
+                 Reason_Length => 27,
                  Err => Invalid_Input_Error
                           ("j", "must be below MAX_DIMENSION"));
       end if;

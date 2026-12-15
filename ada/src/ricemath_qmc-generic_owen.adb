@@ -5,6 +5,7 @@ package body Ricemath_Qmc.Generic_Owen
   with SPARK_Mode => Off  --  float result on a generic float type
 is
    package R is new Ricemath_Qmc.Generic_Radical (Real);
+   use type Interfaces.Unsigned_64;
 
    function Owen_Scramble_U64 (X, Seed : U64) return U64 is
       Y      : U64 := X;

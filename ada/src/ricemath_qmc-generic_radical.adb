@@ -4,6 +4,7 @@ package body Ricemath_Qmc.Generic_Radical
   with SPARK_Mode => Off  --  float arithmetic on a generic float type
 is
    use type Interfaces.Unsigned_64;
+   use type Interfaces.Unsigned_32;
 
    package H is new Ricemath_Qmc.Generic_Float_Helpers (Real);
 
