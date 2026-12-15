@@ -3,6 +3,9 @@ static const char docs_marker[] = "<!-- expected output of the XLL harness examp
 typedef XLOPER12 *(WINAPI *DocsCall1)(double a);
 typedef XLOPER12 *(WINAPI *DocsCall2)(double a, double b);
 static void docs_format(const XLOPER12 *value, char *line, size_t size) {
+    if (value->xltype == xltypeMulti && value->val.array.rows == 1 && value->val.array.columns == 1) {
+        value = value->val.array.lparray;
+    }
     if (value->xltype == xltypeNum) { (void)snprintf(line, size, "%.12g", value->val.num); }
     else if (value->xltype == xltypeErr && value->val.err == xlerrNum) { (void)snprintf(line, size, "#NUM!"); }
     else { (void)snprintf(line, size, "unexpected type %u", (unsigned)value->xltype); }
@@ -23,6 +26,7 @@ static void docs_lines(HMODULE dll, char lines[4][96]) {
 static void docs_check(HMODULE dll) {
     char lines[4][96] = {"missing", "missing", "missing", "missing"};
     docs_lines(dll, lines);
+    for (size_t row = 0; row < 4; ++row) { (void)printf("%s\n", lines[row]); }
     FILE *file = fopen("docs/excel-xll.md", "rb");
     check(file != NULL, "docs/excel-xll.md exists");
     if (file == NULL) { return; }
@@ -46,5 +50,4 @@ static void docs_check(HMODULE dll) {
         }
         at = end == NULL ? at + n : end + 1;
     }
-    for (size_t row = 0; row < 4; ++row) { (void)printf("%s\n", lines[row]); }
 }
