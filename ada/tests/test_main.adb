@@ -1,4 +1,5 @@
 with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
@@ -154,8 +155,116 @@ procedure Test_Main is
       Assert (Float_Helpers.To_F64 (0.5) = 0.5, "to f64");
    end Test_Helpers;
 
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Ada.Strings.Unbounded;
+      Data : Fixtures.Table := Fixtures.Read ("points.tsv");
+      Counts : Fixtures.Report;
+      Mode : Natural := 0;
+      Raised : Boolean;
+      procedure Evaluate
+        (Row : String; Reverse_Order : Boolean; Value : out Long_Float;
+         Code : out Unbounded_String)
+      is
+      begin
+         Code := Null_Unbounded_String;
+         Value := 0.0;
+         if Data.Columns.Contains ("error") and then
+           Fixtures.Field (Row, Fixtures.Column (Data, "error")) /= "-"
+         then
+            Code := To_Unbounded_String
+              (Fixtures.Field (Row, Fixtures.Column (Data, "error")));
+            if Mode = 3 then
+               Code := To_Unbounded_String ("invalid:wrong");
+            end if;
+         else
+            --  Test the comparator with oracle inputs, never a library result.
+            Value := Fixtures.Num (Fixtures.Field (Row, Fixtures.Column (Data, "o")));
+            if Mode = 1 or else (Mode = 4 and Reverse_Order) then
+               Value := Value + 1.0;
+            elsif Mode = 2 then
+               Value := Fixtures.Num ("nan");
+            end if;
+         end if;
+      end Evaluate;
+   begin
+      for Kind in 1 .. 2 loop
+         for Attempt in 0 .. (if Kind = 1 then 3 else 4) loop
+            Mode := Attempt;
+            Raised := False;
+            begin
+               Fixtures.Replay
+                 (Data, Fixtures.Field (Data.Rows (1), Fixtures.Column (Data, "function")),
+                  Long_Helpers.Epsilon, Evaluate'Access, Counts);
+            exception
+               when E : Fixtures.Fixture_Error =>
+                  Raised := True;
+                  Assert (Ada.Strings.Fixed.Index
+                    (Ada.Exceptions.Exception_Message (E), "failed rows:") > 0,
+                    "replay failure must identify rows");
+            end;
+            Assert (Raised = (Attempt /= 0 and then not (Kind = 2 and Attempt = 3)),
+                    "replay must accept the oracle and reject changed results");
+            Assert (Counts.Rows > 0, "no rows replayed");
+            if Kind = 1 then
+               Assert (Counts.Error_Rows > 0, "no error rows replayed");
+            end if;
+         end loop;
+         Data := Fixtures.Read ("discrepancy.tsv");
+      end loop;
+   end Test_Replay;
+
+   procedure Test_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+   begin
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/fields.tsv");
+      Ada.Text_IO.Put (File, "# comment" & ASCII.CR & ASCII.LF);
+      Ada.Text_IO.Put (File, "a" & ASCII.HT & "b" & ASCII.HT & "c" & ASCII.CR & ASCII.LF);
+      Ada.Text_IO.Put (File, ASCII.HT & "-" & ASCII.HT & ASCII.CR & ASCII.LF);
+      Ada.Text_IO.Close (File);
+      declare
+         Data : constant Fixtures.Table := Fixtures.Read ("fields.tsv", "target/ada/");
+         Row : constant String := Data.Rows (1);
+      begin
+         Assert (Fixtures.Column (Data, "c") = 3, "CRLF header");
+         Assert (Fixtures.Field (Row, 1) = "" and then Fixtures.Field (Row, 3) = "",
+                 "empty fields must be preserved");
+         Assert (Fixtures.Field (Row, 2) = "-", "missing marker must be preserved");
+      end;
+   end Test_Fields;
+
+   procedure Test_Rounding (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use type Interfaces.Unsigned_64;
+      Center, Half : Interfaces.Unsigned_64;
+      Exact : Float;
+   begin
+      --  Integer tie and carry cases from the Rust Float trait tests.
+      for Power in 24 .. 63 loop
+         Center := Interfaces.Shift_Left (1, Power);
+         Half := Interfaces.Shift_Left (1, Power - 24);
+         Exact := Float'Scaling (1.0, Power);
+         Assert (Float_Helpers.From_U64 (Center + Half) = Exact, "integer tie");
+         Assert (Float_Helpers.From_U64 (Center + Half + 1) =
+           Float'Adjacent (Exact, Float'Last), "integer above tie");
+      end loop;
+      Assert (Float_Helpers.Times_Pow2_Neg (1.0, 149) = Float'Succ (0.0),
+              "f32 smallest subnormal");
+      Assert (Long_Helpers.Times_Pow2_Neg (1.0, 1074) = Long_Float'Succ (0.0),
+              "f64 smallest subnormal");
+      Assert (Long_Helpers.Is_Finite (-0.0), "negative zero is finite");
+      Assert (Fixtures.Bit_Equal (Long_Helpers.Absolute (-0.0), 0.0), "absolute zero");
+   end Test_Rounding;
+
    overriding procedure Register_Tests (T : in out Test_Case) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Replay'Unrestricted_Access, "Replay accepts and rejects O/X/P results");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Fields'Unrestricted_Access, "CRLF and empty fields");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Rounding'Unrestricted_Access, "Rounding and subnormals");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Row_Counts'Unrestricted_Access, "Row counts equal the header");
       AUnit.Test_Cases.Registration.Register_Routine
