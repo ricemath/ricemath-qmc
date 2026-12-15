@@ -47,11 +47,11 @@ D ada.ads		20250523110204 76789da1 ada%s
 D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_qmc.ads	20261215142834 4582c550 ricemath_qmc%s
-D ricemath_qmc-generic_discrepancy.ads  20261215142834 693b8819 ricemath_qmc.generic_discrepancy%s
-D ricemath_qmc-generic_discrepancy.adb  20261215142834 1c50b908 ricemath_qmc.generic_discrepancy%b
-D ricemath_qmc-generic_float_helpers.ads  20261215142834 2ce31c17 ricemath_qmc.generic_float_helpers%s
-D ricemath_qmc-generic_float_helpers.adb  20261215142834 c23806c4 ricemath_qmc.generic_float_helpers%b
+D ricemath_qmc.ads	20261215160959 4582c550 ricemath_qmc%s
+D ricemath_qmc-generic_discrepancy.ads  20261215160959 693b8819 ricemath_qmc.generic_discrepancy%s
+D ricemath_qmc-generic_discrepancy.adb  20261215160959 1c50b908 ricemath_qmc.generic_discrepancy%b
+D ricemath_qmc-generic_float_helpers.ads  20261215160959 2ce31c17 ricemath_qmc.generic_float_helpers%s
+D ricemath_qmc-generic_float_helpers.adb  20261215160959 c23806c4 ricemath_qmc.generic_float_helpers%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
