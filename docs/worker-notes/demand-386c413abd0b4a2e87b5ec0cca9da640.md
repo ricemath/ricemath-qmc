@@ -1,0 +1,2 @@
+- Ada permuted package and tests already exist in ada/. Missing: owen_sobol.
+- Plan: add Generic_Owen_Sobol (own direction numbers built at elaboration, as in go/owen_sobol.go), tests Owen_Sobol_Tests, register in test_main.adb.
