@@ -99,8 +99,7 @@ is
       end;
    end Wrap_Around_Squared;
 
-   function Mixture_Squared
-     (Points : Real_Array; Dim : Natural) return Result
+   function Mixture_Squared (Points : Real_Array; Dim : Natural) return Result
    is
       Checked : constant Result := Check (Points, Dim);
    begin
@@ -108,16 +107,18 @@ is
          return Checked;
       end if;
       declare
-         N         : constant Natural := Points'Length / Dim;
-         NR        : constant Real :=
+         N                        : constant Natural := Points'Length / Dim;
+         NR                       : constant Real :=
            H.From_U64 (Interfaces.Unsigned_64 (N));
-         T1        : constant Real := Power (H.From_F64 (Nineteen_12), Dim);
-         F_Thirds  : constant Real := H.From_F64 (Five_Thirds);
-         Quarter   : constant Real := H.From_F64 (0.25);
-         F_Eighths : constant Real := H.From_F64 (Fifteen_Eighths);
-         Three_Q   : constant Real := H.From_F64 (0.75);
-         Two       : constant Real := H.From_F64 (2.0);
-         S1, S2    : Real := H.Zero;
+         T1                       : constant Real :=
+           Power (H.From_F64 (Nineteen_12), Dim);
+         F_Thirds                 : constant Real := H.From_F64 (Five_Thirds);
+         Quarter                  : constant Real := H.From_F64 (0.25);
+         F_Eighths                : constant Real :=
+           H.From_F64 (Fifteen_Eighths);
+         Three_Q                  : constant Real := H.From_F64 (0.75);
+         Two                      : constant Real := H.From_F64 (2.0);
+         S1, S2                   : Real := H.Zero;
          Prod, U, D, UA, UB, A, B : Real;
       begin
          for I in 0 .. N - 1 loop

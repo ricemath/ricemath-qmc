@@ -32,8 +32,7 @@ is
    --  d = |x_ik - x_jk|. Unit: none (a square, not a root). Errors: as in
    --  the package comment.
 
-   function Mixture_Squared
-     (Points : Real_Array; Dim : Natural) return Result;
+   function Mixture_Squared (Points : Real_Array; Dim : Natural) return Result;
    --  (t1 - 2*s1/n) + s2/(n*n), t1 = (19/12)**Dim by repeated products,
    --  s1 = sum_i prod_k (5/3 - u/4 - u*u/4), u = |x - 1/2|,
    --  s2 = sum over ordered pairs prod_k (15/8 - |a-1/2|/4 - |b-1/2|/4
