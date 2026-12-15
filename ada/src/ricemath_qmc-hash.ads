@@ -10,7 +10,8 @@ is
 
    function Mix64 (X : U64) return U64;
    --  The output step of SplitMix64, all sums and products modulo 2**64:
-   --  z = X + 16#9E3779B97F4A7C15#; z = (z xor z >> 30) * 16#BF58476D1CE4E5B9#;
+   --  z = X + 16#9E3779B97F4A7C15#;
+   --  z = (z xor z >> 30) * 16#BF58476D1CE4E5B9#;
    --  z = (z xor z >> 27) * 16#94D049BB133111EB#; result z xor z >> 31.
    --  A bijection of U64. Errors: none.
 

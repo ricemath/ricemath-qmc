@@ -163,7 +163,6 @@ is
    procedure Test_Hash (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use type Interfaces.Unsigned_64;
-      use type Ricemath_Qmc.Hash.U64;
       Table : constant Fixtures.Table := Fixtures.Read ("integers.tsv");
       Mixes, Seeds : Natural := 0;
 

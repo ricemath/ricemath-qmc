@@ -123,7 +123,8 @@ is
          for I in 0 .. N - 1 loop
             Prod := One;
             for K in 1 .. Dim loop
-               U := H.Absolute (Points (Points'First + I * Dim + K - 1) - Half);
+               U :=
+                 H.Absolute (Points (Points'First + I * Dim + K - 1) - Half);
                Prod := Prod * ((F_Thirds - U * Quarter) - (U * U) * Quarter);
             end loop;
             S1 := S1 + Prod;
