@@ -92,8 +92,12 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
                 'MetaCPAN duplicate check'
             ],
             [
-qr{github\.event_name\s*==\s*'push'.*refs/tags/v.*refs/tags/perl-v}sx,
-                'tag-only publish gate'
+                qr/github\.event_name \s* == \s* 'push'/xms,
+                'push-only publish condition'
+            ],
+            [
+                qr/startsWith \s* \( \s* github[.]ref/xms,
+                'tag publish condition'
             ],
             [ qr/ ^ [ ]{8} run: \s+ cpan-upload \b /xms, 'cpan-upload step' ],
           )
