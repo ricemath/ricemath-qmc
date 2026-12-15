@@ -19,3 +19,4 @@ Go race tests, benchmark pass, cross-builds, and standalone module checks are gr
 - 2026-12-15T01:45:27Z launcher: no commit for 60 s; 1214 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 The gate has passed the final Perl syntax, critic, tidy, and workflow assertion checks; the Perl `prove` suite is running now.
 - 2026-12-15T01:46:58Z launcher: no commit for 60 s; 1305 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+The full repository gate completed with `GATE GREEN`; the CPAN source and unpacked tarball tests passed, and the patch is within the 150-line change budget.
