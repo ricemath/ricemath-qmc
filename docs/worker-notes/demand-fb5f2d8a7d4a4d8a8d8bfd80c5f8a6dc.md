@@ -30,3 +30,4 @@ The full gate has reached Perl tests. An independent optimized replay benchmark 
 Direct replay completed in 48 seconds with zero differences. Removed call caching so each representable registered R row invokes its UDF, as required; the final direct harness is running once more.
 - 2026-12-15T02:29:29Z launcher: no commit for 60 s; 1419 s elapsed. Files changed so far: docs/worker-notes/demand-fb5f2d8a7d4a4d8a8d8bfd80c5f8a6dc.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
 Final uncached replay passes in 35.9 seconds: 115786 total rows, 37070 registered calls checked, 26930 exact-range skips, 146 unregistered batch rows, zero differences. Full gate passed Perl and reached MATLAB/Octave tests.
+Final direct-replay code passes clang-tidy and cppcheck; Windows DLL and harness rebuild use the exact gate warning/analyzer flags. Full gate is still in MATLAB/Octave validation.
