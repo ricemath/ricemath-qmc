@@ -177,7 +177,6 @@ fn replay_all() -> Lines {
     // batch
     l.points("halton_points", halton_points_case, halton_points_case);
     l.points("hammersley_point", hammersley_case, hammersley_case);
-    replay_batches(&mut l);
     // discrepancy
     l.discrepancy(
         "l2_star_discrepancy_squared",
@@ -271,7 +270,9 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args_os()
         .nth(1)
         .ok_or("usage: validation_report <output path>")?;
-    let lines = replay_all().0;
+    let mut lines = replay_all();
+    replay_batches(&mut lines);
+    let lines = lines.0;
     assert_eq!(lines.len(), ENTRIES, "the number of report entries");
     std::fs::write(path, format!("[\n{}\n]\n", lines.join(",\n")))?;
     Ok(())

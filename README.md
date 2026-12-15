@@ -105,11 +105,17 @@ This table is the index of the public functions that the crate root re-exports.
 Each name links to its section below.
 All quantities are dimensionless. Indices, counts, bases, seeds and generator entries are integers.
 Float coordinates are in `[0, 1)`. A fixed-point integer represents its value divided by `2^64`.
-Functions that write a slice return `Result<(), Error>`. The table gives the content of the output.
+Point functions that write a slice return `Result<(), Error>`.
+Discrepancy batches return `Result<(), BatchError>` and write one `Result<T, Error>` per lane. The table gives the content of the output.
 Other functions that can fail return `Result<value, Error>`.
 
 | Function | Returns or writes (units) | Main inputs (units) | Note |
 |---|---|---|---|
+| [`batch_kernel`](#batch_kernel) | Kernel name | None | Returns `"scalar"`. |
+| [`l2_star_discrepancy_squared_batch`](#l2_star_discrepancy_squared_batch) | Per-lane squared discrepancy or error | Point-set slices and dimensions; output results | Equal slice lengths; no allocation. |
+| [`centered_discrepancy_squared_batch`](#centered_discrepancy_squared_batch) | Per-lane squared discrepancy or error | Point-set slices and dimensions; output results | Equal slice lengths; no allocation. |
+| [`wrap_around_discrepancy_squared_batch`](#wrap_around_discrepancy_squared_batch) | Per-lane squared discrepancy or error | Point-set slices and dimensions; output results | Equal slice lengths; no allocation. |
+| [`mixture_discrepancy_squared_batch`](#mixture_discrepancy_squared_batch) | Per-lane squared discrepancy or error | Point-set slices and dimensions; output results | Equal slice lengths; no allocation. |
 | [`radical_inverse_exact`](#radical_inverse_exact) | `(num, den)`, exact unitless fraction | `n`: index; `base`: integer radix | Reverses base digits; base at least 2. |
 | [`radical_inverse`](#radical_inverse) | Unitless radical inverse | `n`: index; `base`: integer radix | Exact fraction truncated to `f32` or `f64`. |
 | [`van_der_corput`](#van_der_corput) | Unitless base-2 radical inverse | `n`: index | Infallible; includes index zero. |
