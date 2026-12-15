@@ -43,7 +43,8 @@ function metaType(where, type) {
 
 /** The custom functions of one source text, in source order. */
 function parseSource(text) {
-  const re = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
+  const re =
+    /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
   const found = [];
   for (const m of text.matchAll(re)) {
     if (!m[1].includes("@customfunction")) continue;
@@ -114,7 +115,8 @@ function checkWellFormed(xml) {
     if (m[1] === "") stack.push(m[2]);
     else if (stack.pop() !== m[2]) fail(`manifest.xml: </${m[2]}> does not match`);
   }
-  if (stack.length > 0 || text.replace(tag, "").includes("<")) fail("manifest.xml: not well formed");
+  if (stack.length > 0 || text.replace(tag, "").includes("<"))
+    fail("manifest.xml: not well formed");
 }
 
 function checkManifest(excel) {
