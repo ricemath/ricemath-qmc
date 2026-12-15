@@ -18,3 +18,4 @@ The gate found one documentation-contract scan failure: batch_kernel needs the l
 The documentation scan now passes. SIMD clippy and all eight focused tests pass; gather changes reduced the fixture run to 17 seconds. The gate rerun is rebuilding workspace tests.
 Gate verification continues with two cargo jobs; waiting for completion before handoff.
 Gate verification continues with two cargo jobs; waiting for completion before handoff.
+Gate verification continues with two cargo jobs; waiting for completion before handoff.
