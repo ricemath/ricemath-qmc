@@ -215,3 +215,15 @@ fn given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent(
     batch_boundaries::<f64>();
     batch_boundaries::<f32>();
 }
+
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+#[test]
+fn given_avx2_when_selected_then_batch_kernel_reports_avx2() {
+    let forced = std::env::var_os("RICEMATH_QMC_FORCE_SCALAR").is_some();
+    let expected = if !forced && std::is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    assert_eq!(batch_kernel(), expected);
+}
