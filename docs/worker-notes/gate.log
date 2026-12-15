@@ -2924,3 +2924,7 @@ perl/t/22-pod.t source OK
 
 == Perl: tests under prove
     Finished `release` profile [optimized] target(s) in 0.10s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
