@@ -1,0 +1,31 @@
+# Batch calls use the scalar definitions and their existing generated references.
+name: discrepancy_batch
+module: batch
+status: implemented
+row: QMC-SIMD-1-BATCH-API-SCALAR-KERNELS
+functions: [batch_kernel, l2_star_discrepancy_squared_batch, centered_discrepancy_squared_batch, wrap_around_discrepancy_squared_batch, mixture_discrepancy_squared_batch]
+signatures: |
+  pub fn batch_kernel() -> &'static str
+  pub fn l2_star_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn centered_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn wrap_around_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn mixture_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+summary: "independent scalar discrepancy calls in batches of at most 64 lanes"
+fixture: discrepancy.tsv all
+formula: "out[i] = scalar(points[i], dims[i]); batch_kernel() = scalar"
+range_note: "All slice lengths equal points.len(); check dims then out before writes. Empty batches are valid. Each lane keeps the exact scalar bits or error. No allocation or changed arithmetic order."
+citations:
+  - source: "The scalar discrepancy definitions in this crate and PLAN.md Q9"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given generated scalar reference rows, when batches run, then the scalar bits and mpmath bounds hold for both types. tests/batch.rs: given_fixture_rows_when_batched_then_scalar_bits_and_routes_o_x_hold"
+    test: tests/batch.rs
+  - route: X
+    what: "Given the scalar fixture rows, when batches run, then scipy reference bounds hold for both types. tests/batch.rs: given_fixture_rows_when_batched_then_scalar_bits_and_routes_o_x_hold"
+    test: tests/batch.rs
+  - route: P
+    what: "Given counts 0, 1, 63, 64, 65, 200 and isolated bad lanes, when batched, then scalar results remain independent; wrong lengths preserve output; batch_kernel returns scalar. tests/batch.rs: given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent"
+    test: tests/batch.rs
+types: [f32, f64]

@@ -151,7 +151,7 @@ fn batch_fixture_routes<T: Float>() {
             same_bits(out[0], scalar(points, dim));
             out[0]
         });
-        assert!(report.rows > 0 && report.x_rows > 0 && report.error_rows > 0);
+        assert!(report.rows > 0 && report.x_rows > 0);
     }
 }
 

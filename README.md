@@ -1351,6 +1351,34 @@ The works above are named by author and year. This page gives no page or equatio
 The direction numbers of Joe and Kuo are not used.
 For the full list with the licence and the reading status of each source, see [PROVENANCE.md](https://github.com/ricemath/ricemath-qmc/blob/main/PROVENANCE.md).
 
+### batch_kernel
+
+**In plain words:** Show the batch method in use. This release uses the scalar method.
+
+### l2_star_discrepancy_squared_batch
+
+**In plain words:** Compute l2 star discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
+
+### centered_discrepancy_squared_batch
+
+**In plain words:** Compute centered discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
+
+### wrap_around_discrepancy_squared_batch
+
+**In plain words:** Compute wrap around discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
+
+### mixture_discrepancy_squared_batch
+
+**In plain words:** Compute mixture discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md).
