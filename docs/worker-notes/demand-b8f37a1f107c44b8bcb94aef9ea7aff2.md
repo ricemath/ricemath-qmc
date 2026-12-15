@@ -15,3 +15,4 @@ Python ctypes and wheel-installed pyo3 each replayed 115494 fixture rows with eq
 Separate pyo3 tests passed (13 passed, 1 skipped). The WebAssembly documentation example and Perl syntax, POD, lint, and formatting passed; Perl tests are running before MATLAB checks.
 Perl passed 631 repository tests and standalone-package checks. MATLAB generated files, style, lint, metrics, and C gateway lint passed; full Octave tests are running with the MEX build.
 Full Octave tests passed: MATLAB replay checked 115786 rows including 280 error cases, with zero differences (38.629 seconds). The gate is now in Excel and XLL checks; no source or test changes were needed.
+Excel type checks, lint, and Prettier passed. Excel Node tests are passing so far; waiting for their completion and XLL validation. Existing gate skips for absent add-in packaging files remain unchanged.
