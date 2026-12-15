@@ -32,3 +32,4 @@ The gate rerun is progressing through the cached workspace checks; I will confir
 - 2026-12-15T00:39:40Z launcher: no commit for 60 s; 1395 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 The corrected Perl file clears perlcritic and perltidy; the refreshed gate has passed Rust, no_std, docs, C, and is repeating the remaining Go and binding steps.
 Once it reaches Perl, I will confirm both the source tests and unpacked distribution check.
+- 2026-12-15T00:41:10Z launcher: no commit for 60 s; 1485 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
