@@ -406,13 +406,13 @@ function api(): ReturnType<typeof engine>["f64"] {
 }
 type IntegerColumn = (number | string)[][];
 /** Check a nonnegative whole number before passing it to wasm. */
-function integer(name: string, value: number, max = 1000): number {
+function int(name: string, value: number, max = 1000): number {
   return checkInteger(name, value, 0, max);
 }
 /** Convert a fixed-point numerator to a unit coordinate.
  * @customfunction UNIT_FROM_U64
  * @param x Fixed-point numerator in 2^-64 units, 0 to 2^64 - 1; digit text above 2^53.
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns The coordinate in [0, 1) (unitless).
  */
 export function UNIT_FROM_U64(x: U64In): number {
   return call(() => api().unitFromU64(u64("x", x)));
@@ -423,45 +423,45 @@ export function UNIT_FROM_U64(x: U64In): number {
  * @returns The prime base from 2 to 7919 (unitless).
  */
 export function NTH_PRIME(j: number): number {
-  return call(() => api().nthPrime(integer("j", j, 999)));
+  return call(() => api().nthPrime(int("j", j, 999)));
 }
-/** Compute one point.
+/** Halton point in prime bases.
  * @customfunction HALTON_POINT
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param out Dimension from 1 to 1000 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function HALTON_POINT(n: U64In, out: number): number[][] {
-  return column(call(() => api().haltonPoint(u64("n", n), integer("out", out))));
+  return column(call(() => api().haltonPoint(u64("n", n), int("out", out))));
 }
-/** Compute one point.
+/** Sobol point with this crate's own direction numbers.
  * @customfunction SOBOL_POINT
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param out Dimension from 1 to 1000 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function SOBOL_POINT(n: U64In, out: number): number[][] {
-  return column(call(() => api().sobolPoint(u64("n", n), integer("out", out))));
+  return column(call(() => api().sobolPoint(u64("n", n), int("out", out))));
 }
-/** Compute one point.
+/** Sobol point with this crate's own direction numbers.
  * @customfunction SOBOL_POINT_U64
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param out Dimension from 1 to 1000 (count).
  * @returns A column of fixed-point numerators in 2^-64 units; digit text above 2^53.
  */
 export function SOBOL_POINT_U64(n: U64In, out: number): IntegerColumn {
-  return column(call(() => api().sobolPointU64(u64("n", n), integer("out", out))).map(out64));
+  return column(call(() => api().sobolPointU64(u64("n", n), int("out", out))).map(out64));
 }
 /** Digit-permuted radical inverse.
  * @customfunction SCRAMBLED_RADICAL_INVERSE
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param base One of the first 1000 primes, 2 through 7919 (unitless).
  * @param seed Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns The coordinate in [0, 1) (unitless).
  */
 export function SCRAMBLED_RADICAL_INVERSE(n: U64In, base: number, seed: U64In): number {
   return call(() =>
-    api().scrambledRadicalInverse(u64("n", n), integer("base", base, 7919), u64("seed", seed)),
+    api().scrambledRadicalInverse(u64("n", n), int("base", base, 7919), u64("seed", seed)),
   );
 }
 /** Digit-permuted radical inverse.
@@ -469,74 +469,72 @@ export function SCRAMBLED_RADICAL_INVERSE(n: U64In, base: number, seed: U64In): 
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param base One of the first 54 primes, 2 through 251 (unitless).
  * @param seed Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns The coordinate in [0, 1) (unitless).
  */
 export function PERMUTED_RADICAL_INVERSE(n: U64In, base: number, seed: U64In): number {
   return call(() =>
-    api().permutedRadicalInverse(u64("n", n), integer("base", base, 251), u64("seed", seed)),
+    api().permutedRadicalInverse(u64("n", n), int("base", base, 251), u64("seed", seed)),
   );
 }
-/** Compute one transformed point.
+/** Halton point with affine digit scrambling.
  * @customfunction SCRAMBLED_HALTON_POINT
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param seed Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param out Dimension from 1 to 1000 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function SCRAMBLED_HALTON_POINT(n: U64In, seed: U64In, out: number): number[][] {
   return column(
-    call(() => api().scrambledHaltonPoint(u64("n", n), u64("seed", seed), integer("out", out))),
+    call(() => api().scrambledHaltonPoint(u64("n", n), u64("seed", seed), int("out", out))),
   );
 }
-/** Compute one transformed point.
+/** Halton point with Fisher-Yates digit permutations.
  * @customfunction PERMUTED_HALTON_POINT
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param seed Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param out Dimension from 1 to 54 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function PERMUTED_HALTON_POINT(n: U64In, seed: U64In, out: number): number[][] {
   return column(
-    call(() => api().permutedHaltonPoint(u64("n", n), u64("seed", seed), integer("out", out, 54))),
+    call(() => api().permutedHaltonPoint(u64("n", n), u64("seed", seed), int("out", out, 54))),
   );
 }
-/** Compute one transformed point.
+/** Halton point at index n times leap.
  * @customfunction LEAPED_HALTON_POINT
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param leap Integer stride from 1 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param out Dimension from 1 to 1000 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function LEAPED_HALTON_POINT(n: U64In, leap: U64In, out: number): number[][] {
   return column(
-    call(() => api().leapedHaltonPoint(u64("n", n), u64("leap", leap), integer("out", out))),
+    call(() => api().leapedHaltonPoint(u64("n", n), u64("leap", leap), int("out", out))),
   );
 }
-/** Compute one transformed point.
+/** Sobol point with nested uniform scrambling.
  * @customfunction OWEN_SOBOL_POINT
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param seed Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param out Dimension from 1 to 1000 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function OWEN_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(
-    call(() => api().owenSobolPoint(u64("n", n), u64("seed", seed), integer("out", out))),
-  );
+  return column(call(() => api().owenSobolPoint(u64("n", n), u64("seed", seed), int("out", out))));
 }
-/** Compute one transformed point.
+/** Sobol point with a digital shift.
  * @customfunction DIGITAL_SHIFT_SOBOL_POINT
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param seed Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param out Dimension from 1 to 1000 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function DIGITAL_SHIFT_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] {
   return column(
-    call(() => api().digitalShiftSobolPoint(u64("n", n), u64("seed", seed), integer("out", out))),
+    call(() => api().digitalShiftSobolPoint(u64("n", n), u64("seed", seed), int("out", out))),
   );
 }
-/** Compute one transformed point.
+/** Fixed-point Sobol point with matrix scrambling and a digital shift.
  * @customfunction LMS_SOBOL_POINT_U64
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param seed Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
@@ -545,22 +543,18 @@ export function DIGITAL_SHIFT_SOBOL_POINT(n: U64In, seed: U64In, out: number): n
  */
 export function LMS_SOBOL_POINT_U64(n: U64In, seed: U64In, out: number): IntegerColumn {
   return column(
-    call(() => api().lmsSobolPointU64(u64("n", n), u64("seed", seed), integer("out", out))).map(
-      out64,
-    ),
+    call(() => api().lmsSobolPointU64(u64("n", n), u64("seed", seed), int("out", out))).map(out64),
   );
 }
-/** Compute one transformed point.
+/** Sobol point with matrix scrambling and a digital shift.
  * @customfunction LMS_SOBOL_POINT
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param seed Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param out Dimension from 1 to 1000 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function LMS_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(
-    call(() => api().lmsSobolPoint(u64("n", n), u64("seed", seed), integer("out", out))),
-  );
+  return column(call(() => api().lmsSobolPoint(u64("n", n), u64("seed", seed), int("out", out))));
 }
 /** Interlace Sobol coordinates; out times alpha must be at most 1000.
  * @customfunction INTERLACED_SOBOL_POINT_U64
@@ -572,7 +566,7 @@ export function LMS_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] 
 export function INTERLACED_SOBOL_POINT_U64(n: U64In, alpha: number, out: number): IntegerColumn {
   return column(
     call(() =>
-      api().interlacedSobolPointU64(u64("n", n), integer("alpha", alpha, 4), integer("out", out)),
+      api().interlacedSobolPointU64(u64("n", n), int("alpha", alpha, 4), int("out", out)),
     ).map(out64),
   );
 }
@@ -581,13 +575,11 @@ export function INTERLACED_SOBOL_POINT_U64(n: U64In, alpha: number, out: number)
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param alpha Interlacing factor from 1 to 4 (unitless).
  * @param out Dimension from 1 to 1000 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function INTERLACED_SOBOL_POINT(n: U64In, alpha: number, out: number): number[][] {
   return column(
-    call(() =>
-      api().interlacedSobolPoint(u64("n", n), integer("alpha", alpha, 4), integer("out", out)),
-    ),
+    call(() => api().interlacedSobolPoint(u64("n", n), int("alpha", alpha, 4), int("out", out))),
   );
 }
 /** Compute with a fresh Sobol table of the supplied dimension.
@@ -600,7 +592,7 @@ export function INTERLACED_SOBOL_POINT(n: U64In, alpha: number, out: number): nu
 export function SOBOL_POINT_U64_WITH(table: number, n: U64In, out: number): IntegerColumn {
   return column(
     call(() =>
-      api().sobolPointU64With(integer("table", table, 64), u64("n", n), integer("out", out, 64)),
+      api().sobolPointU64With(int("table", table, 64), u64("n", n), int("out", out, 64)),
     ).map(out64),
   );
 }
@@ -609,13 +601,11 @@ export function SOBOL_POINT_U64_WITH(table: number, n: U64In, out: number): Inte
  * @param table Table dimension from 1 to 64 (count).
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param out Output dimension from 1 through table (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function SOBOL_POINT_WITH(table: number, n: U64In, out: number): number[][] {
   return column(
-    call(() =>
-      api().sobolPointWith(integer("table", table, 64), u64("n", n), integer("out", out, 64)),
-    ),
+    call(() => api().sobolPointWith(int("table", table, 64), u64("n", n), int("out", out, 64))),
   );
 }
 /** Compute with a fresh Sobol table of the supplied dimension.
@@ -624,7 +614,7 @@ export function SOBOL_POINT_WITH(table: number, n: U64In, out: number): number[]
  * @param start Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param count Output length or point count, a whole number from 0 to 16777216 (count).
  * @param out Output length or point count, a whole number from 0 to 16777216 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function SOBOL_POINTS_WITH(
   table: number,
@@ -635,10 +625,10 @@ export function SOBOL_POINTS_WITH(
   return column(
     call(() =>
       api().sobolPointsWith(
-        integer("table", table, 64),
+        int("table", table, 64),
         u64("start", start),
-        integer("count", count, 16777216),
-        integer("out", out, 16777216),
+        int("count", count, 16777216),
+        int("out", out, 16777216),
       ),
     ),
   );
@@ -648,11 +638,11 @@ export function SOBOL_POINTS_WITH(
  * @param i Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param n_points Set size from 1 to 2^64 - 1; digit text above 2^53 (count).
  * @param out Dimension from 1 to 1000 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function HAMMERSLEY_POINT(i: U64In, n_points: U64In, out: number): number[][] {
   return column(
-    call(() => api().hammersleyPoint(u64("i", i), u64("n_points", n_points), integer("out", out))),
+    call(() => api().hammersleyPoint(u64("i", i), u64("n_points", n_points), int("out", out))),
   );
 }
 /** Consecutive Halton points; out is divisible by dim and the last index fits u64.
@@ -660,12 +650,10 @@ export function HAMMERSLEY_POINT(i: U64In, n_points: U64In, out: number): number
  * @param start Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param dim Dimension from 1 to 1000 (count).
  * @param out Output length or point count, a whole number from 0 to 16777216 (count).
- * @returns Coordinates in [0, 1), as a column for lists (unitless).
+ * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function HALTON_POINTS(start: U64In, dim: number, out: number): number[][] {
   return column(
-    call(() =>
-      api().haltonPoints(u64("start", start), integer("dim", dim), integer("out", out, 16777216)),
-    ),
+    call(() => api().haltonPoints(u64("start", start), int("dim", dim), int("out", out, 16777216))),
   );
 }
