@@ -1,4 +1,7 @@
 /target
+# build output of the Ada build and of the Python library copy
+/ada/obj/
+/python/pyrmathqmc/_lib/*.so
 target/
 **/*.rs.bk
 /.venv

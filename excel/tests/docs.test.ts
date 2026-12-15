@@ -56,18 +56,67 @@ await test("the document names every id of functions.json", async (): Promise<vo
   }
 });
 
-await test("the document has the sections, the owner steps and no TODO", (): void => {
+await test("the document has the user-page structure and no internal terms", (): void => {
+  assert.ok(doc.startsWith("# "));
+  assert.ok(doc.includes("\n**Languages:**"));
+  let last = -1;
   for (const heading of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
-    assert.ok(doc.includes(`\n## ${heading}\n`), `missing section: ${heading}`);
+    const at = doc.indexOf(`\n## ${heading}\n`);
+    assert.ok(at > last, `missing or misplaced section: ${heading}`);
+    last = at;
   }
-  assert.ok(doc.includes("These steps are owner steps"));
-  assert.ok(!doc.includes("TODO"));
+  assert.ok(doc.includes("https://justanyone.com"));
+  assert.ok(doc.trimEnd().endsWith("<!-- user-page -->"));
+  for (const banned of [
+    "## Status",
+    "## Why this route",
+    "## Lint and tests",
+    "PLAN.md",
+    "dev-0",
+    "mutants",
+    "fixture",
+    "route O",
+    "route X",
+    "names no overlap",
+    "TODO",
+  ]) {
+    assert.ok(!doc.includes(banned), `banned term: ${banned}`);
+  }
+});
+
+await test("every function has its own section with the 7 fields", async (): Promise<void> => {
+  const text = await readFile(new URL("excel/generated/functions.json", root), "utf8");
+  const manifest = JSON.parse(text) as { functions: { id: string }[] };
+  const parts = doc.split("\n### `");
+  parts.shift();
+  for (const { id } of manifest.functions) {
+    const section = parts.find((p) => p.startsWith(`${id}\``));
+    assert.ok(section !== undefined, `no ### section for ${id}`);
+    const body = section.split("\n## ")[0] ?? section;
+    for (const field of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
+      assert.ok(body.includes(`**${field}:**`), `${id} lacks **${field}:**`);
+    }
+    assert.ok(
+      body.includes("| Name | Type | Unit | Meaning | Limits |"),
+      `${id} lacks the inputs table`,
+    );
+  }
 });

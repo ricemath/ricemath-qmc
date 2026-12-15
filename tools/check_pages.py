@@ -110,9 +110,12 @@ def check_page(name, text, funcs, ref):
     if base == "matlab.md":
         wanted = LANGUAGES.replace(f"[MATLAB and Octave (under construction)]({UC}matlab)",
                                    f"[MATLAB and Octave]({BASE}docs/matlab.md)")
+    if base == "excel.md":
+        wanted = LANGUAGES.replace(f"[Excel (under construction)]({UC}excel)",
+                                   f"[Excel]({BASE}docs/excel.md)")
     if wanted not in text.split("\n"):
         errs.append("the Languages line is missing or changed")
-    if base == "matlab.md":
+    if base in ("matlab.md", "excel.md"):
         errs += field_faults(text)
     if FOOTER not in text:
         errs.append("the footer text is missing or changed")
