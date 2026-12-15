@@ -6,63 +6,60 @@ function test_replay()
     fid = fopen(path, 'r');
     assert(fid >= 0, 'Cannot open RICEMATH_QMC_RESULTS');
     close_file = onCleanup(@() fclose(fid));
-    ending = -1;
-    cache = cell(2, 45);
+    rows = textscan(fid, '%s%s%s%s%s%s%s%s', 'Delimiter', '\t', 'Whitespace', '');
+    ending = regexp(rows{1}{end}, '^END ([0-9]+)$', 'tokens', 'once');
+    assert(~isempty(ending), 'Missing END');
+    count = str2double(ending{1});
+    assert(count > 0 && numel(rows{1}) == count + 1, 'Row count differs from END');
+    assert(all(strcmp(rows{1}(1:count), 'R')), 'Invalid replay marker');
     names = regexp(fileread('wasm/src/lib.rs'), 'c"([a-z0-9_]+)";', 'tokens');
     names = cellfun(@(x) x{1}, names, 'UniformOutput', false);
-    seen = false(size(names));
-    count = 0;
-    differences = 0;
-    errors = 0;
-    while true
-        text = fgetl(fid);
-        if ~ischar(text)
-            break
-        end
-        assert(ending == -1, 'Data after END');
-        if strncmp(text, 'END ', 4)
-            assert(~isempty(regexp(text, '^END [0-9]+$', 'once')), 'Invalid END');
-            ending = str2double(text(5:end));
-            continue
-        end
-        tabs = [0, strfind(text, char(9)), numel(text) + 1];
-        assert(numel(tabs) == 9, 'Invalid replay row');
-        row = cell(1, 8);
-        for column = 1:8
-            row{column} = text(tabs(column) + 1:tabs(column + 1) - 1);
-        end
-        assert(strcmp(row{1}, 'R'), 'Invalid replay marker');
-        id = str2double(row{3});
-        assert(id >= 0 && id < numel(names) && fix(id) == id);
-        seen(id + 1) = true;
-        count = count + 1;
-        try
-            precision = 1 + strcmp(row{2}, 'f32');
-            prior = cache{precision, id + 1};
-            if isempty(prior) || ~strcmp(row{5}, prior{1})
-                [actual, status, field] = invoke(id, row, names{id + 1});
-                prior = {row{5}, actual, status, field};
-                cache{precision, id + 1} = prior;
-            end
-            actual = prior{2};
-            status = prior{3};
-            field = prior{4};
-            errors = errors + (status ~= 0);
-            assert(status == str2double(row{7}) && strcmp(field, row{8}));
-            assert(strcmp(actual, row{6}));
-        catch caught
-            differences = differences + 1;
-            if differences <= 10
-                fprintf('line %d %s (%s): %s\n', count, names{id + 1}, row{4}, caught.message);
-            end
+    ids = str2double(rows{3}(1:count));
+    statuses = str2double(rows{7}(1:count));
+    assert(all(ids >= 0 & ids < numel(names) & fix(ids) == ids));
+    assert(all(ismember(rows{2}(1:count), {'f32', 'f64'})), 'Invalid precision');
+    bad = false(count, 1);
+    for id = 0:numel(names) - 1
+        selected = find(ids == id);
+        assert(~isempty(selected), 'Function without a replay line');
+        for precision = {'f32', 'f64'}
+            indices = selected(strcmp(rows{2}(selected), precision{1}));
+            bad(indices) = replay_function(id, names{id + 1}, rows, statuses, indices);
         end
     end
-    fprintf('MATLAB replay: %d rows, %d errors, %d differences\n', count, errors, differences);
-    assert(count > 0 && count == ending, 'Row count differs from END');
-    assert(all(seen), 'Function without a replay line');
+    differences = find(bad);
+    for k = 1:min(10, numel(differences))
+        line = differences(k);
+        fprintf('line %d %s (%s): replay difference\n', ...
+                line, names{ids(line) + 1}, rows{4}{line});
+    end
+    fprintf('MATLAB replay: %d rows, %d errors, %d differences\n', ...
+            count, sum(statuses ~= 0), numel(differences));
     bound = ricemath_qmc_mex('functions');
     assert(isequal(sort(bound), sort([names(:); {'version'; 'sobol_table_init'}])));
-    assert(differences == 0, 'Fixture replay differences');
+    assert(isempty(differences), 'Fixture replay differences');
+end
+
+function bad = replay_function(id, name, rows, statuses, indices)
+    % Equal wire calls share one public-wrapper invocation; every row is compared.
+    [inputs, first, group] = unique(rows{5}(indices));
+    actual = cell(numel(inputs), 1);
+    fields = cell(numel(inputs), 1);
+    codes = zeros(numel(inputs), 1);
+    for k = 1:numel(inputs)
+        line = indices(first(k));
+        row = cellfun(@(c) c{line}, rows, 'UniformOutput', false);
+        try
+            [actual{k}, codes(k), fields{k}] = invoke(id, row, name);
+        catch caught
+            actual{k} = '';
+            fields{k} = '';
+            codes(k) = -1;
+            fprintf('line %d %s: %s\n', line, name, caught.message);
+        end
+    end
+    bad = statuses(indices) ~= codes(group) | ...
+          ~strcmp(rows{6}(indices), actual(group)) | ~strcmp(rows{8}(indices), fields(group));
 end
 
 function [actual, status, field] = invoke(id, row, name)
