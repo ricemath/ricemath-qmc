@@ -16,3 +16,5 @@ Fresh-reference replay passes; its inventory tests exposed stale report counts (
 Full gate passed spec/page/docs checks, Clippy, and Rust/C/JavaScript/Python/shell lint. Workspace tests are running; final verification is the remaining work.
 Workspace verification is still in the optimized test build. The focused fixture test passed in 7.63 seconds; no new failures have appeared since the documentation inventory fixes.
 - 2026-12-15T04:31:15Z launcher: no commit for 61 s; 491 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/c-api.md, docs/pages/functions.md, docs/perl.md, docs/sverif/report.md, docs/validation-report.json, docs/worker-notes/demand-a4ba5f5a0eaa40518e485e5d5bbd48aa.md, examples/validation_report.rs, go/README.md, python/README.md, spec/discrepancy_batch.yaml.
+Workspace build completed in 2m16s. Core unit tests passed and the gate is executing integration tests, including the expanded batch replay. No source changes are pending.
+All 46 sverif tests pass after the inventory updates. The gate's batch suite also passes (8.11 seconds); remaining checks cover existing functions and language bindings.
