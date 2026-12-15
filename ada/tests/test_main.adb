@@ -73,20 +73,25 @@ procedure Test_Main is
 
    procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Names : constant array (1 .. 7) of access constant String :=
-        [new String'("cases.tsv"), new String'("discrepancy.tsv"),
-         new String'("discrepancy_f32.tsv"), new String'("integers.tsv"),
-         new String'("points.tsv"), new String'("points_f32.tsv"),
-         new String'("sets.tsv")];
+      function Name_Of (Index : Positive) return String
+      is (case Index is
+            when 1 => "cases.tsv",
+            when 2 => "discrepancy.tsv",
+            when 3 => "discrepancy_f32.tsv",
+            when 4 => "integers.tsv",
+            when 5 => "points.tsv",
+            when 6 => "points_f32.tsv",
+            when others => "sets.tsv");
    begin
       --  The header of each file states the row count that the Go reader gives.
-      for Name of Names loop
+      for Index in 1 .. 7 loop
          declare
-            Table : constant Fixtures.Table := Fixtures.Read (Name.all);
+            Name  : constant String := Name_Of (Index);
+            Table : constant Fixtures.Table := Fixtures.Read (Name);
          begin
-            Assert (Table.Header_Rows > 0, Name.all & ": no row count in header");
+            Assert (Table.Header_Rows > 0, Name & ": no row count in header");
             Assert (Natural (Table.Rows.Length) = Table.Header_Rows,
-                    Name.all & ": row count differs from header");
+                    Name & ": row count differs from header");
          end;
       end loop;
    end Test_Row_Counts;
