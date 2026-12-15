@@ -19,7 +19,9 @@ function test_replay()
     assert(all(ids >= 0 & ids < numel(names) & fix(ids) == ids));
     assert(all(ismember(rows{2}(1:count), {'f32', 'f64'})), 'Invalid precision');
     bad = false(count, 1);
+    started = tic;
     for id = 0:numel(names) - 1
+        fprintf('replay %s %.2fs\n', names{id + 1}, toc(started));
         selected = find(ids == id);
         assert(~isempty(selected), 'Function without a replay line');
         for precision = {'f32', 'f64'}
