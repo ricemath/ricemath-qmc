@@ -56,7 +56,7 @@ typedef struct { char *args; XLOPER12 result; XLOPER12 cells[1001]; int unavaila
 static const XLOPER12 *cached_call(HMODULE dll, unsigned id, char *encoded, uint64_t *args, int *unavailable) {
     static ReplayCache cache[45]; ReplayCache *c = &cache[id];
     if (c->args == NULL || strcmp(c->args, encoded) != 0) {
-        size_t an = words(encoded, args, 500000); XLOPER12 *actual = replay_call(dll, id, args, an, unavailable);
+        size_t an = words(encoded, args, 500000); const XLOPER12 *actual = replay_call(dll, id, args, an, unavailable);
         free(c->args); c->args = malloc(strlen(encoded) + 1); if (c->args == NULL) { return NULL; }
         memcpy(c->args, encoded, strlen(encoded) + 1); c->unavailable = *unavailable; if (actual == NULL) { return NULL; } c->result = *actual;
         if (actual->xltype == xltypeMulti) { memcpy(c->cells, actual->val.array.lparray, (size_t)actual->val.array.columns * sizeof(XLOPER12)); c->result.val.array.lparray = c->cells; }

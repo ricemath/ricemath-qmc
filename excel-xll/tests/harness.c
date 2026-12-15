@@ -179,6 +179,15 @@ static int replay_equal(unsigned id, const XLOPER12 *actual, const uint64_t *exp
     } return 1;
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): the gate compiles the replay as part of this harness unit.
+static void test_batch_capacity(HMODULE dll) {
+    union { FARPROC address; Call_bbbb call; } fn = {.address = GetProcAddress(dll, "xll_sobol_points_with")};
+    check(fn.address != NULL, "sobol_points_with export"); if (fn.address == NULL) { return; }
+    rm_qmc_sobol_table table; double expected[1024];
+    check(rm_qmc_sobol_table_init(1, &table, NULL) == 0 && rm_qmc_sobol_points_with(&table, 0, 1024, expected, 1024, NULL) == 0, "batch C reference");
+    const XLOPER12 *actual = fn.call(1, 0, 1024, 1024);
+    check(actual->xltype == xltypeMulti && actual->val.array.rows == 1 && actual->val.array.columns == 1024, "batch spill above 1000");
+    if (actual->xltype == xltypeMulti && actual->val.array.columns == 1024) { for (size_t i = 0; i < 1024; ++i) { check(bits(actual->val.array.lparray[i].val.num) == bits(expected[i]), "batch bits"); } }
+}
 int main(int argc, char **argv) {
     _Static_assert(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149, "Excel function numbers");
     WCHAR path[1024];
@@ -191,7 +200,7 @@ int main(int argc, char **argv) {
     if (open.address != NULL && close.address != NULL) {
         check(open.call() == 1, "xlAutoOpen");
         for (size_t i = 0; i < 43; ++i) { check(registered[i] == 1, "registered once"); }
-        exercise(dll); replay(dll, argc > 2 ? argv[2] : "missing-results"); check(freed > 1, "Excel allocations released"); check(close.call() == 1 && unregistered == 43, "xlAutoClose unregisters all rows");
+        exercise(dll); test_batch_capacity(dll); replay(dll, argc > 2 ? argv[2] : "missing-results"); check(freed > 1, "Excel allocations released"); check(close.call() == 1 && unregistered == 43, "xlAutoClose unregisters all rows");
         reject_registration = 1; check(open.call() == 0, "registration failure");
     }
     check(FreeLibrary(dll) != 0, "FreeLibrary");
