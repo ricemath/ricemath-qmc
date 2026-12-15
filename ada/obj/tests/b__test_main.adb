@@ -60,9 +60,15 @@ package body ada_main is
    E251 : Short_Integer; pragma Import (Ada, E251, "ricemath_qmc__generic_float_helpers_E");
    E249 : Short_Integer; pragma Import (Ada, E249, "ricemath_qmc__generic_discrepancy_E");
    E226 : Short_Integer; pragma Import (Ada, E226, "discrepancy_tests_E");
-   E255 : Short_Integer; pragma Import (Ada, E255, "ricemath_qmc__generic_discrepancy_periodic_E");
-   E257 : Short_Integer; pragma Import (Ada, E257, "ricemath_qmc__hash_E");
-   E253 : Short_Integer; pragma Import (Ada, E253, "periodic_tests_E");
+   E259 : Short_Integer; pragma Import (Ada, E259, "ricemath_qmc__generic_discrepancy_periodic_E");
+   E255 : Short_Integer; pragma Import (Ada, E255, "ricemath_qmc__generic_lattice_E");
+   E253 : Short_Integer; pragma Import (Ada, E253, "lattice_tests_E");
+   E267 : Short_Integer; pragma Import (Ada, E267, "ricemath_qmc__generic_radical_E");
+   E265 : Short_Integer; pragma Import (Ada, E265, "ricemath_qmc__generic_halton_E");
+   E261 : Short_Integer; pragma Import (Ada, E261, "ricemath_qmc__hash_E");
+   E257 : Short_Integer; pragma Import (Ada, E257, "periodic_tests_E");
+   E269 : Short_Integer; pragma Import (Ada, E269, "ricemath_qmc__generic_owen_E");
+   E263 : Short_Integer; pragma Import (Ada, E263, "radical_tests_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -381,9 +387,16 @@ package body ada_main is
       E251 := E251 + 1;
       E249 := E249 + 1;
       E226 := E226 + 1;
+      E259 := E259 + 1;
       E255 := E255 + 1;
-      E257 := E257 + 1;
       E253 := E253 + 1;
+      E267 := E267 + 1;
+      E265 := E265 + 1;
+      E261 := E261 + 1;
+      E257 := E257 + 1;
+      E269 := E269 + 1;
+      Radical_Tests'Elab_Body;
+      E263 := E263 + 1;
    end adainit;
 
    procedure Ada_Main_Program;
@@ -421,19 +434,25 @@ package body ada_main is
    end;
 
 --  BEGIN Object file/option list
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/tests/fixtures.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/lib/ricemath_qmc.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/lib/ricemath_qmc-generic_float_helpers.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/lib/ricemath_qmc-generic_discrepancy.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/tests/discrepancy_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/lib/ricemath_qmc-generic_discrepancy_periodic.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/lib/ricemath_qmc-hash.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/tests/periodic_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/tests/test_main.o
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/tests/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/tests/
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/tests/fixtures.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/lib/ricemath_qmc.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/lib/ricemath_qmc-generic_float_helpers.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/lib/ricemath_qmc-generic_discrepancy.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/tests/discrepancy_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/lib/ricemath_qmc-generic_discrepancy_periodic.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/lib/ricemath_qmc-generic_lattice.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/tests/lattice_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/lib/ricemath_qmc-generic_radical.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/lib/ricemath_qmc-generic_halton.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/lib/ricemath_qmc-hash.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/tests/periodic_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/lib/ricemath_qmc-generic_owen.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/tests/radical_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/tests/test_main.o
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/tests/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/tests/
    --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-132435-9c10a401b0db4aa9a4e4166f97a1ad9c/demand-1066a7fc21d74a8296cda531ceea083b-20261215-082557/work/ada/obj/lib/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-133497-49d11f1fce7e40e78563e0310a604302/demand-86af45b111ed489389da386b3bb96edf-20261215-094939/work/ada/obj/lib/
    --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
    --   -shared
    --   -lgnat-14

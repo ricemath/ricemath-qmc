@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#4bce1ca0#;
+   u00001 : constant Version_32 := 16#d5ad1a54#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -542,18 +542,42 @@ package ada_main is
    pragma Export (C, u00250, "ricemath_qmc__generic_float_helpersB");
    u00251 : constant Version_32 := 16#f8702086#;
    pragma Export (C, u00251, "ricemath_qmc__generic_float_helpersS");
-   u00252 : constant Version_32 := 16#f234595f#;
-   pragma Export (C, u00252, "periodic_testsB");
-   u00253 : constant Version_32 := 16#a71f1ee9#;
-   pragma Export (C, u00253, "periodic_testsS");
-   u00254 : constant Version_32 := 16#8ef212c9#;
-   pragma Export (C, u00254, "ricemath_qmc__generic_discrepancy_periodicB");
-   u00255 : constant Version_32 := 16#2a15fc16#;
-   pragma Export (C, u00255, "ricemath_qmc__generic_discrepancy_periodicS");
-   u00256 : constant Version_32 := 16#cbc00b2e#;
-   pragma Export (C, u00256, "ricemath_qmc__hashB");
-   u00257 : constant Version_32 := 16#c989da3d#;
-   pragma Export (C, u00257, "ricemath_qmc__hashS");
+   u00252 : constant Version_32 := 16#34f64b2d#;
+   pragma Export (C, u00252, "lattice_testsB");
+   u00253 : constant Version_32 := 16#e334a4c6#;
+   pragma Export (C, u00253, "lattice_testsS");
+   u00254 : constant Version_32 := 16#170668c1#;
+   pragma Export (C, u00254, "ricemath_qmc__generic_latticeB");
+   u00255 : constant Version_32 := 16#59be8ee8#;
+   pragma Export (C, u00255, "ricemath_qmc__generic_latticeS");
+   u00256 : constant Version_32 := 16#f234595f#;
+   pragma Export (C, u00256, "periodic_testsB");
+   u00257 : constant Version_32 := 16#a71f1ee9#;
+   pragma Export (C, u00257, "periodic_testsS");
+   u00258 : constant Version_32 := 16#8ef212c9#;
+   pragma Export (C, u00258, "ricemath_qmc__generic_discrepancy_periodicB");
+   u00259 : constant Version_32 := 16#2a15fc16#;
+   pragma Export (C, u00259, "ricemath_qmc__generic_discrepancy_periodicS");
+   u00260 : constant Version_32 := 16#cbc00b2e#;
+   pragma Export (C, u00260, "ricemath_qmc__hashB");
+   u00261 : constant Version_32 := 16#c989da3d#;
+   pragma Export (C, u00261, "ricemath_qmc__hashS");
+   u00262 : constant Version_32 := 16#6bfac1ba#;
+   pragma Export (C, u00262, "radical_testsB");
+   u00263 : constant Version_32 := 16#28234872#;
+   pragma Export (C, u00263, "radical_testsS");
+   u00264 : constant Version_32 := 16#72df8fa1#;
+   pragma Export (C, u00264, "ricemath_qmc__generic_haltonB");
+   u00265 : constant Version_32 := 16#8bfb39d2#;
+   pragma Export (C, u00265, "ricemath_qmc__generic_haltonS");
+   u00266 : constant Version_32 := 16#9c3b1cc6#;
+   pragma Export (C, u00266, "ricemath_qmc__generic_radicalB");
+   u00267 : constant Version_32 := 16#7792b59c#;
+   pragma Export (C, u00267, "ricemath_qmc__generic_radicalS");
+   u00268 : constant Version_32 := 16#8f280a80#;
+   pragma Export (C, u00268, "ricemath_qmc__generic_owenB");
+   u00269 : constant Version_32 := 16#64dc976e#;
+   pragma Export (C, u00269, "ricemath_qmc__generic_owenS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -808,10 +832,22 @@ package ada_main is
    --  discrepancy_tests%b
    --  ricemath_qmc.generic_discrepancy_periodic%s
    --  ricemath_qmc.generic_discrepancy_periodic%b
+   --  ricemath_qmc.generic_lattice%s
+   --  ricemath_qmc.generic_lattice%b
+   --  lattice_tests%s
+   --  lattice_tests%b
+   --  ricemath_qmc.generic_radical%s
+   --  ricemath_qmc.generic_radical%b
+   --  ricemath_qmc.generic_halton%s
+   --  ricemath_qmc.generic_halton%b
    --  ricemath_qmc.hash%s
    --  ricemath_qmc.hash%b
    --  periodic_tests%s
    --  periodic_tests%b
+   --  ricemath_qmc.generic_owen%s
+   --  ricemath_qmc.generic_owen%b
+   --  radical_tests%s
+   --  radical_tests%b
    --  test_main%b
    --  END ELABORATION ORDER
 

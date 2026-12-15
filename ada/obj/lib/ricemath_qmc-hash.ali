@@ -42,9 +42,9 @@ D ada.ads		20250523110204 76789da1 ada%s
 D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_qmc.ads	20261215142834 4582c550 ricemath_qmc%s
-D ricemath_qmc-hash.ads	20261215142834 1d1ae6ac ricemath_qmc.hash%s
-D ricemath_qmc-hash.adb	20261215142834 d6daed82 ricemath_qmc.hash%b
+D ricemath_qmc.ads	20261215160959 4582c550 ricemath_qmc%s
+D ricemath_qmc-hash.ads	20261215160959 1d1ae6ac ricemath_qmc.hash%s
+D ricemath_qmc-hash.adb	20261215160959 d6daed82 ricemath_qmc.hash%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s

@@ -107,8 +107,8 @@ D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-textio.ads		20250523110204 34ef47de ada.text_io%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
-D fixtures.ads		20261215142558 6278079a fixtures%s
-D fixtures.adb		20261215142558 cecef5f0 fixtures%b
+D fixtures.ads		20261215154939 6278079a fixtures%s
+D fixtures.adb		20261215154939 cecef5f0 fixtures%b
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
