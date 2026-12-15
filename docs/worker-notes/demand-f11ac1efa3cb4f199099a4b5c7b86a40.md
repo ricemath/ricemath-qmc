@@ -17,3 +17,5 @@ The gate has moved to the no_std and language binding checks, then it will reach
 - 2026-12-15T00:26:00Z launcher: no commit for 60 s; 576 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T00:27:01Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T00:28:02Z launcher: no commit for 60 s; 697 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+Go static checks passed. The gate is still running the Go race tests and benchmark step.
+The Perl section follows the Go work; no workflow test or gate error has appeared since the README fix.
