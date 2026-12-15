@@ -24,7 +24,7 @@ def array_input(
     cast = "" if kind == "uint64_t" else f"({kind})"
     line = f"    const {kind} {arg} = {cast}scalar_integer(args[{index}], {limit});"
     return [line], {arg: arg}, []
-def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[list[str], str]:
+def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[list[str], str, int]:
     """Hide pointer lengths and scratch storage, preserving the C argument order."""
     params = re.findall(r"(const )?(\w+) (\*?)(\w+)", signature)
     types = {n: t for _, t, _, n in params}
@@ -40,9 +40,15 @@ def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[l
         setup.extend(lines)
         values.update(expressions)
         cleanup.extend(frees)
+    optional = 0
+    derived = "out_len" in types and any(k in values for k in ("generator_len", "weights_len"))
     for arg in (a for a in ("work", "criterion") if a in types):
         length = "n_points" if name == "cbc_generator" else "points_len"
         size = values[length] if arg == "work" else "1"
+        if arg == "work":
+            index = len(inputs) + int(derived)
+            size = f"(nargs > {index} ? (size_t)scalar_integer(args[{index}], SIZE_MAX) : {size})"
+            optional += 1
         setup.append(
             f"    void *{arg} = mxCalloc(nonzero({size}), single ? sizeof(float) : sizeof(double));"
         )
@@ -51,7 +57,9 @@ def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[l
     if buffered:
         source = "generator_len" if "generator_len" in values else "weights_len"
         if source in values:
-            length = values[source]
+            index = len(inputs)
+            length = f"(nargs > {index} ? (size_t)scalar_integer(args[{index}], SIZE_MAX) : {values[source]})"
+            optional += 1
         else:
             inputs.append("out_len")
             length = f"(size_t)scalar_integer(args[{len(inputs) - 1}], SIZE_MAX)"
@@ -81,13 +89,15 @@ def array_adapter(name: str, signature: str, exports: dict[str, str]) -> tuple[l
         setup.append("    *result = cbc_result(*result, criterion, single);")
     setup += ["    mxFree(out);", *cleanup, "    return status;"]
     adapter = (
-        f"static int32_t array_{name}(const mxArray *const *args, int single,\n"
+        f"static int32_t array_{name}(const mxArray *const *args, int single, int nargs,\n"
         "                            mxArray **result, rm_qmc_error_detail *detail) {\n"
-        "    (void)single;\n" + "\n".join(setup) + "\n}"
+        "    (void)single;\n    (void)nargs;\n" + "\n".join(setup) + "\n}"
     )
-    return inputs, adapter
+    return inputs, adapter, optional
 def wrapper(name: str, inputs: str, *, array: bool = False) -> str:
     """Render a wrapper with throwing and full-detail return forms."""
+    inputs = inputs + ", varargin"
+    forwarded = inputs.replace("varargin", "varargin{:}")
     shape = ("Buffers return columns; slice lengths and scratch are automatic." if array else
              "Inputs broadcast; output has the broadcast shape.")
     return (f"function [result, err] = {name}({inputs})\n"
@@ -97,8 +107,8 @@ def wrapper(name: str, inputs: str, *, array: bool = False) -> str:
             "% out_len counts elements; CBC returns generator and criterion fields.\n"
             f"% {shape}\n% Errors: ricemath:qmc:<kind>, or full C detail in err.\n"
             f"% {COPYRIGHT}\n\n    if nargout > 1\n"
-            f"        [result, err] = ricemath_qmc_call('{name}', {inputs});\n"
-            f"    else\n        result = ricemath_qmc_call('{name}', {inputs});\n    end\nend\n")
+            f"        [result, err] = ricemath_qmc_call('{name}', {forwarded});\n"
+            f"    else\n        result = ricemath_qmc_call('{name}', {forwarded});\n    end\nend\n")
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Parse every numeric export, generating scalar or array adapters."""
     header = (ROOT / "capi/include/ricemath_qmc.h").read_text()
@@ -115,10 +125,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             r"(?:double|uint64_t|uint32_t|rm_qmc_fraction) \*out, rm_qmc_error_detail \*detail",
             signature,
         ):
-            inputs, adapter = array_adapter(name, signature, exports)
+            inputs, adapter, optional = array_adapter(name, signature, exports)
             names.append(name)
             array_adapters.append(adapter)
-            array_entries.append(f'    {{"{name}", {len(inputs)}, array_{name}}},')
+            array_entries.append(f'    {{"{name}", {len(inputs)}, {optional}, array_{name}}},')
             arguments = ", ".join(inputs)
             files[f"+ricemath/+qmc/{name}.m"] = wrapper(name, arguments, array=True)
             continue

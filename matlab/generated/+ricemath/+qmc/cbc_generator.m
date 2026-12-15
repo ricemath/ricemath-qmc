@@ -1,6 +1,6 @@
-function [result, err] = cbc_generator(n_points, weights)
+function [result, err] = cbc_generator(n_points, weights, varargin)
 % CBC_GENERATOR Call the C library; single inputs select single precision.
-% Usage: [result, err] = ricemath.qmc.cbc_generator(n_points, weights)
+% Usage: [result, err] = ricemath.qmc.cbc_generator(n_points, weights, varargin)
 % Inputs: real vectors, scalar counts, or an unchanged sobol_table_init table.
 % out_len counts elements; CBC returns generator and criterion fields.
 % Buffers return columns; slice lengths and scratch are automatic.
@@ -8,8 +8,8 @@ function [result, err] = cbc_generator(n_points, weights)
 % Copyright (c) 2026 Kevin J. Rice
 
     if nargout > 1
-        [result, err] = ricemath_qmc_call('cbc_generator', n_points, weights);
+        [result, err] = ricemath_qmc_call('cbc_generator', n_points, weights, varargin{:});
     else
-        result = ricemath_qmc_call('cbc_generator', n_points, weights);
+        result = ricemath_qmc_call('cbc_generator', n_points, weights, varargin{:});
     end
 end

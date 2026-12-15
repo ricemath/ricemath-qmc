@@ -14,7 +14,8 @@ typedef struct {
 typedef struct {
     const char *name;
     int argc;
-    int32_t (*call)(const mxArray *const *, int, mxArray **, rm_qmc_error_detail *);
+    int optional;
+    int32_t (*call)(const mxArray *const *, int, int, mxArray **, rm_qmc_error_detail *);
 } ArrayBinding;
 static void invalid(const char *text) {
     mexErrMsgIdAndTxt("ricemath:qmc:invalid_input", "%s", text);
@@ -154,10 +155,11 @@ static mwSize *broadcast_shape(const Binding *b, const mxArray *const *args,
     }
     return shape;
 }
-static mxArray *evaluate(const Binding *b, const mxArray *const *args, rm_qmc_error_detail *detail) {
+static mxArray *evaluate(const Binding *b, const mxArray *const *args, int precision, rm_qmc_error_detail *detail) {
     mwSize nd = 2;
     int single = 0;
     mwSize *shape = broadcast_shape(b, args, &nd, &single);
+    single |= precision;
     const mxClassID type = single && b->type == mxDOUBLE_CLASS ? mxSINGLE_CLASS : b->type;
     const char *fields[] = {"num_lo", "num_hi", "den_lo", "den_hi"};
     mxArray *out = type == mxSTRUCT_CLASS ? mxCreateStructArray(nd, shape, 4, fields) :
@@ -222,6 +224,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[128];
     if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("Expected an export name"); }
+    int precision = 0;
+    const size_t length = strlen(name);
+    if (length > 4 && strcmp(name + length - 4, "_f32") == 0) {
+        name[length - 4] = '\0';
+        precision = 1;
+    }
     rm_qmc_error_detail detail = {0};
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         plhs[0] = mxCreateString(rm_qmc_version());
@@ -242,15 +250,16 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     for (size_t k = 0; k < BINDING_COUNT; ++k) {
         if (strcmp(name, bindings[k].name) == 0 && nrhs == bindings[k].argc + 1) {
-            plhs[0] = evaluate(&bindings[k], prhs + 1, &detail);
+            plhs[0] = evaluate(&bindings[k], prhs + 1, precision, &detail);
             finish_result(nlhs, plhs, &detail);
             return;
         }
     }
     for (size_t k = 0; k < ARRAY_COUNT; ++k) {
-        if (strcmp(name, array_bindings[k].name) == 0 && nrhs == array_bindings[k].argc + 1) {
-            const int single = single_inputs(nrhs, prhs);
-            (void)array_bindings[k].call(prhs + 1, single, &plhs[0], &detail);
+        if (strcmp(name, array_bindings[k].name) == 0 && nrhs >= array_bindings[k].argc + 1 &&
+            nrhs <= array_bindings[k].argc + array_bindings[k].optional + 1) {
+            const int single = precision | single_inputs(nrhs, prhs);
+            (void)array_bindings[k].call(prhs + 1, single, nrhs - 1, &plhs[0], &detail);
             finish_result(nlhs, plhs, &detail);
             return;
         }
