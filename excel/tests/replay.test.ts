@@ -183,34 +183,39 @@ function replayLine(line: ResultLine, binding: Binding): void {
   compare(line, binding.kind, cells(binding.run(args)));
 }
 
-await test("the replay rows of every bound function give the same bits", async (): Promise<void> => {
-  const results = process.env.RICEMATH_QMC_RESULTS;
-  const wasm = process.env.RICEMATH_QMC_WASM;
-  assert.ok(results !== undefined && results !== "", "RICEMATH_QMC_RESULTS is not set");
-  assert.ok(wasm !== undefined && wasm !== "", "RICEMATH_QMC_WASM is not set");
-  setEngine(await load(await readFile(wasm)));
-  const lines = await readResults(results);
-  let replayed = 0;
-  const unbound = new Map<number, number>();
-  for (const line of lines) {
-    const binding = bindings.get(line.id);
-    if (binding === undefined) {
-      unbound.set(line.id, (unbound.get(line.id) ?? 0) + 1);
-      continue;
-    }
-    replayLine(line, binding);
-    replayed += 1;
+const results = process.env.RICEMATH_QMC_RESULTS;
+const wasm = process.env.RICEMATH_QMC_WASM;
+assert.ok(results !== undefined && results !== "", "RICEMATH_QMC_RESULTS is not set");
+assert.ok(wasm !== undefined && wasm !== "", "RICEMATH_QMC_WASM is not set");
+setEngine(await load(await readFile(wasm)));
+const lines = await readResults(results);
+const groups = new Map<number, ResultLine[]>();
+let unbound = 0;
+for (const line of lines) {
+  if (!bindings.has(line.id)) {
+    unbound += 1;
+    continue;
   }
-  assert.ok(replayed > 0, "no line was replayed");
-  const rest = [...unbound.values()].reduce((a, b) => a + b, 0);
-  console.log(
-    `excel replay: ${String(replayed)} lines with equal bits, ${String(rest)} not bound yet`,
-  );
-});
+  const group = groups.get(line.id) ?? [];
+  group.push(line);
+  groups.set(line.id, group);
+}
+let replayed = 0;
+for (const [id, binding] of bindings) {
+  await test(`native replay of ${engine().functionNames[id] ?? String(id)} gives the same bits`, (): void => {
+    const rows = groups.get(id) ?? [];
+    assert.ok(rows.length > 0, `no line was replayed for function ${String(id)}`);
+    for (const line of rows) {
+      replayLine(line, binding);
+      replayed += 1;
+    }
+  });
+}
+console.log(
+  `excel replay: ${String(replayed)} lines with equal bits, ${String(unbound)} not bound yet`,
+);
 
 await test("each labelled fixture row exists and the row counts are known", async (): Promise<void> => {
-  const results = process.env.RICEMATH_QMC_RESULTS;
-  assert.ok(results !== undefined && results !== "", "RICEMATH_QMC_RESULTS is not set");
   const counts = new Map<string, number>();
   for (const [name, rows] of [
     ["cases.tsv", 12],
@@ -224,7 +229,7 @@ await test("each labelled fixture row exists and the row counts are known", asyn
     counts.set(`fixtures/${name}`, table.length);
     assert.equal(table.length, rows, name);
   }
-  for (const line of await readResults(results)) {
+  for (const line of lines) {
     const { file, row } = splitLabel(line.label);
     const known = counts.get(file);
     if (known !== undefined) {
