@@ -142,13 +142,18 @@ is
 
    procedure Test_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      procedure Check (Got, Want : Long_Float) is
+      begin
+         Assert (Got = Want, "Float trait constant");
+      end Check;
    begin
-      Assert (Float_Helpers.Mantissa_Digits = 24 and then
-              Long_Helpers.Mantissa_Digits = 53, "mantissa digits");
-      Assert (Float_Helpers.Least_Position = 149 and then
-              Long_Helpers.Least_Position = 1074, "least positions");
-      Assert (Float_Helpers.Zero = 0.0 and then Float_Helpers.One = 1.0 and then
-              Float_Helpers.Half = 0.5, "float constants");
+      Check (Long_Float (Float_Helpers.Mantissa_Digits), 24.0);
+      Check (Long_Float (Long_Helpers.Mantissa_Digits), 53.0);
+      Check (Long_Float (Float_Helpers.Least_Position), 149.0);
+      Check (Long_Float (Long_Helpers.Least_Position), 1074.0);
+      Check (Long_Float (Float_Helpers.Zero), 0.0);
+      Check (Long_Float (Float_Helpers.One), 1.0);
+      Check (Long_Float (Float_Helpers.Half), 0.5);
       Assert (Float_Helpers.Epsilon = 2.0 ** (-23), "f32 epsilon");
       Assert (Long_Helpers.Epsilon = 2.0 ** (-52), "f64 epsilon");
       Assert (Long_Helpers.Times_Pow2_Neg (1.0, 130) = 2.0 ** (-130), "pow2 130");
