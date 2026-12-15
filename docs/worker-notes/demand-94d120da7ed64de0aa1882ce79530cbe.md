@@ -1,3 +1,4 @@
 Plan: write ada/examples (program + package), docs/ada.md, alire.toml fields, README line, drop Ada from under-construction, link line in all pages (check_pages LANGUAGES), AUnit docs test.
 Why: row QMC-ADA-9; gate runs check_pages and the Ada tests.
 Wrote page, example, alire.toml, tests; running gate.
+- 2026-12-15T18:42:36Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: README.md, ada/alire.toml, ada/examples/doc_example.adb, ada/examples/doc_example.ads, ada/examples/example_main.adb, ada/obj/bin/test_main, ada/obj/lib/ricemath_qmc-generic_discrepancy.ali, ada/obj/lib/ricemath_qmc-generic_discrepancy_periodic.ali, ada/obj/lib/ricemath_qmc-generic_float_helpers.ali, ada/obj/lib/ricemath_qmc-generic_halton.ali, ada/obj/lib/ricemath_qmc-generic_lattice.ali, ada/obj/lib/ricemath_qmc-generic_owen.ali.
