@@ -95,23 +95,23 @@ D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
 D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D fixtures.ads		20261215165519 6278079a fixtures%s
+D fixtures.ads		20261215174050 6278079a fixtures%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D permuted_tests.ads	20261215165711 3c2ac70a permuted_tests%s
-D permuted_tests.adb	20261215165758 1b544f46 permuted_tests%b
-D ricemath_qmc.ads	20261215165519 4582c550 ricemath_qmc%s
-D ricemath_qmc-generic_float_helpers.ads  20261215165519 2ce31c17 ricemath_qmc.generic_float_helpers%s
-D ricemath_qmc-generic_float_helpers.adb  20261215165519 c23806c4 ricemath_qmc.generic_float_helpers%b
-D ricemath_qmc-generic_halton.ads  20261215165519 5f680543 ricemath_qmc.generic_halton%s
-D ricemath_qmc-generic_halton.adb  20261215165519 8eb603ef ricemath_qmc.generic_halton%b
-D ricemath_qmc-generic_permuted.ads  20261215165638 c6170492 ricemath_qmc.generic_permuted%s
-D ricemath_qmc-generic_permuted.adb  20261215165702 a6be1db7 ricemath_qmc.generic_permuted%b
-D ricemath_qmc-generic_radical.ads  20261215165519 a301890d ricemath_qmc.generic_radical%s
-D ricemath_qmc-generic_radical.adb  20261215165519 13d989dc ricemath_qmc.generic_radical%b
-D ricemath_qmc-hash.ads	20261215165519 1d1ae6ac ricemath_qmc.hash%s
+D permuted_tests.ads	20261215174050 3c2ac70a permuted_tests%s
+D permuted_tests.adb	20261215174050 1b544f46 permuted_tests%b
+D ricemath_qmc.ads	20261215174050 4582c550 ricemath_qmc%s
+D ricemath_qmc-generic_float_helpers.ads  20261215174050 2ce31c17 ricemath_qmc.generic_float_helpers%s
+D ricemath_qmc-generic_float_helpers.adb  20261215174050 c23806c4 ricemath_qmc.generic_float_helpers%b
+D ricemath_qmc-generic_halton.ads  20261215174050 5f680543 ricemath_qmc.generic_halton%s
+D ricemath_qmc-generic_halton.adb  20261215174050 8eb603ef ricemath_qmc.generic_halton%b
+D ricemath_qmc-generic_permuted.ads  20261215174050 c6170492 ricemath_qmc.generic_permuted%s
+D ricemath_qmc-generic_permuted.adb  20261215174050 a6be1db7 ricemath_qmc.generic_permuted%b
+D ricemath_qmc-generic_radical.ads  20261215174050 a301890d ricemath_qmc.generic_radical%s
+D ricemath_qmc-generic_radical.adb  20261215174050 13d989dc ricemath_qmc.generic_radical%b
+D ricemath_qmc-hash.ads	20261215174050 1d1ae6ac ricemath_qmc.hash%s
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
@@ -215,9 +215,9 @@ G c Z b b [is_prime permuted_tests__p64 40 13 96_4]
 G c Z b b [is_base permuted_tests__p64 56 13 96_4]
 G c Z b b [digit_count permuted_tests__p64 60 13 96_4]
 G c Z b b [dim_failure permuted_tests__p64 71 13 96_4]
-G c Z b b [radical_inverse_wide permuted_tests__p64 125 14 96_4]
-G c Z b b [TtableBIP permuted_tests__p64 189 4 96_4]
-G c Z b b [permutation permuted_tests__p64 192 13 96_4]
+G c Z b b [radical_inverse_wide permuted_tests__p64 127 14 96_4]
+G c Z b b [TtableBIP permuted_tests__p64 191 4 96_4]
+G c Z b b [permutation permuted_tests__p64 194 13 96_4]
 G c Z b b [nth_prime permuted_tests__t64 44 13 97_4]
 G c Z b b [halton_point permuted_tests__t64 49 13 97_4]
 G c Z b b [real_arrayIP permuted_tests__t64 13 9 97_4]
@@ -300,7 +300,7 @@ G r s error [fractionIP permuted_tests__p64__t__r 16 9 6_4_12_4_96_4] [errorIP r
 G r s error [scalarIP permuted_tests__p64__t__r 30 9 6_4_12_4_96_4] [errorIP ricemath_qmc 15 9 none]
 G r c none [fail_scalar permuted_tests__p64 18 13 96_4] [invalid_input_error ricemath_qmc 31 13 none]
 G r c none [fail_point permuted_tests__p64 25 13 96_4] [invalid_input_error ricemath_qmc 31 13 none]
-G r c none [permutation permuted_tests__p64 192 13 96_4] [mix64 ricemath_qmc__hash 11 13 none]
+G r c none [permutation permuted_tests__p64 194 13 96_4] [mix64 ricemath_qmc__hash 11 13 none]
 G r c none [nth_prime permuted_tests__t64 44 13 97_4] [invalid_input_error ricemath_qmc 31 13 none]
 G r c none [halton_point permuted_tests__t64 49 13 97_4] [invalid_input_error ricemath_qmc 31 13 none]
 G r s error [primeIP permuted_tests__t64 15 9 97_4] [errorIP ricemath_qmc 15 9 none]

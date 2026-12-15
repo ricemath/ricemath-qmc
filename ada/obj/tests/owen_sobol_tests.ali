@@ -1,0 +1,423 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DISPATCH
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_LONG_LONG_INTEGERS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+
+U owen_sobol_tests%b	owen_sobol_tests.adb	ea28e9c4 OO PK
+W ada%s			ada.ads			ada.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W ada.strings%s		a-string.ads		a-string.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W ada.strings.unbounded%s  a-strunb.adb		a-strunb.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W fixtures%s		fixtures.adb		fixtures.ali
+Z interfaces%s		interfac.ads		interfac.ali
+W ricemath_qmc%s	ricemath_qmc.adb	ricemath_qmc.ali
+W ricemath_qmc.generic_float_helpers%s  ricemath_qmc-generic_float_helpers.adb  ricemath_qmc-generic_float_helpers.ali  ED
+Z ricemath_qmc.generic_owen%s  ricemath_qmc-generic_owen.adb  ricemath_qmc-generic_owen.ali  ED
+W ricemath_qmc.generic_owen_sobol%s  ricemath_qmc-generic_owen_sobol.adb  ricemath_qmc-generic_owen_sobol.ali  ED
+Z ricemath_qmc.generic_radical%s  ricemath_qmc-generic_radical.adb  ricemath_qmc-generic_radical.ali  ED
+Z ricemath_qmc.hash%s	ricemath_qmc-hash.adb	ricemath_qmc-hash.ali  AD
+Z system.exn_lflt%s	s-exnlfl.ads		s-exnlfl.ali
+Z system.fat_flt%s	s-fatflt.ads		s-fatflt.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.standard_library%s  s-stalib.adb	s-stalib.ali
+Z system.unsigned_types%s  s-unstyp.ads		s-unstyp.ali
+Z system.val_int%s	s-valint.ads		s-valint.ali
+Z system.val_llu%s	s-valllu.ads		s-valllu.ali
+
+U owen_sobol_tests%s	owen_sobol_tests.ads	98a1c0a8 EE NE OO PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-coinve.ads		20250523110204 728ad523 ada.containers.indefinite_vectors%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-strunb.ads		20250523110204 98c60381 ada.strings.unbounded%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D fixtures.ads		20261215174050 6278079a fixtures%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D owen_sobol_tests.ads	20261215174050 a716b52c owen_sobol_tests%s
+D owen_sobol_tests.adb	20261215174050 3a1427a0 owen_sobol_tests%b
+D ricemath_qmc.ads	20261215174050 4582c550 ricemath_qmc%s
+D ricemath_qmc-generic_float_helpers.ads  20261215174050 2ce31c17 ricemath_qmc.generic_float_helpers%s
+D ricemath_qmc-generic_float_helpers.adb  20261215174050 c23806c4 ricemath_qmc.generic_float_helpers%b
+D ricemath_qmc-generic_owen.ads  20261215174050 b04fabff ricemath_qmc.generic_owen%s
+D ricemath_qmc-generic_owen.adb  20261215174050 817ccede ricemath_qmc.generic_owen%b
+D ricemath_qmc-generic_owen_sobol.ads  20261215174050 168e8f92 ricemath_qmc.generic_owen_sobol%s
+D ricemath_qmc-generic_owen_sobol.adb  20261215174050 18193aa4 ricemath_qmc.generic_owen_sobol%b
+D ricemath_qmc-generic_radical.ads  20261215174050 a301890d ricemath_qmc.generic_radical%s
+D ricemath_qmc-generic_radical.adb  20261215174050 13d989dc ricemath_qmc.generic_radical%b
+D ricemath_qmc-hash.ads	20261215174050 1d1ae6ac ricemath_qmc.hash%s
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-exnlfl.ads		20250523110204 3a76fe2b system.exn_lflt%s
+D s-exponr.ads		20250523110204 2127300b system.exponr%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-memory.ads		20250523110204 18949c1a system.memory%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stalib.adb		20250523110204 eb464a47 system.standard_library%b
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valint.ads		20250523110204 8bab724f system.val_int%s
+D s-valllu.ads		20250523110204 4134fa35 system.val_llu%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-valuns.ads		20250523110204 f7ddb71d system.val_uns%s
+D s-valuei.ads		20250523110204 d9377ca5 system.value_i%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-valueu.ads		20250523110204 a38d32a6 system.value_u%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c b b b [b owen_sobol_tests 7 1 none]
+G c Z s b [test_replay owen_sobol_tests 8 14 none]
+G c Z s b [test_rules owen_sobol_tests 11 14 none]
+G c Z b b [code owen_sobol_tests 13 13 none]
+G c Z b b [replay_f64R owen_sobol_tests__replay_f64GP1935 54 14 none]
+G c Z b b [replay_f64 owen_sobol_tests 54 14 none]
+G c Z b b [replay_f32R owen_sobol_tests__replay_f32GP1992 55 14 none]
+G c Z b b [replay_f32 owen_sobol_tests 55 14 none]
+G c Z b b [owen_sobol_point owen_sobol_tests__s64 46 13 64_4]
+G c Z b b [digital_shift_sobol_point owen_sobol_tests__s64 51 13 64_4]
+G c Z b b [lms_sobol_point_u64 owen_sobol_tests__s64 56 13 64_4]
+G c Z b b [lms_sobol_point owen_sobol_tests__s64 62 13 64_4]
+G c Z b b [real_arrayIP owen_sobol_tests__s64 13 9 64_4]
+G c Z b b [u64_arrayIP owen_sobol_tests__s64 14 9 64_4]
+G c Z b b [pointIP owen_sobol_tests__s64 16 9 64_4]
+G c Z b b [fixed_pointIP owen_sobol_tests__s64 31 9 64_4]
+G c Z b b [truncate_ratio owen_sobol_tests__s64__r 44 13 8_4_64_4]
+G c Z b b [reverse_bits owen_sobol_tests__s64__r 48 13 8_4_64_4]
+G c Z b b [digits_reversed owen_sobol_tests__s64__r 51 13 8_4_64_4]
+G c Z b b [radical_inverse_exact owen_sobol_tests__s64__r 55 13 8_4_64_4]
+G c Z b b [radical_inverse owen_sobol_tests__s64__r 60 13 8_4_64_4]
+G c Z b b [van_der_corput owen_sobol_tests__s64__r 64 13 8_4_64_4]
+G c Z b b [unit_from_u64 owen_sobol_tests__s64__r 68 13 8_4_64_4]
+G c Z b b [fractionIP owen_sobol_tests__s64__r 16 9 8_4_64_4]
+G c Z b b [scalarIP owen_sobol_tests__s64__r 30 9 8_4_64_4]
+G c Z b b [epsilon owen_sobol_tests__s64__r__h 18 13 9_4_8_4_64_4]
+G c Z b b [from_f64 owen_sobol_tests__s64__r__h 21 13 9_4_8_4_64_4]
+G c Z b b [from_u64 owen_sobol_tests__s64__r__h 23 13 9_4_8_4_64_4]
+G c Z b b [to_f64 owen_sobol_tests__s64__r__h 25 13 9_4_8_4_64_4]
+G c Z b b [absolute owen_sobol_tests__s64__r__h 27 13 9_4_8_4_64_4]
+G c Z b b [is_nan owen_sobol_tests__s64__r__h 29 13 9_4_8_4_64_4]
+G c Z b b [is_finite owen_sobol_tests__s64__r__h 31 13 9_4_8_4_64_4]
+G c Z b b [times_pow2_neg owen_sobol_tests__s64__r__h 33 13 9_4_8_4_64_4]
+G c Z b b [owen_scramble_u64 owen_sobol_tests__s64__o 12 13 9_4_64_4]
+G c Z b b [owen_van_der_corput owen_sobol_tests__s64__o 18 13 9_4_64_4]
+G c Z b b [truncate_ratio owen_sobol_tests__s64__o__r 44 13 7_4_9_4_64_4]
+G c Z b b [reverse_bits owen_sobol_tests__s64__o__r 48 13 7_4_9_4_64_4]
+G c Z b b [digits_reversed owen_sobol_tests__s64__o__r 51 13 7_4_9_4_64_4]
+G c Z b b [radical_inverse_exact owen_sobol_tests__s64__o__r 55 13 7_4_9_4_64_4]
+G c Z b b [radical_inverse owen_sobol_tests__s64__o__r 60 13 7_4_9_4_64_4]
+G c Z b b [van_der_corput owen_sobol_tests__s64__o__r 64 13 7_4_9_4_64_4]
+G c Z b b [unit_from_u64 owen_sobol_tests__s64__o__r 68 13 7_4_9_4_64_4]
+G c Z b b [fractionIP owen_sobol_tests__s64__o__r 16 9 7_4_9_4_64_4]
+G c Z b b [scalarIP owen_sobol_tests__s64__o__r 30 9 7_4_9_4_64_4]
+G c Z b b [epsilon owen_sobol_tests__s64__o__r__h 18 13 9_4_7_4_9_4_64_4]
+G c Z b b [from_f64 owen_sobol_tests__s64__o__r__h 21 13 9_4_7_4_9_4_64_4]
+G c Z b b [from_u64 owen_sobol_tests__s64__o__r__h 23 13 9_4_7_4_9_4_64_4]
+G c Z b b [to_f64 owen_sobol_tests__s64__o__r__h 25 13 9_4_7_4_9_4_64_4]
+G c Z b b [absolute owen_sobol_tests__s64__o__r__h 27 13 9_4_7_4_9_4_64_4]
+G c Z b b [is_nan owen_sobol_tests__s64__o__r__h 29 13 9_4_7_4_9_4_64_4]
+G c Z b b [is_finite owen_sobol_tests__s64__o__r__h 31 13 9_4_7_4_9_4_64_4]
+G c Z b b [times_pow2_neg owen_sobol_tests__s64__o__r__h 33 13 9_4_7_4_9_4_64_4]
+G c Z b b [Tdirection_rowBIP owen_sobol_tests__s64 12 4 64_4]
+G c Z b b [Tdirection_tableBIP owen_sobol_tests__s64 13 4 64_4]
+G c Z b b [is_primitive owen_sobol_tests__s64 18 13 64_4]
+G c Z b b [directions owen_sobol_tests__s64 36 13 64_4]
+G c Z b b [make_table owen_sobol_tests__s64 66 13 64_4]
+G c Z b b [coordinate owen_sobol_tests__s64 94 13 64_4]
+G c Z b b [bad_dim owen_sobol_tests__s64 105 13 64_4]
+G c Z b b [bad_dim_fixed owen_sobol_tests__s64 113 13 64_4]
+G c Z b b [lms owen_sobol_tests__s64 154 13 64_4]
+G c Z b b [is_net owen_sobol_tests 69 13 none]
+G r i none [b owen_sobol_tests 7 1 none] [generic_float_helpers ricemath_qmc 5 22 none]
+G r i none [b owen_sobol_tests 7 1 none] [generic_owen_sobol ricemath_qmc 5 22 none]
+G r i none [b owen_sobol_tests 7 1 none] [generic_radical ricemath_qmc 5 22 none]
+G r i none [b owen_sobol_tests 7 1 none] [generic_owen ricemath_qmc 5 22 none]
+G r c none [b owen_sobol_tests 7 1 none] [mix64 ricemath_qmc__hash 11 13 none]
+G r i none [test_replay owen_sobol_tests 8 14 none] [generic_float_helpers ricemath_qmc 5 22 none]
+G r i none [test_replay owen_sobol_tests 8 14 none] [generic_radical ricemath_qmc 5 22 none]
+G r i none [test_replay owen_sobol_tests 8 14 none] [generic_owen ricemath_qmc 5 22 none]
+G r c none [test_replay owen_sobol_tests 8 14 none] [mix64 ricemath_qmc__hash 11 13 none]
+G r i none [test_replay owen_sobol_tests 8 14 none] [generic_owen_sobol ricemath_qmc 5 22 none]
+G r c none [test_replay owen_sobol_tests 8 14 none] [read fixtures 23 13 none]
+G r c none [test_replay owen_sobol_tests 8 14 none] [replay fixtures 51 14 none]
+G r c none [test_replay owen_sobol_tests 8 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_rules owen_sobol_tests 11 14 none] [invalid_input_error ricemath_qmc 31 13 none]
+G r s error [test_rules owen_sobol_tests 11 14 none] [errorIP ricemath_qmc 15 9 none]
+G r c none [test_rules owen_sobol_tests 11 14 none] [dimension_seed ricemath_qmc__hash 18 13 none]
+G r c none [test_rules owen_sobol_tests 11 14 none] [mix64 ricemath_qmc__hash 11 13 none]
+G r c none [test_rules owen_sobol_tests 11 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_rules owen_sobol_tests 11 14 none] [message ricemath_qmc 53 13 none]
+G r i none [replay_f64R owen_sobol_tests__replay_f64GP1935 54 14 none] [generic_float_helpers ricemath_qmc 5 22 none]
+G r i none [replay_f64R owen_sobol_tests__replay_f64GP1935 54 14 none] [generic_radical ricemath_qmc 5 22 none]
+G r i none [replay_f64R owen_sobol_tests__replay_f64GP1935 54 14 none] [generic_owen ricemath_qmc 5 22 none]
+G r c none [replay_f64R owen_sobol_tests__replay_f64GP1935 54 14 none] [mix64 ricemath_qmc__hash 11 13 none]
+G r i none [replay_f64R owen_sobol_tests__replay_f64GP1935 54 14 none] [generic_owen_sobol ricemath_qmc 5 22 none]
+G r c none [replay_f64R owen_sobol_tests__replay_f64GP1935 54 14 none] [read fixtures 23 13 none]
+G r c none [replay_f64R owen_sobol_tests__replay_f64GP1935 54 14 none] [replay fixtures 51 14 none]
+G r c none [replay_f64R owen_sobol_tests__replay_f64GP1935 54 14 none] [assert aunit__assertions 48 14 none]
+G r i none [replay_f32R owen_sobol_tests__replay_f32GP1992 55 14 none] [generic_float_helpers ricemath_qmc 5 22 none]
+G r i none [replay_f32R owen_sobol_tests__replay_f32GP1992 55 14 none] [generic_radical ricemath_qmc 5 22 none]
+G r i none [replay_f32R owen_sobol_tests__replay_f32GP1992 55 14 none] [generic_owen ricemath_qmc 5 22 none]
+G r c none [replay_f32R owen_sobol_tests__replay_f32GP1992 55 14 none] [mix64 ricemath_qmc__hash 11 13 none]
+G r i none [replay_f32R owen_sobol_tests__replay_f32GP1992 55 14 none] [generic_owen_sobol ricemath_qmc 5 22 none]
+G r c none [replay_f32R owen_sobol_tests__replay_f32GP1992 55 14 none] [read fixtures 23 13 none]
+G r c none [replay_f32R owen_sobol_tests__replay_f32GP1992 55 14 none] [replay fixtures 51 14 none]
+G r c none [replay_f32R owen_sobol_tests__replay_f32GP1992 55 14 none] [assert aunit__assertions 48 14 none]
+G r c none [owen_sobol_point owen_sobol_tests__s64 46 13 64_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r s error [owen_sobol_point owen_sobol_tests__s64 46 13 64_4] [errorIP ricemath_qmc 15 9 none]
+G r c none [owen_sobol_point owen_sobol_tests__s64 46 13 64_4] [dimension_seed ricemath_qmc__hash 18 13 none]
+G r c none [owen_sobol_point owen_sobol_tests__s64 46 13 64_4] [mix64 ricemath_qmc__hash 11 13 none]
+G r c none [digital_shift_sobol_point owen_sobol_tests__s64 51 13 64_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r s error [digital_shift_sobol_point owen_sobol_tests__s64 51 13 64_4] [errorIP ricemath_qmc 15 9 none]
+G r c none [digital_shift_sobol_point owen_sobol_tests__s64 51 13 64_4] [dimension_seed ricemath_qmc__hash 18 13 none]
+G r c none [digital_shift_sobol_point owen_sobol_tests__s64 51 13 64_4] [mix64 ricemath_qmc__hash 11 13 none]
+G r c none [lms_sobol_point_u64 owen_sobol_tests__s64 56 13 64_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r s error [lms_sobol_point_u64 owen_sobol_tests__s64 56 13 64_4] [errorIP ricemath_qmc 15 9 none]
+G r c none [lms_sobol_point_u64 owen_sobol_tests__s64 56 13 64_4] [dimension_seed ricemath_qmc__hash 18 13 none]
+G r c none [lms_sobol_point_u64 owen_sobol_tests__s64 56 13 64_4] [mix64 ricemath_qmc__hash 11 13 none]
+G r c none [lms_sobol_point owen_sobol_tests__s64 62 13 64_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r s error [lms_sobol_point owen_sobol_tests__s64 62 13 64_4] [errorIP ricemath_qmc 15 9 none]
+G r c none [lms_sobol_point owen_sobol_tests__s64 62 13 64_4] [dimension_seed ricemath_qmc__hash 18 13 none]
+G r c none [lms_sobol_point owen_sobol_tests__s64 62 13 64_4] [mix64 ricemath_qmc__hash 11 13 none]
+G r s error [pointIP owen_sobol_tests__s64 16 9 64_4] [errorIP ricemath_qmc 15 9 none]
+G r s error [fixed_pointIP owen_sobol_tests__s64 31 9 64_4] [errorIP ricemath_qmc 15 9 none]
+G r c none [radical_inverse_exact owen_sobol_tests__s64__r 55 13 8_4_64_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [radical_inverse owen_sobol_tests__s64__r 60 13 8_4_64_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r s error [fractionIP owen_sobol_tests__s64__r 16 9 8_4_64_4] [errorIP ricemath_qmc 15 9 none]
+G r s error [scalarIP owen_sobol_tests__s64__r 30 9 8_4_64_4] [errorIP ricemath_qmc 15 9 none]
+G r c none [owen_scramble_u64 owen_sobol_tests__s64__o 12 13 9_4_64_4] [mix64 ricemath_qmc__hash 11 13 none]
+G r c none [owen_van_der_corput owen_sobol_tests__s64__o 18 13 9_4_64_4] [mix64 ricemath_qmc__hash 11 13 none]
+G r c none [radical_inverse_exact owen_sobol_tests__s64__o__r 55 13 7_4_9_4_64_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [radical_inverse owen_sobol_tests__s64__o__r 60 13 7_4_9_4_64_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r s error [fractionIP owen_sobol_tests__s64__o__r 16 9 7_4_9_4_64_4] [errorIP ricemath_qmc 15 9 none]
+G r s error [scalarIP owen_sobol_tests__s64__o__r 30 9 7_4_9_4_64_4] [errorIP ricemath_qmc 15 9 none]
+G r c none [directions owen_sobol_tests__s64 36 13 64_4] [mix64 ricemath_qmc__hash 11 13 none]
+G r c none [make_table owen_sobol_tests__s64 66 13 64_4] [mix64 ricemath_qmc__hash 11 13 none]
+G r c none [bad_dim owen_sobol_tests__s64 105 13 64_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [bad_dim_fixed owen_sobol_tests__s64 113 13 64_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [lms owen_sobol_tests__s64 154 13 64_4] [mix64 ricemath_qmc__hash 11 13 none]
+G r s error [is_net owen_sobol_tests 69 13 none] [errorIP ricemath_qmc 15 9 none]
+G r c none [is_net owen_sobol_tests 69 13 none] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [is_net owen_sobol_tests 69 13 none] [dimension_seed ricemath_qmc__hash 18 13 none]
+G r c none [is_net owen_sobol_tests 69 13 none] [mix64 ricemath_qmc__hash 11 13 none]
+X 1 ada.ads
+16K9*Ada 20e8 42|1r6 28r25 38r22 43r25
+X 13 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[8|84]>
+X 15 a-string.ads
+16K13*Strings 35e16 42|1r10 28r29 38r26 43r29
+X 18 a-strunb.ads
+85K21*Unbounded 772e26 42|1w18 28r37 38r34 43r37
+91R9*Unbounded_String<10|43R9> 751e15 42|28r47
+95r4*Null_Unbounded_String{91R9} 42|38r44
+108V13*To_Unbounded_String{91R9} 42|43s47
+X 26 aunit.ads
+34K9*AUnit 48e10 41|1r6 8r38 11r37 42|2r6 10r8 57r38 108r37
+X 27 aunit-assertions.ads
+44K15*Assertions 155e21 42|2w12 10r14
+48U14*Assert 42|50s7 122s10 130s13 133s7 135s7 137s7 138s7 142s7 144s10 146s7
+. 148s10
+X 31 aunit-test_cases.ads
+39K15*Test_Cases 121e21 41|1w12 8r44 11r43 42|57r44 108r43
+41H9*Test_Case<30|44R9> 119e14 41|8r55 11r54 42|57r55 108r54
+X 36 fixtures.ads
+4K9*Fixtures 61e13 42|3w6 23r25 23r43 24r16 32r14 32r35 48r7
+14R9*Table 21e14 42|23r34
+23V13*Read{14R9} 42|23s52
+28V13*Field{string} 42|32s23
+31V13*Column{positive} 42|32s44
+47R9*Report 49e14 42|24r25
+48i7*Rows{natural} 42|50r22
+48i13*Error_Rows{natural} 42|50r50
+51U14*Replay 42|48s16
+X 39 interfac.ads
+84M9*Unsigned_64
+X 41 owen_sobol_tests.ads
+3K9*Owen_Sobol_Tests 14l5 14e21 42|7b14 153l5 153t21
+8U14*Test_Replay 8=27 42|57b14 62l8 62t19
+8c27 T<31|41R9> 42|57b27 58r28
+11U14*Test_Rules 11=26 42|108b14 151l8 151t18
+11c26 T<31|41R9> 42|108b26 109r28
+X 42 owen_sobol_tests.adb
+13V13 Code{string} 13>19 44s16 133s36 135s35
+13r19 E{43|15R9} 14r12 14r69
+17F12 Real 21r57 22r60
+18u14 Replay_File 18>27 18>47 20b14 52l8 52t19 54r32 55r32
+18a27 File_Name{string} 20b27 23r58 51r15
+18f47 Eps{long_float} 20b47 49r36
+21K15 S[48|5] 33r24 34r12 35r15 35r40
+22K15 H[44|5] 41r22
+23r7 Data{36|14R9} 32r52 49r10
+24r7 Counts{36|47R9} 49m58 50r15 50r43
+26U17 Evaluate 26b17 27>10 27>24 27<49 28<10 46l11 46t19 49r41
+27a10 Row{string} 32r30
+27b24 Reverse_Order{boolean} 30r31
+27f49 Value{long_float} 39m10 41m13
+28r10 Code_Out{18|91R9} 38m10 43m13
+31V19 Col{string} 31>24 35s28 35s53 36s30 41s58
+31a24 Name{string} 32r58
+33r10 Pt{48|16R9[21]} 40r13 41r32 44r22
+54U14 Replay_F64[18] 20b14 60s7
+55U14 Replay_F32[18] 20b14 61s7
+64K12 S64[48|5] 65r19 71r41 75r26 75r39 110r24 110r37 111r24 111r37 112r24
+. 113r9 114r24 114r37 115r24 115r37 116r24 116r43 117r24 117r43 126r26 126r39
+. 127r26 127r39 128r22 138r19 139r49 140r28
+65M12 U64{48|12M12[64]} 75r61 113r31 113r41 126r61 127r61
+69V13 Is_Net{boolean} 69b13 69>21 106l8 106t14 122s18
+69i21 M{natural} 70r41 80r22 81r25 83r41 84r41
+70i7 Count{positive} 71r27
+71a7 Pts(48|16R9[64]) 73r16 77m13 88r25
+73i11 N{integer} 75r66 77r18
+75r13 P{48|16R9[64]} 77r31
+80i11 D0{integer} 81r33 83r49 90r71
+81i14 D1{integer} 83r54 91r29 92r73
+83i16 D2{natural} 93r28 94r72
+84a16 Hits(natural) 95m19 95r33 97r25
+86i16 Box{natural} 89m19 95r25 95r39
+88r20 P=88:25{48|16R9[64]} 90r49 92r51 94r50
+97i20 H=97:25{natural} 98r22
+110r7 Zero{48|16R9[64]} 133r19 133r42 134r24 137r24
+111r7 Big{48|16R9[64]} 135r19 135r41 137r45
+112r7 Limit{48|16R9[64]} 142r15 143r16
+114r7 Shift{48|16R9[64]} 146r15
+115r7 Lms{48|16R9[64]} 146r33 148r18 149r26
+116r7 Fixed{48|31R9[64]} 146r49 148r47
+117r7 Lms0{48|31R9[64]} 139r28
+118a7 Text{string} 134r42
+121i11 M{integer} 122r26 122r50
+124i11 N{integer} 126r66 127r66 130r67
+126r13 A{48|16R9[64]} 130r21
+127r13 B{48|16R9[64]} 130r33
+143f11 Y=143:11{long_float} 144r18 144r36
+147i11 J{integer} 148r30 148r61 149r38
+X 43 ricemath_qmc.ads
+4K9*Ricemath_Qmc 42|4r6 5r6 11r8 21r24 22r24 64r23 43|65e17
+12n24*Invalid_Input{12E9} 42|14r21 71r58
+15R9*Error 42|13r23 43|29e14
+16e7*Kind{12E9} 42|14r14
+20a7*Name{string} 42|14r71
+23a13*Reason{string} 42|134r33
+53V13*Message{string} 42|137s15 137s36
+X 44 ricemath_qmc-generic_float_helpers.ads
+5k22*Generic_Float_Helpers 42|4w19 22r37 44|36e39
+25V13 To_F64{long_float} 42|41s24[22]
+X 48 ricemath_qmc-generic_owen_sobol.ads
+5k22*Generic_Owen_Sobol 42|5w19 21r37 64r36 48|66e36
+12M12 U64{39|84M9} 42|35r17[21] 35r42[21] 65r23[64]
+13A9 Real_Array(42|17F12)<integer> 42|128r26[64]
+14A9*U64_Array(12M12[42|64])<integer>
+16R9 Point 42|33r26[21] 71r45[64] 75r30[64] 110r28[64] 111r28[64] 112r28[64]
+. 114r28[64] 115r28[64] 126r30[64] 127r30[64]
+17b7 OK{boolean} 42|40r16[21] 139r79[64] 140r68[64]
+24a13 Values{13A9[42|21]} 42|41r35[21] 77m21[64] 77r33[64] 90r51[64] 92r53[64]
+. 94r52[64] 130r23[64] 130r35[64] 143r22[64] 148r22[64] 149r30[64]
+27r13 Err{43|15R9} 42|44r25[21] 133r47[64] 134r29[64] 135r45[64] 137r29[64]
+. 137r49[64]
+31R9*Fixed_Point 42|116r28[64] 117r28[64]
+32b7*OK{boolean} 42|138r56[64]
+39a13*Values{14A9[42|64]} 42|148r53[64]
+46V13 Owen_Sobol_Point{16R9[42|21]} 42|34s14[21] 75s43[64] 110s41[64] 111s41[64]
+. 113s13[64] 126s43[64] 127s43[64]
+51V13*Digital_Shift_Sobol_Point{16R9[42|64]} 42|114s41[64] 140s32[64]
+56V13*Lms_Sobol_Point_U64{31R9[42|64]} 42|116s47[64] 117s47[64] 138s23[64]
+62V13*Lms_Sobol_Point{16R9[42|64]} 42|115s41[64] 139s53[64]
+X 53 system.ads
+67M9*Address
+X 68 s-memory.ads
+51V13*Alloc{53|67M9} 101i<c,__gnat_malloc>22
+66U14*Free 102i<c,__gnat_free>22
+74V13*Realloc{53|67M9} 103i<c,__gnat_realloc>22
+X 77 s-stalib.adb
+87U14 Break_Start 88i<c,__gnat_break_start>22
+
