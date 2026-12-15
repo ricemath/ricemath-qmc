@@ -3,43 +3,38 @@ function test_replay()
     % Copyright (c) 2026 Kevin J. Rice
     path = getenv('RICEMATH_QMC_RESULTS');
     assert(~isempty(path), 'RICEMATH_QMC_RESULTS must name the native fixture results');
-    lines = strsplit(strtrim(fileread(path)), '\n');
+    fid = fopen(path, 'r');
+    assert(fid >= 0, 'Cannot open RICEMATH_QMC_RESULTS');
+    close_file = onCleanup(@() fclose(fid));
+    columns = textscan(fid, '%s%s%s%s%s%s%s%s', 'Delimiter', '\t');
+    ending = regexp(columns{1}{end}, '^END ([0-9]+)$', 'tokens', 'once');
+    assert(~isempty(ending), 'Missing END');
+    ending = str2double(ending{1});
+    assert(numel(columns{1}) == ending + 1, 'Row count differs from END');
+    assert(all(strcmp(columns{1}(1:ending), 'R')), 'Invalid replay marker');
+    previous = {};
+    actual = zeros(1, 0, 'uint64');
     names = regexp(fileread('wasm/src/lib.rs'), 'c"([a-z0-9_]+)";', 'tokens');
     names = cellfun(@(x) x{1}, names, 'UniformOutput', false);
     seen = false(size(names));
     count = 0;
     differences = 0;
     errors = 0;
-    ending = -1;
-    for line = 1:numel(lines)
-        assert(ending == -1, 'Data after END');
-        if strncmp(lines{line}, 'END ', 4)
-            ending = str2double(lines{line}(5:end));
-            continue
-        end
-        row = strsplit(lines{line}, sprintf('\t'));
-        assert(numel(row) == 8 && strcmp(row{1}, 'R'));
+    for line = 1:ending
+        row = cellfun(@(c) c{line}, columns, 'UniformOutput', false);
         id = str2double(row{3});
         assert(id >= 0 && id < numel(names) && fix(id) == id);
         seen(id + 1) = true;
         count = count + 1;
         try
-            args = arguments_for(id, slots(row{5}));
-            if strcmp(row{2}, 'f32')
-                args{end + 1} = 'single';
-            else
-                assert(strcmp(row{2}, 'f64'));
+            key = row([2, 3, 5]);
+            if ~isequal(key, previous)
+                [actual, status, field] = invoke(id, row, names{id + 1});
+                previous = key;
             end
-            [result, err] = feval(['ricemath.qmc.' names{id + 1}], args{:});
-            status = 0;
-            field = '-';
-            if ~isempty(err)
-                status = double(err.status);
-                field = err.field;
-                errors = errors + 1;
-            end
+            errors = errors + (status ~= 0);
             assert(status == str2double(row{7}) && strcmp(field, row{8}));
-            assert(isequal(result_slots(id, result), slots(row{6})));
+            assert(isequal(actual, slots(row{6})));
         catch caught
             differences = differences + 1;
             if differences <= 10
@@ -53,6 +48,23 @@ function test_replay()
     bound = ricemath_qmc_mex('functions');
     assert(isequal(sort(bound), sort([names(:); {'version'; 'sobol_table_init'}])));
     assert(differences == 0, 'Fixture replay differences');
+end
+
+function [actual, status, field] = invoke(id, row, name)
+    args = arguments_for(id, slots(row{5}));
+    if strcmp(row{2}, 'f32')
+        args{end + 1} = 'single';
+    else
+        assert(strcmp(row{2}, 'f64'));
+    end
+    [result, err] = feval(['ricemath.qmc.' name], args{:});
+    status = 0;
+    field = '-';
+    if ~isempty(err)
+        status = double(err.status);
+        field = err.field;
+    end
+    actual = result_slots(id, result);
 end
 
 function values = slots(text)
