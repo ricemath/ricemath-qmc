@@ -29,3 +29,4 @@ Go static analysis completed with zero issues. The gate is running Go race tests
 Added the Rust-only batch note to the separate MATLAB guide too; that guide does not use the common user-page marker. There is no docs/excel.md in this checkout, so no new Excel document was created. Go race tests remain in progress.
 Go race tests passed (core module 133.63 seconds, existing tests); cgo tests and benchmark checks passed too. Go cross builds and the remaining bindings are next. New Rust batch tests remain below one minute in both feature modes.
 All Go cross builds passed, including big-endian s390x. The copied Go module tests also pass. The gate is checking binding examples and runtime replays next; no implementation or inventory changes are pending.
+The C documentation example passed against static and shared builds. WebAssembly release compilation and type checks pass; fixture replay under Node is running. No new failures have appeared.
