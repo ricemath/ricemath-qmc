@@ -16,3 +16,4 @@ The no_std build finished and its unit and batch tests pass so far. Full gate co
 Gate passed no_std tests, doctests, documentation build, microcontroller builds and 511 C smoke checks. It is now checking language bindings, starting with Go.
 Go lint completed with zero issues; gate is running Go race-detector tests and one benchmark pass. No changes made beyond the resolved MATLAB page and required worker notes.
 Go race-detector tests are still running without new output. Continue waiting for the full gate; all completed validation steps have passed.
+No new gate output during the Go race run this minute. The merge resolution remains complete and focused tests pass; await the gate result.
