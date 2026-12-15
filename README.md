@@ -13,6 +13,7 @@ All results are dimensionless.
 - No dependencies, no allocation and no unsafe code.
 - `f32` and `f64`.
 - Point coordinates have the same bits on every platform.
+- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
 
 ## Install
 
@@ -29,6 +30,9 @@ ricemath-qmc = "0.1"
 ```
 
 For `no_std`, use `ricemath-qmc = { version = "0.1", default-features = false }`.
+
+For Perl, install [Math::RiceMath::Qmc](https://metacpan.org/pod/Math::RiceMath::Qmc) with `cpanm Math::RiceMath::Qmc`.
+See the [Perl install guide](https://github.com/ricemath/ricemath-qmc/blob/main/docs/perl.md) for the required C library.
 
 - Supported Rust: version 1.85 or newer (edition 2024).
 - Released versions on crates.io: 0.1.0 and 0.1.1 (both 2026-12-08).

@@ -70,6 +70,29 @@ if ( -f $cargo_path ) {
 }
 ok( version::is_strict($Math::RiceMath::Qmc::VERSION),
     'Given the module version, when checked, then it is a strict CPAN version' );
+my $workflow_path = File::Spec->catfile( $dist, q{..}, '.github', 'workflows', 'cpan.yml' );
+if ( -e File::Spec->catfile( $dist, q{..}, '.git' ) ) {
+    ok( -f $workflow_path, 'Given the repository, when inspected, then the CPAN workflow exists' );
+    if ( -f $workflow_path ) {
+        open my $workflow_file, '<', $workflow_path;
+        my $workflow = do { local $/ = undef; <$workflow_file> };
+        close $workflow_file;
+        for my $check (
+            [ qr/"v\*"/x,                                   'v* tag trigger' ],
+            [ qr/"perl-v\*"/x,                              'perl-v* tag trigger' ],
+            [ qr/workflow_dispatch:/x,                      'manual trigger' ],
+            [ qr/environment: \s+ cpan/x,                   'cpan environment' ],
+            [ qr/fastapi[.]metacpan[.]org\/v1\/release/x,   'MetaCPAN duplicate check' ],
+            [ qr/github[.]event_name \s* == \s* 'push'/xms, 'push-only publish condition' ],
+            [ qr/startsWith \s* \( \s* github[.]ref/xms,    'tag publish condition' ],
+            [ qr/run: \s+ cpan-upload/xms,                  'cpan-upload step' ],
+            )
+        {
+            like( $workflow, $check->[0],
+                "Given the workflow, when read, then $check->[1] is configured" );
+        }
+    }
+}
 done_testing();
 
 1;
