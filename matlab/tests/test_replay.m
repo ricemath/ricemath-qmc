@@ -6,49 +6,52 @@ function test_replay()
     fid = fopen(path, 'r');
     assert(fid >= 0, 'Cannot open RICEMATH_QMC_RESULTS');
     close_file = onCleanup(@() fclose(fid));
-    columns = textscan(fid, '%s%s%s%s%s%s%s%s', 'Delimiter', '\t', 'Whitespace', '');
-    ending = regexp(columns{1}{end}, '^END ([0-9]+)$', 'tokens', 'once');
-    assert(~isempty(ending), 'Missing END');
-    ending = str2double(ending{1});
-    assert(numel(columns{1}) == ending + 1, 'Row count differs from END');
-    assert(all(strcmp(columns{1}(1:ending), 'R')), 'Invalid replay marker');
-    ids = str2double(columns{3}(1:ending));
-    statuses = str2double(columns{7}(1:ending));
-    changed = false(ending - 1, 1);
-    for column = [2, 3, 5]
-        changed = changed | ~strcmp(columns{column}(1:ending - 1), ...
-                                    columns{column}(2:ending));
-    end
-    starts = [1; find(changed) + 1; ending + 1];
+    ending = -1;
+    previous = {};
+    actual = '-';
     names = regexp(fileread('wasm/src/lib.rs'), 'c"([a-z0-9_]+)";', 'tokens');
     names = cellfun(@(x) x{1}, names, 'UniformOutput', false);
     seen = false(size(names));
-    count = ending;
+    count = 0;
     differences = 0;
-    errors = sum(statuses ~= 0);
-    for group = 1:numel(starts) - 1
-        line = starts(group);
-        range = line:starts(group + 1) - 1;
-        row = cellfun(@(c) c{line}, columns, 'UniformOutput', false);
-        id = ids(line);
+    errors = 0;
+    while true
+        text = fgetl(fid);
+        if ~ischar(text)
+            break
+        end
+        assert(ending == -1, 'Data after END');
+        if strncmp(text, 'END ', 4)
+            assert(~isempty(regexp(text, '^END [0-9]+$', 'once')), 'Invalid END');
+            ending = str2double(text(5:end));
+            continue
+        end
+        tabs = [0, strfind(text, char(9)), numel(text) + 1];
+        assert(numel(tabs) == 9, 'Invalid replay row');
+        row = cell(1, 8);
+        for column = 1:8
+            row{column} = text(tabs(column) + 1:tabs(column + 1) - 1);
+        end
+        assert(strcmp(row{1}, 'R'), 'Invalid replay marker');
+        id = str2double(row{3});
         assert(id >= 0 && id < numel(names) && fix(id) == id);
         seen(id + 1) = true;
+        count = count + 1;
         try
-            [actual, status, field] = invoke(id, row, names{id + 1});
-            equal = statuses(range) == status & strcmp(columns{8}(range), field) & ...
-                    strcmp(columns{6}(range), actual);
+            key = row([2, 3, 5]);
+            if ~isequal(key, previous)
+                [actual, status, field] = invoke(id, row, names{id + 1});
+                previous = key;
+            end
+            errors = errors + (status ~= 0);
+            assert(status == str2double(row{7}) && strcmp(field, row{8}));
+            assert(strcmp(actual, row{6}));
         catch caught
-            equal = false(numel(range), 1);
-            if differences < 10
-                fprintf('line %d %s: %s\n', line, names{id + 1}, caught.message);
+            differences = differences + 1;
+            if differences <= 10
+                fprintf('line %d %s (%s): %s\n', count, names{id + 1}, row{4}, caught.message);
             end
         end
-        bad = range(~equal);
-        for index = 1:min(numel(bad), max(0, 10 - differences))
-            fprintf('line %d %s (%s): replay difference\n', ...
-                    bad(index), names{id + 1}, columns{4}{bad(index)});
-        end
-        differences = differences + numel(bad);
     end
     fprintf('MATLAB replay: %d rows, %d errors, %d differences\n', count, errors, differences);
     assert(count > 0 && count == ending, 'Row count differs from END');
