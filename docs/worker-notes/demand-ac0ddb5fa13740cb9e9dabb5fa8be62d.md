@@ -40,3 +40,5 @@ Binding and packaging checks continue in the gate; the implementation remains un
 Perl repository and standalone tests passed. MATLAB lint passed; waiting for Octave and Excel checks.
 Final binding checks are still running; no implementation failures reported.
 Final binding checks are still running; no implementation failures reported.
+Final binding checks are still running; no implementation failures reported.
+About five minutes remain. All core, SIMD, scalar override, no_std, and binding checks so far passed; the gate is running the final XLL harness under Wine.
