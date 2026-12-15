@@ -130,6 +130,9 @@ procedure Test_Main is
       Assert (Fixtures.Num ("nan") /= Fixtures.Num ("nan"), "nan");
       Assert (Inf > Long_Float'Last and then Fixtures.Num ("-inf") = -Inf, "inf");
       Assert (Fixtures.Num ("0.5") = 0.5, "decimal");
+      Assert (not Fixtures.Bit_Equal (0.0, -0.0), "signed zeros have distinct bits");
+      Assert (Fixtures.Bit_Equal (Fixtures.Num ("nan"), Fixtures.Num ("nan")),
+              "identical NaN bits compare equal");
       Assert (not Fixtures.Within (Fixtures.Num ("nan"), 1.0), "nan is outside");
       Assert (Fixtures.Within (0.5, 1.0) and then Fixtures.Bit_Equal (1.0, 1.0), "bounds");
    end Test_Numbers;
