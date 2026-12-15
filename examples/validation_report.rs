@@ -24,8 +24,8 @@ use ricemath_qmc::{
     sobol_point_u64, unit_from_u64, van_der_corput, wrap_around_discrepancy_squared,
 };
 
-/// 14 point functions and 4 discrepancies for two types, and 7 integer functions.
-const ENTRIES: usize = (14 + 4) * 2 + 7;
+/// 14 point functions and 8 discrepancies for two types, and 7 integer functions.
+const ENTRIES: usize = (14 + 8) * 2 + 7;
 
 /// The report lines, one for each function and type.
 #[derive(Debug, Default)]
@@ -152,6 +152,28 @@ fn replay_all() -> Lines {
     // batch
     l.points("halton_points", halton_points_case, halton_points_case);
     l.points("hammersley_point", hammersley_case, hammersley_case);
+    // Batch outputs replay the scalar oracle rows under their own report names.
+    macro_rules! batches {
+        ($($scalar:ident => $batch:ident),* $(,)?) => { $(
+            for kind in ["f64", "f32"] {
+                macro_rules! replay {
+                    ($t:ty) => { common::replay_discrepancy::<$t, _>(stringify!($scalar), |p, d| {
+                        let mut out = [Ok(<$t as Float>::ZERO)];
+                        ricemath_qmc::$batch(&[p], &[d], &mut out).unwrap();
+                        out[0]
+                    }) };
+                }
+                let report = if kind == "f64" { replay!(f64) } else { replay!(f32) };
+                l.add(stringify!($batch), kind, report);
+            }
+        )* };
+    }
+    batches! {
+        l2_star_discrepancy_squared => l2_star_discrepancy_squared_batch,
+        centered_discrepancy_squared => centered_discrepancy_squared_batch,
+        wrap_around_discrepancy_squared => wrap_around_discrepancy_squared_batch,
+        mixture_discrepancy_squared => mixture_discrepancy_squared_batch,
+    }
     // discrepancy
     l.discrepancy(
         "l2_star_discrepancy_squared",
