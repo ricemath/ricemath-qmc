@@ -37,7 +37,7 @@ static void replay_row(HMODULE dll, char *line, uint64_t *args, uint64_t *expect
     int status = (int)strtol(fields[6], NULL, 10); int unavailable = 0;
     const XLOPER12 *actual = cached_call(dll, id, fields[4], args, &unavailable);
     if (unavailable == 1) { ++c->skipped; return; } if (unavailable == 2) { ++c->absent; return; }
-    ++c->replayed; ++c->seen[id];
+    ++c->replayed; if (status == 0) { ++c->seen[id]; }
     if (!replay_equal(id, actual, expected, en, status) && c->differences++ < 10) { (void)fprintf(stderr, "replay difference %s %s\n", wire_names[id], fields[3]); }
 }
 static void replay(HMODULE dll, const char *path) {
