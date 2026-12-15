@@ -42,7 +42,11 @@ for (const [id, args, native] of cases) {
   await test(`${id} matches the wrapper bit for bit for two inputs`, (): void => {
     const fn = Reflect.get(functions, id) as (...a: (number | string)[]) => unknown;
     assert.equal(typeof fn, "function", `missing custom function ${id}`);
-    assert.deepEqual(fn(...args), cells(module.f64.call(id.toLowerCase(), native)));
+    const member = Object.keys(module.f64).find(
+      (key) => key.toLowerCase() === id.replaceAll("_", "").toLowerCase(),
+    );
+    const wrapper = Reflect.get(module.f64, member ?? "") as (...a: (number | bigint)[]) => unknown;
+    assert.deepEqual(fn(...args), cells(wrapper(...native)));
     const position = id.includes("_WITH") ? 1 : 0;
     const next = [...args];
     const wire = [...native];
@@ -52,7 +56,7 @@ for (const [id, args, native] of cases) {
       next[1] = 1;
       wire[1] = 1n;
     }
-    assert.deepEqual(fn(...next), cells(module.f64.call(id.toLowerCase(), wire)));
+    assert.deepEqual(fn(...next), cells(wrapper(...wire)));
   });
 }
 await test("one invalid input per module maps to #NUM!", (): void => {

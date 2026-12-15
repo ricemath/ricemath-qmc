@@ -9,3 +9,4 @@ Focused suite found two void-arrow lint findings in new replay assertions; corre
 Reduced binding duplication and preserved all 19 two-input cases; lint and focused tests are being rechecked during the gate.
 Part3 passes again in 0.33 seconds; restored explicit return annotations required by repository lint, and retained 400-line scope.
 Replay verified 64,146 f64 rows across all 45 members; added absent-customfunction and numeric-boundary checks, with no changes outside Excel except the required worker record.
+Added boundary errors for nonfinite, fractional, negative and unsafe numeric inputs; focused tests and typed lint pass.
