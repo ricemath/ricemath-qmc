@@ -8,3 +8,4 @@ Separated scalar coefficients from packed summation to meet function-size limits
 Lint policy and mutation checks pass. Added distinct-lane, tail, endpoint, and subnormal cases; started the full project gate.
 Clippy passes with SIMD. The scalar override is a compile-time environment hook so library dispatch allocates nothing. The gate includes SIMD, forced-scalar, and no_std batch runs.
 The distinct-lane test passes in no_std mode and SIMD fixture replay passes again (35 seconds). The full gate has passed formatting, lint, fixture integrity, and packaging checks and is running workspace tests.
+- 2026-12-15T06:03:51Z launcher: no commit for 60 s; 398 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, docs/worker-notes/demand-ac0ddb5fa13740cb9e9dabb5fa8be62d.md, spec/discrepancy_batch.yaml, src/batch.rs, src/batch/kernel.rs, src/lib.rs, src/simd/mod.rs, src/simd/x86_64.rs, tests/batch.rs, tests/sverif.rs.
