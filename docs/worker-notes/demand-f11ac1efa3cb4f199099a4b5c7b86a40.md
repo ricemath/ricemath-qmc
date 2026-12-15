@@ -5,3 +5,4 @@ The targeted `perl/t/00-dist.t` passes, including checks for both tag patterns, 
 The repository gate has passed Rust, C, Go build/lint, and broad test stages so far; it is still running its remaining language checks.
 - 2026-12-15T01:31:15Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T01:32:15Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+The full gate has passed Rust, C, Go, and WebAssembly checks; the remaining Python and Perl validation is in progress.
