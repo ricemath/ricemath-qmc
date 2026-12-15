@@ -1,0 +1,63 @@
+V "GNAT Lib v16"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -gnatR2js
+A -gnatws
+A -gnatx
+A -gnatis
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_qmc.hash%b	ricemath_qmc-hash.adb	cbc00b2e NE OO PK
+W ricemath_qmc%s	ricemath_qmc.adb	ricemath_qmc.ali
+
+U ricemath_qmc.hash%s	ricemath_qmc-hash.ads	c989da3d EE NE OO PK
+W interfaces%s		interfac.ads		interfac.ali
+W ricemath_qmc%s	ricemath_qmc.adb	ricemath_qmc.ali
+
+D ada.ads		20261203011227 76789da1 ada%s
+D a-assert.ads		20261203011227 ba465f5c ada.assertions%s
+D a-unccon.ads		20261203011227 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20261203011227 9111f9c1 interfaces%s
+D ricemath_qmc.ads	20261215142834 4582c550 ricemath_qmc%s
+D ricemath_qmc-hash.ads	20261215142834 1d1ae6ac ricemath_qmc.hash%s
+D ricemath_qmc-hash.adb	20261215142834 d6daed82 ricemath_qmc.hash%b
+D system.ads		20261203011227 e2b7c99d system%s
+D s-assert.ads		20261203011227 9c4520c7 system.assertions%s
+D s-exctab.ads		20261203011227 91bef6ef system.exception_table%s
+D s-parame.ads		20261203011227 a1aeab5c system.parameters%s
+D s-secsta.ads		20261203011227 578279f5 system.secondary_stack%s
+D s-stalib.ads		20261203011227 1c9580f6 system.standard_library%s
+D s-stoele.ads		20261203011227 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [mix64 ricemath_qmc__hash 11 13 none]
+G c Z s b [dimension_seed ricemath_qmc__hash 18 13 none]
+

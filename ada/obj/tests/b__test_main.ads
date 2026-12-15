@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#64c4fd1b#;
+   u00001 : constant Version_32 := 16#4bce1ca0#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -542,6 +542,18 @@ package ada_main is
    pragma Export (C, u00250, "ricemath_qmc__generic_float_helpersB");
    u00251 : constant Version_32 := 16#f8702086#;
    pragma Export (C, u00251, "ricemath_qmc__generic_float_helpersS");
+   u00252 : constant Version_32 := 16#f234595f#;
+   pragma Export (C, u00252, "periodic_testsB");
+   u00253 : constant Version_32 := 16#a71f1ee9#;
+   pragma Export (C, u00253, "periodic_testsS");
+   u00254 : constant Version_32 := 16#8ef212c9#;
+   pragma Export (C, u00254, "ricemath_qmc__generic_discrepancy_periodicB");
+   u00255 : constant Version_32 := 16#2a15fc16#;
+   pragma Export (C, u00255, "ricemath_qmc__generic_discrepancy_periodicS");
+   u00256 : constant Version_32 := 16#cbc00b2e#;
+   pragma Export (C, u00256, "ricemath_qmc__hashB");
+   u00257 : constant Version_32 := 16#c989da3d#;
+   pragma Export (C, u00257, "ricemath_qmc__hashS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -794,6 +806,12 @@ package ada_main is
    --  ricemath_qmc.generic_discrepancy%b
    --  discrepancy_tests%s
    --  discrepancy_tests%b
+   --  ricemath_qmc.generic_discrepancy_periodic%s
+   --  ricemath_qmc.generic_discrepancy_periodic%b
+   --  ricemath_qmc.hash%s
+   --  ricemath_qmc.hash%b
+   --  periodic_tests%s
+   --  periodic_tests%b
    --  test_main%b
    --  END ELABORATION ORDER
 
