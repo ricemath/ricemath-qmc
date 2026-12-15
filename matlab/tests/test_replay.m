@@ -87,6 +87,7 @@ function bad = replay_function(id, name, rows, statuses, indices)
         bad = false(0, 1);
         return
     end
+    call = str2func(['ricemath.qmc.' name]);
     [inputs, first, group] = unique(rows{5}(indices));
     actual = cell(numel(inputs), 1);
     fields = cell(numel(inputs), 1);
@@ -96,7 +97,7 @@ function bad = replay_function(id, name, rows, statuses, indices)
         valid = find(statuses(indices(first)) == 0);
         if ~isempty(valid)
             try
-                actual(valid) = broadcast_results(id, name, inputs(valid), rows{2}{indices(1)});
+                actual(valid) = broadcast_results(id, call, inputs(valid), rows{2}{indices(1)});
                 fields(valid) = {'-'};
             catch
                 actual(valid) = {''};
@@ -108,9 +109,11 @@ function bad = replay_function(id, name, rows, statuses, indices)
     end
     for k = pending
         line = indices(first(k));
-        row = cellfun(@(c) c{line}, rows, 'UniformOutput', false);
+        row = cell(1, 5);
+        row{2} = rows{2}{line};
+        row{5} = inputs{k};
         try
-            [actual{k}, codes(k), fields{k}] = invoke(id, row, name);
+            [actual{k}, codes(k), fields{k}] = invoke(id, row, call);
         catch
             actual{k} = '';
             fields{k} = '';
@@ -139,7 +142,7 @@ function encoded = broadcast_results(id, name, inputs, precision)
     if strcmp(precision, 'f32')
         args{end + 1} = 'single';
     end
-    [result, err] = feval(['ricemath.qmc.' name], args{:});
+    [result, err] = feval(name, args{:});
     assert(isempty(err) && numel(result) == numel(inputs), 'Scalar broadcast failed');
     text = sprintf('%016x,', result_slots(id, result));
     hex = reshape(text, 17, [])';
@@ -153,7 +156,7 @@ function [actual, status, field] = invoke(id, row, name)
     else
         assert(strcmp(row{2}, 'f64'));
     end
-    [result, err] = feval(['ricemath.qmc.' name], args{:});
+    [result, err] = feval(name, args{:});
     status = 0;
     field = '-';
     if ~isempty(err)
@@ -186,7 +189,7 @@ end
 
 function args = arguments_for(id, bits)
     values = typecast(bits, 'double');
-    args = num2cell(values);
+    args = num2cell(values(1:min(4, numel(values))));
     switch id
         case {0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, ...
               35, 36, 37, 38, 39, 40, 41, 42, 43, 44}
