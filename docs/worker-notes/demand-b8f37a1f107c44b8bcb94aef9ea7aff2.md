@@ -29,3 +29,4 @@ Perl syntax, documentation, lint and formatting checks passed. Gate is running P
 All 631 Perl tests and standalone package checks passed. MATLAB generated-file and lint checks passed; gate is now running the full Octave suite.
 Octave suite continues; it emitted a package help-cache warning and shutdown diagnostic, with no gate failure reported. Await its exit status and the remaining checks.
 Full MATLAB replay passed with 115786 rows and zero differences. Excel TypeScript, lint and formatting passed; its Node tests are running, with missing add-in metadata checks explicitly skipped by the gate.
+Excel Node tests have passed the wrapper equality and input-validation cases so far. Gate is continuing; no further edits to the resolved page.
