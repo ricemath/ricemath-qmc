@@ -1,0 +1,4 @@
+Implement Excel part 3 using the existing wasm wrapper and repository definitions.
+Write focused Node tests first, add the authorized bindings, and strengthen replay coverage.
+Keep dependency-free validation and run the declared project gate.
+Only task files and this required worker record will be changed unless a stated gate repair is needed.
