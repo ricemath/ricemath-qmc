@@ -2037,3 +2037,14 @@ ok 4 - every js example prints the text block after it
 # duration_ms 4649.116158
 
 == Python: public ctypes replay, existing and fresh native records
+Python replay (ctypes): 115494 fixture rows with equal bits (f64 and f32)
+
+== Python: wheel build (maturin, pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+    Finished `release` profile [optimized] target(s) in 1.76s
+📦 Including files matching "pyrmathqmc/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to target/wheels/pyrmathqmc-0.1.1-cp311-abi3-linux_x86_64.whl
+wheel library: pyrmathqmc/_lib/libricemath_qmc_capi.so pyo3 module: pyrmathqmc/_native_pyo3.abi3.so pyrmathqmc/_native_pyo3.pyi
