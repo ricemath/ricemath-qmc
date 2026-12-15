@@ -69,10 +69,8 @@ test("a wrong namespace, version or resource fails check-manifest", async () => 
 
 test("the map of register.ts holds every id of functions.json and no other", async () => {
   const source = await readFile(join(EXCEL, "src", "register.ts"), "utf8");
-  const keys = [...source.matchAll(/^ {2}(\w+): functions\.(\w+),$/gm)].map((m) => {
-    assert.equal(m[1], m[2], "a map key and its function differ");
-    return m[1];
-  });
+  const keys = [...source.matchAll(/^ {2}(\w+): functions\.(\w+),$/gm)].map((m) => m[1]);
+  assert.equal(source.match(/^ {2}(\w+): functions\.\1,$/gm)?.length, keys.length);
   const text = await readFile(join(EXCEL, "generated", "functions.json"), "utf8");
   const json = JSON.parse(text) as { functions: { id: string }[] };
   assert.deepEqual([...keys].sort(), json.functions.map((f) => f.id).sort());

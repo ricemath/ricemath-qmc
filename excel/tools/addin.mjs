@@ -149,8 +149,8 @@ function checkManifest(excel) {
 }
 
 function run(command, args) {
-  const r = spawnSync(command, args, { stdio: "inherit" });
-  if (r.status !== 0) fail(`${command} exited with ${r.status}`);
+  const status = spawnSync(command, args, { stdio: "inherit" }).status;
+  if (status !== 0) fail(`${command} exited with ${status}`);
 }
 
 function build(excel, out) {
