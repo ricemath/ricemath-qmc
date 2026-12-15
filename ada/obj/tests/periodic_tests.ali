@@ -100,12 +100,12 @@ D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D periodic_tests.ads	20261215142713 98a86b6d periodic_tests%s
 D periodic_tests.adb	20261215142814 e8a4e0c3 periodic_tests%b
-D ricemath_qmc.ads	20261215142558 4582c550 ricemath_qmc%s
-D ricemath_qmc-generic_discrepancy_periodic.ads  20261215142656 6f973946 ricemath_qmc.generic_discrepancy_periodic%s
-D ricemath_qmc-generic_discrepancy_periodic.adb  20261215142824 5c97ce59 ricemath_qmc.generic_discrepancy_periodic%b
-D ricemath_qmc-generic_float_helpers.ads  20261215142558 2ce31c17 ricemath_qmc.generic_float_helpers%s
-D ricemath_qmc-generic_float_helpers.adb  20261215142558 c23806c4 ricemath_qmc.generic_float_helpers%b
-D ricemath_qmc-hash.ads	20261215142821 1d1ae6ac ricemath_qmc.hash%s
+D ricemath_qmc.ads	20261215142834 4582c550 ricemath_qmc%s
+D ricemath_qmc-generic_discrepancy_periodic.ads  20261215142834 6f973946 ricemath_qmc.generic_discrepancy_periodic%s
+D ricemath_qmc-generic_discrepancy_periodic.adb  20261215142834 5c97ce59 ricemath_qmc.generic_discrepancy_periodic%b
+D ricemath_qmc-generic_float_helpers.ads  20261215142834 2ce31c17 ricemath_qmc.generic_float_helpers%s
+D ricemath_qmc-generic_float_helpers.adb  20261215142834 c23806c4 ricemath_qmc.generic_float_helpers%b
+D ricemath_qmc-hash.ads	20261215142834 1d1ae6ac ricemath_qmc.hash%s
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
@@ -318,7 +318,7 @@ X 43 ricemath_qmc.ads
 20a7*Name{string} 42|84r35 123r26
 53V13*Message{string} 42|140s15
 X 44 ricemath_qmc-generic_discrepancy_periodic.ads
-3k22*Generic_Discrepancy_Periodic 42|5w19 21r37 116r37 44|42e46
+3k22*Generic_Discrepancy_Periodic 42|5w19 21r37 116r37 44|41e46
 12A9 Real_Array(42|16F12)<integer> 42|29r19[21] 31r21[21] 68r25[21] 128r24[116]
 . 147r18[116]
 14R9 Result 42|74r25[21] 121r29[116] 125r28[116]

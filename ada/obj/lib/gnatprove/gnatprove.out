@@ -1,0 +1,50 @@
+=========================
+Summary of SPARK analysis
+=========================
+
+--------------------------------------------------------------------------------------------
+SPARK Analysis results        Total       Flow                Provers   Justified   Unproved
+--------------------------------------------------------------------------------------------
+Data Dependencies                 .          .                      .           .          .
+Flow Dependencies                 .          .                      .           .          .
+Initialization                    .          .                      .           .          .
+Non-Aliasing                      .          .                      .           .          .
+Run-time Checks                   9          .    9 (CVC5 5%, Z3 95%)           .          .
+Assertions                        .          .                      .           .          .
+Functional Contracts              .          .                      .           .          .
+LSP Verification                  .          .                      .           .          .
+Termination                       4          4                      .           .          .
+Concurrency                       .          .                      .           .          .
+--------------------------------------------------------------------------------------------
+Total                            13    4 (31%)                9 (69%)           .          .
+
+
+max steps used for successful proof: 1
+
+============================
+Most difficult proved checks
+============================
+
+No check found with max time greater than 1 second
+
+========================
+Detailed analysis report
+========================
+
+Analyzed 5 units
+in unit ricemath_qmc, 2 subprograms and packages out of 5 analyzed
+  Ricemath_Qmc at ricemath_qmc.ads:4 skipped; body is SPARK_Mode => Off
+  Ricemath_Qmc.Image at ricemath_qmc.ads:49 skipped; body is SPARK_Mode => Off
+  Ricemath_Qmc.Invalid_Input_Error at ricemath_qmc.ads:31 flow analyzed (0 errors, 0 checks, 0 warnings and 0 pragma Assume statements) and proved (4 checks)
+  Ricemath_Qmc.Length_Mismatch_Error at ricemath_qmc.ads:39 flow analyzed (0 errors, 0 checks, 0 warnings and 0 pragma Assume statements) and proved (2 checks)
+  Ricemath_Qmc.Message at ricemath_qmc.ads:53 skipped; body is SPARK_Mode => Off
+in unit ricemath_qmc-generic_discrepancy, 0 subprograms and packages out of 0 analyzed
+flow analysis and proof skipped for this unit (generic unit is not analyzed)
+in unit ricemath_qmc-generic_discrepancy_periodic, 0 subprograms and packages out of 0 analyzed
+flow analysis and proof skipped for this unit (generic unit is not analyzed)
+in unit ricemath_qmc-generic_float_helpers, 0 subprograms and packages out of 0 analyzed
+flow analysis and proof skipped for this unit (generic unit is not analyzed)
+in unit ricemath_qmc-hash, 3 subprograms and packages out of 3 analyzed
+  Ricemath_Qmc.Hash at ricemath_qmc-hash.ads:3 flow analyzed (0 errors, 0 checks, 0 warnings and 0 pragma Assume statements) and proved (0 checks)
+  Ricemath_Qmc.Hash.Dimension_Seed at ricemath_qmc-hash.ads:18 flow analyzed (0 errors, 0 checks, 0 warnings and 0 pragma Assume statements) and proved (0 checks)
+  Ricemath_Qmc.Hash.Mix64 at ricemath_qmc-hash.ads:11 flow analyzed (0 errors, 0 checks, 0 warnings and 0 pragma Assume statements) and proved (1 checks)
