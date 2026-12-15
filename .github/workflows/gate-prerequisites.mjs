@@ -9,14 +9,9 @@ import test from 'node:test';
 const script = fileURLToPath(import.meta.url);
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const tools = [
-<<<<<<< HEAD
   'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'node', 'qemu-aarch64', 'ruff', 'rustup',
-=======
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'gnat', 'gprbuild', 'gprls',
-  'gnatformat', 'gnatcheck', 'gnatprove', 'node', 'ruff', 'rustup',
->>>>>>> 17013b4e5256d93ef27e0002877fa10271016eda
+  'gnatformat', 'gnatcheck', 'gnatprove', 'node', 'qemu-aarch64', 'ruff', 'rustup',
   'staticcheck', 'tsc',
 ];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf'];
