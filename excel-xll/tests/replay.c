@@ -16,7 +16,7 @@ static size_t words(char *text, uint64_t *out, size_t capacity) {
     while (*end != '\0' && n < capacity) { out[n++] = strtoull(end, &end, 16); if (*end == ',') { ++end; } else { break; } }
     return n;
 }
-typedef struct { char *args; XLOPER12 result; XLOPER12 cells[1001]; int unavailable; } ReplayCache;
+typedef struct { char *args; XLOPER12 result; XLOPER12 cells[16384]; int unavailable; } ReplayCache;
 static const XLOPER12 *cached_call(HMODULE dll, unsigned id, char *encoded, uint64_t *args, int *unavailable) {
     static ReplayCache cache[45]; ReplayCache *c = &cache[id];
     if (c->args == NULL || strcmp(c->args, encoded) != 0) {
