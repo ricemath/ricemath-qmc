@@ -2843,3 +2843,9 @@ Python replay (ctypes): 115494 fixture rows with equal bits (f64 and f32)
    Compiling syn v3.0.10
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathqmc-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134028-681a8a9043914e40bd34692902d816f1/demand-8ed7a83b20cd4b30975c514cfe105a00-20261215-154211/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 26.26s
+📦 Including files matching "pyrmathqmc/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to target/wheels/pyrmathqmc-0.1.1-cp311-abi3-linux_x86_64.whl
+wheel library: pyrmathqmc/_lib/libricemath_qmc_capi.so pyo3 module: pyrmathqmc/_native_pyo3.abi3.so pyrmathqmc/_native_pyo3.pyi
