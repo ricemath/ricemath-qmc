@@ -32,17 +32,21 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn == xlFree) { ++freed; return xlretSuccess; }
     if (fn == xlCoerce && count == 2 && args[1]->val.integer == xltypeMulti) { *result = *args[0]; result->xltype |= xlbitXLFree; return xlretSuccess; }
     if (fn != xlfRegister || count < 11 || reject_registration) { return 1; }
-    unsigned row = 0;
-#define UDF(name, id, shape, help) \
-    if (same_text(args[1], "xll_" #name)) { \
-        check(same_text(args[2], TYPE_##shape) && same_text(args[3], "QMC." #id), "registration type/name"); \
-        check(count == (strcmp(TYPE_##shape, TYPE_weighted) == 0 ? 13 : 12) && args[5]->xltype == xltypeNum && args[5]->val.num == 1, "registration arity/macro type"); \
-        check(same_text(args[6], "ricemath qmc") && same_text(args[9], help), "category/help"); \
-        ++registered[row]; result->xltype = xltypeNum; result->val.num = (double)(row + 1); return xlretSuccess; \
-    } ++row;
+    static const struct { const char *procedure; const char *type; const char *name; const char *help; } expected[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, TYPE_##shape, "QMC." #id, help},
 #include "udf_list.h"
 #undef UDF
-    check(row == 4, "registration row count"); return 1;
+    };
+    for (size_t row = 0; row < sizeof(expected) / sizeof(expected[0]); ++row) {
+        if (!same_text(args[1], expected[row].procedure)) { continue; }
+        check(same_text(args[2], expected[row].type), "registration type");
+        check(same_text(args[3], expected[row].name), "registration name");
+        check(count == (strcmp(expected[row].type, TYPE_weighted) == 0 ? 13 : 12), "registration arity");
+        check(args[5]->xltype == xltypeNum && args[5]->val.num == 1, "macro type");
+        check(same_text(args[6], "ricemath qmc"), "category"); check(same_text(args[9], expected[row].help), "help");
+        ++registered[row]; result->xltype = xltypeNum; result->val.num = (double)(row + 1); return xlretSuccess;
+    }
+    return 1;
 }
 typedef int (WINAPI *Lifecycle)(void);
 typedef XLOPER12 *(WINAPI *Weighted)(XLOPER12 *, double, XLOPER12 *);
