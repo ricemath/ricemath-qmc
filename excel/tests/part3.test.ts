@@ -25,17 +25,24 @@ for (const [id, member] of [
   ["DIGITAL_SHIFT_SOBOL_POINT", "digitalShiftSobolPoint"],
   ["LMS_SOBOL_POINT_U64", "lmsSobolPointU64"],
   ["LMS_SOBOL_POINT", "lmsSobolPoint"],
-] as const) cases.push([id, member, [0, 1, 1], [0n, 1n, 1]]);
+] as const)
+  cases.push([id, member, [0, 1, 1], [0n, 1n, 1]]);
 for (const suffix of ["", "_U64"]) {
   const member = `sobolPoint${suffix ? "U64" : ""}`;
   cases.push([`SOBOL_POINT${suffix}`, member, [0, 1], [0n, 1]]);
   cases.push([`SOBOL_POINT${suffix}_WITH`, `${member}With`, [2, 0, 1], [2, 0n, 1]]);
-  cases.push([`INTERLACED_SOBOL_POINT${suffix}`, `interlacedSobolPoint${suffix ? "U64" : ""}`, [0, 1, 1], [0n, 1, 1]]);
+  cases.push([
+    `INTERLACED_SOBOL_POINT${suffix}`,
+    `interlacedSobolPoint${suffix ? "U64" : ""}`,
+    [0, 1, 1],
+    [0n, 1, 1],
+  ]);
 }
 cases.push(["SOBOL_POINTS_WITH", "sobolPointsWith", [2, 0, 1, 2], [2, 0n, 1, 2]]);
 
 function cells(value: unknown): unknown {
-  if (typeof value === "bigint") return value <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(value) : value.toString();
+  if (typeof value === "bigint")
+    return value <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(value) : value.toString();
   return Array.isArray(value) ? (value as unknown[]).map((x) => [cells(x)]) : value;
 }
 for (const [id, member, args, native] of cases) {
@@ -48,15 +55,20 @@ for (const [id, member, args, native] of cases) {
     const wire = [...native];
     next[position] = id === "NTH_PRIME" ? 999 : "18446744073709551615";
     wire[position] = id === "NTH_PRIME" ? 999 : 18446744073709551615n;
-    if (id === "LEAPED_HALTON_POINT") { next[1] = 1; wire[1] = 1n; }
+    if (id === "LEAPED_HALTON_POINT") {
+      next[1] = 1;
+      wire[1] = 1n;
+    }
     assert.deepEqual(fn(...next), cells(module.f64.call(id.toLowerCase(), wire)));
   });
 }
 await test("one invalid input per module maps to #NUM!", (): void => {
   const invalid: [string, (number | string)[]][] = [
-    ["UNIT_FROM_U64", [Infinity]], ["NTH_PRIME", [1000]],
+    ["UNIT_FROM_U64", [Infinity]],
+    ["NTH_PRIME", [1000]],
     ["SCRAMBLED_RADICAL_INVERSE", [0, 4, 0]],
-    ["OWEN_SOBOL_POINT", [0, 0, 0]], ["SOBOL_POINT", [0, 0]],
+    ["OWEN_SOBOL_POINT", [0, 0, 0]],
+    ["SOBOL_POINT", [0, 0]],
   ];
   for (const [id, args] of invalid) {
     const fn = Reflect.get(functions, id) as (...a: (number | string)[]) => unknown;

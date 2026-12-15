@@ -428,7 +428,9 @@ export function NTH_PRIME(j: number): number {
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function HALTON_POINT(n: U64In, out: number): number[][] {
-  return column(call(() => engine().f64.haltonPoint(u64("n", n), checkInteger("out", out, 0, 1000))));
+  return column(
+    call(() => engine().f64.haltonPoint(u64("n", n), checkInteger("out", out, 0, 1000))),
+  );
 }
 
 /**
@@ -439,7 +441,9 @@ export function HALTON_POINT(n: U64In, out: number): number[][] {
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function SOBOL_POINT(n: U64In, out: number): number[][] {
-  return column(call(() => engine().f64.sobolPoint(u64("n", n), checkInteger("out", out, 0, 1000))));
+  return column(
+    call(() => engine().f64.sobolPoint(u64("n", n), checkInteger("out", out, 0, 1000))),
+  );
 }
 
 /**
@@ -450,7 +454,11 @@ export function SOBOL_POINT(n: U64In, out: number): number[][] {
  * @returns A column of fixed-point numerators in 2^-64 units; digit text above 2^53.
  */
 export function SOBOL_POINT_U64(n: U64In, out: number): (number | string)[][] {
-  return column(call(() => engine().f64.sobolPointU64(u64("n", n), checkInteger("out", out, 0, 1000))).map(out64));
+  return column(
+    call(() => engine().f64.sobolPointU64(u64("n", n), checkInteger("out", out, 0, 1000))).map(
+      out64,
+    ),
+  );
 }
 
 /**
@@ -462,7 +470,13 @@ export function SOBOL_POINT_U64(n: U64In, out: number): (number | string)[][] {
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function SCRAMBLED_RADICAL_INVERSE(n: U64In, base: number, seed: U64In): number {
-  return call(() => engine().f64.scrambledRadicalInverse(u64("n", n), checkInteger("base", base, 0, 7919), u64("seed", seed)));
+  return call(() =>
+    engine().f64.scrambledRadicalInverse(
+      u64("n", n),
+      checkInteger("base", base, 0, 7919),
+      u64("seed", seed),
+    ),
+  );
 }
 
 /**
@@ -474,7 +488,13 @@ export function SCRAMBLED_RADICAL_INVERSE(n: U64In, base: number, seed: U64In): 
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function PERMUTED_RADICAL_INVERSE(n: U64In, base: number, seed: U64In): number {
-  return call(() => engine().f64.permutedRadicalInverse(u64("n", n), checkInteger("base", base, 0, 251), u64("seed", seed)));
+  return call(() =>
+    engine().f64.permutedRadicalInverse(
+      u64("n", n),
+      checkInteger("base", base, 0, 251),
+      u64("seed", seed),
+    ),
+  );
 }
 
 /**
@@ -486,7 +506,15 @@ export function PERMUTED_RADICAL_INVERSE(n: U64In, base: number, seed: U64In): n
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function SCRAMBLED_HALTON_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(call(() => engine().f64.scrambledHaltonPoint(u64("n", n), u64("seed", seed), checkInteger("out", out, 0, 1000))));
+  return column(
+    call(() =>
+      engine().f64.scrambledHaltonPoint(
+        u64("n", n),
+        u64("seed", seed),
+        checkInteger("out", out, 0, 1000),
+      ),
+    ),
+  );
 }
 
 /**
@@ -498,7 +526,15 @@ export function SCRAMBLED_HALTON_POINT(n: U64In, seed: U64In, out: number): numb
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function PERMUTED_HALTON_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(call(() => engine().f64.permutedHaltonPoint(u64("n", n), u64("seed", seed), checkInteger("out", out, 0, 54))));
+  return column(
+    call(() =>
+      engine().f64.permutedHaltonPoint(
+        u64("n", n),
+        u64("seed", seed),
+        checkInteger("out", out, 0, 54),
+      ),
+    ),
+  );
 }
 
 /**
@@ -510,7 +546,15 @@ export function PERMUTED_HALTON_POINT(n: U64In, seed: U64In, out: number): numbe
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function LEAPED_HALTON_POINT(n: U64In, leap: U64In, out: number): number[][] {
-  return column(call(() => engine().f64.leapedHaltonPoint(u64("n", n), u64("leap", leap), checkInteger("out", out, 0, 1000))));
+  return column(
+    call(() =>
+      engine().f64.leapedHaltonPoint(
+        u64("n", n),
+        u64("leap", leap),
+        checkInteger("out", out, 0, 1000),
+      ),
+    ),
+  );
 }
 
 /**
@@ -522,7 +566,15 @@ export function LEAPED_HALTON_POINT(n: U64In, leap: U64In, out: number): number[
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function OWEN_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(call(() => engine().f64.owenSobolPoint(u64("n", n), u64("seed", seed), checkInteger("out", out, 0, 1000))));
+  return column(
+    call(() =>
+      engine().f64.owenSobolPoint(
+        u64("n", n),
+        u64("seed", seed),
+        checkInteger("out", out, 0, 1000),
+      ),
+    ),
+  );
 }
 
 /**
@@ -534,7 +586,15 @@ export function OWEN_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][]
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function DIGITAL_SHIFT_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(call(() => engine().f64.digitalShiftSobolPoint(u64("n", n), u64("seed", seed), checkInteger("out", out, 0, 1000))));
+  return column(
+    call(() =>
+      engine().f64.digitalShiftSobolPoint(
+        u64("n", n),
+        u64("seed", seed),
+        checkInteger("out", out, 0, 1000),
+      ),
+    ),
+  );
 }
 
 /**
@@ -546,7 +606,15 @@ export function DIGITAL_SHIFT_SOBOL_POINT(n: U64In, seed: U64In, out: number): n
  * @returns A column of fixed-point numerators in 2^-64 units; digit text above 2^53.
  */
 export function LMS_SOBOL_POINT_U64(n: U64In, seed: U64In, out: number): (number | string)[][] {
-  return column(call(() => engine().f64.lmsSobolPointU64(u64("n", n), u64("seed", seed), checkInteger("out", out, 0, 1000))).map(out64));
+  return column(
+    call(() =>
+      engine().f64.lmsSobolPointU64(
+        u64("n", n),
+        u64("seed", seed),
+        checkInteger("out", out, 0, 1000),
+      ),
+    ).map(out64),
+  );
 }
 
 /**
@@ -558,7 +626,11 @@ export function LMS_SOBOL_POINT_U64(n: U64In, seed: U64In, out: number): (number
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function LMS_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(call(() => engine().f64.lmsSobolPoint(u64("n", n), u64("seed", seed), checkInteger("out", out, 0, 1000))));
+  return column(
+    call(() =>
+      engine().f64.lmsSobolPoint(u64("n", n), u64("seed", seed), checkInteger("out", out, 0, 1000)),
+    ),
+  );
 }
 
 /**
@@ -569,8 +641,20 @@ export function LMS_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] 
  * @param out Dimension from 1 to 1000 (count).
  * @returns A column of fixed-point numerators in 2^-64 units; digit text above 2^53.
  */
-export function INTERLACED_SOBOL_POINT_U64(n: U64In, alpha: number, out: number): (number | string)[][] {
-  return column(call(() => engine().f64.interlacedSobolPointU64(u64("n", n), checkInteger("alpha", alpha, 0, 4), checkInteger("out", out, 0, 1000))).map(out64));
+export function INTERLACED_SOBOL_POINT_U64(
+  n: U64In,
+  alpha: number,
+  out: number,
+): (number | string)[][] {
+  return column(
+    call(() =>
+      engine().f64.interlacedSobolPointU64(
+        u64("n", n),
+        checkInteger("alpha", alpha, 0, 4),
+        checkInteger("out", out, 0, 1000),
+      ),
+    ).map(out64),
+  );
 }
 
 /**
@@ -582,7 +666,15 @@ export function INTERLACED_SOBOL_POINT_U64(n: U64In, alpha: number, out: number)
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function INTERLACED_SOBOL_POINT(n: U64In, alpha: number, out: number): number[][] {
-  return column(call(() => engine().f64.interlacedSobolPoint(u64("n", n), checkInteger("alpha", alpha, 0, 4), checkInteger("out", out, 0, 1000))));
+  return column(
+    call(() =>
+      engine().f64.interlacedSobolPoint(
+        u64("n", n),
+        checkInteger("alpha", alpha, 0, 4),
+        checkInteger("out", out, 0, 1000),
+      ),
+    ),
+  );
 }
 
 /**
@@ -594,7 +686,15 @@ export function INTERLACED_SOBOL_POINT(n: U64In, alpha: number, out: number): nu
  * @returns A column of fixed-point numerators in 2^-64 units; digit text above 2^53.
  */
 export function SOBOL_POINT_U64_WITH(table: number, n: U64In, out: number): (number | string)[][] {
-  return column(call(() => engine().f64.sobolPointU64With(checkInteger("table", table, 0, 64), u64("n", n), checkInteger("out", out, 0, 64))).map(out64));
+  return column(
+    call(() =>
+      engine().f64.sobolPointU64With(
+        checkInteger("table", table, 0, 64),
+        u64("n", n),
+        checkInteger("out", out, 0, 64),
+      ),
+    ).map(out64),
+  );
 }
 
 /**
@@ -606,7 +706,15 @@ export function SOBOL_POINT_U64_WITH(table: number, n: U64In, out: number): (num
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function SOBOL_POINT_WITH(table: number, n: U64In, out: number): number[][] {
-  return column(call(() => engine().f64.sobolPointWith(checkInteger("table", table, 0, 64), u64("n", n), checkInteger("out", out, 0, 64))));
+  return column(
+    call(() =>
+      engine().f64.sobolPointWith(
+        checkInteger("table", table, 0, 64),
+        u64("n", n),
+        checkInteger("out", out, 0, 64),
+      ),
+    ),
+  );
 }
 
 /**
@@ -618,8 +726,22 @@ export function SOBOL_POINT_WITH(table: number, n: U64In, out: number): number[]
  * @param out Output length or point count, a whole number from 0 to 16777216 (count).
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
-export function SOBOL_POINTS_WITH(table: number, start: U64In, count: number, out: number): number[][] {
-  return column(call(() => engine().f64.sobolPointsWith(checkInteger("table", table, 0, 64), u64("start", start), checkInteger("count", count, 0, 16777216), checkInteger("out", out, 0, 16777216))));
+export function SOBOL_POINTS_WITH(
+  table: number,
+  start: U64In,
+  count: number,
+  out: number,
+): number[][] {
+  return column(
+    call(() =>
+      engine().f64.sobolPointsWith(
+        checkInteger("table", table, 0, 64),
+        u64("start", start),
+        checkInteger("count", count, 0, 16777216),
+        checkInteger("out", out, 0, 16777216),
+      ),
+    ),
+  );
 }
 
 /**
@@ -631,7 +753,15 @@ export function SOBOL_POINTS_WITH(table: number, start: U64In, count: number, ou
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function HAMMERSLEY_POINT(i: U64In, n_points: U64In, out: number): number[][] {
-  return column(call(() => engine().f64.hammersleyPoint(u64("i", i), u64("n_points", n_points), checkInteger("out", out, 0, 1000))));
+  return column(
+    call(() =>
+      engine().f64.hammersleyPoint(
+        u64("i", i),
+        u64("n_points", n_points),
+        checkInteger("out", out, 0, 1000),
+      ),
+    ),
+  );
 }
 
 /**
@@ -643,5 +773,13 @@ export function HAMMERSLEY_POINT(i: U64In, n_points: U64In, out: number): number
  * @returns Coordinates in [0, 1), as a column for lists (unitless).
  */
 export function HALTON_POINTS(start: U64In, dim: number, out: number): number[][] {
-  return column(call(() => engine().f64.haltonPoints(u64("start", start), checkInteger("dim", dim, 0, 1000), checkInteger("out", out, 0, 16777216))));
+  return column(
+    call(() =>
+      engine().f64.haltonPoints(
+        u64("start", start),
+        checkInteger("dim", dim, 0, 1000),
+        checkInteger("out", out, 0, 16777216),
+      ),
+    ),
+  );
 }

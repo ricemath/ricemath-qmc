@@ -4,3 +4,4 @@ Keep dependency-free validation and run the declared project gate.
 Only task files and this required worker record will be changed unless a stated gate repair is needed.
 Tests written first; preparing wasm and native replay assets before demonstrating missing bindings.
 Confirmed all 19 new functions fail on the base by name; implementing forwarding bindings and complete replay coverage.
+All 20 part3 tests pass in 0.34 seconds; full Excel suite and declared gate are running.
