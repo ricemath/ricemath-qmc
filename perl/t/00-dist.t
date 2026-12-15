@@ -78,17 +78,18 @@ if ( -e File::Spec->catfile( $dist, q{..}, '.git' ) ) {
         my $workflow = do { local $/ = undef; <$workflow_file> };
         close $workflow_file;
         for my $check (
-            [ qr/"v\*"/x, 'v* tag trigger' ],
-            [ qr/"perl-v\*"/x, 'perl-v* tag trigger' ],
-            [ qr/workflow_dispatch:/x, 'manual trigger' ],
-            [ qr/environment: cpan/x, 'cpan environment' ],
-            [ qr/fastapi[.]metacpan[.]org\/v1\/release/x, 'MetaCPAN duplicate check' ],
+            [ qr/"v\*"/x,                                   'v* tag trigger' ],
+            [ qr/"perl-v\*"/x,                              'perl-v* tag trigger' ],
+            [ qr/workflow_dispatch:/x,                      'manual trigger' ],
+            [ qr/environment: \s+ cpan/x,                   'cpan environment' ],
+            [ qr/fastapi[.]metacpan[.]org\/v1\/release/x,   'MetaCPAN duplicate check' ],
             [ qr/github[.]event_name \s* == \s* 'push'/xms, 'push-only publish condition' ],
-            [ qr/startsWith \s* \( \s* github[.]ref/xms, 'tag publish condition' ],
-            [ qr/run: \s+ cpan-upload/xms, 'cpan-upload step' ],
+            [ qr/startsWith \s* \( \s* github[.]ref/xms,    'tag publish condition' ],
+            [ qr/run: \s+ cpan-upload/xms,                  'cpan-upload step' ],
             )
         {
-            like( $workflow, $check->[0], "Given the workflow, when read, then $check->[1] is configured" );
+            like( $workflow, $check->[0],
+                "Given the workflow, when read, then $check->[1] is configured" );
         }
     }
 }
