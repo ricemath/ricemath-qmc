@@ -99,7 +99,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Tells how uneven a set of points is, and lets you give each coordinate its own weight. It gives the square of the star discrepancy. Use it when some coordinates matter more than others. A smaller number means a more even set.
 
-**Call:** `=QMC.WEIGHTED_L2_STAR_DISCREPANCY_SQUARED(points, dim, weights)`. Weighted L2 star discrepancy, squared. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.WEIGHTED_L2_STAR_DISCREPANCY_SQUARED`. Formula: `=QMC.WEIGHTED_L2_STAR_DISCREPANCY_SQUARED(points, dim, weights)`. Weighted L2 star discrepancy, squared. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -131,7 +131,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Tells how uneven a set of points is, with a weight for each coordinate. It gives the square of the centered discrepancy. Use it when some coordinates matter more than others. A smaller number means a more even set.
 
-**Call:** `=QMC.WEIGHTED_CENTERED_DISCREPANCY_SQUARED(points, dim, weights)`. Weighted centered discrepancy, squared. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.WEIGHTED_CENTERED_DISCREPANCY_SQUARED`. Formula: `=QMC.WEIGHTED_CENTERED_DISCREPANCY_SQUARED(points, dim, weights)`. Weighted centered discrepancy, squared. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -163,7 +163,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Tells how uneven a set of points is with the symmetric discrepancy. It gives the square of that number. A smaller number means a more even set.
 
-**Call:** `=QMC.SYMMETRIC_DISCREPANCY_SQUARED(points, dim)`. Symmetric L2 discrepancy, squared. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.SYMMETRIC_DISCREPANCY_SQUARED`. Formula: `=QMC.SYMMETRIC_DISCREPANCY_SQUARED(points, dim)`. Symmetric L2 discrepancy, squared. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -193,7 +193,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Tells how uneven a set of points is with the unanchored discrepancy. It gives the square of that number. A smaller number means a more even set.
 
-**Call:** `=QMC.UNANCHORED_DISCREPANCY_SQUARED(points, dim)`. Unanchored L2 discrepancy, squared. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.UNANCHORED_DISCREPANCY_SQUARED`. Formula: `=QMC.UNANCHORED_DISCREPANCY_SQUARED(points, dim)`. Unanchored L2 discrepancy, squared. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -223,7 +223,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of points. A smaller number is better.
 
-**Call:** `=QMC.L2_STAR_DISCREPANCY_SQUARED(points, dim)`. Squared L2 star discrepancy. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.L2_STAR_DISCREPANCY_SQUARED`. Formula: `=QMC.L2_STAR_DISCREPANCY_SQUARED(points, dim)`. Squared L2 star discrepancy. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -253,7 +253,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Tells you how uneven a set of points is, with the centered measure. Use it when the corners of the unit cube must not count more than the middle.
 
-**Call:** `=QMC.CENTERED_DISCREPANCY_SQUARED(points, dim)`. Squared centered discrepancy. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.CENTERED_DISCREPANCY_SQUARED`. Formula: `=QMC.CENTERED_DISCREPANCY_SQUARED(points, dim)`. Squared centered discrepancy. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -283,7 +283,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives the star discrepancy of points on a line. It is the largest difference between the share of points in a range that starts at 0 and the length of that range. A smaller number means a more even set.
 
-**Call:** `=QMC.STAR_DISCREPANCY_1D(points, work)`. Star discrepancy of a one-dimensional point set. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.STAR_DISCREPANCY_1D`. Formula: `=QMC.STAR_DISCREPANCY_1D(points, work)`. Star discrepancy of a one-dimensional point set. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -313,7 +313,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives the star discrepancy of points in a plane. It is the largest difference between the share of points in a box that starts at the corner 0, 0 and the area of that box. A smaller number means a more even set.
 
-**Call:** `=QMC.STAR_DISCREPANCY_2D(points, work)`. Star discrepancy of a two-dimensional point set. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.STAR_DISCREPANCY_2D`. Formula: `=QMC.STAR_DISCREPANCY_2D(points, work)`. Star discrepancy of a two-dimensional point set. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -343,7 +343,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps around. Use it for sets that repeat, such as lattice rules.
 
-**Call:** `=QMC.WRAP_AROUND_DISCREPANCY_SQUARED(points, dim)`. Squared wrap-around discrepancy. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.WRAP_AROUND_DISCREPANCY_SQUARED`. Formula: `=QMC.WRAP_AROUND_DISCREPANCY_SQUARED(points, dim)`. Squared wrap-around discrepancy. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -373,7 +373,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views. Use it when you want one number that is fair to both.
 
-**Call:** `=QMC.MIXTURE_DISCREPANCY_SQUARED(points, dim)`. Squared mixture discrepancy. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.MIXTURE_DISCREPANCY_SQUARED`. Formula: `=QMC.MIXTURE_DISCREPANCY_SQUARED(points, dim)`. Squared mixture discrepancy. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -403,7 +403,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Turns a whole number into a very different whole number. Use it to make a good key from a simple key such as 1, 2 or 3.
 
-**Call:** `=QMC.MIX64(x)`. Mix a 64-bit integer. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.MIX64`. Formula: `=QMC.MIX64(x)`. Mix a 64-bit integer. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -431,7 +431,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Makes a separate key for each dimension from one main key. Use it so that each number of a point gets its own scramble.
 
-**Call:** `=QMC.DIMENSION_SEED(seed, j)`. Seed of one dimension. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.DIMENSION_SEED`. Formula: `=QMC.DIMENSION_SEED(seed, j)`. Seed of one dimension. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -461,7 +461,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives one point of a lattice rule. Use it when you have a list of whole numbers that fits your problem and a fixed count of points.
 
-**Call:** `=QMC.LATTICE_POINT(n, n_points, generator, out)`. Lattice rule point. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.LATTICE_POINT`. Formula: `=QMC.LATTICE_POINT(n, n_points, generator, out)`. Lattice rule point. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -495,7 +495,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Makes a generating vector from one whole number. Use it when you want a lattice rule and you have no vector of your own.
 
-**Call:** `=QMC.KOROBOV_GENERATOR(a, n_points, out)`. Korobov generating vector. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.KOROBOV_GENERATOR`. Formula: `=QMC.KOROBOV_GENERATOR(a, n_points, out)`. Korobov generating vector. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -527,7 +527,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many different but equally good copies of a lattice rule.
 
-**Call:** `=QMC.SHIFTED_LATTICE_POINT(n, n_points, generator, shift, out)`. Shifted lattice rule point. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.SHIFTED_LATTICE_POINT`. Formula: `=QMC.SHIFTED_LATTICE_POINT(n, n_points, generator, shift, out)`. Shifted lattice rule point. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -563,7 +563,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Builds a generating vector for a lattice rule, one number at a time. At each step it keeps the number that gives the lowest criterion. Use it when you have no ready vector. It also gives the criterion of the vector.
 
-**Call:** `=QMC.CBC_GENERATOR(n_points, weights, out, work)`. Component-by-component lattice construction. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.CBC_GENERATOR`. Formula: `=QMC.CBC_GENERATOR(n_points, weights, out, work)`. Component-by-component lattice construction. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -597,7 +597,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives one number that tells how good a generating vector is for a lattice rule. A smaller number is better. Use it to compare vectors.
 
-**Call:** `=QMC.LATTICE_CRITERION(n_points, generator, weights)`. Lattice criterion of a generating vector. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.LATTICE_CRITERION`. Formula: `=QMC.LATTICE_CRITERION(n_points, generator, weights)`. Lattice criterion of a generating vector. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -629,7 +629,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives one point of a lattice rule that you can extend. The point count can double and the earlier points stay in the set. The coordinates are fractions from 0 up to, but not including, 1.
 
-**Call:** `=QMC.EMBEDDED_LATTICE_POINT(i, m_max, generator, out)`. Point of an embedded lattice rule. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.EMBEDDED_LATTICE_POINT`. Formula: `=QMC.EMBEDDED_LATTICE_POINT(i, m_max, generator, out)`. Point of an embedded lattice rule. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -663,7 +663,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives the same point as `EMBEDDED_LATTICE_POINT`, but as whole numbers. Divide each number by 2 to the power m_max to get the fraction. Use it when you need exact values.
 
-**Call:** `=QMC.EMBEDDED_LATTICE_POINT_U64(i, m_max, generator, out)`. Integer point of an embedded lattice rule. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.EMBEDDED_LATTICE_POINT_U64`. Formula: `=QMC.EMBEDDED_LATTICE_POINT_U64(i, m_max, generator, out)`. Integer point of an embedded lattice rule. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -697,7 +697,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Scrambles a fixed-point number with Owen scrambling. Use it when you want a scrambled base 2 number in whole-number form.
 
-**Call:** `=QMC.OWEN_SCRAMBLE_U64(x, seed)`. Owen scramble of a 64-bit integer. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.OWEN_SCRAMBLE_U64`. Formula: `=QMC.OWEN_SCRAMBLE_U64(x, seed)`. Owen scramble of a 64-bit integer. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -727,7 +727,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives the point of index `n` of the base 2 sequence, scrambled by the Owen method. Use it in one dimension when you want many even copies that differ.
 
-**Call:** `=QMC.OWEN_VAN_DER_CORPUT(n, seed)`. Owen-scrambled van der Corput point. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.OWEN_VAN_DER_CORPUT`. Formula: `=QMC.OWEN_VAN_DER_CORPUT(n, seed)`. Owen-scrambled van der Corput point. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -757,7 +757,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives the same mirrored-digit number as `radical_inverse`, but as an exact fraction. Use it when a rounding error is not allowed.
 
-**Call:** `=QMC.RADICAL_INVERSE_EXACT(n, base)`. Exact radical inverse as a fraction. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.RADICAL_INVERSE_EXACT`. Formula: `=QMC.RADICAL_INVERSE_EXACT(n, base)`. Exact radical inverse as a fraction. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -787,7 +787,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives the mirrored-digit number of an index in any base that you pick. Use it when you need one number of a quasi-random sequence in one base.
 
-**Call:** `=QMC.RADICAL_INVERSE(n, base)`. Radical inverse. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.RADICAL_INVERSE`. Formula: `=QMC.RADICAL_INVERSE(n, base)`. Radical inverse. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -817,7 +817,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives the point of index `n` of the simplest quasi-random sequence, in one dimension. Use it to place sample points on a line from 0 to 1.
 
-**Call:** `=QMC.VAN_DER_CORPUT(n)`. Van der Corput point. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.VAN_DER_CORPUT`. Formula: `=QMC.VAN_DER_CORPUT(n)`. Van der Corput point. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -845,7 +845,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Turns a fixed-point whole number into a float below 1. Use it when you have the whole-number form of a point and need a float.
 
-**Call:** `=QMC.UNIT_FROM_U64(x)`. Convert a fixed-point numerator to a unit coordinate. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.UNIT_FROM_U64`. Formula: `=QMC.UNIT_FROM_U64(x)`. Convert a fixed-point numerator to a unit coordinate. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -873,7 +873,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Tells you which prime number is at a given place in the list of primes. Use it to see which base a Halton number uses.
 
-**Call:** `=QMC.NTH_PRIME(j)`. Prime base of a Halton coordinate. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.NTH_PRIME`. Formula: `=QMC.NTH_PRIME(j)`. Prime base of a Halton coordinate. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -901,7 +901,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Fills one point of a Halton sequence. Use it when you need the next point in a space with many settings.
 
-**Call:** `=QMC.HALTON_POINT(n, out)`. Halton point in prime bases. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.HALTON_POINT`. Formula: `=QMC.HALTON_POINT(n, out)`. Halton point in prime bases. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -931,7 +931,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Fills one Sobol point as floats. Use it when you need quasi-random points in a space with up to 1000 settings.
 
-**Call:** `=QMC.SOBOL_POINT(n, out)`. Sobol point with this crate's own direction numbers. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.SOBOL_POINT`. Formula: `=QMC.SOBOL_POINT(n, out)`. Sobol point with this crate's own direction numbers. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -961,7 +961,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Fills one Sobol point as fixed-point whole numbers. Use it when you want bits and no rounding.
 
-**Call:** `=QMC.SOBOL_POINT_U64(n, out)`. Sobol point with this crate's own direction numbers. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.SOBOL_POINT_U64`. Formula: `=QMC.SOBOL_POINT_U64(n, out)`. Sobol point with this crate's own direction numbers. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -991,7 +991,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives a mirrored-digit number whose digits you scrambled with a seed. Use it when you need one scrambled number in a prime base.
 
-**Call:** `=QMC.SCRAMBLED_RADICAL_INVERSE(n, base, seed)`. Digit-permuted radical inverse. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.SCRAMBLED_RADICAL_INVERSE`. Formula: `=QMC.SCRAMBLED_RADICAL_INVERSE(n, base, seed)`. Digit-permuted radical inverse. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1023,7 +1023,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives the mirrored-digit number of an index in a prime base, after the digit values are shuffled by a seed. The same seed always gives the same result. Use it to get many different but equally even sets.
 
-**Call:** `=QMC.PERMUTED_RADICAL_INVERSE(n, base, seed)`. Digit-permuted radical inverse. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.PERMUTED_RADICAL_INVERSE`. Formula: `=QMC.PERMUTED_RADICAL_INVERSE(n, base, seed)`. Digit-permuted radical inverse. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1055,7 +1055,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Fills one Halton point with scrambled digits. Use it when you want many different but equally good Halton sets, for example to measure the error of an estimate.
 
-**Call:** `=QMC.SCRAMBLED_HALTON_POINT(n, seed, out)`. Halton point with affine digit scrambling. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.SCRAMBLED_HALTON_POINT`. Formula: `=QMC.SCRAMBLED_HALTON_POINT(n, seed, out)`. Halton point with affine digit scrambling. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1087,7 +1087,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives one point of a Halton sequence after the digit values of each coordinate are shuffled by a seed. The same seed always gives the same point. Use it to get many different but equally even sets.
 
-**Call:** `=QMC.PERMUTED_HALTON_POINT(n, seed, out)`. Halton point with Fisher-Yates digit permutations. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.PERMUTED_HALTON_POINT`. Formula: `=QMC.PERMUTED_HALTON_POINT(n, seed, out)`. Halton point with Fisher-Yates digit permutations. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1119,7 +1119,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Fills one Halton point, but it skips ahead by a fixed step. Use it when you want to share one sequence between several workers.
 
-**Call:** `=QMC.LEAPED_HALTON_POINT(n, leap, out)`. Halton point at index n times leap; each denominator is at most base times 2^64. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.LEAPED_HALTON_POINT`. Formula: `=QMC.LEAPED_HALTON_POINT(n, leap, out)`. Halton point at index n times leap; each denominator is at most base times 2^64. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1151,7 +1151,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Fills one Sobol point with Owen scrambling. Use it when you want many different but equally good Sobol sets, for example to measure the error of an estimate.
 
-**Call:** `=QMC.OWEN_SOBOL_POINT(n, seed, out)`. Sobol point with nested uniform scrambling. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.OWEN_SOBOL_POINT`. Formula: `=QMC.OWEN_SOBOL_POINT(n, seed, out)`. Sobol point with nested uniform scrambling. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1183,7 +1183,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives a Sobol point after its bits are flipped by a key that comes from the seed. The points stay even. The same seed always gives the same point.
 
-**Call:** `=QMC.DIGITAL_SHIFT_SOBOL_POINT(n, seed, out)`. Sobol point with a digital shift. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.DIGITAL_SHIFT_SOBOL_POINT`. Formula: `=QMC.DIGITAL_SHIFT_SOBOL_POINT(n, seed, out)`. Sobol point with a digital shift. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1215,7 +1215,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives a Sobol point as whole numbers after a random bit mix and a digital shift. Divide each number by 2 to the power 64 to get the fraction. The same seed always gives the same point.
 
-**Call:** `=QMC.LMS_SOBOL_POINT_U64(n, seed, out)`. Fixed-point Sobol point with matrix scrambling and a digital shift. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.LMS_SOBOL_POINT_U64`. Formula: `=QMC.LMS_SOBOL_POINT_U64(n, seed, out)`. Fixed-point Sobol point with matrix scrambling and a digital shift. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1247,7 +1247,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives a Sobol point after a random bit mix and a digital shift. The points stay even. The same seed always gives the same point.
 
-**Call:** `=QMC.LMS_SOBOL_POINT(n, seed, out)`. Sobol point with matrix scrambling and a digital shift. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.LMS_SOBOL_POINT`. Formula: `=QMC.LMS_SOBOL_POINT(n, seed, out)`. Sobol point with matrix scrambling and a digital shift. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1279,7 +1279,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives a point of a higher-order Sobol net as whole numbers. It weaves the bits of alpha Sobol coordinates into one coordinate. Divide each number by 2 to the power 64 to get the fraction.
 
-**Call:** `=QMC.INTERLACED_SOBOL_POINT_U64(n, alpha, out)`. Interlace Sobol coordinates; out times alpha must be at most 1000. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.INTERLACED_SOBOL_POINT_U64`. Formula: `=QMC.INTERLACED_SOBOL_POINT_U64(n, alpha, out)`. Interlace Sobol coordinates; out times alpha must be at most 1000. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1311,7 +1311,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Gives a point of a higher-order Sobol net. It weaves the bits of alpha Sobol coordinates into one coordinate. Use alpha 1 to 4.
 
-**Call:** `=QMC.INTERLACED_SOBOL_POINT(n, alpha, out)`. Interlace Sobol coordinates; out times alpha must be at most 1000. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.INTERLACED_SOBOL_POINT`. Formula: `=QMC.INTERLACED_SOBOL_POINT(n, alpha, out)`. Interlace Sobol coordinates; out times alpha must be at most 1000. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1343,7 +1343,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it when you want bits and speed.
 
-**Call:** `=QMC.SOBOL_POINT_U64_WITH(table, n, out)`. Compute with a fresh Sobol table of the supplied dimension. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.SOBOL_POINT_U64_WITH`. Formula: `=QMC.SOBOL_POINT_U64_WITH(table, n, out)`. Compute with a fresh Sobol table of the supplied dimension. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1375,7 +1375,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Fills one Sobol point as floats, with a table that you made before. Use it when you make many points and want to save time.
 
-**Call:** `=QMC.SOBOL_POINT_WITH(table, n, out)`. Compute with a fresh Sobol table of the supplied dimension. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.SOBOL_POINT_WITH`. Formula: `=QMC.SOBOL_POINT_WITH(table, n, out)`. Compute with a fresh Sobol table of the supplied dimension. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1407,7 +1407,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Fills a block of Sobol points in a row, with a table that you made before. Use it when you need many points at one time.
 
-**Call:** `=QMC.SOBOL_POINTS_WITH(table, start, count, out)`. Consecutive Sobol points; the last index must fit u64. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.SOBOL_POINTS_WITH`. Formula: `=QMC.SOBOL_POINTS_WITH(table, start, count, out)`. Consecutive Sobol points; the last index must fit u64. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1441,7 +1441,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Fills one point of a Hammersley set, when you know the total count of points in advance. Use it when the count of points is fixed.
 
-**Call:** `=QMC.HAMMERSLEY_POINT(i, n_points, out)`. Compute one Hammersley point; i must be below n_points. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.HAMMERSLEY_POINT`. Formula: `=QMC.HAMMERSLEY_POINT(i, n_points, out)`. Compute one Hammersley point; i must be below n_points. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
@@ -1473,7 +1473,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 
 **In plain words:** Fills many Halton points at one time. Use it when you need a block of points in a row.
 
-**Call:** `=QMC.HALTON_POINTS(start, dim, out)`. Consecutive Halton points; out is divisible by dim and the last index fits u64. Type it in a cell. A range argument is read in row order.
+**Call:** The worksheet name is `QMC.HALTON_POINTS`. Formula: `=QMC.HALTON_POINTS(start, dim, out)`. Consecutive Halton points; out is divisible by dim and the last index fits u64. Type it in a cell. A range argument is read in row order.
 
 **Inputs:**
 
