@@ -1970,3 +1970,28 @@ all doctests ran in 1.47s; merged doctests compilation took 1.32s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/qmc	141.679s
+ok  	ricemath.com/qmc/cgo	2.737s
+?   	ricemath.com/qmc/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/qmc	0.048s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/qmc/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkWeightedL2StarDiscrepancySquaredGo-88     	       1	     14135 ns/op
+BenchmarkWeightedL2StarDiscrepancySquaredCgo-88    	       1	     32826 ns/op
+BenchmarkSobolPointU64Go-88                        	       1	      1071 ns/op
+BenchmarkSobolPointU64Cgo-88                       	       1	     21238 ns/op
+PASS
+ok  	ricemath.com/qmc/cgo	0.153s
+?   	ricemath.com/qmc/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/qmc	10.031s
+?   	ricemath.com/qmc/cgo	[no test files]
+?   	ricemath.com/qmc/internal/fixture	[no test files]
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
