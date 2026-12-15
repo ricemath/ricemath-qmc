@@ -6,7 +6,7 @@ use autodie;
 use File::Find qw(find);
 use File::Spec;
 use File::Temp qw(tempfile);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use Pod::Checker;
 use Test2::V0;
 use lib "$Bin/../lib";
@@ -43,33 +43,40 @@ my ($pod) = $source =~ / ^ __END__ \n (.*) \z/xms;
 $pod //= q{};
 my @sections = $pod =~ / ^ =head1 [ ] ([^\n]+) $/xmsg;
 is( \@sections,
-    [   'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS',
-        'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',
-        'AUTHOR', 'COPYRIGHT AND LICENSE'
+    [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+        'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+        'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+        'COPYRIGHT AND LICENSE'
     ],
     'Given the main POD, when headings are read, then all 13 sections occur in order'
 );
 like( $pod, qr{https://justanyone[.]com}xms, 'The POD links to the author home page' );
 my %entries = $pod =~ / ^ =head2 [ ] (\w+) \n (.*?) (?= ^ =head[12] [ ] | ^ =cut | \z )/xmsg;
+
 for my $name (@Math::RiceMath::Qmc::EXPORT_OK) {
-    like( $entries{$name} // q{}, qr/\S/xms,
-        "Given exports, when POD coverage is checked, then $name has documentation" );
+    like( $entries{$name} // q{},
+        qr/\S/xms, "Given exports, when POD coverage is checked, then $name has documentation" );
 }
 my ($synopsis) = $pod =~ / ^ =head1 [ ] SYNOPSIS \n (.*?) (?= ^ =head1 [ ] | \z )/xms;
 $synopsis //= q{};
 my $code = join q{}, $synopsis =~ / ^ ([ \t]+ \S [^\n]* \n) /xmsg;
 like( $code, qr/use [ ] strict;/xms,   'The SYNOPSIS enables strict' );
 like( $code, qr/use [ ] warnings;/xms, 'The SYNOPSIS enables warnings' );
-unlike( $code, qr/\$ (?: Math::RiceMath::Qmc:: )? VERSION/xms,
-    'The SYNOPSIS demonstrates calculations rather than printing VERSION' );
+unlike(
+    $code,
+    qr/\$ (?: Math::RiceMath::Qmc:: )? VERSION/xms,
+    'The SYNOPSIS demonstrates calculations rather than printing VERSION'
+);
 my @calls = grep { $code =~ /\b \Q$_\E \s* \(/xms } @Math::RiceMath::Qmc::EXPORT_OK;
 ok( @calls >= 2, 'The SYNOPSIS calls representative public functions' );
 
 my $library = eval { Math::RiceMath::Qmc::FFI::find_library() };
 my $error   = $@;
 SKIP: {
-    if ( !defined $library && !$ENV{RICEMATH_QMC_LIB}
-        && ref $error && $error->isa('Math::RiceMath::Qmc::Error::LibraryNotFound') )
+    if (   !defined $library
+        && !$ENV{RICEMATH_QMC_LIB}
+        && ref $error
+        && $error->isa('Math::RiceMath::Qmc::Error::LibraryNotFound') )
     {
         skip 'No native library is installed on this machine', 2;
     }
