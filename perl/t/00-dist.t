@@ -30,8 +30,7 @@ if ( -f $manifest ) {
 }
 my @actual;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
@@ -41,14 +40,12 @@ find(
     },
     $dist
 );
-is(
-    [ sort @listed ],
+is( [ sort @listed ],
     [ sort @actual ],
     'Given dist files, when compared, then MANIFEST lists exactly every file'
 );
 for my $file (@listed) {
-    ok( -f File::Spec->catfile( $dist, $file ),
-        "MANIFEST entry exists: $file" );
+    ok( -f File::Spec->catfile( $dist, $file ), "MANIFEST entry exists: $file" );
 }
 
 my $loaded = eval { require Math::RiceMath::Qmc; 1 };
@@ -72,37 +69,27 @@ if ( -f $cargo_path ) {
     }
 }
 ok( version::is_strict($Math::RiceMath::Qmc::VERSION),
-    'Given the module version, when checked, then it is a strict CPAN version'
-);
+    'Given the module version, when checked, then it is a strict CPAN version' );
 
-my $root = File::Spec->catdir( $dist, q{..} );
-my $workflow_path =
-  File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
+my $root          = File::Spec->catdir( $dist, q{..} );
+my $workflow_path = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
 if ( -e File::Spec->catfile( $root, '.git' ) ) {
-    ok( -f $workflow_path,
-        'Given the repository, when inspected, then the CPAN workflow exists' );
+    ok( -f $workflow_path, 'Given the repository, when inspected, then the CPAN workflow exists' );
     if ( -f $workflow_path ) {
         open my $workflow_file, '<', $workflow_path;
         my $workflow = do { local $/ = undef; <$workflow_file> };
         close $workflow_file;
         for my $check (
-            [ qr/ ^ \s+ - \s+ " v \* " \s* $ /xms,      'v* tag trigger' ],
-            [ qr/ ^ \s+ - \s+ " perl-v \* " \s* $ /xms, 'perl-v* tag trigger' ],
-            [ qr/ ^ [ ]{2} workflow_dispatch: \s* $ /xms, 'manual trigger' ],
-            [
-                qr/ ^ [ ]{4} environment: \s+ cpan \s* $ /xms,
-                'cpan environment'
-            ],
-            [
-                qr/fastapi\.metacpan\.org\/v1\/release/xms,
-                'MetaCPAN duplicate check'
-            ],
-            [ qr/ ^ [ ]{8} run: \s+ cpan-upload \b /xms, 'cpan-upload step' ],
-          )
+            [ qr/ ^ \s+ - \s+ " v \* " \s* $ /xms,           'v* tag trigger' ],
+            [ qr/ ^ \s+ - \s+ " perl-v \* " \s* $ /xms,      'perl-v* tag trigger' ],
+            [ qr/ ^ [ ]{2} workflow_dispatch: \s* $ /xms,    'manual trigger' ],
+            [ qr/ ^ [ ]{4} environment: \s+ cpan \s* $ /xms, 'cpan environment' ],
+            [ qr/fastapi\.metacpan\.org\/v1\/release/xms,    'MetaCPAN duplicate check' ],
+            [ qr/ ^ [ ]{8} run: \s+ cpan-upload \b /xms,     'cpan-upload step' ],
+            )
         {
             like( $workflow, $check->[0],
-                "Given the workflow, when read, then $check->[1] is configured"
-            );
+                "Given the workflow, when read, then $check->[1] is configured" );
         }
     }
 }
