@@ -606,6 +606,18 @@ records.extend(Path(sys.argv[1]).read_text().splitlines()[:-1])
 path.write_text("\n".join([*records, f"END {len(records)}", ""]))
 PY_FRESH_PERL
   RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+  step "Perl: standalone CPAN tarball test outside the repository"
+  REPO_ROOT="$PWD"
+  PERL_SRC_TMP="$(mktemp -d)"
+  PERL_UNPACK_TMP="$(mktemp -d)"
+  cp -R perl/. "$PERL_SRC_TMP/"
+  (cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
+  tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Qmc-v0.1.1.tar.gz" -C "$PERL_UNPACK_TMP"
+  (cd "$PERL_UNPACK_TMP/Math-RiceMath-Qmc-v0.1.1" && perl Makefile.PL && \
+    env -u RICEMATH_QMC_RESULTS -u RICEMATH_QMC_FRESH_RESULTS \
+      RICEMATH_QMC_LIB="$REPO_ROOT/target/release/libricemath_qmc_capi.so" make test)
+  rm -rf "$PERL_SRC_TMP" "$PERL_UNPACK_TMP"
 fi
 
 step "MATLAB: generated files match the C header"
@@ -635,7 +647,7 @@ step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-qmc-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex $M_INC matlab/src/mex_core.c target/release/libricemath_qmc_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_qmc_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/matlab/fixture_results.tsv
+CARGO_PROFILE_DEV_OPT_LEVEL=2 cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_QMC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 printf '\nGATE GREEN\n'
