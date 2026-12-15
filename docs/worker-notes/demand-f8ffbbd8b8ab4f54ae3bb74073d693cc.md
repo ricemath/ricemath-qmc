@@ -36,3 +36,4 @@ MATLAB replay passed 115786 rows with zero differences. The full gate reached Ex
 MATLAB replay passed 115786 rows with zero differences. The full gate reached Excel type/lint/format checks and the unfiltered Excel suite; waiting for its result and XLL validation.
 MATLAB replay passed 115786 rows with zero differences. The full gate reached Excel type/lint/format checks and the unfiltered Excel suite; waiting for its result and XLL validation.
 MATLAB replay passed 115786 rows with zero differences. The full gate reached Excel type/lint/format checks and the unfiltered Excel suite; waiting for its result and XLL validation.
+Full gate passed all 74 Excel tests (64146 equal-bit replay rows) and XLL build/lint, then Wine failed because /run/user/1000 is read-only. Trying a workspace-local XDG_RUNTIME_DIR without changing project files.
