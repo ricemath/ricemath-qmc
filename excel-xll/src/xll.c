@@ -181,10 +181,13 @@ int WINAPI xlAutoOpen(void) {
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
-    int ok = 1;
-#define UDF(name, id, shape, help) if (ok) { ok = register_one(&module, "xll_" #name, TYPE_##shape, "QMC." #id, help); }
+    static const struct { const char *procedure; const char *type; const char *name; const char *help; } rows[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, TYPE_##shape, "QMC." #id, help},
 #include "udf_list.h"
 #undef UDF
+    };
+    int ok = 1;
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]) && ok; ++i) { ok = register_one(&module, rows[i].procedure, rows[i].type, rows[i].name, rows[i].help); }
     release(&module);
     if (!ok) { (void)xlAutoClose(); }
     return ok;

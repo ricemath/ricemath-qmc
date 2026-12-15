@@ -60,7 +60,7 @@ static void replay_row(HMODULE dll, char *line, uint64_t *args, uint64_t *expect
     unsigned id = (unsigned)strtoul(fields[2], NULL, 10); if (id >= 45) { check(0, "wire id"); return; }
     size_t an = words(fields[4], args, 500000); size_t en = words(fields[5], expected, 500000);
     int status = (int)strtol(fields[6], NULL, 10); int unavailable = 0;
-    XLOPER12 *actual = replay_call(dll, id, args, an, &unavailable);
+    const XLOPER12 *actual = replay_call(dll, id, args, an, &unavailable);
     if (unavailable == 1) { ++c->skipped; return; } if (unavailable == 2) { ++c->absent; return; }
     ++c->replayed; ++c->seen[id];
     if (!replay_equal(id, actual, expected, en, status) && c->differences++ < 10) { (void)fprintf(stderr, "replay difference %s %s\n", wire_names[id], fields[3]); }
