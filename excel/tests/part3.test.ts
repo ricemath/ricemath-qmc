@@ -12,11 +12,19 @@ setEngine(module);
 const cases: [string, (number | string)[], (number | bigint)[]][] = [
   ["UNIT_FROM_U64", [0], [0n]],
   ["NTH_PRIME", [0], [0]],
-  ["HALTON_POINT", [0, 1], [0n, 1]],
+  ["HALTON_POINT", [0, 3], [0n, 3]],
 ];
 for (const name of ["SCRAMBLED", "PERMUTED"]) {
-  cases.push([`${name}_RADICAL_INVERSE`, [0, 2, 0], [0n, 2, 0n]]);
-  cases.push([`${name}_HALTON_POINT`, [0, 0, 1], [0n, 0n, 1]]);
+  cases.push([
+    `${name}_RADICAL_INVERSE`,
+    [7, 3, "18446744073709551615"],
+    [7n, 3, 18446744073709551615n],
+  ]);
+  cases.push([
+    `${name}_HALTON_POINT`,
+    [7, "18446744073709551615", 3],
+    [7n, 18446744073709551615n, 3],
+  ]);
 }
 for (const id of [
   "LEAPED_HALTON_POINT",
@@ -25,11 +33,11 @@ for (const id of [
   "LMS_SOBOL_POINT_U64",
   "LMS_SOBOL_POINT",
 ] as const)
-  cases.push([id, [0, 1, 1], [0n, 1n, 1]]);
+  cases.push([id, [7, 1, 3], [7n, 1n, 3]]);
 for (const suffix of ["", "_U64"]) {
-  cases.push([`SOBOL_POINT${suffix}`, [0, 1], [0n, 1]]);
-  cases.push([`SOBOL_POINT${suffix}_WITH`, [2, 0, 1], [2, 0n, 1]]);
-  cases.push([`INTERLACED_SOBOL_POINT${suffix}`, [0, 1, 1], [0n, 1, 1]]);
+  cases.push([`SOBOL_POINT${suffix}`, [0, 3], [0n, 3]]);
+  cases.push([`SOBOL_POINT${suffix}_WITH`, [4, 0, 3], [4, 0n, 3]]);
+  cases.push([`INTERLACED_SOBOL_POINT${suffix}`, [0, 4, 3], [0n, 4, 3]]);
 }
 cases.push(["SOBOL_POINTS_WITH", [2, 0, 1, 2], [2, 0n, 1, 2]]);
 
@@ -74,4 +82,28 @@ await test("one invalid input per module maps to #NUM!", (): void => {
     const fn = Reflect.get(functions, id) as (...a: (number | string)[]) => unknown;
     assert.throws(() => fn(...args), /#NUM!/);
   }
+});
+
+await test("Sobol batches preserve point order and accept an empty batch at the last index", (): void => {
+  assert.deepEqual(
+    functions.SOBOL_POINTS_WITH(3, 7, 2, 6),
+    cells(module.f64.sobolPointsWith(3, 7n, 2, 6)),
+  );
+  assert.deepEqual(functions.SOBOL_POINTS_WITH(3, "18446744073709551615", 0, 0), []);
+  assert.throws(() => functions.SOBOL_POINTS_WITH(3, "18446744073709551615", 2, 6), /#NUM!.*start/);
+  assert.throws(() => functions.SOBOL_POINTS_WITH(3, 0, 2, 5), /#NUM!.*out/);
+});
+
+await test("integer controls reject nonfinite, fractional, and out-of-range values", (): void => {
+  for (const value of [NaN, Infinity, -1, 0.5]) {
+    assert.throws(() => functions.NTH_PRIME(value), /#NUM!.*j/);
+    assert.throws(() => functions.HALTON_POINT(0, value), /#NUM!.*out/);
+    assert.throws(() => functions.SCRAMBLED_RADICAL_INVERSE(0, value, 0), /#NUM!.*base/);
+    assert.throws(() => functions.INTERLACED_SOBOL_POINT(0, value, 1), /#NUM!.*alpha/);
+    assert.throws(() => functions.SOBOL_POINT_WITH(value, 0, 1), /#NUM!.*table/);
+  }
+  assert.throws(() => functions.PERMUTED_HALTON_POINT(0, 0, 55), /#NUM!.*out/);
+  assert.throws(() => functions.INTERLACED_SOBOL_POINT(0, 4, 251), /#NUM!.*out/);
+  assert.throws(() => functions.SOBOL_POINT_WITH(2, 0, 3), /#NUM!.*out/);
+  assert.throws(() => functions.LEAPED_HALTON_POINT("18446744073709551615", 2, 1), /#NUM!.*n/);
 });

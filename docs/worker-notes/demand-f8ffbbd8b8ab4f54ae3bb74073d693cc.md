@@ -2,3 +2,4 @@ Implement Excel part 3 within the named Excel files after reading PLAN.md and bi
 Write focused wrapper-equivalence and error tests before changing functions, then complete replay coverage.
 Run focused Node tests and the declared project gate; preserve fixture provenance and report any blocked checks.
 The launcher owns commits; this run changes working-tree files only.
+Merged implementation already contains all 19 bindings; expanded tests first for multidimensional outputs, large seeds, interlacing, empty batches, and invalid controls. Building wasm for focused validation.
