@@ -84,9 +84,9 @@ D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
 D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D doc_example.ads	20261215183834 faef044d doc_example%s
-D doc_tests.ads		20261215184019 5a16d686 doc_tests%s
-D doc_tests.adb		20261215184019 bca542b9 doc_tests%b
+D doc_example.ads	20261215192400 faef044d doc_example%s
+D doc_tests.ads		20261215192400 5a16d686 doc_tests%s
+D doc_tests.adb		20261215192400 bca542b9 doc_tests%b
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
