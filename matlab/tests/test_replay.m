@@ -7,8 +7,7 @@ function test_replay()
     assert(fid >= 0, 'Cannot open RICEMATH_QMC_RESULTS');
     close_file = onCleanup(@() fclose(fid));
     ending = -1;
-    previous = {};
-    actual = '-';
+    cache = cell(2, 45);
     names = regexp(fileread('wasm/src/lib.rs'), 'c"([a-z0-9_]+)";', 'tokens');
     names = cellfun(@(x) x{1}, names, 'UniformOutput', false);
     seen = false(size(names));
@@ -38,11 +37,16 @@ function test_replay()
         seen(id + 1) = true;
         count = count + 1;
         try
-            key = row([2, 3, 5]);
-            if ~isequal(key, previous)
+            precision = 1 + strcmp(row{2}, 'f32');
+            prior = cache{precision, id + 1};
+            if isempty(prior) || ~strcmp(row{5}, prior{1})
                 [actual, status, field] = invoke(id, row, names{id + 1});
-                previous = key;
+                prior = {row{5}, actual, status, field};
+                cache{precision, id + 1} = prior;
             end
+            actual = prior{2};
+            status = prior{3};
+            field = prior{4};
             errors = errors + (status ~= 0);
             assert(status == str2double(row{7}) && strcmp(field, row{8}));
             assert(strcmp(actual, row{6}));
