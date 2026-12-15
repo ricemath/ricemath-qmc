@@ -85,7 +85,7 @@ if ( -f $workflow_path ) {
         'Given the workflow, when read, then perl-v* tags trigger it' );
     like( $workflow, qr/ ^ [ ]{2} workflow_dispatch: \s* $ /xms,
         'Given the workflow, when read, then manual runs are enabled' );
-    like( $workflow, qr/ ^ [ ]{4} environment: cpan \s* $ /xms,
+    like( $workflow, qr/ ^ [ ]{4} environment: \s+ cpan \s* $ /xms,
         'Given the publish job, when read, then it uses the cpan environment' );
     like( $workflow, qr/fastapi\.metacpan\.org\/v1\/release/xms,
         'Given the publish job, when read, then it checks MetaCPAN for duplicates' );
