@@ -405,9 +405,9 @@ function api(): ReturnType<typeof engine>["f64"] {
   return engine().f64;
 }
 type IntegerColumn = (number | string)[][];
-/** Check a nonnegative whole number before passing it to wasm. */
-function int(name: string, value: number, max = 1000): number {
-  return checkInteger(name, value, 0, max);
+/** Check a whole number and its range before passing it to wasm. */
+function int(name: string, value: number, max = 1000, min = 1): number {
+  return checkInteger(name, value, min, max);
 }
 /** Convert a fixed-point numerator to a unit coordinate.
  * @customfunction UNIT_FROM_U64
@@ -423,7 +423,7 @@ export function UNIT_FROM_U64(x: U64In): number {
  * @returns The prime base from 2 to 7919 (unitless).
  */
 export function NTH_PRIME(j: number): number {
-  return call(() => api().nthPrime(int("j", j, 999)));
+  return call(() => api().nthPrime(int("j", j, 999, 0)));
 }
 /** Halton point in prime bases.
  * @customfunction HALTON_POINT
@@ -627,8 +627,8 @@ export function SOBOL_POINTS_WITH(
       api().sobolPointsWith(
         int("table", table, 64),
         u64("start", start),
-        int("count", count, 16777216),
-        int("out", out, 16777216),
+        int("count", count, 16777216, 0),
+        int("out", out, 16777216, 0),
       ),
     ),
   );
@@ -654,6 +654,8 @@ export function HAMMERSLEY_POINT(i: U64In, n_points: U64In, out: number): number
  */
 export function HALTON_POINTS(start: U64In, dim: number, out: number): number[][] {
   return column(
-    call(() => api().haltonPoints(u64("start", start), int("dim", dim), int("out", out, 16777216))),
+    call(() =>
+      api().haltonPoints(u64("start", start), int("dim", dim), int("out", out, 16777216, 0)),
+    ),
   );
 }
