@@ -94,7 +94,7 @@ function values = slots(text)
     letters = digits >= double('a') - double('0');
     digits(letters) = digits(letters) - 39;
     assert(all(digits(:) >= 0 & digits(:) < 16));
-    powers = 16 .^ (7:-1:0)';
+    powers = 16.^(7:-1:0)';
     values = bitor(bitshift(uint64(digits(:, 1:8) * powers), 32), ...
                    uint64(digits(:, 9:16) * powers))';
 end
