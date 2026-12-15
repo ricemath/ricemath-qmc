@@ -1,7 +1,0 @@
-QMC-EXCEL-4: functions.json generator, manifest, shared runtime page and add-in build
-
-Add excel/tools/addin.mjs (functions-json, check-manifest, build), excel/manifest.xml,
-excel/src/register.ts, excel/src/functions.html, excel/tests/addin.test.ts and the
-generated excel/generated/functions.json.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
