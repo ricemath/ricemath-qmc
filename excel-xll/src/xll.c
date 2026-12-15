@@ -151,7 +151,8 @@ static int32_t core_interlaced_sobol_point(const Request *r, Output *out) { out-
 #include "udf_list.h"
 #undef UDF
 static int register_one(XLOPER12 *module, const char *procedure, const char *type, const char *name, const char *help) {
-    const char *texts[] = {procedure, type, name, "a,b,c,d,e", "", "ricemath qmc", "", "", help,
+    static const char *const arguments[] = {"", "a", "a,b", "a,b,c", "a,b,c,d", "a,b,c,d,e"};
+    const char *texts[] = {procedure, type, name, arguments[strlen(type) - 2], "", "ricemath qmc", "", "", help,
                           "Row-major points in [0,1] (dimensionless)", "Positive integer dimension", "Nonnegative weights (dimensionless)", "Integer size", "Integer size"};
     XCHAR storage[14][256] = {{0}};
     XLOPER12 values[14] = {0};
