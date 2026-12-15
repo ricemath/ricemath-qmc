@@ -3036,3 +3036,12 @@ warning: called from
     test_pkg>check_install at line 62 column 5
     test_pkg at line 5 column 9
 
+MATLAB replay: 115786 rows, 280 errors, 0 differences
+MATLAB replay seconds: 52.809
+
+== Excel: functions.json matches the JSDoc
+SKIPPED: excel/tools/addin.mjs or excel/functions.json does not exist yet
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
