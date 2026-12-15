@@ -85,7 +85,16 @@ function bad = replay_function(id, name, rows, statuses, indices)
     actual = cell(numel(inputs), 1);
     fields = cell(numel(inputs), 1);
     codes = zeros(numel(inputs), 1);
-    for k = 1:numel(inputs)
+    pending = 1:numel(inputs);
+    if ismember(id, [0, 1, 2, 3, 4, 5, 6, 7, 9, 38])
+        valid = find(statuses(indices(first)) == 0);
+        if ~isempty(valid)
+            actual(valid) = broadcast_results(id, name, inputs(valid), rows{2}{indices(1)});
+            fields(valid) = {'-'};
+        end
+        pending = setdiff(pending, valid);
+    end
+    for k = pending
         line = indices(first(k));
         row = cellfun(@(c) c{line}, rows, 'UniformOutput', false);
         try
@@ -98,6 +107,31 @@ function bad = replay_function(id, name, rows, statuses, indices)
     end
     bad = statuses(indices) ~= codes(group) | ...
           ~strcmp(rows{6}(indices), actual(group)) | ~strcmp(rows{8}(indices), fields(group));
+end
+
+function encoded = broadcast_results(id, name, inputs, precision)
+    % Scalar exports already broadcast; batch only calls whose native status is zero.
+    bits = reshape(slots(strjoin(inputs, ',')), [], numel(inputs));
+    args = cell(1, size(bits, 1));
+    for k = 1:numel(args)
+        args{k} = typecast(bits(k, :), 'double');
+    end
+    if id ~= 4
+        args{1} = bits(1, :);
+    end
+    if ismember(id, [3, 7])
+        args{2} = bits(2, :);
+    elseif ismember(id, [9, 38])
+        args{3} = bits(3, :);
+    end
+    if strcmp(precision, 'f32')
+        args{end + 1} = 'single';
+    end
+    [result, err] = feval(['ricemath.qmc.' name], args{:});
+    assert(isempty(err) && numel(result) == numel(inputs), 'Scalar broadcast failed');
+    text = sprintf('%016x,', result_slots(id, result));
+    hex = reshape(text, 17, [])';
+    encoded = cellstr(hex(:, 1:16));
 end
 
 function [actual, status, field] = invoke(id, row, name)
