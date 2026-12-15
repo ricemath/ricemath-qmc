@@ -13,6 +13,7 @@ All results are dimensionless.
 - No dependencies, no allocation and no unsafe code.
 - `f32` and `f64`.
 - Point coordinates have the same bits on every platform.
+- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
 
 ## Install
 
