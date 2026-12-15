@@ -7,6 +7,10 @@ with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ada.Command_Line;
 with Ricemath_Qmc;
+with Ricemath_Qmc.Generic_Float_Helpers;
+with Fixtures;
+with Interfaces;
+with Ada.Exceptions;
 
 procedure Test_Main is
    type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
@@ -15,6 +19,8 @@ procedure Test_Main is
 
    package Float_Constants is new Ricemath_Qmc.Generic_Constants (Float);
    package Long_Float_Constants is new Ricemath_Qmc.Generic_Constants (Long_Float);
+   package Float_Helpers is new Ricemath_Qmc.Generic_Float_Helpers (Float);
+   package Long_Helpers is new Ricemath_Qmc.Generic_Float_Helpers (Long_Float);
    use AUnit.Assertions;
    use Ricemath_Qmc;
 
@@ -65,8 +71,91 @@ procedure Test_Main is
               "Long_Float constant");
    end Test_Constants;
 
+   procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Names : constant array (1 .. 7) of access constant String :=
+        [new String'("cases.tsv"), new String'("discrepancy.tsv"),
+         new String'("discrepancy_f32.tsv"), new String'("integers.tsv"),
+         new String'("points.tsv"), new String'("points_f32.tsv"),
+         new String'("sets.tsv")];
+   begin
+      --  The header of each file states the row count that the Go reader gives.
+      for Name of Names loop
+         declare
+            Table : constant Fixtures.Table := Fixtures.Read (Name.all);
+         begin
+            Assert (Table.Header_Rows > 0, Name.all & ": no row count in header");
+            Assert (Natural (Table.Rows.Length) = Table.Header_Rows,
+                    Name.all & ": row count differs from header");
+         end;
+      end loop;
+   end Test_Row_Counts;
+
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File   : Ada.Text_IO.File_Type;
+      Raised : Boolean := False;
+   begin
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/bad_row.tsv");
+      Ada.Text_IO.Put_Line (File, "# comment");
+      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (File, "1" & ASCII.HT & "2");
+      Ada.Text_IO.Put_Line (File, "3");
+      Ada.Text_IO.Close (File);
+      begin
+         declare
+            Table : constant Fixtures.Table :=
+              Fixtures.Read ("bad_row.tsv", "target/ada/");
+         begin
+            Assert (Table.Rows.Is_Empty, "unreachable");
+         end;
+      exception
+         when E : Fixtures.Fixture_Error =>
+            Raised := True;
+            Assert (Ada.Exceptions.Exception_Message (E) = "bad_row.tsv:4: bad row",
+                    "message must name the line");
+      end;
+      Assert (Raised, "bad row must raise");
+   end Test_Bad_Row;
+
+   procedure Test_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Inf : constant Long_Float := Fixtures.Num ("inf");
+   begin
+      Assert (Fixtures.Num ("nan") /= Fixtures.Num ("nan"), "nan");
+      Assert (Inf > Long_Float'Last and then Fixtures.Num ("-inf") = -Inf, "inf");
+      Assert (Fixtures.Num ("0.5") = 0.5, "decimal");
+      Assert (not Fixtures.Within (Fixtures.Num ("nan"), 1.0), "nan is outside");
+      Assert (Fixtures.Within (0.5, 1.0) and then Fixtures.Bit_Equal (1.0, 1.0), "bounds");
+   end Test_Numbers;
+
+   procedure Test_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Float_Helpers.Epsilon = 2.0 ** (-23), "f32 epsilon");
+      Assert (Long_Helpers.Epsilon = 2.0 ** (-52), "f64 epsilon");
+      Assert (Long_Helpers.Times_Pow2_Neg (1.0, 130) = 2.0 ** (-130), "pow2 130");
+      Assert (Float_Helpers.Times_Pow2_Neg (3.0, 5) = 3.0 / 32.0, "pow2 5");
+      Assert (Long_Helpers.From_U64 (Interfaces.Unsigned_64'Last) = 2.0 ** 64,
+              "u64 rounds to 2**64");
+      Assert (Float_Helpers.From_F64 (0.1) = Float (0.1), "narrowing");
+      Assert (Long_Helpers.Is_NaN (Fixtures.Num ("nan")), "is nan");
+      Assert (not Long_Helpers.Is_Finite (Fixtures.Num ("inf")), "inf not finite");
+      Assert (Long_Helpers.Is_Finite (1.0) and then Long_Helpers.Absolute (-2.0) = 2.0,
+              "finite and abs");
+      Assert (Float_Helpers.To_F64 (0.5) = 0.5, "to f64");
+   end Test_Helpers;
+
    overriding procedure Register_Tests (T : in out Test_Case) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Row_Counts'Unrestricted_Access, "Row counts equal the header");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Bad_Row'Unrestricted_Access, "Bad row names the line");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Numbers'Unrestricted_Access, "Number fields and bounds");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Helpers'Unrestricted_Access, "Float helpers");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       AUnit.Test_Cases.Registration.Register_Routine
