@@ -90,7 +90,6 @@ It prints:
 halton 5:  6.25000000000000E-01  7.77777777777778E-01
 lattice 3 of 8:  3.75000000000000E-01  8.75000000000000E-01
 error: invalid input out: the length (the dimension) must be 1 to the maximum dimension
-
 ```
 
 The last line shows an error case: dimension 0 is not allowed.
@@ -766,6 +765,12 @@ R : constant P.Scalar := P.Permuted_Radical_Inverse (N => 5, Base => 3, Seed => 
 ```
 
 ### Helpers
+
+Error functions in `Ricemath_Qmc`:
+
+- `Invalid_Input_Error (Name, Reason)` and `Length_Mismatch_Error (Name, Expected, Got)` make an `Error` value.
+- `Message (E)` gives the text of an error, as the Display text of the Rust library.
+- `Image (Value)` gives the decimal text of a number with no leading space.
 
 Helper functions that the library also exports:
 
