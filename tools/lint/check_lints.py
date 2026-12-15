@@ -204,8 +204,26 @@ def check_cargo(root: Path) -> list[str]:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    if not re.search(r"^#!\[forbid\(unsafe_code\)\]$", lib, re.MULTILINE):
-        faults.append("check_lints: src/lib.rs: missing forbid(unsafe_code)")
+    policy = (
+        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+        '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+    )
+    exception = (
+        '#[cfg(feature = "simd")]\n'
+        '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+        'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+        'scalar kernels are the reference"))]\nmod simd;'
+    )
+    if policy not in lib or exception not in lib:
+        faults.append("check_lints: src/lib.rs: missing SIMD unsafe policy or module guard")
+    for path in (root / "src").rglob("*.rs"):
+        source = path.read_text(encoding="utf-8")
+        attributes = list(rust_attributes(source))
+        count = sum(bool(re.search(r"\bexpect\s*\([^)]*\bunsafe_code\b", a)) for a in attributes)
+        if count != int(path == root / "src/lib.rs"):
+            faults.append("check_lints: unsafe_code exception must occur only on mod simd")
+    if "#![deny(unsafe_code)]" in lib:
+        faults.append("check_lints: src/lib.rs: unconditional deny is forbidden")
     return faults
 
 
@@ -347,7 +365,24 @@ def self_test() -> list[str]:
                     "src/lint_probe.rs",
                     lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
                 ),
-                ("src/lib.rs", lambda text: text.replace("#![forbid(unsafe_code)]", "")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace(
+                        '#![cfg_attr(feature = "simd", deny(unsafe_code))]', ""
+                    ),
+                ),
+                ("src/lib.rs", lambda text: text.replace('#[cfg(feature = "simd")]\n', "")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace(
+                        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+                        "#![deny(unsafe_code)]",
+                    ),
+                ),
+                (
+                    "src/lint_probe.rs",
+                    lambda text: text + '#[expect(unsafe_code, reason = "x")]\nfn probe() {}\n',
+                ),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),

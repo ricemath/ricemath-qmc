@@ -15,7 +15,7 @@
 //! [`sobol_table::SobolTable`] of the `sobol_*_with` functions.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing, has no
-//! dependency and no unsafe code.
+//! dependency. Unsafe SIMD kernels require the optional `simd` feature.
 //!
 //! ```
 //! use ricemath_qmc::{halton_point, van_der_corput};
@@ -66,8 +66,14 @@
 //!     assert!(discrepancy(&p, 2).unwrap().is_finite());
 //! }
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
+
+#[rustfmt::skip]
+#[cfg(feature = "simd")]
+#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]
+mod simd;
 
 mod error;
 mod exact;
