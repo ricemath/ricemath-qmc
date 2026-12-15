@@ -15,3 +15,4 @@ Final forwarding code and boundary tests are clean under prettier, typed eslint 
 Complete Excel suite passed (74 tests, 64,146 replayed f64 lines); gate continues through no_std fixture and batch tests.
 Gate passed no_std checks and Go formatting/lint; Go race tests and benchmarks are running.
 Go race-test gate step remains active with no reported failure; Excel implementation and complete-member replay coverage are finished.
+No new gate failure; waiting for the Go race-test process, which reports at completion.
