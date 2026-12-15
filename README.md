@@ -15,6 +15,7 @@ All results are dimensionless.
 - Point coordinates have the same bits on every platform.
 - MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
 - [Excel XLL](docs/excel-xll.md)
+- [Excel add-in](https://github.com/ricemath/ricemath-qmc/blob/main/docs/excel.md)
 
 ## Install
 
@@ -1379,6 +1380,20 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Errors:** `BatchError::LengthMismatch` checks `dims`, then `out`, before any write. Scalar errors stay in their lanes.
 - **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_qmc::mixture_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();`
 - **Method:** Call the scalar function in chunks of at most 64 lanes. Use no allocation.
+
+## SIMD kernels
+
+The batch functions have optional processor kernels: AVX2 on x86-64 and NEON on ARM64.
+The cargo feature `simd` turns them on. It is off by default.
+
+```sh
+cargo add ricemath-qmc --features simd
+cargo test --features simd
+```
+
+The feature gives a faster batch. [`docs/benchmarks.md`](https://github.com/ricemath/ricemath-qmc/blob/main/docs/benchmarks.md) has the measured times.
+The results do not change. Each batch result has the same bits as the scalar function for that element.
+Without the feature, the crate has no `unsafe` code.
 
 ## Errors
 
