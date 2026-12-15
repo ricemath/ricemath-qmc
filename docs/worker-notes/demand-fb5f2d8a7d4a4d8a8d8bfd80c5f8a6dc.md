@@ -19,3 +19,4 @@ Final GCC analyzer flagged workspace allocation sizes derived from checked doubl
 Native replay and a 1024-cell batch spill pass; missing-result and original-DLL checks fail as required. GCC allocation analysis now uses bounded IEEE integer decoding; final cross-build verification continues as the full gate reaches Go lint.
 Exact gate Windows compile/link flags now pass for both XLL and harness; clang-tidy, cppcheck and lint-baseline checks pass. Full gate has passed Rust/std/no_std and reached Go race tests; Wine remains the known sandbox limitation.
 The final harness also requires at least one successful replay for every registered function, not only error coverage. All 43 registrations and existing bit/error checks pass; full gate continues through Go tests.
+Final successful-row coverage passes for every UDF; replay counts remain unchanged with zero differences. Waiting for the full configured gate; no implementation work remains.
