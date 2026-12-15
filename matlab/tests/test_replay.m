@@ -19,15 +19,7 @@ function test_replay()
     statuses = str2double(rows{7}(1:count));
     assert(all(ids >= 0 & ids < numel(names) & fix(ids) == ids));
     assert(all(ismember(rows{2}(1:count), {'f32', 'f64'})), 'Invalid precision');
-    bad = false(count, 1);
-    for id = 0:numel(names) - 1
-        selected = find(ids == id);
-        assert(~isempty(selected), 'Function without a replay line');
-        for precision = {'f32', 'f64'}
-            indices = selected(strcmp(rows{2}(selected), precision{1}));
-            bad(indices) = replay_function(id, names{id + 1}, rows, statuses, indices);
-        end
-    end
+    bad = replay_parallel(names, rows, ids, statuses);
     differences = find(bad);
     for k = 1:min(10, numel(differences))
         line = differences(k);
@@ -40,6 +32,47 @@ function test_replay()
     assert(isequal(sort(bound), sort([names(:); {'version'; 'sobol_table_init'}])));
     assert(isempty(differences), 'Fixture replay differences');
     fprintf('MATLAB replay seconds: %.3f\n', toc(started));
+end
+
+function bad = replay_parallel(names, rows, ids, statuses)
+    % Two processes share the parsed input and communicate differences through a pipe.
+    child_ids = [0, 8, 33, 35, 36];
+    [reader, writer, status] = pipe();
+    assert(status == 0, 'Cannot create replay pipe');
+    [pid, message] = fork();
+    assert(pid >= 0, message);
+    if pid == 0
+        fclose(reader);
+        try
+            bad = replay_partition(names, rows, ids, statuses, child_ids);
+            fprintf(writer, '%d\n', find(bad));
+            fclose(writer);
+            exit(0);
+        catch
+            fclose(writer);
+            exit(1);
+        end
+    end
+    fclose(writer);
+    bad = replay_partition(names, rows, ids, statuses, ...
+                           setdiff(0:numel(names) - 1, child_ids));
+    child_bad = fscanf(reader, '%d');
+    fclose(reader);
+    [waited, status] = waitpid(pid);
+    assert(waited == pid && status == 0, 'Replay child failed');
+    bad(child_bad) = true;
+end
+
+function bad = replay_partition(names, rows, ids, statuses, functions)
+    bad = false(size(ids));
+    for id = functions
+        selected = find(ids == id);
+        assert(~isempty(selected), 'Function without a replay line');
+        for precision = {'f32', 'f64'}
+            indices = selected(strcmp(rows{2}(selected), precision{1}));
+            bad(indices) = replay_function(id, names{id + 1}, rows, statuses, indices);
+        end
+    end
 end
 
 function bad = replay_function(id, name, rows, statuses, indices)
