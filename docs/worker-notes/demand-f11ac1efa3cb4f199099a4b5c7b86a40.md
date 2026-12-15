@@ -46,3 +46,6 @@ The Go race-test section is running; the later Perl archive path was separately 
 - 2026-12-15T00:50:47Z launcher: no commit for 60 s; 2062 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T00:51:48Z launcher: no commit for 60 s; 2123 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T00:52:48Z launcher: no commit for 60 s; 2183 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+Final focused checks pass: repository Perl workflow/docs/dist tests; Perl syntax, tidy, and critic; copied no-git package distribution test.
+The final full gate run stopped at the standalone archive when Test2 rejected its skip call. That call is removed, and the copied archive-style test now passes.
+The full gate must be rerun after this final archive-test adjustment to confirm GATE GREEN.
