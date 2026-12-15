@@ -23,12 +23,13 @@ function test_pkg(archive, out)
     for field = {'Author', 'Maintainer'}
         assert(~isempty(strfind(description, [field{1} ': ' copyright])));
     end
-    command = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
+    command = sprintf(['addpath(''%s''); try; test_pkg(''%s'', ''%s''); ' ...
+                       'catch err; disp(err.message); exit(1); end; exit(0);'], ...
                       strrep(fullfile(root, 'matlab/tests'), char(39), [char(39) char(39)]), ...
                       strrep(archive, char(39), [char(39) char(39)]), ...
                       strrep(out, char(39), [char(39) char(39)]));
     [status, output] = system(['octave --no-gui --no-window-system --norc --quiet --eval ' ...
-                              shell_quote(command)]);
+                               shell_quote(command)]);
     assert(status == 0, output);
     % Given a checkout output directory, when built, then no archive is written.
     try
@@ -44,6 +45,8 @@ function check_install(archive, out)
     pkg('prefix', fullfile(out, 'prefix'), fullfile(out, 'arch'));
     pkg('local_list', fullfile(out, 'packages'));
     pkg('install', '-local', archive);
+    list = pkg('local_list');
+    assert(strncmp(list, out, numel(out)) && exist(list, 'file') == 2);
     uninstall = onCleanup(@() pkg('uninstall', '-local', 'ricemath-qmc'));
     clear ricemath_qmc_mex;
     pkg('load', 'ricemath-qmc');
@@ -57,7 +60,6 @@ function check_install(archive, out)
     clear ricemath_qmc_mex;
     clear uninstall;
     assert(isempty(pkg('list', 'ricemath-qmc')));
-    assert(exist(fullfile(out, 'packages'), 'file') == 2);
 end
 
 function quoted = shell_quote(value)
