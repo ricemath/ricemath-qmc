@@ -9,15 +9,26 @@ use core::arch::x86_64::{
 
 fn coefficients<T: Float>(dim: usize, n: usize, method: u8) -> [T; 3] {
     let base = T::from_f64(match method {
-        0 => 1.0 / 3.0, 1 => 13.0 / 12.0, 2 => 4.0 / 3.0, _ => 19.0 / 12.0,
+        0 => 1.0 / 3.0,
+        1 => 13.0 / 12.0,
+        2 => 4.0 / 3.0,
+        _ => 19.0 / 12.0,
     });
     let mut t1 = T::ONE;
-    let mut c1 = if method == 0 { T::ONE } else { T::from_f64(2.0) };
+    let mut c1 = if method == 0 {
+        T::ONE
+    } else {
+        T::from_f64(2.0)
+    };
     for k in 0..dim {
         t1 = t1 * base;
-        if method == 0 && k > 0 { c1 = c1 * T::HALF; }
+        if method == 0 && k > 0 {
+            c1 = c1 * T::HALF;
+        }
     }
-    if method == 2 { t1 = -t1; }
+    if method == 2 {
+        t1 = -t1;
+    }
     [t1, c1, T::from_u64(n as u64)]
 }
 

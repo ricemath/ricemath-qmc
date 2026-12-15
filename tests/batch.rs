@@ -255,3 +255,44 @@ fn given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent(
         assert_eq!(batch_kernel(), expected);
     }
 }
+
+fn mixed_lane_validation<T: Float>() {
+    let valid = [T::ZERO, T::HALF, T::ONE, T::from_f64(-0.0)];
+    let nan = [T::from_f64(f64::NAN); 4];
+    let infinity = [T::from_f64(f64::INFINITY); 4];
+    let negative = [-T::ONE; 4];
+    let above_one = [T::from_f64(1.5); 4];
+    let short = [T::HALF; 3];
+    let empty = [];
+    for (_, scalar, batch) in kernels::<T>() {
+        for (replacement, dim) in [
+            (valid.as_slice(), 0),
+            (valid.as_slice(), 1),
+            (nan.as_slice(), 2),
+            (infinity.as_slice(), 2),
+            (negative.as_slice(), 2),
+            (above_one.as_slice(), 2),
+            (short.as_slice(), 2),
+            (empty.as_slice(), 2),
+        ] {
+            // Move each exceptional lane through full vectors and the scalar tail.
+            for position in 0..17 {
+                let mut points = [valid.as_slice(); 17];
+                let mut dims = [2; 17];
+                points[position] = replacement;
+                dims[position] = dim;
+                let mut out = [Ok(T::ZERO); 17];
+                batch(&points, &dims, &mut out).unwrap();
+                for ((result, point), dim) in out.into_iter().zip(points).zip(dims) {
+                    same_bits(result, scalar(point, dim));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn given_mixed_shapes_and_errors_when_batched_then_each_lane_matches_scalar() {
+    mixed_lane_validation::<f32>();
+    mixed_lane_validation::<f64>();
+}
