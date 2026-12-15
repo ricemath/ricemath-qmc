@@ -157,7 +157,7 @@ fn given_fresh_table_when_read_then_provenance_and_all_specs_are_present() {
             .unwrap();
         for function in functions.trim_end_matches(']').split(',').map(str::trim) {
             if function == "batch_kernel" {
-                assert_eq!(batch::batch_kernel(), "scalar");
+                assert!(["scalar", "avx2"].contains(&batch::batch_kernel()));
                 continue;
             }
             // Batch wrappers use these same independent scalar references; fresh_replay

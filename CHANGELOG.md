@@ -1,5 +1,7 @@
 # Release notes
 
+Optional `simd` kernels use AVX2 for discrepancy batches. Results keep scalar bits.
+
 This file lists what is new for a user. The list of functions is in [docs/pages/functions.md](docs/pages/functions.md).
 
 ## Unreleased

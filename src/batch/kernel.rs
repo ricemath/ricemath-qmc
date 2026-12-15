@@ -7,7 +7,9 @@ pub(super) fn run<T: Float>(
     dims: &[usize],
     out: &mut [Result<T, Error>],
     scalar: fn(&[T], usize) -> Result<T, Error>,
+    method: u8,
 ) -> Result<(), BatchError> {
+    let _ = method;
     for (name, got) in [("dims", dims.len()), ("out", out.len())] {
         if got != points.len() {
             return Err(BatchError::LengthMismatch {
@@ -16,6 +18,10 @@ pub(super) fn run<T: Float>(
                 got,
             });
         }
+    }
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    if crate::simd::run(points, dims, out, method) {
+        return Ok(());
     }
     for ((points, dims), out) in points
         .chunks(64)
