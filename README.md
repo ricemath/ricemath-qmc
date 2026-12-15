@@ -112,42 +112,40 @@ Point functions that write a slice return `Result<(), Error>`.
 Discrepancy batches return `Result<(), BatchError>` and write one `Result<T, Error>` per lane. The table gives the content of the output.
 Other functions that can fail return `Result<value, Error>`.
 
-| Function | Returns or writes (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`batch_kernel`](#batch_kernel) | Kernel name | None | Returns `"scalar"`. |
-| [`l2_star_discrepancy_squared_batch`](#l2_star_discrepancy_squared_batch) | Per-lane squared discrepancy or error | Point-set slices and dimensions; output results | Equal slice lengths; no allocation. |
-| [`centered_discrepancy_squared_batch`](#centered_discrepancy_squared_batch) | Per-lane squared discrepancy or error | Point-set slices and dimensions; output results | Equal slice lengths; no allocation. |
-| [`wrap_around_discrepancy_squared_batch`](#wrap_around_discrepancy_squared_batch) | Per-lane squared discrepancy or error | Point-set slices and dimensions; output results | Equal slice lengths; no allocation. |
-| [`mixture_discrepancy_squared_batch`](#mixture_discrepancy_squared_batch) | Per-lane squared discrepancy or error | Point-set slices and dimensions; output results | Equal slice lengths; no allocation. |
-| [`radical_inverse_exact`](#radical_inverse_exact) | `(num, den)`, exact unitless fraction | `n`: index; `base`: integer radix | Reverses base digits; base at least 2. |
-| [`radical_inverse`](#radical_inverse) | Unitless radical inverse | `n`: index; `base`: integer radix | Exact fraction truncated to `f32` or `f64`. |
-| [`van_der_corput`](#van_der_corput) | Unitless base-2 radical inverse | `n`: index | Infallible; includes index zero. |
-| [`unit_from_u64`](#unit_from_u64) | Unitless float `x / 2^64`, truncated | `x`: fixed-point integer | Infallible; even the maximum input stays below 1. |
-| [`nth_prime`](#nth_prime) | Integer prime base | `j`: zero-based coordinate index | First 1000 primes, from 2 to 7919. |
-| [`halton_point`](#halton_point) | Unitless coordinates in `out` | `n`: index; `out.len()`: dimension | Prime bases; point zero is the origin. |
-| [`halton_points`](#halton_points) | Unitless coordinates, row by row | `start`: index; `dim`: coordinate count; `out`: slice | Consecutive points; empty output allowed. |
-| [`hammersley_point`](#hammersley_point) | Unitless coordinates in `out` | `i`: index; `n_points`: count; `out.len()`: dimension | First coordinate is `i / n_points`. |
-| [`scrambled_radical_inverse`](#scrambled_radical_inverse) | Unitless scrambled radical inverse | `n`: index; `base`: prime radix; `seed`: integer | Affine digit permutations; first 1000 prime bases only. |
-| [`scrambled_halton_point`](#scrambled_halton_point) | Unitless coordinates in `out` | `n`: index; `seed`: integer; `out.len()`: dimension | Per-coordinate seeds; affine digit permutations. |
-| [`leaped_halton_point`](#leaped_halton_point) | Unitless coordinates in `out` | `n`: index; `leap`: positive integer; `out.len()`: dimension | Halton at `n * leap`; denominator bounds apply. |
-| [`lattice_point`](#lattice_point) | Unitless coordinates in `out` | `n`: index; `n_points`: count; `generator`: integer vector | Rank-1 rule; index has period `n_points`. |
-| [`korobov_generator`](#korobov_generator) | Integer residues in `out` | `a`: integer multiplier; `n_points`: modulus/count | Powers of `a` modulo `n_points`; empty output allowed. |
-| [`shifted_lattice_point`](#shifted_lattice_point) | Unitless shifted coordinates in `out` | Lattice inputs; `shift`: unitless coordinate offsets | Shifts quantized down to multiples of `2^-64`, then added modulo 1. |
-| [`mix64`](#mix64) | Mixed 64-bit integer | `x`: integer | SplitMix64 output step; not a cryptographic hash. |
-| [`dimension_seed`](#dimension_seed) | 64-bit integer seed | `seed`: integer; `j`: coordinate index | Infallible coordinate seed derivation. |
-| [`owen_scramble_u64`](#owen_scramble_u64) | Scrambled fixed-point integer | `x`: fixed-point integer; `seed`: integer | Infallible hash-based nested uniform scrambling. |
-| [`owen_van_der_corput`](#owen_van_der_corput) | Unitless scrambled base-2 radical inverse | `n`: index; `seed`: integer | Infallible; nested uniform scrambling. |
-| [`sobol_point_u64`](#sobol_point_u64) | Fixed-point integers in `out` | `n`: index; `out.len()`: dimension | Natural index order; crate-defined direction numbers. |
-| [`sobol_point`](#sobol_point) | Unitless coordinates in `out` | `n`: index; `out.len()`: dimension | Truncated floats from the fixed-point Sobol values. |
-| [`SobolTable::new`](#soboltablenew) | A `SobolTable` (direction numbers you own) | `dim`: active dimension | Needed by the cached Sobol functions; `1 <= dim <= min(D, 1000)`. |
-| [`sobol_point_u64_with`](#sobol_point_u64_with) | Fixed-point integers in `out` | `table`: cached directions; `n`: index; `out`: slice | Nonempty coordinate prefix of the table. |
-| [`sobol_point_with`](#sobol_point_with) | Unitless coordinates in `out` | `table`: cached directions; `n`: index; `out`: slice | Same natural-order values as `sobol_point`. |
-| [`sobol_points_with`](#sobol_points_with) | Unitless coordinates, row by row | `table`: cached directions; `start`: index; `count`: points | Output length must equal `count * table dimension`. |
-| [`owen_sobol_point`](#owen_sobol_point) | Unitless scrambled coordinates in `out` | `n`: index; `seed`: integer; `out.len()`: dimension | Per-coordinate hash-based Owen scrambling. |
-| [`l2_star_discrepancy_squared`](#l2_star_discrepancy_squared) | Squared L2-star discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Warnock formula; returns the square. |
-| [`centered_discrepancy_squared`](#centered_discrepancy_squared) | Squared centered L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell centered discrepancy. |
-| [`wrap_around_discrepancy_squared`](#wrap_around_discrepancy_squared) | Squared wrap-around L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell periodic discrepancy. |
-| [`mixture_discrepancy_squared`](#mixture_discrepancy_squared) | Squared mixture discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Zhou, Fang and Ning mixture discrepancy. |
+- [`batch_kernel`](#batch_kernel): returns Kernel name; inputs None. Returns `"scalar"`.
+- [`l2_star_discrepancy_squared_batch`](#l2_star_discrepancy_squared_batch): returns Per-lane squared discrepancy or error; inputs Point-set slices and dimensions; output results. Equal slice lengths; no allocation.
+- [`centered_discrepancy_squared_batch`](#centered_discrepancy_squared_batch): returns Per-lane squared discrepancy or error; inputs Point-set slices and dimensions; output results. Equal slice lengths; no allocation.
+- [`wrap_around_discrepancy_squared_batch`](#wrap_around_discrepancy_squared_batch): returns Per-lane squared discrepancy or error; inputs Point-set slices and dimensions; output results. Equal slice lengths; no allocation.
+- [`mixture_discrepancy_squared_batch`](#mixture_discrepancy_squared_batch): returns Per-lane squared discrepancy or error; inputs Point-set slices and dimensions; output results. Equal slice lengths; no allocation.
+- [`radical_inverse_exact`](#radical_inverse_exact): returns `(num, den)`, exact unitless fraction; inputs `n`: index; `base`: integer radix. Reverses base digits; base at least 2.
+- [`radical_inverse`](#radical_inverse): returns Unitless radical inverse; inputs `n`: index; `base`: integer radix. Exact fraction truncated to `f32` or `f64`.
+- [`van_der_corput`](#van_der_corput): returns Unitless base-2 radical inverse; inputs `n`: index. Infallible; includes index zero.
+- [`unit_from_u64`](#unit_from_u64): returns Unitless float `x / 2^64`, truncated; inputs `x`: fixed-point integer. Infallible; even the maximum input stays below 1.
+- [`nth_prime`](#nth_prime): returns Integer prime base; inputs `j`: zero-based coordinate index. First 1000 primes, from 2 to 7919.
+- [`halton_point`](#halton_point): returns Unitless coordinates in `out`; inputs `n`: index; `out.len()`: dimension. Prime bases; point zero is the origin.
+- [`halton_points`](#halton_points): returns Unitless coordinates, row by row; inputs `start`: index; `dim`: coordinate count; `out`: slice. Consecutive points; empty output allowed.
+- [`hammersley_point`](#hammersley_point): returns Unitless coordinates in `out`; inputs `i`: index; `n_points`: count; `out.len()`: dimension. First coordinate is `i / n_points`.
+- [`scrambled_radical_inverse`](#scrambled_radical_inverse): returns Unitless scrambled radical inverse; inputs `n`: index; `base`: prime radix; `seed`: integer. Affine digit permutations; first 1000 prime bases only.
+- [`scrambled_halton_point`](#scrambled_halton_point): returns Unitless coordinates in `out`; inputs `n`: index; `seed`: integer; `out.len()`: dimension. Per-coordinate seeds; affine digit permutations.
+- [`leaped_halton_point`](#leaped_halton_point): returns Unitless coordinates in `out`; inputs `n`: index; `leap`: positive integer; `out.len()`: dimension. Halton at `n * leap`; denominator bounds apply.
+- [`lattice_point`](#lattice_point): returns Unitless coordinates in `out`; inputs `n`: index; `n_points`: count; `generator`: integer vector. Rank-1 rule; index has period `n_points`.
+- [`korobov_generator`](#korobov_generator): returns Integer residues in `out`; inputs `a`: integer multiplier; `n_points`: modulus/count. Powers of `a` modulo `n_points`; empty output allowed.
+- [`shifted_lattice_point`](#shifted_lattice_point): returns Unitless shifted coordinates in `out`; inputs Lattice inputs; `shift`: unitless coordinate offsets. Shifts quantized down to multiples of `2^-64`, then added modulo 1.
+- [`mix64`](#mix64): returns Mixed 64-bit integer; inputs `x`: integer. SplitMix64 output step; not a cryptographic hash.
+- [`dimension_seed`](#dimension_seed): returns 64-bit integer seed; inputs `seed`: integer; `j`: coordinate index. Infallible coordinate seed derivation.
+- [`owen_scramble_u64`](#owen_scramble_u64): returns Scrambled fixed-point integer; inputs `x`: fixed-point integer; `seed`: integer. Infallible hash-based nested uniform scrambling.
+- [`owen_van_der_corput`](#owen_van_der_corput): returns Unitless scrambled base-2 radical inverse; inputs `n`: index; `seed`: integer. Infallible; nested uniform scrambling.
+- [`sobol_point_u64`](#sobol_point_u64): returns Fixed-point integers in `out`; inputs `n`: index; `out.len()`: dimension. Natural index order; crate-defined direction numbers.
+- [`sobol_point`](#sobol_point): returns Unitless coordinates in `out`; inputs `n`: index; `out.len()`: dimension. Truncated floats from the fixed-point Sobol values.
+- [`SobolTable::new`](#soboltablenew): returns A `SobolTable` (direction numbers you own); inputs `dim`: active dimension. Needed by the cached Sobol functions; `1 <= dim <= min(D, 1000)`.
+- [`sobol_point_u64_with`](#sobol_point_u64_with): returns Fixed-point integers in `out`; inputs `table`: cached directions; `n`: index; `out`: slice. Nonempty coordinate prefix of the table.
+- [`sobol_point_with`](#sobol_point_with): returns Unitless coordinates in `out`; inputs `table`: cached directions; `n`: index; `out`: slice. Same natural-order values as `sobol_point`.
+- [`sobol_points_with`](#sobol_points_with): returns Unitless coordinates, row by row; inputs `table`: cached directions; `start`: index; `count`: points. Output length must equal `count * table dimension`.
+- [`owen_sobol_point`](#owen_sobol_point): returns Unitless scrambled coordinates in `out`; inputs `n`: index; `seed`: integer; `out.len()`: dimension. Per-coordinate hash-based Owen scrambling.
+- [`l2_star_discrepancy_squared`](#l2_star_discrepancy_squared): returns Squared L2-star discrepancy (unitless); inputs `points`: unitless coordinates; `dim`: coordinate count. Warnock formula; returns the square.
+- [`centered_discrepancy_squared`](#centered_discrepancy_squared): returns Squared centered L2 discrepancy (unitless); inputs `points`: unitless coordinates; `dim`: coordinate count. Hickernell centered discrepancy.
+- [`wrap_around_discrepancy_squared`](#wrap_around_discrepancy_squared): returns Squared wrap-around L2 discrepancy (unitless); inputs `points`: unitless coordinates; `dim`: coordinate count. Hickernell periodic discrepancy.
+- [`mixture_discrepancy_squared`](#mixture_discrepancy_squared): returns Squared mixture discrepancy (unitless); inputs `points`: unitless coordinates; `dim`: coordinate count. Zhou, Fang and Ning mixture discrepancy.
 
 For the cached Sobol functions, make a table with `ricemath_qmc::sobol_table::SobolTable::<D>::new(dim)`.
 It requires `1 <= dim <= min(D, 1000)`.
@@ -643,7 +641,9 @@ pub fn sobol_point_u64_with<const D: usize>(
 - **Example:**
 
 ```rust
-use ricemath_qmc::{Error, sobol_point_u64_with, sobol_table::SobolTable};
+use ricemath_qmc::{
+    Error, sobol_point_u64_with, sobol_table::SobolTable,
+};
 let table = SobolTable::<4>::new(3)?;
 let mut point = [0_u64; 3];
 sobol_point_u64_with(&table, 3, &mut point)?;
@@ -1165,7 +1165,9 @@ pub fn l2_star_discrepancy_squared<T: Float>(
 
 ```rust
 use ricemath_qmc::{Error, l2_star_discrepancy_squared};
-let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let points = [
+    0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+];
 let squared = l2_star_discrepancy_squared(&points, 2)?;
 println!("{squared:.6}");
 Ok::<(), Error>(())
@@ -1205,7 +1207,9 @@ pub fn centered_discrepancy_squared<T: Float>(
 
 ```rust
 use ricemath_qmc::{Error, centered_discrepancy_squared};
-let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let points = [
+    0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+];
 let squared = centered_discrepancy_squared(&points, 2)?;
 println!("{squared:.6}");
 Ok::<(), Error>(())
@@ -1245,7 +1249,9 @@ pub fn wrap_around_discrepancy_squared<T: Float>(
 
 ```rust
 use ricemath_qmc::{Error, wrap_around_discrepancy_squared};
-let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let points = [
+    0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+];
 let squared = wrap_around_discrepancy_squared(&points, 2)?;
 println!("{squared:.6}");
 Ok::<(), Error>(())
@@ -1285,7 +1291,9 @@ pub fn mixture_discrepancy_squared<T: Float>(
 
 ```rust
 use ricemath_qmc::{Error, mixture_discrepancy_squared};
-let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let points = [
+    0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+];
 let squared = mixture_discrepancy_squared(&points, 2)?;
 println!("{squared:.6}");
 Ok::<(), Error>(())

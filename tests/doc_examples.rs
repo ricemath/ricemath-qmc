@@ -720,7 +720,7 @@ fn readme_function_index_covers_root_exports() {
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             if name.starts_with(|c: char| c.is_ascii_lowercase()) {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}):")),
                     "missing public function in README index: {name}"
                 );
             }
