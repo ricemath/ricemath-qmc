@@ -20,3 +20,4 @@ Native replay and a 1024-cell batch spill pass; missing-result and original-DLL 
 Exact gate Windows compile/link flags now pass for both XLL and harness; clang-tidy, cppcheck and lint-baseline checks pass. Full gate has passed Rust/std/no_std and reached Go race tests; Wine remains the known sandbox limitation.
 The final harness also requires at least one successful replay for every registered function, not only error coverage. All 43 registrations and existing bit/error checks pass; full gate continues through Go tests.
 Final successful-row coverage passes for every UDF; replay counts remain unchanged with zero differences. Waiting for the full configured gate; no implementation work remains.
+Go race tests and benchmarks passed; gate is checking cross builds and the standalone module. Replay cache capacity now matches the full supported Excel spill width; all implementation checks remain clean.
