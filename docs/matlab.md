@@ -150,13 +150,11 @@ A function with a vector result gives a column. A scalar function broadcasts siz
 | [`wrap_around_discrepancy_squared`](#wrap_around_discrepancy_squared) | Float scalar; `_squared` returns the square |
 
 ### `cbc_generator`
-
 **In plain words:** Finds a generating vector for a lattice rule, one dimension at a time, so that the error measure stays small. Use it when you need a good vector for your own count of points and your own weights.
 
 **Call:** `ricemath.qmc.cbc_generator(n_points, weights)`. Use `[result, err] = ricemath.qmc.cbc_generator(n_points, weights)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n_points` | uint64 | none | Total count of points of the rule. | 1 or more |
@@ -177,13 +175,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `centered_discrepancy_squared`
-
 **In plain words:** Tells you how uneven a set of points is, with the centered measure. Use it when the corners of the unit cube must not count more than the middle.
 
 **Call:** `ricemath.qmc.centered_discrepancy_squared(points, dim)`. Use `[result, err] = ricemath.qmc.centered_discrepancy_squared(points, dim)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `points` | double column | none | Points, one point after another (flat column, N*dim numbers). | Each from 0 to 1; length is a multiple of dim |
@@ -206,13 +202,11 @@ It prints:
 **Method:** It sums closed-form terms over all points and all pairs of points.
 
 ### `digital_shift_sobol_point`
-
 **In plain words:** Gives one Sobol point with a random digital shift from a seed. Use it to make many different but equally good sets.
 
 **Call:** `ricemath.qmc.digital_shift_sobol_point(n, seed, out_len)`. Use `[result, err] = ricemath.qmc.digital_shift_sobol_point(n, seed, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -234,13 +228,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `dimension_seed`
-
 **In plain words:** Makes a separate key for each dimension from one main key. Use it so that each number of a point gets its own scramble.
 
 **Call:** `ricemath.qmc.dimension_seed(seed, j)`. Use `[result, err] = ricemath.qmc.dimension_seed(seed, j)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `seed` | uint64 | none | Key of the scramble. The same seed gives the same result. | 0 to 2^64-1 |
@@ -261,13 +253,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It mixes the main key with the mixed place number.
 
 ### `embedded_lattice_point`
-
 **In plain words:** Gives one point of an embedded lattice rule. The first 2^k points of the rule are also a good rule for each k. Use it when you want to add points in steps of doubling.
 
 **Call:** `ricemath.qmc.embedded_lattice_point(i, m_max, generator)`. Use `[result, err] = ricemath.qmc.embedded_lattice_point(i, m_max, generator)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `i` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -289,13 +279,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `embedded_lattice_point_u64`
-
 **In plain words:** Gives the same point as `embedded_lattice_point`, but as whole numbers. Each number is the coordinate times 2^m_max.
 
 **Call:** `ricemath.qmc.embedded_lattice_point_u64(i, m_max, generator)`. Use `[result, err] = ricemath.qmc.embedded_lattice_point_u64(i, m_max, generator)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `i` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -317,13 +305,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `halton_point`
-
 **In plain words:** Fills one point of a Halton sequence. Use it when you need the next point in a space with many settings.
 
 **Call:** `ricemath.qmc.halton_point(n, out_len)`. Use `[result, err] = ricemath.qmc.halton_point(n, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -345,13 +331,11 @@ It prints:
 **Method:** It takes the radical inverse of the index in the prime base of each place.
 
 ### `halton_points`
-
 **In plain words:** Fills many Halton points at one time. Use it when you need a block of points in a row.
 
 **Call:** `ricemath.qmc.halton_points(start, dim, out_len)`. Use `[result, err] = ricemath.qmc.halton_points(start, dim, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `start` | uint64 | none | Index of the first point. | 0 to 2^64-1 |
@@ -373,13 +357,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the single-point rule for each row.
 
 ### `hammersley_point`
-
 **In plain words:** Fills one point of a Hammersley set, when you know the total count of points in advance. Use it when the count of points is fixed.
 
 **Call:** `ricemath.qmc.hammersley_point(i, n_points, out_len)`. Use `[result, err] = ricemath.qmc.hammersley_point(i, n_points, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `i` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -401,13 +383,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It sets the first number to the fraction `i / n_points` and takes radical inverses for the rest.
 
 ### `interlaced_sobol_point`
-
 **In plain words:** Gives one point of an interlaced Sobol sequence. Use it when your function is smooth and you want a faster drop of the error.
 
 **Call:** `ricemath.qmc.interlaced_sobol_point(n, alpha, out_len)`. Use `[result, err] = ricemath.qmc.interlaced_sobol_point(n, alpha, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -429,13 +409,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `interlaced_sobol_point_u64`
-
 **In plain words:** Gives the same point as `interlaced_sobol_point`, but as fixed-point whole numbers.
 
 **Call:** `ricemath.qmc.interlaced_sobol_point_u64(n, alpha, out_len)`. Use `[result, err] = ricemath.qmc.interlaced_sobol_point_u64(n, alpha, out_len)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -457,13 +435,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `korobov_generator`
-
 **In plain words:** Makes a generating vector from one whole number. Use it when you want a lattice rule and you have no vector of your own.
 
 **Call:** `ricemath.qmc.korobov_generator(a, n_points, out_len)`. Use `[result, err] = ricemath.qmc.korobov_generator(a, n_points, out_len)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | uint64 | none | Multiplier of the Korobov vector. | 1 to n_points-1 |
@@ -485,13 +461,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It multiplies by `a` at each step and keeps the remainder of the division by `n_points`.
 
 ### `l2_star_discrepancy_squared`
-
 **In plain words:** Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of points. A smaller number is better.
 
 **Call:** `ricemath.qmc.l2_star_discrepancy_squared(points, dim)`. Use `[result, err] = ricemath.qmc.l2_star_discrepancy_squared(points, dim)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `points` | double column | none | Points, one point after another (flat column, N*dim numbers). | Each from 0 to 1; length is a multiple of dim |
@@ -512,13 +486,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It sums closed-form terms over all points and all pairs of points.
 
 ### `lattice_criterion`
-
 **In plain words:** Gives the error measure of a lattice rule. A smaller number means a better rule. Use it to compare generating vectors.
 
 **Call:** `ricemath.qmc.lattice_criterion(n_points, generator, weights)`. Use `[result, err] = ricemath.qmc.lattice_criterion(n_points, generator, weights)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n_points` | uint64 | none | Total count of points of the rule. | 1 or more |
@@ -540,13 +512,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `lattice_point`
-
 **In plain words:** Gives one point of a lattice rule. Use it when you have a list of whole numbers that fits your problem and a fixed count of points.
 
 **Call:** `ricemath.qmc.lattice_point(n, n_points, generator)`. Use `[result, err] = ricemath.qmc.lattice_point(n, n_points, generator)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -569,13 +539,11 @@ It prints:
 **Method:** Each number is the index times the generator number, reduced to the remainder of a division by `n_points`, divided by `n_points`.
 
 ### `leaped_halton_point`
-
 **In plain words:** Fills one Halton point, but it skips ahead by a fixed step. Use it when you want to share one sequence between several workers.
 
 **Call:** `ricemath.qmc.leaped_halton_point(n, leap, out_len)`. Use `[result, err] = ricemath.qmc.leaped_halton_point(n, leap, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -597,13 +565,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It multiplies the index by the step and takes the Halton point at that index.
 
 ### `lms_sobol_point`
-
 **In plain words:** Gives one Sobol point after a linear matrix scramble from a seed. Use it to make many different but equally good sets.
 
 **Call:** `ricemath.qmc.lms_sobol_point(n, seed, out_len)`. Use `[result, err] = ricemath.qmc.lms_sobol_point(n, seed, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -625,13 +591,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `lms_sobol_point_u64`
-
 **In plain words:** Gives the same point as `lms_sobol_point`, but as fixed-point whole numbers.
 
 **Call:** `ricemath.qmc.lms_sobol_point_u64(n, seed, out_len)`. Use `[result, err] = ricemath.qmc.lms_sobol_point_u64(n, seed, out_len)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -653,13 +617,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `mix64`
-
 **In plain words:** Turns a whole number into a very different whole number. Use it to make a good key from a simple key such as 1, 2 or 3.
 
 **Call:** `ricemath.qmc.mix64(x)`. Use `[result, err] = ricemath.qmc.mix64(x)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `x` | uint64 | none | A whole number (fixed-point value). | 0 to 2^64-1 |
@@ -679,13 +641,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It mixes the bits with fixed shifts, exclusive-or steps and multiplications. It is not safe for secrets.
 
 ### `mixture_discrepancy_squared`
-
 **In plain words:** Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views. Use it when you want one number that is fair to both.
 
 **Call:** `ricemath.qmc.mixture_discrepancy_squared(points, dim)`. Use `[result, err] = ricemath.qmc.mixture_discrepancy_squared(points, dim)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `points` | double column | none | Points, one point after another (flat column, N*dim numbers). | Each from 0 to 1; length is a multiple of dim |
@@ -706,13 +666,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It sums closed-form terms over all points and all pairs of points.
 
 ### `nth_prime`
-
 **In plain words:** Tells you which prime number is at a given place in the list of primes. Use it to see which base a Halton number uses.
 
 **Call:** `ricemath.qmc.nth_prime(j)`. Use `[result, err] = ricemath.qmc.nth_prime(j)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `j` | uint64 | none | Place in a list, counted from 0. | 0 to 999 (dimension_seed: 0 to 2^32-1) |
@@ -732,13 +690,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It reads the number from a fixed table of the first 1000 primes.
 
 ### `owen_scramble_u64`
-
 **In plain words:** Scrambles a fixed-point number with Owen scrambling. Use it when you want a scrambled base 2 number in whole-number form.
 
 **Call:** `ricemath.qmc.owen_scramble_u64(x, seed)`. Use `[result, err] = ricemath.qmc.owen_scramble_u64(x, seed)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `x` | uint64 | none | A whole number (fixed-point value). | 0 to 2^64-1 |
@@ -759,13 +715,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It flips each bit by a rule that depends on the key and on the bits above it. It is not safe for secrets.
 
 ### `owen_sobol_point`
-
 **In plain words:** Fills one Sobol point with Owen scrambling. Use it when you want many different but equally good Sobol sets, for example to measure the error of an estimate.
 
 **Call:** `ricemath.qmc.owen_sobol_point(n, seed, out_len)`. Use `[result, err] = ricemath.qmc.owen_sobol_point(n, seed, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -787,13 +741,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It makes the fixed-point Sobol point and scrambles each number with its own key from `dimension_seed`.
 
 ### `owen_van_der_corput`
-
 **In plain words:** Gives the point of index `n` of the base 2 sequence, scrambled by the Owen method. Use it in one dimension when you want many even copies that differ.
 
 **Call:** `ricemath.qmc.owen_van_der_corput(n, seed)`. Use `[result, err] = ricemath.qmc.owen_van_der_corput(n, seed)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -814,13 +766,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It mirrors the bits of the index, scrambles them with `owen_scramble_u64` and cuts the result.
 
 ### `permuted_halton_point`
-
 **In plain words:** Gives one Halton point with the digits permuted by a seed. Use it to break patterns in high dimensions.
 
 **Call:** `ricemath.qmc.permuted_halton_point(n, seed, out_len)`. Use `[result, err] = ricemath.qmc.permuted_halton_point(n, seed, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -842,13 +792,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `permuted_radical_inverse`
-
 **In plain words:** Gives the mirrored-digit number of an index, with the digits permuted by a seed. Use it to break patterns in one base.
 
 **Call:** `ricemath.qmc.permuted_radical_inverse(n, base, seed)`. Use `[result, err] = ricemath.qmc.permuted_radical_inverse(n, base, seed)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -870,13 +818,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `radical_inverse`
-
 **In plain words:** Gives the mirrored-digit number of an index in any base that you pick. Use it when you need one number of a quasi-random sequence in one base.
 
 **Call:** `ricemath.qmc.radical_inverse(n, base)`. Use `[result, err] = ricemath.qmc.radical_inverse(n, base)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -898,13 +844,11 @@ It prints:
 **Method:** It builds the exact fraction from the digits of the index and then cuts it to the float type.
 
 ### `radical_inverse_exact`
-
 **In plain words:** Gives the same mirrored-digit number as `radical_inverse`, but as an exact fraction. Use it when a rounding error is not allowed.
 
 **Call:** `ricemath.qmc.radical_inverse_exact(n, base)`. Use `[result, err] = ricemath.qmc.radical_inverse_exact(n, base)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -925,13 +869,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It reads the digits of the index and sums each digit over a power of the base, with whole numbers only.
 
 ### `scrambled_halton_point`
-
 **In plain words:** Fills one Halton point with scrambled digits. Use it when you want many different but equally good Halton sets, for example to measure the error of an estimate.
 
 **Call:** `ricemath.qmc.scrambled_halton_point(n, seed, out_len)`. Use `[result, err] = ricemath.qmc.scrambled_halton_point(n, seed, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -953,13 +895,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It scrambles each number with its own key from `dimension_seed`.
 
 ### `scrambled_radical_inverse`
-
 **In plain words:** Gives a mirrored-digit number whose digits you scrambled with a seed. Use it when you need one scrambled number in a prime base.
 
 **Call:** `ricemath.qmc.scrambled_radical_inverse(n, base, seed)`. Use `[result, err] = ricemath.qmc.scrambled_radical_inverse(n, base, seed)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -981,13 +921,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It changes each digit with a rule that the seed sets and then builds the radical inverse.
 
 ### `shifted_lattice_point`
-
 **In plain words:** Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many different but equally good copies of a lattice rule.
 
 **Call:** `ricemath.qmc.shifted_lattice_point(n, n_points, generator, shift)`. Use `[result, err] = ricemath.qmc.shifted_lattice_point(n, n_points, generator, shift)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -1010,13 +948,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It takes the lattice point, adds the shift and drops the whole part.
 
 ### `sobol_point`
-
 **In plain words:** Fills one Sobol point as floats. Use it when you need quasi-random points in a space with up to 1000 settings.
 
 **Call:** `ricemath.qmc.sobol_point(n, out_len)`. Use `[result, err] = ricemath.qmc.sobol_point(n, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -1038,13 +974,11 @@ It prints:
 **Method:** It makes the fixed-point point and cuts it to the float type.
 
 ### `sobol_point_u64`
-
 **In plain words:** Fills one Sobol point as fixed-point whole numbers. Use it when you want bits and no rounding.
 
 **Call:** `ricemath.qmc.sobol_point_u64(n, out_len)`. Use `[result, err] = ricemath.qmc.sobol_point_u64(n, out_len)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -1065,13 +999,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
 
 ### `sobol_point_u64_with`
-
 **In plain words:** Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it when you want bits and speed.
 
 **Call:** `ricemath.qmc.sobol_point_u64_with(table, n, out_len)`. Use `[result, err] = ricemath.qmc.sobol_point_u64_with(table, n, out_len)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `table` | struct | none | Table from sobol_table_init. Pass it unchanged. | Made by sobol_table_init |
@@ -1093,13 +1025,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It combines the stored direction numbers with the exclusive-or operation.
 
 ### `sobol_point_with`
-
 **In plain words:** Fills one Sobol point as floats, with a table that you made before. Use it when you make many points and want to save time.
 
 **Call:** `ricemath.qmc.sobol_point_with(table, n, out_len)`. Use `[result, err] = ricemath.qmc.sobol_point_with(table, n, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `table` | struct | none | Table from sobol_table_init. Pass it unchanged. | Made by sobol_table_init |
@@ -1121,13 +1051,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It builds the fixed-point point from the stored numbers and cuts it to the float type.
 
 ### `sobol_points_with`
-
 **In plain words:** Fills a block of Sobol points in a row, with a table that you made before. Use it when you need many points at one time.
 
 **Call:** `ricemath.qmc.sobol_points_with(table, start, count, out_len)`. Use `[result, err] = ricemath.qmc.sobol_points_with(table, start, count, out_len)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `table` | struct | none | Table from sobol_table_init. Pass it unchanged. | Made by sobol_table_init |
@@ -1150,13 +1078,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It makes each point from the stored numbers and cuts it to the float type.
 
 ### `sobol_table_init`
-
 **In plain words:** Makes a table of direction numbers that you keep and reuse. Use it when you make many Sobol points and want to save time.
 
 **Call:** `ricemath.qmc.sobol_table_init(dim)`. Use `[result, err] = ricemath.qmc.sobol_table_init(dim)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `dim` | uint64 | none | Dimension: the count of numbers in one point. | 1 to 1000 |
@@ -1178,13 +1104,11 @@ The printed output of this call is not recorded here yet.
 Not in this language: SobolTable::new (use `sobol_table_init`).
 
 ### `star_discrepancy_1d`
-
 **In plain words:** Gives the star discrepancy of points on a line. Use it to check how even 1-dimension points are.
 
 **Call:** `ricemath.qmc.star_discrepancy_1d(points)`. Use `[result, err] = ricemath.qmc.star_discrepancy_1d(points)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `points` | double column | none | Points, one point after another (flat column, N*dim numbers). | Each from 0 to 1; length is a multiple of dim |
@@ -1204,13 +1128,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `star_discrepancy_2d`
-
 **In plain words:** Gives the star discrepancy of points in a square. Use it to check how even 2-dimension points are.
 
 **Call:** `ricemath.qmc.star_discrepancy_2d(points)`. Use `[result, err] = ricemath.qmc.star_discrepancy_2d(points)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `points` | double column | none | Points, one point after another (flat column, N*dim numbers). | Each from 0 to 1; length is a multiple of dim |
@@ -1230,13 +1152,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `symmetric_discrepancy_squared`
-
 **In plain words:** Gives the squared symmetric discrepancy of a point set. A smaller number means a more even set.
 
 **Call:** `ricemath.qmc.symmetric_discrepancy_squared(points, dim)`. Use `[result, err] = ricemath.qmc.symmetric_discrepancy_squared(points, dim)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `points` | double column | none | Points, one point after another (flat column, N*dim numbers). | Each from 0 to 1; length is a multiple of dim |
@@ -1257,13 +1177,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `unanchored_discrepancy_squared`
-
 **In plain words:** Gives the squared unanchored discrepancy of a point set. A smaller number means a more even set.
 
 **Call:** `ricemath.qmc.unanchored_discrepancy_squared(points, dim)`. Use `[result, err] = ricemath.qmc.unanchored_discrepancy_squared(points, dim)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `points` | double column | none | Points, one point after another (flat column, N*dim numbers). | Each from 0 to 1; length is a multiple of dim |
@@ -1284,13 +1202,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `unit_from_u64`
-
 **In plain words:** Turns a fixed-point whole number into a float below 1. Use it when you have the whole-number form of a point and need a float.
 
 **Call:** `ricemath.qmc.unit_from_u64(x)`. Use `[result, err] = ricemath.qmc.unit_from_u64(x)` to get an error structure instead of an exception.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `x` | uint64 | none | A whole number (fixed-point value). | 0 to 2^64-1 |
@@ -1310,13 +1226,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It divides by 2 to the power 64 as an exact fraction and cuts the result, so it never reaches 1.
 
 ### `van_der_corput`
-
 **In plain words:** Gives the point of index `n` of the simplest quasi-random sequence, in one dimension. Use it to place sample points on a line from 0 to 1.
 
 **Call:** `ricemath.qmc.van_der_corput(n)`. Use `[result, err] = ricemath.qmc.van_der_corput(n)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | uint64 | none | Index of the point, counted from 0. | 0 to 2^64-1 |
@@ -1336,7 +1250,6 @@ The printed output of this call is not recorded here yet.
 **Method:** It mirrors the bits of the index across the point and cuts the result to the float type.
 
 ### `version`
-
 **In plain words:** Gives the version of the library as text. Use it to see which build you run.
 
 **Call:** `ricemath.qmc.version()`. Use `[result, err] = ricemath.qmc.version()` to get an error structure instead of an exception.
@@ -1358,13 +1271,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `weighted_centered_discrepancy_squared`
-
 **In plain words:** Gives the squared centered discrepancy of a point set, with a weight for each dimension.
 
 **Call:** `ricemath.qmc.weighted_centered_discrepancy_squared(points, dim, weights)`. Use `[result, err] = ricemath.qmc.weighted_centered_discrepancy_squared(points, dim, weights)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `points` | double column | none | Points, one point after another (flat column, N*dim numbers). | Each from 0 to 1; length is a multiple of dim |
@@ -1386,13 +1297,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `weighted_l2_star_discrepancy_squared`
-
 **In plain words:** Gives the squared L2 star discrepancy of a point set, with a weight for each dimension. Use it when some dimensions matter more.
 
 **Call:** `ricemath.qmc.weighted_l2_star_discrepancy_squared(points, dim, weights)`. Use `[result, err] = ricemath.qmc.weighted_l2_star_discrepancy_squared(points, dim, weights)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `points` | double column | none | Points, one point after another (flat column, N*dim numbers). | Each from 0 to 1; length is a multiple of dim |
@@ -1414,13 +1323,11 @@ The printed output of this call is not recorded here yet.
 **Method:** It calls the C library function of the same name and returns its result.
 
 ### `wrap_around_discrepancy_squared`
-
 **In plain words:** Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps around. Use it for sets that repeat, such as lattice rules.
 
 **Call:** `ricemath.qmc.wrap_around_discrepancy_squared(points, dim)`. Use `[result, err] = ricemath.qmc.wrap_around_discrepancy_squared(points, dim)` to get an error structure instead of an exception. Add `'single'` as the last argument for a `single` result.
 
 **Inputs:**
-
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `points` | double column | none | Points, one point after another (flat column, N*dim numbers). | Each from 0 to 1; length is a multiple of dim |
