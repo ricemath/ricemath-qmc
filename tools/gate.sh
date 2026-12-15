@@ -13,6 +13,10 @@ J="-j 2"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
+  if [ "$1" = AUnit ]; then
+    RICEMATH_ADA_OBJ="$PWD/target/ada" gprls -P ada/tests.gpr >/dev/null 2>&1 || fail "required tool AUnit is not installed"
+    return
+  fi
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
 require_target() {
@@ -24,7 +28,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove node ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -429,7 +433,6 @@ rm -rf "$tmp"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 
 step "Ada: build with warnings as errors (ada/)"
-gprls -P ada/tests.gpr >/dev/null 2>&1 || fail "required library AUnit is not installed"
 (cd ada && nice -n 10 gprbuild -q -j2 -P ricemath_qmc.gpr)
 
 step "Ada: gnatformat --check"
