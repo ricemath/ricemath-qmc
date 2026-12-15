@@ -42,3 +42,4 @@ I am restarting the declared gate so the standalone tarball path and remaining p
 - 2026-12-15T00:47:44Z launcher: no commit for 60 s; 1880 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 Final full-gate run has passed Rust, no_std, documentation, and C checks again.
 The Go race-test section is running; the later Perl archive path was separately fixed and its focused package tests pass.
+- 2026-12-15T00:49:46Z launcher: no commit for 60 s; 2002 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
