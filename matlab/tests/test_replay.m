@@ -101,8 +101,8 @@ function values = slots(text)
     digits(letters) = digits(letters) - 39;
     assert(all(digits(:) >= 0 & digits(:) < 16));
     powers = 16.^(7:-1:0)';
-    values = bitor(bitshift(uint64(digits(:, 1:8) * powers), 32), ...
-                   uint64(digits(:, 9:16) * powers))';
+    values = bitor(bitshift(uint64(sum(digits(:, 1:8) .* powers', 2)), 32), ...
+                   uint64(sum(digits(:, 9:16) .* powers', 2)))';
 end
 
 function args = arguments_for(id, bits)
