@@ -1,7 +1,9 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Strings.Unbounded;
 
-package Fixtures is
+package Fixtures with
+    SPARK_Mode => Off  --  fixture parsing and IEEE float comparisons
+is
    --  Reader of the files of tests/fixtures/ (.tsv) and the replay rules.
 
    Fixture_Error : exception;

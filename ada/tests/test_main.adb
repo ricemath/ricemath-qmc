@@ -13,7 +13,9 @@ with Fixtures;
 with Interfaces;
 with Ada.Exceptions;
 
-procedure Test_Main is
+procedure Test_Main with
+    SPARK_Mode => Off  --  tests use IEEE float arithmetic and AUnit
+is
    type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
    overriding procedure Register_Tests (T : in out Test_Case);
    overriding function Name (T : Test_Case) return AUnit.Message_String;
@@ -147,6 +149,16 @@ procedure Test_Main is
       Assert (Float_Helpers.Times_Pow2_Neg (3.0, 5) = 3.0 / 32.0, "pow2 5");
       Assert (Long_Helpers.From_U64 (Interfaces.Unsigned_64'Last) = 2.0 ** 64,
               "u64 rounds to 2**64");
+      Assert (Long_Helpers.From_U64 (Interfaces.Shift_Left (1, 53)) = 2.0 ** 53, "Go integer conversion");
+      Assert (Long_Helpers.Times_Pow2_Neg (3.0, 1) = 1.5, "Go power of two");
+      Assert (Long_Helpers.Times_Pow2_Neg (1.0, 64) = 2.0 ** (-64), "Go power 64");
+      Assert (Float_Helpers.Times_Pow2_Neg (5.0, 130) = Float'Scaling (5.0, -130),
+              "Go subnormal product");
+      Assert (Long_Helpers.Times_Pow2_Neg (7.0, 0) = 7.0, "Go power zero");
+      Assert (Float_Helpers.Is_NaN (Float_Helpers.From_F64 (Fixtures.Num ("nan"))),
+              "narrow NaN");
+      Assert (not Float_Helpers.Is_Finite (Float_Helpers.From_F64 (Fixtures.Num ("inf"))),
+              "narrow infinity");
       Assert (Float_Helpers.From_F64 (0.1) = Float (0.1), "narrowing");
       Assert (Long_Helpers.Is_NaN (Fixtures.Num ("nan")), "is nan");
       Assert (not Long_Helpers.Is_Finite (Fixtures.Num ("inf")), "inf not finite");
