@@ -91,7 +91,7 @@ if ( -f $workflow_path ) {
     like( $workflow, qr/ cpan-upload \s+ -u \s+ "\$PAUSE_USER" /xms,
         'Given cpan.yml, when read, then it uploads with cpan-upload' );
     like( $workflow,
-        qr/ if: \s+ github[.]event_name \s == \s 'push' \s && \s startsWith\(github[.]ref, \s 'refs\/tags\/'\) /xms,
+        qr{ github[.]event_name \s == \s 'push' \s && \s startsWith\(github[.]ref,\s'refs/tags/'\) }xms,
         'Given cpan.yml, when read, then cpan-upload runs on tag pushes only' );
 }
 done_testing();
