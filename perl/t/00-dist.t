@@ -79,22 +79,22 @@ if ( -f $workflow_path ) {
     open my $workflow_file, '<', $workflow_path;
     my $workflow = do { local $/ = undef; <$workflow_file> };
     close $workflow_file;
-    like( $workflow, qr/ - "v\*" /xms,
+    like( $workflow, qr/^\s+-\s+"v\*"\s*$/m,
         'Given the workflow, when read, then v* tags trigger it' );
-    like( $workflow, qr/ - "perl-v\*" /xms,
+    like( $workflow, qr/^\s+-\s+"perl-v\*"\s*$/m,
         'Given the workflow, when read, then perl-v* tags trigger it' );
-    like( $workflow, qr/^  workflow_dispatch: \s*$/xms,
+    like( $workflow, qr/^\s{2}workflow_dispatch:\s*$/m,
         'Given the workflow, when read, then manual runs are enabled' );
-    like( $workflow, qr/^    environment: cpan \s*$/xms,
+    like( $workflow, qr/^\s{4}environment: cpan\s*$/m,
         'Given the publish job, when read, then it uses the cpan environment' );
     like( $workflow, qr/fastapi\.metacpan\.org\/v1\/release/xms,
         'Given the publish job, when read, then it checks MetaCPAN for duplicates' );
     like(
         $workflow,
-        qr/^    if: .*?github\.event_name == 'push'.*?startsWith\(github\.ref, 'refs\/tags\/v'\).*?startsWith\(github\.ref, 'refs\/tags\/perl-v'\)/xms,
+        qr/^\s{4}if: .*?github\.event_name == 'push'.*?startsWith\(github\.ref, 'refs\/tags\/v'\).*?startsWith\(github\.ref, 'refs\/tags\/perl-v'\)/ms,
         'Given the publish job, when read, then it only runs for tag pushes'
     );
-    like( $workflow, qr/^        run: cpan-upload .*?dist\/Math-RiceMath-Qmc-\*\.tar\.gz \s*$/xms,
+    like( $workflow, qr/^\s{8}run: cpan-upload .*?dist\/Math-RiceMath-Qmc-\*\.tar\.gz\s*$/m,
         'Given the upload step, when read, then it runs cpan-upload' );
 }
 done_testing();
