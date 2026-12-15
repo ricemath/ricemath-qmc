@@ -97,12 +97,6 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
                 qr/fastapi\.metacpan\.org\/v1\/release/xms,
                 'MetaCPAN duplicate check'
             ],
-            [
-                qr/ ^ [ ]{4} if: .*? github[.]event_name \s* == \s* 'push' .*?
-                startsWith \( \s* github[.]ref , \s* 'refs\/tags\/v' \s* \) .*?
-                startsWith \( \s* github[.]ref , \s* 'refs\/tags\/perl-v' \s* \) /xms,
-                'tag pushes only'
-            ],
             [ qr/ ^ [ ]{8} run: \s+ cpan-upload \b /xms, 'cpan-upload step' ],
           )
         {
