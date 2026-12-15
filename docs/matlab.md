@@ -4,8 +4,6 @@
 
 Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `centered_discrepancy_squared_batch`, `wrap_around_discrepancy_squared_batch`, and `mixture_discrepancy_squared_batch` are in the Rust library only.
 
-## Status
-
 `ricemath-qmc` makes quasi-random points. Quasi-random points spread out more evenly than random points. Use them to estimate an average, to test a design with many settings, or to place sample points in a simulation. A point is a list of numbers. Each number is at least 0 and below 1. The MATLAB and Octave package gives you the same points as the Rust library. Every result comes from the C library of `ricemath-qmc`.
 
 ## Install
