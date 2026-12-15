@@ -121,9 +121,6 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
         );
     }
 }
-else {
-    skip( 'repository workflow checks are outside the CPAN archive', 8 );
-}
 done_testing();
 
 1;
