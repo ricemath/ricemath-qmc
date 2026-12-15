@@ -1,0 +1,1252 @@
+{
+  "functions": [
+    {
+      "id": "WEIGHTED_L2_STAR_DISCREPANCY_SQUARED",
+      "name": "WEIGHTED_L2_STAR_DISCREPANCY_SQUARED",
+      "description": "A range, row by row, as one list of numbers. */ function flat(range: number[][]): number[] { return range.flat(); } /** Weighted L2 star discrepancy, squared.",
+      "parameters": [
+        {
+          "name": "points",
+          "description": "Point set, one point per row, coordinates in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dim",
+          "description": "Dimension, a whole number of at least 1 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "weights",
+          "description": "Weight per coordinate, finite and not negative (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The squared discrepancy (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEIGHTED_CENTERED_DISCREPANCY_SQUARED",
+      "name": "WEIGHTED_CENTERED_DISCREPANCY_SQUARED",
+      "description": "Weighted centered discrepancy, squared.",
+      "parameters": [
+        {
+          "name": "points",
+          "description": "Point set, one point per row, coordinates in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dim",
+          "description": "Dimension, a whole number of at least 1 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "weights",
+          "description": "Weight per coordinate, finite and not negative (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The squared discrepancy (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SYMMETRIC_DISCREPANCY_SQUARED",
+      "name": "SYMMETRIC_DISCREPANCY_SQUARED",
+      "description": "Symmetric L2 discrepancy, squared.",
+      "parameters": [
+        {
+          "name": "points",
+          "description": "Point set, one point per row, coordinates in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dim",
+          "description": "Dimension, a whole number of at least 1 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The squared discrepancy (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNANCHORED_DISCREPANCY_SQUARED",
+      "name": "UNANCHORED_DISCREPANCY_SQUARED",
+      "description": "Unanchored L2 discrepancy, squared.",
+      "parameters": [
+        {
+          "name": "points",
+          "description": "Point set, one point per row, coordinates in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dim",
+          "description": "Dimension, a whole number of at least 1 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The squared discrepancy (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "L2_STAR_DISCREPANCY_SQUARED",
+      "name": "L2_STAR_DISCREPANCY_SQUARED",
+      "description": "An unsigned 64-bit input: a whole number up to 2^53, or digit text for larger values. */ export type U64In = number | string; const MAX_U64 = 18446744073709551615n; /** Check an unsigned 64-bit input; throw `#NUM!` naming the input. */ function u64(input: string, value: U64In): bigint { if (typeof value === \"string\" && /^\\d{1,20}$/.test(value) && BigInt(value) <= MAX_U64) { return BigInt(value); } if (typeof value === \"number\") { return BigInt(checkInteger(input, value, 0, Number.MAX_SAFE_INTEGER)); } throw numError(input); } /** A range of unsigned 64-bit inputs, row by row. */ function u64s(input: string, range: U64In[][]): bigint[] { return range.flat().map((x) => u64(input, x)); } /** An unsigned 64-bit result: a number up to 2^53, else digit text. */ function out64(x: bigint): number | string { return x <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(x) : x.toString(); } /** A list as a column. */ function column<T>(list: readonly T[]): T[][] { return list.map((x) => [x]); } /** Squared L2 star discrepancy.",
+      "parameters": [
+        {
+          "name": "points",
+          "description": "Point set, one point per row, coordinates in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dim",
+          "description": "Dimension, a whole number of at least 1 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The squared discrepancy (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CENTERED_DISCREPANCY_SQUARED",
+      "name": "CENTERED_DISCREPANCY_SQUARED",
+      "description": "Squared centered discrepancy.",
+      "parameters": [
+        {
+          "name": "points",
+          "description": "Point set, one point per row, coordinates in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dim",
+          "description": "Dimension, a whole number of at least 1 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The squared discrepancy (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STAR_DISCREPANCY_1D",
+      "name": "STAR_DISCREPANCY_1D",
+      "description": "Star discrepancy of a one-dimensional point set.",
+      "parameters": [
+        {
+          "name": "points",
+          "description": "Points, coordinates in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Length of the work area, a whole number (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The star discrepancy (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STAR_DISCREPANCY_2D",
+      "name": "STAR_DISCREPANCY_2D",
+      "description": "Star discrepancy of a two-dimensional point set.",
+      "parameters": [
+        {
+          "name": "points",
+          "description": "Points, one pair per row, coordinates in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Length of the work area, a whole number (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The star discrepancy (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRAP_AROUND_DISCREPANCY_SQUARED",
+      "name": "WRAP_AROUND_DISCREPANCY_SQUARED",
+      "description": "Squared wrap-around discrepancy.",
+      "parameters": [
+        {
+          "name": "points",
+          "description": "Point set, one point per row, coordinates in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dim",
+          "description": "Dimension, a whole number of at least 1 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The squared discrepancy (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIXTURE_DISCREPANCY_SQUARED",
+      "name": "MIXTURE_DISCREPANCY_SQUARED",
+      "description": "Squared mixture discrepancy.",
+      "parameters": [
+        {
+          "name": "points",
+          "description": "Point set, one point per row, coordinates in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dim",
+          "description": "Dimension, a whole number of at least 1 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The squared discrepancy (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIX64",
+      "name": "MIX64",
+      "description": "Mix a 64-bit integer.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Input, a whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The mixed value; digit text above 2^53 (unitless).",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIMENSION_SEED",
+      "name": "DIMENSION_SEED",
+      "description": "Seed of one dimension.",
+      "parameters": [
+        {
+          "name": "seed",
+          "description": "Seed, a whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Dimension index, a whole number (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The seed of the dimension; digit text above 2^53 (unitless).",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LATTICE_POINT",
+      "name": "LATTICE_POINT",
+      "description": "Lattice rule point.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Point index, a whole number (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_points",
+          "description": "Number of points, a whole number of at least 1 (count).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "generator",
+          "description": "Generating vector, whole numbers (unitless).",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Dimension of the point, a whole number (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The point, a column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KOROBOV_GENERATOR",
+      "name": "KOROBOV_GENERATOR",
+      "description": "Korobov generating vector.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Korobov multiplier, a whole number (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_points",
+          "description": "Number of points, a whole number of at least 1 (count).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Length of the vector, a whole number (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The generating vector, a column of whole numbers (unitless).",
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHIFTED_LATTICE_POINT",
+      "name": "SHIFTED_LATTICE_POINT",
+      "description": "Shifted lattice rule point.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Point index, a whole number (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_points",
+          "description": "Number of points, a whole number of at least 1 (count).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "generator",
+          "description": "Generating vector, whole numbers (unitless).",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "shift",
+          "description": "Shift per coordinate, in [0, 1) (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Dimension of the point, a whole number (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The point, a column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CBC_GENERATOR",
+      "name": "CBC_GENERATOR",
+      "description": "Component-by-component lattice construction.",
+      "parameters": [
+        {
+          "name": "n_points",
+          "description": "Number of points, a whole number of at least 1 (count).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "weights",
+          "description": "Weight per coordinate, finite and not negative (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Length of the vector, a whole number (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "work",
+          "description": "Length of the work area, a whole number (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "One row: the generating vector, then the criterion (unitless).",
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LATTICE_CRITERION",
+      "name": "LATTICE_CRITERION",
+      "description": "Lattice criterion of a generating vector.",
+      "parameters": [
+        {
+          "name": "n_points",
+          "description": "Number of points, a whole number of at least 1 (count).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "generator",
+          "description": "Generating vector, whole numbers (unitless).",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Weight per coordinate, finite and not negative (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The criterion (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EMBEDDED_LATTICE_POINT",
+      "name": "EMBEDDED_LATTICE_POINT",
+      "description": "Point of an embedded lattice rule.",
+      "parameters": [
+        {
+          "name": "i",
+          "description": "Point index, a whole number (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m_max",
+          "description": "Largest level, a whole number (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "generator",
+          "description": "Generating vector, whole numbers (unitless).",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Dimension of the point, a whole number (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The point, a column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EMBEDDED_LATTICE_POINT_U64",
+      "name": "EMBEDDED_LATTICE_POINT_U64",
+      "description": "Integer point of an embedded lattice rule.",
+      "parameters": [
+        {
+          "name": "i",
+          "description": "Point index, a whole number (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m_max",
+          "description": "Largest level, a whole number (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "generator",
+          "description": "Generating vector, whole numbers (unitless).",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Dimension of the point, a whole number (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The point, a column of whole numbers; digit text above 2^53 (unitless).",
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OWEN_SCRAMBLE_U64",
+      "name": "OWEN_SCRAMBLE_U64",
+      "description": "Owen scramble of a 64-bit integer.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Input, a whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seed",
+          "description": "Seed, a whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The scrambled value; digit text above 2^53 (unitless).",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OWEN_VAN_DER_CORPUT",
+      "name": "OWEN_VAN_DER_CORPUT",
+      "description": "Owen-scrambled van der Corput point.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Point index, a whole number (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seed",
+          "description": "Seed, a whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The point in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RADICAL_INVERSE_EXACT",
+      "name": "RADICAL_INVERSE_EXACT",
+      "description": "Exact radical inverse as a fraction.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Index, a whole number (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base, a whole number of at least 2 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "One row: numerator low, numerator high, denominator low, denominator high (64-bit halves).",
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RADICAL_INVERSE",
+      "name": "RADICAL_INVERSE",
+      "description": "Radical inverse.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Index, a whole number (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base, a whole number of at least 2 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The radical inverse in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VAN_DER_CORPUT",
+      "name": "VAN_DER_CORPUT",
+      "description": "Van der Corput point.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Index, a whole number (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The point in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNIT_FROM_U64",
+      "name": "UNIT_FROM_U64",
+      "description": "Float point results as an Excel column. */ function point(fn: () => readonly number[]): number[][] { return column(call(fn)); } /** Fixed-point results as an Excel column, preserving all integer bits. */ function fixedPoint(fn: () => readonly bigint[]): IntegerColumn { return column(call(fn).map(out64)); } /** Check a whole number and its range before passing it to wasm. */ function int(name: string, value: number, max = 1000, min = 1): number { return checkInteger(name, value, min, max); } /** Convert a fixed-point numerator to a unit coordinate.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Fixed-point numerator in 2^-64 units, 0 to 2^64 - 1; digit text above 2^53.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The coordinate in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NTH_PRIME",
+      "name": "NTH_PRIME",
+      "description": "Prime base of a Halton coordinate.",
+      "parameters": [
+        {
+          "name": "j",
+          "description": "Coordinate index from 0 to 999 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The prime base from 2 to 7919 (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALTON_POINT",
+      "name": "HALTON_POINT",
+      "description": "Halton point in prime bases.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SOBOL_POINT",
+      "name": "SOBOL_POINT",
+      "description": "Sobol point with this crate's own direction numbers.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SOBOL_POINT_U64",
+      "name": "SOBOL_POINT_U64",
+      "description": "Sobol point with this crate's own direction numbers.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of fixed-point numerators in 2^-64 units; digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SCRAMBLED_RADICAL_INVERSE",
+      "name": "SCRAMBLED_RADICAL_INVERSE",
+      "description": "Digit-permuted radical inverse.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "One of the first 1000 primes, 2 through 7919 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seed",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The coordinate in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PERMUTED_RADICAL_INVERSE",
+      "name": "PERMUTED_RADICAL_INVERSE",
+      "description": "Digit-permuted radical inverse.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "One of the first 54 primes, 2 through 251 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seed",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The coordinate in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SCRAMBLED_HALTON_POINT",
+      "name": "SCRAMBLED_HALTON_POINT",
+      "description": "Halton point with affine digit scrambling.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seed",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PERMUTED_HALTON_POINT",
+      "name": "PERMUTED_HALTON_POINT",
+      "description": "Halton point with Fisher-Yates digit permutations.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seed",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 54 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEAPED_HALTON_POINT",
+      "name": "LEAPED_HALTON_POINT",
+      "description": "Halton point at index n times leap; each denominator is at most base times 2^64.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "leap",
+          "description": "Integer stride from 1 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OWEN_SOBOL_POINT",
+      "name": "OWEN_SOBOL_POINT",
+      "description": "Sobol point with nested uniform scrambling.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seed",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIGITAL_SHIFT_SOBOL_POINT",
+      "name": "DIGITAL_SHIFT_SOBOL_POINT",
+      "description": "Sobol point with a digital shift.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seed",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LMS_SOBOL_POINT_U64",
+      "name": "LMS_SOBOL_POINT_U64",
+      "description": "Fixed-point Sobol point with matrix scrambling and a digital shift.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seed",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of fixed-point numerators in 2^-64 units; digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LMS_SOBOL_POINT",
+      "name": "LMS_SOBOL_POINT",
+      "description": "Sobol point with matrix scrambling and a digital shift.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "seed",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTERLACED_SOBOL_POINT_U64",
+      "name": "INTERLACED_SOBOL_POINT_U64",
+      "description": "Interlace Sobol coordinates; out times alpha must be at most 1000.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Interlacing factor from 1 to 4 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of fixed-point numerators in 2^-64 units; digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTERLACED_SOBOL_POINT",
+      "name": "INTERLACED_SOBOL_POINT",
+      "description": "Interlace Sobol coordinates; out times alpha must be at most 1000.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Interlacing factor from 1 to 4 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SOBOL_POINT_U64_WITH",
+      "name": "SOBOL_POINT_U64_WITH",
+      "description": "Compute with a fresh Sobol table of the supplied dimension.",
+      "parameters": [
+        {
+          "name": "table",
+          "description": "Table dimension from 1 to 64 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Output dimension from 1 through table (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of fixed-point numerators in 2^-64 units; digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SOBOL_POINT_WITH",
+      "name": "SOBOL_POINT_WITH",
+      "description": "Compute with a fresh Sobol table of the supplied dimension.",
+      "parameters": [
+        {
+          "name": "table",
+          "description": "Table dimension from 1 to 64 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Output dimension from 1 through table (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SOBOL_POINTS_WITH",
+      "name": "SOBOL_POINTS_WITH",
+      "description": "Consecutive Sobol points; the last index must fit u64.",
+      "parameters": [
+        {
+          "name": "table",
+          "description": "Table dimension from 1 to 64 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "start",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "count",
+          "description": "Number of points, a whole number from 0 to 16777216 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Coordinate count, equal to count times table, from 0 to 16777216 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HAMMERSLEY_POINT",
+      "name": "HAMMERSLEY_POINT",
+      "description": "Compute one Hammersley point; i must be below n_points.",
+      "parameters": [
+        {
+          "name": "i",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_points",
+          "description": "Set size from 1 to 2^64 - 1; digit text above 2^53 (count).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HALTON_POINTS",
+      "name": "HALTON_POINTS",
+      "description": "Consecutive Halton points; out is divisible by dim and the last index fits u64.",
+      "parameters": [
+        {
+          "name": "start",
+          "description": "Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dim",
+          "description": "Dimension from 1 to 1000 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Output length or point count, a whole number from 0 to 16777216 (count).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "A column of coordinates in [0, 1) (unitless).",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
