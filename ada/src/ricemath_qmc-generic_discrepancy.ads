@@ -24,11 +24,12 @@ is
    end record;
 
    function L2_Star_Squared (Points : Real_Array; Dim : Natural) return Result;
-   --  (t1 - c1 * s1 / n) + s2 / (n * n), t1 = (1/3)**Dim, c1 = 2**(1-Dim),
+   --  (t1 - c1*s1/n) + s2/(n*n), t1 = (1/3)**Dim, c1 = 2**(1-Dim),
    --  f(x) = 1 - x*x, g(a, b) = 1 - max (a, b). Unit: none (square of a
    --  dimensionless discrepancy). Errors: as in the package comment.
 
-   function Centered_Squared (Points : Real_Array; Dim : Natural) return Result;
+   function Centered_Squared (Points : Real_Array; Dim : Natural)
+     return Result;
    --  Same shape with t1 = (13/12)**Dim, c1 = 2, u = |x - 1/2|,
    --  f(x) = 1 + u/2 - u*u/2, g(a, b) = 1 + |a-1/2|/2 + |b-1/2|/2 - |a-b|/2.
 
