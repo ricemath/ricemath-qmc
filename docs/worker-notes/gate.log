@@ -2132,3 +2132,49 @@ discrepancy_f32.tsv mixture_discrepancy_squared: Report { rows: 12, error_rows: 
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134028-681a8a9043914e40bd34692902d816f1/demand-8ed7a83b20cd4b30975c514cfe105a00-20261215-154211/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 38s
+     Running unittests src/lib.rs (target/debug/build/ricemath-qmc/35c5181d525a09ef/out/ricemath_qmc-35c5181d525a09ef)
+
+running 12 tests
+test error::tests::out_length_check ... ok
+test exact::tests::subnormal_ratio_truncates_at_the_least_position ... ok
+test exact::tests::truncation_never_rounds_up ... ok
+test float::tests::integer_conversions_round_ties_and_carries ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::narrowing_round_trips_and_rounds_midpoints_to_even ... ok
+test float::tests::powers_of_two_are_exact ... ok
+test hash::tests::mix64_is_not_the_identity_and_depends_on_each_bit ... ok
+test float::tests::rounded_shift_by_64_or_more_rounds_to_nearest_even ... ok
+test lattice::tests::shifted_numerator_wraps_at_the_modulus ... ok
+test tests::version_is_set ... ok
+test permuted::uniform_tests::every_digit_position_is_a_bijection ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-qmc/5fd52f68d7e59b43/out/batch-5fd52f68d7e59b43)
+
+running 7 tests
+test checks_are_ordered_and_preserve_output ... ok
+test route_p_properties_for_both_types ... ok
+test given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent ... ok
+test given_mixed_shapes_and_errors_when_batched_then_each_lane_matches_scalar ... ok
+test batch_replays_f64 ... ok
+test batch_replays_f32 ... ok
+test given_fixture_rows_when_batched_then_scalar_bits_and_routes_o_x_hold ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.28s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-qmc/20c78d814947ead0/out/benchmarks_doc-20c78d814947ead0)
+
+running 2 tests
+test readme_shows_the_feature_and_same_bits ... ok
+test table_has_three_sizes_for_each_function ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cbc_generator.rs (target/debug/build/ricemath-qmc/f96d2fe5814256b8/out/cbc_generator-f96d2fe5814256b8)
+
+running 4 tests
+test direct_coordinates_and_zero_weights ... ok
+test validation_is_atomic_and_boundaries_work ... ok
+test oracle_f64 ... ok
