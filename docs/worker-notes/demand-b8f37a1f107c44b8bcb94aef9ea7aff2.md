@@ -11,3 +11,4 @@ Go formatting and lint passed with zero issues. The gate is still in the Go race
 Go race tests passed (120.829 seconds), benchmarks passed, all requested cross builds passed, and standalone-module tests passed. The gate is now checking the C documentation example and remaining bindings; no fix to code or tests is indicated.
 The C documentation example passed. WebAssembly built successfully and its type check passed (3 exports, 46 Functions members); fixture replay is running.
 WebAssembly replay passed 115786 fixture rows and 9020 fresh rows with equal bits; its four documentation tests passed. The gate has moved to Python ctypes replay.
+Python ctypes and wheel-installed pyo3 each replayed 115494 fixture rows with equal bits; both wheel tests passed. Separate pyo3-crate lint passed and its build is running.
