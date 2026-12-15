@@ -1014,6 +1014,10 @@ The [validation report](https://github.com/ricemath/ricemath-qmc/blob/main/docs/
 For each function in the report, it gives the number of test rows and the largest error.
 These values apply to the test inputs only. They are not an error limit for other inputs.
 
+Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `centered_discrepancy_squared_batch`, `wrap_around_discrepancy_squared_batch`, `mixture_discrepancy_squared_batch`.
+
+The discrepancy batch functions and `batch_kernel` are in the Rust library only.
+
 ## Release notes
 Newest first. The [full list of changes](https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md) covers all languages.
 

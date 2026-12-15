@@ -462,6 +462,34 @@ Some jobs need many sample points that cover a space evenly. Random points leave
 **It fails when:** `dim` is 0, or the length of `points` is not a positive multiple of `dim`, or a number is not a number or is outside 0 to 1.
 
 **Method:** It sums closed-form terms over all points and all pairs of points.
+### batch_kernel
+
+**In plain words:** Show the batch method in use. This release uses the scalar method.
+
+### l2_star_discrepancy_squared_batch
+
+**In plain words:** Compute l2 star discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
+
+### centered_discrepancy_squared_batch
+
+**In plain words:** Compute centered discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
+
+### wrap_around_discrepancy_squared_batch
+
+**In plain words:** Compute wrap around discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
+
+### mixture_discrepancy_squared_batch
+
+**In plain words:** Compute mixture discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+Pass a slice of point-set slices, one dimension per set, and one output per set. Outputs hold `Result<T, Error>`. A `BatchError` reports unequal lengths before any output is written. Empty batches are valid.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

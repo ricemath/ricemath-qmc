@@ -1692,6 +1692,10 @@ The Rust code was compared with reference values from separate programs. Point a
 
 The Go tests replay the same rows. Points with zero tolerance agree bit for bit. Other results stay inside the tolerance of each row. Go arithmetic can differ from Rust in the last bits.
 
+Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `centered_discrepancy_squared_batch`, `wrap_around_discrepancy_squared_batch`, `mixture_discrepancy_squared_batch`.
+
+The discrepancy batch functions and `batch_kernel` are in the Rust library only.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md).

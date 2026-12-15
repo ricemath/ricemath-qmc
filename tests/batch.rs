@@ -102,3 +102,116 @@ fn checks_are_ordered_and_preserve_output() {
     invalid_name(hammersley_point(1, 1, &mut out), "i");
     assert_eq!(out, [0.25; 4]);
 }
+
+use ricemath_qmc::{
+    BatchError, batch_kernel, centered_discrepancy_squared_batch,
+    l2_star_discrepancy_squared_batch, mixture_discrepancy_squared_batch,
+    wrap_around_discrepancy_squared_batch,
+};
+type Scalar<T> = fn(&[T], usize) -> Result<T, Error>;
+type Batch<T> = fn(&[&[T]], &[usize], &mut [Result<T, Error>]) -> Result<(), BatchError>;
+
+fn kernels<T: Float>() -> [(&'static str, Scalar<T>, Batch<T>); 4] {
+    [
+        (
+            "l2_star_discrepancy_squared",
+            ricemath_qmc::l2_star_discrepancy_squared,
+            l2_star_discrepancy_squared_batch,
+        ),
+        (
+            "centered_discrepancy_squared",
+            ricemath_qmc::centered_discrepancy_squared,
+            centered_discrepancy_squared_batch,
+        ),
+        (
+            "wrap_around_discrepancy_squared",
+            ricemath_qmc::wrap_around_discrepancy_squared,
+            wrap_around_discrepancy_squared_batch,
+        ),
+        (
+            "mixture_discrepancy_squared",
+            ricemath_qmc::mixture_discrepancy_squared,
+            mixture_discrepancy_squared_batch,
+        ),
+    ]
+}
+
+fn same_bits<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
+    assert_eq!(
+        actual.map(|x| x.to_f64().to_bits()),
+        expected.map(|x| x.to_f64().to_bits())
+    );
+}
+
+fn batch_fixture_routes<T: Float>() {
+    for (name, scalar, batch) in kernels::<T>() {
+        let report = common::replay_discrepancy::<T, _>(name, |points, dim| {
+            let expected = scalar(points, dim);
+            for count in [0, 1, 63, 64, 65, 200] {
+                let mut out = vec![Ok(T::ZERO); count];
+                batch(&vec![points; count], &vec![dim; count], &mut out).unwrap();
+                for result in out {
+                    same_bits(result, expected);
+                }
+            }
+            expected
+        });
+        assert!(report.rows > 0 && report.x_rows > 0);
+    }
+}
+
+#[test]
+fn given_fixture_rows_when_batched_then_scalar_bits_and_routes_o_x_hold() {
+    batch_fixture_routes::<f64>();
+    batch_fixture_routes::<f32>();
+}
+
+fn batch_boundaries<T: Float>() {
+    let point = [T::ZERO, T::HALF, T::ONE, T::from_f64(-0.0)];
+    for (_, scalar, batch) in kernels::<T>() {
+        for count in [0, 1, 63, 64, 65, 200] {
+            let points = vec![point.as_slice(); count];
+            let dims: Vec<_> = (0..count).map(|i| if i % 2 == 0 { 1 } else { 2 }).collect();
+            let mut out = vec![Ok(T::ZERO); count];
+            batch(&points, &dims, &mut out).unwrap();
+            for (i, &dim) in dims.iter().enumerate() {
+                same_bits(out[i], scalar(&point, dim));
+            }
+        }
+        for bad in [T::from_f64(f64::NAN), T::from_f64(f64::INFINITY), -T::ONE] {
+            let invalid = [bad];
+            let mut points = vec![point.as_slice(); 200];
+            points[64] = &invalid;
+            let mut out = vec![Ok(T::ZERO); 200];
+            batch(&points, &[1; 200], &mut out).unwrap();
+            for (i, p) in points.iter().enumerate() {
+                same_bits(out[i], scalar(p, 1));
+            }
+        }
+        for (dims, output_len, field, expected, got) in [
+            (vec![], 1, "dims", 1, 0),
+            (vec![1, 1], 1, "dims", 1, 2),
+            (vec![1], 0, "out", 1, 0),
+            (vec![1], 2, "out", 1, 2),
+            (vec![], 2, "dims", 1, 0),
+        ] {
+            let mut out = vec![Ok(T::HALF); output_len];
+            assert_eq!(
+                batch(&[&point], &dims, &mut out),
+                Err(BatchError::LengthMismatch {
+                    name: field,
+                    expected,
+                    got
+                })
+            );
+            assert_eq!(out, vec![Ok(T::HALF); output_len]);
+        }
+    }
+}
+
+#[test]
+fn given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent() {
+    assert_eq!(batch_kernel(), "scalar");
+    batch_boundaries::<f64>();
+    batch_boundaries::<f32>();
+}

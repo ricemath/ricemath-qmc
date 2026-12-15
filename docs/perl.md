@@ -1677,6 +1677,10 @@ The Rust code was compared with reference values from separate programs. Point a
 
 The Perl module calls the same C library, which wraps the Rust code. The Perl tests replay the rows and compare each result with the Rust result. Single-precision functions return the single-precision value.
 
+Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `centered_discrepancy_squared_batch`, `wrap_around_discrepancy_squared_batch`, `mixture_discrepancy_squared_batch`.
+
+The discrepancy batch functions and `batch_kernel` are in the Rust library only.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md).
