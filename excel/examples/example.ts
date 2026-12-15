@@ -6,7 +6,6 @@ import {
   LATTICE_POINT,
   MIX64,
   RADICAL_INVERSE,
-  SOBOL_POINTS_WITH,
   VAN_DER_CORPUT,
 } from "../src/functions.ts";
 
