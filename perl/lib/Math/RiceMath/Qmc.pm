@@ -90,37 +90,30 @@ This prints C<van der Corput: 0.750000> and C<lattice: 0.125000 0.375000> on sep
 
 =head1 DESCRIPTION
 
-This module calculates quasi-Monte Carlo points and point-set discrepancies.
-It makes van der Corput, Halton, Hammersley and Sobol points and rank-1 lattice rules.
-It also scrambles points and measures how evenly a set of points covers a space.
-All quantities have no unit.
+This module calculates quasi-Monte Carlo points and point-set discrepancies. It makes van der Corput, Halton, Hammersley and
+Sobol points and rank-1 lattice rules. It also scrambles points and measures how evenly a set of points covers a space. All
+quantities have no unit.
 
-It calls the verified Rust core through the C shared library C<ricemath-qmc-capi>.
-L<FFI::Platypus> connects Perl to that library. The first function call loads it.
-Get prebuilt binaries at L<https://github.com/ricemath/ricemath-qmc/releases>.
-Set C<RICEMATH_QMC_LIB> to the shared library path if the loader cannot find it.
+It calls the verified Rust core through the C shared library C<ricemath-qmc-capi>. L<FFI::Platypus> connects Perl to that
+library. The first function call loads it. Get prebuilt binaries at L<https://github.com/ricemath/ricemath-qmc/releases>. Set
+C<RICEMATH_QMC_LIB> to the shared library path if the loader cannot find it.
 
-Sobol uses this library's own direction numbers in natural index order.
-These differ from the numbers of Joe and Kuo. Quality in high dimensions is not tuned.
-Affine Halton scrambling does not choose from all digit permutations.
-Permuted Halton uses a full shuffle and supports the first 54 prime bases.
+Sobol uses this library's own direction numbers in natural index order. These differ from the numbers of Joe and Kuo. Quality
+in high dimensions is not tuned. Affine Halton scrambling does not choose from all digit permutations. Permuted Halton uses a
+full shuffle and supports the first 54 prime bases.
 
 =head1 INSTALLATION
 
-Install a prebuilt C<ricemath-qmc-capi> shared library from
-L<https://github.com/ricemath/ricemath-qmc/releases>.
-Install it on the library search path, or set C<RICEMATH_QMC_LIB> to its file path.
-Use C<libricemath_qmc_capi.so> on Linux or C<libricemath_qmc_capi.dylib> on macOS.
-Use C<ricemath_qmc_capi.dll> or C<libricemath_qmc_capi.dll> on Windows.
-Then install the Perl module:
+Install a prebuilt C<ricemath-qmc-capi> shared library from L<https://github.com/ricemath/ricemath-qmc/releases>. Install it
+on the library search path, or set C<RICEMATH_QMC_LIB> to its file path. Use C<libricemath_qmc_capi.so> on Linux or
+C<libricemath_qmc_capi.dylib> on macOS. Use C<ricemath_qmc_capi.dll> or C<libricemath_qmc_capi.dll> on Windows. Then install
+the Perl module:
 
     cpanm Math::RiceMath::Qmc
 
-Perl 5.20 or later and FFI::Platypus 2.00 or later are required.
-FFI::Platypus is the only runtime dependency beyond Perl and its core modules.
-The loader checks C<RICEMATH_QMC_LIB> first. It then checks optional
-C<Alien::RiceMath>, installed share directories, optional C<FFI::CheckLib>,
-system library paths and the repository's C<target/release/> folder.
+Perl 5.20 or later and FFI::Platypus 2.00 or later are required. FFI::Platypus is the only runtime dependency beyond Perl and
+its core modules. The loader checks C<RICEMATH_QMC_LIB> first. It then checks optional C<Alien::RiceMath>, installed share
+directories, optional C<FFI::CheckLib>, system library paths and the repository's C<target/release/> folder.
 
 =head1 EXPORTS
 
@@ -130,14 +123,11 @@ Nothing is exported by default. List the names you need from C<@EXPORT_OK>:
 
 =head1 FUNCTIONS
 
-All array arguments are array references. Allocate C<out> and C<work> before a call.
-A successful call replaces their elements. A failed call leaves them unchanged.
-Point arrays are flat, with one point after another.
-Names with C<_f32> use single precision. Other floating functions use double precision.
-The C<_f32> entries below use the domains, errors and output layout of their linked base function.
-Error names below are under C<Math::RiceMath::Qmc::Error::>.
-All calls can also raise the loader or binding errors in L</ERRORS>.
-Examples assume the named functions have been imported.
+All array arguments are array references. Allocate C<out> and C<work> before a call. A successful call replaces their
+elements. A failed call leaves them unchanged. Point arrays are flat, with one point after another. Names with C<_f32> use
+single precision. Other floating functions use double precision. The C<_f32> entries below use the domains, errors and output
+layout of their linked base function. Error names below are under C<Math::RiceMath::Qmc::Error::>. All calls can also raise
+the loader or binding errors in L</ERRORS>. Examples assume the named functions have been imported.
 
 =head2 weighted_l2_star_discrepancy_squared
 
