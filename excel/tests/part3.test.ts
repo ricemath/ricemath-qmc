@@ -9,6 +9,7 @@ const path = process.env.RICEMATH_QMC_WASM;
 assert.ok(path, "RICEMATH_QMC_WASM is not set");
 const module = await load(await readFile(path));
 setEngine(module);
+const MAX = "18446744073709551615";
 const cases: [string, (number | string)[], (number | bigint)[]][] = [
   ["UNIT_FROM_U64", [0], [0n]],
   ["NTH_PRIME", [0], [0]],
@@ -17,13 +18,13 @@ const cases: [string, (number | string)[], (number | bigint)[]][] = [
 for (const name of ["SCRAMBLED", "PERMUTED"]) {
   cases.push([
     `${name}_RADICAL_INVERSE`,
-    [7, 3, "18446744073709551615"],
-    [7n, 3, 18446744073709551615n],
+    [7, 3, MAX],
+    [7n, 3, BigInt(MAX)],
   ]);
   cases.push([
     `${name}_HALTON_POINT`,
-    [7, "18446744073709551615", 3],
-    [7n, 18446744073709551615n, 3],
+    [7, MAX, 3],
+    [7n, BigInt(MAX), 3],
   ]);
 }
 for (const id of [
@@ -58,12 +59,8 @@ for (const [id, args, native] of cases) {
     const position = id.includes("_WITH") ? 1 : 0;
     const next = [...args];
     const wire = [...native];
-    next[position] = id === "NTH_PRIME" ? 999 : "18446744073709551615";
-    wire[position] = id === "NTH_PRIME" ? 999 : 18446744073709551615n;
-    if (id === "LEAPED_HALTON_POINT") {
-      next[1] = 1;
-      wire[1] = 1n;
-    }
+    next[position] = id === "NTH_PRIME" ? 999 : MAX;
+    wire[position] = id === "NTH_PRIME" ? 999 : BigInt(MAX);
     assert.deepEqual(fn(...next), cells(wrapper(...wire)));
   });
 }
@@ -83,5 +80,5 @@ await test("integer controls reject nonfinite, fractional, and out-of-range valu
   assert.throws(() => functions.PERMUTED_HALTON_POINT(0, 0, 55), /#NUM!.*out/);
   assert.throws(() => functions.INTERLACED_SOBOL_POINT(0, 4, 251), /#NUM!.*out/);
   assert.throws(() => functions.SOBOL_POINT_WITH(2, 0, 3), /#NUM!.*out/);
-  assert.throws(() => functions.LEAPED_HALTON_POINT("18446744073709551615", 3, 1), /#NUM!.*n/);
+  assert.throws(() => functions.LEAPED_HALTON_POINT(MAX, 3, 1), /#NUM!.*n/);
 });
