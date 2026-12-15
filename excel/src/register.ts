@@ -84,5 +84,9 @@ async function start(): Promise<void> {
 }
 
 if (typeof Office !== "undefined") {
-  void Office.onReady(() => start());
+  void Office.onReady(() => {
+    start().catch((error: unknown) => {
+      console.error("QMC: the add-in did not start", error);
+    });
+  });
 }
