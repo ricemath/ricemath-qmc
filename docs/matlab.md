@@ -1,5 +1,7 @@
 # MATLAB and Octave
 
+The discrepancy batch functions and `batch_kernel` are in the Rust library only.
+
 ## Status
 
 The MATLAB/Octave binding and Octave binary package are not published.
