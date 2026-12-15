@@ -37,7 +37,7 @@ end
 
 function bad = replay_parallel(names, rows, ids, statuses)
     % Two processes share the parsed input and communicate differences through a pipe.
-    child_ids = [0, 8, 33, 35, 36];
+    child_ids = [33, 35];
     [reader, writer, status] = pipe();
     assert(status == 0, 'Cannot create replay pipe');
     [pid, message] = fork();
@@ -69,9 +69,14 @@ function bad = replay_partition(names, rows, ids, statuses, functions)
     for id = functions
         selected = find(ids == id);
         assert(~isempty(selected), 'Function without a replay line');
-        for precision = {'f32', 'f64'}
-            indices = selected(strcmp(rows{2}(selected), precision{1}));
-            bad(indices) = replay_function(id, names{id + 1}, rows, statuses, indices);
+        % Integer exports have one C implementation for both wire precisions.
+        if ismember(id, [5, 6, 7, 15, 19, 20, 37, 41, 43])
+            bad(selected) = replay_function(id, names{id + 1}, rows, statuses, selected);
+        else
+            for precision = {'f32', 'f64'}
+                indices = selected(strcmp(rows{2}(selected), precision{1}));
+                bad(indices) = replay_function(id, names{id + 1}, rows, statuses, indices);
+            end
         end
     end
 end
@@ -90,8 +95,14 @@ function bad = replay_function(id, name, rows, statuses, indices)
     if ismember(id, [0, 1, 2, 3, 4, 5, 6, 7, 9, 38])
         valid = find(statuses(indices(first)) == 0);
         if ~isempty(valid)
-            actual(valid) = broadcast_results(id, name, inputs(valid), rows{2}{indices(1)});
-            fields(valid) = {'-'};
+            try
+                actual(valid) = broadcast_results(id, name, inputs(valid), rows{2}{indices(1)});
+                fields(valid) = {'-'};
+            catch
+                actual(valid) = {''};
+                fields(valid) = {''};
+                codes(valid) = -1;
+            end
         end
         pending = setdiff(pending, valid);
     end
