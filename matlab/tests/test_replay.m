@@ -1,6 +1,7 @@
 function test_replay()
     % TEST_REPLAY Compare every native fixture result through public wrappers.
     % Copyright (c) 2026 Kevin J. Rice
+    started = tic;
     path = getenv('RICEMATH_QMC_RESULTS');
     assert(~isempty(path), 'RICEMATH_QMC_RESULTS must name the native fixture results');
     fid = fopen(path, 'r');
@@ -19,9 +20,7 @@ function test_replay()
     assert(all(ids >= 0 & ids < numel(names) & fix(ids) == ids));
     assert(all(ismember(rows{2}(1:count), {'f32', 'f64'})), 'Invalid precision');
     bad = false(count, 1);
-    started = tic;
     for id = 0:numel(names) - 1
-        fprintf('replay %s %.2fs\n', names{id + 1}, toc(started));
         selected = find(ids == id);
         assert(~isempty(selected), 'Function without a replay line');
         for precision = {'f32', 'f64'}
@@ -40,6 +39,7 @@ function test_replay()
     bound = ricemath_qmc_mex('functions');
     assert(isequal(sort(bound), sort([names(:); {'version'; 'sobol_table_init'}])));
     assert(isempty(differences), 'Fixture replay differences');
+    fprintf('MATLAB replay seconds: %.3f\n', toc(started));
 end
 
 function bad = replay_function(id, name, rows, statuses, indices)
