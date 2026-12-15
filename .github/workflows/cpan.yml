@@ -1,0 +1,116 @@
+name: CPAN
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "perl-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the C library and test the source distribution
+        shell: bash
+        run: |
+          cargo build --locked --release -p ricemath-qmc-capi
+          cpanm --notest FFI::Platypus Test2::V0
+          cd perl
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Test the unpacked CPAN archive against the C library
+        shell: bash
+        env:
+          C_LIBRARY: ${{ github.workspace }}/target/release/libricemath_qmc_capi.so
+        run: |
+          mkdir -p "$RUNNER_TEMP/cpan-unpack"
+          tar -xzf perl/Math-RiceMath-Qmc-*.tar.gz -C "$RUNNER_TEMP/cpan-unpack"
+          archive_dir=$(find "$RUNNER_TEMP/cpan-unpack" -mindepth 1 -maxdepth 1 -type d -print -quit)
+          cd "$archive_dir"
+          perl Makefile.PL
+          RICEMATH_QMC_LIB="$C_LIBRARY" make test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-dist
+          path: perl/Math-RiceMath-Qmc-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: >-
+      github.event_name == 'push' &&
+      (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-dist
+          path: dist
+      - name: Verify that the tag matches the distribution version
+        id: version
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          archives=(dist/Math-RiceMath-Qmc-*.tar.gz)
+          if [ "${#archives[@]}" -ne 1 ]; then
+            echo "expected one CPAN archive, found ${#archives[@]}" >&2
+            exit 1
+          fi
+          archive=${archives[0]}
+          archive_version=${archive#dist/Math-RiceMath-Qmc-}
+          archive_version=${archive_version%.tar.gz}
+          expected=${TAG#perl-}
+          expected=${expected#v}
+          actual=${archive_version#v}
+          if [ "$actual" != "$expected" ]; then
+            echo "tag version $expected does not match archive version $actual" >&2
+            exit 1
+          fi
+          echo "version=$actual" >> "$GITHUB_OUTPUT"
+      - name: Check MetaCPAN for an existing release
+        id: metacpan
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import sys
+          import urllib.error
+          import urllib.request
+
+          url = "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Qmc-" + os.environ["VERSION"]
+          try:
+              with urllib.request.urlopen(url, timeout=20) as response:
+                  if response.status == 200:
+                      print("This version already exists on MetaCPAN; skipping upload.")
+                      with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                          output.write("exists=true\n")
+                      sys.exit(0)
+                  raise SystemExit("Unexpected MetaCPAN status: " + str(response.status))
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              print("No matching MetaCPAN release exists.")
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                  output.write("exists=false\n")
+          PY
+      - name: Install CPAN::Uploader
+        if: steps.metacpan.outputs.exists != 'true'
+        run: cpanm --notest CPAN::Uploader
+      - name: Upload the distribution to CPAN
+        if: steps.metacpan.outputs.exists != 'true'
+        shell: bash
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Qmc-*.tar.gz
