@@ -182,7 +182,7 @@ static int replay_equal(unsigned id, const XLOPER12 *actual, const uint64_t *exp
 static void test_batch_capacity(HMODULE dll) {
     union { FARPROC address; Call_bbbb call; } fn = {.address = GetProcAddress(dll, "xll_sobol_points_with")};
     check(fn.address != NULL, "sobol_points_with export"); if (fn.address == NULL) { return; }
-    rm_qmc_sobol_table table; double expected[1024];
+    rm_qmc_sobol_table table; double expected[1024] = {0};
     check(rm_qmc_sobol_table_init(1, &table, NULL) == 0 && rm_qmc_sobol_points_with(&table, 0, 1024, expected, 1024, NULL) == 0, "batch C reference");
     const XLOPER12 *actual = fn.call(1, 0, 1024, 1024);
     check(actual->xltype == xltypeMulti && actual->val.array.rows == 1 && actual->val.array.columns == 1024, "batch spill above 1000");
