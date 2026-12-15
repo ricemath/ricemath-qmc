@@ -16,7 +16,7 @@ All results are dimensionless.
 - MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
 - [Excel XLL](docs/excel-xll.md)
 - [Excel add-in](https://github.com/ricemath/ricemath-qmc/blob/main/docs/excel.md)
-- Ada package (Alire `ricemath_qmc`): [docs/ada.md](docs/ada.md).
+- Ada package (Alire `ricemath_qmc`): [docs/ada.md](https://github.com/ricemath/ricemath-qmc/blob/main/docs/ada.md).
 
 ## Install
 
