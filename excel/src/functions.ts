@@ -403,6 +403,14 @@ export function VAN_DER_CORPUT(n: U64In): number {
 /** The loaded double-precision wrapper. */
 const api = (): ReturnType<typeof engine>["f64"] => engine().f64;
 type IntegerColumn = (number | string)[][];
+/** Float point results as an Excel column. */
+function point(fn: () => readonly number[]): number[][] {
+  return column(call(fn));
+}
+/** Fixed-point results as an Excel column, preserving all integer bits. */
+function fixedPoint(fn: () => readonly bigint[]): IntegerColumn {
+  return column(call(fn).map(out64));
+}
 /** Check a whole number and its range before passing it to wasm. */
 function int(name: string, value: number, max = 1000, min = 1): number {
   return checkInteger(name, value, min, max);
@@ -430,7 +438,7 @@ export function NTH_PRIME(j: number): number {
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function HALTON_POINT(n: U64In, out: number): number[][] {
-  return column(call(() => api().haltonPoint(u64("n", n), int("out", out))));
+  return point(() => api().haltonPoint(u64("n", n int("out", out))));
 }
 /** Sobol point with this crate's own direction numbers.
  * @customfunction SOBOL_POINT
@@ -439,7 +447,7 @@ export function HALTON_POINT(n: U64In, out: number): number[][] {
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function SOBOL_POINT(n: U64In, out: number): number[][] {
-  return column(call(() => api().sobolPoint(u64("n", n), int("out", out))));
+  return point(() => api().sobolPoint(u64("n", n int("out", out))));
 }
 /** Sobol point with this crate's own direction numbers.
  * @customfunction SOBOL_POINT_U64
@@ -448,7 +456,7 @@ export function SOBOL_POINT(n: U64In, out: number): number[][] {
  * @returns A column of fixed-point numerators in 2^-64 units; digit text above 2^53.
  */
 export function SOBOL_POINT_U64(n: U64In, out: number): IntegerColumn {
-  return column(call(() => api().sobolPointU64(u64("n", n), int("out", out))).map(out64));
+  return fixedPoint(() => api().sobolPointU64(u64("n", n), int("out", out)));
 }
 /** Digit-permuted radical inverse.
  * @customfunction SCRAMBLED_RADICAL_INVERSE
@@ -482,8 +490,8 @@ export function PERMUTED_RADICAL_INVERSE(n: U64In, base: number, seed: U64In): n
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function SCRAMBLED_HALTON_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(
-    call(() => api().scrambledHaltonPoint(u64("n", n), u64("seed", seed), int("out", out))),
+  return point(
+    () => api().scrambledHaltonPoint(u64("n", n), u64("seed", seed), int("out", out))
   );
 }
 /** Halton point with Fisher-Yates digit permutations.
@@ -494,8 +502,8 @@ export function SCRAMBLED_HALTON_POINT(n: U64In, seed: U64In, out: number): numb
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function PERMUTED_HALTON_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(
-    call(() => api().permutedHaltonPoint(u64("n", n), u64("seed", seed), int("out", out, 54))),
+  return point(
+    () => api().permutedHaltonPoint(u64("n", n), u64("seed", seed), int("out", out, 54))
   );
 }
 /** Halton point at index n times leap.
@@ -506,8 +514,8 @@ export function PERMUTED_HALTON_POINT(n: U64In, seed: U64In, out: number): numbe
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function LEAPED_HALTON_POINT(n: U64In, leap: U64In, out: number): number[][] {
-  return column(
-    call(() => api().leapedHaltonPoint(u64("n", n), u64("leap", leap), int("out", out))),
+  return point(
+    () => api().leapedHaltonPoint(u64("n", n), u64("leap", leap), int("out", out))
   );
 }
 /** Sobol point with nested uniform scrambling.
@@ -518,7 +526,7 @@ export function LEAPED_HALTON_POINT(n: U64In, leap: U64In, out: number): number[
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function OWEN_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(call(() => api().owenSobolPoint(u64("n", n), u64("seed", seed), int("out", out))));
+  return point(() => api().owenSobolPoint(u64("n", n), u64("seed", seed int("out", out))));
 }
 /** Sobol point with a digital shift.
  * @customfunction DIGITAL_SHIFT_SOBOL_POINT
@@ -528,8 +536,8 @@ export function OWEN_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][]
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function DIGITAL_SHIFT_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(
-    call(() => api().digitalShiftSobolPoint(u64("n", n), u64("seed", seed), int("out", out))),
+  return point(
+    () => api().digitalShiftSobolPoint(u64("n", n), u64("seed", seed), int("out", out))
   );
 }
 /** Fixed-point Sobol point with matrix scrambling and a digital shift.
@@ -540,8 +548,8 @@ export function DIGITAL_SHIFT_SOBOL_POINT(n: U64In, seed: U64In, out: number): n
  * @returns A column of fixed-point numerators in 2^-64 units; digit text above 2^53.
  */
 export function LMS_SOBOL_POINT_U64(n: U64In, seed: U64In, out: number): IntegerColumn {
-  return column(
-    call(() => api().lmsSobolPointU64(u64("n", n), u64("seed", seed), int("out", out))).map(out64),
+  return fixedPoint(
+    () => api().lmsSobolPointU64(u64("n", n), u64("seed", seed), int("out", out)),
   );
 }
 /** Sobol point with matrix scrambling and a digital shift.
@@ -552,7 +560,7 @@ export function LMS_SOBOL_POINT_U64(n: U64In, seed: U64In, out: number): Integer
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function LMS_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] {
-  return column(call(() => api().lmsSobolPoint(u64("n", n), u64("seed", seed), int("out", out))));
+  return point(() => api().lmsSobolPoint(u64("n", n), u64("seed", seed int("out", out))));
 }
 /** Interlace Sobol coordinates; out times alpha must be at most 1000.
  * @customfunction INTERLACED_SOBOL_POINT_U64
@@ -562,10 +570,10 @@ export function LMS_SOBOL_POINT(n: U64In, seed: U64In, out: number): number[][] 
  * @returns A column of fixed-point numerators in 2^-64 units; digit text above 2^53.
  */
 export function INTERLACED_SOBOL_POINT_U64(n: U64In, alpha: number, out: number): IntegerColumn {
-  return column(
-    call(() =>
+  return fixedPoint(
+    () =>
       api().interlacedSobolPointU64(u64("n", n), int("alpha", alpha, 4), int("out", out)),
-    ).map(out64),
+    ,
   );
 }
 /** Interlace Sobol coordinates; out times alpha must be at most 1000.
@@ -576,8 +584,8 @@ export function INTERLACED_SOBOL_POINT_U64(n: U64In, alpha: number, out: number)
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function INTERLACED_SOBOL_POINT(n: U64In, alpha: number, out: number): number[][] {
-  return column(
-    call(() => api().interlacedSobolPoint(u64("n", n), int("alpha", alpha, 4), int("out", out))),
+  return point(
+    () => api().interlacedSobolPoint(u64("n", n), int("alpha", alpha, 4), int("out", out))
   );
 }
 /** Compute with a fresh Sobol table of the supplied dimension.
@@ -588,10 +596,10 @@ export function INTERLACED_SOBOL_POINT(n: U64In, alpha: number, out: number): nu
  * @returns A column of fixed-point numerators in 2^-64 units; digit text above 2^53.
  */
 export function SOBOL_POINT_U64_WITH(table: number, n: U64In, out: number): IntegerColumn {
-  return column(
-    call(() =>
+  return fixedPoint(
+    () =>
       api().sobolPointU64With(int("table", table, 64), u64("n", n), int("out", out, 64)),
-    ).map(out64),
+    ,
   );
 }
 /** Compute with a fresh Sobol table of the supplied dimension.
@@ -602,8 +610,8 @@ export function SOBOL_POINT_U64_WITH(table: number, n: U64In, out: number): Inte
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function SOBOL_POINT_WITH(table: number, n: U64In, out: number): number[][] {
-  return column(
-    call(() => api().sobolPointWith(int("table", table, 64), u64("n", n), int("out", out, 64))),
+  return point(
+    () => api().sobolPointWith(int("table", table, 64), u64("n", n), int("out", out, 64))
   );
 }
 /** Compute with a fresh Sobol table of the supplied dimension.
@@ -620,15 +628,15 @@ export function SOBOL_POINTS_WITH(
   count: number,
   out: number,
 ): number[][] {
-  return column(
-    call(() =>
+  return point(
+    () =>
       api().sobolPointsWith(
         int("table", table, 64),
         u64("start", start),
         int("count", count, 16777216, 0),
         int("out", out, 16777216, 0),
       ),
-    ),
+    
   );
 }
 /** Compute one Hammersley point; i must be below n_points.
@@ -639,8 +647,8 @@ export function SOBOL_POINTS_WITH(
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function HAMMERSLEY_POINT(i: U64In, n_points: U64In, out: number): number[][] {
-  return column(
-    call(() => api().hammersleyPoint(u64("i", i), u64("n_points", n_points), int("out", out))),
+  return point(
+    () => api().hammersleyPoint(u64("i", i), u64("n_points", n_points), int("out", out))
   );
 }
 /** Consecutive Halton points; out is divisible by dim and the last index fits u64.
@@ -651,9 +659,9 @@ export function HAMMERSLEY_POINT(i: U64In, n_points: U64In, out: number): number
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function HALTON_POINTS(start: U64In, dim: number, out: number): number[][] {
-  return column(
-    call(() =>
+  return point(
+    () =>
       api().haltonPoints(u64("start", start), int("dim", dim), int("out", out, 16777216, 0)),
-    ),
+    
   );
 }
