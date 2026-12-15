@@ -295,6 +295,10 @@ python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: function sections, plain words, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "public functions have Usage, Examples, See also, and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -404,7 +408,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -463,8 +468,8 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv, pytest' >/dev/
   cp target/release/libricemath_qmc_capi.so python/pyrmathqmc/_lib/
   CARGO_NET_OFFLINE=true maturin build --release --locked --offline --compatibility linux \
     -m python/pyo3/Cargo.toml -o target/wheels || fail "maturin build of the pyrmathqmc wheel"
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.1-cp311-abi3-*.whl' | sort)
-  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.2-cp311-abi3-*.whl' | sort)
+  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
   python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'
 import sys
 import zipfile
@@ -536,7 +541,9 @@ fi
 
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+shopt -s globstar nullglob
+PERL_FILES=(perl/**/Makefile.PL perl/**/*.pl perl/**/*.pm perl/**/*.t)
+shopt -u globstar nullglob
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${PERL_FILES[@]}"; do
@@ -599,6 +606,116 @@ records.extend(Path(sys.argv[1]).read_text().splitlines()[:-1])
 path.write_text("\n".join([*records, f"END {len(records)}", ""]))
 PY_FRESH_PERL
   RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+  step "Perl: standalone CPAN tarball test outside the repository"
+  REPO_ROOT="$PWD"
+  PERL_SRC_TMP="$(mktemp -d)"
+  PERL_UNPACK_TMP="$(mktemp -d)"
+  cp -R perl/. "$PERL_SRC_TMP/"
+  (cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
+  tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Qmc-v0.1.2.tar.gz" -C "$PERL_UNPACK_TMP"
+  (cd "$PERL_UNPACK_TMP/Math-RiceMath-Qmc-v0.1.2" && perl Makefile.PL && \
+    env -u RICEMATH_QMC_RESULTS -u RICEMATH_QMC_FRESH_RESULTS \
+      RICEMATH_QMC_LIB="$REPO_ROOT/target/release/libricemath_qmc_capi.so" make test)
+  rm -rf "$PERL_SRC_TMP" "$PERL_UNPACK_TMP"
+fi
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric octave mkoctfile; do require_tool "$tool"; done
+python3 -I - <<'PY_MATLAB'
+from pathlib import Path
+import re
+for path in Path("matlab").rglob("*.m"):
+    for line in path.read_text().splitlines():
+        if "mh:ignore_style" in line and not re.search(r"mh:ignore_style -- \S", line):
+            raise SystemExit(f"{path}: style exception needs a reason")
+        if "pragma Justify" in line and not re.search(r'Justify\([^,]+,\s*"[^"]+",\s*"[^"\s][^"]*"\);', line):
+            raise SystemExit(f"{path}: metric exception needs a reason")
+PY_MATLAB
+mh_style matlab/
+mh_lint matlab/
+mh_metric --ci matlab/
+step "MATLAB: MEX gateway C lint"
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -i"$OCT_INC" matlab/src/mex_core.c
+step "MATLAB: mkoctfile --mex build and Octave tests"
+cargo build --offline --locked $J --release -p ricemath-qmc-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex $M_INC matlab/src/mex_core.c target/release/libricemath_qmc_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_qmc_mex.mex
+CARGO_PROFILE_DEV_OPT_LEVEL=2 cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_QMC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+excel_need() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    echo "FAILED: $1 is not installed; it is required for the Excel steps"
+    exit 1
+  fi
+}
+
+step "Excel: functions.json matches the JSDoc"
+excel_need node
+if [ -f excel/tools/addin.mjs ] && [ -f excel/functions.json ]; then
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs or excel/functions.json does not exist yet"
+fi
+
+step "Excel: tsc --strict --noEmit"
+excel_need tsc
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext \
+    --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax \
+    --noUncheckedIndexedAccess --skipLibCheck --types node \
+    --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+else
+  echo "FAILED: @types/node is not installed under $JS_TOOLS"
+  exit 1
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+excel_need eslint
+excel_need prettier
+if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  echo "FAILED: typescript-eslint is not installed under $JS_TOOLS"
+  exit 1
+fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
+  | grep -vE 'eslint-disable-next-line [@a-zA-Z0-9/_-]+ -- .+'; then
+  echo "FAILED: an eslint-disable needs a rule and ' -- <reason>' (lines above)"
+  exit 1
+fi
+
+step "Excel: manifest check"
+if [ -f excel/tools/addin.mjs ] && [ -f excel/manifest.xml ]; then
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/tools/addin.mjs or excel/manifest.xml does not exist yet"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+excel_need node
+if [ ! -f target/wasm/ricemath_qmc_wasm.wasm ] || [ ! -f target/wasm/fixture_results.tsv ]; then
+  echo "FAILED: target/wasm/ricemath_qmc_wasm.wasm or fixture_results.tsv is missing"
+  exit 1
+fi
+RICEMATH_QMC_WASM="$PWD/target/wasm/ricemath_qmc_wasm.wasm" RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  excel_need tsc
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
 fi
 
 printf '\nGATE GREEN\n'

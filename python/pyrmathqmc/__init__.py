@@ -31,7 +31,7 @@ if _pyo3 is not None:
     try:
         __version__ = _metadata.version("pyrmathqmc")
     except _metadata.PackageNotFoundError:  # a source-tree build of the module
-        __version__ = "0.1.1"
+        __version__ = "0.1.2"
 else:
     BACKEND = "ctypes"
     from . import _errors, _functions, _native
