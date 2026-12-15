@@ -1,4 +1,6 @@
 with Ada.Text_IO;
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with Ada.Strings.Fixed;
 
 package body Fixtures is
@@ -47,14 +49,21 @@ package body Fixtures is
       raise Fixture_Error with T.Name (1 .. T.Name_Length) & ": no column " & Name;
    end Column;
 
+   function From_Bits (Bits : Interfaces.Unsigned_64) return Long_Float is
+      function Convert is new
+        Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+   begin
+      return Convert (Bits);
+   end From_Bits;
+
    function Num (Text : String) return Long_Float is
    begin
       if Text = "nan" then
-         return Long_Float'Last * 0.0 / 0.0;
+         return From_Bits (16#7FF8_0000_0000_0000#);
       elsif Text = "inf" then
-         return Long_Float'Last * 2.0;
+         return From_Bits (16#7FF0_0000_0000_0000#);
       elsif Text = "-inf" then
-         return -(Long_Float'Last * 2.0);
+         return From_Bits (16#FFF0_0000_0000_0000#);
       end if;
       return Long_Float'Value (Text);
    exception
@@ -62,7 +71,10 @@ package body Fixtures is
          raise Fixture_Error with "bad number " & Text;
    end Num;
 
-   function Read (File_Name : String) return Table is
+   function Read
+     (File_Name : String; Directory : String := "tests/fixtures/")
+      return Table
+   is
       File   : Ada.Text_IO.File_Type;
       Result : Table;
       Number : Natural := 0;
@@ -71,7 +83,7 @@ package body Fixtures is
    begin
       Result.Name_Length := File_Name'Length;
       Result.Name (1 .. File_Name'Length) := File_Name;
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/fixtures/" & File_Name);
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Directory & File_Name);
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);

@@ -17,7 +17,9 @@ package Fixtures is
       --  Row count that the header line "N rows" states, 0 if none.
    end record;
 
-   function Read (File_Name : String) return Table;
+   function Read
+     (File_Name : String; Directory : String := "tests/fixtures/")
+      return Table;
    --  Reads tests/fixtures/<File_Name>; comment lines start with '#'.
 
    function Field (Row : String; Index : Positive) return String;
