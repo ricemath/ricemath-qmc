@@ -47,7 +47,7 @@ static int read_slice(XLOPER12 *input, double **data, size_t *length) {
  * specify the dimension of a C-initialized table; outputs are caller-sized rows.
  * Integer outputs (including fraction limbs) use Excel numeric conversion. */
 static int integer(double x) { return x >= 0 && x <= 9007199254740992.0 && floor(x) == x; }
-static _Thread_local XLOPER12 cells[1001];
+static _Thread_local XLOPER12 cells[16384];
 typedef struct { uint64_t a, b, c, d; double *p, *q; size_t pn, qn; } Request;
 static XLOPER12 *finish_call(int32_t status, const double *out, const uint64_t *u, size_t n, int integers) {
     if (status != 0) { return error_result(rm_qmc_error_kind(status) == RM_QMC_INVALID_INPUT ? xlerrNum : xlerrValue); }
@@ -55,7 +55,7 @@ static XLOPER12 *finish_call(int32_t status, const double *out, const uint64_t *
     for (size_t i = 0; i < n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = out[i]; if (integers == 1 || integers == 2 || integers == 4) { cells[i].val.num = (double)u[i]; } if (integers == 2 && i + 1 == n) { cells[i].val.num = out[0]; } }
     result.xltype = xltypeMulti; result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)n; return &result;
 }
-typedef struct { double f[1001]; uint64_t u[1001]; size_t n; int kind; } Output;
+typedef struct { double f[16384]; uint64_t u[16384]; size_t n; int kind; } Output;
 typedef int32_t (*Core)(const Request *, Output *);
 static XLOPER12 *invoke(Core core, double a, double b, double c, double d, XLOPER12 *p, XLOPER12 *q) {
     if (!integer(a) || !integer(b) || !integer(c) || !integer(d)) { return error_result(xlerrNum); }
@@ -89,7 +89,7 @@ static int32_t core_sobol_point(const Request *r, Output *out) { out->kind = 3; 
 static int32_t core_sobol_point_u64(const Request *r, Output *out) { out->n = (size_t)r->b; if (out->n > 1000) { return RM_QMC_INVALID_INPUT; } out->kind = 4; return rm_qmc_sobol_point_u64(r->a, out->u, out->n, NULL); }
 static int32_t core_sobol_point_u64_with(const Request *r, Output *out) { rm_qmc_sobol_table table; int32_t s = rm_qmc_sobol_table_init((size_t)r->a, &table, NULL); if (s != 0) { return s; } out->n = (size_t)r->c; if (out->n > 1000) { return RM_QMC_INVALID_INPUT; } out->kind = 4; return rm_qmc_sobol_point_u64_with(&table, r->b, out->u, out->n, NULL); }
 static int32_t core_sobol_point_with(const Request *r, Output *out) { out->kind = 3; rm_qmc_sobol_table table; int32_t s = rm_qmc_sobol_table_init((size_t)r->a, &table, NULL); if (s != 0) { return s; } out->n = (size_t)r->c; if (out->n > 1000) { return RM_QMC_INVALID_INPUT; } return rm_qmc_sobol_point_with(&table, r->b, out->f, out->n, NULL); }
-static int32_t core_sobol_points_with(const Request *r, Output *out) { out->kind = 3; rm_qmc_sobol_table table; int32_t s = rm_qmc_sobol_table_init((size_t)r->a, &table, NULL); if (s != 0) { return s; } out->n = (size_t)r->d; if (out->n > 1000) { return RM_QMC_INVALID_INPUT; } return rm_qmc_sobol_points_with(&table, r->b, (size_t)r->c, out->f, out->n, NULL); }
+static int32_t core_sobol_points_with(const Request *r, Output *out) { out->kind = 3; rm_qmc_sobol_table table; int32_t s = rm_qmc_sobol_table_init((size_t)r->a, &table, NULL); if (s != 0) { return s; } out->n = (size_t)r->d; if (out->n > 16384) { return RM_QMC_INVALID_INPUT; } return rm_qmc_sobol_points_with(&table, r->b, (size_t)r->c, out->f, out->n, NULL); }
 static int32_t core_l2_star_discrepancy_squared(const Request *r, Output *out) { return rm_qmc_l2_star_discrepancy_squared(r->p, r->pn, (size_t)r->d, out->f, NULL); }
 static int32_t core_centered_discrepancy_squared(const Request *r, Output *out) { return rm_qmc_centered_discrepancy_squared(r->p, r->pn, (size_t)r->d, out->f, NULL); }
 static int32_t core_wrap_around_discrepancy_squared(const Request *r, Output *out) { return rm_qmc_wrap_around_discrepancy_squared(r->p, r->pn, (size_t)r->d, out->f, NULL); }
