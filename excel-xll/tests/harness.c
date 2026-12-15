@@ -13,6 +13,7 @@
 static unsigned registered[4];
 static unsigned failures;
 static unsigned freed;
+static unsigned unregistered;
 static int reject_registration;
 static XCHAR module_name[] = {7, 'h', 'a', 'r', 'n', 'e', 's', 's'};
 static int same_text(const XLOPER12 *value, const char *text) {
@@ -27,6 +28,7 @@ static void check(int ok, const char *label) {
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = module_name; return xlretSuccess; }
+    if (fn == xlfUnregister && count == 1) { ++unregistered; return xlretSuccess; }
     if (fn == xlFree) { ++freed; return xlretSuccess; }
     if (fn == xlCoerce && count == 2 && args[1]->val.integer == xltypeMulti) { *result = *args[0]; return xlretSuccess; }
     if (fn != xlfRegister || count < 11 || reject_registration) { return 1; }
@@ -34,6 +36,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
 #define UDF(name, id, shape, help) \
     if (same_text(args[1], "xll_" #name)) { \
         check(same_text(args[2], TYPE_##shape) && same_text(args[3], "QMC." #id), "registration type/name"); \
+        check(count == (strcmp(TYPE_##shape, TYPE_weighted) == 0 ? 13 : 12) && args[5]->xltype == xltypeNum && args[5]->val.num == 1, "registration arity/macro type"); \
         check(same_text(args[6], "ricemath qmc") && same_text(args[9], help), "category/help"); \
         ++registered[row]; result->xltype = xltypeNum; result->val.num = (double)(row + 1); return xlretSuccess; \
     } ++row;
@@ -69,6 +72,9 @@ static uint64_t bits(double value) {
         check(actual->xltype == xltypeNum && bits(actual->val.num) == bits(expected), "result bits " #id); \
         actual = RUN_##shape(0); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid dimension"); \
         actual = RUN_##shape(9007199254740994.0); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "integer above 2^53"); \
+        actual = RUN_##shape(1.5); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "fractional dimension"); \
+        points.val.array.rows = 0; actual = RUN_##shape(2); \
+        check(actual->xltype == xltypeErr && actual->val.err == xlerrValue, "empty range"); points.val.array.rows = 2; \
         cells[0].val.num = -1; actual = RUN_##shape(2); \
         check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid coordinate"); \
         cells[0].xltype = xltypeStr; actual = RUN_##shape(2); \
@@ -92,7 +98,7 @@ int main(int argc, char **argv) {
     if (open.address != NULL && close.address != NULL) {
         check(open.call() == 1, "xlAutoOpen");
         for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1, "registered once"); }
-        exercise(dll); check(freed > 1, "Excel allocations released"); check(close.call() == 1, "xlAutoClose");
+        exercise(dll); check(freed > 1, "Excel allocations released"); check(close.call() == 1 && unregistered == 4, "xlAutoClose unregisters all rows");
         reject_registration = 1; check(open.call() == 0, "registration failure");
     }
     check(FreeLibrary(dll) != 0, "FreeLibrary");
