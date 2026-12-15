@@ -13,7 +13,8 @@ is
 
    function From_F64 (Value : Long_Float) return Real is (Real (Value));
 
-   function From_U64 (Value : Interfaces.Unsigned_64) return Real is (Real (Value));
+   function From_U64 (Value : Interfaces.Unsigned_64) return Real
+   is (Real (Value));
 
    function To_F64 (Value : Real) return Long_Float is (Long_Float (Value));
 
