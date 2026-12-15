@@ -2035,3 +2035,5 @@ ok 4 - every js example prints the text block after it
 # skipped 0
 # todo 0
 # duration_ms 4649.116158
+
+== Python: public ctypes replay, existing and fresh native records
