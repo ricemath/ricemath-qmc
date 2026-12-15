@@ -12,3 +12,4 @@ The Go race-test stage is still active with no reported failure; continuing the 
 Go race tests passed (125 seconds), as did benchmarks, cross builds, and standalone module tests; the C documentation example is next.
 - 2026-12-15T07:01:52Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-b8f37a1f107c44b8bcb94aef9ea7aff2.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts, matlab/tests/test_docs.m, perl/MANIFEST, perl/lib/Math/RiceMath/Qmc.pm, perl/t/22-pod.t, tools/check_pages.py.
 C documentation example and WebAssembly tests passed, including 115786 fixture rows and 9020 fresh rows with equal bits; Python replay is running.
+Python ctypes replay passed for 115494 fixture rows; the wheel built successfully and its isolated install/replay checks are running.
