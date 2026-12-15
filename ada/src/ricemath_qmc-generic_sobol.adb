@@ -256,7 +256,8 @@ is
       Bit : Natural;
    begin
       if D /= 0 and then Count > Natural'Last / D then
-         return Fail_Point ("count", "count times dimension must fit in usize");
+         return Fail_Point
+           ("count", "count times dimension must fit in usize");
       end if;
       if Count > 0 and then Start > U64'Last - U64 (Count - 1) then
          return Fail_Point ("start", "the last index must fit in u64");

@@ -26,6 +26,8 @@ b__test_main.o
 /home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/tests/owen_sobol_tests.o
 /home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/lib/ricemath_qmc-generic_permuted.o
 /home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/tests/permuted_tests.o
+/home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/lib/ricemath_qmc-generic_sobol.o
+/home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/tests/sobol_tests.o
 /home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/tests/test_main.o
 [GENERATED SOURCE FILES]
 b__test_main.ads

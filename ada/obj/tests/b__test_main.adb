@@ -73,6 +73,8 @@ package body ada_main is
    E257 : Short_Integer; pragma Import (Ada, E257, "owen_sobol_tests_E");
    E275 : Short_Integer; pragma Import (Ada, E275, "ricemath_qmc__generic_permuted_E");
    E271 : Short_Integer; pragma Import (Ada, E271, "permuted_tests_E");
+   E281 : Short_Integer; pragma Import (Ada, E281, "ricemath_qmc__generic_sobol_E");
+   E279 : Short_Integer; pragma Import (Ada, E279, "sobol_tests_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -407,6 +409,9 @@ package body ada_main is
       E275 := E275 + 1;
       Permuted_Tests'Elab_Body;
       E271 := E271 + 1;
+      E281 := E281 + 1;
+      Sobol_Tests'Elab_Body;
+      E279 := E279 + 1;
    end adainit;
 
    procedure Ada_Main_Program;
@@ -462,6 +467,8 @@ package body ada_main is
    --   /home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/tests/owen_sobol_tests.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/lib/ricemath_qmc-generic_permuted.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/tests/permuted_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/lib/ricemath_qmc-generic_sobol.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/tests/sobol_tests.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/tests/test_main.o
    --   -L/home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/tests/
    --   -L/home/kevin/.cache/skybuild-keeper-runs/run-133613-b053206b9eca45dd94a45c704e3e9464/demand-755d88da093442cd8d556757706b998c-20261215-114050/work/ada/obj/tests/

@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#3a78aac3#;
+   u00001 : constant Version_32 := 16#c353fc61#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -594,6 +594,14 @@ package ada_main is
    pragma Export (C, u00276, "radical_testsB");
    u00277 : constant Version_32 := 16#28234872#;
    pragma Export (C, u00277, "radical_testsS");
+   u00278 : constant Version_32 := 16#42f8656a#;
+   pragma Export (C, u00278, "sobol_testsB");
+   u00279 : constant Version_32 := 16#949b14c8#;
+   pragma Export (C, u00279, "sobol_testsS");
+   u00280 : constant Version_32 := 16#6eb7cd70#;
+   pragma Export (C, u00280, "ricemath_qmc__generic_sobolB");
+   u00281 : constant Version_32 := 16#817038b6#;
+   pragma Export (C, u00281, "ricemath_qmc__generic_sobolS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -872,6 +880,10 @@ package ada_main is
    --  ricemath_qmc.generic_permuted%b
    --  permuted_tests%s
    --  permuted_tests%b
+   --  ricemath_qmc.generic_sobol%s
+   --  ricemath_qmc.generic_sobol%b
+   --  sobol_tests%s
+   --  sobol_tests%b
    --  test_main%b
    --  END ELABORATION ORDER
 

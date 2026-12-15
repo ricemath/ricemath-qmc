@@ -173,10 +173,12 @@ is
       end loop;
    end Test_Nets;
 
+   type U64_List is array (Positive range <>) of U64;
+
    procedure Test_Coordinates is
    begin
       --  Coordinate 0 is the van der Corput sequence.
-      for N of [U64 (0), 1, 2, 3, 12345, U64'Last] loop
+      for N of U64_List'(0, 1, 2, 3, 12345, U64'Last) loop
          declare
             P : constant S64.Point := S64.Sobol_Point (N, 3);
          begin
@@ -184,7 +186,7 @@ is
          end;
       end loop;
       --  Each Float coordinate is Unit_From_U64 of the fixed point.
-      for N of [U64 (0), 1, 7, 12345, U64'Last] loop
+      for N of U64_List'(0, 1, 7, 12345, U64'Last) loop
          declare
             Bits : constant S64.Fixed_Point := S64.Sobol_Point_U64 (N, 7);
             Pt   : constant S32.Point := S32.Sobol_Point (N, 7);
@@ -248,7 +250,7 @@ is
 
    procedure Test_Batch (Table : S64.Sobol_Table) is
    begin
-      for Start of [U64 (0), 3, 7, 1000, U64'Last - 9] loop
+      for Start of U64_List'(0, 3, 7, 1000, U64'Last - 9) loop
          declare
             Rows : constant S64.Point :=
               S64.Sobol_Points_With (Table, Start, 10);
