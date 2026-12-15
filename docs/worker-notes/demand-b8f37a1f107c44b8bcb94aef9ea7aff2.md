@@ -16,3 +16,4 @@ Separate pyo3 tests passed (13 passed, 1 skipped). The WebAssembly documentation
 Perl passed 631 repository tests and standalone-package checks. MATLAB generated files, style, lint, metrics, and C gateway lint passed; full Octave tests are running with the MEX build.
 Full Octave tests passed: MATLAB replay checked 115786 rows including 280 error cases, with zero differences (38.629 seconds). The gate is now in Excel and XLL checks; no source or test changes were needed.
 Excel type checks, lint, and Prettier passed. Excel Node tests are passing so far; waiting for their completion and XLL validation. Existing gate skips for absent add-in packaging files remain unchanged.
+The Excel Node test process remains active without new output or failures during the last minute. Continuing the existing gate run; the documentation resolution and full MATLAB checks are complete.
