@@ -7,7 +7,8 @@ function test_replay()
     fid = fopen(path, 'r');
     assert(fid >= 0, 'Cannot open RICEMATH_QMC_RESULTS');
     close_file = onCleanup(@() fclose(fid));
-    rows = textscan(fid, '%s%s%s%s%s%s%s%s', 'Delimiter', '\t', 'Whitespace', '');
+    rows = textscan(fid, '%s%s%s%s%s%s%s%s', 'Delimiter', '\t', 'Whitespace', '', ...
+                    'BufSize', 1048576);
     ending = regexp(rows{1}{end}, '^END ([0-9]+)$', 'tokens', 'once');
     assert(~isempty(ending), 'Missing END');
     count = str2double(ending{1});
