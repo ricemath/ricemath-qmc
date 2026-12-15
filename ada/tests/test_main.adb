@@ -14,6 +14,7 @@ with Discrepancy_Tests;
 with Periodic_Tests;
 with Lattice_Tests;
 with Radical_Tests;
+with Permuted_Tests;
 with Interfaces;
 with Ada.Exceptions;
 
@@ -322,6 +323,12 @@ is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Radical_Tests.Test_Rules'Access,
          "Radical, Owen and Halton errors and Rust tests");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Permuted_Tests.Test_Replay'Access,
+         "Permuted fixtures replay in f64 and f32");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Permuted_Tests.Test_Rules'Access,
+         "Permuted errors and Rust tests");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Replay'Unrestricted_Access, "Replay accepts and rejects O/X/P results");
       AUnit.Test_Cases.Registration.Register_Routine
