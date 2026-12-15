@@ -5,6 +5,7 @@ with Interfaces;
 with Ricemath_Qmc.Generic_Float_Helpers;
 with Ricemath_Qmc.Generic_Halton;
 with Ricemath_Qmc.Generic_Permuted;
+with Ricemath_Qmc.Hash;
 
 package body Permuted_Tests with
     SPARK_Mode => Off  --  tests use IEEE float arithmetic and AUnit
@@ -94,6 +95,7 @@ is
 
    package P64 is new Ricemath_Qmc.Generic_Permuted (Long_Float);
    package T64 is new Ricemath_Qmc.Generic_Halton (Long_Float);
+   use type P64.Real_Array;
 
    --  Port of the stratification test: the first Count values of a base fill
    --  every interval [k / Count, (k + 1) / Count) once.

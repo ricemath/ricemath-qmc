@@ -1,0 +1,224 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_LONG_LONG_INTEGERS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_qmc.generic_permuted%b  ricemath_qmc-generic_permuted.adb  81da73c7 NE OO PK GE
+Z interfaces%s		interfac.ads		interfac.ali
+W ricemath_qmc%s	ricemath_qmc.adb	ricemath_qmc.ali
+Z ricemath_qmc.generic_float_helpers%s  ricemath_qmc-generic_float_helpers.adb  ricemath_qmc-generic_float_helpers.ali
+W ricemath_qmc.generic_halton%s  ricemath_qmc-generic_halton.adb  ricemath_qmc-generic_halton.ali
+W ricemath_qmc.generic_radical%s  ricemath_qmc-generic_radical.adb  ricemath_qmc-generic_radical.ali
+W ricemath_qmc.hash%s	ricemath_qmc-hash.adb	ricemath_qmc-hash.ali
+
+U ricemath_qmc.generic_permuted%s  ricemath_qmc-generic_permuted.ads  12843803 BN EE NE OO PK GE
+W interfaces%s		interfac.ads		interfac.ali
+W ricemath_qmc%s	ricemath_qmc.adb	ricemath_qmc.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_qmc.ads	20261215165519 4582c550 ricemath_qmc%s
+D ricemath_qmc-generic_float_helpers.ads  20261215165519 2ce31c17 ricemath_qmc.generic_float_helpers%s
+D ricemath_qmc-generic_float_helpers.adb  20261215165519 c23806c4 ricemath_qmc.generic_float_helpers%b
+D ricemath_qmc-generic_halton.ads  20261215165519 5f680543 ricemath_qmc.generic_halton%s
+D ricemath_qmc-generic_halton.adb  20261215165519 8eb603ef ricemath_qmc.generic_halton%b
+D ricemath_qmc-generic_permuted.ads  20261215165638 c6170492 ricemath_qmc.generic_permuted%s
+D ricemath_qmc-generic_permuted.adb  20261215165702 a6be1db7 ricemath_qmc.generic_permuted%b
+D ricemath_qmc-generic_radical.ads  20261215165519 a301890d ricemath_qmc.generic_radical%s
+D ricemath_qmc-generic_radical.adb  20261215165519 13d989dc ricemath_qmc.generic_radical%b
+D ricemath_qmc-hash.ads	20261215165519 1d1ae6ac ricemath_qmc.hash%s
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [generic_permuted ricemath_qmc 5 22 none]
+X 4 interfac.ads
+38K9*Interfaces 233e15 10|1w6 13r19 14r19 11|8r13 9r13 91r15
+81M9*Unsigned_32 10|14r30 11|9r24
+84M9*Unsigned_64 10|13r30 11|8r24
+171V13*Shift_Right{84M9} 11|91s26
+X 5 ricemath_qmc.ads
+4K9*Ricemath_Qmc 65e17 10|5r9 83r5 11|1r6 2r6 3r6 5r14 11r21 12r21 258r5
+9N4*Max_Dimension 11|102r28 159r28
+12E9*Error_Kind 12e55 10|19r36 33r36
+12n24*Invalid_Input{12E9} 11|20r25 27r25 35r25 108r30 175r30 243r30
+15R9*Error 29e14 10|27r19 42r19
+31V13*Invalid_Input_Error{15R9} 11|23s25 31s25
+X 8 ricemath_qmc-generic_halton.ads
+5k22*Generic_Halton 54e32 11|1w19 12r34
+15R9 Prime
+22i13 Value{positive} 11|117r46[12] 167r45[12] 183r48[12] 252r46[12]
+44V13 Nth_Prime{15R9[11|12]} 11|117s28[12] 167s27[12] 183s30[12] 252s28[12]
+X 10 ricemath_qmc-generic_permuted.ads
+4F9 Real 15r52 24r21 11|11r51 12r50 33r32
+5k22*Generic_Permuted 5|4k9 10|4z9 83l18 83e34 11|5b27 258l18 258t34
+13M12*U64{4|84M9} 47r11 47r35 56r11 56r23 62r11 62r23 69r11 69r35 78r11 78r23
+. 11|75r11 75r35 77r25 77r32 78r16 81r27 89r48 100r11 100r23 118r45 153r11
+. 153r23 189r25 189r48 192r55 194r25 195r16 196r16 198r32 200r12 210r11 210r35
+. 212r24 212r31 213r15 216r15 235r11 235r23 253r45
+14M12*U32{4|81M9} 47r23 69r23 11|40r30 41r11 56r29 56r42 60r33 75r23 117r21
+. 126r30 167r20 183r23 192r33 210r23 252r21
+15A9*Real_Array(4F9)<integer> 39r22
+17R9*Scalar 18d7 19d7 20d7 20d20 29e14 47r47 69r47 11|18r56 33r45 75r47 210r47
+18b7 OK{boolean} 22r12 11|19m8 34m8
+19e7 Kind{5|12E9} 27r26 11|20m8 35m8
+20i7 Name_Length{natural} 27r32 11|21m8 36m8
+20i20 Reason_Length{natural} 27r45 11|22m8 37m8
+24*13 Value{4F9} 11|38m8 118r59 253r59
+27r13 Err{5|15R9} 11|23m8
+31R9*Point 32d7 33d7 34d7 34d20 35d7 44e14 56r50 62r50 78r50 11|25r55 100r50
+. 106r19 153r50 173r19 235r50 241r19
+32b7 OK{boolean} 37r12 11|26m8 107m13 174m13 242m13
+33e7 Kind{5|12E9} 42r26 11|27m8 108m13 175m13 243m13
+34i7 Name_Length{natural} 42r32 11|28m8 109m13 176m13 244m13
+34i20 Reason_Length{natural} 42r45 11|29m8 110m13 177m13 245m13
+35i7 Dim{natural} 39r39 11|30m8 111m13 178m13 246m13
+39a13 Values{15A9} 11|112m13 115m20 179m13 184m20 247m13 250m20
+42r13 Err{5|15R9} 11|31m8
+46V13*Scrambled_Radical_Inverse{17R9} 47>7 47>16 47>28 11|74b13 97l8 97t33
+. 116s15
+47m7 N{13M12} 11|75b7 78r23
+47m16 Base{14M12} 11|75b16 77r37 83r23 86r34 90r19
+47m28 Seed{13M12} 11|75b28 89r27
+55V13*Scrambled_Halton_Point{31R9} 56>7 56>16 56>28 11|99b13 121l8 121t30
+56m7 N{13M12} 11|100b7 117r18
+56m16 Seed{13M12} 11|100b16 118r39
+56i28 Dim{natural} 11|100b28 102r23 111r30 114r24
+61V13*Leaped_Halton_Point{31R9} 62>7 62>16 62>28 11|152b13 187l8 187t27
+62m7 N{13M12} 11|153b7 155r42
+62m16 Leap{13M12} 11|153b16 155r55 162r10
+62i28 Dim{natural} 11|153b28 159r23 165r21 178r30 181r24
+68V13*Permuted_Radical_Inverse{17R9} 69>7 69>16 69>28 11|209b13 232l8 232t32
+. 251s15
+69m7 N{13M12} 11|210b7 213r22
+69m16 Base{14M12} 11|210b16 212r36 218r23 223r51
+69m28 Seed{13M12} 11|210b28 223r57
+77V13*Permuted_Halton_Point{31R9} 78>7 78>16 78>28 11|234b13 256l8 256t29
+78m7 N{13M12} 11|235b7 252r18
+78m16 Seed{13M12} 11|235b16 253r39
+78i28 Dim{natural} 11|235b28 237r23 246r30 249r24
+X 11 ricemath_qmc-generic_permuted.adb
+11K12 R[12|5] 13r13 61r15 65r23 79r16 80r16 93r23 93r36 94r23 96r25 126r15
+. 126r50 128r24 128r34 129r24 130r15 131r15 137r19 155r24 155r34 155r47 156r18
+. 184r34 201r16 201r51 214r15 215r15 225r26 225r39 227r23 231r25
+12K12 T[8|5] 117r26 167r25 183r28 252r26
+15a4 Out_Text{string} 103r36 160r36 238r36
+18V13 Fail_Scalar{10|17R9} 18>26 18>32 84s17 219s17
+18a26 Name{string} 21r25 23r46
+18a32 Reason{string} 22r25 23r52
+25V13 Fail_Point{10|31R9} 25>25 25>31 103s17 160s17 163s17 169s20 238s17
+25a25 Name{string} 28r25 31r46
+25a31 Reason{string} 29r25 31r52
+33V13 Ok_Scalar{10|17R9} 33>24 96s14 231s14
+33*24 Value{10|4F9} 38r25
+40V13 Is_Prime{boolean} 40b13 40>23 53l8 53t16 57s31
+40m23 Base{10|14M12} 43r10 46r22 47r13
+41m7 D{10|14M12} 46r13 46r17 47r22 50m10 50r15
+56V13 Is_Base{boolean} 56>22 56>34 83s14 218s14
+56m22 Base{10|14M12} 57r8 57r41
+56m34 Limit{10|14M12} 57r16
+60V13 Digit_Count{natural} 60b13 60>26 69l8 69t19 86s21
+60m26 Base{10|14M12} 65r31
+61m7 Den{12|14M9[11]} 64r13 65m10 65r17
+62i7 Count{natural} 66m10 66r19 68r14
+71V13 Dim_Failure{boolean} 71>26 71>31 102s10 159s10 237s10
+71i26 Dim{natural} 72r8 72r24
+71i31 Max{natural} 72r30
+77m7 B{10|13M12} 87r25 88r27 90r45 91r50 92r35 93r31 94r31
+78m7 Index{10|13M12} 87r15 88m10 88r19
+79m7 Num{12|14M9[11]} 93m10 93r17 96r43
+80m7 Den{12|14M9[11]} 94m10 94r17 96r48
+81m7 H{10|13M12} 89m10 90r38 91r39
+81m10 A{10|13M12} 90m10 92r20
+81m13 C{10|13M12} 91m10 92r28
+81m16 D{10|13M12} 87m10 92r24
+81m19 Digit{10|13M12} 92m10 93r44
+86i11 I{integer} 89r53
+106r10 Result{10|31R9} 115m13
+114i14 J{integer} 115r28 117r39 118r50
+125U14 Radical_Inverse_Wide 125b14 126>7 126>23 126<35 126<40 126<58 150l8
+. 150t28 166s10 182s13
+126m7 Index{12|14M9[11]} 130r25
+126m23 Base{10|14M12} 128r42
+126m35 Num{12|14M9[11]} 133m7 146m10 146r17
+126m40 Den{12|14M9[11]} 134m7 137r13 141r18 148m10
+126b58 Fits{boolean} 135m7 138m13 143m13
+128m7 B{12|14M9[11]} 129r34 137r33 141r24 146r23 146r33 147r19
+129m7 Limit{12|14M9[11]} 142r20
+130m7 M{12|14M9[11]} 136r13 146r27 147m10 147r15
+131m7 Next{12|14M9[11]} 141m10 142r13 148r17
+155m7 Index{12|14M9[11]} 167r13 183r16
+156m7 Num{12|14M9[11]} 167m53 183m56 184r52
+156m12 Den{12|14M9[11]} 167m58 183m61 184r57
+157b7 Fits{boolean} 167m63 168r17 183m66
+165i11 J{integer} 167r38
+173r10 Result{10|31R9} 184m13
+181i14 J{integer} 183r41 184r28
+189A9 Table(10|13M12)<4|84M9> 192r67 193r16 193r35 223r29
+192V13 Permutation{189A9} 192b13 192>26 192>38 192>44 207l8 207t19 223s38
+192m26 Base{10|14M12} 198r37
+192m38 Seed{10|13M12} 194r44
+192m44 Position{10|13M12} 194r65
+193a7 Result{189A9} 202r18 203m10 203r27 204m10 206r14
+193m30 K{4|84M9} 193r50
+194m7 S{10|13M12} 201r36
+195m7 Pick{10|13M12} 199m10 203r35 204r18
+196m7 Keep{10|13M12} 202m10 204r27
+198m11 Step{4|84M9} 201r42 201r59 202r26 203r18
+212m7 B{10|13M12} 225r34 225r63 227r31 228r27
+213m7 Index{10|13M12} 225r53 228m10 228r19
+214m7 Num{12|14M9[11]} 225m13 225r20 231r43
+215m7 Den{12|14M9[11]} 221r13 227m10 227r17 231r48
+216m7 Pos{10|13M12} 223r63 229m10 229r17
+223a13 Perm{189A9} 225r47
+241r10 Result{10|31R9} 250m13
+249i14 J{integer} 250r28 252r39 253r50
+X 12 ricemath_qmc-generic_radical.ads
+5k22*Generic_Radical 11|2w19 11r34 12|72e33
+14M9 U128 11|13r15[11] 61r17[11] 65r25[11] 79r18[11] 80r18[11] 93r25[11]
+. 93r38[11] 94r25[11] 126r17[11] 126r52[11] 128r26[11] 128r36[11] 129r26[11]
+. 130r17[11] 131r17[11] 137r21[11] 155r26[11] 155r36[11] 155r49[11] 156r20[11]
+. 201r18[11] 201r53[11] 214r17[11] 215r17[11] 225r28[11] 225r41[11] 227r25[11]
+44V13 Truncate_Ratio{10|4F9} 11|96s27[11] 184s36[11] 231s27[11]
+X 14 ricemath_qmc-hash.ads
+3K22*Hash 11|3w19 89r15 89r36 118r18 194r32 194r53 201r24 253r18 14|22e22
+11V13*Mix64{9M12} 11|89s20 89s41 194s37 194s58 201s29
+18V13*Dimension_Seed{9M12} 11|118s23 253s23
+
