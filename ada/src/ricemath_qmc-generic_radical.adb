@@ -56,16 +56,25 @@ is
          M := M / U64 (Base);
          Den := Den * B;
       end loop;
-      return (OK => True, Kind => Invalid_Input, Name_Length => 0,
-              Reason_Length => 0, Num => Num, Den => Den);
+      return
+        (OK            => True,
+         Kind          => Invalid_Input,
+         Name_Length   => 0,
+         Reason_Length => 0,
+         Num           => Num,
+         Den           => Den);
    end Digits_Reversed;
 
    function Radical_Inverse_Exact (N : U64; Base : U32) return Fraction is
    begin
       if Base < 2 then
-         return (OK => False, Kind => Invalid_Input, Name_Length => 4,
-                 Reason_Length => 18,
-                 Err => Invalid_Input_Error ("base", "must be at least 2"));
+         return
+           (OK            => False,
+            Kind          => Invalid_Input,
+            Name_Length   => 4,
+            Reason_Length => 18,
+            Err           =>
+              Invalid_Input_Error ("base", "must be at least 2"));
       end if;
       return Digits_Reversed (N, Base);
    end Radical_Inverse_Exact;
@@ -74,11 +83,19 @@ is
       F : constant Fraction := Radical_Inverse_Exact (N, Base);
    begin
       if not F.OK then
-         return (OK => False, Kind => F.Kind, Name_Length => F.Name_Length,
-                 Reason_Length => F.Reason_Length, Err => F.Err);
+         return
+           (OK            => False,
+            Kind          => F.Kind,
+            Name_Length   => F.Name_Length,
+            Reason_Length => F.Reason_Length,
+            Err           => F.Err);
       end if;
-      return (OK => True, Kind => Invalid_Input, Name_Length => 0,
-              Reason_Length => 0, Value => Truncate_Ratio (F.Num, F.Den));
+      return
+        (OK            => True,
+         Kind          => Invalid_Input,
+         Name_Length   => 0,
+         Reason_Length => 0,
+         Value         => Truncate_Ratio (F.Num, F.Den));
    end Radical_Inverse;
 
    function Unit_From_U64 (X : U64) return Real

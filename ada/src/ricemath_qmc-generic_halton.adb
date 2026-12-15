@@ -36,13 +36,20 @@ is
    function Nth_Prime (J : Natural) return Prime is
    begin
       if J >= Max_Dimension then
-         return (OK => False, Kind => Invalid_Input, Name_Length => 1,
-                 Reason_Length => 27,
-                 Err => Invalid_Input_Error
-                          ("j", "must be below MAX_DIMENSION"));
+         return
+           (OK            => False,
+            Kind          => Invalid_Input,
+            Name_Length   => 1,
+            Reason_Length => 27,
+            Err           =>
+              Invalid_Input_Error ("j", "must be below MAX_DIMENSION"));
       end if;
-      return (OK => True, Kind => Invalid_Input, Name_Length => 0,
-              Reason_Length => 0, Value => Primes (J + 1));
+      return
+        (OK            => True,
+         Kind          => Invalid_Input,
+         Name_Length   => 0,
+         Reason_Length => 0,
+         Value         => Primes (J + 1));
    end Nth_Prime;
 
    function Halton_Point (N : U64; Dim : Natural) return Point is
@@ -50,13 +57,22 @@ is
         "the length (the dimension) must be 1 to the maximum dimension";
    begin
       if Dim = 0 or else Dim > Max_Dimension then
-         return (OK => False, Kind => Invalid_Input, Name_Length => 3,
-                 Reason_Length => Text'Length, Dim => 0,
-                 Err => Invalid_Input_Error ("out", Text));
+         return
+           (OK            => False,
+            Kind          => Invalid_Input,
+            Name_Length   => 3,
+            Reason_Length => Text'Length,
+            Dim           => 0,
+            Err           => Invalid_Input_Error ("out", Text));
       end if;
-      return Result : Point :=
-        (OK => True, Kind => Invalid_Input, Name_Length => 0,
-         Reason_Length => 0, Dim => Dim, Values => [others => 0.0])
+      return
+         Result : Point :=
+           (OK            => True,
+            Kind          => Invalid_Input,
+            Name_Length   => 0,
+            Reason_Length => 0,
+            Dim           => Dim,
+            Values        => [others => 0.0])
       do
          for J in 1 .. Dim loop
             declare
