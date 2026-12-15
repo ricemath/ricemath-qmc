@@ -162,7 +162,15 @@ fn given_fresh_table_when_read_then_provenance_and_all_specs_are_present() {
             }
             // Batch wrappers use these same independent scalar references; fresh_replay
             // executes each wrapper as well as its scalar function on these inputs.
-            let function = function.strip_suffix("_batch").unwrap_or(function);
+            let function = if let Some(scalar) = function.strip_suffix("_batch") {
+                assert!(
+                    discrepancy_batch::<f64>(scalar).is_some(),
+                    "unmapped batch function {function}"
+                );
+                scalar
+            } else {
+                function
+            };
             for kind in ["f32", "f64"] {
                 assert!(
                     text.lines()
