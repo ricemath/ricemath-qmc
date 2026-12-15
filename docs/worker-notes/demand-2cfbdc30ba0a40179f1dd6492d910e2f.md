@@ -10,3 +10,4 @@ Reduced binding duplication and preserved all 19 two-input cases; lint and focus
 Part3 passes again in 0.33 seconds; restored explicit return annotations required by repository lint, and retained 400-line scope.
 Replay verified 64,146 f64 rows across all 45 members; added absent-customfunction and numeric-boundary checks, with no changes outside Excel except the required worker record.
 Added boundary errors for nonfinite, fractional, negative and unsafe numeric inputs; focused tests and typed lint pass.
+Numeric controls now enforce their documented lower bounds before wasm; direct wrapper-member comparisons pass, and the full gate has passed std Rust tests and reached no_std tests.
