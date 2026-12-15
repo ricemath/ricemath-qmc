@@ -48,7 +48,7 @@ static int read_slice(XLOPER12 *input, double **data, size_t *length) {
  * Integer outputs (including fraction limbs) use Excel numeric conversion. */
 static int integer(double x) { return x >= 0 && x <= 9007199254740992.0 && floor(x) == x; }
 /* Decode a validated integer without retaining floating arithmetic in allocation sizes. */
-static uint64_t integer_value(double x) { if (x == 0) { return 0; } uint64_t word = 0; memcpy(&word, &x, sizeof(word)); unsigned exponent = (unsigned)((word >> 52) & 2047) - 1023; uint64_t mantissa = (word & UINT64_C(0xfffffffffffff)) | (UINT64_C(1) << 52); return exponent >= 52 ? mantissa << (exponent - 52) : mantissa >> (52 - exponent); }
+static uint64_t integer_value(double x) { if (x == 0) { return 0; } uint64_t word = 0; memcpy(&word, &x, sizeof(word)); unsigned exponent = (unsigned)((word >> 52) & 2047) - 1023; if (exponent > 53) { return 0; } uint64_t mantissa = (word & UINT64_C(0xfffffffffffff)) | (UINT64_C(1) << 52); return exponent >= 52 ? mantissa << (exponent - 52) : mantissa >> (52 - exponent); }
 static _Thread_local XLOPER12 cells[16384];
 typedef struct { uint64_t a, b, c, d; double *p, *q; size_t pn, qn; } Request;
 static XLOPER12 *finish_call(int32_t status, const double *out, const uint64_t *u, size_t n, int integers) {
