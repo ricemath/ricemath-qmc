@@ -115,14 +115,14 @@ end
 %! % Given an invalid length, when error output is requested, then all C detail survives.
 %! [value, err] = ricemath.qmc.shifted_lattice_point(1, 8, uint64([1, 3]), 0.5);
 %! assert(isempty(value));
-%! assert(err.code, int32(1282)); assert(err.set, uint32(3));
+%! assert(err.status, int32(1282));
 %! assert(err.expected, uint64(2)); assert(err.found, uint64(1));
 %! assert(err.field, 'shift');
-%! assert(all(isfield(err, {'index', 'expected_value', 'found_value', 'reason'})));
+%! assert(~any(isfield(err, {'index', 'expected_value', 'found_value'})));
 %! [value, err] = ricemath.qmc.radical_inverse(1, 1);
-%! assert(isempty(value) && err.code ~= 0);
+%! assert(isempty(value) && err.status ~= 0);
 %! [value, err] = ricemath.qmc.halton_point(5, 3);
-%! assert(err.code == 0 && isequal(size(value), [3, 1]));
+%! assert(isempty(err) && isequal(size(value), [3, 1]));
 %!test
 %! % Given allowed empty buffers, when called, then their column shape is retained.
 %! assert(size(ricemath.qmc.korobov_generator(3, 8, 0)), [0, 1]);
@@ -130,9 +130,9 @@ end
 %! t = ricemath.qmc.sobol_table_init(3);
 %! assert(size(ricemath.qmc.sobol_points_with(t, 0, 0, 0)), [0, 1]);
 %! [value, err] = ricemath.qmc.sobol_points_with(t, 0, 2, 5);
-%! assert(isempty(value) && mod(err.code, 256) == 2);
+%! assert(isempty(value) && mod(err.status, 256) == 2);
 %! [value, err] = ricemath.qmc.halton_point(1, 0);
-%! assert(isempty(value) && mod(err.code, 256) == 1);
+%! assert(isempty(value) && mod(err.status, 256) == 1);
 %!test
 %! % Given malformed vectors or a changed table, when called, then validation rejects them.
 %! t = ricemath.qmc.sobol_table_init(3);
