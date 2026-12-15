@@ -2,8 +2,8 @@ with Interfaces;
 
 generic
    type Real is digits <>;
-package Ricemath_Qmc.Generic_Float_Helpers
-  with SPARK_Mode => Off  --  float arithmetic on a generic float type
+package Ricemath_Qmc.Generic_Float_Helpers with
+    SPARK_Mode => Off  --  float arithmetic on a generic float type
 is
    --  The helpers of the Rust Float trait. The crate uses no math function,
    --  so none of them needs Generic_Elementary_Functions.
