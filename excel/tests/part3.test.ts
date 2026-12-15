@@ -105,5 +105,5 @@ await test("integer controls reject nonfinite, fractional, and out-of-range valu
   assert.throws(() => functions.PERMUTED_HALTON_POINT(0, 0, 55), /#NUM!.*out/);
   assert.throws(() => functions.INTERLACED_SOBOL_POINT(0, 4, 251), /#NUM!.*out/);
   assert.throws(() => functions.SOBOL_POINT_WITH(2, 0, 3), /#NUM!.*out/);
-  assert.throws(() => functions.LEAPED_HALTON_POINT("18446744073709551615", 2, 1), /#NUM!.*n/);
+  assert.throws(() => functions.LEAPED_HALTON_POINT("18446744073709551615", 3, 1), /#NUM!.*n/);
 });

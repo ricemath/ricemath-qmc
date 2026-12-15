@@ -504,7 +504,7 @@ export function PERMUTED_HALTON_POINT(n: U64In, seed: U64In, out: number): numbe
     api().permutedHaltonPoint(u64("n", n), u64("seed", seed), int("out", out, 54)),
   );
 }
-/** Halton point at index n times leap.
+/** Halton point at index n times leap; each denominator is at most base times 2^64.
  * @customfunction LEAPED_HALTON_POINT
  * @param n Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
  * @param leap Integer stride from 1 to 2^64 - 1; digit text above 2^53 (unitless).
@@ -602,12 +602,12 @@ export function SOBOL_POINT_WITH(table: number, n: U64In, out: number): number[]
     api().sobolPointWith(int("table", table, 64), u64("n", n), int("out", out, 64)),
   );
 }
-/** Compute with a fresh Sobol table of the supplied dimension.
+/** Consecutive Sobol points; the last index must fit u64.
  * @customfunction SOBOL_POINTS_WITH
  * @param table Table dimension from 1 to 64 (count).
  * @param start Whole number from 0 to 2^64 - 1; digit text above 2^53 (unitless).
- * @param count Output length or point count, a whole number from 0 to 16777216 (count).
- * @param out Output length or point count, a whole number from 0 to 16777216 (count).
+ * @param count Number of points, a whole number from 0 to 16777216 (count).
+ * @param out Coordinate count, equal to count times table, from 0 to 16777216 (count).
  * @returns A column of coordinates in [0, 1) (unitless).
  */
 export function SOBOL_POINTS_WITH(

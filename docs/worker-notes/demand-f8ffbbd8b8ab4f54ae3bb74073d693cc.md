@@ -3,3 +3,4 @@ Write focused wrapper-equivalence and error tests before changing functions, the
 Run focused Node tests and the declared project gate; preserve fixture provenance and report any blocked checks.
 The launcher owns commits; this run changes working-tree files only.
 Merged implementation already contains all 19 bindings; expanded tests first for multidimensional outputs, large seeds, interlacing, empty batches, and invalid controls. Building wasm for focused validation.
+Focused run passed 21/22 tests; corrected an over-strict new leap test after confirming u128 products are valid within denominator bounds. Clarified leap and Sobol batch argument documentation; full gate is running.
