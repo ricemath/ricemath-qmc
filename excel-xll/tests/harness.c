@@ -2,7 +2,6 @@
 #include "ricemath_qmc.h"
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #include <stdio.h>
 #include <string.h>
 static unsigned registered[4];
@@ -34,7 +33,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     } ++row;
 #include "udf_list.h"
 #undef UDF
-    return 1;
+    check(row == 4, "registration row count"); return 1;
 }
 typedef int (WINAPI *Lifecycle)(void);
 typedef XLOPER12 *(WINAPI *Weighted)(XLOPER12 *, double, XLOPER12 *);
@@ -65,9 +64,9 @@ static uint64_t bits(double value) {
         actual = RUN_##shape(0); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid dimension"); \
         actual = RUN_##shape(9007199254740994.0); check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "integer above 2^53"); \
         cells[0].val.num = -1; actual = RUN_##shape(2); \
-        check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid coordinate"); cells[0].val.num = raw[0]; \
+        check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid coordinate"); \
         cells[0].xltype = xltypeStr; actual = RUN_##shape(2); \
-        check(actual->xltype == xltypeErr && actual->val.err == xlerrValue, "nonnumeric cell"); cells[0].xltype = xltypeNum; \
+        check(actual->xltype == xltypeErr && actual->val.err == xlerrValue, "nonnumeric cell"); \
     }
 #include "udf_list.h"
 #undef UDF

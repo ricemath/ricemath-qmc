@@ -2,7 +2,6 @@
 #include "ricemath_qmc.h"
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -81,7 +80,7 @@ static int register_one(XLOPER12 *module, const char *procedure, const char *typ
         for (size_t j = 0; j < n; ++j) { storage[i][j + 1] = (unsigned char)texts[i][j]; }
         values[i].xltype = xltypeStr; values[i].val.str = storage[i]; args[i + 1] = &values[i];
     }
-    values[4].xltype = xltypeNum; values[4].val.num = 1;
+    args[5]->xltype = xltypeNum; args[5]->val.num = 1;
     if (registration_count >= 4) { return 0; }
     XLOPER12 *id = &registrations[registration_count];
     if (callback(xlfRegister, strcmp(type, TYPE_weighted) == 0 ? 13 : 12, args, id) != xlretSuccess || id->xltype != xltypeNum) { return 0; }
@@ -110,7 +109,7 @@ int WINAPI xlAutoOpen(void) {
     return ok;
 }
 void WINAPI xlAutoFree12(XLOPER12 *value) { (void)value; }
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR name[] = {12, 'r', 'i', 'c', 'e', 'm', 'a', 't', 'h', ' ', 'q', 'm', 'c'};
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(xlerrValue); }
     result.xltype = xltypeStr; result.val.str = name; return &result;

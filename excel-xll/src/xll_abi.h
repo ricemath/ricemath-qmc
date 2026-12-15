@@ -4,7 +4,7 @@
  * No Excel SDK header or sample implementation is used. */
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <windows.h> // IWYU pragma: export
 #ifndef _WIN64
 #error This XLL requires 64-bit Windows
 #endif
@@ -38,5 +38,5 @@ typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 XLL_EXPORT int WINAPI xlAutoOpen(void);
 XLL_EXPORT int WINAPI xlAutoClose(void);
 XLL_EXPORT void WINAPI xlAutoFree12(XLOPER12 *value);
-XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
+XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 #endif
