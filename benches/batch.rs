@@ -3,6 +3,7 @@
 //! Run it as `cargo bench --offline --bench batch`, and again with `--features simd`.
 //! Each line is `function | elements | loop ns | batch ns | kernel`, in ns per element.
 use core::hint::black_box;
+use std::io::{self, Write};
 use std::time::Instant;
 
 use ricemath_qmc::{
@@ -44,7 +45,7 @@ fn best(elements: usize, mut work: impl FnMut()) -> f64 {
             work();
         }
         let ns = start.elapsed().as_secs_f64() * 1e9;
-        least = least.min(ns / (repeats * elements) as f64);
+        least = least.min(ns / f64::from(u32::try_from(repeats * elements).unwrap_or(u32::MAX)));
     }
     least
 }
@@ -88,10 +89,11 @@ fn main() {
                 let _ = batch(black_box(&sets), &dims, &mut out);
                 black_box(&out);
             });
-            println!(
-                "{name} | {elements} | {looped:.1} | {batched:.1} | {}",
+            let line = format!(
+                "{name} | {elements} | {looped:.1} | {batched:.1} | {}\n",
                 batch_kernel()
             );
+            let _ = io::stdout().write_all(line.as_bytes());
         }
     }
 }
