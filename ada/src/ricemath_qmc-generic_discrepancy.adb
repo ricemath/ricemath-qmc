@@ -1,8 +1,8 @@
 with Interfaces;
 with Ricemath_Qmc.Generic_Float_Helpers;
 
-package body Ricemath_Qmc.Generic_Discrepancy with
-    SPARK_Mode => Off  --  float arithmetic on a generic float type
+package body Ricemath_Qmc.Generic_Discrepancy
+  with SPARK_Mode => Off  --  float arithmetic on a generic float type
 is
    package H is new Ricemath_Qmc.Generic_Float_Helpers (Real);
 
@@ -17,12 +17,18 @@ is
    Thirteen_12 : constant Long_Float := Long_Float (13) / Long_Float (12);
 
    function Ok (Value : Real) return Result
-   is (OK => True, Kind => Invalid_Input, Name_Length => 0, Reason_Length => 0,
-       Value => Value);
+   is (OK            => True,
+       Kind          => Invalid_Input,
+       Name_Length   => 0,
+       Reason_Length => 0,
+       Value         => Value);
 
    function Fail (E : Error) return Result
-   is (OK => False, Kind => E.Kind, Name_Length => E.Name_Length,
-       Reason_Length => E.Reason_Length, Err => E);
+   is (OK            => False,
+       Kind          => E.Kind,
+       Name_Length   => E.Name_Length,
+       Reason_Length => E.Reason_Length,
+       Err           => E);
 
    function Count (Length : Natural) return Real
    is (H.From_U64 (Interfaces.Unsigned_64 (Length)));
@@ -46,14 +52,22 @@ is
    function Failure (Code : Natural) return Result is
    begin
       case Code is
-         when 1 =>
+         when 1      =>
             return Fail (Invalid_Input_Error ("dim", "must be at least 1"));
-         when 2 =>
-            return Fail (Invalid_Input_Error
-              ("points", "the length must be a non-zero multiple of dim"));
+
+         when 2      =>
+            return
+              Fail
+                (Invalid_Input_Error
+                   ("points",
+                    "the length must be a non-zero multiple of dim"));
+
          when others =>
-            return Fail (Invalid_Input_Error
-              ("points", "a coordinate must lie in [0, 1] and not be NaN"));
+            return
+              Fail
+                (Invalid_Input_Error
+                   ("points",
+                    "a coordinate must lie in [0, 1] and not be NaN"));
       end case;
    end Failure;
 
@@ -71,10 +85,13 @@ is
 
    --  s1 over the points in order; s2 over the pairs (i, j), i outer.
    procedure Sums
-     (Points : Real_Array; Dim : Positive; F : Unary; G : Binary;
+     (Points : Real_Array;
+      Dim    : Positive;
+      F      : Unary;
+      G      : Binary;
       S1, S2 : out Real)
    is
-      N : constant Natural := Points'Length / Dim;
+      N    : constant Natural := Points'Length / Dim;
       Prod : Real;
    begin
       S1 := H.Zero;
@@ -90,19 +107,25 @@ is
          for J in 0 .. N - 1 loop
             Prod := One;
             for K in 0 .. Dim - 1 loop
-               Prod := Prod * G (Points (Points'First + I * Dim + K),
-                                 Points (Points'First + J * Dim + K));
+               Prod :=
+                 Prod
+                 * G
+                     (Points (Points'First + I * Dim + K),
+                      Points (Points'First + J * Dim + K));
             end loop;
             S2 := S2 + Prod;
          end loop;
       end loop;
    end Sums;
 
-   function Max (A, B : Real) return Real is (if A >= B then A else B);
+   function Max (A, B : Real) return Real
+   is (if A >= B then A else B);
    --  Equal values take A, as in Rust.
 
-   function L2_F (X : Real) return Real is (One - X * X);
-   function L2_G (A, B : Real) return Real is (One - Max (A, B));
+   function L2_F (X : Real) return Real
+   is (One - X * X);
+   function L2_G (A, B : Real) return Real
+   is (One - Max (A, B));
 
    function Cen_F (X : Real) return Real is
       U : constant Real := H.Absolute (X - Half);
@@ -113,19 +136,25 @@ is
    function Cen_G (A, B : Real) return Real is
       D : constant Real := H.Absolute (A - B);
    begin
-      return One + H.Absolute (A - Half) * Half + H.Absolute (B - Half) * Half
+      return
+        One
+        + H.Absolute (A - Half) * Half
+        + H.Absolute (B - Half) * Half
         - D * Half;
    end Cen_G;
 
-   function Sym_F (X : Real) return Real is (One + Two * X - Two * X * X);
-   function Sym_G (A, B : Real) return Real is (One - H.Absolute (A - B));
-   function Una_F (X : Real) return Real is (X * (One - X) / Two);
+   function Sym_F (X : Real) return Real
+   is (One + Two * X - Two * X * X);
+   function Sym_G (A, B : Real) return Real
+   is (One - H.Absolute (A - B));
+   function Una_F (X : Real) return Real
+   is (X * (One - X) / Two);
    function Una_G (A, B : Real) return Real
    is ((if A <= B then A else B) - A * B);
 
    function L2_Star_Squared (Points : Real_Array; Dim : Natural) return Result
    is
-      Code : constant Natural := Check (Points, Dim);
+      Code              : constant Natural := Check (Points, Dim);
       S1, S2, N, T1, C1 : Real;
    begin
       if Code /= 0 then
@@ -140,7 +169,7 @@ is
 
    function Centered_Squared (Points : Real_Array; Dim : Natural) return Result
    is
-      Code : constant Natural := Check (Points, Dim);
+      Code          : constant Natural := Check (Points, Dim);
       S1, S2, N, T1 : Real;
    begin
       if Code /= 0 then
@@ -152,10 +181,10 @@ is
       return Ok ((T1 - Two * S1 / N) + S2 / (N * N));
    end Centered_Squared;
 
-   function Symmetric_Squared (Points : Real_Array; Dim : Natural)
-     return Result
+   function Symmetric_Squared
+     (Points : Real_Array; Dim : Natural) return Result
    is
-      Code : constant Natural := Check (Points, Dim);
+      Code              : constant Natural := Check (Points, Dim);
       S1, S2, N, T1, C2 : Real;
    begin
       if Code /= 0 then
@@ -168,10 +197,10 @@ is
       return Ok ((T1 - (Two / N) * S1) + (C2 / (N * N)) * S2);
    end Symmetric_Squared;
 
-   function Unanchored_Squared (Points : Real_Array; Dim : Natural)
-     return Result
+   function Unanchored_Squared
+     (Points : Real_Array; Dim : Natural) return Result
    is
-      Code : constant Natural := Check (Points, Dim);
+      Code          : constant Natural := Check (Points, Dim);
       S1, S2, N, T1 : Real;
    begin
       if Code /= 0 then
@@ -184,12 +213,14 @@ is
    end Unanchored_Squared;
 
    function Weighted
-     (Points : Real_Array; Dim : Natural; Weights : Real_Array;
+     (Points   : Real_Array;
+      Dim      : Natural;
+      Weights  : Real_Array;
       Centered : Boolean) return Result
    is
-      Code : constant Natural := Check (Points, Dim);
+      Code                          : constant Natural := Check (Points, Dim);
       N, T1, S1, S2, Prod, U, F, Hh : Real;
-      Pts : Natural;
+      Pts                           : Natural;
    begin
       if Code /= 0 then
          return Failure (Code);
@@ -201,14 +232,20 @@ is
       end if;
       for G of Weights loop
          if not H.Is_Finite (G) or else G < H.Zero then
-            return Fail (Invalid_Input_Error
-              ("weights", "must be finite and nonnegative"));
+            return
+              Fail
+                (Invalid_Input_Error
+                   ("weights", "must be finite and nonnegative"));
          end if;
       end loop;
       T1 := One;
       for G of Weights loop
-         T1 := T1 * (One + G / H.From_F64
-           (if Centered then Long_Float (12) else Long_Float (3)));
+         T1 :=
+           T1
+           * (One
+              + G
+                / H.From_F64
+                    (if Centered then Long_Float (12) else Long_Float (3)));
       end loop;
       S1 := H.Zero;
       S2 := H.Zero;
@@ -219,8 +256,10 @@ is
                X : constant Real := Points (Points'First + I * Dim + K);
             begin
                U := H.Absolute (X - Half);
-               F := (if Centered then U / Two - U * U / Two
-                     else (One - X * X) / Two);
+               F :=
+                 (if Centered
+                  then U / Two - U * U / Two
+                  else (One - X * X) / Two);
                Prod := Prod * (One + Weights (Weights'First + K) * F);
             end;
          end loop;
@@ -234,11 +273,14 @@ is
                   A : constant Real := Points (Points'First + I * Dim + K);
                   B : constant Real := Points (Points'First + J * Dim + K);
                begin
-                  Hh := (if Centered
-                         then H.Absolute (A - Half) / Two
-                              + H.Absolute (B - Half) / Two
-                              - H.Absolute (A - B) / Two
-                         else One - Max (A, B));
+                  Hh :=
+                    (if Centered
+                     then
+                       H.Absolute (A - Half)
+                       / Two
+                       + H.Absolute (B - Half) / Two
+                       - H.Absolute (A - B) / Two
+                     else One - Max (A, B));
                   Prod := Prod * (One + Weights (Weights'First + K) * Hh);
                end;
             end loop;
@@ -256,14 +298,14 @@ is
      (Points : Real_Array; Dim : Natural; Weights : Real_Array) return Result
    is (Weighted (Points, Dim, Weights, True));
 
-   function Star_1D (Points : Real_Array; Work : in out Real_Array)
-     return Result
+   function Star_1D
+     (Points : Real_Array; Work : in out Real_Array) return Result
    is
-      Code : constant Natural := Check (Points, 1);
-      Len  : constant Natural := Points'Length;
+      Code                           : constant Natural := Check (Points, 1);
+      Len                            : constant Natural := Points'Length;
       Twice, Largest, Gap, Rank, Key : Real;
-      First : constant Integer := Work'First;
-      J : Integer;
+      First                          : constant Integer := Work'First;
+      J                              : Integer;
    begin
       if Code /= 0 then
          return Failure (Code);
@@ -271,7 +313,8 @@ is
          return Fail (Length_Mismatch_Error ("work", Len, Work'Length));
       end if;
       Work (First .. First + Len - 1) := Points;
-      for I in First + 1 .. First + Len - 1 loop  --  insertion sort
+      for I in First + 1 .. First + Len - 1 loop
+         --  insertion sort
          Key := Work (I);
          J := I - 1;
          while J >= First and then Work (J) > Key loop
