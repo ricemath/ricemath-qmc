@@ -8,3 +8,4 @@ The repository gate has passed Rust, C, Go build/lint, and broad test stages so 
 The full gate has passed Rust, C, Go, and WebAssembly checks; the remaining Python and Perl validation is in progress.
 - 2026-12-15T01:33:46Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T01:37:18Z launcher: no commit for 60 s; 725 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+I restored the distribution test's seeded formatting and reduced the task patch below its code-line budget; Perl syntax, critic, tidy, and focused test checks now pass, and the rerun gate is progressing.
