@@ -9,13 +9,13 @@ function test_errors()
     assert(~isfield(err, 'found_value'));
     check_throw(@() ricemath.qmc.radical_inverse(uint64(5), 1), err);
     [result, err] = ricemath.qmc.shifted_lattice_point(uint64(1), uint64(8), ...
-                                                    uint64([1 3]), 0.5);
+                                                       uint64([1 3]), 0.5);
     assert(isempty(result));
     assert(strcmp(err.kind_name, 'length_mismatch'));
     assert(err.expected == 2 && err.found == 1);
     assert(strcmp(err.message, 'length of shift is 1, it must be 2'));
     check_throw(@() ricemath.qmc.shifted_lattice_point(uint64(1), uint64(8), ...
-                                                     uint64([1 3]), 0.5), err);
+                                                       uint64([1 3]), 0.5), err);
     [result, err] = ricemath.qmc.van_der_corput(uint64(1));
     assert(result == 0.5 && isempty(err));
     % Given a coordinate error, when either output form runs, then unset fields stay absent.
@@ -24,7 +24,8 @@ function test_errors()
         [result, err] = ricemath.qmc.centered_discrepancy_squared(points, 1);
         assert(isempty(result));
         assert(err.status == 257 && strcmp(err.kind_name, 'invalid_input'));
-        assert(strcmp(err.field, 'points') && ~isfield(err, 'index') && ~isfield(err, 'found_value'));
+        assert(strcmp(err.field, 'points'));
+        assert(~isfield(err, 'index') && ~isfield(err, 'found_value'));
         assert(~isfield(err, 'expected') && ~isfield(err, 'expected_value'));
         check_throw(@() ricemath.qmc.centered_discrepancy_squared(points, 1), err);
     end
