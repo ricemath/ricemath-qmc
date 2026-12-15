@@ -1,7 +1,5 @@
-// Build tool of the Excel add-in (standard library only).
-//   node excel/tools/addin.mjs functions-json [--check] [--excel <dir>]
-//   node excel/tools/addin.mjs check-manifest [--excel <dir>]
-//   node excel/tools/addin.mjs build <out>
+// Build tool of the Excel add-in (standard library only): functions-json [--check],
+// check-manifest, build <out>. The option --excel <dir> sets the excel folder (tests).
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -94,17 +92,16 @@ function functionsJson(excel, check) {
     return console.log(`wrote ${file} (${list.length} functions)`);
   }
   if (!existsSync(file)) fail(`${file} does not exist; run functions-json`);
-  const [have, expect] = [readFileSync(file, "utf8").split("\n"), want.split("\n")];
+  const have = readFileSync(file, "utf8").split("\n");
+  const expect = want.split("\n");
   const i = expect.findIndex((line, n) => line !== have[n]);
   if (i < 0 && have.length === expect.length) {
     return console.log(`functions.json matches the JSDoc (${list.length} functions)`);
   }
-  const at = i < 0 ? expect.length - 1 : i;
+  const at = Math.max(i, 0);
   const id = expect.slice(0, at + 1).findLast((l) => /^ {6}"id": /.test(l));
-  fail(
-    `functions.json differs at line ${at + 1}, function ${id?.split('"')[3] ?? "(none)"}\n` +
-      `  expected: ${expect[at]}\n  found:    ${have[at] ?? "(end)"}`,
-  );
+  const name = id?.split('"')[3] ?? "(none)";
+  fail(`functions.json differs at line ${at + 1}, function ${name}\n  expected: ${expect[at]}`);
 }
 
 /** Check that the tags nest and close. */

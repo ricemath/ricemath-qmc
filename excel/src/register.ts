@@ -3,21 +3,14 @@ import { setEngine, setErrorFactory } from "./engine.ts";
 import type { ExcelErrorCode } from "./engine.ts";
 import * as functions from "./functions.ts";
 
-// Only the parts of the Office.js runtime that this page uses. Office.js itself is loaded
-// by the page; no typings package is needed.
+// Only the parts of Office.js that this page uses (the page loads office.js; no typings).
 type ErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
-interface ExcelFunctionError extends Error {
-  code: ErrorCode;
-}
 declare const Office: { onReady(callback: () => void): Promise<unknown> };
 declare const CustomFunctions: {
   associate(id: string, fn: (...args: never[]) => unknown): void;
-  Error: new (code: ErrorCode, message?: string) => ExcelFunctionError;
+  Error: new (code: ErrorCode, message?: string) => Error;
   ErrorCode: { invalidNumber: ErrorCode; notAvailable: ErrorCode; invalidValue: ErrorCode };
 };
-
-/** The wasm module that the build writes next to the page. */
-const MODULE_FILE = "ricemath_qmc_wasm.wasm";
 
 /** Every custom function by id: the ids of functions.json, and no other. */
 export const FUNCTION_MAP: Record<string, (...args: never[]) => unknown> = {
@@ -70,7 +63,7 @@ export const FUNCTION_MAP: Record<string, (...args: never[]) => unknown> = {
 
 /** Load the module, set the engine and the error factory, then associate every id. */
 async function start(): Promise<void> {
-  const response = await fetch(new URL(MODULE_FILE, location.href));
+  const response = await fetch(new URL("ricemath_qmc_wasm.wasm", location.href));
   setEngine(await load(await response.arrayBuffer()));
   const codes: Record<ExcelErrorCode, ErrorCode> = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,

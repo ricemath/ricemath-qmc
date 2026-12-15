@@ -41,11 +41,8 @@ test("functions-json --check and check-manifest pass on the head", async () => {
 });
 
 test("one changed @param makes --check fail and name the function", async () => {
-  const edit: [string, (text: string) => string] = [
-    "src/functions.ts",
-    (text) => text.replace(" * @param j Dimension index", " * @param j A new text"),
-  ];
-  const r = await run(CHECK, edit);
+  const change = (t: string) => t.replace(" * @param j Dimension index", " * @param j New text");
+  const r = await run(CHECK, ["src/functions.ts", change]);
   assert.notEqual(r.status, 0);
   assert.match(r.output, /DIMENSION_SEED/);
 });
