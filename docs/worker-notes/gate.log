@@ -2783,3 +2783,5 @@ Unexpected Errors: 0
    Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134028-681a8a9043914e40bd34692902d816f1/demand-8ed7a83b20cd4b30975c514cfe105a00-20261215-154211/work)
    Compiling ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134028-681a8a9043914e40bd34692902d816f1/demand-8ed7a83b20cd4b30975c514cfe105a00-20261215-154211/work/capi)
    Compiling ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134028-681a8a9043914e40bd34692902d816f1/demand-8ed7a83b20cd4b30975c514cfe105a00-20261215-154211/work/wasm)
+    Finished `release` profile [optimized] target(s) in 6.15s
+types check: 3 exports; 46 Functions members
