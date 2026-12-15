@@ -343,6 +343,12 @@ export RICEMATH_QMC_FRESH_RESULTS="$PWD/target/fresh-binding-results.tsv"
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "SIMD: tests, forced scalar, no_std, and clippy"
+cargo test --offline --locked $J --features simd
+RICEMATH_QMC_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+
 step "the validation report equals docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp target/validation-report.json docs/validation-report.json

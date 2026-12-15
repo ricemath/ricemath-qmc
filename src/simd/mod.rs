@@ -14,9 +14,14 @@ pub(crate) fn available() -> bool {
 
 #[cfg(target_arch = "x86_64")]
 pub(crate) fn run<T: crate::Float>(
-    points: &[&[T]], dims: &[usize], out: &mut [Result<T, crate::Error>], method: u8,
+    points: &[&[T]],
+    dims: &[usize],
+    out: &mut [Result<T, crate::Error>],
+    method: u8,
 ) -> bool {
-    if !available() { return false; }
+    if !available() {
+        return false;
+    }
     // SAFETY: available checks AVX2 support before entering the target function.
     unsafe { x86_64::run(points, dims, out, method) };
     true

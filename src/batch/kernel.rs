@@ -19,7 +19,9 @@ pub(super) fn run<T: Float>(
         }
     }
     #[cfg(all(feature = "simd", target_arch = "x86_64"))]
-    if crate::simd::run(points, dims, out, _method) { return Ok(()); }
+    if crate::simd::run(points, dims, out, _method) {
+        return Ok(());
+    }
     for ((points, dims), out) in points
         .chunks(64)
         .zip(dims.chunks(64))
