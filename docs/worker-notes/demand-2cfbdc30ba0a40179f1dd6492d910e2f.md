@@ -26,3 +26,4 @@ Python binding compilation and checks continue without a reported gate failure.
 Python checks passed; Perl formatting and the initial Perl tests passed, with fixture replay still running.
 Perl checks passed; MATLAB generated files, style, lint and metrics passed, and MEX gateway checking is active.
 MEX gateway checking passed; Octave tests are running before the final Excel gate steps.
+Octave passed; final Excel type, lint and formatting checks passed, and the complete Node replay suite is running in the gate.
