@@ -16,7 +16,10 @@ import {
 
 type Cell = number | string;
 type Kind = "f" | "u" | "x" | "c";
-type Binding = { kind: Kind; run: (a: Slots) => unknown };
+interface Binding {
+  kind: Kind;
+  run: (a: Slots) => unknown;
+}
 
 /** Argument slots of one line, read as the wire says. */
 class Slots {
@@ -45,48 +48,99 @@ class Slots {
 }
 
 const bindings = new Map<number, Binding>([
-  [0, { kind: "f", run: (a) => f.RADICAL_INVERSE(a.u(0), a.d(1)) }],
-  [1, { kind: "f", run: (a) => f.VAN_DER_CORPUT(a.u(0)) }],
-  [3, { kind: "f", run: (a) => f.OWEN_VAN_DER_CORPUT(a.u(0), a.u(1)) }],
-  [5, { kind: "u", run: (a) => f.MIX64(a.u(0)) }],
-  [6, { kind: "u", run: (a) => f.DIMENSION_SEED(a.u(0), a.d(1)) }],
-  [7, { kind: "u", run: (a) => f.OWEN_SCRAMBLE_U64(a.u(0), a.u(1)) }],
-  [15, { kind: "u", run: (a) => f.KOROBOV_GENERATOR(a.u(0), a.u(1), a.d(2)) }],
-  [16, { kind: "f", run: (a) => f.LATTICE_POINT(a.u(0), a.u(1), a.us(3), a.d(2)) }],
+  [0, { kind: "f", run: (a: Slots): unknown => f.RADICAL_INVERSE(a.u(0), a.d(1)) }],
+  [1, { kind: "f", run: (a: Slots): unknown => f.VAN_DER_CORPUT(a.u(0)) }],
+  [3, { kind: "f", run: (a: Slots): unknown => f.OWEN_VAN_DER_CORPUT(a.u(0), a.u(1)) }],
+  [5, { kind: "u", run: (a: Slots): unknown => f.MIX64(a.u(0)) }],
+  [6, { kind: "u", run: (a: Slots): unknown => f.DIMENSION_SEED(a.u(0), a.d(1)) }],
+  [7, { kind: "u", run: (a: Slots): unknown => f.OWEN_SCRAMBLE_U64(a.u(0), a.u(1)) }],
+  [15, { kind: "u", run: (a: Slots): unknown => f.KOROBOV_GENERATOR(a.u(0), a.u(1), a.d(2)) }],
+  [16, { kind: "f", run: (a: Slots): unknown => f.LATTICE_POINT(a.u(0), a.u(1), a.us(3), a.d(2)) }],
   [
     17,
     {
       kind: "f",
-      run: (a) => {
+      run: (a: Slots): unknown => {
         const end = 4 + a.d(3);
         return f.SHIFTED_LATTICE_POINT(a.u(0), a.u(1), a.us(4, end), a.doubles(end), a.d(2));
       },
     },
   ],
-  [23, { kind: "f", run: (a) => f.L2_STAR_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)) }],
-  [24, { kind: "f", run: (a) => f.CENTERED_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)) }],
-  [25, { kind: "f", run: (a) => f.WRAP_AROUND_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)) }],
-  [26, { kind: "f", run: (a) => f.MIXTURE_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)) }],
-  [27, { kind: "f", run: (a) => f.SYMMETRIC_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)) }],
-  [28, { kind: "f", run: (a) => f.UNANCHORED_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)) }],
-  [29, { kind: "f", run: (a) => weighted(a, f.WEIGHTED_L2_STAR_DISCREPANCY_SQUARED) }],
-  [30, { kind: "f", run: (a) => weighted(a, f.WEIGHTED_CENTERED_DISCREPANCY_SQUARED) }],
-  [31, { kind: "f", run: (a) => f.STAR_DISCREPANCY_1D(a.doubles(1), a.d(0)) }],
-  [32, { kind: "f", run: (a) => f.STAR_DISCREPANCY_2D(a.doubles(1), a.d(0)) }],
-  [33, { kind: "c", run: (a) => f.CBC_GENERATOR(a.u(0), a.doubles(3), a.d(1), a.d(2)) }],
+  [
+    23,
+    { kind: "f", run: (a: Slots): unknown => f.L2_STAR_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)) },
+  ],
+  [
+    24,
+    { kind: "f", run: (a: Slots): unknown => f.CENTERED_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)) },
+  ],
+  [
+    25,
+    {
+      kind: "f",
+      run: (a: Slots): unknown => f.WRAP_AROUND_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)),
+    },
+  ],
+  [
+    26,
+    { kind: "f", run: (a: Slots): unknown => f.MIXTURE_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)) },
+  ],
+  [
+    27,
+    {
+      kind: "f",
+      run: (a: Slots): unknown => f.SYMMETRIC_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)),
+    },
+  ],
+  [
+    28,
+    {
+      kind: "f",
+      run: (a: Slots): unknown => f.UNANCHORED_DISCREPANCY_SQUARED(a.doubles(1), a.d(0)),
+    },
+  ],
+  [
+    29,
+    { kind: "f", run: (a: Slots): unknown => weighted(a, f.WEIGHTED_L2_STAR_DISCREPANCY_SQUARED) },
+  ],
+  [
+    30,
+    { kind: "f", run: (a: Slots): unknown => weighted(a, f.WEIGHTED_CENTERED_DISCREPANCY_SQUARED) },
+  ],
+  [31, { kind: "f", run: (a: Slots): unknown => f.STAR_DISCREPANCY_1D(a.doubles(1), a.d(0)) }],
+  [32, { kind: "f", run: (a: Slots): unknown => f.STAR_DISCREPANCY_2D(a.doubles(1), a.d(0)) }],
+  [
+    33,
+    {
+      kind: "c",
+      run: (a: Slots): unknown => f.CBC_GENERATOR(a.u(0), a.doubles(3), a.d(1), a.d(2)),
+    },
+  ],
   [
     34,
     {
       kind: "f",
-      run: (a) => {
+      run: (a: Slots): unknown => {
         const end = 2 + a.d(1);
         return f.LATTICE_CRITERION(a.u(0), a.us(2, end), a.doubles(end));
       },
     },
   ],
-  [35, { kind: "f", run: (a) => f.EMBEDDED_LATTICE_POINT(a.u(0), a.d(1), a.us(3), a.d(2)) }],
-  [36, { kind: "x", run: (a) => f.RADICAL_INVERSE_EXACT(a.u(0), a.d(1)) }],
-  [37, { kind: "u", run: (a) => f.EMBEDDED_LATTICE_POINT_U64(a.u(0), a.d(1), a.us(3), a.d(2)) }],
+  [
+    35,
+    {
+      kind: "f",
+      run: (a: Slots): unknown => f.EMBEDDED_LATTICE_POINT(a.u(0), a.d(1), a.us(3), a.d(2)),
+    },
+  ],
+  [36, { kind: "x", run: (a: Slots): unknown => f.RADICAL_INVERSE_EXACT(a.u(0), a.d(1)) }],
+  [
+    37,
+    {
+      kind: "u",
+      run: (a: Slots): unknown => f.EMBEDDED_LATTICE_POINT_U64(a.u(0), a.d(1), a.us(3), a.d(2)),
+    },
+  ],
 ]);
 
 function weighted(a: Slots, fn: (p: number[][], dim: number, w: number[][]) => number): number {
