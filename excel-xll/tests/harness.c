@@ -1,5 +1,11 @@
 #include "xll_abi.h"
 #include "ricemath_qmc.h"
+#include <errhandlingapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <winnt.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
