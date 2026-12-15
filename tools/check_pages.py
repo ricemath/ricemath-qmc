@@ -88,14 +88,31 @@ def function_faults(text, funcs, ref):
     return errs
 
 
+FIELDS = ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]
+
+
+def field_faults(text):
+    """Each `###` section of a function page needs the seven bold fields."""
+    errs = []
+    for title, body in re.findall(r"^### +(.*?)\n(.*?)(?=^#{1,6} |\Z)", text, flags=re.MULTILINE | re.DOTALL):
+        errs += [f"{title.strip('`')} has no **{f}:** field" for f in FIELDS if f"**{f}:**" not in body]
+    return errs
+
+
 def check_page(name, text, funcs, ref):
     """Return the list of faults of one page. `ref` maps a function key to its plain words."""
     text = text.replace("\r\n", "\n")
     if MARK not in text:
         return []
     base, errs = name.rsplit("/", 1)[-1], []
-    if LANGUAGES not in text.split("\n"):
+    wanted = LANGUAGES
+    if base == "matlab.md":
+        wanted = LANGUAGES.replace(f"[MATLAB and Octave (under construction)]({UC}matlab)",
+                                   f"[MATLAB and Octave]({BASE}docs/matlab.md)")
+    if wanted not in text.split("\n"):
         errs.append("the Languages line is missing or changed")
+    if base == "matlab.md":
+        errs += field_faults(text)
     if FOOTER not in text:
         errs.append("the footer text is missing or changed")
     if base not in SPECIAL and not re.search(r"^## Release notes\s*$", text, flags=re.MULTILINE):

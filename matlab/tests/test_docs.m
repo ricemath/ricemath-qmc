@@ -3,7 +3,7 @@ function test_docs()
     % Copyright (c) 2026 Kevin J. Rice
     doc = fileread('docs/matlab.md');
     script = fileread('matlab/examples/example.m');
-    example = regexp(doc, '## Example\s+```matlab\n([\s\S]*?)```', 'tokens', 'once');
+    example = regexp(doc, '## Quick start\s+[^`]*```matlab\n([\s\S]*?)```', 'tokens', 'once');
     assert(~isempty(example), 'Missing MATLAB example block');
     compare_lines(example{1}, script, 'example');
     output = regexp(doc, ...
@@ -28,6 +28,23 @@ function test_docs()
     names = strsplit(strtrim(names), '\n');
     for k = 1:numel(names)
         assert(~isempty(strfind(doc, ['ricemath.qmc.' names{k} '('])), names{k});
+        check_section(doc, names{k});
+    end
+    assert(~isempty(strfind(doc, '<!-- user-page -->')), 'Missing user-page marker');
+    banned = {'dev-0', 'PLAN.md', 'mutants', 'route O', 'route X', ...
+              'names no overlap', '## Status', '## Why this route'};
+    for k = 1:numel(banned)
+        assert(isempty(strfind(doc, banned{k})), ['Banned text: ' banned{k}]);
+    end
+end
+
+function check_section(doc, name)
+    % Given one function, when its section is read, then all 7 bold fields are present.
+    tok = regexp(doc, ['### `' name '`\n([\s\S]*?)(?=\n#{1,3} |$)'], 'tokens', 'once');
+    assert(~isempty(tok), ['Missing section: ' name]);
+    fields = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'};
+    for k = 1:numel(fields)
+        assert(~isempty(strfind(tok{1}, ['**' fields{k} ':**'])), [name ': missing ' fields{k}]);
     end
 end
 

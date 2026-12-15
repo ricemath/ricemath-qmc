@@ -141,6 +141,27 @@ const bindings = new Map<number, Binding>([
       run: (a: Slots): unknown => f.EMBEDDED_LATTICE_POINT_U64(a.u(0), a.d(1), a.us(3), a.d(2)),
     },
   ],
+  [2, { kind: "f", run: (a): unknown => f.UNIT_FROM_U64(a.u(0)) }],
+  [4, { kind: "f", run: (a): unknown => f.NTH_PRIME(a.d(0)) }],
+  [8, { kind: "f", run: (a): unknown => f.HALTON_POINT(a.u(0), a.d(1)) }],
+  [9, { kind: "f", run: (a): unknown => f.SCRAMBLED_RADICAL_INVERSE(a.u(0), a.d(1), a.u(2)) }],
+  [10, { kind: "f", run: (a): unknown => f.SCRAMBLED_HALTON_POINT(a.u(0), a.u(1), a.d(2)) }],
+  [11, { kind: "f", run: (a): unknown => f.LEAPED_HALTON_POINT(a.u(0), a.u(1), a.d(2)) }],
+  [12, { kind: "f", run: (a): unknown => f.OWEN_SOBOL_POINT(a.u(0), a.u(1), a.d(2)) }],
+  [13, { kind: "f", run: (a): unknown => f.HAMMERSLEY_POINT(a.u(0), a.u(1), a.d(2)) }],
+  [14, { kind: "f", run: (a): unknown => f.HALTON_POINTS(a.u(0), a.d(1), a.d(2)) }],
+  [18, { kind: "f", run: (a): unknown => f.SOBOL_POINT(a.u(0), a.d(1)) }],
+  [19, { kind: "u", run: (a): unknown => f.SOBOL_POINT_U64(a.u(0), a.d(1)) }],
+  [20, { kind: "u", run: (a): unknown => f.SOBOL_POINT_U64_WITH(a.d(0), a.u(1), a.d(2)) }],
+  [21, { kind: "f", run: (a): unknown => f.SOBOL_POINT_WITH(a.d(0), a.u(1), a.d(2)) }],
+  [22, { kind: "f", run: (a): unknown => f.SOBOL_POINTS_WITH(a.d(0), a.u(1), a.d(2), a.d(3)) }],
+  [38, { kind: "f", run: (a): unknown => f.PERMUTED_RADICAL_INVERSE(a.u(0), a.d(1), a.u(2)) }],
+  [39, { kind: "f", run: (a): unknown => f.PERMUTED_HALTON_POINT(a.u(0), a.u(1), a.d(2)) }],
+  [40, { kind: "f", run: (a): unknown => f.DIGITAL_SHIFT_SOBOL_POINT(a.u(0), a.u(1), a.d(2)) }],
+  [41, { kind: "u", run: (a): unknown => f.LMS_SOBOL_POINT_U64(a.u(0), a.u(1), a.d(2)) }],
+  [42, { kind: "f", run: (a): unknown => f.LMS_SOBOL_POINT(a.u(0), a.u(1), a.d(2)) }],
+  [43, { kind: "u", run: (a): unknown => f.INTERLACED_SOBOL_POINT_U64(a.u(0), a.d(1), a.d(2)) }],
+  [44, { kind: "f", run: (a): unknown => f.INTERLACED_SOBOL_POINT(a.u(0), a.d(1), a.d(2)) }],
 ]);
 
 function weighted(a: Slots, fn: (p: number[][], dim: number, w: number[][]) => number): number {
@@ -188,14 +209,47 @@ const wasm = process.env.RICEMATH_QMC_WASM;
 assert.ok(results !== undefined && results !== "", "RICEMATH_QMC_RESULTS is not set");
 assert.ok(wasm !== undefined && wasm !== "", "RICEMATH_QMC_WASM is not set");
 setEngine(await load(await readFile(wasm)));
+const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+const ids = [...source.matchAll(/@customfunction (\w+)/g)].map((m) => m[1]);
+function coverage(available: ReadonlyMap<number, Binding>, customIds = ids): void {
+  for (const member of Object.keys(engine().f64).filter((key) => key !== "call")) {
+    const id = engine().functionNames.findIndex(
+      (name) => name.replaceAll("_", "") === member.toLowerCase(),
+    );
+    const name = engine().functionNames[id]?.toUpperCase();
+    assert.ok(available.has(id), `missing replay binding: ${member}`);
+    assert.equal(
+      customIds.filter((entry) => entry === name).length,
+      1,
+      `missing or duplicate custom function: ${member}`,
+    );
+    assert.equal(typeof Reflect.get(f, name ?? ""), "function", `missing export: ${member}`);
+  }
+}
+await test("every wrapper member has exactly one custom function and replay binding", (): void => {
+  coverage(bindings);
+});
+await test("a missing binding fails and names the wrapper member", (): void => {
+  const missing = new Map(bindings);
+  missing.delete(8);
+  assert.throws(() => {
+    coverage(missing);
+  }, /missing replay binding: haltonPoint/);
+  assert.throws(() => {
+    coverage(
+      bindings,
+      ids.filter((entry) => entry !== "HALTON_POINT"),
+    );
+  }, /missing or duplicate custom function: haltonPoint/);
+});
 const lines = await readResults(results);
 const groups = new Map<number, ResultLine[]>();
-let unbound = 0;
+
 for (const line of lines) {
-  if (!bindings.has(line.id)) {
-    unbound += 1;
-    continue;
-  }
+  assert.ok(
+    bindings.has(line.id),
+    `missing replay binding: ${engine().functionNames[line.id] ?? String(line.id)}`,
+  );
   const group = groups.get(line.id) ?? [];
   group.push(line);
   groups.set(line.id, group);
@@ -211,9 +265,8 @@ for (const [id, binding] of bindings) {
     }
   });
 }
-console.log(
-  `excel replay: ${String(replayed)} lines with equal bits, ${String(unbound)} not bound yet`,
-);
+assert.equal(replayed, lines.length, "every R line is replayed");
+console.log(`excel replay: ${String(replayed)} lines with equal bits`);
 
 await test("each labelled fixture row exists and the row counts are known", async (): Promise<void> => {
   const counts = new Map<string, number>();
