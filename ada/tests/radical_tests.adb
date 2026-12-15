@@ -152,8 +152,14 @@ is
                   P : constant T64.Prime := T64.Nth_Prime (Natural (N));
                begin
                   Rows := Rows + 1;
-                  Assert (P.OK and then P.Value = Positive'Value (Col (Row, "o")),
-                          "nth_prime row");
+                  if Col (Row, "error") /= "-" then
+                     Errors := Errors + 1;
+                     Assert (not P.OK and then Code (P.Err) = Col (Row, "error"),
+                             "nth_prime error row");
+                  else
+                     Assert (P.OK and then P.Value = Positive'Value (Col (Row, "o")),
+                             "nth_prime row");
+                  end if;
                end;
             end if;
          end;
