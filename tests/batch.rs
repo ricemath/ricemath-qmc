@@ -146,10 +146,15 @@ fn same_bits<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
 fn batch_fixture_routes<T: Float>() {
     for (name, scalar, batch) in kernels::<T>() {
         let report = common::replay_discrepancy::<T, _>(name, |points, dim| {
-            let mut out = [Ok(T::ZERO)];
-            batch(&[points], &[dim], &mut out).unwrap();
-            same_bits(out[0], scalar(points, dim));
-            out[0]
+            let expected = scalar(points, dim);
+            for count in [0, 1, 63, 64, 65, 200] {
+                let mut out = vec![Ok(T::ZERO); count];
+                batch(&vec![points; count], &vec![dim; count], &mut out).unwrap();
+                for result in out {
+                    same_bits(result, expected);
+                }
+            }
+            expected
         });
         assert!(report.rows > 0 && report.x_rows > 0);
     }

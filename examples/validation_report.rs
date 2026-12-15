@@ -147,11 +147,7 @@ fn sobol_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
     Ok(out)
 }
 
-fn replay_all() -> Lines {
-    let mut l = Lines::default();
-    // batch
-    l.points("halton_points", halton_points_case, halton_points_case);
-    l.points("hammersley_point", hammersley_case, hammersley_case);
+fn replay_batches(l: &mut Lines) {
     // Batch outputs replay the scalar oracle rows under their own report names.
     macro_rules! batches {
         ($($scalar:ident => $batch:ident),* $(,)?) => { $(
@@ -174,6 +170,14 @@ fn replay_all() -> Lines {
         wrap_around_discrepancy_squared => wrap_around_discrepancy_squared_batch,
         mixture_discrepancy_squared => mixture_discrepancy_squared_batch,
     }
+}
+
+fn replay_all() -> Lines {
+    let mut l = Lines::default();
+    // batch
+    l.points("halton_points", halton_points_case, halton_points_case);
+    l.points("hammersley_point", hammersley_case, hammersley_case);
+    replay_batches(&mut l);
     // discrepancy
     l.discrepancy(
         "l2_star_discrepancy_squared",

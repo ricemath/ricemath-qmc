@@ -410,6 +410,18 @@ const D35_INDICES: [&str; 5] = [
 type DiscrepancyBatch<T> =
     fn(&[&[T]], &[usize], &mut [Result<T, Error>]) -> Result<(), batch::BatchError>;
 
+fn discrepancy_batch<T: Float>(name: &str) -> Option<DiscrepancyBatch<T>> {
+    match name {
+        "l2_star_discrepancy_squared" => Some(batch::l2_star_discrepancy_squared_batch::<T>),
+        "centered_discrepancy_squared" => Some(batch::centered_discrepancy_squared_batch::<T>),
+        "wrap_around_discrepancy_squared" => {
+            Some(batch::wrap_around_discrepancy_squared_batch::<T>)
+        }
+        "mixture_discrepancy_squared" => Some(batch::mixture_discrepancy_squared_batch::<T>),
+        _ => None,
+    }
+}
+
 fn fresh_replay<T: Float>() {
     let text = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -448,22 +460,7 @@ fn fresh_replay<T: Float>() {
                     routed.insert((column, r[0]));
                 }
             }
-            let batch = match r[0] {
-                "l2_star_discrepancy_squared" => {
-                    Some(batch::l2_star_discrepancy_squared_batch::<T> as DiscrepancyBatch<T>)
-                }
-                "centered_discrepancy_squared" => {
-                    Some(batch::centered_discrepancy_squared_batch::<T> as DiscrepancyBatch<T>)
-                }
-                "wrap_around_discrepancy_squared" => {
-                    Some(batch::wrap_around_discrepancy_squared_batch::<T> as DiscrepancyBatch<T>)
-                }
-                "mixture_discrepancy_squared" => {
-                    Some(batch::mixture_discrepancy_squared_batch::<T> as DiscrepancyBatch<T>)
-                }
-                _ => None,
-            };
-            if let Some(batch) = batch {
+            if let Some(batch) = discrepancy_batch::<T>(r[0]) {
                 let mut call = FreshCall::<T>::new(&r, line);
                 let mut out = [Ok(T::ZERO)];
                 batch(&[&call.p], &[call.dim], &mut out).unwrap();
