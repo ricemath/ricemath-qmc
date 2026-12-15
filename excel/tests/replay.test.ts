@@ -229,15 +229,31 @@ function coverage(available: ReadonlyMap<number, Binding>, customIds = ids): voi
 await test("every wrapper member has exactly one custom function and replay binding", (): void => {
   coverage(bindings);
 });
-await test("a missing binding fails and names the wrapper member", (): void => {
-  const missing = new Map(bindings);
-  missing.delete(8);
-  assert.throws(() => {
-    coverage(missing);
-  }, /missing replay binding: haltonPoint/);
-  assert.throws(() => {
-    coverage(bindings, []);
-  }, /missing or duplicate custom function: radicalInverse/);
+await test("a missing binding or custom function fails and names each wrapper member", (): void => {
+  for (const member of Object.keys(engine().f64).filter((key) => key !== "call")) {
+    const id = engine().functionNames.findIndex(
+      (name) => name.replaceAll("_", "") === member.toLowerCase(),
+    );
+    const name = engine().functionNames[id]?.toUpperCase();
+    const missing = new Map(bindings);
+    missing.delete(id);
+    const named =
+      (prefix: string) =>
+      (error: Error): boolean =>
+        error.message === `${prefix}: ${member}`;
+    assert.throws(() => {
+      coverage(missing);
+    }, named("missing replay binding"));
+    assert.throws(() => {
+      coverage(
+        bindings,
+        ids.filter((entry) => entry !== name),
+      );
+    }, named("missing or duplicate custom function"));
+    assert.throws(() => {
+      coverage(bindings, [...ids, name]);
+    }, named("missing or duplicate custom function"));
+  }
 });
 const lines = await readResults(results);
 const groups = new Map<number, ResultLine[]>();

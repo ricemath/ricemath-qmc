@@ -4,3 +4,4 @@ Run focused Node tests and the declared project gate; preserve fixture provenanc
 The launcher owns commits; this run changes working-tree files only.
 Merged implementation already contains all 19 bindings; expanded tests first for multidimensional outputs, large seeds, interlacing, empty batches, and invalid controls. Building wasm for focused validation.
 Focused run passed 21/22 tests; corrected an over-strict new leap test after confirming u128 products are valid within denominator bounds. Clarified leap and Sobol batch argument documentation; full gate is running.
+All 22 focused part 3 tests pass in under one second. Typed eslint passes. Replay guard now tests each of the 45 wrapper members for missing bindings, missing IDs, and duplicate IDs; native reference generation is in progress.
