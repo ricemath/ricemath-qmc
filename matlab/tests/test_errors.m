@@ -7,6 +7,8 @@ function test_errors()
     assert(strcmp(err.field, 'base'));
     assert(strcmp(err.message, ['invalid input base: ' err.reason]));
     assert(~isfield(err, 'found_value'));
+    assert(isequal(sort(fieldnames(err)), ...
+                   sort({'status'; 'kind_name'; 'field'; 'reason'; 'message'})));
     check_throw(@() ricemath.qmc.radical_inverse(uint64(5), 1), err);
     [result, err] = ricemath.qmc.shifted_lattice_point(uint64(1), uint64(8), ...
                                                        uint64([1 3]), 0.5);
@@ -29,6 +31,15 @@ function test_errors()
         assert(~isfield(err, 'expected') && ~isfield(err, 'expected_value'));
         check_throw(@() ricemath.qmc.centered_discrepancy_squared(points, 1), err);
     end
+    % Given a single-precision length error, when called, then its full detail survives.
+    [result, err] = ricemath.qmc.shifted_lattice_point(uint64(1), uint64(8), ...
+                                                       uint64([1 3]), single(0.5));
+    assert(isempty(result) && err.status == 1282);
+    assert(strcmp(err.field, 'shift') && isempty(err.reason));
+    assert(isa(err.expected, 'uint64') && isa(err.found, 'uint64'));
+    assert(err.expected == 2 && err.found == 1);
+    check_throw(@() ricemath.qmc.shifted_lattice_point(uint64(1), uint64(8), ...
+                                                       uint64([1 3]), single(0.5)), err);
     % Given a failed broadcast, when two outputs run, then no partial result escapes.
     [result, err] = ricemath.qmc.radical_inverse(uint64([1, 2]), [2, 1]);
     assert(isempty(result) && err.status == 513);

@@ -42,6 +42,10 @@ end
 
 function bad = replay_function(id, name, rows, statuses, indices)
     % Equal wire calls share one public-wrapper invocation; every row is compared.
+    if isempty(indices)
+        bad = false(0, 1);
+        return
+    end
     [inputs, first, group] = unique(rows{5}(indices));
     actual = cell(numel(inputs), 1);
     fields = cell(numel(inputs), 1);
@@ -51,11 +55,10 @@ function bad = replay_function(id, name, rows, statuses, indices)
         row = cellfun(@(c) c{line}, rows, 'UniformOutput', false);
         try
             [actual{k}, codes(k), fields{k}] = invoke(id, row, name);
-        catch caught
+        catch
             actual{k} = '';
             fields{k} = '';
             codes(k) = -1;
-            fprintf('line %d %s: %s\n', line, name, caught.message);
         end
     end
     bad = statuses(indices) ~= codes(group) | ...
