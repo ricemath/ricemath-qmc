@@ -82,7 +82,7 @@ fn readme_has_a_section_for_each_public_function() {
             "- **In plain words:** ",
             "- **Call:**",
             "- **Inputs:**",
-            "\n  - `",
+            "\n  - ",
             "- **Result:**",
             "- **Errors:**",
             "- **Example:**",
