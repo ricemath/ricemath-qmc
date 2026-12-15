@@ -40,3 +40,5 @@ The repository-only branch now keeps the workflow assertions out of the CPAN arc
 I am restarting the declared gate so the standalone tarball path and remaining platform checks verify the final state.
 - 2026-12-15T00:46:44Z launcher: no commit for 60 s; 1819 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T00:47:44Z launcher: no commit for 60 s; 1880 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+Final full-gate run has passed Rust, no_std, documentation, and C checks again.
+The Go race-test section is running; the later Perl archive path was separately fixed and its focused package tests pass.
