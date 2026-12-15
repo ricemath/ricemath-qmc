@@ -14,6 +14,7 @@ All results are dimensionless.
 - `f32` and `f64`.
 - Point coordinates have the same bits on every platform.
 - MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
+- [Excel XLL](docs/excel-xll.md)
 
 ## Install
 
