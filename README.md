@@ -15,6 +15,7 @@ All results are dimensionless.
 - Point coordinates have the same bits on every platform.
 - MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
 - [Excel XLL](docs/excel-xll.md)
+- [Excel add-in](https://github.com/ricemath/ricemath-qmc/blob/main/docs/excel.md)
 
 ## Install
 
