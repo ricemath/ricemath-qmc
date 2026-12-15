@@ -21,3 +21,4 @@ Gate verification continues with two cargo jobs; waiting for completion before h
 Gate verification continues with two cargo jobs; waiting for completion before handoff.
 Gate verification continues with two cargo jobs; waiting for completion before handoff.
 Gate verification continues with two cargo jobs; waiting for completion before handoff.
+The gate continues after SIMD verification; no new code change is needed so far.
