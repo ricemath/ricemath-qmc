@@ -57,7 +57,7 @@ function metaType(name, type) {
 /** The custom functions of one source text, in source order. */
 function parseSource(text) {
   const found = [];
-  const re = /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
+  const re = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+?)\s*\{/g;
   for (const m of text.matchAll(re)) {
     if (!m[1].includes("@customfunction")) continue;
     const lines = m[1].split("\n").map((l) => l.replace(/^\s*\*? ?/, "").trimEnd());

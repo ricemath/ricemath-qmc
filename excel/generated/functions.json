@@ -3,7 +3,7 @@
     {
       "id": "WEIGHTED_L2_STAR_DISCREPANCY_SQUARED",
       "name": "WEIGHTED_L2_STAR_DISCREPANCY_SQUARED",
-      "description": "A range, row by row, as one list of numbers. */ function flat(range: number[][]): number[] { return range.flat(); } /** Weighted L2 star discrepancy, squared.",
+      "description": "Weighted L2 star discrepancy, squared.",
       "parameters": [
         {
           "name": "points",
@@ -111,7 +111,7 @@
     {
       "id": "L2_STAR_DISCREPANCY_SQUARED",
       "name": "L2_STAR_DISCREPANCY_SQUARED",
-      "description": "An unsigned 64-bit input: a whole number up to 2^53, or digit text for larger values. */ export type U64In = number | string; const MAX_U64 = 18446744073709551615n; /** Check an unsigned 64-bit input; throw `#NUM!` naming the input. */ function u64(input: string, value: U64In): bigint { if (typeof value === \"string\" && /^\\d{1,20}$/.test(value) && BigInt(value) <= MAX_U64) { return BigInt(value); } if (typeof value === \"number\") { return BigInt(checkInteger(input, value, 0, Number.MAX_SAFE_INTEGER)); } throw numError(input); } /** A range of unsigned 64-bit inputs, row by row. */ function u64s(input: string, range: U64In[][]): bigint[] { return range.flat().map((x) => u64(input, x)); } /** An unsigned 64-bit result: a number up to 2^53, else digit text. */ function out64(x: bigint): number | string { return x <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(x) : x.toString(); } /** A list as a column. */ function column<T>(list: readonly T[]): T[][] { return list.map((x) => [x]); } /** Squared L2 star discrepancy.",
+      "description": "Squared L2 star discrepancy.",
       "parameters": [
         {
           "name": "points",
@@ -657,7 +657,7 @@
     {
       "id": "UNIT_FROM_U64",
       "name": "UNIT_FROM_U64",
-      "description": "Float point results as an Excel column. */ function point(fn: () => readonly number[]): number[][] { return column(call(fn)); } /** Fixed-point results as an Excel column, preserving all integer bits. */ function fixedPoint(fn: () => readonly bigint[]): IntegerColumn { return column(call(fn).map(out64)); } /** Check a whole number and its range before passing it to wasm. */ function int(name: string, value: number, max = 1000, min = 1): number { return checkInteger(name, value, min, max); } /** Convert a fixed-point numerator to a unit coordinate.",
+      "description": "Convert a fixed-point numerator to a unit coordinate.",
       "parameters": [
         {
           "name": "x",
