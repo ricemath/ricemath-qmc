@@ -13,7 +13,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library and test the source distribution
-        shell: bash
         run: |
           cargo build --locked --release -p ricemath-qmc-capi
           cpanm --notest FFI::Platypus Test2::V0
@@ -22,7 +21,6 @@ jobs:
           make distcheck
           make dist
       - name: Test the unpacked CPAN archive against the C library
-        shell: bash
         env:
           C_LIBRARY: ${{ github.workspace }}/target/release/libricemath_qmc_capi.so
         run: |
@@ -51,7 +49,6 @@ jobs:
           path: dist
       - name: Verify that the tag matches the distribution version
         id: version
-        shell: bash
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -74,7 +71,6 @@ jobs:
           echo "version=$actual" >> "$GITHUB_OUTPUT"
       - name: Check MetaCPAN for an existing release
         id: metacpan
-        shell: bash
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -104,7 +100,6 @@ jobs:
         run: cpanm --notest CPAN::Uploader
       - name: Upload the distribution to CPAN
         if: steps.metacpan.outputs.exists != 'true'
-        shell: bash
         env:
           PAUSE_USER: ${{ secrets.PAUSE_USER }}
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
