@@ -24,3 +24,4 @@ C documentation examples passed. WebAssembly release build and type checks passe
 WebAssembly fixture replay and JavaScript documentation tests passed. Gate advanced to Python ctypes replay; full validation remains green so far.
 Python ctypes replay passed and the wheel built successfully. Gate is validating the installed wheel before proceeding to the remaining bindings.
 Installed-wheel replay and its tests passed. Gate continues with the separate pyo3 extension checks; no additional source edits are needed.
+Separate pyo3 checks passed (13 tests passed, one skipped); WebAssembly example passed. Gate is checking Perl syntax, documentation and lint, all passing so far.
