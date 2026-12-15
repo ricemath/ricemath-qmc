@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#d5ad1a54#;
+   u00001 : constant Version_32 := 16#355acf93#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -562,10 +562,10 @@ package ada_main is
    pragma Export (C, u00260, "ricemath_qmc__hashB");
    u00261 : constant Version_32 := 16#c989da3d#;
    pragma Export (C, u00261, "ricemath_qmc__hashS");
-   u00262 : constant Version_32 := 16#6bfac1ba#;
-   pragma Export (C, u00262, "radical_testsB");
-   u00263 : constant Version_32 := 16#28234872#;
-   pragma Export (C, u00263, "radical_testsS");
+   u00262 : constant Version_32 := 16#53ae622a#;
+   pragma Export (C, u00262, "permuted_testsB");
+   u00263 : constant Version_32 := 16#039db28e#;
+   pragma Export (C, u00263, "permuted_testsS");
    u00264 : constant Version_32 := 16#72df8fa1#;
    pragma Export (C, u00264, "ricemath_qmc__generic_haltonB");
    u00265 : constant Version_32 := 16#8bfb39d2#;
@@ -574,10 +574,18 @@ package ada_main is
    pragma Export (C, u00266, "ricemath_qmc__generic_radicalB");
    u00267 : constant Version_32 := 16#7792b59c#;
    pragma Export (C, u00267, "ricemath_qmc__generic_radicalS");
-   u00268 : constant Version_32 := 16#8f280a80#;
-   pragma Export (C, u00268, "ricemath_qmc__generic_owenB");
-   u00269 : constant Version_32 := 16#64dc976e#;
-   pragma Export (C, u00269, "ricemath_qmc__generic_owenS");
+   u00268 : constant Version_32 := 16#81da73c7#;
+   pragma Export (C, u00268, "ricemath_qmc__generic_permutedB");
+   u00269 : constant Version_32 := 16#12843803#;
+   pragma Export (C, u00269, "ricemath_qmc__generic_permutedS");
+   u00270 : constant Version_32 := 16#6bfac1ba#;
+   pragma Export (C, u00270, "radical_testsB");
+   u00271 : constant Version_32 := 16#28234872#;
+   pragma Export (C, u00271, "radical_testsS");
+   u00272 : constant Version_32 := 16#8f280a80#;
+   pragma Export (C, u00272, "ricemath_qmc__generic_owenB");
+   u00273 : constant Version_32 := 16#64dc976e#;
+   pragma Export (C, u00273, "ricemath_qmc__generic_owenS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -848,6 +856,10 @@ package ada_main is
    --  ricemath_qmc.generic_owen%b
    --  radical_tests%s
    --  radical_tests%b
+   --  ricemath_qmc.generic_permuted%s
+   --  ricemath_qmc.generic_permuted%b
+   --  permuted_tests%s
+   --  permuted_tests%b
    --  test_main%b
    --  END ELABORATION ORDER
 
