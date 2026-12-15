@@ -17,9 +17,10 @@ static void docs_lines(HMODULE dll, char lines[4][96]) {
     if (fn.address != NULL) { docs_format(fn.one(5), text, sizeof(text)); (void)snprintf(lines[0], 96, "QMC.VAN_DER_CORPUT(5) = %s", text); }
     fn.address = GetProcAddress(dll, "xll_halton_point");
     if (fn.address != NULL) { docs_format(fn.two(3, 1), text, sizeof(text)); (void)snprintf(lines[1], 96, "QMC.HALTON_POINT(3, 1) = %s", text); }
+    fn.address = GetProcAddress(dll, "xll_owen_van_der_corput");
+    if (fn.address != NULL) { docs_format(fn.two(5, 7), text, sizeof(text)); (void)snprintf(lines[2], 96, "QMC.OWEN_VAN_DER_CORPUT(5, 7) = %s", text); }
     fn.address = GetProcAddress(dll, "xll_nth_prime");
     if (fn.address != NULL) {
-        docs_format(fn.one(10), text, sizeof(text)); (void)snprintf(lines[2], 96, "QMC.NTH_PRIME(10) = %s", text);
         docs_format(fn.one(-1), text, sizeof(text)); (void)snprintf(lines[3], 96, "QMC.NTH_PRIME(-1) = %s", text);
     }
 }
@@ -32,7 +33,7 @@ static void docs_check(HMODULE dll) {
     if (file == NULL) { return; }
     static char body[65536];
     size_t length = fread(body, 1, sizeof(body) - 1, file); body[length] = '\0'; (void)fclose(file);
-#define UDF(name, id, shape, help) check(strstr(body, "QMC." #id) != NULL, "document names QMC." #id);
+#define UDF(name, id, shape, help) check(strstr(body, "| `QMC." #id "` |") != NULL, "document names QMC." #id);
 #include "udf_list.h"
 #undef UDF
     const char *at = strstr(body, docs_marker);
@@ -50,4 +51,5 @@ static void docs_check(HMODULE dll) {
         }
         at = end == NULL ? at + n : end + 1;
     }
+    check(strncmp(at, "```\n", 4) == 0, "document example ends after four lines");
 }
