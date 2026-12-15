@@ -12,6 +12,7 @@ with Ricemath_Qmc.Generic_Float_Helpers;
 with Fixtures;
 with Discrepancy_Tests;
 with Periodic_Tests;
+with Lattice_Tests;
 with Interfaces;
 with Ada.Exceptions;
 
@@ -308,6 +309,12 @@ is
          "Periodic discrepancy errors and known values");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Periodic_Tests.Test_Hash'Access, "Hash fixtures and Rust tests");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Lattice_Tests.Test_Replay'Access,
+         "Lattice fixtures replay in f64 and f32");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Lattice_Tests.Test_Rules'Access,
+         "Lattice errors and Rust tests");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Replay'Unrestricted_Access, "Replay accepts and rejects O/X/P results");
       AUnit.Test_Cases.Registration.Register_Routine
