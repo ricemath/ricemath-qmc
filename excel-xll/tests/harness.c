@@ -92,7 +92,7 @@ static void exercise(HMODULE dll) {
 #undef UDF
 }
 int main(int argc, char **argv) {
-    check(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149, "Excel function numbers");
+    _Static_assert(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149, "Excel function numbers");
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
