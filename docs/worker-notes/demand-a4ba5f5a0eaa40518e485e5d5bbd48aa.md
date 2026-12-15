@@ -28,3 +28,4 @@ no_std integration tests and 53 doctests pass; batch tests took 6.39 seconds. Do
 Go static analysis completed with zero issues. The gate is running Go race tests and one benchmark iteration; all Rust, no_std, documentation and C checks completed successfully.
 Added the Rust-only batch note to the separate MATLAB guide too; that guide does not use the common user-page marker. There is no docs/excel.md in this checkout, so no new Excel document was created. Go race tests remain in progress.
 Go race tests passed (core module 133.63 seconds, existing tests); cgo tests and benchmark checks passed too. Go cross builds and the remaining bindings are next. New Rust batch tests remain below one minute in both feature modes.
+All Go cross builds passed, including big-endian s390x. The copied Go module tests also pass. The gate is checking binding examples and runtime replays next; no implementation or inventory changes are pending.
