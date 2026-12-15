@@ -34,3 +34,5 @@ Excel Node suite is still running without new output this minute; completed chec
 All 74 Excel Node tests passed with exact-bit replay. Gate advanced to XLL cross build and lint; Windows static-library build passed.
 XLL cross build and lint completed; gate is running the UDF harness under Wine. No gate failure has been reported.
 Wine UDF harness is still running without new output; all prior checks passed. Continue waiting for the final gate status.
+Full gate stopped at Wine because /run/user/1000 is read-only; every preceding check passed, including full MATLAB replay. Checking the harness command to retry with a writable runtime directory, without changing repository code.
+The gate already supplies writable XDG_RUNTIME_DIR and TMPDIR for Wine, so the /run/user/1000 failure is an environment restriction beyond this documentation task. Final: merge resolved; page checker, focused Octave documentation test and full MATLAB replay pass; full gate passed all prior stages but could not reach GATE GREEN due to Wine. Files are ready for launcher commit.
