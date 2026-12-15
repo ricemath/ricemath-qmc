@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#c353fc61#;
+   u00001 : constant Version_32 := 16#e212033f#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -542,66 +542,100 @@ package ada_main is
    pragma Export (C, u00250, "ricemath_qmc__generic_float_helpersB");
    u00251 : constant Version_32 := 16#f8702086#;
    pragma Export (C, u00251, "ricemath_qmc__generic_float_helpersS");
-   u00252 : constant Version_32 := 16#34f64b2d#;
-   pragma Export (C, u00252, "lattice_testsB");
-   u00253 : constant Version_32 := 16#e334a4c6#;
-   pragma Export (C, u00253, "lattice_testsS");
-   u00254 : constant Version_32 := 16#170668c1#;
-   pragma Export (C, u00254, "ricemath_qmc__generic_latticeB");
-   u00255 : constant Version_32 := 16#59be8ee8#;
-   pragma Export (C, u00255, "ricemath_qmc__generic_latticeS");
-   u00256 : constant Version_32 := 16#ea28e9c4#;
-   pragma Export (C, u00256, "owen_sobol_testsB");
-   u00257 : constant Version_32 := 16#98a1c0a8#;
-   pragma Export (C, u00257, "owen_sobol_testsS");
-   u00258 : constant Version_32 := 16#8f280a80#;
-   pragma Export (C, u00258, "ricemath_qmc__generic_owenB");
-   u00259 : constant Version_32 := 16#64dc976e#;
-   pragma Export (C, u00259, "ricemath_qmc__generic_owenS");
-   u00260 : constant Version_32 := 16#9c3b1cc6#;
-   pragma Export (C, u00260, "ricemath_qmc__generic_radicalB");
-   u00261 : constant Version_32 := 16#7792b59c#;
-   pragma Export (C, u00261, "ricemath_qmc__generic_radicalS");
-   u00262 : constant Version_32 := 16#cbc00b2e#;
-   pragma Export (C, u00262, "ricemath_qmc__hashB");
-   u00263 : constant Version_32 := 16#c989da3d#;
-   pragma Export (C, u00263, "ricemath_qmc__hashS");
-   u00264 : constant Version_32 := 16#00c37168#;
-   pragma Export (C, u00264, "ricemath_qmc__generic_owen_sobolB");
-   u00265 : constant Version_32 := 16#c21db303#;
-   pragma Export (C, u00265, "ricemath_qmc__generic_owen_sobolS");
-   u00266 : constant Version_32 := 16#f234595f#;
-   pragma Export (C, u00266, "periodic_testsB");
-   u00267 : constant Version_32 := 16#a71f1ee9#;
-   pragma Export (C, u00267, "periodic_testsS");
-   u00268 : constant Version_32 := 16#8ef212c9#;
-   pragma Export (C, u00268, "ricemath_qmc__generic_discrepancy_periodicB");
-   u00269 : constant Version_32 := 16#2a15fc16#;
-   pragma Export (C, u00269, "ricemath_qmc__generic_discrepancy_periodicS");
-   u00270 : constant Version_32 := 16#53ae622a#;
-   pragma Export (C, u00270, "permuted_testsB");
-   u00271 : constant Version_32 := 16#039db28e#;
-   pragma Export (C, u00271, "permuted_testsS");
-   u00272 : constant Version_32 := 16#72df8fa1#;
-   pragma Export (C, u00272, "ricemath_qmc__generic_haltonB");
-   u00273 : constant Version_32 := 16#8bfb39d2#;
-   pragma Export (C, u00273, "ricemath_qmc__generic_haltonS");
-   u00274 : constant Version_32 := 16#81da73c7#;
-   pragma Export (C, u00274, "ricemath_qmc__generic_permutedB");
-   u00275 : constant Version_32 := 16#12843803#;
-   pragma Export (C, u00275, "ricemath_qmc__generic_permutedS");
-   u00276 : constant Version_32 := 16#6bfac1ba#;
-   pragma Export (C, u00276, "radical_testsB");
-   u00277 : constant Version_32 := 16#28234872#;
-   pragma Export (C, u00277, "radical_testsS");
-   u00278 : constant Version_32 := 16#42f8656a#;
-   pragma Export (C, u00278, "sobol_testsB");
-   u00279 : constant Version_32 := 16#949b14c8#;
-   pragma Export (C, u00279, "sobol_testsS");
-   u00280 : constant Version_32 := 16#6eb7cd70#;
-   pragma Export (C, u00280, "ricemath_qmc__generic_sobolB");
-   u00281 : constant Version_32 := 16#817038b6#;
-   pragma Export (C, u00281, "ricemath_qmc__generic_sobolS");
+   u00252 : constant Version_32 := 16#b12b9b29#;
+   pragma Export (C, u00252, "doc_testsB");
+   u00253 : constant Version_32 := 16#65a1a302#;
+   pragma Export (C, u00253, "doc_testsS");
+   u00254 : constant Version_32 := 16#ddbadb44#;
+   pragma Export (C, u00254, "ada__directoriesB");
+   u00255 : constant Version_32 := 16#1001335a#;
+   pragma Export (C, u00255, "ada__directoriesS");
+   u00256 : constant Version_32 := 16#8baa45c6#;
+   pragma Export (C, u00256, "ada__directories__hierarchical_file_namesB");
+   u00257 : constant Version_32 := 16#34d5eeb2#;
+   pragma Export (C, u00257, "ada__directories__hierarchical_file_namesS");
+   u00258 : constant Version_32 := 16#ab4ad33a#;
+   pragma Export (C, u00258, "ada__directories__validityB");
+   u00259 : constant Version_32 := 16#0877bcae#;
+   pragma Export (C, u00259, "ada__directories__validityS");
+   u00260 : constant Version_32 := 16#59d6e099#;
+   pragma Export (C, u00260, "system__file_attributesS");
+   u00261 : constant Version_32 := 16#8f8e85c2#;
+   pragma Export (C, u00261, "system__regexpB");
+   u00262 : constant Version_32 := 16#371accc3#;
+   pragma Export (C, u00262, "system__regexpS");
+   u00263 : constant Version_32 := 16#90492120#;
+   pragma Export (C, u00263, "doc_exampleB");
+   u00264 : constant Version_32 := 16#faef044d#;
+   pragma Export (C, u00264, "doc_exampleS");
+   u00265 : constant Version_32 := 16#72df8fa1#;
+   pragma Export (C, u00265, "ricemath_qmc__generic_haltonB");
+   u00266 : constant Version_32 := 16#8bfb39d2#;
+   pragma Export (C, u00266, "ricemath_qmc__generic_haltonS");
+   u00267 : constant Version_32 := 16#9c3b1cc6#;
+   pragma Export (C, u00267, "ricemath_qmc__generic_radicalB");
+   u00268 : constant Version_32 := 16#7792b59c#;
+   pragma Export (C, u00268, "ricemath_qmc__generic_radicalS");
+   u00269 : constant Version_32 := 16#170668c1#;
+   pragma Export (C, u00269, "ricemath_qmc__generic_latticeB");
+   u00270 : constant Version_32 := 16#59be8ee8#;
+   pragma Export (C, u00270, "ricemath_qmc__generic_latticeS");
+   u00271 : constant Version_32 := 16#c66ce239#;
+   pragma Export (C, u00271, "system__img_lfltS");
+   u00272 : constant Version_32 := 16#8438771b#;
+   pragma Export (C, u00272, "system__img_lluS");
+   u00273 : constant Version_32 := 16#1efd3382#;
+   pragma Export (C, u00273, "system__img_utilB");
+   u00274 : constant Version_32 := 16#6331cfb6#;
+   pragma Export (C, u00274, "system__img_utilS");
+   u00275 : constant Version_32 := 16#34f64b2d#;
+   pragma Export (C, u00275, "lattice_testsB");
+   u00276 : constant Version_32 := 16#e334a4c6#;
+   pragma Export (C, u00276, "lattice_testsS");
+   u00277 : constant Version_32 := 16#ea28e9c4#;
+   pragma Export (C, u00277, "owen_sobol_testsB");
+   u00278 : constant Version_32 := 16#98a1c0a8#;
+   pragma Export (C, u00278, "owen_sobol_testsS");
+   u00279 : constant Version_32 := 16#8f280a80#;
+   pragma Export (C, u00279, "ricemath_qmc__generic_owenB");
+   u00280 : constant Version_32 := 16#64dc976e#;
+   pragma Export (C, u00280, "ricemath_qmc__generic_owenS");
+   u00281 : constant Version_32 := 16#cbc00b2e#;
+   pragma Export (C, u00281, "ricemath_qmc__hashB");
+   u00282 : constant Version_32 := 16#c989da3d#;
+   pragma Export (C, u00282, "ricemath_qmc__hashS");
+   u00283 : constant Version_32 := 16#00c37168#;
+   pragma Export (C, u00283, "ricemath_qmc__generic_owen_sobolB");
+   u00284 : constant Version_32 := 16#c21db303#;
+   pragma Export (C, u00284, "ricemath_qmc__generic_owen_sobolS");
+   u00285 : constant Version_32 := 16#f234595f#;
+   pragma Export (C, u00285, "periodic_testsB");
+   u00286 : constant Version_32 := 16#a71f1ee9#;
+   pragma Export (C, u00286, "periodic_testsS");
+   u00287 : constant Version_32 := 16#8ef212c9#;
+   pragma Export (C, u00287, "ricemath_qmc__generic_discrepancy_periodicB");
+   u00288 : constant Version_32 := 16#2a15fc16#;
+   pragma Export (C, u00288, "ricemath_qmc__generic_discrepancy_periodicS");
+   u00289 : constant Version_32 := 16#53ae622a#;
+   pragma Export (C, u00289, "permuted_testsB");
+   u00290 : constant Version_32 := 16#039db28e#;
+   pragma Export (C, u00290, "permuted_testsS");
+   u00291 : constant Version_32 := 16#81da73c7#;
+   pragma Export (C, u00291, "ricemath_qmc__generic_permutedB");
+   u00292 : constant Version_32 := 16#12843803#;
+   pragma Export (C, u00292, "ricemath_qmc__generic_permutedS");
+   u00293 : constant Version_32 := 16#6bfac1ba#;
+   pragma Export (C, u00293, "radical_testsB");
+   u00294 : constant Version_32 := 16#28234872#;
+   pragma Export (C, u00294, "radical_testsS");
+   u00295 : constant Version_32 := 16#42f8656a#;
+   pragma Export (C, u00295, "sobol_testsB");
+   u00296 : constant Version_32 := 16#949b14c8#;
+   pragma Export (C, u00296, "sobol_testsS");
+   u00297 : constant Version_32 := 16#6eb7cd70#;
+   pragma Export (C, u00297, "ricemath_qmc__generic_sobolB");
+   u00298 : constant Version_32 := 16#817038b6#;
+   pragma Export (C, u00298, "ricemath_qmc__generic_sobolS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -804,12 +838,25 @@ package ada_main is
    --  system.assertions%s
    --  system.assertions%b
    --  system.exp_int%s
+   --  system.file_attributes%s
    --  system.img_lli%s
    --  system.img_llli%s
    --  ada.integer_text_io%s
    --  ada.integer_text_io%b
+   --  system.img_llu%s
+   --  system.img_util%s
+   --  system.img_util%b
+   --  system.img_lflt%s
    --  system.pool_global%s
    --  system.pool_global%b
+   --  system.regexp%s
+   --  system.regexp%b
+   --  ada.directories%s
+   --  ada.directories.hierarchical_file_names%s
+   --  ada.directories.validity%s
+   --  ada.directories.validity%b
+   --  ada.directories%b
+   --  ada.directories.hierarchical_file_names%b
    --  system.strings.stream_ops%s
    --  system.strings.stream_ops%b
    --  ada_containers%s
@@ -864,6 +911,10 @@ package ada_main is
    --  ricemath_qmc.generic_radical%b
    --  ricemath_qmc.generic_halton%s
    --  ricemath_qmc.generic_halton%b
+   --  doc_example%s
+   --  doc_example%b
+   --  doc_tests%s
+   --  doc_tests%b
    --  ricemath_qmc.hash%s
    --  ricemath_qmc.hash%b
    --  periodic_tests%s

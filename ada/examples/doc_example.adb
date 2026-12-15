@@ -1,5 +1,4 @@
 with Ada.Characters.Latin_1;
-with Interfaces;
 with Ricemath_Qmc;
 with Ricemath_Qmc.Generic_Halton;
 with Ricemath_Qmc.Generic_Lattice;
@@ -9,7 +8,7 @@ package body Doc_Example is
    package Lattice is new Ricemath_Qmc.Generic_Lattice (Long_Float);
 
    function Run return String is
-      NL : constant String := (1 => Ada.Characters.Latin_1.LF);
+      NL : constant String := [Ada.Characters.Latin_1.LF];
       Text : String (1 .. 4096);
       Last : Natural := 0;
 

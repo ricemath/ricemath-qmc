@@ -1,0 +1,194 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_LONG_LONG_INTEGERS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+
+U doc_example%b		doc_example.adb		90492120 OO PK
+W ada%s			ada.ads			ada.ali
+W ada.characters%s	a-charac.ads		a-charac.ali
+W ada.characters.latin_1%s  a-chlat1.ads	a-chlat1.ali
+Z interfaces%s		interfac.ads		interfac.ali
+W ricemath_qmc%s	ricemath_qmc.adb	ricemath_qmc.ali
+Z ricemath_qmc.generic_float_helpers%s  ricemath_qmc-generic_float_helpers.adb  ricemath_qmc-generic_float_helpers.ali  ED
+W ricemath_qmc.generic_halton%s  ricemath_qmc-generic_halton.adb  ricemath_qmc-generic_halton.ali  ED
+W ricemath_qmc.generic_lattice%s  ricemath_qmc-generic_lattice.adb  ricemath_qmc-generic_lattice.ali  ED
+Z ricemath_qmc.generic_radical%s  ricemath_qmc-generic_radical.adb  ricemath_qmc-generic_radical.ali  ED
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.img_lflt%s	s-imglfl.ads		s-imglfl.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U doc_example%s		doc_example.ads		faef044d EE NE OO PK
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D doc_example.ads	20261215183834 faef044d doc_example%s
+D doc_example.adb	20261215184035 1db67971 doc_example%b
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_qmc.ads	20261215183802 4582c550 ricemath_qmc%s
+D ricemath_qmc-generic_float_helpers.ads  20261215183802 2ce31c17 ricemath_qmc.generic_float_helpers%s
+D ricemath_qmc-generic_float_helpers.adb  20261215183802 c23806c4 ricemath_qmc.generic_float_helpers%b
+D ricemath_qmc-generic_halton.ads  20261215183802 5f680543 ricemath_qmc.generic_halton%s
+D ricemath_qmc-generic_halton.adb  20261215183802 8eb603ef ricemath_qmc.generic_halton%b
+D ricemath_qmc-generic_lattice.ads  20261215183802 8d2db279 ricemath_qmc.generic_lattice%s
+D ricemath_qmc-generic_lattice.adb  20261215183802 b6c8c6af ricemath_qmc.generic_lattice%b
+D ricemath_qmc-generic_radical.ads  20261215183802 a301890d ricemath_qmc.generic_radical%s
+D ricemath_qmc-generic_radical.adb  20261215183802 13d989dc ricemath_qmc.generic_radical%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-imager.ads		20250523110204 45c7157d system.image_r%s
+D s-imageu.ads		20250523110204 b0b50650 system.image_u%s
+D s-imglfl.ads		20250523110204 941be202 system.img_lflt%s
+D s-imgllu.ads		20250523110204 55ba53d8 system.img_llu%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-powlfl.ads		20250523110204 ac0852c8 system.powten_lflt%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
+G a e
+G c b b b [b doc_example 6 1 none]
+G c Z s b [run doc_example 4 13 none]
+G c Z b b [nth_prime doc_example__halton 44 13 7_4]
+G c Z b b [halton_point doc_example__halton 49 13 7_4]
+G c Z b b [real_arrayIP doc_example__halton 13 9 7_4]
+G c Z b b [primeIP doc_example__halton 15 9 7_4]
+G c Z b b [pointIP doc_example__halton 29 9 7_4]
+G c Z b b [truncate_ratio doc_example__halton__r 44 13 6_4_7_4]
+G c Z b b [reverse_bits doc_example__halton__r 48 13 6_4_7_4]
+G c Z b b [digits_reversed doc_example__halton__r 51 13 6_4_7_4]
+G c Z b b [radical_inverse_exact doc_example__halton__r 55 13 6_4_7_4]
+G c Z b b [radical_inverse doc_example__halton__r 60 13 6_4_7_4]
+G c Z b b [van_der_corput doc_example__halton__r 64 13 6_4_7_4]
+G c Z b b [unit_from_u64 doc_example__halton__r 68 13 6_4_7_4]
+G c Z b b [fractionIP doc_example__halton__r 16 9 6_4_7_4]
+G c Z b b [scalarIP doc_example__halton__r 30 9 6_4_7_4]
+G c Z b b [epsilon doc_example__halton__r__h 18 13 9_4_6_4_7_4]
+G c Z b b [from_f64 doc_example__halton__r__h 21 13 9_4_6_4_7_4]
+G c Z b b [from_u64 doc_example__halton__r__h 23 13 9_4_6_4_7_4]
+G c Z b b [to_f64 doc_example__halton__r__h 25 13 9_4_6_4_7_4]
+G c Z b b [absolute doc_example__halton__r__h 27 13 9_4_6_4_7_4]
+G c Z b b [is_nan doc_example__halton__r__h 29 13 9_4_6_4_7_4]
+G c Z b b [is_finite doc_example__halton__r__h 31 13 9_4_6_4_7_4]
+G c Z b b [times_pow2_neg doc_example__halton__r__h 33 13 9_4_6_4_7_4]
+G c Z b b [Tprime_arrayBIP doc_example__halton 8 4 7_4]
+G c Z b b [make_primes doc_example__halton 10 13 7_4]
+G c Z b b [lattice_point doc_example__lattice 51 13 8_4]
+G c Z b b [korobov_generator doc_example__lattice 57 13 8_4]
+G c Z b b [shifted_lattice_point doc_example__lattice 62 13 8_4]
+G c Z b b [u64_arrayIP doc_example__lattice 18 9 8_4]
+G c Z b b [real_arrayIP doc_example__lattice 19 9 8_4]
+G c Z b b [pointIP doc_example__lattice 21 9 8_4]
+G c Z b b [integersIP doc_example__lattice 36 9 8_4]
+G c Z b b [epsilon doc_example__lattice__h 18 13 8_4_8_4]
+G c Z b b [from_f64 doc_example__lattice__h 21 13 8_4_8_4]
+G c Z b b [from_u64 doc_example__lattice__h 23 13 8_4_8_4]
+G c Z b b [to_f64 doc_example__lattice__h 25 13 8_4_8_4]
+G c Z b b [absolute doc_example__lattice__h 27 13 8_4_8_4]
+G c Z b b [is_nan doc_example__lattice__h 29 13 8_4_8_4]
+G c Z b b [is_finite doc_example__lattice__h 31 13 8_4_8_4]
+G c Z b b [times_pow2_neg doc_example__lattice__h 33 13 8_4_8_4]
+G c Z b b [fail doc_example__lattice 12 13 8_4]
+G c Z b b [mismatch doc_example__lattice 20 13 8_4]
+G c Z b b [check doc_example__lattice 28 13 8_4]
+G c Z b b [truncate_ratio doc_example__lattice 47 13 8_4]
+G c Z b b [residue doc_example__lattice 74 13 8_4]
+G c Z b b [shifted_numerator doc_example__lattice 126 13 8_4]
+G r i none [b doc_example 6 1 none] [generic_float_helpers ricemath_qmc 5 22 none]
+G r i none [b doc_example 6 1 none] [generic_radical ricemath_qmc 5 22 none]
+G r i none [b doc_example 6 1 none] [generic_halton ricemath_qmc 5 22 none]
+G r i none [b doc_example 6 1 none] [generic_lattice ricemath_qmc 5 22 none]
+G r c none [run doc_example 4 13 none] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [run doc_example 4 13 none] [length_mismatch_error ricemath_qmc 39 13 none]
+G r c none [run doc_example 4 13 none] [message ricemath_qmc 53 13 none]
+G r c none [nth_prime doc_example__halton 44 13 7_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [halton_point doc_example__halton 49 13 7_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r s error [primeIP doc_example__halton 15 9 7_4] [errorIP ricemath_qmc 15 9 none]
+G r s error [pointIP doc_example__halton 29 9 7_4] [errorIP ricemath_qmc 15 9 none]
+G r c none [radical_inverse_exact doc_example__halton__r 55 13 6_4_7_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [radical_inverse doc_example__halton__r 60 13 6_4_7_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r s error [fractionIP doc_example__halton__r 16 9 6_4_7_4] [errorIP ricemath_qmc 15 9 none]
+G r s error [scalarIP doc_example__halton__r 30 9 6_4_7_4] [errorIP ricemath_qmc 15 9 none]
+G r c none [lattice_point doc_example__lattice 51 13 8_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [lattice_point doc_example__lattice 51 13 8_4] [length_mismatch_error ricemath_qmc 39 13 none]
+G r c none [korobov_generator doc_example__lattice 57 13 8_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [shifted_lattice_point doc_example__lattice 62 13 8_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [shifted_lattice_point doc_example__lattice 62 13 8_4] [length_mismatch_error ricemath_qmc 39 13 none]
+G r s error [pointIP doc_example__lattice 21 9 8_4] [errorIP ricemath_qmc 15 9 none]
+G r s error [integersIP doc_example__lattice 36 9 8_4] [errorIP ricemath_qmc 15 9 none]
+G r c none [fail doc_example__lattice 12 13 8_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [mismatch doc_example__lattice 20 13 8_4] [length_mismatch_error ricemath_qmc 39 13 none]
+G r c none [check doc_example__lattice 28 13 8_4] [invalid_input_error ricemath_qmc 31 13 none]
+G r c none [check doc_example__lattice 28 13 8_4] [length_mismatch_error ricemath_qmc 39 13 none]
+X 1 ada.ads
+16K9*Ada 20e8 7|1r6 11r32
+X 3 a-charac.ads
+16K13*Characters 18e19 7|1r10 11r36
+X 4 a-chlat1.ads
+16K24*Latin_1 294e27 7|1w21 11r47
+33e4*LF{character} 7|11r55
+X 6 doc_example.ads
+1K9*Doc_Example 5l5 5e16 7|6b14 37l5 37t16
+4V13*Run{string} 7|10b13 36l8 36t11
+X 7 doc_example.adb
+7K12 Halton[12|5] 21r20 21r36 24r22 24r38
+8K12 Lattice[14|5] 22r20 23r20 23r37
+11a7 NL{string} 17r56
+12a7 Text{string} 17m10 35r14
+13i7 Last{natural} 17r16 17r28 18m10 18r18 35r25
+15U17 Put_Line 15b17 15>27 19l11 19t19 27s10 30s10 33s10
+15a27 S{string} 17r35 17r52 18r25
+21r7 H{12|29R9[7]} 26r10 27r53 27r93
+22a7 G{14|18A9[8]} 23r66
+23r7 L{14|21R9[8]} 29r10 30r59 30r99
+24r7 Bad{12|29R9[7]} 32r14 33r54
+X 8 interfac.ads
+84M9*Unsigned_64
+X 9 ricemath_qmc.ads
+4K9*Ricemath_Qmc 7|2w6 3r6 4r6 7r26 8r27 33r32 9|65e17
+53V13*Message{string} 7|33s45
+X 12 ricemath_qmc-generic_halton.ads
+5k22*Generic_Halton 7|3w19 7r39 12|54e32
+13A9*Real_Array(long_float)<integer>
+29R9*Point 7|21r27[7] 24r29[7]
+37a13*Values{13A9[7|7]} 7|27r55[7] 27r95[7]
+40r13*Err{9|15R9} 7|33r58[7]
+49V13*Halton_Point{29R9[7|7]} 7|21s43[7] 24s45[7]
+X 14 ricemath_qmc-generic_lattice.ads
+5k22*Generic_Lattice 7|4w19 8r40 14|71e33
+16M12*U64{8|84M9}
+18A9*U64_Array(16M12[7|8])<integer> 7|22r28[8]
+19A9*Real_Array(long_float)<integer>
+21R9*Point 7|23r28[8]
+29a13*Values{19A9[7|8]} 7|30r61[8] 30r101[8]
+51V13*Lattice_Point{21R9[7|8]} 7|23s45[8]
+
