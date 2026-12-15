@@ -42,3 +42,4 @@ Final binding checks are still running; no implementation failures reported.
 Final binding checks are still running; no implementation failures reported.
 Final binding checks are still running; no implementation failures reported.
 About five minutes remain. All core, SIMD, scalar override, no_std, and binding checks so far passed; the gate is running the final XLL harness under Wine.
+The XLL harness is still running under Wine; all preceding gate steps passed.
