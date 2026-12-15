@@ -113,6 +113,6 @@ int WINAPI xlAutoOpen(void) {
 void WINAPI xlAutoFree12(XLOPER12 *value) { (void)value; }
 XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR name[] = {12, 'r', 'i', 'c', 'e', 'm', 'a', 't', 'h', ' ', 'q', 'm', 'c'};
-    if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(xlerrValue); }
+    if (action == NULL || !((action->xltype == xltypeNum && action->val.num == 1) || (action->xltype == xltypeInt && action->val.integer == 1))) { return error_result(xlerrValue); }
     result.xltype = xltypeStr; result.val.str = name; return &result;
 }

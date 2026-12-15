@@ -30,7 +30,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = module_name; return xlretSuccess; }
     if (fn == xlfUnregister && count == 1) { ++unregistered; return xlretSuccess; }
     if (fn == xlFree) { ++freed; return xlretSuccess; }
-    if (fn == xlCoerce && count == 2 && args[1]->val.integer == xltypeMulti) { *result = *args[0]; return xlretSuccess; }
+    if (fn == xlCoerce && count == 2 && args[1]->val.integer == xltypeMulti) { *result = *args[0]; result->xltype |= xlbitXLFree; return xlretSuccess; }
     if (fn != xlfRegister || count < 11 || reject_registration) { return 1; }
     unsigned row = 0;
 #define UDF(name, id, shape, help) \
@@ -88,6 +88,7 @@ static void exercise(HMODULE dll) {
 #undef UDF
 }
 int main(int argc, char **argv) {
+    check(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009 && xlfRegister == 149, "Excel function numbers");
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
