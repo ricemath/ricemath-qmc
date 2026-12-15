@@ -184,6 +184,7 @@ is
       Data : Fixtures.Table := Fixtures.Read ("points.tsv");
       Counts : Fixtures.Report;
       Mode : Natural := 0;
+      Eps : Long_Float := Long_Helpers.Epsilon;
       Raised : Boolean;
       procedure Evaluate
         (Row : String; Reverse_Order : Boolean; Value : out Long_Float;
@@ -207,18 +208,24 @@ is
                Value := Value + 1.0;
             elsif Mode = 2 then
                Value := Fixtures.Num ("nan");
+            elsif Mode >= 5 then
+               Value := Value + (if Mode = 5 then 0.5 else 4.0) *
+                 Fixtures.Num (Fixtures.Field (Row, Fixtures.Column (Data, "k"))) *
+                 (Eps * Fixtures.Num (Fixtures.Field (Row, Fixtures.Column (Data, "scale"))));
             end if;
          end if;
       end Evaluate;
    begin
-      for Kind in 1 .. 2 loop
-         for Attempt in 0 .. (if Kind = 1 then 3 else 4) loop
+      for Kind in 1 .. 4 loop
+         Eps := (if Kind <= 2 then Long_Helpers.Epsilon
+                 else Long_Float (Float_Helpers.Epsilon));
+         for Attempt in 0 .. (if Kind mod 2 = 1 then 3 else 6) loop
             Mode := Attempt;
             Raised := False;
             begin
                Fixtures.Replay
                  (Data, Fixtures.Field (Data.Rows (1), Fixtures.Column (Data, "function")),
-                  Long_Helpers.Epsilon, Evaluate'Access, Counts);
+                  Eps, Evaluate'Access, Counts);
             exception
                when E : Fixtures.Fixture_Error =>
                   Raised := True;
@@ -226,14 +233,17 @@ is
                     (Ada.Exceptions.Exception_Message (E), "failed rows:") > 0,
                     "replay failure must identify rows");
             end;
-            Assert (Raised = (Attempt /= 0 and then not (Kind = 2 and Attempt = 3)),
+            Assert (Raised = (Attempt in 1 .. 4 | 6 and then not (Kind mod 2 = 0 and Attempt = 3)),
                     "replay must accept the oracle and reject changed results");
             Assert (Counts.Rows > 0, "no rows replayed");
-            if Kind = 1 then
+            if Kind mod 2 = 1 then
                Assert (Counts.Error_Rows > 0, "no error rows replayed");
             end if;
          end loop;
-         Data := Fixtures.Read ("discrepancy.tsv");
+         Data := Fixtures.Read
+           ((case Kind is
+                when 1 => "discrepancy.tsv", when 2 => "points_f32.tsv",
+                when others => "discrepancy_f32.tsv"));
       end loop;
    end Test_Replay;
 
