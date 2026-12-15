@@ -3,3 +3,4 @@ I removed workflow and test whitespace, and will verify the tag-only upload guar
 The task edits were already present in the snapshot; this pass trims the patch while keeping the publish behavior.
 The targeted `perl/t/00-dist.t` passes, including checks for both tag patterns, manual dispatch, duplicate release lookup, and the push-only publish condition; the full gate is still running.
 The repository gate has passed Rust, C, Go build/lint, and broad test stages so far; it is still running its remaining language checks.
+- 2026-12-15T01:31:15Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
