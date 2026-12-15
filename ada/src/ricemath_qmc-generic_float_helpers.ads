@@ -8,6 +8,13 @@ is
    --  The helpers of the Rust Float trait. The crate uses no math function,
    --  so none of them needs Generic_Elementary_Functions.
 
+   Zero            : constant Real := 0.0;
+   One             : constant Real := 1.0;
+   Half            : constant Real := 0.5;
+   Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
+   Least_Position  : constant Positive :=
+     Real'Machine_Mantissa - Real'Machine_Emin;
+
    function Epsilon return Real;
    --  Distance from 1 to the next larger value.
 
