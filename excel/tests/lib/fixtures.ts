@@ -32,18 +32,19 @@ export function slotBits(slot: string): bigint {
   return BigInt(`0x${slot}`);
 }
 
+// Synchronous conversions share scratch space to avoid an allocation per replay cell.
+const bitsView = new DataView(new ArrayBuffer(8));
+
 /** The double with the given bits. */
 export function bitsToNumber(bits: bigint): number {
-  const view = new DataView(new ArrayBuffer(8));
-  view.setBigUint64(0, bits);
-  return view.getFloat64(0);
+  bitsView.setBigUint64(0, bits);
+  return bitsView.getFloat64(0);
 }
 
 /** The bits of a double. */
 export function numberToBits(x: number): bigint {
-  const view = new DataView(new ArrayBuffer(8));
-  view.setFloat64(0, x);
-  return view.getBigUint64(0);
+  bitsView.setFloat64(0, x);
+  return bitsView.getBigUint64(0);
 }
 
 /** Read the `f64` result lines of the results file; check the `END` count. */
