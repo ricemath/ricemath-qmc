@@ -6,3 +6,4 @@ Part 1 supplies four discrepancy batch functions; no benchmark no-selection docu
 AVX2 fixture replay passed for both types in 33 seconds. Clippy requests a shorter kernel function and a parameter rename; lint policy also needs rustfmt-stable matching.
 Separated scalar coefficients from packed summation to meet function-size limits; preserved the required module declaration with rustfmt skip. Checking all-target clippy and lint regression cases next.
 Lint policy and mutation checks pass. Added distinct-lane, tail, endpoint, and subnormal cases; started the full project gate.
+Clippy passes with SIMD. The scalar override is a compile-time environment hook so library dispatch allocates nothing. The gate includes SIMD, forced-scalar, and no_std batch runs.

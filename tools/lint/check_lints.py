@@ -219,7 +219,7 @@ def check_cargo(root: Path) -> list[str]:
     for path in (root / "src").rglob("*.rs"):
         source = path.read_text(encoding="utf-8")
         attributes = list(rust_attributes(source))
-        count = sum(bool(re.search(r"\bexpect\s*\(\s*unsafe_code\b", a)) for a in attributes)
+        count = sum(bool(re.search(r"\bexpect\s*\([^)]*\bunsafe_code\b", a)) for a in attributes)
         if count != int(path == root / "src/lib.rs"):
             faults.append("check_lints: unsafe_code exception must occur only on mod simd")
     if "#![deny(unsafe_code)]" in lib:
