@@ -218,8 +218,7 @@ fn batch_boundaries<T: Float>() {
                             2 => f64::from_bits(1),
                             3 => f64::from(f32::from_bits(1)),
                             _ => {
-                                f64::from(u32::try_from((k * 31 + lane * 7) % 997).unwrap())
-                                    / 997.0
+                                f64::from(u32::try_from((k * 31 + lane * 7) % 997).unwrap()) / 997.0
                             }
                         })
                     })
@@ -258,4 +257,3 @@ fn given_avx2_when_selected_then_batch_kernel_reports_avx2() {
     };
     assert_eq!(batch_kernel(), expected);
 }
-
