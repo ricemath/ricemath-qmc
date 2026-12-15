@@ -9,7 +9,7 @@ package Fixtures is
    package Line_Vectors is new Ada.Containers.Indefinite_Vectors (Positive, String);
 
    type Table is record
-      Name    : String (1 .. 32) := (others => ' ');
+      Name    : String (1 .. 32) := [others => ' '];
       Name_Length : Natural := 0;
       Columns : Line_Vectors.Vector;
       Rows    : Line_Vectors.Vector;
