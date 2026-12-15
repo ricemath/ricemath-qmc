@@ -7,6 +7,9 @@ function test_pkg(archive, out)
     end
     saved_path = path();
     restore_path = onCleanup(@() path(saved_path));
+    entries = strsplit(saved_path, pathsep());
+    entries = cellfun(@make_absolute_filename, entries, 'UniformOutput', false);
+    path(strjoin(entries, pathsep()));
     root = pwd();
     addpath(fullfile(root, 'matlab/pkg'));
     out = tempname();
@@ -15,6 +18,18 @@ function test_pkg(archive, out)
     mex_file = which('ricemath_qmc_mex');
     archive = build_pkg(out, mex_file);
     assert(exist(archive, 'file') == 2);
+    untar(archive, fullfile(out, 'inspect'));
+    [~, name] = fileparts(archive);
+    [~, name] = fileparts(name);
+    package = fullfile(out, 'inspect', name);
+    index = fileread(fullfile(package, 'INDEX'));
+    names = ricemath_qmc_mex('functions');
+    for k = 1:numel(names)
+        assert(~isempty(strfind(index, ['ricemath.qmc.' names{k}])));
+    end
+    for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(strcmp(fileread(fullfile(package, license{1})), fileread(license{1})));
+    end
     description = fileread('matlab/pkg/DESCRIPTION');
     cargo = fileread('Cargo.toml');
     version = regexp(cargo, 'version = "([^"]+)"', 'tokens', 'once');
