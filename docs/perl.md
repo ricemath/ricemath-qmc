@@ -6,16 +6,25 @@ Some jobs need many sample points that cover a space evenly. Random points leave
 
 ## Install
 
-The Perl module is in this repository. It is in no package registry (not on CPAN). Build it from a checkout.
+Install the C library before you install the Perl module. Download a prebuilt library from the
+[release page](https://github.com/ricemath/ricemath-qmc/releases). Set `RICEMATH_QMC_LIB` to its path.
+You can also install the C library on your system and let the loader find it.
 
-1. Install Perl 5.20 or later and the CPAN module FFI::Platypus 2.00 or later (for example `cpanm FFI::Platypus`). It is the only runtime dependency.
-2. Build the C library with the Rust toolchain. Run this in the root of the checkout:
+Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Qmc):
+
+```sh
+cpanm Math::RiceMath::Qmc
+```
+
+The module needs Perl 5.20 or later and FFI::Platypus 2.00 or later. FFI::Platypus is its only runtime dependency.
+
+To build the module from a checkout, first build the C library with the Rust toolchain. Run this in the root of the checkout:
 
 ```sh
 cargo build --release -p ricemath-qmc-capi
 ```
 
-3. Run your program with the module folder, and tell the module where the library is:
+Then run your program with the module folder, and tell the module where the library is:
 
 ```sh
 RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" perl -Iperl/lib your_program.pl
