@@ -41,7 +41,7 @@ static void docs_check(HMODULE dll) {
     for (size_t row = 0; row < 4; ++row) {
         const char *end = strchr(at, '\n'); size_t n = end == NULL ? strlen(at) : (size_t)(end - at);
         if (n != strlen(lines[row]) || strncmp(at, lines[row], n) != 0) {
-            (void)fprintf(stderr, "FAIL: document example line %zu\n  document: %.*s\n  harness:  %s\n", row + 1, (int)n, at, lines[row]);
+            (void)fprintf(stderr, "FAIL: document example line %u\n  document: %.*s\n  harness:  %s\n", (unsigned)(row + 1), (int)n, at, lines[row]);
             ++failures; return;
         }
         at = end == NULL ? at + n : end + 1;
