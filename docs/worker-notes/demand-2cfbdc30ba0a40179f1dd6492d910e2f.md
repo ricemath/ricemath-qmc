@@ -16,3 +16,4 @@ Complete Excel suite passed (74 tests, 64,146 replayed f64 lines); gate continue
 Gate passed no_std checks and Go formatting/lint; Go race tests and benchmarks are running.
 Go race-test gate step remains active with no reported failure; Excel implementation and complete-member replay coverage are finished.
 No new gate failure; waiting for the Go race-test process, which reports at completion.
+Go race tests and benchmarks passed; the gate is building the supported Go cross targets.
