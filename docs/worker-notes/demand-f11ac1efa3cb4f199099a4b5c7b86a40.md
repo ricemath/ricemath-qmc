@@ -7,3 +7,4 @@ I will add exact workflow assertions to the existing dist test and then update i
 The dist regression test now passes. The docs test needs a built C library in this offline checkout; its first run stopped before exercising the documentation example.
 Next I will run the project gate, which builds the library and runs the Perl suite in the intended order.
 - 2026-12-15T00:20:26Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+- 2026-12-15T00:21:27Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
