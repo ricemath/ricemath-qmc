@@ -176,7 +176,7 @@ impl core::error::Error for BatchError {}
 
 /// Name of the active batch kernel.
 /// # Usage
-/// Returns `"avx2"` when the optional SIMD kernel is available; otherwise `"scalar"`.
+/// The return range is `"avx2"` when the optional SIMD kernel is available, or `"scalar"`.
 /// Set `RICEMATH_QMC_FORCE_SCALAR` before building to force scalar kernels for testing.
 /// # Examples
 /// ```

@@ -31,15 +31,14 @@ macro_rules! packed {
             let half = c(0.5);
             let quarter = c(0.25);
             let abs = |x| $andnot(c(-0.0), x);
-            let at = |index| {
+            let at = |index: usize| {
                 let values: [$t; $lanes] = core::array::from_fn(|lane| {
-                    <$t as Float>::from_f64(
-                        points
-                            .get(lane)
-                            .and_then(|p| p.get(index))
-                            .copied()
-                            .unwrap_or(T::ZERO)
-                            .to_f64(),
+                    points.get(lane).and_then(|p| p.get(index)).map_or(
+                        <$t as Float>::ZERO,
+                        |value| {
+                            // SAFETY: run selects this kernel only when sealed T is $t.
+                            unsafe { *core::ptr::from_ref::<T>(value).cast::<$t>() }
+                        },
                     )
                 });
                 // SAFETY: values contains exactly the number of lanes read, unaligned is allowed.
