@@ -1,7 +1,3 @@
 # Only shrinks; a new exception adds its line in the same change.
-<<<<<<< HEAD
-excel-xll/tests/harness.c 1
-src/lib.rs 1
-=======
 excel-xll/tests/harness.c 2
->>>>>>> 324a310cd5835aa39bab214031d0f11e0f0ac0fa
+src/lib.rs 1
