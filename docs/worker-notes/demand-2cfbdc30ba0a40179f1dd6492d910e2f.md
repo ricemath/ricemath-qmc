@@ -13,3 +13,4 @@ Added boundary errors for nonfinite, fractional, negative and unsafe numeric inp
 Numeric controls now enforce their documented lower bounds before wasm; direct wrapper-member comparisons pass, and the full gate has passed std Rust tests and reached no_std tests.
 Final forwarding code and boundary tests are clean under prettier, typed eslint and focused Node execution; waiting for the declared gate.
 Complete Excel suite passed (74 tests, 64,146 replayed f64 lines); gate continues through no_std fixture and batch tests.
+Gate passed no_std checks and Go formatting/lint; Go race tests and benchmarks are running.
