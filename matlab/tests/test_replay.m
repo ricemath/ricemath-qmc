@@ -78,8 +78,7 @@ function [actual, status, field] = invoke(id, row, name)
     bits = result_slots(id, result);
     actual = '-';
     if ~isempty(bits)
-        hex = lower(dec2hex(bits, 16));
-        actual = reshape([hex, repmat(',', size(hex, 1), 1)]', 1, []);
+        actual = sprintf('%016x,', bits);
         actual(end) = [];
     end
 end
@@ -89,10 +88,15 @@ function values = slots(text)
         values = zeros(1, 0, 'uint64');
         return
     end
-    hex = char(strsplit(text, ','));
-    assert(size(hex, 2) == 16 && all(ismember(hex(:), '0123456789abcdef')));
-    values = bitor(bitshift(uint64(hex2dec(hex(:, 1:8))), 32), ...
-                   uint64(hex2dec(hex(:, 9:16))))';
+    hex = reshape([text ','], 17, [])';
+    assert(all(hex(:, 17) == ','));
+    digits = double(hex(:, 1:16)) - double('0');
+    letters = digits >= double('a') - double('0');
+    digits(letters) = digits(letters) - 39;
+    assert(all(digits(:) >= 0 & digits(:) < 16));
+    powers = 16 .^ (7:-1:0)';
+    values = bitor(bitshift(uint64(digits(:, 1:8) * powers), 32), ...
+                   uint64(digits(:, 9:16) * powers))';
 end
 
 function args = arguments_for(id, bits)
