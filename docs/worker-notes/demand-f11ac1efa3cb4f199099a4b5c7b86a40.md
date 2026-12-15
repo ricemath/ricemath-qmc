@@ -21,3 +21,5 @@ Go static checks passed. The gate is still running the Go race tests and benchma
 The Perl section follows the Go work; no workflow test or gate error has appeared since the README fix.
 - 2026-12-15T00:30:03Z launcher: no commit for 60 s; 818 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T00:31:04Z launcher: no commit for 60 s; 880 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+Go race tests, one-shot benchmarks, cross-builds, and the isolated Go module check passed.
+The gate has started its binding examples and packaging checks; I will continue through the Perl section.
