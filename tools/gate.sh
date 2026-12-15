@@ -650,4 +650,100 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex $M_INC matlab/src/mex_co
 CARGO_PROFILE_DEV_OPT_LEVEL=2 cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_QMC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+excel_need() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    echo "FAILED: $1 is not installed; it is required for the Excel steps"
+    exit 1
+  fi
+}
+
+step "Excel: functions.json matches the JSDoc"
+excel_need node
+if [ -f excel/tools/addin.mjs ] && [ -f excel/functions.json ]; then
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs or excel/functions.json does not exist yet"
+fi
+
+step "Excel: tsc --strict --noEmit"
+excel_need tsc
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext \
+    --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax \
+    --noUncheckedIndexedAccess --skipLibCheck --types node \
+    --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+else
+  echo "FAILED: @types/node is not installed under $JS_TOOLS"
+  exit 1
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+excel_need eslint
+excel_need prettier
+if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  echo "FAILED: typescript-eslint is not installed under $JS_TOOLS"
+  exit 1
+fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
+  | grep -vE 'eslint-disable-next-line [@a-zA-Z0-9/_-]+ -- .+'; then
+  echo "FAILED: an eslint-disable needs a rule and ' -- <reason>' (lines above)"
+  exit 1
+fi
+
+step "Excel: manifest check"
+if [ -f excel/tools/addin.mjs ] && [ -f excel/manifest.xml ]; then
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/tools/addin.mjs or excel/manifest.xml does not exist yet"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+excel_need node
+if [ ! -f target/wasm/ricemath_qmc_wasm.wasm ] || [ ! -f target/wasm/fixture_results.tsv ]; then
+  echo "FAILED: target/wasm/ricemath_qmc_wasm.wasm or fixture_results.tsv is missing"
+  exit 1
+fi
+RICEMATH_QMC_WASM="$PWD/target/wasm/ricemath_qmc_wasm.wasm" RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  excel_need tsc
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+xll_require() { require_tool "$XLL_CC"; require_target "$XLL_TARGET"; }
+step "XLL: capi static library (windows-gnu)"
+xll_require
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-qmc-capi
+step "XLL: cross build with -Werror"
+mkdir -p target/xll
+XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-qmc-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+NATIVE=$(printf '%s\n' "$XLL_NATIVE" | sed -n 's/.*native-static-libs: //p')
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_qmc_capi.a"
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_qmc.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+step "XLL: clang-tidy and cppcheck"
+require_tool clang-tidy
+require_tool cppcheck
+XLL_INCLUDE=$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+step "XLL: UDF harness under wine"
+require_tool wine
+cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/runtime target/xll/tmp
+chmod 700 target/xll/runtime
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_qmc.xll target/xll/fixture_results.tsv tests/fixtures
+
 printf '\nGATE GREEN\n'
