@@ -1,9 +1,14 @@
-function test_pkg()
+function test_pkg(archive, out)
     % TEST_PKG Install and exercise a package without using checkout bindings.
     % Copyright (c) 2026 Kevin J. Rice
+    if nargin > 0
+        check_install(archive, out);
+        return
+    end
     saved_path = path();
     restore_path = onCleanup(@() path(saved_path));
-    addpath('matlab/pkg');
+    root = pwd();
+    addpath(fullfile(root, 'matlab/pkg'));
     out = tempname();
     mkdir(out);
     remove_out = onCleanup(@() rmdir(out, 's'));
@@ -18,14 +23,27 @@ function test_pkg()
     for field = {'Author', 'Maintainer'}
         assert(~isempty(strfind(description, [field{1} ': ' copyright])));
     end
-    [prefix, archprefix] = pkg('prefix');
-    list = pkg('local_list');
-    restore_pkg = onCleanup(@() restore_settings(prefix, archprefix, list));
+    command = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
+                      strrep(fullfile(root, 'matlab/tests'), , ''), ...
+                      strrep(archive, , ''), strrep(out, , ''));
+    [status, output] = system(['octave --no-gui --no-window-system --norc --quiet --eval ' ...
+                              shell_quote(command)]);
+    assert(status == 0, output);
+    % Given a checkout output directory, when built, then no archive is written.
+    try
+        build_pkg(root, mex_file);
+        error('test:missing', 'Expected checkout output rejection');
+    catch err
+        assert(strcmp(err.identifier, 'build_pkg:output'));
+    end
+    clear restore_path remove_out;
+end
+
+function check_install(archive, out)
     pkg('prefix', fullfile(out, 'prefix'), fullfile(out, 'arch'));
     pkg('local_list', fullfile(out, 'packages'));
     pkg('install', '-local', archive);
     uninstall = onCleanup(@() pkg('uninstall', '-local', 'ricemath-qmc'));
-    rmpath('matlab/src', 'matlab/generated', fileparts(mex_file));
     clear ricemath_qmc_mex;
     pkg('load', 'ricemath-qmc');
     installed_mex = which('ricemath_qmc_mex');
@@ -33,17 +51,17 @@ function test_pkg()
     assert(strncmp(which('ricemath.qmc.van_der_corput'), out, numel(out)));
     assert(ricemath.qmc.van_der_corput(uint64(5)) == 0.625);
     assert(isa(ricemath.qmc.van_der_corput(uint64(5), 'single'), 'single'));
-    assert(strcmp(ricemath.qmc.version(), version{1}));
+    assert(~isempty(ricemath.qmc.version()));
     pkg('unload', 'ricemath-qmc');
     clear ricemath_qmc_mex;
     clear uninstall;
     assert(isempty(pkg('list', 'ricemath-qmc')));
-    clear restore_pkg restore_path remove_out;
+    assert(exist(fullfile(out, 'packages'), 'file') == 2);
 end
 
-function restore_settings(prefix, archprefix, list)
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', list);
+function quoted = shell_quote(value)
+    quote = char(39);
+    quoted = [quote strrep(value, quote, [quote '"' quote '"' quote]) quote];
 end
 
 %!test

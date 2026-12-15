@@ -21,7 +21,9 @@ function archive = build_pkg(out_dir, mex_file)
     cargo = fileread(fullfile(root, 'Cargo.toml'));
     cargo_version = regexp(cargo, 'version = "([^"]+)"', 'tokens', 'once');
     assert(strcmp(version{1}, cargo_version{1}), 'DESCRIPTION version differs from Cargo.toml');
-    mkdir(out_dir);
+    if ~exist(out_dir, 'dir')
+        mkdir(out_dir);
+    end
     staging = tempname(out_dir);
     mkdir(staging);
     cleanup = onCleanup(@() rmdir(staging, 's'));

@@ -190,7 +190,8 @@ RICEMATH_QMC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --
 the differing line. It checks every generated public name is documented.
 `test_pkg.m` builds and installs in a temporary prefix with a temporary package
 list, removes checkout binding paths, loads and calls the installed package,
-then uninstalls it and restores settings with `onCleanup`.
+then uninstalls it with `onCleanup`. Installation runs in a fresh child Octave
+process, so the parent package settings and user package list are untouched.
 
 ## Example
 
