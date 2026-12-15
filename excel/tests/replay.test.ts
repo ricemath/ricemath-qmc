@@ -180,6 +180,6 @@ await test("each labelled fixture row exists and the row counts are known", asyn
 
 await test("invalid unsigned integer text returns #NUM! naming the input", (): void => {
   for (const value of ["", "-1", "1.5", "18446744073709551616", "0x10"]) {
-    assert.throws(() => f.MIX64(value), /#NUM!.*x/);
+    assert.throws(() => f.LATTICE_POINT(value, 1, [[1]], 1), /#NUM!.*n/);
   }
 });

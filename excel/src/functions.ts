@@ -1,4 +1,4 @@
-import { call, checkInteger, engine } from "./engine.ts";
+import { call, checkInteger, engine, numError } from "./engine.ts";
 
 const MAX_DIM = 4294967295;
 
