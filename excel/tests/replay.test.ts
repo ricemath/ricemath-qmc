@@ -241,12 +241,15 @@ function coverage(available: ReadonlyMap<number, Binding>): void {
     assert.equal(typeof Reflect.get(f, name ?? ""), "function", `missing export: ${member}`);
   }
 }
-await test("every wrapper member has exactly one custom function and replay binding", (): void =>
-  coverage(bindings));
+await test("every wrapper member has exactly one custom function and replay binding", (): void => {
+  coverage(bindings);
+});
 await test("a missing binding fails and names the wrapper member", (): void => {
   const missing = new Map(bindings);
   missing.delete(8);
-  assert.throws(() => coverage(missing), /missing replay binding: haltonPoint/);
+  assert.throws(() => {
+    coverage(missing);
+  }, /missing replay binding: haltonPoint/);
 });
 const lines = await readResults(results);
 const groups = new Map<number, ResultLine[]>();

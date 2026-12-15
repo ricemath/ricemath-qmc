@@ -5,3 +5,4 @@ Only task files and this required worker record will be changed unless a stated 
 Tests written first; preparing wasm and native replay assets before demonstrating missing bindings.
 Confirmed all 19 new functions fail on the base by name; implementing forwarding bindings and complete replay coverage.
 All 20 part3 tests pass in 0.34 seconds; full Excel suite and declared gate are running.
+Focused suite found two void-arrow lint findings in new replay assertions; corrected both and compacting forwarding code to respect the 400-line limit.
