@@ -1,5 +1,0 @@
-Fix the Ada link in the Languages line of docs/excel.md
-
-The page still marked Ada as under construction. check_pages.py expects the link to docs/ada.md.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
