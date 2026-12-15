@@ -12,3 +12,5 @@ The full gate is still running workspace tests with no reported errors so far.
 I will let the gate continue to the Perl and remaining platform checks.
 - 2026-12-15T00:22:58Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 - 2026-12-15T00:24:29Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+The rerun passed the README link check and the complete workspace test phase, including doctests and the validation report.
+The gate has moved to the no_std and language binding checks, then it will reach Perl validation.
