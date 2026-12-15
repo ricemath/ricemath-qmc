@@ -1518,3 +1518,21 @@ test given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independen
 test given_mixed_shapes_and_errors_when_batched_then_each_lane_matches_scalar ... ok
 test batch_replays_f64 ... ok
 test batch_replays_f32 ... ok
+test given_fixture_rows_when_batched_then_scalar_bits_and_routes_o_x_hold ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.35s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-qmc/ea90afeb96daeaa1/out/benchmarks_doc-ea90afeb96daeaa1)
+
+running 2 tests
+test readme_shows_the_feature_and_same_bits ... ok
+test table_has_three_sizes_for_each_function ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cbc_generator.rs (target/debug/build/ricemath-qmc/9e833bffaf9d0735/out/cbc_generator-9e833bffaf9d0735)
+
+running 4 tests
+test direct_coordinates_and_zero_weights ... ok
+test validation_is_atomic_and_boundaries_work ... ok
+test oracle_f64 ... ok
