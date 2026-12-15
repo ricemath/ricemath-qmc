@@ -13,6 +13,7 @@ with Fixtures;
 with Discrepancy_Tests;
 with Periodic_Tests;
 with Lattice_Tests;
+with Radical_Tests;
 with Interfaces;
 with Ada.Exceptions;
 
