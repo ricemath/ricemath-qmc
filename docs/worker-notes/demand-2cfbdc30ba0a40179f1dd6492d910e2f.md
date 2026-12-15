@@ -18,3 +18,4 @@ Go race-test gate step remains active with no reported failure; Excel implementa
 No new gate failure; waiting for the Go race-test process, which reports at completion.
 Go race tests and benchmarks passed; the gate is building the supported Go cross targets.
 Go cross-platform builds remain active without a reported failure; no implementation changes are needed.
+Go cross builds, standalone Go module tests and C API examples passed; WebAssembly type checks and fixture replay are active.
