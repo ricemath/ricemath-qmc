@@ -24,3 +24,4 @@ Focused README and executable-document tests pass (17 tests). The final gate pas
 Final gate workspace rebuild completed in 33.34 seconds. Batch replay passed in 8.37 seconds; README, fixture, discrepancy and point-function suites pass. Waiting for the remaining gate stages.
 The full workspace tests and 53 Rust doctests passed. The generated validation report matches the committed file exactly. The gate is now building and testing without the default std feature.
 The no_std test build completed in 1m54s and its core unit tests pass. The same batch and integration suites are running in no_std mode; the default-feature workspace and report checks are already green.
+no_std integration tests and 53 doctests pass; batch tests took 6.39 seconds. Documentation has no warnings, both microcontroller builds pass, and the C smoke test passed 511 checks. Gate is checking Go and the remaining bindings.
