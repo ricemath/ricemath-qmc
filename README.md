@@ -1388,7 +1388,7 @@ cargo add ricemath-qmc --features simd
 cargo test --features simd
 ```
 
-The feature gives a faster batch. [`docs/benchmarks.md`](docs/benchmarks.md) has the measured times.
+The feature gives a faster batch. [`docs/benchmarks.md`](https://github.com/ricemath/ricemath-qmc/blob/main/docs/benchmarks.md) has the measured times.
 The results do not change. Each batch result has the same bits as the scalar function for that element.
 Without the feature, the crate has no `unsafe` code.
 
