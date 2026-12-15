@@ -30,6 +30,9 @@ ricemath-qmc = "0.1"
 
 For `no_std`, use `ricemath-qmc = { version = "0.1", default-features = false }`.
 
+For Perl, install [Math::RiceMath::Qmc](https://metacpan.org/pod/Math::RiceMath::Qmc) with `cpanm Math::RiceMath::Qmc`.
+See the [Perl install guide](docs/perl.md) for the required C library.
+
 - Supported Rust: version 1.85 or newer (edition 2024).
 - Released versions on crates.io: 0.1.0 and 0.1.1 (both 2026-12-08).
 - Platforms: the point functions give the same bits on every platform. The release tests run on Linux x86_64 and aarch64, macOS arm64 and Windows x86_64. They also run on the big-endian s390x and the riscv64 targets. The crate builds for `thumbv7em-none-eabihf` (no operating system).

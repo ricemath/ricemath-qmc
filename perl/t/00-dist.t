@@ -70,6 +70,33 @@ if ( -f $cargo_path ) {
 }
 ok( version::is_strict($Math::RiceMath::Qmc::VERSION),
     'Given the module version, when checked, then it is a strict CPAN version' );
+
+my $root = File::Spec->catdir( $dist, q{..} );
+my $workflow_path = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
+ok( -f $workflow_path,
+    'Given the repository, when inspected, then the CPAN workflow exists' );
+if ( -f $workflow_path ) {
+    open my $workflow_file, '<', $workflow_path;
+    my $workflow = do { local $/ = undef; <$workflow_file> };
+    close $workflow_file;
+    like( $workflow, qr/ - "v\*" /xms,
+        'Given the workflow, when read, then v* tags trigger it' );
+    like( $workflow, qr/ - "perl-v\*" /xms,
+        'Given the workflow, when read, then perl-v* tags trigger it' );
+    like( $workflow, qr/^  workflow_dispatch: \s*$/xms,
+        'Given the workflow, when read, then manual runs are enabled' );
+    like( $workflow, qr/^    environment: cpan \s*$/xms,
+        'Given the publish job, when read, then it uses the cpan environment' );
+    like( $workflow, qr/fastapi\.metacpan\.org\/v1\/release/xms,
+        'Given the publish job, when read, then it checks MetaCPAN for duplicates' );
+    like(
+        $workflow,
+        qr/^    if: .*?github\.event_name == 'push'.*?startsWith\(github\.ref, 'refs\/tags\/v'\).*?startsWith\(github\.ref, 'refs\/tags\/perl-v'\)/xms,
+        'Given the publish job, when read, then it only runs for tag pushes'
+    );
+    like( $workflow, qr/^        run: cpan-upload .*?dist\/Math-RiceMath-Qmc-\*\.tar\.gz \s*$/xms,
+        'Given the upload step, when read, then it runs cpan-upload' );
+}
 done_testing();
 
 1;
