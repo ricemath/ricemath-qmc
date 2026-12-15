@@ -8,3 +8,4 @@ All 20 part3 tests pass in 0.34 seconds; full Excel suite and declared gate are 
 Focused suite found two void-arrow lint findings in new replay assertions; corrected both and compacting forwarding code to respect the 400-line limit.
 Reduced binding duplication and preserved all 19 two-input cases; lint and focused tests are being rechecked during the gate.
 Part3 passes again in 0.33 seconds; restored explicit return annotations required by repository lint, and retained 400-line scope.
+Replay verified 64,146 f64 rows across all 45 members; added absent-customfunction and numeric-boundary checks, with no changes outside Excel except the required worker record.

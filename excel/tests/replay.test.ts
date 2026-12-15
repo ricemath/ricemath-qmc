@@ -211,7 +211,7 @@ assert.ok(wasm !== undefined && wasm !== "", "RICEMATH_QMC_WASM is not set");
 setEngine(await load(await readFile(wasm)));
 const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
 const ids = [...source.matchAll(/@customfunction (\w+)/g)].map((m) => m[1]);
-function coverage(available: ReadonlyMap<number, Binding>): void {
+function coverage(available: ReadonlyMap<number, Binding>, customIds = ids): void {
   for (const member of Object.keys(engine().f64).filter((key) => key !== "call")) {
     const id = engine().functionNames.findIndex(
       (name) => name.replaceAll("_", "") === member.toLowerCase(),
@@ -219,7 +219,7 @@ function coverage(available: ReadonlyMap<number, Binding>): void {
     const name = engine().functionNames[id]?.toUpperCase();
     assert.ok(available.has(id), `missing replay binding: ${member}`);
     assert.equal(
-      ids.filter((entry) => entry === name).length,
+      customIds.filter((entry) => entry === name).length,
       1,
       `missing or duplicate custom function: ${member}`,
     );
@@ -235,6 +235,9 @@ await test("a missing binding fails and names the wrapper member", (): void => {
   assert.throws(() => {
     coverage(missing);
   }, /missing replay binding: haltonPoint/);
+  assert.throws(() => {
+    coverage(bindings, []);
+  }, /missing or duplicate custom function: radicalInverse/);
 });
 const lines = await readResults(results);
 const groups = new Map<number, ResultLine[]>();

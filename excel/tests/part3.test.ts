@@ -63,6 +63,9 @@ await test("one invalid input per module maps to #NUM!", (): void => {
     ["OWEN_SOBOL_POINT", [0, 0, 0]],
     ["SOBOL_POINT", [0, 0]],
   ];
+  for (const value of [NaN, Infinity, -1, 0.5, 2 ** 53, "18446744073709551616"]) {
+    assert.throws(() => functions.UNIT_FROM_U64(value), /#NUM!.*x/);
+  }
   for (const [id, args] of invalid) {
     const fn = Reflect.get(functions, id) as (...a: (number | string)[]) => unknown;
     assert.throws(() => fn(...args), /#NUM!/);
