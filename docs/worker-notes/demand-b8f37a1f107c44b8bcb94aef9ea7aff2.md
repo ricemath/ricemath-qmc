@@ -14,3 +14,4 @@ WebAssembly replay passed 115786 fixture rows and 9020 fresh rows with equal bit
 Python ctypes and wheel-installed pyo3 each replayed 115494 fixture rows with equal bits; both wheel tests passed. Separate pyo3-crate lint passed and its build is running.
 Separate pyo3 tests passed (13 passed, 1 skipped). The WebAssembly documentation example and Perl syntax, POD, lint, and formatting passed; Perl tests are running before MATLAB checks.
 Perl passed 631 repository tests and standalone-package checks. MATLAB generated files, style, lint, metrics, and C gateway lint passed; full Octave tests are running with the MEX build.
+Full Octave tests passed: MATLAB replay checked 115786 rows including 280 error cases, with zero differences (38.629 seconds). The gate is now in Excel and XLL checks; no source or test changes were needed.
