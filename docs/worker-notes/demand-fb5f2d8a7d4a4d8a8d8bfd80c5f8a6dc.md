@@ -3,3 +3,4 @@ Read PLAN.md and repository rules before implementation; add replay checks befor
 Keep changes in the named XLL files, plus this required worker record.
 Run focused harness checks and the configured gate; record limitations and replay counts.
 Replay parser written first; existing native stream has 45 functions, with two batch functions outside this row. Building shared checked shapes for the 39 additions.
+Added all 43 registration rows (four existing plus 39); shared wrappers check scalar integers and coerce ranges. Next connect replay calls and compile with strict flags.
