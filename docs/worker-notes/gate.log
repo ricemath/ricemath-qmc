@@ -2743,3 +2743,38 @@ Success: all checks proved (13 checks).
 Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-134028-681a8a9043914e40bd34692902d816f1/demand-8ed7a83b20cd4b30975c514cfe105a00-20261215-154211/work/target/ada/lib/gnatprove/gnatprove.out
 
 == Ada: AUnit tests for Float and Long_Float
+
+OK Ricemath_Qmc : Discrepancy fixtures replay in f64 and f32
+OK Ricemath_Qmc : Discrepancy errors and known values
+OK Ricemath_Qmc : Periodic discrepancy fixtures replay in f64 and f32
+OK Ricemath_Qmc : Periodic discrepancy errors and known values
+OK Ricemath_Qmc : Hash fixtures and Rust tests
+OK Ricemath_Qmc : Lattice fixtures replay in f64 and f32
+OK Ricemath_Qmc : Lattice errors and Rust tests
+OK Ricemath_Qmc : Radical, Owen and Halton fixtures replay in f64 and f32
+OK Ricemath_Qmc : Radical, Owen and Halton errors and Rust tests
+OK Ricemath_Qmc : Permuted fixtures replay in f64 and f32
+OK Ricemath_Qmc : Permuted errors and Rust tests
+OK Ricemath_Qmc : Owen Sobol fixtures replay in f64 and f32
+OK Ricemath_Qmc : Owen Sobol errors and Rust tests
+OK Ricemath_Qmc : The example of docs/ada.md equals the program and its output
+OK Ricemath_Qmc : Every public Ada function is in docs/ada.md
+OK Ricemath_Qmc : Sobol fixtures replay in f64 and f32
+OK Ricemath_Qmc : Sobol errors and Rust tests
+OK Ricemath_Qmc : Replay accepts and rejects O/X/P results
+OK Ricemath_Qmc : CRLF and empty fields
+OK Ricemath_Qmc : Rounding and subnormals
+OK Ricemath_Qmc : Row counts equal the header
+OK Ricemath_Qmc : Bad row names the line
+OK Ricemath_Qmc : Number fields and bounds
+OK Ricemath_Qmc : Float helpers
+OK Ricemath_Qmc : Version equals Cargo.toml
+OK Ricemath_Qmc : Error texts equal the Rust text
+OK Ricemath_Qmc : Constants for both float types
+
+Total Tests Run:   27
+Successful Tests:  27
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
