@@ -22,3 +22,4 @@ Go cross builds, standalone Go module tests and C API examples passed; WebAssemb
 - 2026-12-15T03:06:28Z launcher: no commit for 60 s; 944 s elapsed. Files changed so far: docs/worker-notes/demand-2cfbdc30ba0a40179f1dd6492d910e2f.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts.
 Consolidated point-result formatting to keep the full change within the line budget; corrected a transient edit error and reran focused validation.
 Final point-output helper change passes typed lint and all 20 part3 tests in 0.31 seconds; gate is building Python bindings.
+Python binding compilation and checks continue without a reported gate failure.
