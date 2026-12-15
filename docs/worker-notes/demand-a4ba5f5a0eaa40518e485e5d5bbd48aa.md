@@ -27,3 +27,4 @@ The no_std test build completed in 1m54s and its core unit tests pass. The same 
 no_std integration tests and 53 doctests pass; batch tests took 6.39 seconds. Documentation has no warnings, both microcontroller builds pass, and the C smoke test passed 511 checks. Gate is checking Go and the remaining bindings.
 Go static analysis completed with zero issues. The gate is running Go race tests and one benchmark iteration; all Rust, no_std, documentation and C checks completed successfully.
 Added the Rust-only batch note to the separate MATLAB guide too; that guide does not use the common user-page marker. There is no docs/excel.md in this checkout, so no new Excel document was created. Go race tests remain in progress.
+Go race tests passed (core module 133.63 seconds, existing tests); cgo tests and benchmark checks passed too. Go cross builds and the remaining bindings are next. New Rust batch tests remain below one minute in both feature modes.
