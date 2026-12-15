@@ -77,7 +77,7 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
             [ qr/ ^ [ ]{2} workflow_dispatch: \s* $ /xms,    'manual trigger' ],
             [ qr/ ^ [ ]{4} environment: \s+ cpan \s* $ /xms, 'cpan environment' ],
             [ qr/fastapi\.metacpan\.org\/v1\/release/xms,    'MetaCPAN duplicate check' ],
-            [ qr/ ^ [ ]{4} if: .*github\.event_name == 'push'.*refs/tags/v.*refs/tags/perl-v /xms, 'tag-only publish gate' ],
+            [ qr{github\.event_name == 'push'.*refs/tags/v.*refs/tags/perl-v}s, 'tag-only publish gate' ],
             [ qr/ ^ [ ]{8} run: \s+ cpan-upload \b /xms, 'cpan-upload step' ],
             )
         {
