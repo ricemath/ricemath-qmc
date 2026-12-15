@@ -248,8 +248,10 @@ function bits = result_slots(id, result)
 end
 
 %!test
-%! % Given native results, when replayed, then every row has equal bits and detail.
+%! % Given native results, when replayed, then all rows agree within one minute.
+%! elapsed = tic;
 %! test_replay();
+%! assert(toc(elapsed) < 60, 'Fixture replay must finish in under 60 seconds');
 
 %!test
 %! % Given an unset variable, when replay starts, then its diagnostic names the variable.
