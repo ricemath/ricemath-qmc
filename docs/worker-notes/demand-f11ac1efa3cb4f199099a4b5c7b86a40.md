@@ -13,3 +13,4 @@ I restored the distribution test's seeded formatting and reduced the task patch 
 - 2026-12-15T01:39:51Z launcher: no commit for 60 s; 878 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
 The gate rerun has again passed through the Rust, C, and lint stages; it is still completing the Go checks before later package-specific gates.
 - 2026-12-15T01:41:23Z launcher: no commit for 60 s; 970 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-f11ac1efa3cb4f199099a4b5c7b86a40.md, perl/t/00-dist.t.
+Go race tests, benchmark pass, cross-builds, and standalone module checks are green. The gate is at WebAssembly replay and will then run the Perl package checks.
