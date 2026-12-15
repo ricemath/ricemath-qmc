@@ -43,3 +43,4 @@ Final binding checks are still running; no implementation failures reported.
 Final binding checks are still running; no implementation failures reported.
 About five minutes remain. All core, SIMD, scalar override, no_std, and binding checks so far passed; the gate is running the final XLL harness under Wine.
 The XLL harness is still running under Wine; all preceding gate steps passed.
+Final: implementation and tests are complete. The gate passed all steps before the final XLL UDF harness; Wine startup failed because /run/user/1000/wine is read-only. No GATE GREEN was produced. The XLL harness must run in an environment with a writable Wine server runtime directory.
