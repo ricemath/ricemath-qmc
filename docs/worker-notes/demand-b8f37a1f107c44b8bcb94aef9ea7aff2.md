@@ -27,3 +27,4 @@ Installed-wheel replay and its tests passed. Gate continues with the separate py
 Separate pyo3 checks passed (13 tests passed, one skipped); WebAssembly example passed. Gate is checking Perl syntax, documentation and lint, all passing so far.
 Perl syntax, documentation, lint and formatting checks passed. Gate is running Perl tests; the initial distribution and smoke tests passed.
 All 631 Perl tests and standalone package checks passed. MATLAB generated-file and lint checks passed; gate is now running the full Octave suite.
+Octave suite continues; it emitted a package help-cache warning and shutdown diagnostic, with no gate failure reported. Await its exit status and the remaining checks.
