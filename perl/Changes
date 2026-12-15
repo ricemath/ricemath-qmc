@@ -1,0 +1,6 @@
+Revision history for Math-RiceMath-Qmc
+
+v0.1.1
+    - First CPAN release of the FFI::Platypus binding.
+    - Find the native library on Linux, macOS and Windows.
+    - Add CPAN metadata (meta-spec 2) and the standalone tarball tests.

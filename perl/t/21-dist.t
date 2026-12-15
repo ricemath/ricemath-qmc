@@ -4,6 +4,8 @@ use strict;
 use warnings;
 use autodie;
 use Archive::Tar;
+use CPAN::Meta;
+use JSON::PP qw(decode_json);
 use Config;
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
@@ -15,6 +17,9 @@ use FindBin    qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Qmc;
 
+if ( !-e File::Spec->catfile( $Bin, q{..}, q{..}, '.git' ) ) {
+    skip_all('repository checkout required');
+}
 my $make       = $Config{make} || 'make';
 my @candidates = map { File::Spec->catfile( $_, $make ) } File::Spec->path();
 if ( !grep { -f $_ && -x _ } @candidates ) {
@@ -48,15 +53,38 @@ my $ran = eval {
                 . ' runs, then it succeeds' );
         diag($output) if !$success;
     }
-    my $archive = File::Spec->catfile( $copy_root,
-        'Math-RiceMath-Qmc-' . $Math::RiceMath::Qmc::VERSION . '.tar.gz' );
+    my $archive = File::Spec->catfile( $copy_root, 'Math-RiceMath-Qmc-v0.1.1.tar.gz' );
     ok( -s $archive,
         'Given make dist, when complete, then a nonempty tarball exists in the temporary copy' );
     if ( -s $archive ) {
         my $tar = Archive::Tar->new;
         ok( $tar->read( $archive, 1 ),
             'Given the tarball, when read, then it is a valid compressed archive' );
+        my $metadata
+            = CPAN::Meta->new(
+            decode_json( $tar->get_content('Math-RiceMath-Qmc-v0.1.1/META.json') ),
+            { lazy_validation => 0 } );
+        my $meta = $metadata->as_struct;
+        is( $meta->{'meta-spec'}{version},
+            2, 'Given make distmeta, when validated, then metadata uses spec 2' );
+        is( $meta->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'Metadata names the author' );
+
+        # MakeMaker can retain LICENSE when it merges the additional license array.
+        my %licenses = map { $_ => 1 } @{ $meta->{license} };
+        is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'Metadata lists both licenses' );
+        is( $meta->{resources},
+            {   homepage   => 'https://github.com/ricemath/ricemath-qmc/blob/HEAD/docs/perl.md',
+                repository => {
+                    type => 'git',
+                    url  => 'https://github.com/ricemath/ricemath-qmc.git',
+                    web  => 'https://github.com/ricemath/ricemath-qmc',
+                },
+                bugtracker => { web => 'https://github.com/ricemath/ricemath-qmc/issues' },
+            },
+            'Given make distmeta, when read, then all resource URLs match'
+        );
         my @members = $tar->list_files;
+
         for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t lib/Math/RiceMath/Qmc.pm))
         {
             ok( scalar( grep {m{ / \Q$required\E \z }xms} @members ),

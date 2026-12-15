@@ -3,9 +3,15 @@ use 5.020;
 use strict;
 use warnings;
 use autodie;
+use File::Spec;
+use FindBin qw($Bin);
 use Test2::V0;
 use JSON::PP qw(decode_json);
 use Math::RiceMath::Qmc;
+
+if ( !eval { Math::RiceMath::Qmc::FFI::find_library(); 1 } ) {
+    skip_all('native library required for FFI tests') if !$ENV{RICEMATH_QMC_LIB};
+}
 
 # Expected bits in DATA come from one run of the Rust core, not the C ABI.
 my @cases = map { decode_json($_) } <DATA>;
@@ -83,7 +89,7 @@ is( $prefix,
     [ $full->[0] ],
     'Given a reused table, when a prefix is requested, then its first coordinate matches'
 );
-open my $pod, '<', 'perl/lib/Math/RiceMath/Qmc.pm';
+open my $pod, '<', File::Spec->catfile( $Bin, q{..}, 'lib', 'Math', 'RiceMath', 'Qmc.pm' );
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
 
