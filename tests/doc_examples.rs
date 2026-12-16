@@ -307,9 +307,12 @@ fn example_sobol_point_u64_with() -> String {
             writeln!(out, $($arg)*).unwrap();
         }};
     }
+    #[rustfmt::skip]
     let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
-        use ricemath_qmc::{Error, sobol_point_u64_with, sobol_table::SobolTable};
+        use ricemath_qmc::{
+            Error, sobol_point_u64_with, sobol_table::SobolTable,
+        };
         let table = SobolTable::<4>::new(3)?;
         let mut point = [0_u64; 3];
         sobol_point_u64_with(&table, 3, &mut point)?;
@@ -578,10 +581,13 @@ fn example_l2_star_discrepancy_squared() -> String {
             writeln!(out, $($arg)*).unwrap();
         }};
     }
+    #[rustfmt::skip]
     let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, l2_star_discrepancy_squared};
-        let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+        let points = [
+            0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+        ];
         let squared = l2_star_discrepancy_squared(&points, 2)?;
         println!("{squared:.6}");
         Ok::<(), Error>(())
@@ -599,10 +605,13 @@ fn example_centered_discrepancy_squared() -> String {
             writeln!(out, $($arg)*).unwrap();
         }};
     }
+    #[rustfmt::skip]
     let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, centered_discrepancy_squared};
-        let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+        let points = [
+            0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+        ];
         let squared = centered_discrepancy_squared(&points, 2)?;
         println!("{squared:.6}");
         Ok::<(), Error>(())
@@ -620,10 +629,13 @@ fn example_wrap_around_discrepancy_squared() -> String {
             writeln!(out, $($arg)*).unwrap();
         }};
     }
+    #[rustfmt::skip]
     let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, wrap_around_discrepancy_squared};
-        let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+        let points = [
+            0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+        ];
         let squared = wrap_around_discrepancy_squared(&points, 2)?;
         println!("{squared:.6}");
         Ok::<(), Error>(())
@@ -641,10 +653,13 @@ fn example_mixture_discrepancy_squared() -> String {
             writeln!(out, $($arg)*).unwrap();
         }};
     }
+    #[rustfmt::skip]
     let mut run = || -> Result<(), ricemath_qmc::Error> {
         // README example begins
         use ricemath_qmc::{Error, mixture_discrepancy_squared};
-        let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+        let points = [
+            0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+        ];
         let squared = mixture_discrepancy_squared(&points, 2)?;
         println!("{squared:.6}");
         Ok::<(), Error>(())
@@ -720,7 +735,7 @@ fn readme_function_index_covers_root_exports() {
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             if name.starts_with(|c: char| c.is_ascii_lowercase()) {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}):")),
                     "missing public function in README index: {name}"
                 );
             }
