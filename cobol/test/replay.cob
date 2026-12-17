@@ -45,6 +45,7 @@
        01 WS-GLEN                 BINARY-C-LONG UNSIGNED.
        01 WS-STATUS               BINARY-LONG.
        01 WS-NULL                 USAGE POINTER.
+       01 WS-VP                   USAGE POINTER.
        01 WS-ERR                  PIC 9 VALUE 0.
        01 WS-HAVE-O               PIC 9 VALUE 0.
        01 WS-O                    COMP-2.
@@ -88,7 +89,7 @@
            SET WS-NULL TO NULL
            ACCEPT WS-DIR FROM ENVIRONMENT "RICEMATH_FIXTURES"
            IF WS-DIR = SPACES
-               MOVE "../tests/fixtures" TO WS-DIR
+               MOVE "tests/fixtures" TO WS-DIR
            END-IF
            PERFORM LOAD-CASES
            MOVE 0 TO WS-MODE
@@ -202,7 +203,7 @@
            ELSE
                IF F(12) NOT = "-" MOVE 1 TO WS-ERR END-IF
            END-IF
-           MOVE F(3) TO WS-TXT PERFORM PARSE-U64 MOVE WS-NU TO WS-NU
+           MOVE F(3) TO WS-TXT PERFORM PARSE-U64
            MOVE WS-NU TO WS-1U
            MOVE F(5) TO WS-TXT PERFORM PARSE-U64
            MOVE WS-NU TO WS-AU
