@@ -35,18 +35,24 @@ This program asks for a radical inverse in base 1, which is not allowed, and sho
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        COPY "ricemath-qmc-const.cpy".
+       COPY "ricemath-qmc-detail.cpy".
        01 WS-IDX     BINARY-DOUBLE UNSIGNED VALUE 5.
        01 WS-BASE    BINARY-LONG VALUE 1.
        01 WS-R       COMP-2.
        01 WS-ST      BINARY-LONG.
+       01 WS-KIND    BINARY-LONG.
        01 WS-SHOW    PIC 9.999999.
        PROCEDURE DIVISION.
            CALL "rm_qmc_radical_inverse" USING BY VALUE WS-IDX
-               BY VALUE WS-BASE BY REFERENCE WS-R RETURNING WS-ST
-           DISPLAY WS-ST
+               BY VALUE WS-BASE BY REFERENCE WS-R
+               RM-QMC-ERROR-DETAIL RETURNING WS-ST
+           CALL "rm_qmc_error_kind" USING BY VALUE WS-ST
+               RETURNING WS-KIND
+           DISPLAY WS-KIND
            MOVE 2 TO WS-BASE
            CALL "rm_qmc_radical_inverse" USING BY VALUE WS-IDX
-               BY VALUE WS-BASE BY REFERENCE WS-R RETURNING WS-ST
+               BY VALUE WS-BASE BY REFERENCE WS-R
+               RM-QMC-ERROR-DETAIL RETURNING WS-ST
            MOVE WS-R TO WS-SHOW
            DISPLAY WS-SHOW
            STOP RUN.
@@ -60,7 +66,7 @@ It prints this:
 
 ## How to read an error
 
-Each function returns a status code in `RETURNING`. The value 0 (`RM-QMC-OK`) means success. Any other value means an error: 1 is `RM-QMC-INVALID-INPUT`, 2 is `RM-QMC-LENGTH-MISMATCH`, 3 is `RM-QMC-NULL-POINTER`, 4 is `RM-QMC-PANIC` and 5 is `RM-QMC-UNKNOWN-ERROR`. The function does not stop the program and does not change the result argument.
+Each function returns a status code in `RETURNING`. The last argument is a detail record (`ricemath-qmc-detail.cpy`) that gets the reason of an error, or a null pointer if you do not want it. Call `rm_qmc_error_kind` with the status to get the kind. The value 0 (`RM-QMC-OK`) means success. Any other value means an error: 1 is `RM-QMC-INVALID-INPUT`, 2 is `RM-QMC-LENGTH-MISMATCH`, 3 is `RM-QMC-NULL-POINTER`, 4 is `RM-QMC-PANIC` and 5 is `RM-QMC-UNKNOWN-ERROR`. The function does not stop the program and does not change the result argument.
 
 ## Functions
 
