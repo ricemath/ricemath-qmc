@@ -2809,3 +2809,41 @@ Unexpected Errors: 0
    Compiling ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/wasm)
     Finished `release` profile [optimized] target(s) in 6.31s
 types check: 3 exports; 46 Functions members
+wasm replay: 115786 fixture rows with equal bits
+wasm replay: 9020 fresh rows with equal bits
+TAP version 13
+# Subtest: sections are in the order of the row
+ok 1 - sections are in the order of the row
+  ---
+  duration_ms: 4.571215
+  type: 'test'
+  ...
+# Subtest: every link is absolute https:// or a \# link, and none names ricemath-qmc-rust
+ok 2 - every link is absolute https:// or a \# link, and none names ricemath-qmc-rust
+  ---
+  duration_ms: 2.478424
+  type: 'test'
+  ...
+# Subtest: a line that names ricemath-qmc-rust is found and named
+ok 3 - a line that names ricemath-qmc-rust is found and named
+  ---
+  duration_ms: 0.510874
+  type: 'test'
+  ...
+# Subtest: every js example prints the text block after it
+ok 4 - every js example prints the text block after it
+  ---
+  duration_ms: 4160.95139
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4334.625518
+
+== Python: public ctypes replay, existing and fresh native records
