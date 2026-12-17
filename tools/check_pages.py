@@ -45,15 +45,6 @@ def key(name: str) -> str:
     return k
 
 
-def crate_functions(lib_text: str) -> list[str]:
-    """Public function names at the crate root, from the `pub use` lines, plus SobolTable::new."""
-    names = []
-    for m in re.finditer(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib_text):
-        names.extend(n for n in re.findall(r"\w+", m.group(1))
-                     if re.fullmatch(r"[a-z][a-z0-9_]*", n))
-    return [*names, "SobolTable::new"]
-
-
 def sections(text: str) -> list[tuple[str, str]]:
     """Return a list of (title, body) for each header of level 2 to 6."""
     parts = re.split(r"^(#{2,6}) +(.*)$", text, flags=re.MULTILINE)
@@ -155,7 +146,11 @@ def check_construction(text: str) -> list[str]:
 
 def run(root: Path) -> list[str]:
     """Check all the pages under the repository `root` and return the faults."""
-    funcs = crate_functions((root / "src/lib.rs").read_text())
+    # Public function names at the crate root, from the `pub use` lines, plus SobolTable::new.
+    lib = (root / "src/lib.rs").read_text()
+    funcs = [n for m in re.finditer(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib)
+             for n in re.findall(r"\w+", m.group(1)) if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
+    funcs.append("SobolTable::new")
     ftext = (root / "docs/pages/functions.md").read_text()
     errs, ref = check_reference(ftext, funcs)
     errs += check_page("docs/pages/functions.md", ftext, funcs, ref)
@@ -176,8 +171,8 @@ def self_test() -> None:
     fn = "".join(f"### {n}\n\n**In plain words:** {ref[key(n)]}\n\n"
                  for n in ("AlphaOne", "betaTwo", "NewSobolTable"))
     good = f"# T\n\n{LANGUAGES}\n\n{fn}## Release notes\n\nNone.\n\n{FOOTER}\n"
-    assert check_page("p.md", "no marker here fixture", funcs, ref) == []
-    assert check_page("p.md", good, funcs, ref) == []
+    assert not check_page("p.md", "no marker here fixture", funcs, ref)
+    assert not check_page("p.md", good, funcs, ref)
     bad = {
         "the Languages line": good.replace(LANGUAGES, "**Languages:** none"),
         "footer": good.replace("Copyright (c) 2026", "Copyright"),
@@ -192,9 +187,9 @@ def self_test() -> None:
         assert any(want in e for e in got), (want, got)
         assert all(e.startswith("p.md:") for e in got), (want, got)
     left = good.replace("### betaTwo", "### other") + "\nNot in this language: beta_two\n"
-    assert check_page("p.md", left.replace(FOOTER + "\n", "") + FOOTER + "\n", funcs, ref) == []
+    assert not check_page("p.md", left.replace(FOOTER + "\n", "") + FOOTER + "\n", funcs, ref)
     tech = good.replace(FOOTER, "## Technical notes\n\nThe mutants run.\n\n" + FOOTER)
-    assert check_page("p.md", tech, funcs, ref) == []
+    assert not check_page("p.md", tech, funcs, ref)
     notlast = tech + "\n## After\n"
     assert any("mutants" in e for e in check_page("p.md", notlast, funcs, ref))
     errs, _ = check_reference(fn.replace("### betaTwo", "### x"), funcs)
@@ -203,8 +198,8 @@ def self_test() -> None:
     errs, _ = check_reference(fn.replace("**In plain words:** Plain 0.", ""), funcs)
     assert len(errs) == 1, errs
     assert "alpha_one" in errs[0]
-    assert check_construction("") != []
-    assert check_construction("".join(f'<a id="{a}"></a>' for a in ANCHORS)) == []
+    assert check_construction("")
+    assert not check_construction("".join(f'<a id="{a}"></a>' for a in ANCHORS))
     print("check_pages self-test: ok")
 
 
