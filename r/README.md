@@ -12,7 +12,7 @@ You need R, a C compiler and the Rust tool `cargo`. Run these commands in the so
 
 ```sh
 cargo build --release -p ricemath-qmc-capi
-RICEMATH_QMC_INCLUDE="$PWD/capi/include" RICEMATH_QMC_LIBDIR="$PWD/target/release" R CMD INSTALL r
+PKG_CPPFLAGS="-I$PWD/capi/include" PKG_LIBS="$PWD/target/release/libricemath_qmc_capi.a -ldl -lpthread -lm" R CMD INSTALL r
 ```
 
 ## Example

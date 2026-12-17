@@ -1,4 +1,0 @@
-# Set RICEMATH_QMC_INCLUDE to the folder of ricemath_qmc.h and RICEMATH_QMC_LIBDIR
-# to the folder of libricemath_qmc_capi.a.
-PKG_CPPFLAGS = -I"$(RICEMATH_QMC_INCLUDE)"
-PKG_LIBS = "$(RICEMATH_QMC_LIBDIR)/libricemath_qmc_capi.a" -ldl -lpthread -lm

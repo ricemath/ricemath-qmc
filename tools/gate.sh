@@ -481,7 +481,13 @@ step "R: package builds; tests replay the fixture rows with the same bits (r/)"
 require_tool R
 require_tool Rscript
 PATH="$HOME/.local/rlang/bin:$PATH" Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is not installed"
-RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" bash r/tools/run_tests.sh
+mkdir -p target/r/library
+PATH="$HOME/.local/rlang/bin:$PATH" PKG_CPPFLAGS="-I\"$PWD/capi/include\"" \
+  PKG_LIBS="\"$PWD/target/release/libricemath_qmc_capi.a\" -ldl -lpthread -lm" \
+  R CMD INSTALL --preclean --clean --no-test-load -l target/r/library r
+PATH="$HOME/.local/rlang/bin:$PATH" R_LIBS="$PWD/target/r/library" RICEMATH_QMC_ROOT="$PWD" \
+  RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" Rscript -e \
+  'library(testthat); library(ricemathqmc); test_dir("r/tests/testthat", package = "ricemathqmc", load_package = "installed", stop_on_failure = TRUE)'
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 if ! command -v node >/dev/null 2>&1; then
