@@ -11,7 +11,7 @@ for tool in bash git nice awk basename cmp cp diff dirname find grep mkdir mktem
   command -v "$tool" >/dev/null || { echo "setup: missing image tool $tool" >&2; exit 1; }
 done
 sudo apt-get update
-sudo apt-get install -y gnat gprbuild libaunit22-dev alire gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user gfortran
+sudo apt-get install -y gnat gprbuild libaunit22-dev alire gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user gfortran gnucobol3
 # fpm: fixed release of the Fortran package manager (single static binary).
 mkdir -p "$HOME/.local/bin"
 curl -fsSL -o "$HOME/.local/bin/fpm" https://github.com/fortran-lang/fpm/releases/download/v0.10.1/fpm-0.10.1-linux-x86_64
