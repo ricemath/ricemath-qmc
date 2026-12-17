@@ -11,27 +11,30 @@ UC = BASE + "docs/pages/under-construction.md#"
 LANGUAGES = "**Languages:** " + " | ".join(
     [f"[Rust]({BASE}README.md)", f"[Go]({BASE}go/README.md)", f"[Python]({BASE}python/README.md)",
      f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)", f"[C]({BASE}docs/c-api.md)",
-     f"[R (under construction)]({UC}r)", f"[Perl]({BASE}docs/perl.md)"]
-    + [f"[Java (under construction)]({UC}java)", f"[Ada]({BASE}docs/ada.md)"]
-    + [f"[{n} (under construction)]({UC}{k})" for n, k in (
-        ("Kotlin", "kotlin"), ("Fortran", "fortran"),
-        ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"), ("Excel", "excel"),
-        ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"))])
+     f"[R (under construction)]({UC}r)", f"[Perl]({BASE}docs/perl.md)",
+     f"[Java (under construction)]({UC}java)", f"[Ada]({BASE}docs/ada.md)",
+     *[f"[{n} (under construction)]({UC}{k})" for n, k in (
+         ("Kotlin", "kotlin"), ("Fortran", "fortran"),
+         ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"), ("Excel", "excel"),
+         ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"))]])
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
-    f"[MIT licence]({BASE}LICENSE-MIT) or the [Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n"
+    f"[MIT licence]({BASE}LICENSE-MIT) or the [Apache Licence 2.0]({BASE}LICENSE-APACHE), "
+    "at your option.\n\n"
     "<!-- user-page -->")
 MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
           "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md", "docs/pages/*.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md",
+         "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
 ANCHORS = ["r", "java", "kotlin", "fortran", "matlab", "csharp", "excel", "php", "swift", "vb"]
 
 
-def key(name):
+def key(name: str) -> str:
     """Compare names without case, `_`, `::`, and a `new` prefix or suffix (Go, Rust)."""
     k = re.sub(r"[^a-z0-9]", "", name.lower())
     for part in ("new",):
@@ -42,29 +45,19 @@ def key(name):
     return k
 
 
-def crate_functions(lib_text):
-    """Public function names at the crate root, from the `pub use` lines, plus SobolTable::new."""
-    names = []
-    for m in re.finditer(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib_text):
-        for n in re.findall(r"\w+", m.group(1)):
-            if re.fullmatch(r"[a-z][a-z0-9_]*", n):
-                names.append(n)
-    return names + ["SobolTable::new"]
-
-
-def sections(text):
+def sections(text: str) -> list[tuple[str, str]]:
     """Return a list of (title, body) for each header of level 2 to 6."""
     parts = re.split(r"^(#{2,6}) +(.*)$", text, flags=re.MULTILINE)
     return [(parts[i + 1].strip().strip("`"), parts[i + 2]) for i in range(1, len(parts) - 2, 3)]
 
 
-def plain(body):
-    """The 'In plain words' paragraph of a section, with the white space made single, or None."""
+def plain(body: str) -> str | None:
+    """Give the 'In plain words' paragraph of a section, with single white space, or None."""
     m = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", body, flags=re.DOTALL)
     return " ".join(m.group(1).split()) if m and m.group(1).strip() else None
 
 
-def banned_faults(text):
+def banned_faults(text: str) -> list[str]:
     """Banned text outside a last `## Technical notes` section."""
     head, tech = text, re.search(r"^## Technical notes\s*$", text, flags=re.MULTILINE)
     if tech and not re.search(r"^## ", text[tech.end():], flags=re.MULTILINE):
@@ -72,7 +65,7 @@ def banned_faults(text):
     return [f"banned text: {w}" for w in BANNED if w.lower() in head.lower()]
 
 
-def function_faults(text, funcs, ref):
+def function_faults(text: str, funcs: list[str], ref: dict[str, str]) -> list[str]:
     """Faults in the function sections of a page."""
     errs, found, wanted = [], set(), {key(f) for f in funcs}
     for title, body in sections(text):
@@ -92,15 +85,17 @@ def function_faults(text, funcs, ref):
 FIELDS = ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]
 
 
-def field_faults(text):
+def field_faults(text: str) -> list[str]:
     """Each `###` section of a function page needs the seven bold fields."""
     errs = []
-    for title, body in re.findall(r"^### +(.*?)\n(.*?)(?=^#{1,6} |\Z)", text, flags=re.MULTILINE | re.DOTALL):
-        errs += [f"{title.strip('`')} has no **{f}:** field" for f in FIELDS if f"**{f}:**" not in body]
+    pattern = r"^### +(.*?)\n(.*?)(?=^#{1,6} |\Z)"
+    for title, body in re.findall(pattern, text, flags=re.MULTILINE | re.DOTALL):
+        errs += [f"{title.strip('`')} has no **{f}:** field"
+                 for f in FIELDS if f"**{f}:**" not in body]
     return errs
 
 
-def check_page(name, text, funcs, ref):
+def check_page(name: str, text: str, funcs: list[str], ref: dict[str, str]) -> list[str]:
     """Return the list of faults of one page. `ref` maps a function key to its plain words."""
     text = text.replace("\r\n", "\n")
     if MARK not in text:
@@ -127,7 +122,7 @@ def check_page(name, text, funcs, ref):
     return [f"{name}: {e}" for e in errs]
 
 
-def check_reference(text, funcs):
+def check_reference(text: str, funcs: list[str]) -> tuple[list[str], dict[str, str]]:
     """Check functions.md: one `###` header and one plain paragraph for each function."""
     errs, ref, heads = [], {}, {}
     for title, body in sections(text):
@@ -143,13 +138,19 @@ def check_reference(text, funcs):
     return errs, ref
 
 
-def check_construction(text):
+def check_construction(text: str) -> list[str]:
+    """Check that under-construction.md has each anchor."""
     return [f"docs/pages/under-construction.md: anchor {a} is missing" for a in ANCHORS
             if f'<a id="{a}"></a>' not in text]
 
 
-def run(root):
-    funcs = crate_functions((root / "src/lib.rs").read_text())
+def run(root: Path) -> list[str]:
+    """Check all the pages under the repository `root` and return the faults."""
+    # Public function names at the crate root, from the `pub use` lines, plus SobolTable::new.
+    lib = (root / "src/lib.rs").read_text()
+    funcs = [n for m in re.finditer(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib)
+             for n in re.findall(r"\w+", m.group(1)) if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
+    funcs.append("SobolTable::new")
     ftext = (root / "docs/pages/functions.md").read_text()
     errs, ref = check_reference(ftext, funcs)
     errs += check_page("docs/pages/functions.md", ftext, funcs, ref)
@@ -163,13 +164,15 @@ def run(root):
     return errs
 
 
-def self_test():
+def self_test() -> None:
+    """Run the built-in cases."""
     funcs = ["alpha_one", "beta_two", "SobolTable::new"]
     ref = {key(f): f"Plain {i}." for i, f in enumerate(funcs)}
-    fn = "".join(f"### {n}\n\n**In plain words:** {ref[key(n)]}\n\n" for n in ("AlphaOne", "betaTwo", "NewSobolTable"))
+    fn = "".join(f"### {n}\n\n**In plain words:** {ref[key(n)]}\n\n"
+                 for n in ("AlphaOne", "betaTwo", "NewSobolTable"))
     good = f"# T\n\n{LANGUAGES}\n\n{fn}## Release notes\n\nNone.\n\n{FOOTER}\n"
-    assert check_page("p.md", "no marker here fixture", funcs, ref) == []
-    assert check_page("p.md", good, funcs, ref) == []
+    assert not check_page("p.md", "no marker here fixture", funcs, ref)
+    assert not check_page("p.md", good, funcs, ref)
     bad = {
         "the Languages line": good.replace(LANGUAGES, "**Languages:** none"),
         "footer": good.replace("Copyright (c) 2026", "Copyright"),
@@ -181,22 +184,27 @@ def self_test():
     }
     for want, text in bad.items():
         got = check_page("p.md", text, funcs, ref)
-        assert any(want in e for e in got) and all(e.startswith("p.md:") for e in got), (want, got)
+        assert any(want in e for e in got), (want, got)
+        assert all(e.startswith("p.md:") for e in got), (want, got)
     left = good.replace("### betaTwo", "### other") + "\nNot in this language: beta_two\n"
-    assert check_page("p.md", left.replace(FOOTER + "\n", "") + FOOTER + "\n", funcs, ref) == []
+    assert not check_page("p.md", left.replace(FOOTER + "\n", "") + FOOTER + "\n", funcs, ref)
     tech = good.replace(FOOTER, "## Technical notes\n\nThe mutants run.\n\n" + FOOTER)
-    assert check_page("p.md", tech, funcs, ref) == []
+    assert not check_page("p.md", tech, funcs, ref)
     notlast = tech + "\n## After\n"
     assert any("mutants" in e for e in check_page("p.md", notlast, funcs, ref))
     errs, _ = check_reference(fn.replace("### betaTwo", "### x"), funcs)
-    assert len(errs) == 1 and "beta_two" in errs[0]
+    assert len(errs) == 1, errs
+    assert "beta_two" in errs[0]
     errs, _ = check_reference(fn.replace("**In plain words:** Plain 0.", ""), funcs)
-    assert len(errs) == 1 and "alpha_one" in errs[0]
-    assert check_construction("") != [] and check_construction("".join(f'<a id="{a}"></a>' for a in ANCHORS)) == []
+    assert len(errs) == 1, errs
+    assert "alpha_one" in errs[0]
+    assert check_construction("")
+    assert not check_construction("".join(f'<a id="{a}"></a>' for a in ANCHORS))
     print("check_pages self-test: ok")
 
 
-def main():
+def main() -> int:
+    """Run the self-test or the check and return the exit status."""
     if "--self-test" in sys.argv[1:]:
         self_test()
         return 0
