@@ -2,31 +2,38 @@
 # Replay the rows that the Rust library writes from the repository fixtures, bit for bit.
 # RICEMATH_QMC_RESULTS names that file; its function numbers follow wasm/src/lib.rs.
 
-hex_double <- function(h) {
-  vapply(h, function(s) {
-    b <- strtoi(substring(s, seq(1, 15, 2), seq(2, 16, 2)), 16L)
-    readBin(as.raw(b), "double", size = 8, endian = "big")
-  }, 0, USE.NAMES = FALSE)
+# The values of the hex digits of equal-width words, one word in each column.
+nibbles <- function(h) {
+  v <- as.integer(charToRaw(paste(h, collapse = "")))
+  matrix(v - 48L - 39L * (v > 57L), nrow = 16)
 }
 
-# Decimal text of a whole number written in hex (R has no 64-bit whole number).
+hex_double <- function(h) {
+  if (length(h) == 0) return(numeric(0))
+  m <- nibbles(h)
+  bytes <- m[c(TRUE, FALSE), , drop = FALSE] * 16L + m[c(FALSE, TRUE), , drop = FALSE]
+  readBin(as.raw(bytes), "double", n = length(h), size = 8, endian = "big")
+}
+
+# Decimal text of whole numbers written as 16 or 32 hex digits (R has no 64-bit whole number).
+# Each number is held as limbs of six decimal digits.
 hex_dec <- function(h) {
-  digits <- 0
-  for (d in strtoi(strsplit(h, "")[[1]], 16L)) {
-    digits <- digits * 16
-    digits[1] <- digits[1] + d
-    i <- 1
-    while (i <= length(digits)) {
-      carry <- digits[i] %/% 10
-      digits[i] <- digits[i] %% 10
-      if (carry > 0) {
-        if (i == length(digits)) digits <- c(digits, 0)
-        digits[i + 1] <- digits[i + 1] + carry
-      }
-      i <- i + 1
+  if (length(h) == 0) return(character(0))
+  words <- nchar(h[1]) / 16
+  m <- nibbles(h)
+  m <- matrix(m, nrow = 16 * words)
+  limbs <- matrix(0, nrow = 7, ncol = length(h))
+  for (row in seq_len(nrow(m))) {
+    limbs <- limbs * 16
+    limbs[1, ] <- limbs[1, ] + m[row, ]
+    for (i in 1:6) {
+      carry <- limbs[i, ] %/% 1e6
+      limbs[i, ] <- limbs[i, ] - carry * 1e6
+      limbs[i + 1, ] <- limbs[i + 1, ] + carry
     }
   }
-  paste(rev(digits), collapse = "")
+  parts <- lapply(7:1, function(i) sprintf("%06d", as.integer(limbs[i, ])))
+  sub("^0+(?=[0-9])", "", do.call(paste0, parts), perl = TRUE)
 }
 
 catalog <- function() {
@@ -101,11 +108,11 @@ same <- function(name, got, want) {
   }
   if (name == "cbc_generator") {
     n <- length(want) - 1
-    return(identical(got$generator, vapply(want[seq_len(n)], hex_dec, "", USE.NAMES = FALSE)) &&
+    return(identical(got$generator, hex_dec(want[seq_len(n)])) &&
            identical(got$criterion, hex_double(want[n + 1]), num.eq = FALSE))
   }
   if (integer_out) {
-    identical(unname(got), vapply(want, hex_dec, "", USE.NAMES = FALSE))
+    identical(unname(got), hex_dec(want))
   } else {
     identical(as.double(got), as.double(hex_double(want)), num.eq = FALSE)
   }
@@ -114,18 +121,28 @@ same <- function(name, got, want) {
 test_that("every fixture row has the same bits, status and field as the C library", {
   path <- Sys.getenv("RICEMATH_QMC_RESULTS")
   skip_if(path == "", "RICEMATH_QMC_RESULTS is not set")
-  lines <- readLines(path)
-  expect_identical(lines[length(lines)], paste("END", length(lines) - 1))
-  rows <- strsplit(lines[-length(lines)], "\t", fixed = TRUE)
   names_of <- catalog()
-  cache <- new.env(hash = TRUE)
+  # Successful rows that repeat a call with the same result are called once.
+  cache <- utils::hashtab("identical")
   seen <- character(0)
   bad <- character(0)
-  for (r in rows) {
+  count <- 0
+  end <- NA
+  con <- file(path, "r")
+  on.exit(close(con))
+  repeat {
+    lines <- readLines(con, n = 200)
+    if (length(lines) == 0) break
+    if (startsWith(lines[length(lines)], "END ")) {
+      end <- as.numeric(substring(lines[length(lines)], 5))
+      lines <- lines[-length(lines)]
+    }
+    count <- count + length(lines)
+  for (r in strsplit(lines, "\t", fixed = TRUE)) {
     name <- names_of[as.integer(r[3]) + 1]
     seen <- union(seen, name)
     key <- paste(r[2], r[3], r[5], r[6], r[7])
-    if (!is.null(cache[[substr(key, 1, 9000)]]) && nchar(key) <= 9000) next
+    if (!is.null(utils::gethash(cache, key))) next
     precision <- if (r[2] == "f32" && name != "nth_prime") "single" else "double"
     status <- as.integer(r[7])
     result <- tryCatch(
@@ -140,11 +157,13 @@ test_that("every fixture row has the same bits, status and field as the C librar
       !is.null(result$error) && result$error$code == status && result$error$field == r[8]
     }
     if (ok) {
-      if (status == 0 && nchar(key) <= 9000) cache[[key]] <- TRUE
+      if (status == 0) utils::sethash(cache, key, TRUE)
     } else if (length(bad) < 10) {
       bad <- c(bad, paste(r[4], r[2], name, result$other))
     }
   }
+  }
+  expect_identical(end, count)
   expect_identical(bad, character(0))
   expect_setequal(seen, names_of)
 })
