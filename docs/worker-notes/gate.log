@@ -673,3 +673,30 @@ check_fn_docs: 51 public functions, all required sections present
     Checking ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work)
     Checking ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/capi)
     Checking ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.13s
+
+== lint standard v1
+lint standard v1: ok, 3 baseline exceptions
+lint standard v1: ok, 3 baseline exceptions
+
+== C lint v1
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work)
+   Compiling ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.27s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/capi/examples/example.c.
+1753 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/capi/tests/smoke.c.
+5849 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work)
+   Compiling ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/capi)
