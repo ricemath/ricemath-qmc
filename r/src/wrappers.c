@@ -138,7 +138,6 @@ SEXP w_radical_inverse(SEXP n, SEXP base, SEXP s_single) {
                           : rm_qmc_radical_inverse(i, b, D(out), &detail);
     DONE(floats_out(out, single, 1));
 }
-
 #define U64_TO_FLOAT(name, arg) \
 SEXP w_##name(SEXP x, SEXP s_single) { \
     SINGLE; rm_qmc_error_detail detail; void *out = buffer(1, FSIZE); \
@@ -159,31 +158,26 @@ SEXP w_radical_inverse_exact(SEXP n, SEXP base) {
     parts[0] = f.num_lo; parts[1] = f.num_hi; parts[2] = f.den_lo; parts[3] = f.den_hi;
     return u64s_out(parts, 4);
 }
-
 SEXP w_nth_prime(SEXP j) {
     rm_qmc_error_detail detail; uint32_t out = 0;
     int32_t code = rm_qmc_nth_prime((size_t)u64_one(j, "j"), &out, &detail);
     DONE(Rf_ScalarReal((double)out));
 }
-
 SEXP w_mix64(SEXP x) {
     rm_qmc_error_detail detail; uint64_t out = 0;
     int32_t code = rm_qmc_mix64(u64_one(x, "x"), &out, &detail);
     DONE(u64s_out(&out, 1));
 }
-
 SEXP w_dimension_seed(SEXP seed, SEXP j) {
     rm_qmc_error_detail detail; uint64_t out = 0;
     int32_t code = rm_qmc_dimension_seed(u64_one(seed, "seed"), (size_t)u64_one(j, "j"), &out, &detail);
     DONE(u64s_out(&out, 1));
 }
-
 SEXP w_owen_scramble_u64(SEXP x, SEXP seed) {
     rm_qmc_error_detail detail; uint64_t out = 0;
     int32_t code = rm_qmc_owen_scramble_u64(u64_one(x, "x"), u64_one(seed, "seed"), &out, &detail);
     DONE(u64s_out(&out, 1));
 }
-
 SEXP w_owen_van_der_corput(SEXP n, SEXP seed, SEXP s_single) {
     SINGLE; rm_qmc_error_detail detail; void *out = buffer(1, FSIZE);
     uint64_t i = u64_one(n, "n"), k = u64_one(seed, "seed");
@@ -191,7 +185,6 @@ SEXP w_owen_van_der_corput(SEXP n, SEXP seed, SEXP s_single) {
                           : rm_qmc_owen_van_der_corput(i, k, D(out), &detail);
     DONE(floats_out(out, single, 1));
 }
-
 #define DIGITS(name) \
 SEXP w_##name(SEXP n, SEXP base, SEXP seed, SEXP s_single) { \
     SINGLE; rm_qmc_error_detail detail; void *out = buffer(1, FSIZE); \
@@ -236,21 +229,18 @@ SEXP w_lms_sobol_point_u64(SEXP n, SEXP seed, SEXP dim) {
     int32_t code = rm_qmc_lms_sobol_point_u64(u64_one(n, "n"), u64_one(seed, "seed"), out, len, &detail);
     DONE(u64s_out(out, len));
 }
-
 SEXP w_sobol_point_u64(SEXP n, SEXP dim) {
     rm_qmc_error_detail detail; size_t len = len_one(dim, "dim");
     uint64_t *out = buffer(len, sizeof *out);
     int32_t code = rm_qmc_sobol_point_u64(u64_one(n, "n"), out, len, &detail);
     DONE(u64s_out(out, len));
 }
-
 SEXP w_interlaced_sobol_point_u64(SEXP n, SEXP alpha, SEXP dim) {
     rm_qmc_error_detail detail; size_t len = len_one(dim, "dim");
     uint64_t *out = buffer(len, sizeof *out);
     int32_t code = rm_qmc_interlaced_sobol_point_u64(u64_one(n, "n"), u32_one(alpha, "alpha"), out, len, &detail);
     DONE(u64s_out(out, len));
 }
-
 SEXP w_interlaced_sobol_point(SEXP n, SEXP alpha, SEXP dim, SEXP s_single) {
     SINGLE; rm_qmc_error_detail detail; size_t len = len_one(dim, "dim");
     void *out = buffer(len, FSIZE); uint64_t i = u64_one(n, "n"); uint32_t a = u32_one(alpha, "alpha");
@@ -258,7 +248,6 @@ SEXP w_interlaced_sobol_point(SEXP n, SEXP alpha, SEXP dim, SEXP s_single) {
                           : rm_qmc_interlaced_sobol_point(i, a, D(out), len, &detail);
     DONE(floats_out(out, single, len));
 }
-
 SEXP w_halton_points(SEXP start, SEXP dim, SEXP out_len, SEXP s_single) {
     SINGLE; rm_qmc_error_detail detail; size_t len = len_one(out_len, "count");
     void *out = buffer(len, FSIZE); uint64_t i = u64_one(start, "start"); size_t d = (size_t)u64_one(dim, "dim");
@@ -266,14 +255,12 @@ SEXP w_halton_points(SEXP start, SEXP dim, SEXP out_len, SEXP s_single) {
                           : rm_qmc_halton_points(i, d, D(out), len, &detail);
     DONE(floats_out(out, single, len));
 }
-
 SEXP w_korobov_generator(SEXP a, SEXP n_points, SEXP dim) {
     rm_qmc_error_detail detail; size_t len = len_one(dim, "dim");
     uint64_t *out = buffer(len, sizeof *out);
     int32_t code = rm_qmc_korobov_generator(u64_one(a, "a"), u64_one(n_points, "n_points"), out, len, &detail);
     DONE(u64s_out(out, len));
 }
-
 SEXP w_lattice_point(SEXP n, SEXP n_points, SEXP generator, SEXP dim, SEXP s_single) {
     SINGLE; rm_qmc_error_detail detail; size_t g_len, len = len_one(dim, "dim");
     const uint64_t *g = u64_vec(generator, &g_len, "generator");
@@ -282,7 +269,6 @@ SEXP w_lattice_point(SEXP n, SEXP n_points, SEXP generator, SEXP dim, SEXP s_sin
                           : rm_qmc_lattice_point(i, m, g, g_len, D(out), len, &detail);
     DONE(floats_out(out, single, len));
 }
-
 SEXP w_shifted_lattice_point(SEXP n, SEXP n_points, SEXP generator, SEXP shift, SEXP dim, SEXP s_single) {
     SINGLE; rm_qmc_error_detail detail; size_t g_len, h_len, len = len_one(dim, "dim");
     const uint64_t *g = u64_vec(generator, &g_len, "generator");
@@ -292,7 +278,6 @@ SEXP w_shifted_lattice_point(SEXP n, SEXP n_points, SEXP generator, SEXP shift, 
                           : rm_qmc_shifted_lattice_point(i, m, g, g_len, CD(h), h_len, D(out), len, &detail);
     DONE(floats_out(out, single, len));
 }
-
 SEXP w_cbc_generator(SEXP n_points, SEXP weights, SEXP dim, SEXP work_len, SEXP s_single) {
     SINGLE; rm_qmc_error_detail detail; size_t w_len, len = len_one(dim, "dim");
     const void *w = float_vec(weights, single, &w_len, "weights");
@@ -314,7 +299,6 @@ SEXP w_cbc_generator(SEXP n_points, SEXP weights, SEXP dim, SEXP work_len, SEXP 
     UNPROTECT(1);
     return r;
 }
-
 SEXP w_lattice_criterion(SEXP n_points, SEXP generator, SEXP weights, SEXP s_single) {
     SINGLE; rm_qmc_error_detail detail; size_t g_len, w_len;
     const uint64_t *g = u64_vec(generator, &g_len, "generator");
@@ -324,7 +308,6 @@ SEXP w_lattice_criterion(SEXP n_points, SEXP generator, SEXP weights, SEXP s_sin
                           : rm_qmc_lattice_criterion(m, g, g_len, CD(w), w_len, D(out), &detail);
     DONE(floats_out(out, single, 1));
 }
-
 SEXP w_embedded_lattice_point(SEXP i, SEXP m_max, SEXP generator, SEXP dim, SEXP s_single) {
     SINGLE; rm_qmc_error_detail detail; size_t g_len, len = len_one(dim, "dim");
     const uint64_t *g = u64_vec(generator, &g_len, "generator");
@@ -333,7 +316,6 @@ SEXP w_embedded_lattice_point(SEXP i, SEXP m_max, SEXP generator, SEXP dim, SEXP
                           : rm_qmc_embedded_lattice_point(k, m, g, g_len, D(out), len, &detail);
     DONE(floats_out(out, single, len));
 }
-
 SEXP w_embedded_lattice_point_u64(SEXP i, SEXP m_max, SEXP generator, SEXP dim) {
     rm_qmc_error_detail detail; size_t g_len, len = len_one(dim, "dim");
     const uint64_t *g = u64_vec(generator, &g_len, "generator");
@@ -349,7 +331,6 @@ static const rm_qmc_sobol_table *table_of(SEXP t) {
         Rf_error("table: give a table from qmc_sobol_table()");
     return (const rm_qmc_sobol_table *)(const void *)RAW(t);
 }
-
 SEXP w_sobol_table_init(SEXP dim) {
     rm_qmc_error_detail detail;
     SEXP t = PROTECT(Rf_allocVector(RAWSXP, (R_xlen_t)sizeof(rm_qmc_sobol_table)));
@@ -360,14 +341,12 @@ SEXP w_sobol_table_init(SEXP dim) {
     UNPROTECT(1);
     DONE(t);
 }
-
 SEXP w_sobol_point_u64_with(SEXP table, SEXP n, SEXP dim) {
     rm_qmc_error_detail detail; size_t len = len_one(dim, "dim");
     uint64_t *out = buffer(len, sizeof *out);
     int32_t code = rm_qmc_sobol_point_u64_with(table_of(table), u64_one(n, "n"), out, len, &detail);
     DONE(u64s_out(out, len));
 }
-
 SEXP w_sobol_point_with(SEXP table, SEXP n, SEXP dim, SEXP s_single) {
     SINGLE; rm_qmc_error_detail detail; size_t len = len_one(dim, "dim");
     const rm_qmc_sobol_table *t = table_of(table);
@@ -376,7 +355,6 @@ SEXP w_sobol_point_with(SEXP table, SEXP n, SEXP dim, SEXP s_single) {
                           : rm_qmc_sobol_point_with(t, i, D(out), len, &detail);
     DONE(floats_out(out, single, len));
 }
-
 SEXP w_sobol_points_with(SEXP table, SEXP start, SEXP count, SEXP out_len, SEXP s_single) {
     SINGLE; rm_qmc_error_detail detail; size_t len = len_one(out_len, "out_len");
     const rm_qmc_sobol_table *t = table_of(table);
@@ -386,7 +364,6 @@ SEXP w_sobol_points_with(SEXP table, SEXP start, SEXP count, SEXP out_len, SEXP 
                           : rm_qmc_sobol_points_with(t, i, n, D(out), len, &detail);
     DONE(floats_out(out, single, len));
 }
-
 #define DISCREPANCY(name) \
 SEXP w_##name(SEXP points, SEXP dim, SEXP s_single) { \
     SINGLE; rm_qmc_error_detail detail; size_t n; \

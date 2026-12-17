@@ -1,7 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# Replay the rows that the Rust library writes from the repository fixtures, bit for bit.
-# RICEMATH_QMC_RESULTS names that file; its function numbers follow wasm/src/lib.rs.
-# The first tests show that rejected input gives an R error, and R goes on.
+# Replay the fixture rows that the Rust library writes (RICEMATH_QMC_RESULTS), bit for bit.
 
 test_that("a rejected input raises qmc_error with its code and field", {
   e <- expect_error(qmc_radical_inverse(1, 1), class = "qmc_error")
