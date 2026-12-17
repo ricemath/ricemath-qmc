@@ -9,7 +9,7 @@ import test from 'node:test';
 const script = fileURLToPath(import.meta.url);
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const tools = [
-  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
+  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'gnat', 'gprbuild', 'gprls',
   'gnatformat', 'gnatcheck', 'gnatprove', 'node', 'qemu-aarch64', 'ruff', 'rustup',
   'staticcheck', 'tsc',
@@ -64,6 +64,7 @@ if (process.argv[2] === '--check-workflows') {
     ['gnatcheck', /alr -n install[^\n]*\bgnatcheck\b/],
     ['gnatprove', /alr -n install[^\n]*\bgnatprove\b/],
     ['gfortran', /apt-get install[^\n]*\bgfortran\b/],
+    ['cobc', /apt-get install[^\n]*\bgnucobol3?\b/],
     ['fpm', /fpm\/releases\/download\/v\d+\.\d+\.\d+\/fpm-\d+\.\d+\.\d+/],
     ['maturin', /\bmaturin==\d+\.\d+\.\d+\b/],
     ['pytest', /\bpytest==\d+\.\d+\.\d+\b/],
