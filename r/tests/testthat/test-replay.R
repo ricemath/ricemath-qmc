@@ -53,7 +53,7 @@ table_for <- function(d) {
 
 # Call one function with the wire arguments. `raw(i)` is a 64-bit input, `num(i)` a float.
 run_row <- function(name, slots, p) {
-  raw <- function(i) paste0("0x", slots[i])
+  raw <- function(i) if (length(i) == 0) character(0) else paste0("0x", slots[i])
   num <- function(i) hex_double(slots[i])
   rest <- function(from) if (from > length(slots)) integer(0) else from:length(slots)
   between <- function(from, count) if (count == 0) integer(0) else from + seq_len(count) - 1
