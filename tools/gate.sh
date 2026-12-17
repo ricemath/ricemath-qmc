@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
-if[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
 cd "$(dirname "$0")/.."
