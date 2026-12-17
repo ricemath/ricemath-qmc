@@ -2093,3 +2093,4 @@ test given_mixed_shapes_and_errors_when_batched_then_each_lane_matches_scalar ..
 test given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent ... ok
 test batch_replays_f64 ... ok
 test batch_replays_f32 ... ok
+test given_fixture_rows_when_batched_then_scalar_bits_and_routes_o_x_hold has been running for over 60 seconds
