@@ -2053,3 +2053,43 @@ test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 all doctests ran in 0.95s; merged doctests compilation took 0.93s
    Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.81s
+     Running tests/batch.rs (target/debug/build/ricemath-qmc/188814f4ddbad380/out/batch-188814f4ddbad380)
+
+running 7 tests
+test checks_are_ordered_and_preserve_output ... ok
+test route_p_properties_for_both_types ... ok
+test given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent ... ok
+test given_mixed_shapes_and_errors_when_batched_then_each_lane_matches_scalar ... ok
+test batch_replays_f64 ... ok
+test batch_replays_f32 ... ok
+test given_fixture_rows_when_batched_then_scalar_bits_and_routes_o_x_hold ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.06s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/batch.rs (target/debug/build/ricemath-qmc/89f56506c139393e/out/batch-89f56506c139393e)
+
+running 7 tests
+test checks_are_ordered_and_preserve_output ... ok
+test route_p_properties_for_both_types ... ok
+test given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent ... ok
+test given_mixed_shapes_and_errors_when_batched_then_each_lane_matches_scalar ... ok
+test batch_replays_f32 ... ok
+test batch_replays_f64 ... ok
+test given_fixture_rows_when_batched_then_scalar_bits_and_routes_o_x_hold ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.08s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.55s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-qmc/b2d6b527da0cfb2e/out/batch-b2d6b527da0cfb2e)
+
+running 7 tests
+test checks_are_ordered_and_preserve_output ... ok
+test route_p_properties_for_both_types ... ok
+test given_mixed_shapes_and_errors_when_batched_then_each_lane_matches_scalar ... ok
+test given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent ... ok
+test batch_replays_f64 ... ok
+test batch_replays_f32 ... ok
