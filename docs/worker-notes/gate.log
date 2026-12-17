@@ -2094,3 +2094,65 @@ test given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independen
 test batch_replays_f64 ... ok
 test batch_replays_f32 ... ok
 test given_fixture_rows_when_batched_then_scalar_bits_and_routes_o_x_hold has been running for over 60 seconds
+test given_fixture_rows_when_batched_then_scalar_bits_and_routes_o_x_hold ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 365.60s
+
+
+== the validation report equals docs/validation-report.json
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+points.tsv halton_points: Report { rows: 52, error_rows: 4, x_rows: 0, worst: 0.0 }
+points_f32.tsv halton_points: Report { rows: 52, error_rows: 4, x_rows: 0, worst: 0.0 }
+points.tsv hammersley_point: Report { rows: 94, error_rows: 3, x_rows: 39, worst: 0.0 }
+points_f32.tsv hammersley_point: Report { rows: 94, error_rows: 3, x_rows: 39, worst: 0.0 }
+discrepancy.tsv l2_star_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 16.40200859520023 }
+discrepancy_f32.tsv l2_star_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 43.82882164594822 }
+discrepancy.tsv centered_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 2.4561532183602557 }
+discrepancy_f32.tsv centered_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 54.369853056721254 }
+discrepancy.tsv wrap_around_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 147.771318844468 }
+discrepancy_f32.tsv wrap_around_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 40.1808621641075 }
+discrepancy.tsv mixture_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 83.24781640356838 }
+discrepancy_f32.tsv mixture_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 12.894228284343955 }
+integers.tsv nth_prime: Report { rows: 7, error_rows: 1, x_rows: 0, worst: 0.0 }
+points.tsv halton_point: Report { rows: 4962, error_rows: 2, x_rows: 640, worst: 0.0 }
+points_f32.tsv halton_point: Report { rows: 4962, error_rows: 2, x_rows: 640, worst: 0.0 }
+integers.tsv mix64: Report { rows: 6, error_rows: 0, x_rows: 0, worst: 0.0 }
+integers.tsv dimension_seed: Report { rows: 9, error_rows: 0, x_rows: 0, worst: 0.0 }
+points.tsv lattice_point: Report { rows: 124, error_rows: 2, x_rows: 122, worst: 0.0 }
+points_f32.tsv lattice_point: Report { rows: 124, error_rows: 2, x_rows: 122, worst: 0.0 }
+integers.tsv korobov_generator: Report { rows: 24, error_rows: 1, x_rows: 0, worst: 0.0 }
+points.tsv shifted_lattice_point: Report { rows: 90, error_rows: 3, x_rows: 0, worst: 0.0 }
+points_f32.tsv shifted_lattice_point: Report { rows: 90, error_rows: 3, x_rows: 0, worst: 0.0 }
+integers.tsv owen_scramble_u64: Report { rows: 36, error_rows: 0, x_rows: 0, worst: 0.0 }
+points.tsv owen_van_der_corput: Report { rows: 90, error_rows: 0, x_rows: 0, worst: 0.0 }
+points_f32.tsv owen_van_der_corput: Report { rows: 90, error_rows: 0, x_rows: 0, worst: 0.0 }
+points.tsv owen_sobol_point: Report { rows: 1142, error_rows: 2, x_rows: 0, worst: 0.0 }
+points_f32.tsv owen_sobol_point: Report { rows: 1142, error_rows: 2, x_rows: 0, worst: 0.0 }
+points.tsv scrambled_radical_inverse: Report { rows: 364, error_rows: 4, x_rows: 0, worst: 0.0 }
+points_f32.tsv scrambled_radical_inverse: Report { rows: 364, error_rows: 4, x_rows: 0, worst: 0.0 }
+points.tsv scrambled_halton_point: Report { rows: 1282, error_rows: 2, x_rows: 0, worst: 0.0 }
+points_f32.tsv scrambled_halton_point: Report { rows: 1282, error_rows: 2, x_rows: 0, worst: 0.0 }
+points.tsv leaped_halton_point: Report { rows: 192, error_rows: 3, x_rows: 0, worst: 0.0 }
+points_f32.tsv leaped_halton_point: Report { rows: 192, error_rows: 3, x_rows: 0, worst: 0.0 }
+integers.tsv radical_inverse_exact: Report { rows: 602, error_rows: 2, x_rows: 0, worst: 0.0 }
+points.tsv radical_inverse: Report { rows: 302, error_rows: 2, x_rows: 300, worst: 0.0 }
+points_f32.tsv radical_inverse: Report { rows: 302, error_rows: 2, x_rows: 300, worst: 0.0 }
+points.tsv van_der_corput: Report { rows: 30, error_rows: 0, x_rows: 20, worst: 0.0 }
+points_f32.tsv van_der_corput: Report { rows: 30, error_rows: 0, x_rows: 20, worst: 0.0 }
+points.tsv unit_from_u64: Report { rows: 13, error_rows: 0, x_rows: 13, worst: 0.0 }
+points_f32.tsv unit_from_u64: Report { rows: 13, error_rows: 0, x_rows: 13, worst: 0.0 }
+integers.tsv sobol_point_u64: Report { rows: 3242, error_rows: 2, x_rows: 0, worst: 0.0 }
+points.tsv sobol_point: Report { rows: 3242, error_rows: 2, x_rows: 20, worst: 0.0 }
+points_f32.tsv sobol_point: Report { rows: 3242, error_rows: 2, x_rows: 20, worst: 0.0 }
+discrepancy.tsv l2_star_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 16.40200859520023 }
+discrepancy_f32.tsv l2_star_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 43.82882164594822 }
+discrepancy.tsv centered_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 2.4561532183602557 }
+discrepancy_f32.tsv centered_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 54.369853056721254 }
+discrepancy.tsv wrap_around_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 147.771318844468 }
+discrepancy_f32.tsv wrap_around_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 40.1808621641075 }
+discrepancy.tsv mixture_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 83.24781640356838 }
+discrepancy_f32.tsv mixture_discrepancy_squared: Report { rows: 12, error_rows: 0, x_rows: 12, worst: 12.894228284343955 }
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work)
