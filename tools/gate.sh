@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
@@ -28,7 +28,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node qemu-aarch64 ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node qemu-aarch64 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target aarch64-unknown-linux-gnu
@@ -782,5 +782,9 @@ cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_r
 mkdir -p target/xll/runtime target/xll/tmp
 chmod 700 target/xll/runtime
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_qmc.xll target/xll/fixture_results.tsv tests/fixtures
+
+step "Fortran: fpm build and test against the C library, fixtures replayed (fortran/)"
+cargo build --offline --locked $J --release -p ricemath-qmc-capi
+fortran/test.sh
 
 printf '\nGATE GREEN\n'
