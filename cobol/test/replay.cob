@@ -43,6 +43,8 @@
        01 WS-BASE                 BINARY-LONG UNSIGNED.
        01 WS-SZ                   BINARY-C-LONG UNSIGNED.
        01 WS-GLEN                 BINARY-C-LONG UNSIGNED.
+       01 WS-SLEN                 BINARY-C-LONG UNSIGNED.
+       01 WS-SKIP                 PIC 9 VALUE 0.
        01 WS-STATUS               BINARY-LONG.
        01 WS-NULL                 USAGE POINTER.
        01 WS-VP                   USAGE POINTER.
@@ -350,7 +352,7 @@
            WHEN "shifted_lattice_point"
                CALL "rm_qmc_shifted_lattice_point" USING BY VALUE WS-NU WS-AU
                    BY REFERENCE GEN(1) BY VALUE WS-GLEN
-                   BY REFERENCE SHF(1) BY VALUE WS-GLEN
+                   BY REFERENCE SHF(1) BY VALUE WS-SLEN
                    BY REFERENCE OD(1) BY VALUE WS-SZ
                    BY REFERENCE RM-QMC-ERROR-DETAIL
                    RETURNING WS-STATUS
@@ -452,7 +454,7 @@
            WHEN "shifted_lattice_point"
                CALL "rm_qmc_shifted_lattice_point_f32" USING BY VALUE WS-NU
                    WS-AU BY REFERENCE GEN(1) BY VALUE WS-GLEN
-                   BY REFERENCE SHF32(1) BY VALUE WS-GLEN
+                   BY REFERENCE SHF32(1) BY VALUE WS-SLEN
                    BY REFERENCE OS(1) BY VALUE WS-SZ
                    BY REFERENCE RM-QMC-ERROR-DETAIL
                    RETURNING WS-STATUS
@@ -579,12 +581,12 @@
            IF WS-I NOT = RM-QMC-INVALID-INPUT
                MOVE "base 1 kind" TO WS-TXT PERFORM FAIL
            END-IF
-           IF RM-DETAIL-SET = 0
+           IF RM-DETAIL-CODE NOT = WS-STATUS
                MOVE "detail was not filled" TO WS-TXT PERFORM FAIL
            END-IF
            MOVE 0 TO WS-BASE
            CALL "rm_qmc_radical_inverse" USING BY VALUE WS-NU WS-BASE
-               BY REFERENCE WS-X WS-NULL
+               BY REFERENCE WS-X BY VALUE WS-NULL
                RETURNING WS-STATUS
            IF WS-STATUS = 0 MOVE "base 0 must fail" TO WS-TXT PERFORM FAIL END-IF
       *> null output pointer: null_pointer, no stop
@@ -611,14 +613,14 @@
            MOVE 3 TO WS-GLEN
            CALL "rm_qmc_l2_star_discrepancy_squared" USING
                BY REFERENCE OD(1) BY VALUE WS-SZ WS-GLEN
-               BY REFERENCE WS-X WS-NULL
+               BY REFERENCE WS-X BY VALUE WS-NULL
                RETURNING WS-STATUS
            IF WS-STATUS = 0 MOVE "bad points length must fail" TO WS-TXT
                PERFORM FAIL END-IF
            MOVE 3 TO WS-SZ
            CALL "rm_qmc_l2_star_discrepancy_squared" USING
                BY REFERENCE OD(1) BY VALUE WS-SZ WS-GLEN
-               BY REFERENCE WS-X WS-NULL
+               BY REFERENCE WS-X BY VALUE WS-NULL
                RETURNING WS-STATUS
            IF WS-STATUS NOT = 0 MOVE "2 points in 3 dim must pass"
                TO WS-TXT PERFORM FAIL END-IF
