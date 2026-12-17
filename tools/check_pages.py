@@ -28,19 +28,11 @@ FOOTER = (
 MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
           "route X", "not yet published", "names no overlap"]
-<<<<<<< HEAD
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-         "docs/*.md",
-         "docs/pages/*.md"]
-SPECIAL = ("functions.md", "under-construction.md")
-ANCHORS = ["java", "kotlin", "fortran", "matlab", "csharp", "excel", "php", "swift", "vb"]
-=======
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
-         "docs/*.md",
+         "r/README.md", "docs/*.md",
          "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
-ANCHORS = ["r", "java", "kotlin", "matlab", "csharp", "excel", "php", "swift", "vb"]
->>>>>>> d52e36ee00c0f0ba36cfdec48bbeb2f7622c17ec
+ANCHORS = ["java", "kotlin", "matlab", "csharp", "excel", "php", "swift", "vb"]
 
 
 def key(name: str) -> str:
