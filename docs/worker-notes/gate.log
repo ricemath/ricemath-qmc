@@ -2635,3 +2635,94 @@ test replay_f64 ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 
    Doc-tests ricemath_qmc
+
+running 53 tests
+test src/batch.rs - batch::halton_points (line 37) ... ok
+test src/batch.rs - batch::hammersley_point (line 105) ... ok
+test src/batch.rs - batch::mixture_discrepancy_squared_batch (line 296) ... ok
+test src/batch.rs - batch::l2_star_discrepancy_squared_batch (line 212) ... ok
+test src/batch.rs - batch::batch_kernel (line 182) ... ok
+test src/batch.rs - batch::centered_discrepancy_squared_batch (line 240) ... ok
+test src/batch.rs - batch::wrap_around_discrepancy_squared_batch (line 268) ... ok
+test src/discrepancy.rs - discrepancy::centered_discrepancy_squared (line 439) ... ok
+test src/discrepancy.rs - discrepancy::l2_star_discrepancy_squared (line 365) ... ok
+test src/discrepancy.rs - discrepancy::star_discrepancy_2d (line 547) ... ok
+test src/discrepancy.rs - discrepancy::unanchored_discrepancy_squared (line 233) ... ok
+test src/discrepancy.rs - discrepancy::symmetric_discrepancy_squared (line 186) ... ok
+test src/discrepancy.rs - discrepancy::weighted_l2_star_discrepancy_squared (line 63) ... ok
+test src/discrepancy.rs - discrepancy::weighted_centered_discrepancy_squared (line 91) ... ok
+test src/discrepancy.rs - discrepancy::star_discrepancy_1d (line 492) ... ok
+test src/discrepancy_periodic.rs - discrepancy_periodic::mixture_discrepancy_squared (line 144) ... ok
+test src/discrepancy_periodic.rs - discrepancy_periodic::wrap_around_discrepancy_squared (line 69) ... ok
+test src/halton.rs - halton::nth_prime (line 33) ... ok
+test src/hash.rs - hash::dimension_seed (line 62) ... ok
+test src/halton.rs - halton::halton_point (line 70) ... ok
+test src/hash.rs - hash::mix64 (line 29) ... ok
+test src/lattice.rs - lattice::cbc_generator (line 310) ... ok
+test src/lattice.rs - lattice::embedded_lattice_point (line 522) ... ok
+test src/lattice.rs - lattice::lattice_criterion (line 422) ... ok
+test src/lattice.rs - lattice::korobov_generator (line 117) ... ok
+test src/lattice.rs - lattice::shifted_lattice_point (line 176) ... ok
+test src/lattice.rs - lattice::embedded_lattice_point_u64 (line 567) ... ok
+test src/owen.rs - owen::owen_scramble_u64 (line 54) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/lattice.rs - lattice::lattice_point (line 70) ... ok
+test src/owen.rs - owen::owen_van_der_corput (line 95) ... ok
+test src/owen_sobol.rs - owen_sobol::lms_sobol_point (line 210) ... ok
+test src/owen_sobol.rs - owen_sobol::digital_shift_sobol_point (line 124) ... ok
+test src/owen_sobol.rs - owen_sobol::lms_sobol_point_u64 (line 170) ... ok
+test src/permuted.rs - permuted::leaped_halton_point (line 186) ... ok
+test src/owen_sobol.rs - owen_sobol::owen_sobol_point (line 61) ... ok
+test src/permuted.rs - permuted::permuted_halton_point (line 323) ... ok
+test src/permuted.rs - permuted::scrambled_radical_inverse (line 41) ... ok
+test src/permuted.rs - permuted::permuted_radical_inverse (line 276) ... ok
+test src/permuted.rs - permuted::scrambled_halton_point (line 109) ... ok
+test src/radical.rs - radical::radical_inverse (line 85) ... ok
+test src/radical.rs - radical::radical_inverse_exact (line 32) ... ok
+test src/radical.rs - radical::unit_from_u64 (line 150) ... ok
+test src/sobol.rs - sobol::interlaced_sobol_point_u64 (line 236) ... ok
+test src/sobol.rs - sobol::sobol_point (line 145) ... ok
+test src/sobol.rs - sobol::sobol_point_u64 (line 100) ... ok
+test src/sobol.rs - sobol::sobol_point_with (line 368) ... ok
+test src/sobol.rs - sobol::interlaced_sobol_point (line 279) ... ok
+test src/sobol.rs - sobol::sobol_points_with (line 423) ... ok
+test src/radical.rs - radical::van_der_corput (line 118) ... ok
+test src/sobol_table.rs - sobol_table::SobolTable<D>::new (line 41) ... ok
+test src/sobol.rs - sobol::sobol_point_u64_with (line 318) ... ok
+
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.84s; merged doctests compilation took 0.82s
+
+== cargo doc, warnings are errors
+    Checking ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work)
+ Documenting ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work)
+    Checking ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/capi)
+ Documenting ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/capi)
+ Documenting ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.35s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/target/doc/ricemath_qmc/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.08s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.32s
+
+== C library: C99 smoke test
+511 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work)
+   Compiling ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/capi)
+    Finished `release` profile [optimized] target(s) in 3.74s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
