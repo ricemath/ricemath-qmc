@@ -1,0 +1,10 @@
+Name: ricemath-qmc
+Version: 0.1.1
+Date: 2026-12-14
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Quasi-Monte Carlo points and discrepancies
+Description: MATLAB/Octave namespace wrappers and a compiled MEX gateway to
+ the ricemath-qmc C library. Numeric results are computed by the C library.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)

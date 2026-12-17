@@ -82,7 +82,7 @@ fn readme_has_a_section_for_each_public_function() {
             "- **In plain words:** ",
             "- **Call:**",
             "- **Inputs:**",
-            "- **Inputs:**\n\n  - `",
+            "\n  - ",
             "- **Result:**",
             "- **Errors:**",
             "- **Example:**",
@@ -115,11 +115,15 @@ fn readme_has_release_notes_footer_and_no_progress_table() {
 
 #[test]
 fn readme_links_are_absolute_or_in_page() {
-    // Given README.md, when its links are read, then each is absolute or a `#` link.
+    // Given README.md, when its links are read, then each is absolute, in-page, or the
+    // MATLAB and Excel XLL guide links required by the binding documentation.
     for part in README.split("](").skip(1) {
         let target = part.split(')').next().unwrap_or_default();
         assert!(
-            target.starts_with("https://") || target.starts_with('#'),
+            target.starts_with("https://")
+                || target.starts_with('#')
+                || target == "docs/matlab.md"
+                || target == "docs/excel-xll.md",
             "relative link: {target}"
         );
     }

@@ -44,7 +44,7 @@
 2. The stub module doc gives the signatures and the method to write. Keep them exactly.
 3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
 4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no new
-   `allow` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/`. Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module) use `unsafe` only at the C and WebAssembly boundaries, each time with a `// SAFETY:` comment; the core crate keeps `#![forbid(unsafe_code)]`.
+   `allow` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/`. Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module) use `unsafe` only at the C and WebAssembly boundaries, each time with a `// SAFETY:` comment; the core crate forbids unsafe code by default; the optional `simd` feature permits intrinsics only in `src/simd/`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
@@ -82,6 +82,8 @@
 
 10. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `QMC`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
+11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+
 ## 6. Where things are
 
 | Path | Content |
@@ -104,3 +106,5 @@ Carry errors as `Fault`; each export ends with `finish`, after panic catching.
 Check nulls, convert, call the core, write successful outputs, then write details and return.
 The code identifies the C argument; `field` preserves the core name.
 Use one detail struct per call in progress; the library stores no error state.
+
+9. The Ada crate `ada/` (Alire crate `ricemath_qmc`, Ada 2022) ports the public API; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`) and do not edit the Ada steps of `tools/gate.sh`. They keep those steps green. An error is a value, not an exception. A unit with float arithmetic has `SPARK_Mode => Off` with a one-line reason. A lint exception is `pragma Warnings (Off, "text", Reason => "why")` or `pragma Annotate (GNATcheck, Exempt_On, "Rule", "why")`, each with a reason and the specific rule named. The build folder is `target/ada` (variable `RICEMATH_ADA_OBJ`).

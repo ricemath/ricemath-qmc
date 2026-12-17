@@ -156,6 +156,21 @@ fn given_fresh_table_when_read_then_provenance_and_all_specs_are_present() {
             .find_map(|line| line.strip_prefix("functions: ["))
             .unwrap();
         for function in functions.trim_end_matches(']').split(',').map(str::trim) {
+            if function == "batch_kernel" {
+                assert!(["scalar", "avx2"].contains(&batch::batch_kernel()));
+                continue;
+            }
+            // Batch wrappers use these same independent scalar references; fresh_replay
+            // executes each wrapper as well as its scalar function on these inputs.
+            let function = if let Some(scalar) = function.strip_suffix("_batch") {
+                assert!(
+                    discrepancy_batch::<f64>(scalar).is_some(),
+                    "unmapped batch function {function}"
+                );
+                scalar
+            } else {
+                function
+            };
             for kind in ["f32", "f64"] {
                 assert!(
                     text.lines()
@@ -400,6 +415,21 @@ const D35_INDICES: [&str; 5] = [
     "18446744073709551615",
 ];
 
+type DiscrepancyBatch<T> =
+    fn(&[&[T]], &[usize], &mut [Result<T, Error>]) -> Result<(), batch::BatchError>;
+
+fn discrepancy_batch<T: Float>(name: &str) -> Option<DiscrepancyBatch<T>> {
+    match name {
+        "l2_star_discrepancy_squared" => Some(batch::l2_star_discrepancy_squared_batch::<T>),
+        "centered_discrepancy_squared" => Some(batch::centered_discrepancy_squared_batch::<T>),
+        "wrap_around_discrepancy_squared" => {
+            Some(batch::wrap_around_discrepancy_squared_batch::<T>)
+        }
+        "mixture_discrepancy_squared" => Some(batch::mixture_discrepancy_squared_batch::<T>),
+        _ => None,
+    }
+}
+
 fn fresh_replay<T: Float>() {
     let text = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -437,6 +467,13 @@ fn fresh_replay<T: Float>() {
                 if r[column] != "-" {
                     routed.insert((column, r[0]));
                 }
+            }
+            if let Some(batch) = discrepancy_batch::<T>(r[0]) {
+                let mut call = FreshCall::<T>::new(&r, line);
+                let mut out = [Ok(T::ZERO)];
+                batch(&[&call.p], &[call.dim], &mut out).unwrap();
+                call.out = vec![out[0].unwrap()];
+                call.verify();
             }
             FreshCall::<T>::new(&r, line).call0().verify();
             count += 1;

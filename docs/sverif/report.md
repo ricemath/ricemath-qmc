@@ -110,7 +110,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D7.2 | yes | R given_route_o_entries_when_test_files_read_then_expected_values_come_from_oracle_tables: each of the 21 route O test files reads an oracle table; binding replays use core outputs on purpose (ABI equivalence); see "D7.2 evidence". |
 | D7.3 | yes | R given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance_is_a_finding compares 23 literal tolerances with the spec bounds; none is wider after QMC-SVERIF-FIX-R3-5 narrowed 6 route P literals to the spec bounds, and no narrowed test failed; see "D7.3 evidence". |
 | D7.4 | yes | Literal ignore scan found none in src/tests; new tests contain assertions. No ignored numerical finding tests exist. |
-| D7.5 | yes | R: every spec validation entry (route-to-test map: 99 entries) names an existing test file that names every function of its spec; see "D7.5 evidence". |
+| D7.5 | yes | R: every spec validation entry (route-to-test map: 102 entries) names an existing test file that names every function of its spec; see "D7.5 evidence". |
 | D7.6 | yes | R given_mutants_reports_when_counted_then_each_campaign_score_is_recorded: score per campaign in "D7.6 evidence"; PLAN.md states no mutation bar; the one live mutant (CBC boundary, 1-discrepancy-lattice.md) is listed with its reason. |
 | D7.7 | yes | G retry with standard system command paths exits 0; final line GATE GREEN. |
 
@@ -337,8 +337,8 @@ were moved out of that list.
 ### D7.5 evidence
 
 Command: `cargo test --offline --test sverif given_spec_validation -- --nocapture`.
-Output: route-to-test map: 99 entries (33 specs, routes O, X and P each); every test file exists and names every function of its spec; the test passes.
-Entries per test file: batch 6, cbc_generator 3, discrepancy 6, discrepancy_periodic 6, embedded_lattice 3, halton 6, hash 6,
+Output: route-to-test map: 102 entries (34 specs, routes O, X and P each); every test file exists and names every function of its spec; the test passes.
+Entries per test file: batch 9, cbc_generator 3, discrepancy 6, discrepancy_periodic 6, embedded_lattice 3, halton 6, hash 6,
 interlaced_sobol 3, lattice 9, lattice_criterion 3, lms_sobol 3, owen 6, owen_sobol 3, permuted 6, permuted_halton 3, radical 9,
 sobol 6, sobol_table 3, star_discrepancy 3, symmetric_unanchored 3, weighted_discrepancy 3.
 The map shows that a test file names each function. It does not show that each route has its own assertion.
@@ -391,7 +391,7 @@ Binding replays use core outputs on purpose (ABI equivalence) and are not route 
 ### D6.5 evidence
 
 Command: `cargo test --offline --test sverif given_spec_citations -- --nocapture`.
-Output: citation check: 33 specs, 65 citations, 16 published works; every citation is `read: none`, no locator names text, each published work is in PROVENANCE.md.
+Output: citation check: 34 specs, 66 citations, 16 published works; every citation is `read: none`, no locator names text, each published work is in PROVENANCE.md.
 
 ### D7.6 evidence
 

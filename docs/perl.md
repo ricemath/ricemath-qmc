@@ -1,21 +1,30 @@
 # Math::RiceMath::Qmc, for Perl
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-qmc/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qmc/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qmc/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qmc/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qmc/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-qmc/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-qmc/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qmc/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qmc/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qmc/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qmc/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-qmc/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-qmc/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#vb)
 
 Some jobs need many sample points that cover a space evenly. Random points leave gaps and make clumps. This library makes points that spread out more evenly than random points. These points are called quasi-random points. Use them to estimate an average, to test a design with many settings, or to place sample points in a simulation. For example, a builder wants to test a roof design. The builder picks 1000 combinations of span, slope and load. The points cover the range of combinations without big gaps. A person who writes software uses the library, for example an engineer, a scientist or a data analyst. The library gives the same points on every computer. It needs no other library.
 
 ## Install
 
-The Perl module is in this repository. It is in no package registry (not on CPAN). Build it from a checkout.
+Install the C library before you install the Perl module. Download a prebuilt library from the
+[release page](https://github.com/ricemath/ricemath-qmc/releases). Set `RICEMATH_QMC_LIB` to its path.
+You can also install the C library on your system and let the loader find it.
 
-1. Install Perl 5.20 or later and the CPAN module FFI::Platypus 2.00 or later (for example `cpanm FFI::Platypus`). It is the only runtime dependency.
-2. Build the C library with the Rust toolchain. Run this in the root of the checkout:
+Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Qmc):
+
+```sh
+cpanm Math::RiceMath::Qmc
+```
+
+The module needs Perl 5.20 or later and FFI::Platypus 2.00 or later. FFI::Platypus is its only runtime dependency.
+
+To build the module from a checkout, first build the C library with the Rust toolchain. Run this in the root of the checkout:
 
 ```sh
 cargo build --release -p ricemath-qmc-capi
 ```
 
-3. Run your program with the module folder, and tell the module where the library is:
+Then run your program with the module folder, and tell the module where the library is:
 
 ```sh
 RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" perl -Iperl/lib your_program.pl
@@ -1667,6 +1676,10 @@ invalid_input base
 The Rust code was compared with reference values from separate programs. Point and integer results come from exact whole-number fractions, and they agree bit for bit. Discrepancy results were compared with decimal values with 50 digits. The report has 27980 rows for 43 function-and-type pairs. The largest error is 147.8 units of the machine epsilon times the scale of the value. It is the `wrap_around_discrepancy_squared` discrepancy in `f64`. These numbers describe the tested rows only. They are not a bound for other inputs.
 
 The Perl module calls the same C library, which wraps the Rust code. The Perl tests replay the rows and compare each result with the Rust result. Single-precision functions return the single-precision value.
+
+Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `centered_discrepancy_squared_batch`, `wrap_around_discrepancy_squared_batch`, `mixture_discrepancy_squared_batch`.
+
+The discrepancy batch functions and `batch_kernel` are in the Rust library only.
 
 ## Release notes
 

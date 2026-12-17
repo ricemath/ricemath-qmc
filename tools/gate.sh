@@ -4,12 +4,19 @@
 # "GATE GREEN".
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
+  if [ "$1" = AUnit ]; then
+    RICEMATH_ADA_OBJ="$PWD/target/ada" gprls -P ada/tests.gpr >/dev/null 2>&1 || fail "required tool AUnit is not installed"
+    return
+  fi
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
 require_target() {
@@ -21,9 +28,10 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint node ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node qemu-aarch64 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
+require_target aarch64-unknown-linux-gnu
 require_target thumbv7em-none-eabihf
 cargo fmt --version >/dev/null 2>&1 || fail "required cargo fmt component is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required cargo clippy component is not installed"
@@ -343,6 +351,16 @@ export RICEMATH_QMC_FRESH_RESULTS="$PWD/target/fresh-binding-results.tsv"
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "SIMD: tests, forced scalar, no_std, and clippy"
+cargo test --offline --locked $J --features simd
+RICEMATH_QMC_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+
 step "the validation report equals docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp target/validation-report.json docs/validation-report.json
@@ -421,6 +439,25 @@ tar -xf "$tmp/go.tar" -C "$tmp"
   go mod tidy -diff
 )
 rm -rf "$tmp"
+
+# Ada steps. The object folder is in target/ada, so the tree stays clean.
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+
+step "Ada: build with warnings as errors (ada/)"
+(cd ada && nice -n 10 gprbuild -q -j2 -P ricemath_qmc.gpr)
+
+step "Ada: gnatformat --check"
+(cd ada && gnatformat --check -P ricemath_qmc.gpr)
+
+step "Ada: gnatcheck"
+(cd ada && gnatcheck -P ricemath_qmc.gpr -rules -from=gnatcheck.rules)
+
+step "Ada: gnatprove level 2, silver (SPARK units)"
+(cd ada && nice -n 10 gnatprove -P ricemath_qmc.gpr --level=2 --mode=silver --warnings=error -j2)
+
+step "Ada: AUnit tests for Float and Long_Float"
+(cd ada && nice -n 10 gprbuild -q -j2 -P tests.gpr)
+target/ada/bin/test_main
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_qmc_capi.a -ldl -lpthread -lm -o target/capi/example
@@ -717,5 +754,33 @@ if [ -f excel/tools/addin.mjs ]; then
 else
   echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
 fi
+
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+xll_require() { require_tool "$XLL_CC"; require_target "$XLL_TARGET"; }
+step "XLL: capi static library (windows-gnu)"
+xll_require
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-qmc-capi
+step "XLL: cross build with -Werror"
+mkdir -p target/xll
+XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-qmc-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+NATIVE=$(printf '%s\n' "$XLL_NATIVE" | sed -n 's/.*native-static-libs: //p')
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_qmc_capi.a"
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_qmc.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+step "XLL: clang-tidy and cppcheck"
+require_tool clang-tidy
+require_tool cppcheck
+XLL_INCLUDE=$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+step "XLL: UDF harness under wine"
+require_tool wine
+cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/runtime target/xll/tmp
+chmod 700 target/xll/runtime
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_qmc.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'

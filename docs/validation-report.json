@@ -41,5 +41,13 @@
 {"name": "unit_from_u64", "type": "f32", "rows": 13, "error_rows": 0, "x_rows": 13, "worst": 0.000e0},
 {"name": "sobol_point_u64", "type": "integer", "rows": 3242, "error_rows": 2, "x_rows": 0, "worst": 0.000e0},
 {"name": "sobol_point", "type": "f64", "rows": 3242, "error_rows": 2, "x_rows": 20, "worst": 0.000e0},
-{"name": "sobol_point", "type": "f32", "rows": 3242, "error_rows": 2, "x_rows": 20, "worst": 0.000e0}
+{"name": "sobol_point", "type": "f32", "rows": 3242, "error_rows": 2, "x_rows": 20, "worst": 0.000e0},
+{"name": "l2_star_discrepancy_squared_batch", "type": "f64", "rows": 12, "error_rows": 0, "x_rows": 12, "worst": 1.640e1},
+{"name": "l2_star_discrepancy_squared_batch", "type": "f32", "rows": 12, "error_rows": 0, "x_rows": 12, "worst": 4.383e1},
+{"name": "centered_discrepancy_squared_batch", "type": "f64", "rows": 12, "error_rows": 0, "x_rows": 12, "worst": 2.456e0},
+{"name": "centered_discrepancy_squared_batch", "type": "f32", "rows": 12, "error_rows": 0, "x_rows": 12, "worst": 5.437e1},
+{"name": "wrap_around_discrepancy_squared_batch", "type": "f64", "rows": 12, "error_rows": 0, "x_rows": 12, "worst": 1.478e2},
+{"name": "wrap_around_discrepancy_squared_batch", "type": "f32", "rows": 12, "error_rows": 0, "x_rows": 12, "worst": 4.018e1},
+{"name": "mixture_discrepancy_squared_batch", "type": "f64", "rows": 12, "error_rows": 0, "x_rows": 12, "worst": 8.325e1},
+{"name": "mixture_discrepancy_squared_batch", "type": "f32", "rows": 12, "error_rows": 0, "x_rows": 12, "worst": 1.289e1}
 ]

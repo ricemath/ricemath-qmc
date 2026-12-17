@@ -1,6 +1,6 @@
 # ricemath-qmc
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-qmc/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qmc/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qmc/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qmc/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qmc/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-qmc/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-qmc/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qmc/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qmc/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qmc/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qmc/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-qmc/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-qmc/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#vb)
 
 Some jobs need many sample points that cover a space evenly. Random points leave gaps and make clumps. This library makes points that spread out more evenly than random points. These points are called quasi-random points. Use them to estimate an average, to test a design with many settings, or to place sample points in a simulation. For example, a builder wants to test a roof design. The builder picks 1000 combinations of span, slope and load. The points cover the range of combinations without big gaps. A person who writes software uses the library, for example an engineer, a scientist or a data analyst. The library gives the same points on every computer. It needs no other library.
 
@@ -13,6 +13,10 @@ All results are dimensionless.
 - No dependencies, no allocation and no unsafe code.
 - `f32` and `f64`.
 - Point coordinates have the same bits on every platform.
+- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
+- [Excel XLL](docs/excel-xll.md)
+- [Excel add-in](https://github.com/ricemath/ricemath-qmc/blob/main/docs/excel.md)
+- Ada package (Alire `ricemath_qmc`): [docs/ada.md](https://github.com/ricemath/ricemath-qmc/blob/main/docs/ada.md).
 
 ## Install
 
@@ -29,6 +33,9 @@ ricemath-qmc = "0.1"
 ```
 
 For `no_std`, use `ricemath-qmc = { version = "0.1", default-features = false }`.
+
+For Perl, install [Math::RiceMath::Qmc](https://metacpan.org/pod/Math::RiceMath::Qmc) with `cpanm Math::RiceMath::Qmc`.
+See the [Perl install guide](https://github.com/ricemath/ricemath-qmc/blob/main/docs/perl.md) for the required C library.
 
 - Supported Rust: version 1.85 or newer (edition 2024).
 - Released versions on crates.io: 0.1.0 and 0.1.1 (both 2026-12-08), and 0.1.2 (2026-12-14).
@@ -101,40 +108,44 @@ This table is the index of the public functions that the crate root re-exports.
 Each name links to its section below.
 All quantities are dimensionless. Indices, counts, bases, seeds and generator entries are integers.
 Float coordinates are in `[0, 1)`. A fixed-point integer represents its value divided by `2^64`.
-Functions that write a slice return `Result<(), Error>`. The table gives the content of the output.
+Point functions that write a slice return `Result<(), Error>`.
+Discrepancy batches return `Result<(), BatchError>` and write one `Result<T, Error>` per lane. The table gives the content of the output.
 Other functions that can fail return `Result<value, Error>`.
 
-| Function | Returns or writes (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`radical_inverse_exact`](#radical_inverse_exact) | `(num, den)`, exact unitless fraction | `n`: index; `base`: integer radix | Reverses base digits; base at least 2. |
-| [`radical_inverse`](#radical_inverse) | Unitless radical inverse | `n`: index; `base`: integer radix | Exact fraction truncated to `f32` or `f64`. |
-| [`van_der_corput`](#van_der_corput) | Unitless base-2 radical inverse | `n`: index | Infallible; includes index zero. |
-| [`unit_from_u64`](#unit_from_u64) | Unitless float `x / 2^64`, truncated | `x`: fixed-point integer | Infallible; even the maximum input stays below 1. |
-| [`nth_prime`](#nth_prime) | Integer prime base | `j`: zero-based coordinate index | First 1000 primes, from 2 to 7919. |
-| [`halton_point`](#halton_point) | Unitless coordinates in `out` | `n`: index; `out.len()`: dimension | Prime bases; point zero is the origin. |
-| [`halton_points`](#halton_points) | Unitless coordinates, row by row | `start`: index; `dim`: coordinate count; `out`: slice | Consecutive points; empty output allowed. |
-| [`hammersley_point`](#hammersley_point) | Unitless coordinates in `out` | `i`: index; `n_points`: count; `out.len()`: dimension | First coordinate is `i / n_points`. |
-| [`scrambled_radical_inverse`](#scrambled_radical_inverse) | Unitless scrambled radical inverse | `n`: index; `base`: prime radix; `seed`: integer | Affine digit permutations; first 1000 prime bases only. |
-| [`scrambled_halton_point`](#scrambled_halton_point) | Unitless coordinates in `out` | `n`: index; `seed`: integer; `out.len()`: dimension | Per-coordinate seeds; affine digit permutations. |
-| [`leaped_halton_point`](#leaped_halton_point) | Unitless coordinates in `out` | `n`: index; `leap`: positive integer; `out.len()`: dimension | Halton at `n * leap`; denominator bounds apply. |
-| [`lattice_point`](#lattice_point) | Unitless coordinates in `out` | `n`: index; `n_points`: count; `generator`: integer vector | Rank-1 rule; index has period `n_points`. |
-| [`korobov_generator`](#korobov_generator) | Integer residues in `out` | `a`: integer multiplier; `n_points`: modulus/count | Powers of `a` modulo `n_points`; empty output allowed. |
-| [`shifted_lattice_point`](#shifted_lattice_point) | Unitless shifted coordinates in `out` | Lattice inputs; `shift`: unitless coordinate offsets | Shifts quantized down to multiples of `2^-64`, then added modulo 1. |
-| [`mix64`](#mix64) | Mixed 64-bit integer | `x`: integer | SplitMix64 output step; not a cryptographic hash. |
-| [`dimension_seed`](#dimension_seed) | 64-bit integer seed | `seed`: integer; `j`: coordinate index | Infallible coordinate seed derivation. |
-| [`owen_scramble_u64`](#owen_scramble_u64) | Scrambled fixed-point integer | `x`: fixed-point integer; `seed`: integer | Infallible hash-based nested uniform scrambling. |
-| [`owen_van_der_corput`](#owen_van_der_corput) | Unitless scrambled base-2 radical inverse | `n`: index; `seed`: integer | Infallible; nested uniform scrambling. |
-| [`sobol_point_u64`](#sobol_point_u64) | Fixed-point integers in `out` | `n`: index; `out.len()`: dimension | Natural index order; crate-defined direction numbers. |
-| [`sobol_point`](#sobol_point) | Unitless coordinates in `out` | `n`: index; `out.len()`: dimension | Truncated floats from the fixed-point Sobol values. |
-| [`SobolTable::new`](#soboltablenew) | A `SobolTable` (direction numbers you own) | `dim`: active dimension | Needed by the cached Sobol functions; `1 <= dim <= min(D, 1000)`. |
-| [`sobol_point_u64_with`](#sobol_point_u64_with) | Fixed-point integers in `out` | `table`: cached directions; `n`: index; `out`: slice | Nonempty coordinate prefix of the table. |
-| [`sobol_point_with`](#sobol_point_with) | Unitless coordinates in `out` | `table`: cached directions; `n`: index; `out`: slice | Same natural-order values as `sobol_point`. |
-| [`sobol_points_with`](#sobol_points_with) | Unitless coordinates, row by row | `table`: cached directions; `start`: index; `count`: points | Output length must equal `count * table dimension`. |
-| [`owen_sobol_point`](#owen_sobol_point) | Unitless scrambled coordinates in `out` | `n`: index; `seed`: integer; `out.len()`: dimension | Per-coordinate hash-based Owen scrambling. |
-| [`l2_star_discrepancy_squared`](#l2_star_discrepancy_squared) | Squared L2-star discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Warnock formula; returns the square. |
-| [`centered_discrepancy_squared`](#centered_discrepancy_squared) | Squared centered L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell centered discrepancy. |
-| [`wrap_around_discrepancy_squared`](#wrap_around_discrepancy_squared) | Squared wrap-around L2 discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Hickernell periodic discrepancy. |
-| [`mixture_discrepancy_squared`](#mixture_discrepancy_squared) | Squared mixture discrepancy (unitless) | `points`: unitless coordinates; `dim`: coordinate count | Zhou, Fang and Ning mixture discrepancy. |
+- [`batch_kernel`](#batch_kernel): returns Kernel name; inputs None. Returns `"scalar"`.
+- [`l2_star_discrepancy_squared_batch`](#l2_star_discrepancy_squared_batch): returns Per-lane squared discrepancy or error; inputs Point-set slices and dimensions; output results. Equal slice lengths; no allocation.
+- [`centered_discrepancy_squared_batch`](#centered_discrepancy_squared_batch): returns Per-lane squared discrepancy or error; inputs Point-set slices and dimensions; output results. Equal slice lengths; no allocation.
+- [`wrap_around_discrepancy_squared_batch`](#wrap_around_discrepancy_squared_batch): returns Per-lane squared discrepancy or error; inputs Point-set slices and dimensions; output results. Equal slice lengths; no allocation.
+- [`mixture_discrepancy_squared_batch`](#mixture_discrepancy_squared_batch): returns Per-lane squared discrepancy or error; inputs Point-set slices and dimensions; output results. Equal slice lengths; no allocation.
+- [`radical_inverse_exact`](#radical_inverse_exact): returns `(num, den)`, exact unitless fraction; inputs `n`: index; `base`: integer radix. Reverses base digits; base at least 2.
+- [`radical_inverse`](#radical_inverse): returns Unitless radical inverse; inputs `n`: index; `base`: integer radix. Exact fraction truncated to `f32` or `f64`.
+- [`van_der_corput`](#van_der_corput): returns Unitless base-2 radical inverse; inputs `n`: index. Infallible; includes index zero.
+- [`unit_from_u64`](#unit_from_u64): returns Unitless float `x / 2^64`, truncated; inputs `x`: fixed-point integer. Infallible; even the maximum input stays below 1.
+- [`nth_prime`](#nth_prime): returns Integer prime base; inputs `j`: zero-based coordinate index. First 1000 primes, from 2 to 7919.
+- [`halton_point`](#halton_point): returns Unitless coordinates in `out`; inputs `n`: index; `out.len()`: dimension. Prime bases; point zero is the origin.
+- [`halton_points`](#halton_points): returns Unitless coordinates, row by row; inputs `start`: index; `dim`: coordinate count; `out`: slice. Consecutive points; empty output allowed.
+- [`hammersley_point`](#hammersley_point): returns Unitless coordinates in `out`; inputs `i`: index; `n_points`: count; `out.len()`: dimension. First coordinate is `i / n_points`.
+- [`scrambled_radical_inverse`](#scrambled_radical_inverse): returns Unitless scrambled radical inverse; inputs `n`: index; `base`: prime radix; `seed`: integer. Affine digit permutations; first 1000 prime bases only.
+- [`scrambled_halton_point`](#scrambled_halton_point): returns Unitless coordinates in `out`; inputs `n`: index; `seed`: integer; `out.len()`: dimension. Per-coordinate seeds; affine digit permutations.
+- [`leaped_halton_point`](#leaped_halton_point): returns Unitless coordinates in `out`; inputs `n`: index; `leap`: positive integer; `out.len()`: dimension. Halton at `n * leap`; denominator bounds apply.
+- [`lattice_point`](#lattice_point): returns Unitless coordinates in `out`; inputs `n`: index; `n_points`: count; `generator`: integer vector. Rank-1 rule; index has period `n_points`.
+- [`korobov_generator`](#korobov_generator): returns Integer residues in `out`; inputs `a`: integer multiplier; `n_points`: modulus/count. Powers of `a` modulo `n_points`; empty output allowed.
+- [`shifted_lattice_point`](#shifted_lattice_point): returns Unitless shifted coordinates in `out`; inputs Lattice inputs; `shift`: unitless coordinate offsets. Shifts quantized down to multiples of `2^-64`, then added modulo 1.
+- [`mix64`](#mix64): returns Mixed 64-bit integer; inputs `x`: integer. SplitMix64 output step; not a cryptographic hash.
+- [`dimension_seed`](#dimension_seed): returns 64-bit integer seed; inputs `seed`: integer; `j`: coordinate index. Infallible coordinate seed derivation.
+- [`owen_scramble_u64`](#owen_scramble_u64): returns Scrambled fixed-point integer; inputs `x`: fixed-point integer; `seed`: integer. Infallible hash-based nested uniform scrambling.
+- [`owen_van_der_corput`](#owen_van_der_corput): returns Unitless scrambled base-2 radical inverse; inputs `n`: index; `seed`: integer. Infallible; nested uniform scrambling.
+- [`sobol_point_u64`](#sobol_point_u64): returns Fixed-point integers in `out`; inputs `n`: index; `out.len()`: dimension. Natural index order; crate-defined direction numbers.
+- [`sobol_point`](#sobol_point): returns Unitless coordinates in `out`; inputs `n`: index; `out.len()`: dimension. Truncated floats from the fixed-point Sobol values.
+- [`SobolTable::new`](#soboltablenew): returns A `SobolTable` (direction numbers you own); inputs `dim`: active dimension. Needed by the cached Sobol functions; `1 <= dim <= min(D, 1000)`.
+- [`sobol_point_u64_with`](#sobol_point_u64_with): returns Fixed-point integers in `out`; inputs `table`: cached directions; `n`: index; `out`: slice. Nonempty coordinate prefix of the table.
+- [`sobol_point_with`](#sobol_point_with): returns Unitless coordinates in `out`; inputs `table`: cached directions; `n`: index; `out`: slice. Same natural-order values as `sobol_point`.
+- [`sobol_points_with`](#sobol_points_with): returns Unitless coordinates, row by row; inputs `table`: cached directions; `start`: index; `count`: points. Output length must equal `count * table dimension`.
+- [`owen_sobol_point`](#owen_sobol_point): returns Unitless scrambled coordinates in `out`; inputs `n`: index; `seed`: integer; `out.len()`: dimension. Per-coordinate hash-based Owen scrambling.
+- [`l2_star_discrepancy_squared`](#l2_star_discrepancy_squared): returns Squared L2-star discrepancy (unitless); inputs `points`: unitless coordinates; `dim`: coordinate count. Warnock formula; returns the square.
+- [`centered_discrepancy_squared`](#centered_discrepancy_squared): returns Squared centered L2 discrepancy (unitless); inputs `points`: unitless coordinates; `dim`: coordinate count. Hickernell centered discrepancy.
+- [`wrap_around_discrepancy_squared`](#wrap_around_discrepancy_squared): returns Squared wrap-around L2 discrepancy (unitless); inputs `points`: unitless coordinates; `dim`: coordinate count. Hickernell periodic discrepancy.
+- [`mixture_discrepancy_squared`](#mixture_discrepancy_squared): returns Squared mixture discrepancy (unitless); inputs `points`: unitless coordinates; `dim`: coordinate count. Zhou, Fang and Ning mixture discrepancy.
 
 For the cached Sobol functions, make a table with `ricemath_qmc::sobol_table::SobolTable::<D>::new(dim)`.
 It requires `1 <= dim <= min(D, 1000)`.
@@ -157,7 +168,7 @@ pub fn radical_inverse<T: Float>(n: u64, base: u32) -> Result<T, Error>
 - **Inputs:**
 
   - `n` (`u64`, unit index (count from 0)): index. Limits: a whole number from 0 to 18446744073709551615 (2 to the power 64, minus 1).
-  - `base` (`u32`, no unit): the base of the digits. Limits: a whole number from 2 to 4294967295.
+  - `base` (`u32`, unit none (digit base)): the base of the digits. Limits: a whole number from 2 to 4294967295.
 
 - **Result:** type `Result<T, Error>`. A float (`f32` or `f64`) from 0 up to, but not including, 1. Index 0 gives 0.
 
@@ -197,7 +208,7 @@ pub fn radical_inverse_exact(
 - **Inputs:**
 
   - `n` (`u64`, unit index (count from 0)): index. Limits: a whole number from 0 to 18446744073709551615.
-  - `base` (`u32`, no unit): the base of the digits. Limits: a whole number from 2 to 4294967295.
+  - `base` (`u32`, unit none (digit base)): the base of the digits. Limits: a whole number from 2 to 4294967295.
 
 - **Result:** type `Result<(u128, u128), Error>`. A pair of whole numbers: numerator and denominator. The fraction is from 0 up to, but not including, 1. Index 0 gives `(0, 1)`. The pair is not always in lowest terms.
   The pair `(u128, u128)` has no named fields: the first number is the numerator and the second is the denominator.
@@ -339,7 +350,7 @@ pub fn halton_point<T: Float>(
 - **Inputs:**
 
   - `n` (`u64`, unit index (count from 0)): index of the point. Limits: a whole number from 0 to 18446744073709551615.
-  - `out` (`&mut [T]`, no unit): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
+  - `out` (`&mut [T]`, unit none (unitless)): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
 
 - **Result:** type `Result<(), Error>`. The list holds one number for each dimension, each from 0 up to, but not including, 1. Number `j` uses the prime at place `j` as its base. Point 0 is all zeros.
 
@@ -381,7 +392,7 @@ pub fn halton_points<T: Float>(
 
   - `start` (`u64`, unit index (count from 0)): index of the first point. Limits: a whole number. The index of the last point must not pass 18446744073709551615.
   - `dim` (`usize`, unit count): the count of numbers in one point. Limits: from 1 to 1000.
-  - `out` (`&mut [T]`, no unit): the list that receives the points. Limits: one point after another. Its length must be a multiple of `dim`. It can be empty.
+  - `out` (`&mut [T]`, unit none (unitless)): the list that receives the points. Limits: one point after another. Its length must be a multiple of `dim`. It can be empty.
 
 - **Result:** type `Result<(), Error>`. The list holds the points of index `start`, `start + 1` and on. Each number is from 0 up to, but not including, 1.
 
@@ -423,7 +434,7 @@ pub fn hammersley_point<T: Float>(
 
   - `i` (`u64`, unit index (count from 0)): index of the point. Limits: a whole number below `n_points`.
   - `n_points` (`u64`, unit count): the total count of points in the set. Limits: a whole number from 1 to 18446744073709551615.
-  - `out` (`&mut [T]`, no unit): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
+  - `out` (`&mut [T]`, unit none (unitless)): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
 
 - **Result:** type `Result<(), Error>`. The first number is `i` divided by `n_points`. The other numbers are radical inverses in the bases 2, 3, 5 and on. Each is from 0 up to, but not including, 1.
 
@@ -464,8 +475,8 @@ pub fn leaped_halton_point<T: Float>(
 - **Inputs:**
 
   - `n` (`u64`, unit index (count from 0)): index of the point. Limits: a whole number. The product of `n` and `leap` must not pass 18446744073709551615.
-  - `leap` (`u64`, no unit): the step. Limits: a whole number from 1 to 18446744073709551615.
-  - `out` (`&mut [T]`, no unit): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
+  - `leap` (`u64`, unit none (whole number)): the step. Limits: a whole number from 1 to 18446744073709551615.
+  - `out` (`&mut [T]`, unit none (unitless)): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
 
 - **Result:** type `Result<(), Error>`. The Halton point at index `n` times `leap`. Each number is from 0 up to, but not including, 1.
 
@@ -539,7 +550,7 @@ pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error>
 - **Inputs:**
 
   - `n` (`u64`, unit index (count from 0)): index of the point. Limits: a whole number from 0 to 18446744073709551615.
-  - `out` (`&mut [T]`, no unit): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
+  - `out` (`&mut [T]`, unit none (unitless)): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
 
 - **Result:** type `Result<(), Error>`. One float (`f32` or `f64`) for each dimension, each from 0 up to, but not including, 1. The direction numbers belong to this library, so the points differ from other libraries. They are not tuned for high dimensions.
 
@@ -617,7 +628,7 @@ pub fn sobol_point_u64_with<const D: usize>(
 
 - **Inputs:**
 
-  - `table` (`&SobolTable<D>`, no unit): a table from `SobolTable::new`. Limits: see the meaning.
+  - `table` (`&SobolTable<D>`, unit none (whole number)): a table from `SobolTable::new`. Limits: see the meaning.
   - `n` (`u64`, unit index (count from 0)): index of the point. Limits: a whole number from 0 to 18446744073709551615.
   - `out` (`&mut [u64]`, unit same as the result): the list that receives the point. Its length is from 1 to the active dimension of the table. A shorter list gets the first numbers of the point. Limits: see the meaning.
 
@@ -630,7 +641,9 @@ pub fn sobol_point_u64_with<const D: usize>(
 - **Example:**
 
 ```rust
-use ricemath_qmc::{Error, sobol_point_u64_with, sobol_table::SobolTable};
+use ricemath_qmc::{
+    Error, sobol_point_u64_with, sobol_table::SobolTable,
+};
 let table = SobolTable::<4>::new(3)?;
 let mut point = [0_u64; 3];
 sobol_point_u64_with(&table, 3, &mut point)?;
@@ -660,9 +673,9 @@ pub fn sobol_point_with<T: Float, const D: usize>(
 
 - **Inputs:**
 
-  - `table` (`&SobolTable<D>`, no unit): a table from `SobolTable::new`. Limits: see the meaning.
+  - `table` (`&SobolTable<D>`, unit none (whole number)): a table from `SobolTable::new`. Limits: see the meaning.
   - `n` (`u64`, unit index (count from 0)): index of the point. Limits: a whole number from 0 to 18446744073709551615.
-  - `out` (`&mut [T]`, no unit): the list that receives the point. Its length is from 1 to the active dimension of the table. Limits: see the meaning.
+  - `out` (`&mut [T]`, unit none (unitless)): the list that receives the point. Its length is from 1 to the active dimension of the table. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. One float (`f32` or `f64`) for each place of `out`, each from 0 up to, but not including, 1.
 
@@ -704,10 +717,10 @@ pub fn sobol_points_with<T: Float, const D: usize>(
 
 - **Inputs:**
 
-  - `table` (`&SobolTable<D>`, no unit): a table from `SobolTable::new`. Limits: see the meaning.
+  - `table` (`&SobolTable<D>`, unit none (whole number)): a table from `SobolTable::new`. Limits: see the meaning.
   - `start` (`u64`, unit index (count from 0)): index of the first point. Limits: a whole number. The index of the last point must not pass 18446744073709551615.
-  - `count` (`usize`, no unit): how many points to make. Limits: a whole number.
-  - `out` (`&mut [T]`, no unit): the list that receives the points. Limits: one point after another. Its length must be `count` times the active dimension of the table.
+  - `count` (`usize`, unit none (whole number)): how many points to make. Limits: a whole number.
+  - `out` (`&mut [T]`, unit none (unitless)): the list that receives the points. Limits: one point after another. Its length must be `count` times the active dimension of the table.
 
 - **Result:** type `Result<(), Error>`. The points of index `start`, `start + 1` and on. Each number is from 0 up to, but not including, 1.
 
@@ -751,8 +764,8 @@ pub fn lattice_point<T: Float>(
 
   - `n` (`u64`, unit index (count from 0)): index of the point. Limits: any whole number from 0 to 18446744073709551615. The points repeat after `n_points` points.
   - `n_points` (`u64`, unit count): the count of points in the rule. Limits: a whole number from 1 to 18446744073709551615.
-  - `generator` (`&[u64]`, no unit): the generating vector. Limits: a list of whole numbers. Its length must equal the length of `out`.
-  - `out` (`&mut [T]`, no unit): the list that receives the point. It must not be empty. Limits: see the meaning.
+  - `generator` (`&[u64]`, unit none (whole number)): the generating vector. Limits: a list of whole numbers. Its length must equal the length of `out`.
+  - `out` (`&mut [T]`, unit none (unitless)): the list that receives the point. It must not be empty. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. One number for each dimension, each from 0 up to, but not including, 1.
 
@@ -792,7 +805,7 @@ pub fn korobov_generator(
 
 - **Inputs:**
 
-  - `a` (`u64`, no unit): the base number. Limits: a whole number from 0 to 18446744073709551615.
+  - `a` (`u64`, unit none (whole number)): the base number. Limits: a whole number from 0 to 18446744073709551615.
   - `n_points` (`u64`, unit count): the count of points in the rule. Limits: a whole number from 1 to 18446744073709551615.
   - `out` (`&mut [u64]`, unit same as the result): the list that receives the vector. Its length is the dimension. Limits: see the meaning.
 
@@ -838,9 +851,9 @@ pub fn shifted_lattice_point<T: Float>(
 
   - `n` (`u64`, unit index (count from 0)): index of the point. Limits: any whole number from 0 to 18446744073709551615.
   - `n_points` (`u64`, unit count): the count of points in the rule. Limits: a whole number from 1 to 18446744073709551615.
-  - `generator` (`&[u64]`, no unit): the generating vector. Limits: a list of whole numbers. Its length must equal the length of `out`.
-  - `shift` (`&[T]`, no unit): the shifts. Limits: a list of floats. Each is from 0 up to, but not including, 1. Its length must equal the length of `out`.
-  - `out` (`&mut [T]`, no unit): the list that receives the point. It must not be empty. Limits: see the meaning.
+  - `generator` (`&[u64]`, unit none (whole number)): the generating vector. Limits: a list of whole numbers. Its length must equal the length of `out`.
+  - `shift` (`&[T]`, unit none (unitless)): the shifts. Limits: a list of floats. Each is from 0 up to, but not including, 1. Its length must equal the length of `out`.
+  - `out` (`&mut [T]`, unit none (unitless)): the list that receives the point. It must not be empty. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. One number for each dimension, each from 0 up to, but not including, 1. A shift of 0 gives the plain lattice point.
 
@@ -909,7 +922,7 @@ pub fn dimension_seed(seed: u64, j: usize) -> u64
 
 - **Inputs:**
 
-  - `seed` (`u64`, no unit): the main key. Limits: any whole number from 0 to 18446744073709551615.
+  - `seed` (`u64`, unit none (seed)): the main key. Limits: any whole number from 0 to 18446744073709551615.
   - `j` (`usize`, unit count): the place of the dimension. Limits: counted from 0. Any whole number that fits the type `usize`.
 
 - **Result:** type `u64`. A whole number from 0 to 18446744073709551615.
@@ -948,8 +961,8 @@ pub fn scrambled_radical_inverse<T: Float>(
 - **Inputs:**
 
   - `n` (`u64`, unit index (count from 0)): index. Limits: a whole number from 0 to 18446744073709551615.
-  - `base` (`u32`, no unit): a prime number from 2 to 7919. It must be one of the first 1000 primes. Limits: see the meaning.
-  - `seed` (`u64`, no unit): the key. Limits: any whole number from 0 to 18446744073709551615.
+  - `base` (`u32`, unit none (digit base)): a prime number from 2 to 7919. It must be one of the first 1000 primes. Limits: see the meaning.
+  - `seed` (`u64`, unit none (seed)): the key. Limits: any whole number from 0 to 18446744073709551615.
 
 - **Result:** type `Result<T, Error>`. A float (`f32` or `f64`) from 0 up to, but not including, 1. Index 0 does not always give 0.
 
@@ -989,8 +1002,8 @@ pub fn scrambled_halton_point<T: Float>(
 - **Inputs:**
 
   - `n` (`u64`, unit index (count from 0)): index of the point. Limits: a whole number from 0 to 18446744073709551615.
-  - `seed` (`u64`, no unit): the key. Limits: any whole number from 0 to 18446744073709551615.
-  - `out` (`&mut [T]`, no unit): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
+  - `seed` (`u64`, unit none (seed)): the key. Limits: any whole number from 0 to 18446744073709551615.
+  - `out` (`&mut [T]`, unit none (unitless)): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
 
 - **Result:** type `Result<(), Error>`. One float (`f32` or `f64`) for each dimension, each from 0 up to, but not including, 1.
 
@@ -1027,7 +1040,7 @@ pub fn owen_scramble_u64(x: u64, seed: u64) -> u64
 - **Inputs:**
 
   - `x` (`u64`, unit fixed point: value times 2^64): a fixed-point number. Limits: any whole number from 0 to 18446744073709551615.
-  - `seed` (`u64`, no unit): the key. Limits: any whole number from 0 to 18446744073709551615.
+  - `seed` (`u64`, unit none (seed)): the key. Limits: any whole number from 0 to 18446744073709551615.
 
 - **Result:** type `u64`. A whole number from 0 to 18446744073709551615. Two different inputs give two different results for the same seed.
 
@@ -1061,7 +1074,7 @@ pub fn owen_van_der_corput<T: Float>(n: u64, seed: u64) -> T
 - **Inputs:**
 
   - `n` (`u64`, unit index (count from 0)): index. Limits: a whole number from 0 to 18446744073709551615.
-  - `seed` (`u64`, no unit): the key. Limits: any whole number from 0 to 18446744073709551615.
+  - `seed` (`u64`, unit none (seed)): the key. Limits: any whole number from 0 to 18446744073709551615.
 
 - **Result:** type `T`. A float (`f32` or `f64`) from 0 up to, but not including, 1.
 
@@ -1099,8 +1112,8 @@ pub fn owen_sobol_point<T: Float>(
 - **Inputs:**
 
   - `n` (`u64`, unit index (count from 0)): index of the point. Limits: a whole number from 0 to 18446744073709551615.
-  - `seed` (`u64`, no unit): the key. Limits: any whole number from 0 to 18446744073709551615. Keep it the same for all points of one set.
-  - `out` (`&mut [T]`, no unit): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
+  - `seed` (`u64`, unit none (seed)): the key. Limits: any whole number from 0 to 18446744073709551615. Keep it the same for all points of one set.
+  - `out` (`&mut [T]`, unit none (unitless)): the list that receives the point. Its length is the dimension. Limits: from 1 to 1000.
 
 - **Result:** type `Result<(), Error>`. One float (`f32` or `f64`) for each dimension, each from 0 up to, but not including, 1.
 
@@ -1139,7 +1152,7 @@ pub fn l2_star_discrepancy_squared<T: Float>(
 
 - **Inputs:**
 
-  - `points` (`&[T]`, no unit): a list of floats. Limits: one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
+  - `points` (`&[T]`, unit none (unitless)): a list of floats. Limits: one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
   - `dim` (`usize`, unit count): the count of numbers in one point. Limits: a whole number of 1 or more.
 
 - **Result:** type `Result<T, Error>`. A float that is 0 or more. It is the square of the discrepancy.
@@ -1152,7 +1165,9 @@ pub fn l2_star_discrepancy_squared<T: Float>(
 
 ```rust
 use ricemath_qmc::{Error, l2_star_discrepancy_squared};
-let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let points = [
+    0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+];
 let squared = l2_star_discrepancy_squared(&points, 2)?;
 println!("{squared:.6}");
 Ok::<(), Error>(())
@@ -1179,7 +1194,7 @@ pub fn centered_discrepancy_squared<T: Float>(
 
 - **Inputs:**
 
-  - `points` (`&[T]`, no unit): a list of floats. Limits: one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
+  - `points` (`&[T]`, unit none (unitless)): a list of floats. Limits: one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
   - `dim` (`usize`, unit count): the count of numbers in one point. Limits: a whole number of 1 or more.
 
 - **Result:** type `Result<T, Error>`. A float that is 0 or more. It is the square of the discrepancy.
@@ -1192,7 +1207,9 @@ pub fn centered_discrepancy_squared<T: Float>(
 
 ```rust
 use ricemath_qmc::{Error, centered_discrepancy_squared};
-let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let points = [
+    0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+];
 let squared = centered_discrepancy_squared(&points, 2)?;
 println!("{squared:.6}");
 Ok::<(), Error>(())
@@ -1219,7 +1236,7 @@ pub fn wrap_around_discrepancy_squared<T: Float>(
 
 - **Inputs:**
 
-  - `points` (`&[T]`, no unit): a list of floats. Limits: one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
+  - `points` (`&[T]`, unit none (unitless)): a list of floats. Limits: one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
   - `dim` (`usize`, unit count): the count of numbers in one point. Limits: a whole number of 1 or more.
 
 - **Result:** type `Result<T, Error>`. A float that is 0 or more. It is the square of the discrepancy.
@@ -1232,7 +1249,9 @@ pub fn wrap_around_discrepancy_squared<T: Float>(
 
 ```rust
 use ricemath_qmc::{Error, wrap_around_discrepancy_squared};
-let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let points = [
+    0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+];
 let squared = wrap_around_discrepancy_squared(&points, 2)?;
 println!("{squared:.6}");
 Ok::<(), Error>(())
@@ -1259,7 +1278,7 @@ pub fn mixture_discrepancy_squared<T: Float>(
 
 - **Inputs:**
 
-  - `points` (`&[T]`, no unit): a list of floats. Limits: one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
+  - `points` (`&[T]`, unit none (unitless)): a list of floats. Limits: one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
   - `dim` (`usize`, unit count): the count of numbers in one point. Limits: a whole number of 1 or more.
 
 - **Result:** type `Result<T, Error>`. A float that is 0 or more. It is the square of the discrepancy.
@@ -1272,7 +1291,9 @@ pub fn mixture_discrepancy_squared<T: Float>(
 
 ```rust
 use ricemath_qmc::{Error, mixture_discrepancy_squared};
-let points = [0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625];
+let points = [
+    0.125_f64, 0.125, 0.625, 0.375, 0.375, 0.875, 0.875, 0.625,
+];
 let squared = mixture_discrepancy_squared(&points, 2)?;
 println!("{squared:.6}");
 Ok::<(), Error>(())
@@ -1290,6 +1311,98 @@ Ok::<(), Error>(())
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-qmc/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-qmc/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `batch_kernel`
+
+- **In plain words:** Show the batch method in use. This release uses the scalar method.
+
+- **Call:** `batch_kernel() -> &'static str`.
+- **Inputs:** None.
+
+  - None (None, no unit): No input. Limits: None.
+
+- **Result:** The name `"scalar"`.
+- **Errors:** None.
+- **Example:** `assert_eq!(ricemath_qmc::batch_kernel(), "scalar");`
+- **Method:** Return the active kernel name.
+
+### `l2_star_discrepancy_squared_batch`
+
+- **In plain words:** Compute l2 star discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+- **Call:** `l2_star_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
+- **Inputs:** A point set and dimension per lane, and a caller output slice.
+
+  - `points` (`&[&[T]]`, unit Unitless): Row-major point sets. Limits: Each scalar input rule applies.
+  - `dims` (`&[usize]`, unit Coordinate count): Dimension per lane. Limits: Length equals `points.len()`.
+  - `out` (`&mut [Result<T, Error>]`, unit Unitless square): Result per lane. Limits: Length equals `points.len()`.
+
+- **Result:** Each lane has the scalar bits or error, for `f32` and `f64`. Empty batches are valid.
+- **Errors:** `BatchError::LengthMismatch` checks `dims`, then `out`, before any write. Scalar errors stay in their lanes.
+- **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_qmc::l2_star_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();`
+- **Method:** Call the scalar function in chunks of at most 64 lanes. Use no allocation.
+
+### `centered_discrepancy_squared_batch`
+
+- **In plain words:** Compute centered discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+- **Call:** `centered_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
+- **Inputs:** A point set and dimension per lane, and a caller output slice.
+
+  - `points` (`&[&[T]]`, unit Unitless): Row-major point sets. Limits: Each scalar input rule applies.
+  - `dims` (`&[usize]`, unit Coordinate count): Dimension per lane. Limits: Length equals `points.len()`.
+  - `out` (`&mut [Result<T, Error>]`, unit Unitless square): Result per lane. Limits: Length equals `points.len()`.
+
+- **Result:** Each lane has the scalar bits or error, for `f32` and `f64`. Empty batches are valid.
+- **Errors:** `BatchError::LengthMismatch` checks `dims`, then `out`, before any write. Scalar errors stay in their lanes.
+- **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_qmc::centered_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();`
+- **Method:** Call the scalar function in chunks of at most 64 lanes. Use no allocation.
+
+### `wrap_around_discrepancy_squared_batch`
+
+- **In plain words:** Compute wrap around discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+- **Call:** `wrap_around_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
+- **Inputs:** A point set and dimension per lane, and a caller output slice.
+
+  - `points` (`&[&[T]]`, unit Unitless): Row-major point sets. Limits: Each scalar input rule applies.
+  - `dims` (`&[usize]`, unit Coordinate count): Dimension per lane. Limits: Length equals `points.len()`.
+  - `out` (`&mut [Result<T, Error>]`, unit Unitless square): Result per lane. Limits: Length equals `points.len()`.
+
+- **Result:** Each lane has the scalar bits or error, for `f32` and `f64`. Empty batches are valid.
+- **Errors:** `BatchError::LengthMismatch` checks `dims`, then `out`, before any write. Scalar errors stay in their lanes.
+- **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_qmc::wrap_around_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();`
+- **Method:** Call the scalar function in chunks of at most 64 lanes. Use no allocation.
+
+### `mixture_discrepancy_squared_batch`
+
+- **In plain words:** Compute mixture discrepancy squared for each point set. Each result has the same bits or error as a single call.
+
+- **Call:** `mixture_discrepancy_squared_batch<T: Float>(points: &[&[T]], dims: &[usize], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`.
+- **Inputs:** A point set and dimension per lane, and a caller output slice.
+
+  - `points` (`&[&[T]]`, unit Unitless): Row-major point sets. Limits: Each scalar input rule applies.
+  - `dims` (`&[usize]`, unit Coordinate count): Dimension per lane. Limits: Length equals `points.len()`.
+  - `out` (`&mut [Result<T, Error>]`, unit Unitless square): Result per lane. Limits: Length equals `points.len()`.
+
+- **Result:** Each lane has the scalar bits or error, for `f32` and `f64`. Empty batches are valid.
+- **Errors:** `BatchError::LengthMismatch` checks `dims`, then `out`, before any write. Scalar errors stay in their lanes.
+- **Example:** `let mut out = [Ok(0.0_f64)]; ricemath_qmc::mixture_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();`
+- **Method:** Call the scalar function in chunks of at most 64 lanes. Use no allocation.
+
+## SIMD kernels
+
+The batch functions have optional processor kernels: AVX2 on x86-64 and NEON on ARM64.
+The cargo feature `simd` turns them on. It is off by default.
+
+```sh
+cargo add ricemath-qmc --features simd
+cargo test --features simd
+```
+
+The feature gives a faster batch. [`docs/benchmarks.md`](https://github.com/ricemath/ricemath-qmc/blob/main/docs/benchmarks.md) has the measured times.
+The results do not change. Each batch result has the same bits as the scalar function for that element.
+Without the feature, the crate has no `unsafe` code.
 
 ## Errors
 
