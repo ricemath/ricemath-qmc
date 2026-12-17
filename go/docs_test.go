@@ -152,7 +152,8 @@ type readmeBlock struct {
 }
 
 func readmeBlocks(doc string) []readmeBlock {
-	pattern := regexp.MustCompile("(?ms)^( *)```go\n(.*?)^ *```\n\n *```text\n(.*?)^ *```\n")
+	// Line-at-a-time, so the fence anchor is the leading ^ only (badRegexp).
+	pattern := regexp.MustCompile("(?m)^( *)```go\n((?:.*\n)*?) *```\n\n *```text\n((?:.*\n)*?) *```\n")
 	found := pattern.FindAllStringSubmatchIndex(doc, -1)
 	blocks := make([]readmeBlock, 0, len(found))
 	for _, m := range found {
@@ -184,8 +185,9 @@ func runGoProgram(t *testing.T, source string) string {
 	dir := t.TempDir()
 	mod := "module docsrun\n\ngo 1.24\n\nrequire ricemath.com/qmc v0.0.0\n\nrepl" + "ace ricemath.com" + "/qmc => " + root + "\n"
 	for name, text := range map[string]string{"go.mod": mod, "main.go": source} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
-			t.Fatal(err)
+		writeErr := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600)
+		if writeErr != nil {
+			t.Fatal(writeErr)
 		}
 	}
 	cmd := exec.Command("go", "run", ".")
@@ -241,7 +243,8 @@ func TestGoDocumentLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		doc := docsRead(t, name)
-		prose := regexp.MustCompile("(?ms)^ *```.*?^ *```").ReplaceAllString(doc, "")
+		// Line-at-a-time, so the fence anchor is the leading ^ only (badRegexp).
+		prose := regexp.MustCompile("(?m)^ *```(?:.*\n)+? *```").ReplaceAllString(doc, "")
 		prose = regexp.MustCompile("`[^`\n]*`").ReplaceAllString(prose, "")
 		for _, m := range link.FindAllStringSubmatch(prose, -1) {
 			target := m[1]
