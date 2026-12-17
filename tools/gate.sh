@@ -28,7 +28,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node qemu-aarch64 ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node qemu-aarch64 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target aarch64-unknown-linux-gnu
@@ -383,6 +383,9 @@ mkdir -p target/capi
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_qmc_capi.a -ldl -lpthread -lm -o target/capi/smoke
+
+step "COBOL: build and replay the fixtures over the C library"
+cobol/test.sh
 target/capi/smoke
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
