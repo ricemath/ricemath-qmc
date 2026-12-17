@@ -1,0 +1,11 @@
+name = "ricemath-qmc"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Quasi-random points for Fortran: an iso_c_binding module over the ricemath-qmc C library."
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = false
+link = [":libricemath_qmc_capi.a", "dl", "pthread", "m"]
