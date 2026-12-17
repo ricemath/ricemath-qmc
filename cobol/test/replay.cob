@@ -232,7 +232,11 @@
                    MOVE FUNCTION NUMVAL-F(F(8)) TO WS-O
                    MOVE 1 TO WS-HAVE-O
                END-IF
+               MOVE 0 TO WS-SKIP
                PERFORM FIND-CASE
+               IF WS-SKIP = 1
+                   EXIT PARAGRAPH
+               END-IF
                IF MODE-F32
                    PERFORM DO-F32-ROW
                ELSE
@@ -267,7 +271,8 @@
                MOVE 0 TO WS-N20
                MOVE FUNCTION TRIM(WS-TXT) TO WS-N20
                MOVE WS-N20 TO GEN(WS-I)
-           END-PERFORM.
+           END-PERFORM
+           MOVE WS-I TO WS-GLEN.
 
        PARSE-SHIFT.
            MOVE 0 TO WS-I
@@ -281,10 +286,16 @@
                    UNSTRING CASE-SHIFT(WS-CASE-IX) DELIMITED BY "," OR SPACE
                        INTO WS-TXT WITH POINTER WS-PTR
                    END-UNSTRING
-                   COMPUTE SHF(WS-I) = FUNCTION NUMVAL-F(WS-TXT)
-                   MOVE SHF(WS-I) TO SHF32(WS-I)
+      *> A not-a-number shift cannot be written in COBOL: that row is skipped.
+                   IF WS-TXT(1:3) = "nan"
+                       MOVE 1 TO WS-SKIP
+                   ELSE
+                       COMPUTE SHF(WS-I) = FUNCTION NUMVAL-F(WS-TXT)
+                       MOVE SHF(WS-I) TO SHF32(WS-I)
+                   END-IF
                END-PERFORM
-           END-IF.
+           END-IF
+           MOVE WS-I TO WS-SLEN.
 
        DO-F64-ROW.
            MOVE 0 TO WS-STATUS
