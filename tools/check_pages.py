@@ -14,6 +14,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
      f"[R (under construction)]({UC}r)", f"[Perl]({BASE}docs/perl.md)",
      f"[Java (under construction)]({UC}java)", f"[Ada]({BASE}docs/ada.md)",
      f"[Kotlin (under construction)]({UC}kotlin)", f"[Fortran]({BASE}fortran/README.md)",
+     f"[COBOL]({BASE}cobol/README.md)",
      *[f"[{n} (under construction)]({UC}{k})" for n, k in (
          ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"), ("Excel", "excel"),
          ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"))]])
@@ -29,7 +30,7 @@ MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
           "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
-         "docs/*.md",
+         "cobol/README.md", "docs/*.md",
          "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
 ANCHORS = ["r", "java", "kotlin", "matlab", "csharp", "excel", "php", "swift", "vb"]
