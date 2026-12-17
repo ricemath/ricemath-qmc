@@ -385,7 +385,7 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_qmc_capi.a -ldl -lpthread -lm -o target/capi/smoke
 
 step "COBOL: build and replay the fixtures over the C library"
-cobol/test.sh
+bash cobol/test.sh
 target/capi/smoke
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
