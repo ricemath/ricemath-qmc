@@ -11,7 +11,7 @@ UC = BASE + "docs/pages/under-construction.md#"
 LANGUAGES = "**Languages:** " + " | ".join(
     [f"[Rust]({BASE}README.md)", f"[Go]({BASE}go/README.md)", f"[Python]({BASE}python/README.md)",
      f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)", f"[C]({BASE}docs/c-api.md)",
-     f"[R (under construction)]({UC}r)", f"[Perl]({BASE}docs/perl.md)",
+     f"[R]({BASE}r/README.md)", f"[Perl]({BASE}docs/perl.md)",
      f"[Java (under construction)]({UC}java)", f"[Ada]({BASE}docs/ada.md)",
      *[f"[{n} (under construction)]({UC}{k})" for n, k in (
          ("Kotlin", "kotlin"), ("Fortran", "fortran"),
@@ -28,10 +28,11 @@ FOOTER = (
 MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
           "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md",
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+         "docs/*.md",
          "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
-ANCHORS = ["r", "java", "kotlin", "fortran", "matlab", "csharp", "excel", "php", "swift", "vb"]
+ANCHORS = ["java", "kotlin", "fortran", "matlab", "csharp", "excel", "php", "swift", "vb"]
 
 
 def key(name: str) -> str:
