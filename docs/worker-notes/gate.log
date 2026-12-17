@@ -701,3 +701,50 @@ All checks passed!
    Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work)
    Compiling ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/capi)
    Compiling ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 28s
+     Running unittests src/lib.rs (target/debug/build/ricemath-qmc/604ed98e7394a056/out/ricemath_qmc-604ed98e7394a056)
+
+running 13 tests
+test error::tests::errors_display ... ok
+test error::tests::out_length_check ... ok
+test exact::tests::truncation_never_rounds_up ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::integer_conversions_round_ties_and_carries ... ok
+test float::tests::narrowing_round_trips_and_rounds_midpoints_to_even ... ok
+test exact::tests::subnormal_ratio_truncates_at_the_least_position ... ok
+test float::tests::rounded_shift_by_64_or_more_rounds_to_nearest_even ... ok
+test hash::tests::mix64_is_not_the_identity_and_depends_on_each_bit ... ok
+test lattice::tests::shifted_numerator_wraps_at_the_modulus ... ok
+test float::tests::powers_of_two_are_exact ... ok
+test tests::version_is_set ... ok
+test permuted::uniform_tests::every_digit_position_is_a_bijection ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/batch.rs (target/debug/build/ricemath-qmc/eb583eafc7d80786/out/batch-eb583eafc7d80786)
+
+running 7 tests
+test route_p_properties_for_both_types ... ok
+test checks_are_ordered_and_preserve_output ... ok
+test given_lane_boundaries_and_bad_inputs_when_batched_then_lanes_are_independent ... ok
+test given_mixed_shapes_and_errors_when_batched_then_each_lane_matches_scalar ... ok
+test batch_replays_f32 ... ok
+test batch_replays_f64 ... ok
+test given_fixture_rows_when_batched_then_scalar_bits_and_routes_o_x_hold ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.36s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-qmc/01149f1556278441/out/benchmarks_doc-01149f1556278441)
+
+running 2 tests
+test readme_shows_the_feature_and_same_bits ... ok
+test table_has_three_sizes_for_each_function ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cbc_generator.rs (target/debug/build/ricemath-qmc/50618f0ec7d49cbe/out/cbc_generator-50618f0ec7d49cbe)
+
+running 4 tests
+test direct_coordinates_and_zero_weights ... ok
+test validation_is_atomic_and_boundaries_work ... ok
+test oracle_f64 ... ok
