@@ -8,4 +8,4 @@ description = "Quasi-random points for Fortran: an iso_c_binding module over the
 auto-executables = false
 auto-tests = true
 auto-examples = false
-link = ["ricemath_qmc_capi", "dl", "pthread", "m"]
+link = [":libricemath_qmc_capi.a", "dl", "pthread", "m"]
