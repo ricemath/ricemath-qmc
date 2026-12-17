@@ -3,6 +3,7 @@
 Clear ruff D103 (7), E501 (1), S603 (1) in python/tests/test_readme.py and two gocritic badRegexp plus one govet shadow in go/docs_test.go. Behaviour stays the same. Drop the matching pairs from tools/lint/ruff-baseline.toml. No public API change, no arithmetic reorder, no lint config edit.
 
 Next: read the two files, the ruff baseline, and the lint config, then fix each site in place.
+Ruff reports D103 x7, E501 on the subprocess line, S603 on subprocess.run. noqa is forbidden. asyncio.create_subprocess_exec is not S603. Go baselines have no docs_test.go row. Inner ^ anchors become line-at-a-time patterns; rename the shadowed err.
 - 2026-12-17T04:22:08Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-c4aceea73cc9442ea2df3699c6abf875.md.
 - 2026-12-17T04:23:15Z launcher: no commit for 60 s; 159 s elapsed. Files changed so far: docs/worker-notes/demand-c4aceea73cc9442ea2df3699c6abf875.md.
 - 2026-12-17T04:24:17Z launcher: no commit for 60 s; 221 s elapsed. Files changed so far: docs/worker-notes/demand-c4aceea73cc9442ea2df3699c6abf875.md.
