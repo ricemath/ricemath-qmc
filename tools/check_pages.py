@@ -28,7 +28,8 @@ FOOTER = (
 MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
           "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md", "docs/pages/*.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md",
+         "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
 ANCHORS = ["r", "java", "kotlin", "fortran", "matlab", "csharp", "excel", "php", "swift", "vb"]
 
