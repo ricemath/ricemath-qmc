@@ -785,6 +785,6 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 step "Fortran: fpm build and test against the C library, fixtures replayed (fortran/)"
 cargo build --offline --locked $J --release -p ricemath-qmc-capi
-fortran/test.sh
+bash fortran/test.sh
 
 printf '\nGATE GREEN\n'
