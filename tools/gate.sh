@@ -477,6 +477,12 @@ diff -u target/capi/example.expected target/capi/example-shared.out
 mkdir -p target/wasm
 CARGO_PROFILE_DEV_OPT_LEVEL=2 cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
 
+step "R: package builds; tests replay the fixture rows with the same bits (r/)"
+require_tool R
+require_tool Rscript
+PATH="$HOME/.local/rlang/bin:$PATH" Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is not installed"
+RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" bash r/tools/run_tests.sh
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 if ! command -v node >/dev/null 2>&1; then
   echo "SKIPPED: node is not installed; WebAssembly types and fixture replay"
