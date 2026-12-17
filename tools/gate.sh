@@ -3,8 +3,8 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
+if[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
 cd "$(dirname "$0")/.."
