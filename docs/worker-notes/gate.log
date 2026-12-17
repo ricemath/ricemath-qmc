@@ -2802,3 +2802,10 @@ Failed Assertions: 0
 Unexpected Errors: 0
 
 == C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling ricemath-qmc v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work)
+   Compiling ricemath-qmc-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/capi)
+   Compiling ricemath-qmc-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138409-d221b2d96ec84f849cad71ef70570d5b/demand-ad126cd1a1fd46c097b83c282aad2fbb-20261217-102006/work/wasm)
+    Finished `release` profile [optimized] target(s) in 6.31s
+types check: 3 exports; 46 Functions members
