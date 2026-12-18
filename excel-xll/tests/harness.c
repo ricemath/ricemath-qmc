@@ -178,8 +178,106 @@ static int replay_equal(unsigned id, const XLOPER12 *actual, const uint64_t *exp
         if (cell->xltype != xltypeNum || bits(cell->val.num) != bits(value)) { return 0; }
     } return 1;
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): the gate compiles the replay as part of this harness unit.
-#include "docs.c" // NOLINT(bugprone-suspicious-include): the gate compiles the document check as part of this harness unit.
+/* Native f64 wire replay. Included by the harness to use its checked ABI calls. */
+static const char *const wire_names[] = {
+    "radical_inverse", "van_der_corput", "unit_from_u64", "owen_van_der_corput", "nth_prime",
+    "mix64", "dimension_seed", "owen_scramble_u64", "halton_point", "scrambled_radical_inverse",
+    "scrambled_halton_point", "leaped_halton_point", "owen_sobol_point", "hammersley_point", "halton_points",
+    "korobov_generator", "lattice_point", "shifted_lattice_point", "sobol_point", "sobol_point_u64",
+    "sobol_point_u64_with", "sobol_point_with", "sobol_points_with", "l2_star_discrepancy_squared", "centered_discrepancy_squared",
+    "wrap_around_discrepancy_squared", "mixture_discrepancy_squared", "symmetric_discrepancy_squared", "unanchored_discrepancy_squared", "weighted_l2_star_discrepancy_squared",
+    "weighted_centered_discrepancy_squared", "star_discrepancy_1d", "star_discrepancy_2d", "cbc_generator", "lattice_criterion",
+    "embedded_lattice_point", "radical_inverse_exact", "embedded_lattice_point_u64", "permuted_radical_inverse", "permuted_halton_point",
+    "digital_shift_sobol_point", "lms_sobol_point_u64", "lms_sobol_point", "interlaced_sobol_point_u64", "interlaced_sobol_point",
+};
+static size_t words(char *text, uint64_t *out, size_t capacity) {
+    if (strcmp(text, "-") == 0) { return 0; }
+    size_t n = 0; char *end = text;
+    while (*end != '\0' && n < capacity) { out[n++] = strtoull(end, &end, 16); if (*end == ',') { ++end; } else { break; } }
+    return n;
+}
+typedef struct { unsigned rows; unsigned replayed; unsigned skipped; unsigned absent; unsigned differences; unsigned seen[45]; } ReplayCounts;
+static void replay_row(HMODULE dll, char *line, uint64_t *args, uint64_t *expected, ReplayCounts *c) {
+    char *fields[8] = {0}; char *cursor = line;
+    for (size_t i = 0; i < 8; ++i) { if (cursor == NULL) { check(0, "wire fields"); return; } fields[i] = cursor; cursor = strchr(cursor, '\t'); if (cursor != NULL) { *cursor++ = '\0'; } }
+    ++c->rows; if (strcmp(fields[0], "R") != 0) { check(0, "wire marker"); return; } if (strcmp(fields[1], "f64") != 0) { return; }
+    unsigned id = (unsigned)strtoul(fields[2], NULL, 10); if (id >= 45) { check(0, "wire id"); return; }
+    size_t an = words(fields[4], args, 500000); size_t en = words(fields[5], expected, 500000);
+    int status = (int)strtol(fields[6], NULL, 10); int unavailable = 0;
+    const XLOPER12 *actual = replay_call(dll, id, args, an, &unavailable);
+    if (unavailable == 1) { ++c->skipped; return; } if (unavailable == 2) { ++c->absent; return; }
+    ++c->replayed; if (status == 0) { ++c->seen[id]; }
+    if (!replay_equal(id, actual, expected, en, status) && c->differences++ < 10) { (void)fprintf(stderr, "replay difference %s %s\n", wire_names[id], fields[3]); }
+}
+static void replay(HMODULE dll, const char *path) {
+    FILE *file = fopen(path, "r"); check(file != NULL, "missing results file"); if (file == NULL) { return; }
+    char *line = malloc(4000000); uint64_t *args = malloc(4000000); uint64_t *expected = malloc(4000000);
+    if (line == NULL || args == NULL || expected == NULL) { check(0, "replay allocation"); free(line); free(args); free(expected); (void)fclose(file); return; }
+    ReplayCounts c = {0}; unsigned end_rows = 0;
+    while (fgets(line, 4000000, file) != NULL) {
+        if (strncmp(line, "END ", 4) == 0) { end_rows = (unsigned)strtoul(line + 4, NULL, 10); break; }
+        replay_row(dll, line, args, expected, &c);
+    }
+    check(c.rows == end_rows && c.rows > 0, "replay END count"); check(c.differences == 0, "replay bits/errors");
+    for (size_t i = 0; i < 45; ++i) { if (i != 13 && i != 14) { check(c.seen[i] > 0, wire_names[i]); } }
+    (void)printf("XLL replay: %u rows, %u replayed, %u above 2^53, %u unregistered, %u differences\n", c.rows, c.replayed, c.skipped, c.absent, c.differences);
+    free(expected); free(args); free(line); check(fclose(file) == 0, "close results file");
+}
+/* Document check. Included by the harness: compares the example of docs/excel-xll.md with the UDF results. */
+static const char docs_marker[] = "<!-- expected output of the XLL harness example -->";
+typedef XLOPER12 *(WINAPI *DocsCall1)(double a);
+typedef XLOPER12 *(WINAPI *DocsCall2)(double a, double b);
+static void docs_format(const XLOPER12 *value, char *line, size_t size) {
+    if (value->xltype == xltypeMulti && value->val.array.rows == 1 && value->val.array.columns == 1) {
+        value = value->val.array.lparray;
+    }
+    if (value->xltype == xltypeNum) { (void)snprintf(line, size, "%.12g", value->val.num); }
+    else if (value->xltype == xltypeErr && value->val.err == xlerrNum) { (void)snprintf(line, size, "#NUM!"); }
+    else { (void)snprintf(line, size, "unexpected type %u", (unsigned)value->xltype); }
+}
+static void docs_lines(HMODULE dll, char lines[4][96]) {
+    union { FARPROC address; DocsCall1 one; DocsCall2 two; } fn;
+    char text[48];
+    fn.address = GetProcAddress(dll, "xll_van_der_corput");
+    if (fn.address != NULL) { docs_format(fn.one(5), text, sizeof(text)); (void)snprintf(lines[0], 96, "QMC.VAN_DER_CORPUT(5) = %s", text); }
+    fn.address = GetProcAddress(dll, "xll_halton_point");
+    if (fn.address != NULL) { docs_format(fn.two(3, 1), text, sizeof(text)); (void)snprintf(lines[1], 96, "QMC.HALTON_POINT(3, 1) = %s", text); }
+    fn.address = GetProcAddress(dll, "xll_owen_van_der_corput");
+    if (fn.address != NULL) { docs_format(fn.two(5, 7), text, sizeof(text)); (void)snprintf(lines[2], 96, "QMC.OWEN_VAN_DER_CORPUT(5, 7) = %s", text); }
+    fn.address = GetProcAddress(dll, "xll_nth_prime");
+    if (fn.address != NULL) {
+        docs_format(fn.one(-1), text, sizeof(text)); (void)snprintf(lines[3], 96, "QMC.NTH_PRIME(-1) = %s", text);
+    }
+}
+static void docs_check(HMODULE dll) {
+    char lines[4][96] = {"missing", "missing", "missing", "missing"};
+    docs_lines(dll, lines);
+    for (size_t row = 0; row < 4; ++row) { (void)printf("%s\n", lines[row]); }
+    FILE *file = fopen("docs/excel-xll.md", "rb");
+    check(file != NULL, "docs/excel-xll.md exists");
+    if (file == NULL) { return; }
+    static char body[65536];
+    size_t length = fread(body, 1, sizeof(body) - 1, file); body[length] = '\0'; (void)fclose(file);
+#define UDF(name, id, shape, help) check(strstr(body, "| `QMC." #id "` |") != NULL, "document names QMC." #id);
+#include "udf_list.h"
+#undef UDF
+    const char *at = strstr(body, docs_marker);
+    check(at != NULL, "document has the example marker");
+    if (at == NULL) { return; }
+    at = strstr(at, "```text\n");
+    check(at != NULL, "document has the example text block");
+    if (at == NULL) { return; }
+    at += strlen("```text\n");
+    for (size_t row = 0; row < 4; ++row) {
+        const char *end = strchr(at, '\n'); size_t n = end == NULL ? strlen(at) : (size_t)(end - at);
+        if (n != strlen(lines[row]) || strncmp(at, lines[row], n) != 0) {
+            (void)fprintf(stderr, "FAIL: document example line %u\n  document: %.*s\n  harness:  %s\n", (unsigned)(row + 1), (int)n, at, lines[row]);
+            ++failures; return;
+        }
+        at = end == NULL ? at + n : end + 1;
+    }
+    check(strncmp(at, "```\n", 4) == 0, "document example ends after four lines");
+}
 static void test_batch_capacity(HMODULE dll) {
     union { FARPROC address; Call_bbbb call; } fn = {.address = GetProcAddress(dll, "xll_sobol_points_with")};
     check(fn.address != NULL, "sobol_points_with export"); if (fn.address == NULL) { return; }
