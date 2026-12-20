@@ -11,7 +11,7 @@
 go get ricemath.com/qmc@latest
 ```
 
-To use a fixed version, write `@v0.1.1`.
+To use a fixed version, write `@v0.1.2`.
 
 Import it with:
 

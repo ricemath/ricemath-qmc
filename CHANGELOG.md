@@ -10,6 +10,11 @@ This file lists what is new for a user. The list of functions is in [docs/pages/
 
 - The C library, the Go module and the Perl module are in this repository. They are in no package registry. Build them from a checkout. See [docs/c-api.md](docs/c-api.md), [docs/go.md](docs/go.md) and [docs/perl.md](docs/perl.md).
 
+## Rust crate `ricemath-qmc` and Python package `pyrmathqmc` 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ## JavaScript and TypeScript package `@ricemath/qmc` 0.1.1 (2026-12-11)
 
 - First release on npm.

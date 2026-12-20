@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-qmc"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.85"
 description = "Quasi-Monte Carlo sampling in Rust: Halton, Hammersley, Sobol sequences, rank-1 lattice rules, Owen scrambling, and squared L2 discrepancies for f32/f64; no_std, no allocation."
@@ -19,8 +19,6 @@ include = [
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/oracle_density.rs",
     "!/tests/sverif.rs", "!/tests/benchmarks_doc.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
 
 [[bench]]
 name = "batch"
