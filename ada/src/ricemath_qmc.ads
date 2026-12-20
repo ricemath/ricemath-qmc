@@ -4,7 +4,7 @@
 package Ricemath_Qmc
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    Max_Dimension : constant := 1000;
    --  Largest dimension of a point (MAX_DIMENSION in the Rust crate).

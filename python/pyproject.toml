@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathqmc"
-version = "0.1.1"
+version = "0.1.2"
 description = "Quasi-random points for simulations: Halton, Sobol and lattice points, scrambling and evenness checks."
 keywords = ["quasi-Monte Carlo", "QMC", "low-discrepancy", "Halton", "Sobol", "lattice rule", "Owen scrambling", "discrepancy", "simulation"]
 readme = "README.md"

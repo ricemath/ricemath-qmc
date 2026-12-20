@@ -25,11 +25,11 @@ The workflow does not set a minimum macOS version.
 The `pyproject.toml` file does not set a minimum glibc version or a minimum macOS version.
 
 A wheel file name has this form: `pyrmathqmc-<version>-cp311-abi3-<platform tag>.whl`.
-For example, the build on Linux x86_64 makes `pyrmathqmc-0.1.1-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl`.
+For example, the build on Linux x86_64 makes `pyrmathqmc-0.1.2-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl`.
 
 ## What is inside a wheel
 
-A wheel for version 0.1.1 holds these parts:
+A wheel for version 0.1.2 holds these parts:
 
 - The compiled pyo3 module `pyrmathqmc._native_pyo3`.
   On Linux, the file is `pyrmathqmc/_native_pyo3.abi3.so`.

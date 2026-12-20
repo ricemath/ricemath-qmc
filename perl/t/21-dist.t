@@ -53,7 +53,7 @@ my $ran = eval {
                 . ' runs, then it succeeds' );
         diag($output) if !$success;
     }
-    my $archive = File::Spec->catfile( $copy_root, 'Math-RiceMath-Qmc-v0.1.1.tar.gz' );
+    my $archive = File::Spec->catfile( $copy_root, 'Math-RiceMath-Qmc-v0.1.2.tar.gz' );
     ok( -s $archive,
         'Given make dist, when complete, then a nonempty tarball exists in the temporary copy' );
     if ( -s $archive ) {
@@ -62,7 +62,7 @@ my $ran = eval {
             'Given the tarball, when read, then it is a valid compressed archive' );
         my $metadata
             = CPAN::Meta->new(
-            decode_json( $tar->get_content('Math-RiceMath-Qmc-v0.1.1/META.json') ),
+            decode_json( $tar->get_content('Math-RiceMath-Qmc-v0.1.2/META.json') ),
             { lazy_validation => 0 } );
         my $meta = $metadata->as_struct;
         is( $meta->{'meta-spec'}{version},

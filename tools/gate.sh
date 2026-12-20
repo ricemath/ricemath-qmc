@@ -520,8 +520,8 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv, pytest' >/dev/
   cp target/release/libricemath_qmc_capi.so python/pyrmathqmc/_lib/
   CARGO_NET_OFFLINE=true maturin build --release --locked --offline --compatibility linux \
     -m python/pyo3/Cargo.toml -o target/wheels || fail "maturin build of the pyrmathqmc wheel"
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.1-cp311-abi3-*.whl' | sort)
-  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.2-cp311-abi3-*.whl' | sort)
+  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
   python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'
 import sys
 import zipfile
@@ -665,8 +665,8 @@ PY_FRESH_PERL
   PERL_UNPACK_TMP="$(mktemp -d)"
   cp -R perl/. "$PERL_SRC_TMP/"
   (cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
-  tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Qmc-v0.1.1.tar.gz" -C "$PERL_UNPACK_TMP"
-  (cd "$PERL_UNPACK_TMP/Math-RiceMath-Qmc-v0.1.1" && perl Makefile.PL && \
+  tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Qmc-v0.1.2.tar.gz" -C "$PERL_UNPACK_TMP"
+  (cd "$PERL_UNPACK_TMP/Math-RiceMath-Qmc-v0.1.2" && perl Makefile.PL && \
     env -u RICEMATH_QMC_RESULTS -u RICEMATH_QMC_FRESH_RESULTS \
       RICEMATH_QMC_LIB="$REPO_ROOT/target/release/libricemath_qmc_capi.so" make test)
   rm -rf "$PERL_SRC_TMP" "$PERL_UNPACK_TMP"

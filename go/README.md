@@ -1701,7 +1701,7 @@ The discrepancy batch functions and `batch_kernel` are in the Rust library only.
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md).
 
 - **Unreleased:** The Go module is in this repository. It is in no package registry, and `go get` does not work yet. Build it from a checkout (see Install).
-- **0.1.1 (module version, no release tag yet):** Halton, Sobol, lattice and Owen-scrambled point functions. Radical inverses. Squared discrepancies and star discrepancies. The error types `InvalidInputError` and `LengthMismatchError`. The functions have the same names and results as the Rust crate `ricemath-qmc` 0.1.1.
+- **0.1.2 (module version, no release tag yet):** Halton, Sobol, lattice and Owen-scrambled point functions. Radical inverses. Squared discrepancies and star discrepancies. The error types `InvalidInputError` and `LengthMismatchError`. The functions have the same names and results as the Rust crate `ricemath-qmc` 0.1.2.
 
 ## Help
 

@@ -101,6 +101,7 @@ fn readme_has_release_notes_footer_and_no_progress_table() {
         .split("\n## Release notes\n")
         .nth(1)
         .unwrap_or_default();
+    assert!(notes.contains("### 0.1.2 (2026-12-14)"));
     assert!(notes.contains("0.1.1 (2026-12-08)"));
     assert!(notes.contains("0.1.0 (2026-12-08)"));
     assert!(README.contains("[justanyone.com](https://justanyone.com)"));

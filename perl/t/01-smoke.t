@@ -11,8 +11,8 @@ use Math::RiceMath::Qmc qw(van_der_corput lattice_point);
 
 ok( version::is_strict($Math::RiceMath::Qmc::VERSION),
     'Given the module, when its version is checked, then it is a strict CPAN version' );
-is( $Math::RiceMath::Qmc::VERSION, 'v0.1.1',
-    'Given the module, when read, then the version is v0.1.1' );
+is( $Math::RiceMath::Qmc::VERSION, 'v0.1.2',
+    'Given the module, when read, then the version is v0.1.2' );
 
 my $ffi = 'Math::RiceMath::Qmc::FFI';
 is( [ $ffi->can('library_names')->('MSWin32') ],

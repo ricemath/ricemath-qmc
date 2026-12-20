@@ -1021,6 +1021,11 @@ The discrepancy batch functions and `batch_kernel` are in the Rust library only.
 ## Release notes
 Newest first. The [full list of changes](https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md) covers all languages.
 
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### 0.1.1 (2026-12-13)
 
 - First release on PyPI.
