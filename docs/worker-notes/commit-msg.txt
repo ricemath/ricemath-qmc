@@ -1,5 +1,0 @@
-QMC release 0.1.2: bump Ada and pyo3 lock versions
-
-The Ada test compares Version with Cargo.toml. ada/alire.toml, ada/src/ricemath_qmc.ads and python/pyo3/Cargo.lock still held 0.1.1.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
