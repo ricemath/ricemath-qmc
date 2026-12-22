@@ -14,3 +14,4 @@ Fixed the single new Ruff line-length diagnostic without changing baselines. All
 Full gate reached lint-standard validation and stopped on the existing Ruff baseline comparison after the page-checker edit. Inspecting the exact new diagnostic; no baseline or unrelated code will be changed.
 The project lint standard now passes, with its original baseline unchanged. Full gate continues; monitoring the Java replay duration and the remaining language checks.
 Focused replay passed: 115786 records (the extra file line is END), 22395 distinct calls, both precisions, exact bits, 43.08 seconds. Error messages now include every present numeric detail; behavioral tests and warning-free Javadoc pass.
+All focused Java checks pass. Full gate has passed lint checks and is building/running the existing Rust workspace tests; no fixtures, generated tables, dependencies, or core C/Rust API changed.
