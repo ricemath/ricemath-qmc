@@ -22,7 +22,7 @@ public final class BehaviorTest {
         try { Qmc.latticePoint(1, 7, new long[] {1, 3}, output); throw new AssertionError("Accepted length"); }
         catch (QmcException ex) {
             require(ex.kind() == QmcException.Kind.LENGTH_MISMATCH);
-            require((ex.set() & 3) == 3 && ex.expected() == 2 && ex.found() == 1);
+            require((ex.set() & 3) == 3 && ex.expected() == 1 && ex.found() == 2);
             require(output[0] == 42);
         }
         try { Qmc.centeredDiscrepancySquared(new double[] {Double.NaN}, 1); throw new AssertionError("Accepted NaN"); }

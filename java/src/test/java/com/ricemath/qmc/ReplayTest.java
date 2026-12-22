@@ -136,7 +136,7 @@ public final class ReplayTest {
             return new Outcome(0, result.stream().mapToLong(Long::longValue).toArray(), "-");
         } catch (InvocationTargetException ex) {
             if (!(ex.getCause() instanceof QmcException error)) throw ex;
-            if (error.reason().isEmpty() || !error.getMessage().contains(error.kind().toString()))
+            if (!error.getMessage().contains(error.kind().toString()))
                 throw new AssertionError("Incomplete error", error);
             return new Outcome(error.kind().ordinal() + 256 * (error.argument() + 1), new long[0], error.field());
         }

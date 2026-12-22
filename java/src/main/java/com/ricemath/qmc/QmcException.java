@@ -29,15 +29,25 @@ public final class QmcException extends RuntimeException {
         }
     }
 
+    /** Native kind detail. */
     private final Kind kind;
+    /** Native argument detail. */
     private final int argument;
+    /** Native set detail. */
     private final int set;
+    /** Native expected detail. */
     private final long expected;
+    /** Native found detail. */
     private final long found;
+    /** Native index detail. */
     private final long index;
+    /** Native expectedValue detail. */
     private final double expectedValue;
+    /** Native foundValue detail. */
     private final double foundValue;
+    /** Native field detail. */
     private final String field;
+    /** Native reason detail. */
     private final String reason;
 
     QmcException(int status, MemorySegment detail) {
@@ -54,24 +64,44 @@ public final class QmcException extends RuntimeException {
         reason = detail.getString(80);
     }
 
-    /** @return decoded kind */
+    /** Return decoded kind.
+     * @return decoded kind
+     */
     public Kind kind() { return kind; }
-    /** @return zero-based failed C argument, or -1 if unknown */
+    /** Return zero-based failed C argument, or -1 if unknown.
+     * @return zero-based failed C argument, or -1 if unknown
+     */
     public int argument() { return argument; }
-    /** @return presence bits: expected 1, found 2, index 4, expectedValue 8, foundValue 16 */
+    /** Return presence bits: expected 1, found 2, index 4, expectedValue 8, foundValue 16.
+     * @return presence bits: expected 1, found 2, index 4, expectedValue 8, foundValue 16
+     */
     public int set() { return set; }
-    /** @return expected unsigned integer bits */
+    /** Return expected unsigned integer bits.
+     * @return expected unsigned integer bits
+     */
     public long expected() { return expected; }
-    /** @return found unsigned integer bits */
+    /** Return found unsigned integer bits.
+     * @return found unsigned integer bits
+     */
     public long found() { return found; }
-    /** @return failed element index bits */
+    /** Return failed element index bits.
+     * @return failed element index bits
+     */
     public long index() { return index; }
-    /** @return expected real value */
+    /** Return expected real value.
+     * @return expected real value
+     */
     public double expectedValue() { return expectedValue; }
-    /** @return found real value */
+    /** Return found real value.
+     * @return found real value
+     */
     public double foundValue() { return foundValue; }
-    /** @return core field name */
+    /** Return core field name.
+     * @return core field name
+     */
     public String field() { return field; }
-    /** @return explanation of the failure */
+    /** Return explanation of the failure.
+     * @return explanation of the failure
+     */
     public String reason() { return reason; }
 }
