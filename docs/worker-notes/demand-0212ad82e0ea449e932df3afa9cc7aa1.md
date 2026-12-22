@@ -2,3 +2,4 @@ I will inspect the repository plan, header, existing bindings, and Java toolchai
 I will implement the Java FFM API, replay and coverage tests, and user page within the authorized paths.
 I will run the focused Java checks and the declared project gate, recording concrete results.
 - 2026-12-22T17:28:21Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-0212ad82e0ea449e932df3afa9cc7aa1.md, java/src/test/java/com/ricemath/qmc/BindingTest.java.
+Header coverage failed before implementation as expected. Added all typed wrappers, confined marshalling, table records, structured errors, and loader; compiling focused checks next.
