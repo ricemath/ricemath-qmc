@@ -60,15 +60,26 @@ jobs:
           export RUSTUP_TOOLCHAIN=stable
           export RUSTFLAGS="$IMAGE_RUSTFLAGS"
           "$py/python" -m pip install "maturin>=1.7,<2" pytest
+          mkdir -p target/wasm
+          export RICEMATH_QMC_FRESH_RESULTS=/w/target/fresh-binding-results.tsv
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/wasm/fixture_results.tsv
+          cargo test --locked --workspace
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+          mkdir -p python/pyrmathqmc/_lib
+          cp "$(find target/release -maxdepth 1 -name '*.so' | head -n 1)" python/pyrmathqmc/_lib/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
-          "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
-          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
-          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --features catalog --example "$LIB_REPLAY_EXAMPLE" > catalog_results.tsv
-          lib=$(find target/catalog/release -maxdepth 1 -name 'lib*.so' | head -n 1)
-          mkdir -p wheel-run && cd wheel-run
-          "$py/python" /w/python/tests/wheel_replay.py /w ../catalog_results.tsv "../$lib"
+          "$py/python" -m venv target/wheel-venv
+          target/wheel-venv/bin/python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          target/wheel-venv/bin/python -m pip install pytest
+          mkdir -p target/wheel-run && cd target/wheel-run
+          RICEMATH_QMC_EXPECT_BACKEND=pyo3 \
+          RICEMATH_QMC_RESULTS=/w/target/wasm/fixture_results.tsv \
+          RICEMATH_QMC_FRESH_RESULTS=/w/target/fresh-binding-results.tsv \
+            ../wheel-venv/bin/python /w/python/tests/test_replay.py
+          RICEMATH_QMC_WHEEL_TEST=1 ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --noconftest \
+            --rootdir . /w/python/tests/test_wheel_pyo3.py
           SH
           docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
             -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
@@ -83,6 +94,16 @@ jobs:
         if: matrix.image == ''
         with:
           toolchain: stable
+      - name: Rust fixture records and fresh records
+        if: matrix.image == ''
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: stable
+          RICEMATH_QMC_FRESH_RESULTS: ${{ github.workspace }}/target/fresh-binding-results.tsv
+        run: |
+          mkdir -p target/wasm
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/wasm/fixture_results.tsv
+          cargo test --locked --workspace
       - name: Build the wheel
         if: matrix.image == ''
         shell: bash
@@ -90,22 +111,28 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
           RUSTUP_TOOLCHAIN: stable
         run: |
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+          mkdir -p python/pyrmathqmc/_lib
+          cp "$(find target/release -maxdepth 1 \( -name '*.dylib' -o -name '*.dll' \) | head -n 1)" python/pyrmathqmc/_lib/
           python -m pip install "maturin>=1.7,<2" pytest
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
         if: matrix.image == ''
         shell: bash
-        env:
-          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
-          RUSTUP_TOOLCHAIN: stable
         run: |
-          python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
-          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
-          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --features catalog --example "$LIB_REPLAY_EXAMPLE" > catalog_results.tsv
-          lib=$(find target/catalog/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
-          mkdir -p wheel-run && cd wheel-run
-          python "$GITHUB_WORKSPACE/python/tests/wheel_replay.py" "$GITHUB_WORKSPACE" ../catalog_results.tsv "../$lib"
+          python -m venv target/wheel-venv
+          if [ -x target/wheel-venv/Scripts/python.exe ]; then PY="$PWD/target/wheel-venv/Scripts/python.exe"; else PY="$PWD/target/wheel-venv/bin/python"; fi
+          "$PY" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          "$PY" -m pip install pytest
+          mkdir -p target/wheel-run
+          cd target/wheel-run
+          RICEMATH_QMC_EXPECT_BACKEND=pyo3 \
+          RICEMATH_QMC_RESULTS="$GITHUB_WORKSPACE/target/wasm/fixture_results.tsv" \
+          RICEMATH_QMC_FRESH_RESULTS="$GITHUB_WORKSPACE/target/fresh-binding-results.tsv" \
+            "$PY" "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+          RICEMATH_QMC_WHEEL_TEST=1 "$PY" -m pytest -q -p no:cacheprovider --noconftest \
+            --rootdir . "$GITHUB_WORKSPACE/python/tests/test_wheel_pyo3.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}
@@ -129,26 +156,30 @@ jobs:
           pattern: wheels-*
           merge-multiple: true
           path: dist
-      - name: Check the version against the tag
+      - name: Check that the version of python/pyproject.toml equals the tag
         shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
-          tag="${GITHUB_REF_NAME#py-v}"
-          if [ "$version" != "$tag" ]; then
-            echo "ERROR: python/pyproject.toml version $version does not match tag py-v$tag" >&2
+          expected="${TAG#py-v}"
+          if [ "$version" != "$expected" ]; then
+            echo "pyproject version $version does not equal the tag version $expected" >&2
             exit 1
           fi
-      - name: Check the file names
+      - name: Check that every file in dist is a pyrmathqmc file
         shell: bash
         run: |
-          count=0
-          for f in dist/*; do
+          shopt -s nullglob
+          files=(dist/*)
+          if [ "${#files[@]}" -eq 0 ]; then echo "dist is empty" >&2; exit 1; fi
+          for f in "${files[@]}"; do
             case "$(basename "$f")" in
-              pyrmathqmc-*) count=$((count + 1)) ;;
-              *) echo "ERROR: unexpected file in dist: $f" >&2; exit 1 ;;
+              pyrmathqmc-*) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
             esac
           done
-          [ "$count" -gt 0 ] || { echo "ERROR: no wheels in dist" >&2; exit 1; }
-      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+      - name: Publish the wheels with PyPI trusted publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
