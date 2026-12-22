@@ -11,3 +11,5 @@ The first full gate stopped because adding Java to the global prerequisite loop 
 Gate prerequisite regression tests, provenance checks, fixture manifest, specs and user-page checks pass. Tightened export coverage to require a true float-array overload and documentation for every header export.
 The native replay matches 115787 records exactly and is under the one-minute test limit. Investigating lint baseline mismatch before continuing full-gate validation.
 Fixed the single new Ruff line-length diagnostic without changing baselines. All implemented acceptance checks are ready; restarting the full gate after the checker fix.
+Full gate reached lint-standard validation and stopped on the existing Ruff baseline comparison after the page-checker edit. Inspecting the exact new diagnostic; no baseline or unrelated code will be changed.
+The project lint standard now passes, with its original baseline unchanged. Full gate continues; monitoring the Java replay duration and the remaining language checks.
