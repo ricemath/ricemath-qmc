@@ -30,9 +30,9 @@ public final class ReplayTest {
     }
     private static int number(long[] values, int position) {
         double value = Double.longBitsToDouble(values[position]);
-        if (value < 0 || value > Integer.MAX_VALUE || value != Math.rint(value))
+        if (value < 0 || value > 4294967295.0 || value != Math.rint(value))
             throw new AssertionError("Noninteger slot " + value);
-        return (int) value;
+        return (int) (long) value;
     }
     private static Object floating(long[] slots, int start, int end, boolean f32) {
         if (f32) {
