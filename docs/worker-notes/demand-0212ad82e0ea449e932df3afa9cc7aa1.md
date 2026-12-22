@@ -9,3 +9,5 @@ Replay exposed that length errors have an empty native reason and expected lengt
 Behavior and loader checks pass. Complete numerical replay matched all rows in 32 seconds; adjusted coverage to require f32 records only for exports with an f32 form. Full gate is running; correcting the README example compiler destination.
 The first full gate stopped because adding Java to the global prerequisite loop invalidated its fixed prerequisite-test stubs. Java now uses require_tool at its own step, matching the existing R pattern. README examples now compile and pass; full gate restarted.
 Gate prerequisite regression tests, provenance checks, fixture manifest, specs and user-page checks pass. Tightened export coverage to require a true float-array overload and documentation for every header export.
+The native replay matches 115787 records exactly and is under the one-minute test limit. Investigating lint baseline mismatch before continuing full-gate validation.
+Fixed the single new Ruff line-length diagnostic without changing baselines. All implemented acceptance checks are ready; restarting the full gate after the checker fix.
