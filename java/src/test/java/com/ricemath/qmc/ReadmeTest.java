@@ -15,7 +15,7 @@ public final class ReadmeTest {
         Files.writeString(source, code);
         String classes = System.getProperty("java.class.path");
         int result = ToolProvider.getSystemJavaCompiler().run(null, null, null,
-                "--release", "22", "-Xlint:all", "-Werror", "-cp", classes, "-d", "target/java", source.toString());
+                "--release", "22", "-Xlint:all", "-Werror", "-cp", classes, "-d", classes, source.toString());
         if (result != 0) throw new AssertionError("User example did not compile");
         ProcessBuilder builder = new ProcessBuilder(List.of(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),

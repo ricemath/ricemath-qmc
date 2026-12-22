@@ -6,3 +6,4 @@ Header coverage failed before implementation as expected. Added all typed wrappe
 All 83 exports are implemented and warning-clean. Native reference generation and Java wire replay are running; next add concurrency, loader, detailed-error and page checks.
 Added both-precision replay for every catalog function and error record. Added 4-thread, table isolation, domain-error and unsigned-boundary checks. Updated Java user page and all user-page language links.
 Replay exposed that length errors have an empty native reason and expected length follows the output length; tests now match the header/core contract. User-page checker passes. Added isolated loader and executable README checks and the Java gate steps.
+Behavior and loader checks pass. Complete numerical replay matched all rows in 32 seconds; adjusted coverage to require f32 records only for exports with an f32 form. Full gate is running; correcting the README example compiler destination.
