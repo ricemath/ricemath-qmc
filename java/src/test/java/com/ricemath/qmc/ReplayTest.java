@@ -179,8 +179,12 @@ public final class ReplayTest {
             }
         }
         if (count == 0 || end != count) throw new AssertionError("Missing or mismatched END");
-        for (boolean[] precision : covered) for (int i = 0; i < precision.length; i++)
-            if (!precision[i]) throw new AssertionError("No replay for " + names.get(i));
+        String header = Files.readString(Path.of("capi/include/ricemath_qmc.h"));
+        for (int i = 0; i < names.size(); i++) {
+            if (!covered[0][i]) throw new AssertionError("No f64/integer replay for " + names.get(i));
+            if (header.contains("rm_qmc_" + names.get(i) + "_f32(") && !covered[1][i])
+                throw new AssertionError("No f32 replay for " + names.get(i));
+        }
         System.out.println("Java replay: " + count + " rows, " + cache.size() + " distinct calls, both precisions, exact bits");
     }
 }
