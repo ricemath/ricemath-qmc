@@ -24,7 +24,10 @@ public final class Qmc {
     private static final SymbolLookup LIBRARY = load();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
 
+    // FFM loads only the selected native library; its lifetime is the JVM lifetime.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
+        if (ValueLayout.ADDRESS.byteSize() != 8) throw new UnsupportedOperationException("A 64-bit C ABI is required");
         String file = System.mapLibraryName("ricemath_qmc_capi");
         String property = System.getProperty("ricemath.qmc.lib");
         String environment = System.getenv("RICEMATH_QMC_LIB");
@@ -64,6 +67,8 @@ public final class Qmc {
         };
     }
 
+    // Descriptors below match the repository C header; arrays live until the call returns.
+    @SuppressWarnings("restricted")
     private static Object invoke(String name, String signature, char result, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> {
             MemoryLayout[] parameters = new MemoryLayout[signature.length()];
@@ -141,12 +146,14 @@ public final class Qmc {
      * @param code encoded diagnostic code
      * @return stable C kind name
      */
+    @SuppressWarnings("restricted") // C returns a static, NUL-terminated string.
     public static String errorKindName(int code) {
         return ((MemorySegment) invoke("error_kind_name", "I", 'A', code)).reinterpret(256).getString(0);
     }
     /** Library version.
      * @return semantic version string
      */
+    @SuppressWarnings("restricted") // C returns a static, NUL-terminated string.
     public static String version() {
         return ((MemorySegment) invoke("version", "", 'A')).reinterpret(256).getString(0);
     }
