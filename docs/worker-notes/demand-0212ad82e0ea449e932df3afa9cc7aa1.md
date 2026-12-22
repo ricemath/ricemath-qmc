@@ -4,3 +4,4 @@ I will run the focused Java checks and the declared project gate, recording conc
 - 2026-12-22T17:28:21Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-0212ad82e0ea449e932df3afa9cc7aa1.md, java/src/test/java/com/ricemath/qmc/BindingTest.java.
 Header coverage failed before implementation as expected. Added all typed wrappers, confined marshalling, table records, structured errors, and loader; compiling focused checks next.
 All 83 exports are implemented and warning-clean. Native reference generation and Java wire replay are running; next add concurrency, loader, detailed-error and page checks.
+Added both-precision replay for every catalog function and error record. Added 4-thread, table isolation, domain-error and unsigned-boundary checks. Updated Java user page and all user-page language links.
