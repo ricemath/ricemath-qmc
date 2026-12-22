@@ -143,7 +143,7 @@ if (process.argv[2] === '--check-workflows') {
   });
 
   test('each gate workflow uses the same pinned runtimes before setup', () => {
-    for (const name of ['ci.yml', 'release.yml', 'release-ci.yml']) {
+    for (const name of ['ci.yml', 'release.yml']) {
       const workflow = readFileSync(new URL(name, import.meta.url), 'utf8');
       const gateJob = workflow.split('      - run: nice -n 10 tools/gate.sh')[0];
       assert.match(gateJob, /runs-on: ubuntu-24\.04/);

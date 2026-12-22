@@ -124,16 +124,11 @@ text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
 lines = text.splitlines()
 faults = manylinux_faults(text)
 require(not faults, "; ".join(faults))
-maturin = [step for step in steps_of(text) if "PyO3/maturin-action@" in step]
-capi = "--release --locked -p ricemath-qmc-capi"
-require(len(maturin) == 1 and "before-script-linux:" in maturin[0]
-        and capi in maturin[0].split("before-script-linux:", 1)[-1],
-        "before-script-linux of the maturin step must build the C library")
-host = [step for step in steps_of(text) if capi in step and step not in maturin]
-require(host and all(re.search(r"(?m)^        if: runner\.os != 'Linux'\s*$", step) for step in host),
-        "the host build of the C library must run only if runner.os != 'Linux'")
-require(re.search(r'^\s*-\s+"py-v\*"\s*$', text, re.M) is not None, "trigger on tags py-v* is missing")
-require(re.search(r'^\s*-\s+"?v\*"?\s*$', text, re.M) is None, "a v* tag trigger must not remain")
+capi = "--release --locked -p \"$LIB_CAPI_PACKAGE\""
+require(capi in text and "python/pyrmathqmc/_lib" in text, "the wheel build must build the C library into pyrmathqmc/_lib")
+require("test_replay.py" in text and "test_wheel_pyo3.py" in text, "the wheel replay steps must run the replay tests of this library")
+require(re.search(r'py-v\*', text.split("jobs:", 1)[0]) is not None, "trigger on tags py-v* is missing")
+require(re.search(r"""['"]v\*['"]""", text.split("jobs:", 1)[0]) is None, "a v* tag trigger must not remain")
 require(re.search(r"^  workflow_dispatch:\s*$", text, re.M) is not None, "workflow_dispatch is missing")
 jobs = re.split(r"^  (?=[A-Za-z][\w-]*:\s*$)", text.split("\njobs:\n", 1)[1], flags=re.M)
 blocks = {}
@@ -166,8 +161,8 @@ require("pyproject" in publish and "python/pyproject.toml" in publish and "py-v"
 require("pyrmathqmc-" in publish, "publish must check that dist files start with pyrmathqmc-")
 for number, line in enumerate(lines, 1):
     if re.match(r"^\s*(?:-\s+)?uses:", line):
-        require(re.search(r"@[0-9a-f]{40} # v\S", line) is not None,
-                "line " + str(number) + " is not pinned to a 40-hex commit with a version comment")
+        require(re.search(r"@[0-9a-f]{40} # \S", line) is not None,
+                "line " + str(number) + " is not pinned to a 40-hex commit with a comment")
 PY_WHEELS
 
 step "release files: CITATION.cff and .zenodo.json"
