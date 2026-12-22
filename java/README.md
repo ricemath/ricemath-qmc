@@ -107,6 +107,8 @@ A Sobol table can be shared across threads.
 
 ## Functions
 
+For every `work` argument, pass a writable scratch array. `starDiscrepancy1d` needs at least `points.length` elements; `starDiscrepancy2d` needs at least twice `points.length`. `cbcGenerator` needs at least `nPoints`.
+
 All functions in the C header have Java methods. There are no omitted exports.
 The header has no C callbacks, so this API needs no callback interface.
 The following calls show the Java types; allocate output and work arrays before calling.
@@ -123,6 +125,7 @@ float radicalInverseF32(long n, int base)
 ```
 
 **Inputs:**
+
 - `n`: index, a whole number from 0 to 18446744073709551615 (2 to the power 64, minus 1).
 - `base`: the base of the digits, a whole number from 2 to 4294967295.
 
@@ -143,6 +146,7 @@ Fraction radicalInverseExact(long n, int base)
 ```
 
 **Inputs:**
+
 - `n`: index, a whole number from 0 to 18446744073709551615.
 - `base`: the base of the digits, a whole number from 2 to 4294967295.
 
@@ -164,6 +168,7 @@ float vanDerCorputF32(long n)
 ```
 
 **Inputs:**
+
 - `n`: index, a whole number from 0 to 18446744073709551615.
 
 **Result:** A float (`float` or `double`) from 0 up to, but not including, 1.
@@ -184,6 +189,7 @@ float unitFromU64F32(long x)
 ```
 
 **Inputs:**
+
 - `x`: a fixed-point number, a whole number from 0 to 18446744073709551615. It stands for `x` divided by 2 to the power 64.
 
 **Result:** A float (`float` or `double`) from 0 up to, but not including, 1. For example, 2 to the power 63 gives 0.5.
@@ -203,6 +209,7 @@ int nthPrime(long j)
 ```
 
 **Inputs:**
+
 - `j`: place in the list, counted from 0, a whole number from 0 to 999.
 
 **Result:** A prime number. Place 0 gives 2 and place 999 gives 7919.
@@ -223,6 +230,7 @@ void haltonPoint(long n, float[] out)
 ```
 
 **Inputs:**
+
 - `n`: index of the point, a whole number from 0 to 18446744073709551615.
 - `out`: the list that receives the point. Its length is the dimension, from 1 to 1000.
 
@@ -244,6 +252,7 @@ void haltonPoints(long start, long dim, float[] out)
 ```
 
 **Inputs:**
+
 - `start`: index of the first point, a whole number. The index of the last point must not pass 18446744073709551615.
 - `dim`: the count of numbers in one point, from 1 to 1000.
 - `out`: the list that receives the points, one point after another. Its length must be a multiple of `dim`. It can be empty.
@@ -266,13 +275,14 @@ void hammersleyPoint(long i, long nPoints, float[] out)
 ```
 
 **Inputs:**
-- `i`: index of the point, a whole number below `n_points`.
-- `n_points`: the total count of points in the set, a whole number from 1 to 18446744073709551615.
+
+- `i`: index of the point, a whole number below `nPoints`.
+- `nPoints`: the total count of points in the set, a whole number from 1 to 18446744073709551615.
 - `out`: the list that receives the point. Its length is the dimension, from 1 to 1000.
 
-**Result:** The first number is `i` divided by `n_points`. The other numbers are radical inverses in the bases 2, 3, 5 and on. Each is from 0 up to, but not including, 1.
+**Result:** The first number is `i` divided by `nPoints`. The other numbers are radical inverses in the bases 2, 3, 5 and on. Each is from 0 up to, but not including, 1.
 
-**It fails when:** The length of `out` is 0 or above 1000, or `n_points` is 0, or `i` is not below `n_points`. The list stays as it was.
+**It fails when:** The length of `out` is 0 or above 1000, or `nPoints` is 0, or `i` is not below `nPoints`. The list stays as it was.
 
 **Method:** It sets the first number to the fraction `i / n_points` and takes radical inverses for the rest.
 
@@ -288,6 +298,7 @@ void leapedHaltonPoint(long n, long leap, float[] out)
 ```
 
 **Inputs:**
+
 - `n`: index of the point, a whole number. The product of `n` and `leap` must not pass 18446744073709551615.
 - `leap`: the step, a whole number from 1 to 18446744073709551615.
 - `out`: the list that receives the point. Its length is the dimension, from 1 to 1000.
@@ -309,6 +320,7 @@ void sobolPointU64(long n, long[] out)
 ```
 
 **Inputs:**
+
 - `n`: index of the point, a whole number from 0 to 18446744073709551615.
 - `out`: the list that receives the point. Its length is the dimension, from 1 to 1000.
 
@@ -330,6 +342,7 @@ void sobolPoint(long n, float[] out)
 ```
 
 **Inputs:**
+
 - `n`: index of the point, a whole number from 0 to 18446744073709551615.
 - `out`: the list that receives the point. Its length is the dimension, from 1 to 1000.
 
@@ -369,6 +382,7 @@ void sobolPointU64With(SobolTable table, long n, long[] out)
 ```
 
 **Inputs:**
+
 - `table`: a table from `SobolTable::new`.
 - `n`: index of the point, a whole number from 0 to 18446744073709551615.
 - `out`: the list that receives the point. Its length is from 1 to the active dimension of the table. A shorter list gets the first numbers of the point.
@@ -391,6 +405,7 @@ void sobolPointWith(SobolTable table, long n, float[] out)
 ```
 
 **Inputs:**
+
 - `table`: a table from `SobolTable::new`.
 - `n`: index of the point, a whole number from 0 to 18446744073709551615.
 - `out`: the list that receives the point. Its length is from 1 to the active dimension of the table.
@@ -413,6 +428,7 @@ void sobolPointsWith(SobolTable table, long start, long count, float[] out)
 ```
 
 **Inputs:**
+
 - `table`: a table from `SobolTable::new`.
 - `start`: index of the first point, a whole number. The index of the last point must not pass 18446744073709551615.
 - `count`: how many points to make, a whole number.
@@ -436,16 +452,17 @@ void latticePoint(long n, long nPoints, long[] generator, float[] out)
 ```
 
 **Inputs:**
-- `n`: index of the point, any whole number from 0 to 18446744073709551615. The points repeat after `n_points` points.
-- `n_points`: the count of points in the rule, a whole number from 1 to 18446744073709551615.
+
+- `n`: index of the point, any whole number from 0 to 18446744073709551615. The points repeat after `nPoints` points.
+- `nPoints`: the count of points in the rule, a whole number from 1 to 18446744073709551615.
 - `generator`: the generating vector, a list of whole numbers. Its length must equal the length of `out`.
 - `out`: the list that receives the point. It must not be empty.
 
 **Result:** One number for each dimension, each from 0 up to, but not including, 1.
 
-**It fails when:** `n_points` is 0, or `out` is empty, or `generator` and `out` differ in length. The list stays as it was.
+**It fails when:** `nPoints` is 0, or `out` is empty, or `generator` and `out` differ in length. The list stays as it was.
 
-**Method:** Each number is the index times the generator number, reduced to the remainder of a division by `n_points`, divided by `n_points`.
+**Method:** Each number is the index times the generator number, reduced to the remainder of a division by `nPoints`, divided by `nPoints`.
 
 ### korobovGenerator
 
@@ -458,15 +475,16 @@ void korobovGenerator(long a, long nPoints, long[] out)
 ```
 
 **Inputs:**
+
 - `a`: the base number, a whole number from 0 to 18446744073709551615.
-- `n_points`: the count of points in the rule, a whole number from 1 to 18446744073709551615.
+- `nPoints`: the count of points in the rule, a whole number from 1 to 18446744073709551615.
 - `out`: the list that receives the vector. Its length is the dimension.
 
-**Result:** The list holds 1, `a`, `a` squared and on, each as the remainder of a division by `n_points`. Each number is from 0 up to, but not including, `n_points`.
+**Result:** The list holds 1, `a`, `a` squared and on, each as the remainder of a division by `nPoints`. Each number is from 0 up to, but not including, `nPoints`.
 
-**It fails when:** `n_points` is 0. The list stays as it was.
+**It fails when:** `nPoints` is 0. The list stays as it was.
 
-**Method:** It multiplies by `a` at each step and keeps the remainder of the division by `n_points`.
+**Method:** It multiplies by `a` at each step and keeps the remainder of the division by `nPoints`.
 
 ### shiftedLatticePoint
 
@@ -480,15 +498,16 @@ void shiftedLatticePoint(long n, long nPoints, long[] generator, float[] shift, 
 ```
 
 **Inputs:**
+
 - `n`: index of the point, any whole number from 0 to 18446744073709551615.
-- `n_points`: the count of points in the rule, a whole number from 1 to 18446744073709551615.
+- `nPoints`: the count of points in the rule, a whole number from 1 to 18446744073709551615.
 - `generator`: the generating vector, a list of whole numbers. Its length must equal the length of `out`.
 - `shift`: the shifts, a list of floats. Each is from 0 up to, but not including, 1. Its length must equal the length of `out`.
 - `out`: the list that receives the point. It must not be empty.
 
 **Result:** One number for each dimension, each from 0 up to, but not including, 1. A shift of 0 gives the plain lattice point.
 
-**It fails when:** `n_points` is 0, or `out` is empty, or a shift is not a finite number from 0 up to, but not including, 1, or `generator` or `shift` differs in length from `out`. The list stays as it was.
+**It fails when:** `nPoints` is 0, or `out` is empty, or a shift is not a finite number from 0 up to, but not including, 1, or `generator` or `shift` differs in length from `out`. The list stays as it was.
 
 **Method:** It takes the lattice point, adds the shift and drops the whole part.
 
@@ -503,6 +522,7 @@ long mix64(long x)
 ```
 
 **Inputs:**
+
 - `x`: any whole number from 0 to 18446744073709551615.
 
 **Result:** A whole number from 0 to 18446744073709551615. The same input always gives the same result.
@@ -522,6 +542,7 @@ long dimensionSeed(long seed, long j)
 ```
 
 **Inputs:**
+
 - `seed`: the main key, any whole number from 0 to 18446744073709551615.
 - `j`: the place of the dimension, counted from 0. Any whole number that fits the type `usize`.
 
@@ -543,6 +564,7 @@ float scrambledRadicalInverseF32(long n, int base, long seed)
 ```
 
 **Inputs:**
+
 - `n`: index, a whole number from 0 to 18446744073709551615.
 - `base`: a prime number from 2 to 7919. It must be one of the first 1000 primes.
 - `seed`: the key, any whole number from 0 to 18446744073709551615.
@@ -565,6 +587,7 @@ void scrambledHaltonPoint(long n, long seed, float[] out)
 ```
 
 **Inputs:**
+
 - `n`: index of the point, a whole number from 0 to 18446744073709551615.
 - `seed`: the key, any whole number from 0 to 18446744073709551615.
 - `out`: the list that receives the point. Its length is the dimension, from 1 to 1000.
@@ -573,7 +596,7 @@ void scrambledHaltonPoint(long n, long seed, float[] out)
 
 **It fails when:** The length of `out` is 0 or above 1000. The list stays as it was.
 
-**Method:** It scrambles each number with its own key from `dimension_seed`.
+**Method:** It scrambles each number with its own key from `dimensionSeed`.
 
 ### owenScrambleU64
 
@@ -586,6 +609,7 @@ long owenScrambleU64(long x, long seed)
 ```
 
 **Inputs:**
+
 - `x`: a fixed-point number, any whole number from 0 to 18446744073709551615.
 - `seed`: the key, any whole number from 0 to 18446744073709551615.
 
@@ -607,6 +631,7 @@ float owenVanDerCorputF32(long n, long seed)
 ```
 
 **Inputs:**
+
 - `n`: index, a whole number from 0 to 18446744073709551615.
 - `seed`: the key, any whole number from 0 to 18446744073709551615.
 
@@ -614,7 +639,7 @@ float owenVanDerCorputF32(long n, long seed)
 
 **It fails when:** It never fails.
 
-**Method:** It mirrors the bits of the index, scrambles them with `owen_scramble_u64` and cuts the result.
+**Method:** It mirrors the bits of the index, scrambles them with `owenScrambleU64` and cuts the result.
 
 ### owenSobolPoint
 
@@ -628,6 +653,7 @@ void owenSobolPoint(long n, long seed, float[] out)
 ```
 
 **Inputs:**
+
 - `n`: index of the point, a whole number from 0 to 18446744073709551615.
 - `seed`: the key, any whole number from 0 to 18446744073709551615. Keep it the same for all points of one set.
 - `out`: the list that receives the point. Its length is the dimension, from 1 to 1000.
@@ -636,7 +662,7 @@ void owenSobolPoint(long n, long seed, float[] out)
 
 **It fails when:** The length of `out` is 0 or above 1000. The list stays as it was.
 
-**Method:** It makes the fixed-point Sobol point and scrambles each number with its own key from `dimension_seed`.
+**Method:** It makes the fixed-point Sobol point and scrambles each number with its own key from `dimensionSeed`.
 
 ### l2StarDiscrepancySquared
 
@@ -650,6 +676,7 @@ float l2StarDiscrepancySquared(float[] points, long dim)
 ```
 
 **Inputs:**
+
 - `points`: a list of floats, one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
 - `dim`: the count of numbers in one point, a whole number of 1 or more.
 
@@ -671,6 +698,7 @@ float centeredDiscrepancySquared(float[] points, long dim)
 ```
 
 **Inputs:**
+
 - `points`: a list of floats, one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
 - `dim`: the count of numbers in one point, a whole number of 1 or more.
 
@@ -692,6 +720,7 @@ float wrapAroundDiscrepancySquared(float[] points, long dim)
 ```
 
 **Inputs:**
+
 - `points`: a list of floats, one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
 - `dim`: the count of numbers in one point, a whole number of 1 or more.
 
@@ -713,6 +742,7 @@ float mixtureDiscrepancySquared(float[] points, long dim)
 ```
 
 **Inputs:**
+
 - `points`: a list of floats, one point after another. Each number is from 0 to 1. The length must be a positive multiple of `dim`.
 - `dim`: the count of numbers in one point, a whole number of 1 or more.
 
@@ -733,15 +763,17 @@ float permutedRadicalInverseF32(long n, int base, long seed)
 
 **In plain words:**Gives the mirrored-digit number of an index in a prime base, with the digits shuffled by a seed. Use it to break the patterns of a plain radical inverse.
 
-**Inputs:**- `n` (`int`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
+**Inputs:**
+
+- `n` (`long`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
   - `base` (`int`, digit base): The base in which the digits of the index are written. Limits: One of the first 54 primes (2 to 251).
-  - `seed` (`int`, none): Key of the scramble. The same seed gives the same result. Limits: 0 to 2^64 − 1.
+  - `seed` (`long`, none): Key of the scramble. The same seed gives the same result. Limits: 0 to 2^64 − 1.
 
-**Result:**A `float` from 0 up to, but not including, 1.
+**Result:** A `double` (or `float`) from 0 up to, but not including, 1.
 
-**Errors:**`InvalidInputError` (`ValueError`): `base` is not one of the first 54 primes. Use a prime from 2 to 251.
+**Errors:** `QmcException` (`INVALID_INPUT`): `base` is not one of the first 54 primes. Use a prime from 2 to 251.
 
-**Method:**It applies a Fisher–Yates permutation to every digit of the index, also to the zero digits above the last digit.
+**Method:** It applies a Fisher–Yates permutation to every digit of the index, also to the zero digits above the last digit.
 
 ### permutedHaltonPoint
 
@@ -754,15 +786,17 @@ void permutedHaltonPoint(long n, long seed, float[] out)
 
 **In plain words:**Gives one Halton point with the digits shuffled by a seed. Use it when plain Halton points show patterns.
 
-**Inputs:**- `n` (`int`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
-  - `seed` (`int`, none): Key of the scramble. The same seed gives the same result. Limits: 0 to 2^64 − 1.
-  - `out` (`int`, count of numbers): The dimension: how many numbers the point has. Limits: 1 to 1000.
+**Inputs:**
 
-**Result:**A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
+- `n` (`long`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
+  - `seed` (`long`, none): Key of the scramble. The same seed gives the same result. Limits: 0 to 2^64 − 1.
+  - `out` (`float[]`, count of numbers): Caller-owned output array. Its length sets the count of numbers. Limits: 1 to 1000.
 
-**Errors:**`InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+**Result:** Fills `out`, each from 0 up to, but not including, 1.
 
-**Method:**It applies a Fisher–Yates permutation to every digit, with its own permutation for each prime base.
+**Errors:** `QmcException` (`INVALID_INPUT`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+
+**Method:** It applies a Fisher–Yates permutation to every digit, with its own permutation for each prime base.
 
 ### interlacedSobolPoint
 
@@ -775,16 +809,20 @@ void interlacedSobolPoint(long n, int alpha, float[] out)
 
 **In plain words:**Gives one Sobol point with interlaced digits. Use it for smooth functions. The interlacing factor `alpha` sets the order.
 
-**Inputs:**- `n` (`int`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
+**Inputs:**
+
+- `n` (`long`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
   - `alpha` (`int`, none): Interlacing factor. Limits: 1 to 4.
-  - `out` (`int`, count of numbers): The dimension: how many numbers the point has. Limits: 1 to 1000.
+  - `out` (`float[]`, count of numbers): Caller-owned output array. Its length sets the count of numbers. Limits: 1 to 1000.
 
-**Result:**A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
+**Result:** Fills `out`, each from 0 up to, but not including, 1.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `alpha` is below 1 or above 4. Use `alpha` from 1 to 4.
-  - `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+**Errors:**
 
-**Method:**It interlaces the digits of `alpha` Sobol coordinates into one coordinate (a higher-order digital net).
+- `QmcException` (`INVALID_INPUT`): `alpha` is below 1 or above 4. Use `alpha` from 1 to 4.
+  - `QmcException` (`INVALID_INPUT`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+
+**Method:** It interlaces the digits of `alpha` Sobol coordinates into one coordinate (a higher-order digital net).
 
 ### interlacedSobolPointU64
 
@@ -796,34 +834,20 @@ void interlacedSobolPointU64(long n, int alpha, long[] out)
 
 **In plain words:**Gives the same point as `interlaced_sobol_point`, as fixed-point whole numbers. Use it when you need all the bits.
 
-**Inputs:**- `n` (`int`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
+**Inputs:**
+
+- `n` (`long`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
   - `alpha` (`int`, none): Interlacing factor. Limits: 1 to 4.
-  - `out` (`int`, count of numbers): The dimension: how many numbers the point has. Limits: 1 to 1000.
+  - `out` (`long[]`, count of numbers): Caller-owned output array. Its length sets the count of numbers. Limits: 1 to 1000.
 
-**Result:**A `list[int]` with `out` fixed-point whole numbers. The whole number `x` stands for `x` divided by 2^64.
+**Result:** Fills `out` with fixed-point whole numbers. The whole number `x` stands for `x` divided by 2^64.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `alpha` is below 1 or above 4. Use `alpha` from 1 to 4.
-  - `InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+**Errors:**
 
-**Method:**It makes the same point as `interlaced_sobol_point` and gives the 64-bit fixed-point whole numbers.
+- `QmcException` (`INVALID_INPUT`): `alpha` is below 1 or above 4. Use `alpha` from 1 to 4.
+  - `QmcException` (`INVALID_INPUT`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
 
-### sobolTableInit
-
-**Call:**
-
-```java
-SobolTable sobolTableInit(long dim)
-```
-
-**In plain words:**Builds the table of direction numbers for a Sobol sequence of a given dimension. Make the table once, then use it for many points.
-
-**Inputs:**- `dim` (`int`, count of numbers): The dimension of the table. Limits: 1 to 64.
-
-**Result:**A `SobolTable` object. Pass it to `sobol_point_with`, `sobol_point_u64_with` and `sobol_points_with`. Keep the object while you use it.
-
-**Errors:**`InvalidInputError` (`ValueError`): `dim` is 0 or above 64. Use `dim` from 1 to 64.
-
-**Method:**It builds the direction numbers with the own table of this library and keeps them in an object.
+**Method:** It makes the same point as `interlacedSobolPoint` and gives the 64-bit fixed-point whole numbers.
 
 ### digitalShiftSobolPoint
 
@@ -836,15 +860,17 @@ void digitalShiftSobolPoint(long n, long seed, float[] out)
 
 **In plain words:**Gives one Sobol point that you moved by a random digital shift from a seed. Use it to get many different but equally good Sobol sets.
 
-**Inputs:**- `n` (`int`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
-  - `seed` (`int`, none): Key of the scramble. The same seed gives the same result. Limits: 0 to 2^64 − 1.
-  - `out` (`int`, count of numbers): The dimension: how many numbers the point has. Limits: 1 to 1000.
+**Inputs:**
 
-**Result:**A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
+- `n` (`long`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
+  - `seed` (`long`, none): Key of the scramble. The same seed gives the same result. Limits: 0 to 2^64 − 1.
+  - `out` (`float[]`, count of numbers): Caller-owned output array. Its length sets the count of numbers. Limits: 1 to 1000.
 
-**Errors:**`InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+**Result:** Fills `out`, each from 0 up to, but not including, 1.
 
-**Method:**It adds a random digital shift, made from the seed, to the bits of each Sobol coordinate.
+**Errors:** `QmcException` (`INVALID_INPUT`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+
+**Method:** It adds a random digital shift, made from the seed, to the bits of each Sobol coordinate.
 
 ### lmsSobolPoint
 
@@ -857,15 +883,17 @@ void lmsSobolPoint(long n, long seed, float[] out)
 
 **In plain words:**Gives one Sobol point with a linear matrix scramble and a digital shift, from a seed. Use it to get many different Sobol sets for error estimates.
 
-**Inputs:**- `n` (`int`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
-  - `seed` (`int`, none): Key of the scramble. The same seed gives the same result. Limits: 0 to 2^64 − 1.
-  - `out` (`int`, count of numbers): The dimension: how many numbers the point has. Limits: 1 to 1000.
+**Inputs:**
 
-**Result:**A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
+- `n` (`long`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
+  - `seed` (`long`, none): Key of the scramble. The same seed gives the same result. Limits: 0 to 2^64 − 1.
+  - `out` (`float[]`, count of numbers): Caller-owned output array. Its length sets the count of numbers. Limits: 1 to 1000.
 
-**Errors:**`InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+**Result:** Fills `out`, each from 0 up to, but not including, 1.
 
-**Method:**It scrambles the Sobol bits with a random linear matrix and then adds a digital shift. Both come from the seed.
+**Errors:** `QmcException` (`INVALID_INPUT`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+
+**Method:** It scrambles the Sobol bits with a random linear matrix and then adds a digital shift. Both come from the seed.
 
 ### lmsSobolPointU64
 
@@ -877,15 +905,17 @@ void lmsSobolPointU64(long n, long seed, long[] out)
 
 **In plain words:**Gives the same point as `lms_sobol_point`, as fixed-point whole numbers. Use it when you need all the bits.
 
-**Inputs:**- `n` (`int`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
-  - `seed` (`int`, none): Key of the scramble. The same seed gives the same result. Limits: 0 to 2^64 − 1.
-  - `out` (`int`, count of numbers): The dimension: how many numbers the point has. Limits: 1 to 1000.
+**Inputs:**
 
-**Result:**A `list[int]` with `out` fixed-point whole numbers. The whole number `x` stands for `x` divided by 2^64.
+- `n` (`long`, index): Position of the point in the sequence. The first point has index 0. Limits: 0 to 2^64 − 1.
+  - `seed` (`long`, none): Key of the scramble. The same seed gives the same result. Limits: 0 to 2^64 − 1.
+  - `out` (`long[]`, count of numbers): Caller-owned output array. Its length sets the count of numbers. Limits: 1 to 1000.
 
-**Errors:**`InvalidInputError` (`ValueError`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+**Result:** Fills `out` with fixed-point whole numbers. The whole number `x` stands for `x` divided by 2^64.
 
-**Method:**It makes the same point as `lms_sobol_point` and gives the 64-bit fixed-point whole numbers.
+**Errors:** `QmcException` (`INVALID_INPUT`): `out` is below 1 or above 1000. Use `out` from 1 to 1000.
+
+**Method:** It makes the same point as `lmsSobolPoint` and gives the 64-bit fixed-point whole numbers.
 
 ### embeddedLatticePoint
 
@@ -898,17 +928,21 @@ void embeddedLatticePoint(long i, int mMax, long[] generator, float[] out)
 
 **In plain words:**Gives one point of a lattice rule that you can extend: the count of points doubles each time. Use it when you do not know the final count of points.
 
-**Inputs:**- `i` (`int`, index): Index of the point. Limits: 0 to 2^64 − 1.
-  - `m_max` (`int`, power of 2): The point set has 2^m_max points. Limits: 1 to 63.
-  - `generator` (`Sequence[int]`, none): The generating vector: one whole number for each dimension. Limits: Its length is the same as `out`.
-  - `out` (`int`, count of numbers): The dimension: how many numbers the point has. Limits: At least 1.
+**Inputs:**
 
-**Result:**A `list[float]` with `out` numbers, each from 0 up to, but not including, 1.
+- `i` (`long`, index): Index of the point. Limits: 0 to 2^64 − 1.
+  - `mMax` (`int`, power of 2): The point set has 2^m_max points. Limits: 1 to 63.
+  - `generator` (`long[]`, none): The generating vector: one whole number for each dimension. Limits: Its length is the same as `out`.
+  - `out` (`float[]`, count of numbers): Caller-owned output array. Its length sets the count of numbers. Limits: At least 1.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `m_max` is below 1 or above 63. Use `m_max` from 1 to 63.
-  - `LengthMismatchError` (`ValueError`): `generator` and `out` have different lengths. Give one generator value for each dimension.
+**Result:** Fills `out`, each from 0 up to, but not including, 1.
 
-**Method:**It makes a rank-1 lattice point in base 2 that stays valid when the count of points doubles.
+**Errors:**
+
+- `QmcException` (`INVALID_INPUT`): `mMax` is below 1 or above 63. Use `mMax` from 1 to 63.
+  - `QmcException` (`LENGTH_MISMATCH`): `generator` and `out` have different lengths. Give one generator value for each dimension.
+
+**Method:** It makes a rank-1 lattice point in base 2 that stays valid when the count of points doubles.
 
 ### embeddedLatticePointU64
 
@@ -920,17 +954,21 @@ void embeddedLatticePointU64(long i, int mMax, long[] generator, long[] out)
 
 **In plain words:**Gives the same point as `embedded_lattice_point`, as whole numbers. Use it when you need the exact numerators.
 
-**Inputs:**- `i` (`int`, index): Index of the point. Limits: 0 to 2^64 − 1.
-  - `m_max` (`int`, power of 2): The point set has 2^m_max points. Limits: 1 to 63.
-  - `generator` (`Sequence[int]`, none): The generating vector: one whole number for each dimension. Limits: Its length is the same as `out`.
-  - `out` (`int`, count of numbers): The dimension: how many numbers the point has. Limits: At least 1.
+**Inputs:**
 
-**Result:**A `list[int]` with `out` fixed-point whole numbers. The whole number `x` stands for `x` divided by 2^64.
+- `i` (`long`, index): Index of the point. Limits: 0 to 2^64 − 1.
+  - `mMax` (`int`, power of 2): The point set has 2^m_max points. Limits: 1 to 63.
+  - `generator` (`long[]`, none): The generating vector: one whole number for each dimension. Limits: Its length is the same as `out`.
+  - `out` (`long[]`, count of numbers): Caller-owned output array. Its length sets the count of numbers. Limits: At least 1.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `m_max` is below 1 or above 63. Use `m_max` from 1 to 63.
-  - `LengthMismatchError` (`ValueError`): `generator` and `out` have different lengths. Give one generator value for each dimension.
+**Result:** Fills `out` with fixed-point whole numbers. The whole number `x` stands for `x` divided by 2^64.
 
-**Method:**It makes the same base-2 lattice point and gives the exact numerators. They have the denominator 2^m_max.
+**Errors:**
+
+- `QmcException` (`INVALID_INPUT`): `mMax` is below 1 or above 63. Use `mMax` from 1 to 63.
+  - `QmcException` (`LENGTH_MISMATCH`): `generator` and `out` have different lengths. Give one generator value for each dimension.
+
+**Method:** It makes the same base-2 lattice point and gives the exact numerators. They have the denominator 2^m_max.
 
 ### cbcGenerator
 
@@ -943,18 +981,22 @@ float cbcGenerator(long nPoints, float[] weights, long[] out, float[] work)
 
 **In plain words:**Builds a generating vector for a lattice rule, one number at a time, and gives its criterion. Use it when you need a good lattice rule for a fixed count of points.
 
-**Inputs:**- `n_points` (`int`, count of points): The count of points in the lattice rule. Limits: 2 to 2^20.
-  - `weights` (`Sequence[float]`, none): One weight for each coordinate. Limits: One value for each dimension. Each value is finite and 0 or more.
-  - `out` (`int`, count of numbers): The dimension: how many numbers the point has. Limits: At least 1.
-  - `work` (`int`, count of numbers): Size of the work space of the search. Limits: At least `n_points`.
+**Inputs:**
 
-**Result:**A `CbcGenerator` object with two fields. `generator` is a `list[int]` with the generating vector. `criterion` is a `float` with the criterion of that vector.
+- `nPoints` (`long`, count of points): The count of points in the lattice rule. Limits: 2 to 2^20.
+  - `weights` (`double[]` or `float[]`, none): One weight for each coordinate. Limits: One value for each dimension. Each value is finite and 0 or more.
+  - `out` (`long[]`, count of numbers): Caller-owned output array. Its length sets the count of numbers. Limits: At least 1.
+  - `work` (`float[]`, count of numbers): Caller-owned work array. Its length sets the count of numbers. Limits: At least `nPoints`.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `n_points` is below 2 or above 2^20. Use `n_points` from 2 to 2^20.
-  - `LengthMismatchError` (`ValueError`): `weights` has not `out` values, or `work` is too small. Give one weight for each dimension and a larger `work`.
-  - `InvalidInputError` (`ValueError`): A weight is negative or not finite. Use finite weights of 0 or more.
+**Result:** Fills `out` with the generating vector and returns its criterion as a `double` (or `float`).
 
-**Method:**It builds the vector component by component and keeps the number that gives the smallest criterion.
+**Errors:**
+
+- `QmcException` (`INVALID_INPUT`): `nPoints` is below 2 or above 2^20. Use `nPoints` from 2 to 2^20.
+  - `QmcException` (`LENGTH_MISMATCH`): `weights` has not `out` values, or `work` is too small. Give one weight for each dimension and a larger `work`.
+  - `QmcException` (`INVALID_INPUT`): A weight is negative or not finite. Use finite weights of 0 or more.
+
+**Method:** It builds the vector component by component and keeps the number that gives the smallest criterion.
 
 ### latticeCriterion
 
@@ -967,17 +1009,21 @@ float latticeCriterion(long nPoints, long[] generator, float[] weights)
 
 **In plain words:**Gives the weighted squared L2 criterion of a lattice rule that you supply. A smaller number means a better rule.
 
-**Inputs:**- `n_points` (`int`, count of points): The count of points in the lattice rule. Limits: 2 to 2^20.
-  - `generator` (`Sequence[int]`, none): The generating vector: one whole number for each dimension. Limits: Its length is the same as `out`.
-  - `weights` (`Sequence[float]`, none): One weight for each coordinate. Limits: One value for each dimension. Each value is finite and 0 or more.
+**Inputs:**
 
-**Result:**A `float`: the criterion. It is 0 or more. A smaller number means a better rule.
+- `nPoints` (`long`, count of points): The count of points in the lattice rule. Limits: 2 to 2^20.
+  - `generator` (`long[]`, none): The generating vector: one whole number for each dimension. Limits: Its length is the same as `weights`.
+  - `weights` (`double[]` or `float[]`, none): One weight for each coordinate. Limits: One value for each dimension. Each value is finite and 0 or more.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `n_points` is below 2 or above 2^20. Use `n_points` from 2 to 2^20.
-  - `LengthMismatchError` (`ValueError`): `generator` and `weights` have different lengths. Give one value of each for each dimension.
-  - `InvalidInputError` (`ValueError`): A weight is negative or not finite. Use finite weights of 0 or more.
+**Result:** A `double` (or `float`): the criterion. It is 0 or more. A smaller number means a better rule.
 
-**Method:**It sums a weighted squared L2 criterion over the points of the lattice rule.
+**Errors:**
+
+- `QmcException` (`INVALID_INPUT`): `nPoints` is below 2 or above 2^20. Use `nPoints` from 2 to 2^20.
+  - `QmcException` (`LENGTH_MISMATCH`): `generator` and `weights` have different lengths. Give one value of each for each dimension.
+  - `QmcException` (`INVALID_INPUT`): A weight is negative or not finite. Use finite weights of 0 or more.
+
+**Method:** It sums a weighted squared L2 criterion over the points of the lattice rule.
 
 ### symmetricDiscrepancySquared
 
@@ -990,15 +1036,19 @@ float symmetricDiscrepancySquared(float[] points, long dim)
 
 **In plain words:**Gives the squared symmetric L2 discrepancy of a point set. Use it to compare how even two point sets are.
 
-**Inputs:**- `points` (`Sequence[float]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
-  - `dim` (`int`, count of numbers): Dimension: how many numbers each point has. Limits: 1 or more.
+**Inputs:**
 
-**Result:**A `float`: the squared discrepancy. It is 0 or more. A smaller number means a more even set.
+- `points` (`double[]` or `float[]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
+  - `dim` (`long`, count of numbers): Dimension: how many numbers each point has. Limits: 1 or more.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `dim` is below 1. Use `dim` of 1 or more.
-  - `InvalidInputError` (`ValueError`): `points` is empty, its length is not a multiple of `dim`, or a coordinate is outside [0, 1] or is NaN. Pass a flat list with `dim` numbers for each point, each from 0 to 1.
+**Result:** A `double` (or `float`): the squared discrepancy. It is 0 or more. A smaller number means a more even set.
 
-**Method:**It sums the closed-form symmetric L2 terms over all pairs of points.
+**Errors:**
+
+- `QmcException` (`INVALID_INPUT`): `dim` is below 1. Use `dim` of 1 or more.
+  - `QmcException` (`INVALID_INPUT`): `points` is empty, its length is not a multiple of `dim`, or a coordinate is outside [0, 1] or is NaN. Pass a flat list with `dim` numbers for each point, each from 0 to 1.
+
+**Method:** It sums the closed-form symmetric L2 terms over all pairs of points.
 
 ### unanchoredDiscrepancySquared
 
@@ -1011,15 +1061,19 @@ float unanchoredDiscrepancySquared(float[] points, long dim)
 
 **In plain words:**Gives the squared unanchored L2 discrepancy of a point set. Use it to compare how even two point sets are, with no fixed corner as the start of the boxes.
 
-**Inputs:**- `points` (`Sequence[float]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
-  - `dim` (`int`, count of numbers): Dimension: how many numbers each point has. Limits: 1 or more.
+**Inputs:**
 
-**Result:**A `float`: the squared discrepancy. It is 0 or more. A smaller number means a more even set.
+- `points` (`double[]` or `float[]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
+  - `dim` (`long`, count of numbers): Dimension: how many numbers each point has. Limits: 1 or more.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `dim` is below 1. Use `dim` of 1 or more.
-  - `InvalidInputError` (`ValueError`): `points` is empty, its length is not a multiple of `dim`, or a coordinate is outside [0, 1] or is NaN. Pass a flat list with `dim` numbers for each point, each from 0 to 1.
+**Result:** A `double` (or `float`): the squared discrepancy. It is 0 or more. A smaller number means a more even set.
 
-**Method:**It sums the closed-form unanchored L2 terms over all pairs of points.
+**Errors:**
+
+- `QmcException` (`INVALID_INPUT`): `dim` is below 1. Use `dim` of 1 or more.
+  - `QmcException` (`INVALID_INPUT`): `points` is empty, its length is not a multiple of `dim`, or a coordinate is outside [0, 1] or is NaN. Pass a flat list with `dim` numbers for each point, each from 0 to 1.
+
+**Method:** It sums the closed-form unanchored L2 terms over all pairs of points.
 
 ### weightedL2StarDiscrepancySquared
 
@@ -1032,18 +1086,22 @@ float weightedL2StarDiscrepancySquared(float[] points, long dim, float[] weights
 
 **In plain words:**Gives the squared L2-star discrepancy of a point set when each coordinate has its own weight. Use it when some coordinates matter more than others.
 
-**Inputs:**- `points` (`Sequence[float]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
-  - `dim` (`int`, count of numbers): Dimension: how many numbers each point has. Limits: 1 or more.
-  - `weights` (`Sequence[float]`, none): One weight for each coordinate. Limits: One value for each dimension. Each value is finite and 0 or more.
+**Inputs:**
 
-**Result:**A `float`: the squared discrepancy. It is 0 or more. A smaller number means a more even set.
+- `points` (`double[]` or `float[]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
+  - `dim` (`long`, count of numbers): Dimension: how many numbers each point has. Limits: 1 or more.
+  - `weights` (`double[]` or `float[]`, none): One weight for each coordinate. Limits: One value for each dimension. Each value is finite and 0 or more.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `dim` is below 1. Use `dim` of 1 or more.
-  - `InvalidInputError` (`ValueError`): `points` is empty, its length is not a multiple of `dim`, or a coordinate is outside [0, 1] or is NaN. Pass a flat list with `dim` numbers for each point, each from 0 to 1.
-  - `LengthMismatchError` (`ValueError`): `weights` has not `dim` values. Give one weight for each dimension.
-  - `InvalidInputError` (`ValueError`): A weight is negative or not finite. Use finite weights of 0 or more.
+**Result:** A `double` (or `float`): the squared discrepancy. It is 0 or more. A smaller number means a more even set.
 
-**Method:**It sums the product-weighted L2-star terms over all pairs of points.
+**Errors:**
+
+- `QmcException` (`INVALID_INPUT`): `dim` is below 1. Use `dim` of 1 or more.
+  - `QmcException` (`INVALID_INPUT`): `points` is empty, its length is not a multiple of `dim`, or a coordinate is outside [0, 1] or is NaN. Pass a flat list with `dim` numbers for each point, each from 0 to 1.
+  - `QmcException` (`LENGTH_MISMATCH`): `weights` has not `dim` values. Give one weight for each dimension.
+  - `QmcException` (`INVALID_INPUT`): A weight is negative or not finite. Use finite weights of 0 or more.
+
+**Method:** It sums the product-weighted L2-star terms over all pairs of points.
 
 ### weightedCenteredDiscrepancySquared
 
@@ -1056,18 +1114,22 @@ float weightedCenteredDiscrepancySquared(float[] points, long dim, float[] weigh
 
 **In plain words:**Gives the squared centered discrepancy of a point set when each coordinate has its own weight. Use it when some coordinates matter more than others.
 
-**Inputs:**- `points` (`Sequence[float]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
-  - `dim` (`int`, count of numbers): Dimension: how many numbers each point has. Limits: 1 or more.
-  - `weights` (`Sequence[float]`, none): One weight for each coordinate. Limits: One value for each dimension. Each value is finite and 0 or more.
+**Inputs:**
 
-**Result:**A `float`: the squared discrepancy. It is 0 or more. A smaller number means a more even set.
+- `points` (`double[]` or `float[]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
+  - `dim` (`long`, count of numbers): Dimension: how many numbers each point has. Limits: 1 or more.
+  - `weights` (`double[]` or `float[]`, none): One weight for each coordinate. Limits: One value for each dimension. Each value is finite and 0 or more.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `dim` is below 1. Use `dim` of 1 or more.
-  - `InvalidInputError` (`ValueError`): `points` is empty, its length is not a multiple of `dim`, or a coordinate is outside [0, 1] or is NaN. Pass a flat list with `dim` numbers for each point, each from 0 to 1.
-  - `LengthMismatchError` (`ValueError`): `weights` has not `dim` values. Give one weight for each dimension.
-  - `InvalidInputError` (`ValueError`): A weight is negative or not finite. Use finite weights of 0 or more.
+**Result:** A `double` (or `float`): the squared discrepancy. It is 0 or more. A smaller number means a more even set.
 
-**Method:**It sums the product-weighted centered terms over all pairs of points.
+**Errors:**
+
+- `QmcException` (`INVALID_INPUT`): `dim` is below 1. Use `dim` of 1 or more.
+  - `QmcException` (`INVALID_INPUT`): `points` is empty, its length is not a multiple of `dim`, or a coordinate is outside [0, 1] or is NaN. Pass a flat list with `dim` numbers for each point, each from 0 to 1.
+  - `QmcException` (`LENGTH_MISMATCH`): `weights` has not `dim` values. Give one weight for each dimension.
+  - `QmcException` (`INVALID_INPUT`): A weight is negative or not finite. Use finite weights of 0 or more.
+
+**Method:** It sums the product-weighted centered terms over all pairs of points.
 
 ### starDiscrepancy1d
 
@@ -1080,15 +1142,19 @@ float starDiscrepancy1d(float[] points, float[] work)
 
 **In plain words:**Gives the star discrepancy of points on a line. The result is exact. Use it when the points have one coordinate.
 
-**Inputs:**- `points` (`Sequence[float]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
-  - `work` (`int`, count of numbers): Size of the work space. Limits: At least the length of `points`.
+**Inputs:**
 
-**Result:**A `float`: the star discrepancy, from 0 to 1.
+- `points` (`double[]` or `float[]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
+  - `work` (`float[]`, count of numbers): Caller-owned work array. Its length sets the count of numbers. Limits: At least the length of `points`.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `points` is empty or a coordinate is outside [0, 1] or is NaN. Pass a list of numbers from 0 to 1.
-  - `LengthMismatchError` (`ValueError`): `work` is smaller than `points`. Use `work` of at least `len(points)`.
+**Result:** A `double` (or `float`): the star discrepancy, from 0 to 1.
 
-**Method:**It finds the exact maximum over the grid of the point coordinates (supremum norm).
+**Errors:**
+
+- `QmcException` (`INVALID_INPUT`): `points` is empty or a coordinate is outside [0, 1] or is NaN. Pass a list of numbers from 0 to 1.
+  - `QmcException` (`LENGTH_MISMATCH`): `work` is smaller than `points`. Use `work` of at least `len(points)`.
+
+**Method:** It finds the exact maximum over the grid of the point coordinates (supremum norm).
 
 ### starDiscrepancy2d
 
@@ -1101,15 +1167,19 @@ float starDiscrepancy2d(float[] points, float[] work)
 
 **In plain words:**Gives the star discrepancy of points on a plane. The result is exact. Use it when each point has two coordinates.
 
-**Inputs:**- `points` (`Sequence[float]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
-  - `work` (`int`, count of numbers): Size of the work space. Limits: At least the length of `points`.
+**Inputs:**
 
-**Result:**A `float`: the star discrepancy, from 0 to 1.
+- `points` (`double[]` or `float[]`, unit interval): Flat list of coordinates. The coordinates of one point are next to each other. Limits: Not empty. The length is a multiple of `dim`. Each value is from 0 to 1.
+  - `work` (`float[]`, count of numbers): Caller-owned work array. Its length sets the count of numbers. Limits: At least the length of `points`.
 
-**Errors:**- `InvalidInputError` (`ValueError`): `points` is empty, its length is odd, or a coordinate is outside [0, 1] or is NaN. Pass x and y of each point next to each other, each from 0 to 1.
-  - `LengthMismatchError` (`ValueError`): `work` is smaller than `points`. Use `work` of at least `len(points)`.
+**Result:** A `double` (or `float`): the star discrepancy, from 0 to 1.
 
-**Method:**It finds the exact maximum over the grid of the point coordinates (supremum norm).
+**Errors:**
+
+- `QmcException` (`INVALID_INPUT`): `points` is empty, its length is odd, or a coordinate is outside [0, 1] or is NaN. Pass x and y of each point next to each other, each from 0 to 1.
+  - `QmcException` (`LENGTH_MISMATCH`): `work` is smaller than `points`. Use `work` of at least `len(points)`.
+
+**Method:** It finds the exact maximum over the grid of the point coordinates (supremum norm).
 
 Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `centered_discrepancy_squared_batch`, `wrap_around_discrepancy_squared_batch`, `mixture_discrepancy_squared_batch`. These Rust batch helpers have no export in the C header. Use the single-set methods in a Java loop.
 

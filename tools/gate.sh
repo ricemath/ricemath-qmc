@@ -28,7 +28,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint java javac javadoc gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node qemu-aarch64 ruff rustup staticcheck tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node qemu-aarch64 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target aarch64-unknown-linux-gnu
@@ -481,6 +481,9 @@ mkdir -p target/wasm
 CARGO_PROFILE_DEV_OPT_LEVEL=2 cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
 
 step "Java: Java 22 FFM, warning-clean compile, replay, errors, four threads, loader, user examples and Javadoc"
+require_tool javac
+require_tool java
+require_tool javadoc
 mkdir -p target/java/classes
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/qmc/*.java java/src/test/java/com/ricemath/qmc/*.java
 JAVA_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so"

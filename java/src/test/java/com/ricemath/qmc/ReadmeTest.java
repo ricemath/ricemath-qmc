@@ -39,7 +39,7 @@ public final class ReadmeTest {
         if (!examples.find()) throw new AssertionError("No complete example");
         example(examples.group(1), "Example", examples.group(2));
         if (!examples.find()) throw new AssertionError("No error example");
-        example("public class ErrorExample { public static void main(String[] args) {\n"
+        example("import com.ricemath.qmc.Qmc;\npublic class ErrorExample { public static void main(String[] args) {\n"
                 + examples.group(1) + "\n}}\n", "ErrorExample", examples.group(2));
         System.out.println("Java README: complete example and error example match displayed output");
     }
