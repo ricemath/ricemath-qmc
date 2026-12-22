@@ -50,8 +50,20 @@ public final class QmcException extends RuntimeException {
     /** Native reason detail. */
     private final String reason;
 
+    private static String message(int status, MemorySegment detail) {
+        int present = detail.get(ValueLayout.JAVA_INT, 4);
+        StringBuilder text = new StringBuilder(Kind.fromCode(status & 255).toString());
+        text.append(": ").append(detail.getString(48)).append(": ").append(detail.getString(80));
+        if ((present & 1) != 0) text.append(" expected=").append(Long.toUnsignedString(detail.get(ValueLayout.JAVA_LONG, 8)));
+        if ((present & 2) != 0) text.append(" found=").append(Long.toUnsignedString(detail.get(ValueLayout.JAVA_LONG, 16)));
+        if ((present & 4) != 0) text.append(" index=").append(Long.toUnsignedString(detail.get(ValueLayout.JAVA_LONG, 24)));
+        if ((present & 8) != 0) text.append(" expectedValue=").append(detail.get(ValueLayout.JAVA_DOUBLE, 32));
+        if ((present & 16) != 0) text.append(" foundValue=").append(detail.get(ValueLayout.JAVA_DOUBLE, 40));
+        return text.toString();
+    }
+
     QmcException(int status, MemorySegment detail) {
-        super(Kind.fromCode(status & 255) + ": " + detail.getString(48) + ": " + detail.getString(80));
+        super(message(status, detail));
         kind = Kind.fromCode(status & 255);
         argument = (status >>> 8) - 1;
         set = detail.get(ValueLayout.JAVA_INT, 4);

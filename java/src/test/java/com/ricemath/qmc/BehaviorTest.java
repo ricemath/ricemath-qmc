@@ -23,6 +23,7 @@ public final class BehaviorTest {
         catch (QmcException ex) {
             require(ex.kind() == QmcException.Kind.LENGTH_MISMATCH);
             require((ex.set() & 3) == 3 && ex.expected() == 1 && ex.found() == 2);
+            require(ex.getMessage().contains("expected=1") && ex.getMessage().contains("found=2"));
             require(output[0] == 42);
         }
         try { Qmc.centeredDiscrepancySquared(new double[] {Double.NaN}, 1); throw new AssertionError("Accepted NaN"); }
