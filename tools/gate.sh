@@ -537,6 +537,23 @@ javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-qmc.jar -d target
   java -XX:-UsePerfData -Xmx512m --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp target/java/ricemath-qmc.jar:target/java/test com.ricemath.qmc.ReplayTest target/wasm/fixture_results.tsv
 )
 
+step "C#: net10.0 build without a package source, format check, replay, errors, four threads, coverage"
+require_tool dotnet
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+dotnet restore csharp/tests/RiceMath.Qmc.Tests.csproj --source "$PWD/target/csharp/no-source"
+dotnet build csharp/tests/RiceMath.Qmc.Tests.csproj --no-restore -c Release -o target/csharp/out
+dotnet format csharp/tests/RiceMath.Qmc.Tests.csproj --verify-no-changes --no-restore
+(
+  unset DOTNET_gcServer
+  RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so"
+  case "$(uname -s)" in
+    Darwin) RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.dylib" ;;
+    MINGW*|MSYS*|CYGWIN*) RICEMATH_QMC_LIB="$PWD/target/release/ricemath_qmc_capi.dll" ;;
+  esac
+  export RICEMATH_QMC_LIB
+  dotnet target/csharp/out/RiceMath.Qmc.Tests.dll target/wasm/fixture_results.tsv
+)
+
 step "R: package builds; tests replay the fixture rows with the same bits (r/)"
 require_tool R
 require_tool Rscript
