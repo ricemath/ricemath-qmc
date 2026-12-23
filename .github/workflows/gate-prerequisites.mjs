@@ -106,6 +106,29 @@ if (process.argv[2] === '--check-workflows') {
     assert.match(publish, /cmp "java\/target\/ricemath-qmc-\$version.jar" "distribution\/ricemath-qmc-\$version.jar"/);
   });
 
+  test('Maven: gate rejects malformed, incomplete and mismatched POM metadata', (t) => {
+    const root = temporary(t);
+    mkdirSync(join(root, 'java'));
+    copyFileSync(new URL('../../Cargo.toml', import.meta.url), join(root, 'Cargo.toml'));
+    const original = readFileSync(new URL('../../java/pom.xml', import.meta.url), 'utf8');
+    const gateSource = readFileSync(gate, 'utf8');
+    const check = gateSource.match(/python3 -I - <<'PY_JAVA_POM'\n([\s\S]*?)PY_JAVA_POM/)[1];
+    for (const [name, text, expected] of [
+      ['valid', original, 0],
+      ['malformed', '<project>', 1],
+      ['version', original.replace(/<version>[^<]+<\/version>/, '<version>0.0.0</version>'), 1],
+      ['developer', original.replace(/<developers>[\s\S]*?<\/developers>/, ''), 1],
+      ['license', original.replace('<name>MIT</name>', '<name>Unknown</name>'), 1],
+      ['sources', original.replace('<goal>jar-no-fork</goal>', '<goal>help</goal>'), 1],
+      ['scm', original.replace(/<scm>[\s\S]*?<\/scm>/, ''), 1],
+    ]) {
+      writeFileSync(join(root, 'java/pom.xml'), text);
+      const result = spawnSync('python3', ['-I', '-c', check], { cwd: root, encoding: 'utf8', timeout: 5000 });
+      assert.ifError(result.error);
+      assert.equal(result.status, expected, name + ': ' + result.stderr);
+    }
+  });
+
   const setupPath = new URL('gate-setup.sh', import.meta.url);
   const setupText = readFileSync(setupPath, 'utf8');
   const gateText = readFileSync(gate, 'utf8');
