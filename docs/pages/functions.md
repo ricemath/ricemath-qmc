@@ -273,7 +273,7 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **It fails when:** The length of `out` is 0 or above 1000. The list stays as it was.
 
-**Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
+**Method:** It combines the direction numbers of the set bits of the index, in natural order, with the exclusive-or operation.
 
 **More detail:** A [Sobol sequence](https://en.wikipedia.org/wiki/Sobol_sequence) works in base 2. Coordinate 0 is the van der Corput sequence. Each later coordinate uses its own table of direction numbers, built from a primitive polynomial. The index bits pick direction numbers, and the code combines them with the [exclusive-or](https://en.wikipedia.org/wiki/Exclusive_or) operation. This version keeps all 64 bits as a fixed-point whole number. Index 1 in coordinate 0 gives `1 << 63`, which stands for 0.5.
 
