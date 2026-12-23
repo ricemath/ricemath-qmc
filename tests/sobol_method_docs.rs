@@ -24,14 +24,20 @@ fn sobol_point_u64_method_line_uses_natural_order() {
         .find(|l| l.starts_with("**Method:**"))
         .expect("Method line present");
     assert!(method.contains("natural order"), "Method line: {}", method);
-    assert!(!method.contains("Gray"), "Method line still says Gray: {}", method);
+    assert!(
+        !method.contains("Gray"),
+        "Method line still says Gray: {}",
+        method
+    );
 }
 
 #[test]
 fn sobol_point_u64_source_uses_natural_index() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/src/sobol.rs");
     let src = fs::read_to_string(path).expect("source readable");
-    let start = src.find("pub fn sobol_point_u64(").expect("function present");
+    let start = src
+        .find("pub fn sobol_point_u64(")
+        .expect("function present");
     let rest = &src[start..];
     let end = rest.find("\n}\n").expect("function end present");
     let body = &rest[..end];
