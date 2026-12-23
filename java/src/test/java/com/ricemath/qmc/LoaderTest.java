@@ -11,7 +11,7 @@ import java.util.jar.JarOutputStream;
 /** Check loader precedence in separate JVMs, including a packed library. */
 public final class LoaderTest {
     private LoaderTest() {}
-    private static void probe(String classpath, String property, String environment, String system) throws Exception {
+    private static void probe(String classpath, String property, String environment, String system, String expected) throws Exception {
         List<String> command = new ArrayList<>(List.of(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-XX:-UsePerfData", "--enable-native-access=ALL-UNNAMED",
@@ -24,7 +24,11 @@ public final class LoaderTest {
         Process process = builder.start();
         if (!process.waitFor(10, TimeUnit.SECONDS)) { process.destroyForcibly(); throw new AssertionError("Loader timeout"); }
         String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        if (process.exitValue() != 0 || !output.startsWith("version=")) throw new AssertionError(output);
+        if (expected == null) {
+            if (process.exitValue() != 0 || !output.startsWith("version=")) throw new AssertionError(output);
+        } else if (process.exitValue() == 0 || !output.contains(expected) || !output.contains("ricemath.qmc.lib")) {
+            throw new AssertionError("Missing platform/property diagnostic: " + output);
+        }
     }
     /** Run isolated loader checks.
      * @param args native library file, or probe for a child JVM
@@ -35,9 +39,14 @@ public final class LoaderTest {
         Path library = Path.of(args[0]).toAbsolutePath();
         String classes = System.getProperty("java.class.path");
         String missing = Path.of("target/java/absent-library").toAbsolutePath().toString();
-        probe(classes, library.toString(), missing, missing);
-        probe(classes, missing, library.toString(), missing);
-        probe(classes, null, null, library.getParent().toString());
+        probe(classes, library.toString(), missing, missing, null);
+        probe(classes, missing, library.toString(), missing, null);
+        probe(classes, null, null, library.getParent().toString(), null);
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
+        String arch = System.getProperty("os.arch");
+        arch = arch.equals("amd64") ? "x86_64" : arch.equals("arm64") ? "aarch64" : arch;
+        probe(classes, null, null, missing, os + "-" + arch);
         Path packed = Path.of("target/java/loader-test.jar");
         try (JarOutputStream jar = new JarOutputStream(Files.newOutputStream(packed));
                 var files = Files.walk(Path.of(classes))) {
@@ -45,10 +54,10 @@ public final class LoaderTest {
                 jar.putNextEntry(new JarEntry(Path.of(classes).relativize(file).toString().replace('\\', '/')));
                 Files.copy(file, jar); jar.closeEntry();
             }
-            jar.putNextEntry(new JarEntry("com/ricemath/qmc/native/" + System.mapLibraryName("ricemath_qmc_capi")));
+            jar.putNextEntry(new JarEntry("native/" + os + "-" + arch + "/" + System.mapLibraryName("ricemath_qmc_capi")));
             Files.copy(library, jar); jar.closeEntry();
         }
-        probe(packed.toString(), null, null, missing);
+        probe(packed.toString(), null, null, missing, null);
         System.out.println("Java loader: property, environment fallback, packed jar, system path passed");
     }
 }
