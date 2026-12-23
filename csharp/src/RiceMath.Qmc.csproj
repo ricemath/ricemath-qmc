@@ -24,6 +24,6 @@
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <!-- QmcStage is a folder with runtimes/<rid>/native/<library file>; the gate and nuget.yml set it. -->
-    <None Include="$(QmcStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Condition="'$(QmcStage)' != ''" />
+    <None Include="$(QmcStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(QmcStage)' != ''" />
   </ItemGroup>
 </Project>
