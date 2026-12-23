@@ -12,10 +12,11 @@ import java.util.jar.JarOutputStream;
 public final class LoaderTest {
     private LoaderTest() {}
     private static void probe(String classpath, String property, String environment, String system, String expected) throws Exception {
+        Path temporary = Files.createTempDirectory(Path.of("target/java"), "loader-tmp-");
         List<String> command = new ArrayList<>(List.of(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-XX:-UsePerfData", "--enable-native-access=ALL-UNNAMED",
-                "-Djava.library.path=" + system));
+                "-Djava.io.tmpdir=" + temporary.toAbsolutePath(), "-Djava.library.path=" + system));
         if (property != null) command.add("-Dricemath.qmc.lib=" + property);
         command.addAll(List.of("-cp", classpath, LoaderTest.class.getName(), "probe"));
         ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true);
@@ -29,6 +30,10 @@ public final class LoaderTest {
         } else if (process.exitValue() == 0 || !output.contains(expected) || !output.contains("ricemath.qmc.lib")) {
             throw new AssertionError("Missing platform/property diagnostic: " + output);
         }
+        try (var entries = Files.list(temporary)) {
+            if (entries.findAny().isPresent()) throw new AssertionError("Native extraction was not cleaned up: " + temporary);
+        }
+        Files.delete(temporary);
     }
     /** Run isolated loader checks.
      * @param args native library file, or probe for a child JVM
@@ -58,6 +63,6 @@ public final class LoaderTest {
             Files.copy(library, jar); jar.closeEntry();
         }
         probe(packed.toString(), null, null, missing, null);
-        System.out.println("Java loader: property, environment fallback, packed jar, system path passed");
+        System.out.println("Java loader: property, environment fallback, packed jar, system path, platform diagnostic and cleanup passed");
     }
 }

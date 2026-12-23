@@ -274,6 +274,11 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/src/main/resources
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.central.outputs.exists == 'false'
+        with:
+          name: java-distribution
+          path: distribution
       - name: Sign and publish the tested version
         if: steps.central.outputs.exists == 'false'
         env:
@@ -287,4 +292,7 @@ jobs:
           <settings><servers><server><id>central</id><username>${env.MAVEN_CENTRAL_USERNAME}</username><password>${env.MAVEN_CENTRAL_PASSWORD}</password></server></servers></settings>
           XML
           chmod 600 "$settings"
+          mvn -B -ntp -s "$settings" -f java/pom.xml -Prelease verify
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          cmp "java/target/ricemath-qmc-$version.jar" "distribution/ricemath-qmc-$version.jar"
           mvn -B -ntp -s "$settings" -f java/pom.xml -Prelease deploy

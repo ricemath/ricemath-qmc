@@ -48,6 +48,64 @@ if (process.argv[2] === '--check-workflows') {
     return root;
   }
 
+
+  // Given the Maven release contract, check the repository-owned workflow without network access.
+  const maven = readFileSync(new URL('maven.yml', import.meta.url), 'utf8');
+  const cRelease = readFileSync(new URL('c-release.yml', import.meta.url), 'utf8');
+  function nativeMatrix(text) {
+    return [...text.matchAll(/target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
+  }
+  test('Maven: tag-only publication, manual build, pinned repository-owned workflow', () => {
+    assert.match(maven, /tags: \['v\*'\]/);
+    assert.match(maven, /workflow_dispatch:/);
+    const publish = maven.split('\n  publish:\n')[1];
+    assert.match(publish, /needs: \[package, replay\]/);
+    assert.match(publish, /if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+    assert.match(publish, /environment: maven-central/);
+    for (const line of maven.split('\n').filter((line) => /\buses:/.test(line))) {
+      assert.match(line, /uses: [\w.-]+\/[\w.-]+@[a-f0-9]{40} # /);
+      assert.doesNotMatch(line, /uses: ricemath\/|\/\.github\/workflows\//);
+    }
+    checkWorkflows(fileURLToPath(new URL('.', import.meta.url)));
+  });
+  test('Maven: native and replay matrices equal the C release matrix', () => {
+    const expected = nativeMatrix(cRelease);
+    assert.deepEqual(nativeMatrix(maven.split('\n  package:')[0]), expected);
+    assert.deepEqual(nativeMatrix(maven.split('\n  replay:')[1].split('\n  publish:')[0]), expected);
+    assert.match(maven, /path: java\/src\/main\/resources/);
+    assert.match(maven, /--enable-native-access=ALL-UNNAMED -Djava.library.path= -cp/);
+    assert.match(maven, /unset RICEMATH_QMC_LIB/);
+  });
+  test('Maven: missing credentials stop and existing versions skip publication', () => {
+    const publish = maven.split('\n  publish:\n')[1];
+    const python = publish.match(/python - <<'PY_CENTRAL'\n([\s\S]*?)          PY_CENTRAL/)[1]
+      .split('\n').map((line) => line.replace(/^ {10}/, '')).join('\n');
+    // Execute the actual preflight with a stub HTTP service; never contact Central or use credentials.
+    const harness = `import os, urllib.request, urllib.error, tempfile\nfrom unittest.mock import patch\nfrom contextlib import nullcontext\n`;
+    for (const [status, missing, expected, output] of [
+      [200, false, 0, 'exists=true'], [404, false, 0, 'exists=false'],
+      [503, false, 1, ''], [200, true, 1, ''],
+    ]) {
+      const code = harness + `\nwith tempfile.TemporaryDirectory() as root:
+    os.environ['GITHUB_OUTPUT'] = root + '/output'
+    os.environ['GITHUB_REF_NAME'] = 'v' + __import__('xml.etree.ElementTree', fromlist=['parse']).parse('java/pom.xml').getroot().findtext('{*}version')
+    for name in ('CENTRAL_USERNAME', 'CENTRAL_PASSWORD', 'SIGNING_KEY', 'SIGNING_PASSPHRASE'): os.environ[name] = 'test-value'
+    ${missing ? "del os.environ['CENTRAL_USERNAME']" : 'pass'}
+    response = ${status === 200 ? 'nullcontext()' : `urllib.error.HTTPError('test', ${status}, 'test', None, None)`}
+    with patch('urllib.request.urlopen', ${status === 200 ? 'return_value=response' : 'side_effect=response'}):
+        exec(${JSON.stringify(python)})
+    print(open(os.environ['GITHUB_OUTPUT']).read())
+`;
+      const result = spawnSync('python3', ['-I', '-c', code], { encoding: 'utf8', timeout: 5000 });
+      assert.ifError(result.error);
+      assert.equal(result.status, expected, result.stderr);
+      assert.ok(result.stdout.includes(output), result.stdout);
+      if (missing) assert.match(result.stderr, /publishing secret is not set: CENTRAL_USERNAME/);
+    }
+    assert.match(publish, /if: steps.central.outputs.exists == 'false'/);
+    assert.match(publish, /cmp "java\/target\/ricemath-qmc-\$version.jar" "distribution\/ricemath-qmc-\$version.jar"/);
+  });
+
   const setupPath = new URL('gate-setup.sh', import.meta.url);
   const setupText = readFileSync(setupPath, 'utf8');
   const gateText = readFileSync(gate, 'utf8');
