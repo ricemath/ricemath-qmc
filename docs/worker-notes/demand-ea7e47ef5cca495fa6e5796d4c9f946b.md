@@ -14,3 +14,4 @@ The first gate failed at SIMD clippy: the updated crate documentation test no lo
 The full gate rerun continues after the clippy fix. All task edits are complete; remaining work is validation and final evidence.
 Gate exposed an old literal-path assertion after replacing hard-coded wheel package paths. Updated only that assertion to require LIB_PYTHON_PACKAGE: pyrmathqmc and the env-based package directory. Publish checks remain unchanged. Restarting the gate.
 Gate rerun is in progress after the env-path assertion update; no further code change is planned unless validation finds a defect.
+Gate rerun is in progress after the env-path assertion update; no further code change is planned unless validation finds a defect.
