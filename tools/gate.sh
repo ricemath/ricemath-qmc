@@ -125,7 +125,9 @@ lines = text.splitlines()
 faults = manylinux_faults(text)
 require(not faults, "; ".join(faults))
 capi = "--release --locked -p \"$LIB_CAPI_PACKAGE\""
-require(capi in text and "python/pyrmathqmc/_lib" in text, "the wheel build must build the C library into pyrmathqmc/_lib")
+require(capi in text and "LIB_PYTHON_PACKAGE: pyrmathqmc" in text
+        and "python/$LIB_PYTHON_PACKAGE/_lib" in text,
+        "the wheel build must build the C library into the package directory from env")
 require("test_replay.py" in text and "test_wheel_pyo3.py" in text, "the wheel replay steps must run the replay tests of this library")
 require(re.search(r'py-v\*', text.split("jobs:", 1)[0]) is not None, "trigger on tags py-v* is missing")
 require(re.search(r"""['"]v\*['"]""", text.split("jobs:", 1)[0]) is None, "a v* tag trigger must not remain")

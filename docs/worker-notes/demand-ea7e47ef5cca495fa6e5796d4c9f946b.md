@@ -12,3 +12,4 @@ Gate verification continues; no new failure has been reported. Waiting for the C
 Continuing the full gate run; retaining the completed provenance, documentation, and test portability fixes while the remaining configurations run.
 The first gate failed at SIMD clippy: the updated crate documentation test no longer needs a Result return. Removed that return wrapper without changing assertions. Restarting the full gate with compiled artifacts cached.
 The full gate rerun continues after the clippy fix. All task edits are complete; remaining work is validation and final evidence.
+Gate exposed an old literal-path assertion after replacing hard-coded wheel package paths. Updated only that assertion to require LIB_PYTHON_PACKAGE: pyrmathqmc and the env-based package directory. Publish checks remain unchanged. Restarting the gate.
