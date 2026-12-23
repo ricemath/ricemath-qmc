@@ -586,7 +586,7 @@ assert field("id") == "RiceMath.Qmc", "package id"
 assert field("version") == version, "package version differs from Cargo.toml"
 assert field("license") == "MIT OR Apache-2.0", "licence expression"
 assert field("readme") == "README.md", "readme field"
-assert field("projectUrl") == "https://ricemath.com", "project url"
+assert (field("projectUrl") or "").rstrip("/") == "https://ricemath.com", "project url"
 assert meta.find("{*}repository").get("url") == "https://github.com/ricemath/ricemath-qmc", "repository url"
 assert meta.find("{*}dependencies") is None or not list(meta.iter("{*}dependency")), "package has a dependency"
 for need in ("README.md", f"runtimes/{rid}/native/{native}", "lib/net10.0/RiceMath.Qmc.dll", "lib/net10.0/RiceMath.Qmc.xml"):
