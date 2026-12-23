@@ -475,6 +475,19 @@ diff -u target/capi/example.expected target/capi/example-shared.out
 mkdir -p target/wasm
 CARGO_PROFILE_DEV_OPT_LEVEL=2 cargo run --offline --locked $J --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
 
+step "Java: Java 22 FFM, warning-clean compile, replay, errors, four threads, loader, user examples and Javadoc"
+require_tool javac
+require_tool java
+require_tool javadoc
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/qmc/*.java java/src/test/java/com/ricemath/qmc/*.java
+JAVA_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so"
+for test in BindingTest BehaviorTest LoaderTest ReadmeTest; do
+  java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -Dricemath.qmc.lib="$JAVA_QMC_LIB" -cp target/java/classes "com.ricemath.qmc.$test" "$JAVA_QMC_LIB"
+done
+java -XX:-UsePerfData -Xmx512m --enable-native-access=ALL-UNNAMED -Dricemath.qmc.lib="$JAVA_QMC_LIB" -cp target/java/classes com.ricemath.qmc.ReplayTest target/wasm/fixture_results.tsv
+javadoc -J-XX:-UsePerfData --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc java/src/main/java/com/ricemath/qmc/*.java
+
 step "R: package builds; tests replay the fixture rows with the same bits (r/)"
 require_tool R
 require_tool Rscript
