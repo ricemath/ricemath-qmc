@@ -34,6 +34,9 @@ fn check_points<T: Float>(points: &[T], dim: usize) -> Result<usize, Error> {
     Ok(points.len() / dim)
 }
 
+/// Tells you how uneven a set of points is when the edges of the cube join, like a map that wraps
+/// around. Use it for sets that repeat, such as lattice rules.
+///
 /// The square of the wrap-around L2 discrepancy of `points`.
 ///
 /// The value is the square, as `scipy.stats.qmc.discrepancy` gives it for `WD` (not the
@@ -73,6 +76,14 @@ fn check_points<T: Float>(points: &[T], dim: usize) -> Result<usize, Error> {
 /// assert!((y - 1.0 / 6.0).abs() <= f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// Use it on [`lattice_point`](crate::lattice_point) sets. Compare it with
+/// [`centered_discrepancy_squared`](crate::centered_discrepancy_squared).
+/// [`wrap_around_discrepancy_squared_batch`](crate::wrap_around_discrepancy_squared_batch) runs
+/// many sets at once. For background, see
+/// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
+///
 /// # See also
 ///
 /// - [`crate::centered_discrepancy_squared`]: centered, nonperiodic uniformity.
@@ -105,6 +116,9 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
     Ok((t1 - T::ZERO) + s2 / (n * n))
 }
 
+/// Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views.
+/// Use it when you want one number that is fair to both.
+///
 /// The square of the mixture discrepancy of `points`.
 ///
 /// The value is the square, as `scipy.stats.qmc.discrepancy` gives it for `MD` (not the
@@ -147,6 +161,14 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
 /// // The spec bounds error by k * epsilon * scale; the scale is at least 1.
 /// assert!((y - 0.125).abs() <= f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// Compare it with [`centered_discrepancy_squared`](crate::centered_discrepancy_squared) and
+/// [`wrap_around_discrepancy_squared`].
+/// [`mixture_discrepancy_squared_batch`](crate::mixture_discrepancy_squared_batch) runs many sets
+/// at once. For background, see
+/// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
 ///
 /// # See also
 ///

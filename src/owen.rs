@@ -32,6 +32,9 @@
 
 use crate::float::Float;
 
+/// Scrambles a fixed-point number with Owen scrambling. Use it when you want a scrambled base 2
+/// number in whole-number form.
+///
 /// Scrambles the 64 bits of the fixed-point value `x / 2^64` using the input prefixes.
 ///
 /// For each bit `j` from the top, the flip is
@@ -57,6 +60,12 @@ use crate::float::Float;
 /// assert_ne!(owen_scramble_u64(0, 5), owen_scramble_u64(1, 5));
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`unit_from_u64`](crate::unit_from_u64) to turn the result into a float.
+/// [`owen_van_der_corput`] and [`owen_sobol_point`](crate::owen_sobol_point) call it. For
+/// background, see [random seed](https://en.wikipedia.org/wiki/Random_seed).
+///
 /// # See also
 ///
 /// - [`crate::unit_from_u64`]: truncated floating-point conversion.
@@ -74,6 +83,9 @@ pub fn owen_scramble_u64(x: u64, seed: u64) -> u64 {
     y
 }
 
+/// Gives the point of index `n` of the base 2 sequence, scrambled by the Owen method. Use it in one
+/// dimension when you want many even copies that differ.
+///
 /// The scrambled base-2 van der Corput sequence at index `n`, truncated to `T`.
 ///
 /// Reverse the bits of `n`, apply [`owen_scramble_u64`] with `seed`, and truncate the
@@ -98,6 +110,12 @@ pub fn owen_scramble_u64(x: u64, seed: u64) -> u64 {
 /// let value = owen_van_der_corput::<f32>(u64::MAX, 77);
 /// assert!((0.0..1.0).contains(&value));
 /// ```
+///
+/// # How it fits
+///
+/// It is [`van_der_corput`](crate::van_der_corput) plus [`owen_scramble_u64`]. For many dimensions,
+/// use [`owen_sobol_point`](crate::owen_sobol_point). For background, see [van der Corput
+/// sequence](https://en.wikipedia.org/wiki/Van_der_Corput_sequence).
 ///
 /// # See also
 ///

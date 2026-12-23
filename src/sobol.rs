@@ -72,6 +72,8 @@ fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
     x
 }
 
+/// Fills one Sobol point as fixed-point whole numbers. Use it when you want bits and no rounding.
+///
 /// The Sobol point of index `n` as 64-bit fixed-point values (`x_j / 2^64`).
 ///
 /// `out[j]` is the XOR of the direction numbers `v_k` of coordinate `j` over the bits of
@@ -105,6 +107,12 @@ fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
 /// assert_eq!(p[0], 1 << 63);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`sobol_point`] to get floats and [`sobol_point_u64_with`] to reuse a table.
+/// [`unit_from_u64`](crate::unit_from_u64) converts each number to a float. For background, see
+/// [Sobol sequence](https://en.wikipedia.org/wiki/Sobol_sequence).
+///
 /// # See also
 ///
 /// - [`sobol_point`]: float coordinates.
@@ -118,6 +126,9 @@ pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
     Ok(())
 }
 
+/// Fills one Sobol point as floats. Use it when you need quasi-random points in a space with up to
+/// 1000 settings.
+///
 /// The Sobol point of index `n`, truncated to `T`.
 ///
 /// Each coordinate is the fraction `x_j / 2^64` of [`sobol_point_u64`], truncated to the
@@ -148,6 +159,12 @@ pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
 /// sobol_point(1, &mut p).unwrap();
 /// assert_eq!(p[0], 0.5);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`sobol_point_with`] or [`sobol_points_with`] to save time,
+/// [`owen_sobol_point`](crate::owen_sobol_point) to scramble and [`sobol_point_u64`] for the exact
+/// bits. For background, see [Sobol sequence](https://en.wikipedia.org/wiki/Sobol_sequence).
 ///
 /// # See also
 ///
@@ -297,6 +314,9 @@ pub fn interlaced_sobol_point<T: Float>(n: u64, alpha: u32, out: &mut [T]) -> Re
     Ok(())
 }
 
+/// Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it
+/// when you want bits and speed.
+///
 /// A Sobol point from a reusable table, in the same natural order as [`sobol_point_u64`].
 ///
 /// # Usage
@@ -326,6 +346,12 @@ pub fn interlaced_sobol_point<T: Float>(n: u64, alpha: u32, out: &mut [T]) -> Re
 /// assert_eq!(cached, direct);
 /// ```
 ///
+/// # How it fits
+///
+/// Make the table with [`SobolTable::new`](crate::sobol_table::SobolTable::new). Use
+/// [`sobol_point_with`] for floats. For background, see [Sobol
+/// sequence](https://en.wikipedia.org/wiki/Sobol_sequence).
+///
 /// # See also
 ///
 /// - [`sobol_point_u64`]: no reusable table.
@@ -346,6 +372,9 @@ pub fn sobol_point_u64_with<const D: usize>(
     Ok(())
 }
 
+/// Fills one Sobol point as floats, with a table that you made before. Use it when you make many
+/// points and want to save time.
+///
 /// A table-based Sobol point, truncated to `T`, with the results of [`sobol_point`].
 ///
 /// # Usage
@@ -376,6 +405,12 @@ pub fn sobol_point_u64_with<const D: usize>(
 /// assert_eq!(cached, direct);
 /// ```
 ///
+/// # How it fits
+///
+/// Make the table with [`SobolTable::new`](crate::sobol_table::SobolTable::new). Use
+/// [`sobol_points_with`] for a block and [`sobol_point_u64_with`] for fixed-point numbers. For
+/// background, see [Sobol sequence](https://en.wikipedia.org/wiki/Sobol_sequence).
+///
 /// # See also
 ///
 /// - [`sobol_point`]: no reusable table.
@@ -393,6 +428,9 @@ pub fn sobol_point_with<T: Float, const D: usize>(
     Ok(())
 }
 
+/// Fills a block of Sobol points in a row, with a table that you made before. Use it when you need
+/// many points at one time.
+///
 /// Consecutive natural-order points `start..start + count`, in rows of the table dimension.
 ///
 /// Uses a Gray-code recurrence in a cumulative direction basis: incrementing the index
@@ -432,6 +470,13 @@ pub fn sobol_point_with<T: Float, const D: usize>(
 ///     assert_eq!(row, single);
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// Make the table with [`SobolTable::new`](crate::sobol_table::SobolTable::new). Use
+/// [`sobol_point_with`] for one point. The block layout fits
+/// [`l2_star_discrepancy_squared`](crate::l2_star_discrepancy_squared). For background, see [Sobol
+/// sequence](https://en.wikipedia.org/wiki/Sobol_sequence).
 ///
 /// # See also
 ///

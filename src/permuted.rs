@@ -11,6 +11,9 @@ use crate::halton::{MAX_DIMENSION, halton_point};
 use crate::hash::{dimension_seed, mix64};
 use crate::primes::PRIMES;
 
+/// Gives a mirrored-digit number whose digits you scrambled with a seed. Use it when you need one
+/// scrambled number in a prime base.
+///
 /// The radical inverse of `n` in prime base `base`, with a random affine permutation of
 /// each digit, truncated to `T` (design points Q2 and Q5).
 ///
@@ -45,6 +48,13 @@ use crate::primes::PRIMES;
 /// assert!((0.0..1.0).contains(&y));
 /// assert_ne!(y, z);
 /// ```
+///
+/// # How it fits
+///
+/// [`scrambled_halton_point`] calls this once per coordinate. Use
+/// [`radical_inverse`](crate::radical_inverse) for no scramble and
+/// [`owen_van_der_corput`](crate::owen_van_der_corput) for base 2 with nested scrambling. For
+/// background, see [Halton sequence](https://en.wikipedia.org/wiki/Halton_sequence).
 ///
 /// # See also
 ///
@@ -85,6 +95,9 @@ pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Resu
     Ok(truncate_ratio(num, den))
 }
 
+/// Fills one Halton point with scrambled digits. Use it when you want many different but equally
+/// good Halton sets, for example to measure the error of an estimate.
+///
 /// The scrambled Halton point of index `n` and seed `seed`, in dimension `out.len()`.
 ///
 /// Coordinate `j` is [`scrambled_radical_inverse`] of `n` in base `nth_prime(j)`, with
@@ -114,6 +127,12 @@ pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Resu
 /// assert_eq!(point[0], first);
 /// assert!(point.iter().all(|&x| (0.0..1.0).contains(&x)));
 /// ```
+///
+/// # How it fits
+///
+/// Use [`halton_point`] for no scramble. The keys come from [`dimension_seed`]. One number of the
+/// point is [`scrambled_radical_inverse`]. For background, see [Halton
+/// sequence](https://en.wikipedia.org/wiki/Halton_sequence).
 ///
 /// # See also
 ///
@@ -152,6 +171,9 @@ fn radical_inverse_wide(index: u128, base: u32) -> Option<(u128, u128)> {
     Some((num, den))
 }
 
+/// Fills one Halton point, but it skips ahead by a fixed step. Use it when you want to share one
+/// sequence between several workers.
+///
 /// The leaped Halton point of index `n`: the Halton point of index `n * leap`, in
 /// dimension `out.len()`.
 ///
@@ -191,6 +213,12 @@ fn radical_inverse_wide(index: u128, base: u32) -> Option<(u128, u128)> {
 /// halton_point(15, &mut plain).unwrap();
 /// assert_eq!(leaped, plain);
 /// ```
+///
+/// # How it fits
+///
+/// This is [`halton_point`] at a larger step. Use [`scrambled_halton_point`] when you want
+/// scrambling and not skipping. For background, see [Halton
+/// sequence](https://en.wikipedia.org/wiki/Halton_sequence).
 ///
 /// # See also
 ///

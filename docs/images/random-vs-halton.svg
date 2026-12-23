@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" font-family="sans-serif" font-size="14" fill="currentColor">
+<title>Random points and Halton points in a square</title>
+<desc>Two squares with 32 points each. The left square holds random points with gaps and clumps. The right square holds the first 32 Halton points (index 0 to 31, bases 2 and 3), which cover the square more evenly. The random points are an illustration.</desc>
+<rect x="30" y="50" width="320" height="320" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="30" y="34" font-size="15">32 random points (illustration)</text>
+<circle cx="133.6" cy="321.7" r="5" fill="#6a8caf"/>
+<circle cx="238.3" cy="346.8" r="5" fill="#6a8caf"/>
+<circle cx="201.5" cy="253.0" r="5" fill="#6a8caf"/>
+<circle cx="48.6" cy="207.6" r="5" fill="#6a8caf"/>
+<circle cx="42.0" cy="231.2" r="5" fill="#6a8caf"/>
+<circle cx="52.4" cy="341.0" r="5" fill="#6a8caf"/>
+<circle cx="165.8" cy="105.4" r="5" fill="#6a8caf"/>
+<circle cx="69.6" cy="298.6" r="5" fill="#6a8caf"/>
+<circle cx="230.8" cy="66.7" r="5" fill="#6a8caf"/>
+<circle cx="214.7" cy="243.1" r="5" fill="#6a8caf"/>
+<circle cx="342.4" cy="355.1" r="5" fill="#6a8caf"/>
+<circle cx="304.7" cy="277.3" r="5" fill="#6a8caf"/>
+<circle cx="76.2" cy="332.3" r="5" fill="#6a8caf"/>
+<circle cx="128.7" cy="108.8" r="5" fill="#6a8caf"/>
+<circle cx="87.8" cy="183.9" r="5" fill="#6a8caf"/>
+<circle cx="234.5" cy="250.8" r="5" fill="#6a8caf"/>
+<circle cx="205.3" cy="349.9" r="5" fill="#6a8caf"/>
+<circle cx="49.1" cy="304.1" r="5" fill="#6a8caf"/>
+<circle cx="247.7" cy="233.2" r="5" fill="#6a8caf"/>
+<circle cx="130.5" cy="182.6" r="5" fill="#6a8caf"/>
+<circle cx="175.0" cy="274.1" r="5" fill="#6a8caf"/>
+<circle cx="284.2" cy="146.3" r="5" fill="#6a8caf"/>
+<circle cx="108.1" cy="186.2" r="5" fill="#6a8caf"/>
+<circle cx="198.1" cy="90.0" r="5" fill="#6a8caf"/>
+<circle cx="263.4" cy="277.9" r="5" fill="#6a8caf"/>
+<circle cx="343.7" cy="332.2" r="5" fill="#6a8caf"/>
+<circle cx="163.8" cy="127.7" r="5" fill="#6a8caf"/>
+<circle cx="78.6" cy="213.5" r="5" fill="#6a8caf"/>
+<circle cx="42.5" cy="156.2" r="5" fill="#6a8caf"/>
+<circle cx="274.7" cy="186.6" r="5" fill="#6a8caf"/>
+<circle cx="310.2" cy="269.6" r="5" fill="#6a8caf"/>
+<circle cx="252.5" cy="179.8" r="5" fill="#6a8caf"/>
+<rect x="410" y="50" width="320" height="320" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="410" y="34" font-size="15">First 32 Halton points</text>
+<circle cx="410.0" cy="370.0" r="5" fill="#d9822b"/>
+<circle cx="570.0" cy="263.3" r="5" fill="#d9822b"/>
+<circle cx="490.0" cy="156.7" r="5" fill="#d9822b"/>
+<circle cx="650.0" cy="334.4" r="5" fill="#d9822b"/>
+<circle cx="450.0" cy="227.8" r="5" fill="#d9822b"/>
+<circle cx="610.0" cy="121.1" r="5" fill="#d9822b"/>
+<circle cx="530.0" cy="298.9" r="5" fill="#d9822b"/>
+<circle cx="690.0" cy="192.2" r="5" fill="#d9822b"/>
+<circle cx="430.0" cy="85.6" r="5" fill="#d9822b"/>
+<circle cx="590.0" cy="358.1" r="5" fill="#d9822b"/>
+<circle cx="510.0" cy="251.5" r="5" fill="#d9822b"/>
+<circle cx="670.0" cy="144.8" r="5" fill="#d9822b"/>
+<circle cx="470.0" cy="322.6" r="5" fill="#d9822b"/>
+<circle cx="630.0" cy="215.9" r="5" fill="#d9822b"/>
+<circle cx="550.0" cy="109.3" r="5" fill="#d9822b"/>
+<circle cx="710.0" cy="287.0" r="5" fill="#d9822b"/>
+<circle cx="420.0" cy="180.4" r="5" fill="#d9822b"/>
+<circle cx="580.0" cy="73.7" r="5" fill="#d9822b"/>
+<circle cx="500.0" cy="346.3" r="5" fill="#d9822b"/>
+<circle cx="660.0" cy="239.6" r="5" fill="#d9822b"/>
+<circle cx="460.0" cy="133.0" r="5" fill="#d9822b"/>
+<circle cx="620.0" cy="310.7" r="5" fill="#d9822b"/>
+<circle cx="540.0" cy="204.1" r="5" fill="#d9822b"/>
+<circle cx="700.0" cy="97.4" r="5" fill="#d9822b"/>
+<circle cx="440.0" cy="275.2" r="5" fill="#d9822b"/>
+<circle cx="600.0" cy="168.5" r="5" fill="#d9822b"/>
+<circle cx="520.0" cy="61.9" r="5" fill="#d9822b"/>
+<circle cx="680.0" cy="366.0" r="5" fill="#d9822b"/>
+<circle cx="480.0" cy="259.4" r="5" fill="#d9822b"/>
+<circle cx="640.0" cy="152.7" r="5" fill="#d9822b"/>
+<circle cx="560.0" cy="330.5" r="5" fill="#d9822b"/>
+<circle cx="720.0" cy="223.8" r="5" fill="#d9822b"/>
+<text x="30" y="400">Look for gaps and clumps on the left. The right side has fewer.</text>
+</svg>

@@ -14,6 +14,9 @@ use crate::radical::digits_reversed;
 /// prime bases or the Sobol table). Valid dimensions are in the range `1..=1000`.
 pub const MAX_DIMENSION: usize = 1000;
 
+/// Tells you which prime number is at a given place in the list of primes. Use it to see which base
+/// a Halton number uses.
+///
 /// The prime of index `j` (`nth_prime(0) = 2`, `nth_prime(999) = 7919`): the base of
 /// Halton coordinate `j`. The result is a prime in the range `2..=7919`.
 ///
@@ -36,6 +39,12 @@ pub const MAX_DIMENSION: usize = 1000;
 /// assert_eq!(nth_prime(3), Ok(7));
 /// ```
 ///
+/// # How it fits
+///
+/// [`halton_point`] uses `nth_prime(j)` as the base of coordinate `j`.
+/// [`scrambled_radical_inverse`](crate::scrambled_radical_inverse) accepts only these primes as its
+/// base. For background, see [prime number](https://en.wikipedia.org/wiki/Prime_number).
+///
 /// # See also
 ///
 /// - [`crate::halton_point`]: coordinates using these bases.
@@ -47,6 +56,9 @@ pub fn nth_prime(j: usize) -> Result<u32, Error> {
     })
 }
 
+/// Fills one point of a Halton sequence. Use it when you need the next point in a space with many
+/// settings.
+///
 /// The Halton point of index `n` in dimension `out.len()`: `out[j]` is the radical inverse
 /// of `n` in base `nth_prime(j)`, truncated to `T` (design point Q2). Each coordinate is in
 /// `[0, 1)`.
@@ -73,6 +85,14 @@ pub fn nth_prime(j: usize) -> Result<u32, Error> {
 /// halton_point(1, &mut p).unwrap();
 /// assert_eq!(p, [0.5, 1.0 / 3.0]);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`halton_points`](crate::halton_points) for a block,
+/// [`scrambled_halton_point`](crate::scrambled_halton_point) for scrambled copies and
+/// [`hammersley_point`](crate::hammersley_point) when the count is fixed. [`nth_prime`] gives the
+/// base of each coordinate. For background, see [Halton
+/// sequence](https://en.wikipedia.org/wiki/Halton_sequence).
 ///
 /// # See also
 ///

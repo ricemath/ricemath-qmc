@@ -320,6 +320,9 @@ where
     (s1, s2)
 }
 
+/// Tells you how uneven a set of points is, with the star measure. Use it to compare two sets of
+/// points. A smaller number is better.
+///
 /// The square of the L2-star discrepancy (Warnock's formula) of the point set `points`.
 ///
 /// `points` holds `n` points of dimension `dim`: point `i` is
@@ -368,6 +371,14 @@ where
 /// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`centered_discrepancy_squared`]. The input can come from
+/// [`halton_points`](crate::halton_points).
+/// [`l2_star_discrepancy_squared_batch`](crate::l2_star_discrepancy_squared_batch) runs many sets
+/// at once. For background, see
+/// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
+///
 /// # See also
 ///
 /// - [`crate::centered_discrepancy_squared`]: centered rather than origin-anchored boxes.
@@ -393,6 +404,9 @@ pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
     Ok((t1 - c1 * s1 / count) + s2 / (count * count))
 }
 
+/// Tells you how uneven a set of points is, with the centered measure. Use it when the corners of
+/// the unit cube must not count more than the middle.
+///
 /// The square of the centered L2 discrepancy of the point set `points`.
 ///
 /// `points` holds `n` points of dimension `dim`: point `i` is
@@ -441,6 +455,13 @@ pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
 /// let y = centered_discrepancy_squared(&[0.5_f64], 1).unwrap();
 /// assert!((y - 1.0 / 12.0).abs() <= f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// Compare it with [`l2_star_discrepancy_squared`].
+/// [`centered_discrepancy_squared_batch`](crate::centered_discrepancy_squared_batch) runs many sets
+/// at once. For background, see
+/// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
 ///
 /// # See also
 ///

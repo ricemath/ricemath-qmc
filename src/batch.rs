@@ -10,6 +10,8 @@ use crate::halton::{MAX_DIMENSION, halton_point};
 use crate::primes::PRIMES;
 use crate::radical::digits_reversed;
 
+/// Fills many Halton points at one time. Use it when you need a block of points in a row.
+///
 /// Consecutive Halton points written row by row into `out`: row `r`, of length `dim`,
 /// is the point of index `start + r`. Coordinate `j` is the radical inverse of that
 /// index in the `j`-th prime base, truncated to `T`.
@@ -40,6 +42,12 @@ use crate::radical::digits_reversed;
 /// halton_points(0, 1, &mut points).unwrap();
 /// assert_eq!(points, [0.0, 0.5, 0.25]);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`halton_point`] for a single point. The row-by-row layout is the input form of
+/// [`l2_star_discrepancy_squared`](crate::l2_star_discrepancy_squared). For background, see [Halton
+/// sequence](https://en.wikipedia.org/wiki/Halton_sequence).
 ///
 /// # See also
 ///
@@ -78,6 +86,9 @@ pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<
     Ok(())
 }
 
+/// Fills one point of a Hammersley set, when you know the total count of points in advance. Use it
+/// when the count of points is fixed.
+///
 /// Point `i` of a Hammersley set of `n_points` points: `(i / n_points, phi_2(i),
 /// phi_3(i), ...)`, where `phi_b` is the radical inverse in base `b`. Each exact
 /// fraction is truncated to `T`, giving coordinates in `[0, 1)`.
@@ -108,6 +119,11 @@ pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<
 /// hammersley_point(1, 4, &mut point).unwrap();
 /// assert_eq!(point, [0.25, 0.5]);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`halton_point`] when the count is not fixed, and [`halton_points`] for a block of Halton
+/// points. For background, see [Hammersley set](https://en.wikipedia.org/wiki/Hammersley_set).
 ///
 /// # See also
 ///
@@ -182,6 +198,10 @@ impl core::error::Error for BatchError {}
 /// ```
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_qmc::batch_kernel()));
 /// ```
+/// # How it fits
+/// It reports on the path that [`l2_star_discrepancy_squared_batch`] and the other batch functions
+/// use. For background, see
+/// [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 /// # See also
 /// [`l2_star_discrepancy_squared_batch`].
 #[must_use]
@@ -215,6 +235,10 @@ pub fn batch_kernel() -> &'static str {
 /// l2_star_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();
 /// assert!(out[0].unwrap().is_finite());
 /// ```
+/// # How it fits
+/// Each set is scored as [`l2_star_discrepancy_squared`](crate::l2_star_discrepancy_squared) would
+/// score it. [`batch_kernel`] names the code path in use. For background, see
+/// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
 /// # See also
 /// [`crate::l2_star_discrepancy_squared`], [`batch_kernel`].
 pub fn l2_star_discrepancy_squared_batch<T: Float>(
@@ -243,6 +267,10 @@ pub fn l2_star_discrepancy_squared_batch<T: Float>(
 /// centered_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();
 /// assert!(out[0].unwrap().is_finite());
 /// ```
+/// # How it fits
+/// Each set is scored as [`centered_discrepancy_squared`](crate::centered_discrepancy_squared)
+/// would score it. [`batch_kernel`] names the code path in use. For background, see
+/// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
 /// # See also
 /// [`crate::centered_discrepancy_squared`], [`batch_kernel`].
 pub fn centered_discrepancy_squared_batch<T: Float>(
@@ -271,6 +299,11 @@ pub fn centered_discrepancy_squared_batch<T: Float>(
 /// wrap_around_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();
 /// assert!(out[0].unwrap().is_finite());
 /// ```
+/// # How it fits
+/// Each set is scored as
+/// [`wrap_around_discrepancy_squared`](crate::wrap_around_discrepancy_squared) would score it.
+/// [`batch_kernel`] names the code path in use. For background, see
+/// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
 /// # See also
 /// [`crate::wrap_around_discrepancy_squared`], [`batch_kernel`].
 pub fn wrap_around_discrepancy_squared_batch<T: Float>(
@@ -299,6 +332,10 @@ pub fn wrap_around_discrepancy_squared_batch<T: Float>(
 /// mixture_discrepancy_squared_batch(&[&[0.5]], &[1], &mut out).unwrap();
 /// assert!(out[0].unwrap().is_finite());
 /// ```
+/// # How it fits
+/// Each set is scored as [`mixture_discrepancy_squared`](crate::mixture_discrepancy_squared) would
+/// score it. [`batch_kernel`] names the code path in use. For background, see
+/// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
 /// # See also
 /// [`crate::mixture_discrepancy_squared`], [`batch_kernel`].
 pub fn mixture_discrepancy_squared_batch<T: Float>(

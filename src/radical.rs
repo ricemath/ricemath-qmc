@@ -8,6 +8,9 @@ use crate::error::Error;
 use crate::exact::{truncate_ratio, unit_from_fixed};
 use crate::float::Float;
 
+/// Gives the same mirrored-digit number as `radical_inverse`, but as an exact fraction. Use it when
+/// a rounding error is not allowed.
+///
 /// The radical inverse of `n` in base `base` as an exact fraction `(num, den)`.
 ///
 /// With the base-`b` digits `n = d_0 + d_1 b + ... + d_(k-1) b^(k-1)` (`k` the number of
@@ -35,6 +38,11 @@ use crate::float::Float;
 /// assert_eq!(radical_inverse_exact(6, 2).unwrap(), (3, 8));
 /// assert_eq!(radical_inverse_exact(0, 3).unwrap(), (0, 1));
 /// ```
+///
+/// # How it fits
+///
+/// Use [`radical_inverse`] when a float is enough. [`van_der_corput`] is the float form for base 2.
+/// For background, see [rational number](https://en.wikipedia.org/wiki/Rational_number).
 ///
 /// # See also
 ///
@@ -64,6 +72,9 @@ pub(crate) fn digits_reversed(n: u64, base: u32) -> (u128, u128) {
     (num, den)
 }
 
+/// Gives the mirrored-digit number of an index in any base that you pick. Use it when you need one
+/// number of a quasi-random sequence in one base.
+///
 /// The radical inverse of `n` in base `base`, truncated to `T` (design point Q2: the
 /// largest value of `T` that is not above the exact fraction of [`radical_inverse_exact`]).
 /// The result is in `[0, 1)`.
@@ -90,6 +101,13 @@ pub(crate) fn digits_reversed(n: u64, base: u32) -> (u128, u128) {
 /// assert!(radical_inverse::<f32>(2, 3).unwrap() < 2.0 / 3.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`van_der_corput`] for base 2 and [`radical_inverse_exact`] for the exact fraction.
+/// [`halton_point`](crate::halton_point) applies this rule once per dimension, each with its own
+/// prime base. For background, see [van der Corput
+/// sequence](https://en.wikipedia.org/wiki/Van_der_Corput_sequence).
+///
 /// # See also
 ///
 /// - [`radical_inverse_exact`]: integer fraction.
@@ -100,6 +118,9 @@ pub fn radical_inverse<T: Float>(n: u64, base: u32) -> Result<T, Error> {
     Ok(truncate_ratio(num, den))
 }
 
+/// Gives the point of index `n` of the simplest quasi-random sequence, in one dimension. Use it to
+/// place sample points on a line from 0 to 1.
+///
 /// The van der Corput sequence (the radical inverse in base 2) at index `n`, truncated to
 /// `T`: `reverse_bits(n) / 2^64`. The result is in `[0, 1)`; for `n = u64::MAX` it is
 /// `1 - 2^-24` (`f32`) or `1 - 2^-53` (`f64`), not 1.
@@ -122,6 +143,13 @@ pub fn radical_inverse<T: Float>(n: u64, base: u32) -> Result<T, Error> {
 /// assert!(van_der_corput::<f32>(u64::MAX) < 1.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`radical_inverse`] for other bases and [`owen_van_der_corput`](crate::owen_van_der_corput)
+/// for the scrambled form. [`halton_point`](crate::halton_point) uses base 2 for its first number.
+/// For background, see [van der Corput
+/// sequence](https://en.wikipedia.org/wiki/Van_der_Corput_sequence).
+///
 /// # See also
 ///
 /// - [`radical_inverse`]: other integer bases.
@@ -132,6 +160,9 @@ pub fn van_der_corput<T: Float>(n: u64) -> T {
     unit_from_fixed(n.reverse_bits())
 }
 
+/// Turns a fixed-point whole number into a float below 1. Use it when you have the whole-number
+/// form of a point and need a float.
+///
 /// The 64-bit fixed-point value `x / 2^64`, truncated to `T`. The result is in `[0, 1)`.
 /// This is the conversion of every base-2 point of the crate (Sobol points and the nested
 /// scrambling).
@@ -152,6 +183,13 @@ pub fn van_der_corput<T: Float>(n: u64) -> T {
 /// assert_eq!(unit_from_u64::<f64>(1 << 63), 0.5);
 /// assert!(unit_from_u64::<f32>(u64::MAX) < 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// Call it on the output of [`sobol_point_u64`](crate::sobol_point_u64) or
+/// [`owen_scramble_u64`](crate::owen_scramble_u64). Use [`van_der_corput`] when you start from an
+/// index. For background, see [fixed-point
+/// arithmetic](https://en.wikipedia.org/wiki/Fixed-point_arithmetic).
 ///
 /// # See also
 ///
