@@ -1,0 +1,3 @@
+Read the repository plan and provenance before changing the Java packaging.
+Implement bundled native loading, Maven metadata, and the platform publishing workflow within the authorized scope.
+Verify failure behavior and jar replay through the offline gate; do not publish or alter the task plan.
