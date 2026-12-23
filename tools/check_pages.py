@@ -15,7 +15,8 @@ LANGUAGES = "**Languages:** " + " | ".join(
      f"[Java]({BASE}java/README.md)", f"[Ada]({BASE}docs/ada.md)",
      f"[Kotlin (under construction)]({UC}kotlin)", f"[Fortran]({BASE}fortran/README.md)",
      f"[COBOL]({BASE}cobol/README.md)",
-     f"[MATLAB and Octave (under construction)]({UC}matlab)", f"[C# and .NET]({BASE}csharp/README.md)",
+     f"[MATLAB and Octave (under construction)]({UC}matlab)",
+     f"[C# and .NET]({BASE}csharp/README.md)",
      *[f"[{n} (under construction)]({UC}{k})" for n, k in (
          ("Excel", "excel"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"))]])
 FOOTER = (
