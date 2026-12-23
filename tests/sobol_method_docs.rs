@@ -80,8 +80,7 @@ fn sobol_point_u64_method_line_uses_natural_order() {
     assert!(method.contains("natural order"), "Method line: {method}");
     assert!(
         !method.contains("Gray"),
-        "Method line still says Gray: {method}",
-        method
+        "Method line still says Gray: {method}"
     );
 }
 
@@ -91,8 +90,7 @@ fn sobol_point_u64_language_pages_match_functions_method() {
     let expected = method_sentence(&section_of(&functions, "sobol_point_u64"));
     assert!(
         expected.contains("in natural order"),
-        "expected: {}",
-        expected
+        "expected: {expected}"
     );
     for rel in METHOD_PAGES {
         let page = read_repo(rel);
@@ -101,8 +99,7 @@ fn sobol_point_u64_language_pages_match_functions_method() {
         assert_eq!(got, expected, "{rel}: Method line differs");
         assert!(
             !section.contains(GRAY_SENTENCE),
-            "{rel}: Gray-code Method sentence still present",
-            rel
+            "{rel}: Gray-code Method sentence still present"
         );
     }
 }
