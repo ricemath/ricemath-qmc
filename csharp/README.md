@@ -11,10 +11,20 @@ Sobol uses this library's own direction numbers; their quality in high dimension
 
 ## Install
 
-Use .NET 10 or later on a 64-bit system. The assembly is `RiceMath.Qmc`. It has no package dependency.
-Add a reference to `csharp/src/RiceMath.Qmc.csproj`, or to the built `RiceMath.Qmc.dll`.
-The assembly calls the native library `ricemath_qmc_capi`. The file is
-`libricemath_qmc_capi.so` on Linux, `libricemath_qmc_capi.dylib` on macOS,
+Use .NET 10 or later. Add the package:
+
+```text
+dotnet add package RiceMath.Qmc
+```
+
+The package has no package dependency and holds the native library, so you install no C library.
+The assembly is `RiceMath.Qmc`. The package has the library `ricemath_qmc_capi` in
+`runtimes/<platform>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+The platform win-arm64 is not built, so the package has no library for it. On win-arm64, build the C library
+yourself and set `RICEMATH_QMC_LIB`.
+
+To work from the source, add a reference to `csharp/src/RiceMath.Qmc.csproj`, or to the built `RiceMath.Qmc.dll`.
+The file of the library is `libricemath_qmc_capi.so` on Linux, `libricemath_qmc_capi.dylib` on macOS,
 or `ricemath_qmc_capi.dll` on Windows.
 
 The loader tries these choices in order:
