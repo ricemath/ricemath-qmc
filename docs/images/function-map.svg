@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" font-family="sans-serif" font-size="14" fill="currentColor">
+<title>Map of the function groups of ricemath-qmc</title>
+<desc>Four boxes for point makers (radical inverse, Halton and Hammersley, Sobol, lattice rules) feed one box for scrambling and seeds, and all point makers feed a box for discrepancy. Arrows show the usual order of calls.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<rect x="20" y="20" width="210" height="92" rx="8" fill="none" stroke="#6a8caf" stroke-width="2"/>
+<text x="125.0" y="44" text-anchor="middle" font-weight="bold">Radical inverses</text>
+<text x="125.0" y="66" text-anchor="middle">radical_inverse</text>
+<text x="125.0" y="84" text-anchor="middle">van_der_corput</text>
+<text x="125.0" y="102" text-anchor="middle">unit_from_u64</text>
+<rect x="270" y="20" width="210" height="92" rx="8" fill="none" stroke="#6a8caf" stroke-width="2"/>
+<text x="375.0" y="44" text-anchor="middle" font-weight="bold">Halton and Hammersley</text>
+<text x="375.0" y="66" text-anchor="middle">halton_point(s)</text>
+<text x="375.0" y="84" text-anchor="middle">hammersley_point</text>
+<text x="375.0" y="102" text-anchor="middle">leaped_halton_point</text>
+<rect x="520" y="20" width="220" height="92" rx="8" fill="none" stroke="#6a8caf" stroke-width="2"/>
+<text x="630.0" y="44" text-anchor="middle" font-weight="bold">Sobol points</text>
+<text x="630.0" y="66" text-anchor="middle">SobolTable::new</text>
+<text x="630.0" y="84" text-anchor="middle">sobol_point(_with)</text>
+<text x="630.0" y="102" text-anchor="middle">sobol_points_with</text>
+<rect x="20" y="170" width="210" height="92" rx="8" fill="none" stroke="#6a8caf" stroke-width="2"/>
+<text x="125.0" y="194" text-anchor="middle" font-weight="bold">Lattice rules</text>
+<text x="125.0" y="216" text-anchor="middle">korobov_generator</text>
+<text x="125.0" y="234" text-anchor="middle">lattice_point</text>
+<text x="125.0" y="252" text-anchor="middle">shifted_lattice_point</text>
+<rect x="270" y="170" width="210" height="92" rx="8" fill="none" stroke="#d9822b" stroke-width="2"/>
+<text x="375.0" y="194" text-anchor="middle" font-weight="bold">Scrambling and seeds</text>
+<text x="375.0" y="216" text-anchor="middle">mix64, dimension_seed</text>
+<text x="375.0" y="234" text-anchor="middle">scrambled_halton_point</text>
+<text x="375.0" y="252" text-anchor="middle">owen_sobol_point</text>
+<rect x="270" y="320" width="210" height="92" rx="8" fill="none" stroke="#d9822b" stroke-width="2"/>
+<text x="375.0" y="344" text-anchor="middle" font-weight="bold">Discrepancy</text>
+<text x="375.0" y="366" text-anchor="middle">l2_star, centered,</text>
+<text x="375.0" y="384" text-anchor="middle">wrap_around, mixture</text>
+<text x="375.0" y="402" text-anchor="middle">and the _batch forms</text>
+<path d="M375,112 L375,168" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M630,112 L630,215 L482,215" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M375,262 L375,318" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M125,262 L125,366 L268,366" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M230,66 L268,66" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="500" y="260" font-size="13">scramble</text><text x="500" y="278" font-size="13">(optional)</text>
+<text x="390" y="300" font-size="13">check</text>
+<text x="20" y="410" font-size="13">Orange boxes: scramble and measure. Arrows: the usual order of calls.</text>
+</svg>

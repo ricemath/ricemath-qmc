@@ -27,6 +27,9 @@ use crate::error::{Error, check_out_len};
 use crate::float::Float;
 use crate::halton::MAX_DIMENSION;
 
+/// Fills one Sobol point with Owen scrambling. Use it when you want many different but equally good
+/// Sobol sets, for example to measure the error of an estimate.
+///
 /// The Sobol point of index `n` with nested uniform scrambling of each coordinate.
 ///
 /// Coordinate `j` of the Sobol point of [`sobol_point_u64`](crate::sobol::sobol_point_u64)
@@ -65,6 +68,13 @@ use crate::halton::MAX_DIMENSION;
 /// // Every coordinate is in the half-open unit interval.
 /// assert!(p.iter().all(|y| (0.0..1.0).contains(y)));
 /// ```
+///
+/// # How it fits
+///
+/// Use [`sobol_point`](crate::sobol_point) for no scramble. It combines
+/// [`dimension_seed`](crate::dimension_seed) and [`owen_scramble_u64`](crate::owen_scramble_u64).
+/// For one dimension use [`owen_van_der_corput`](crate::owen_van_der_corput). For background, see
+/// [Sobol sequence](https://en.wikipedia.org/wiki/Sobol_sequence).
 ///
 /// # See also
 ///

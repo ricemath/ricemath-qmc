@@ -39,6 +39,9 @@ use crate::error::Error;
 use crate::exact::truncate_ratio;
 use crate::float::Float;
 
+/// Gives one point of a lattice rule. Use it when you have a list of whole numbers that fits your
+/// problem and a fixed count of points.
+///
 /// The point `n` of a rank-1 lattice rule with `n_points` points and generating vector
 /// `generator`.
 ///
@@ -74,6 +77,13 @@ use crate::float::Float;
 /// assert_eq!(p, [0.25, 0.75]);
 /// ```
 ///
+/// # How it fits
+///
+/// Make `generator` with [`korobov_generator`] or bring your own. Add a shift with
+/// [`shifted_lattice_point`]. Measure the set with
+/// [`wrap_around_discrepancy_squared`](crate::wrap_around_discrepancy_squared). For background, see
+/// [lattice](https://en.wikipedia.org/wiki/Lattice_(group)).
+///
 /// # See also
 ///
 /// - [`crate::korobov_generator`]: a generating vector built from powers.
@@ -93,6 +103,9 @@ pub fn lattice_point<T: Float>(
     Ok(())
 }
 
+/// Makes a generating vector from one whole number. Use it when you want a lattice rule and you
+/// have no vector of your own.
+///
 /// The Korobov generating vector `(1, a, a^2, ...) modulo n_points`.
 ///
 /// `out[j] = a^j mod n_points`, so `out[0] = 1 mod n_points`. Each later entry is the
@@ -121,6 +134,11 @@ pub fn lattice_point<T: Float>(
 /// assert_eq!(g, [1, 76, 671]);
 /// ```
 ///
+/// # How it fits
+///
+/// Pass the result to [`lattice_point`] or [`shifted_lattice_point`]. For background, see [modular
+/// arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
+///
 /// # See also
 ///
 /// - [`crate::lattice_point`]: points using the resulting vector.
@@ -142,6 +160,9 @@ pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), E
     Ok(())
 }
 
+/// Gives one point of a lattice rule that you moved by a fixed shift. Use it when you want many
+/// different but equally good copies of a lattice rule.
+///
 /// The point `n` of a rank-1 lattice rule with a shift modulo 1.
 ///
 /// The shift is first the 64-bit fixed-point value `D_j = floor(shift[j] * 2^64)`, formed
@@ -179,6 +200,12 @@ pub fn korobov_generator(a: u64, n_points: u64, out: &mut [u64]) -> Result<(), E
 /// shifted_lattice_point(0, 4, &[1], &[0.25], &mut p).unwrap();
 /// assert_eq!(p, [0.25]);
 /// ```
+///
+/// # How it fits
+///
+/// Start from [`lattice_point`] and a vector from [`korobov_generator`]. Measure each shifted copy
+/// with [`wrap_around_discrepancy_squared`](crate::wrap_around_discrepancy_squared). For
+/// background, see [lattice](https://en.wikipedia.org/wiki/Lattice_(group)).
 ///
 /// # See also
 ///

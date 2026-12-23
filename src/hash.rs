@@ -5,6 +5,9 @@
 //! design point states. So a scrambled point is fixed bit for bit by its seed, on every
 //! platform. [`mix64`] is not a cryptographic hash.
 
+/// Turns a whole number into a very different whole number. Use it to make a good key from a simple
+/// key such as 1, 2 or 3.
+///
 /// The 64-bit mixer: the output step of `SplitMix64`.
 ///
 /// ```text
@@ -32,6 +35,11 @@
 /// assert_eq!(mix64(7), mix64(7));
 /// ```
 ///
+/// # How it fits
+///
+/// [`dimension_seed`] and [`owen_scramble_u64`](crate::owen_scramble_u64) use it to make their
+/// choices. For background, see [hash function](https://en.wikipedia.org/wiki/Hash_function).
+///
 /// # See also
 ///
 /// - [`crate::dimension_seed`]: coordinate-specific seeds.
@@ -44,6 +52,9 @@ pub fn mix64(x: u64) -> u64 {
     z ^ (z >> 31)
 }
 
+/// Makes a separate key for each dimension from one main key. Use it so that each number of a point
+/// gets its own scramble.
+///
 /// The seed of coordinate `j` of a scrambled point with the caller seed `seed`:
 /// `mix64(seed ^ mix64(j + 1))` (the addition modulo `2^64`).
 ///
@@ -63,6 +74,12 @@ pub fn mix64(x: u64) -> u64 {
 /// use ricemath_qmc::{dimension_seed, mix64};
 /// assert_eq!(dimension_seed(5, 0), mix64(5 ^ mix64(1)));
 /// ```
+///
+/// # How it fits
+///
+/// Built on [`mix64`]. [`scrambled_halton_point`](crate::scrambled_halton_point) and
+/// [`owen_sobol_point`](crate::owen_sobol_point) call it for you. For background, see [random
+/// seed](https://en.wikipedia.org/wiki/Random_seed).
 ///
 /// # See also
 ///

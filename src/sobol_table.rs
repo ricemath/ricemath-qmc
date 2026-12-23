@@ -19,6 +19,9 @@ pub struct SobolTable<const D: usize> {
     pub(crate) dim: usize,
 }
 impl<const D: usize> SobolTable<D> {
+    /// Makes a table of direction numbers that you keep and reuse. Use it when you make many Sobol
+    /// points and want to save time.
+    ///
     /// Derive the first `dim` coordinates once in caller-owned storage.
     ///
     /// # Usage
@@ -46,6 +49,13 @@ impl<const D: usize> SobolTable<D> {
     /// sobol_point_with(&table, 0, &mut point).unwrap();
     /// assert_eq!(point, [0.0, 0.0]);
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// Make the table once. Then call [`sobol_point_with`](crate::sobol_point_with),
+    /// [`sobol_point_u64_with`](crate::sobol_point_u64_with) or
+    /// [`sobol_points_with`](crate::sobol_points_with) many times. For background, see [Sobol
+    /// sequence](https://en.wikipedia.org/wiki/Sobol_sequence).
     ///
     /// # See also
     ///
