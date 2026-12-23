@@ -7,3 +7,4 @@ Verified all three source workflow copies match the pinned input byte for byte, 
 The first provenance assertion encountered truncated output from the git display shim. Direct read-only Git-object verification confirms exact keeper content and preservation of every merged-base record. No provenance content needs further edits.
 The gate Rust build completed and tests are running. Replaced two hard-coded Python package directory pairs in wheels.yml with LIB_PYTHON_PACKAGE, as the task requires. Numeric tests and the fixed publish job remain intact.
 Focused Rust tests passed (six documentation tests and one density test). Running the binaries with an empty executable search path also passed and printed SKIP reasons. Full gate passed core Rust tests and has reached C binding replay tests.
+Workspace tests and doctests passed. The gate is now testing SIMD and the remaining language bindings. No focused test failure remains.
