@@ -37,3 +37,5 @@ Waiting for the remaining binding and platform checks in the full gate; the comp
 Waiting for the remaining binding and platform checks in the full gate; the completed task changes remain unchanged.
 Waiting for the remaining binding and platform checks in the full gate; the completed task changes remain unchanged.
 Waiting for the remaining binding and platform checks in the full gate; the completed task changes remain unchanged.
+Waiting for the remaining binding and platform checks in the full gate; the completed task changes remain unchanged.
+Excel tests passed (84), and XLL cross build and lint passed. Wine initialization reports that its runtime socket path is too long in this checkout; checking the gate environment while the harness remains in progress.
