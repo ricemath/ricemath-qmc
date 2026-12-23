@@ -1,3 +1,4 @@
 Plan: fix gate.sh csharp section: package lacks runtimes/linux-x64/native lib. Inspect gate.sh and csharp project.
 Fixed doubled runtimes path in csproj PackagePath (explicit filename). Running gate.
 - 2026-12-23T21:01:15Z launcher: no commit for 61 s; 122 s elapsed. Files changed so far: csharp/src/RiceMath.Qmc.csproj, docs/worker-notes/demand-8dc8b6b8525d4ea9b4f4f8cc2a243f50.md.
+- 2026-12-23T21:02:18Z launcher: no commit for 60 s; 185 s elapsed. Files changed so far: csharp/src/RiceMath.Qmc.csproj, docs/worker-notes/demand-8dc8b6b8525d4ea9b4f4f8cc2a243f50.md.
