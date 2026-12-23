@@ -28,6 +28,12 @@ public final class Qmc {
     @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         if (ValueLayout.ADDRESS.byteSize() != 8) throw new UnsupportedOperationException("A 64-bit C ABI is required");
+        String os = System.getProperty("os.name", "unknown").toLowerCase(java.util.Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.contains("mac") || os.contains("darwin") ? "macos"
+                : os.equals("linux") ? "linux" : os;
+        String arch = System.getProperty("os.arch", "unknown").toLowerCase(java.util.Locale.ROOT);
+        arch = switch (arch) { case "amd64", "x86_64" -> "x86_64"; case "arm64", "aarch64" -> "aarch64"; default -> arch; };
+        String platform = os + "-" + arch;
         String file = System.mapLibraryName("ricemath_qmc_capi");
         String property = System.getProperty("ricemath.qmc.lib");
         String environment = System.getenv("RICEMATH_QMC_LIB");
@@ -37,12 +43,20 @@ public final class Qmc {
             try { return SymbolLookup.libraryLookup(Path.of(candidate), Arena.global()); }
             catch (IllegalArgumentException | UnsatisfiedLinkError ex) { failures.add(ex); }
         }
-        try (InputStream packed = Qmc.class.getResourceAsStream("/com/ricemath/qmc/native/" + file)) {
+        try (InputStream packed = Qmc.class.getResourceAsStream("/native/" + platform + "/" + file)) {
             if (packed != null) {
-                Path extracted = Files.createTempFile("ricemath-qmc-", "-" + file);
-                extracted.toFile().deleteOnExit();
-                Files.copy(packed, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                return SymbolLookup.libraryLookup(extracted, Arena.global());
+                Path directory = Files.createTempDirectory("ricemath-qmc-");
+                Path extracted = directory.resolve(file);
+                Arena lifetime = Arena.ofShared();
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                    lifetime.close(); // Unload first so Windows can remove the DLL.
+                    try { Files.deleteIfExists(extracted); Files.deleteIfExists(directory); }
+                    catch (IOException ex) {
+                        System.err.println("Cannot remove temporary ricemath-qmc library: " + ex.getMessage());
+                    }
+                }, "ricemath-qmc-cleanup"));
+                Files.copy(packed, extracted);
+                return SymbolLookup.libraryLookup(extracted, lifetime);
             }
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError ex) { failures.add(ex); }
         String search = System.getProperty("java.library.path", "");
@@ -52,7 +66,7 @@ public final class Qmc {
         }
         try { return SymbolLookup.libraryLookup(file, Arena.global()); }
         catch (IllegalArgumentException | UnsatisfiedLinkError ex) { failures.add(ex); }
-        var error = new UnsatisfiedLinkError("Cannot load " + file
+        var error = new UnsatisfiedLinkError("Cannot load platform " + platform + " (native/" + platform + "/" + file + ")"
                 + "; set -Dricemath.qmc.lib=/path/" + file + " or RICEMATH_QMC_LIB");
         failures.forEach(error::addSuppressed);
         throw error;
