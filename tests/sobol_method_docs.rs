@@ -21,8 +21,8 @@ const METHOD_PAGES: [&str; 10] = [
 const GRAY_SENTENCE: &str = "It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.";
 
 fn read_repo(rel: &str) -> String {
-    let path = format!("{}/{}", env!("CARGO_MANIFEST_DIR"), rel);
-    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{} readable: {}", rel, e))
+    let path = format!("{}/{rel}", env!("CARGO_MANIFEST_DIR"));
+    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{rel} readable: {e}"))
 }
 
 /// Lower-cases a heading and drops backticks, underscores and spaces, so `SobolPointU64`,
@@ -55,7 +55,7 @@ fn section_of(page: &str, name: &str) -> String {
             }
         }
     }
-    assert!(inside, "section {} present", name);
+    assert!(inside, "section {name} present");
     out
 }
 
@@ -77,10 +77,10 @@ fn sobol_point_u64_method_line_uses_natural_order() {
         .lines()
         .find(|l| l.starts_with("**Method:**"))
         .expect("Method line present");
-    assert!(method.contains("natural order"), "Method line: {}", method);
+    assert!(method.contains("natural order"), "Method line: {method}");
     assert!(
         !method.contains("Gray"),
-        "Method line still says Gray: {}",
+        "Method line still says Gray: {method}",
         method
     );
 }
@@ -98,10 +98,10 @@ fn sobol_point_u64_language_pages_match_functions_method() {
         let page = read_repo(rel);
         let section = section_of(&page, "sobol_point_u64");
         let got = method_sentence(&section);
-        assert_eq!(got, expected, "{}: Method line differs", rel);
+        assert_eq!(got, expected, "{rel}: Method line differs");
         assert!(
             !section.contains(GRAY_SENTENCE),
-            "{}: Gray-code Method sentence still present",
+            "{rel}: Gray-code Method sentence still present",
             rel
         );
     }
