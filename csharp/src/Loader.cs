@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.Qmc;
@@ -8,7 +7,6 @@ internal static class Loader
 {
     private static int installed;
 
-    [ModuleInitializer]
     internal static void Install()
     {
         if (Interlocked.Exchange(ref installed, 1) == 0)

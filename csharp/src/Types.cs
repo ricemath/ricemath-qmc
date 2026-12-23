@@ -17,6 +17,8 @@ public static unsafe partial class Qmc
     /// <summary>The largest dimension of a Sobol table.</summary>
     public const int SobolTableCapacity = 64;
 
+    static Qmc() => Loader.Install();
+
     private static void Check(int status, Detail* detail)
     {
         if (status != 0) throw QmcException.From(status, detail);
