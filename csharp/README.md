@@ -1,0 +1,1 @@
+- `rm_qmc_error_kind`: not needed; the exception holds the kind as `QmcErrorKind`.

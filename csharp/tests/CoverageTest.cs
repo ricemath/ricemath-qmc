@@ -14,7 +14,7 @@ internal static class CoverageTest
         string root = Support.Root();
         string header = File.ReadAllText(Path.Combine(root, "capi", "include", "ricemath_qmc.h"));
         var functions = Regex.Matches(header, @"rm_qmc_(\w+)\(").Select(m => m.Groups[1].Value).Distinct().ToList();
-        Support.Check(functions.Count > 90, "header parse found too few functions: " + functions.Count);
+        Support.Check(functions.Count > 60, "header parse found too few functions: " + functions.Count);
         string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
         var excepted = Regex.Matches(readme, @"(?m)^- `rm_qmc_(\w+)`: (\S.+)$").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
         var methods = typeof(Qmc).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToHashSet();

@@ -10,6 +10,5 @@
     <RootNamespace>RiceMath.Qmc</RootNamespace>
     <RestoreSources></RestoreSources>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
-    <BaseIntermediateOutputPath>obj/</BaseIntermediateOutputPath>
   </PropertyGroup>
 </Project>
