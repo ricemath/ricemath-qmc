@@ -65,8 +65,8 @@ jobs:
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/wasm/fixture_results.tsv
           cargo test --locked --workspace
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
-          mkdir -p python/pyrmathqmc/_lib
-          cp "$(find target/release -maxdepth 1 -name '*.so' | head -n 1)" python/pyrmathqmc/_lib/
+          mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
+          cp "$(find target/release -maxdepth 1 -name '*.so' | head -n 1)" "python/$LIB_PYTHON_PACKAGE/_lib/"
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -112,8 +112,8 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
-          mkdir -p python/pyrmathqmc/_lib
-          cp "$(find target/release -maxdepth 1 \( -name '*.dylib' -o -name '*.dll' \) | head -n 1)" python/pyrmathqmc/_lib/
+          mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
+          cp "$(find target/release -maxdepth 1 \( -name '*.dylib' -o -name '*.dll' \) | head -n 1)" "python/$LIB_PYTHON_PACKAGE/_lib/"
           python -m pip install "maturin>=1.7,<2" pytest
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
