@@ -1,4 +1,4 @@
-//! Given the user page for sobol_point_u64, when its Method line is read, then it names
+//! Given the user page for `sobol_point_u64`, when its Method line is read, then it names
 //! the natural index order that the code uses (src/sobol.rs `sobol_point_u64` calls
 //! `coordinate(n, ..)` with no Gray-code step), and not a Gray code.
 //! The same Method sentence must appear on each language page.
