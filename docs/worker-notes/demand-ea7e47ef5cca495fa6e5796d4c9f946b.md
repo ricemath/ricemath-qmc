@@ -9,3 +9,6 @@ The gate Rust build completed and tests are running. Replaced two hard-coded Pyt
 Focused Rust tests passed (six documentation tests and one density test). Running the binaries with an empty executable search path also passed and printed SKIP reasons. Full gate passed core Rust tests and has reached C binding replay tests.
 Workspace tests and doctests passed. The gate is now testing SIMD and the remaining language bindings. No focused test failure remains.
 Gate verification continues; no new failure has been reported. Waiting for the CPU-limited SIMD and binding checks to finish.
+Continuing the full gate run; retaining the completed provenance, documentation, and test portability fixes while the remaining configurations run.
+The first gate failed at SIMD clippy: the updated crate documentation test no longer needs a Result return. Removed that return wrapper without changing assertions. Restarting the full gate with compiled artifacts cached.
+The full gate rerun continues after the clippy fix. All task edits are complete; remaining work is validation and final evidence.

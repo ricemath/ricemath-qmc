@@ -128,7 +128,7 @@ fn given_fenced_or_detached_headings_when_linted_then_reject() -> Result<(), Box
 }
 
 #[test]
-fn given_crate_when_linted_then_all_public_functions_pass() -> Result<(), Box<dyn Error>> {
+fn given_crate_when_linted_then_all_public_functions_pass() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let Some(output) = run_python(
         Command::new("python3")
@@ -136,12 +136,11 @@ fn given_crate_when_linted_then_all_public_functions_pass() -> Result<(), Box<dy
             .arg(root.join("tools/lint/check_fn_docs.py"))
             .current_dir(root),
     ) else {
-        return Ok(());
+        return;
     };
     assert!(
         output.status.success(),
         "{}",
         String::from_utf8_lossy(&output.stdout)
     );
-    Ok(())
 }
