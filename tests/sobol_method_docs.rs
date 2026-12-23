@@ -49,10 +49,8 @@ fn section_of(page: &str, name: &str) -> String {
             out.push('\n');
             continue;
         }
-        if line.starts_with('#') {
-            if squash(line.trim_start_matches('#')) == squash(name) {
-                inside = true;
-            }
+        if line.starts_with('#') && squash(line.trim_start_matches('#')) == squash(name) {
+            inside = true;
         }
     }
     assert!(inside, "section {name} present");
@@ -65,8 +63,10 @@ fn method_sentence(section: &str) -> String {
         .lines()
         .find(|l| l.contains("**Method:**"))
         .expect("Method line present");
-    let start = method.find("It combines").expect("Method sentence present");
-    method[start..].trim().to_string()
+    method
+        .split_once("**Method:**")
+        .map(|(_, sentence)| sentence.trim().to_string())
+        .expect("Method sentence present")
 }
 
 #[test]
