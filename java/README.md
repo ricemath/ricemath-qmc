@@ -344,7 +344,7 @@ void sobolPointU64(long n, long[] out)
 
 **It fails when:** The length of `out` is 0 or above 1000. The list stays as it was.
 
-**Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
+**Method:** It combines the direction numbers of the set bits of the index, in natural order, with the exclusive-or operation.
 
 ### sobolPoint
 

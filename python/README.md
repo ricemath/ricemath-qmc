@@ -311,7 +311,7 @@ The result class `CbcGenerator` is described in [`cbc_generator`](#cbc_generator
   ```text
   [11529215046068469760, 2305843009213693952, 6917529027641081856]
   ```
-- **Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
+- **Method:** It combines the direction numbers of the set bits of the index, in natural order, with the exclusive-or operation.
 ### `interlaced_sobol_point`
 - **In plain words:** Gives one Sobol point with interlaced digits. Use it for smooth functions. The interlacing factor `alpha` sets the order.
 

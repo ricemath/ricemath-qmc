@@ -482,7 +482,7 @@ The batch functions are in the Rust library only.
 
 **It fails when:** The length of `out` is 0 or above 1000. The list stays as it was.
 
-**Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
+**Method:** It combines the direction numbers of the set bits of the index, in natural order, with the exclusive-or operation.
 
 ### `sobol_point_u64_with`
 
