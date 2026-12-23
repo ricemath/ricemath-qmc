@@ -26,3 +26,4 @@ Gate rerun is in progress after the env-path assertion update; no further code c
 Gate rerun is in progress after the env-path assertion update; no further code change is planned unless validation finds a defect.
 Gate rerun is in progress after the env-path assertion update; no further code change is planned unless validation finds a defect.
 Go cross builds and standalone module tests passed. Ada proof checks and all 27 AUnit tests passed. Java export coverage, behavior, loader and README checks passed; the gate continues through the remaining bindings.
+Waiting for the remaining binding and platform checks in the full gate; the completed task changes remain unchanged.
