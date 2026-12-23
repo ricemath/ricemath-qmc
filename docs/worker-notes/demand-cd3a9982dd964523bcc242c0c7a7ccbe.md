@@ -13,3 +13,5 @@ The exact Java gate section completed successfully: both classpath and bundled-j
 Full gate remains active; all focused Java and workflow checks have passed. Waiting for the existing remaining platform and language checks to finish.
 Full gate remains active; all focused Java and workflow checks have passed. Waiting for the existing remaining platform and language checks to finish.
 Full gate remains active; all focused Java and workflow checks have passed. Waiting for the existing remaining platform and language checks to finish.
+Full gate remains active; all focused Java and workflow checks have passed. Waiting for the existing remaining platform and language checks to finish.
+The full gate has now passed the Java jar replay as well as Go, Ada proofs/tests, and C stages; it is running the remaining language bindings. No failure so far. Cross-platform CI and actual publication are intentionally not executed in this offline run.
