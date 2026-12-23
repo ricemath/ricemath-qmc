@@ -12,24 +12,39 @@ Sobol uses this library's own direction numbers; their quality in high dimension
 ## Install
 
 Use Java 22 or later and a 64-bit runtime. No Java dependency or JNI is needed.
-Get the [Java sources](https://github.com/ricemath/ricemath-qmc/tree/main/java)
-and the matching `ricemath_qmc_capi` shared library from the C package.
-The native file is `libricemath_qmc_capi.so` on Linux,
-`libricemath_qmc_capi.dylib` on macOS, or `ricemath_qmc_capi.dll` on Windows.
-Compile the package, then compile your program with its classes on the class path:
+Add the dependency from Maven Central. The jar includes the native library:
 
-```sh
-mkdir -p classes
-javac --release 22 -d classes java/src/main/java/com/ricemath/qmc/*.java
-javac --release 22 -cp classes -d classes Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.qmc.lib=/absolute/path/libricemath_qmc_capi.so -cp classes Example
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-qmc</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-The loader tries `ricemath.qmc.lib`, then `RICEMATH_QMC_LIB`, then a native file
-at `/com/ricemath/qmc/native/` in the jar, then `java.library.path` and the system loader.
+For Gradle:
+
+```groovy
+repositories { mavenCentral() }
+dependencies { implementation 'com.ricemath:ricemath-qmc:0.1.2' }
+```
+
+Bundled platforms are Linux (glibc) x86_64 and aarch64, macOS x86_64 and aarch64,
+and Windows x86_64. Windows aarch64 is not bundled.
+Run Java with `--enable-native-access=ALL-UNNAMED`.
+
+The loader tries `ricemath.qmc.lib`, then `RICEMATH_QMC_LIB`, then
+`native/<os>-<arch>/<file>` in the jar, then `java.library.path` and the system loader.
+Here `os` is `linux`, `macos`, or `windows`; `arch` is `x86_64` or `aarch64`.
 An unavailable choice falls through to the next one. If all choices fail, the error
-names the property and the expected file. A packed native file is extracted to a temporary
-file and scheduled for deletion when Java exits.
+names the platform and `ricemath.qmc.lib`, which can point to a separately built library.
+A bundled native file is extracted into a private temporary directory for this JVM.
+At normal shutdown the loader unloads the library, removes the file, and removes the directory.
+
+For a source build, compile with `javac --release 22` and set
+`-Dricemath.qmc.lib=/absolute/path/to/library`. The native file is
+`libricemath_qmc_capi.so` on Linux, `libricemath_qmc_capi.dylib` on macOS,
+or `ricemath_qmc_capi.dll` on Windows.
 
 ## Example
 
