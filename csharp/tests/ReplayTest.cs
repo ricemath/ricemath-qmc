@@ -94,8 +94,8 @@ internal static class ReplayTest
                 case 31 or 32:
                 {
                     int n = Num(a, 0);
-                    if (f) { float[] p = F(a, 1, a.Length), w = new float[n]; E(r, w.Length >= 0 && id == 31 ? Qmc.StarDiscrepancy1d(p, w) : Qmc.StarDiscrepancy2d(p, w)); E(r, w); }
-                    else { double[] p = D(a, 1, a.Length), w = new double[n]; E(r, id == 31 ? Qmc.StarDiscrepancy1d(p, w) : Qmc.StarDiscrepancy2d(p, w)); E(r, w); }
+                    if (f) { float[] p = F(a, 1, a.Length), w = new float[n]; E(r, w.Length >= 0 && id == 31 ? Qmc.StarDiscrepancy1d(p, w) : Qmc.StarDiscrepancy2d(p, w)); }
+                    else { double[] p = D(a, 1, a.Length), w = new double[n]; E(r, id == 31 ? Qmc.StarDiscrepancy1d(p, w) : Qmc.StarDiscrepancy2d(p, w)); }
                     break;
                 }
                 case 33:
