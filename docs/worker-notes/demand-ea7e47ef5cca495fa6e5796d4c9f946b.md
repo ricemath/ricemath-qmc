@@ -2,3 +2,4 @@ I will check the retained platform workflow implementation and provenance histor
 I will preserve inherited source records and fix only remaining task defects.
 I will run focused workflow checks and the declared gate to verify acceptance.
 Found that the previous attempt reverted provenance to the seed; restored the last complete inherited record, including keeper input. Next: run the gate and check retained workflow details.
+Restored PROVENANCE.md exactly from keeper input fac4e3d4, preserving every inherited entry. Workflow prerequisite tests passed (106). Updated the CI values table and missing-python SKIP paths; focused tests wait for the gate build lock.
