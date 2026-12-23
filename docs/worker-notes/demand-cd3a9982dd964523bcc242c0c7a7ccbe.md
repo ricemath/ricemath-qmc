@@ -10,3 +10,4 @@ Focused Maven workflow/POM tests pass (4 scenarios, including negative cases). R
 Workflow action pins, shell syntax, and all embedded workflow Python syntax checks pass. The existing Rust/SIMD portions of the full gate are still progressing; no implementation failure has appeared.
 The focused Java gate section passes metadata validation, 83-export coverage, behavior/thread checks, loader cleanup, and README examples. Existing fixture replay is running; the full gate has reached ARM execution without failure.
 The exact Java gate section completed successfully: both classpath and bundled-jar replay passed 115786 rows and 22395 distinct calls with exact bits. Javadoc is warning-free. Awaiting the remaining full-gate stages.
+Full gate remains active; all focused Java and workflow checks have passed. Waiting for the existing remaining platform and language checks to finish.
