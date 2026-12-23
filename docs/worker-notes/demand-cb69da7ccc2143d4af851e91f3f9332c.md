@@ -26,3 +26,5 @@ Next I will run the repository gate and inspect its final status.
 - 2026-12-23T08:52:39Z launcher: no commit for 60 s; 1297 s elapsed. Files changed so far: docs/worker-notes/demand-cb69da7ccc2143d4af851e91f3f9332c.md, tests/sobol_method_docs.rs.
 - 2026-12-23T08:53:39Z launcher: no commit for 60 s; 1358 s elapsed. Files changed so far: docs/worker-notes/demand-cb69da7ccc2143d4af851e91f3f9332c.md, tests/sobol_method_docs.rs.
 - 2026-12-23T08:54:39Z launcher: no commit for 60 s; 1418 s elapsed. Files changed so far: docs/worker-notes/demand-cb69da7ccc2143d4af851e91f3f9332c.md, tests/sobol_method_docs.rs.
+Full tools/gate.sh completed with GATE GREEN; the focused Sobol documentation test passed.
+The ten language pages already matched the natural-order Method text on the declared source head.
