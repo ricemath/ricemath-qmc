@@ -481,14 +481,61 @@ step "Java: Java 22 FFM, warning-clean compile, replay, errors, four threads, lo
 require_tool javac
 require_tool java
 require_tool javadoc
+require_tool jar
+python3 -I - <<'PY_JAVA_POM'
+from pathlib import Path
+import tomllib
+import xml.etree.ElementTree as ET
+
+pom = ET.parse("java/pom.xml").getroot()
+def value(path):
+    return pom.findtext("/".join("{*}" + part for part in path.split("/")), "").strip()
+for field in ("modelVersion", "groupId", "artifactId", "version", "name", "description", "url",
+              "developers/developer/id", "developers/developer/name", "developers/developer/url",
+              "scm/connection", "scm/developerConnection", "scm/url"):
+    assert value(field), "POM is missing " + field
+assert value("groupId") == "com.ricemath"
+assert value("artifactId") == "ricemath-qmc"
+assert value("url") == "https://ricemath.com"
+assert value("version") == tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
+assert {node.findtext("{*}name") for node in pom.findall("{*}licenses/{*}license")} == {"MIT", "Apache-2.0"}
+assert all(node.findtext("{*}url") for node in pom.findall("{*}licenses/{*}license"))
+assert not pom.findall(".//{*}dependency"), "Java must have no dependencies"
+plugins = {node.findtext("{*}artifactId"): node for node in pom.findall("{*}build/{*}plugins/{*}plugin")}
+for name, goal in (("maven-source-plugin", "jar-no-fork"), ("maven-javadoc-plugin", "jar")):
+    assert name in plugins, "Missing " + name
+    assert goal in [node.text for node in plugins[name].findall(".//{*}goal")]
+print("Java POM: Central metadata, source/Javadoc jars, no dependencies, Cargo version passed")
+PY_JAVA_POM
 mkdir -p target/java/classes
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/qmc/*.java java/src/test/java/com/ricemath/qmc/*.java
-JAVA_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so"
+case "$(uname -s)" in
+  Darwin) JAVA_QMC_OS=macos; JAVA_QMC_FILE=libricemath_qmc_capi.dylib ;;
+  MINGW*|MSYS*|CYGWIN*) JAVA_QMC_OS=windows; JAVA_QMC_FILE=ricemath_qmc_capi.dll ;;
+  *) JAVA_QMC_OS=linux; JAVA_QMC_FILE=libricemath_qmc_capi.so ;;
+esac
+case "$(uname -m)" in
+  aarch64|arm64) JAVA_QMC_ARCH=aarch64 ;;
+  *) JAVA_QMC_ARCH=x86_64 ;;
+esac
+JAVA_QMC_LIB="$PWD/target/release/$JAVA_QMC_FILE"
 for test in BindingTest BehaviorTest LoaderTest ReadmeTest; do
   java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -Dricemath.qmc.lib="$JAVA_QMC_LIB" -cp target/java/classes "com.ricemath.qmc.$test" "$JAVA_QMC_LIB"
 done
 java -XX:-UsePerfData -Xmx512m --enable-native-access=ALL-UNNAMED -Dricemath.qmc.lib="$JAVA_QMC_LIB" -cp target/java/classes com.ricemath.qmc.ReplayTest target/wasm/fixture_results.tsv
 javadoc -J-XX:-UsePerfData --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc java/src/main/java/com/ricemath/qmc/*.java
+
+step "Java: jar with platform native resource, replay without library overrides"
+JAVA_QMC_PLATFORM="$JAVA_QMC_OS-$JAVA_QMC_ARCH"
+mkdir -p "target/java/resources/native/$JAVA_QMC_PLATFORM" target/java/main target/java/test
+cp "$JAVA_QMC_LIB" "target/java/resources/native/$JAVA_QMC_PLATFORM/"
+javac --release 22 -Xlint:all -Werror -d target/java/main java/src/main/java/com/ricemath/qmc/*.java
+jar --create --file target/java/ricemath-qmc.jar -C target/java/main . -C target/java/resources .
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-qmc.jar -d target/java/test java/src/test/java/com/ricemath/qmc/ReplayTest.java
+(
+  unset RICEMATH_QMC_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+  java -XX:-UsePerfData -Xmx512m --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp target/java/ricemath-qmc.jar:target/java/test com.ricemath.qmc.ReplayTest target/wasm/fixture_results.tsv
+)
 
 step "R: package builds; tests replay the fixture rows with the same bits (r/)"
 require_tool R

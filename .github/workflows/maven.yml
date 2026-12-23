@@ -1,0 +1,298 @@
+name: Maven Central
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+concurrency:
+  group: maven-${{ github.ref }}
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: so
+            static: a
+          - platform: linux-aarch64
+            target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            shared: so
+            static: a
+          - platform: macos-x86_64
+            target: x86_64-apple-darwin
+            os: macos-15-intel
+            shared: dylib
+            static: a
+          - platform: macos-aarch64
+            target: aarch64-apple-darwin
+            os: macos-15
+            shared: dylib
+            static: a
+          - platform: windows-x86_64
+            target: x86_64-pc-windows-msvc
+            os: windows-2025
+            shared: dll
+            static: lib
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Build native library on its platform
+        run: |
+          cargo fetch --locked --target '${{ matrix.target }}'
+          cargo build --offline --locked --release -j 2 --target '${{ matrix.target }}' -p ricemath-qmc-capi
+          file=libricemath_qmc_capi.${{ matrix.shared }}
+          if [[ "$RUNNER_OS" == Windows ]]; then file=ricemath_qmc_capi.dll; fi
+          mkdir -p 'bundle/native/${{ matrix.platform }}'
+          cp "target/${{ matrix.target }}/release/$file" 'bundle/native/${{ matrix.platform }}/'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-native-${{ matrix.platform }}
+          path: bundle/
+          if-no-files-found: error
+  package:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+      - name: Install Java 25 from its verified distribution archive
+        run: |
+          python - <<'PY_JAVA'
+          import hashlib, json, os, pathlib, platform, tarfile, urllib.request, zipfile
+          system = {'Linux': 'linux', 'Darwin': 'mac', 'Windows': 'windows'}[platform.system()]
+          arch = 'aarch64' if platform.machine().lower() in ('arm64', 'aarch64') else 'x64'
+          url = f'https://api.adoptium.net/v3/assets/latest/25/hotspot?architecture={arch}&image_type=jdk&os={system}'
+          with urllib.request.urlopen(url) as response:
+              package = json.load(response)[0]['binary']['package']
+          archive = pathlib.Path(os.environ['RUNNER_TEMP']) / package['name']
+          urllib.request.urlretrieve(package['link'], archive)
+          if hashlib.sha256(archive.read_bytes()).hexdigest() != package['checksum']:
+              raise SystemExit('Java archive checksum mismatch')
+          dest = pathlib.Path(os.environ['RUNNER_TEMP']) / 'qmc-jdk'
+          dest.mkdir()
+          if system == 'windows':
+              with zipfile.ZipFile(archive) as packed: packed.extractall(dest)
+          else:
+              with tarfile.open(archive) as packed: packed.extractall(dest, filter='data')
+          home = next(dest.iterdir())
+          if system == 'mac': home /= 'Contents/Home'
+          with open(os.environ['GITHUB_ENV'], 'a') as output: output.write(f'JAVA_HOME={home}\n')
+          with open(os.environ['GITHUB_PATH'], 'a') as output: output.write(f'{home / "bin"}\n')
+          PY_JAVA
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: java/src/main/resources
+      - name: Check metadata, tag and bundled platforms
+        run: |
+          python - <<'PY_META'
+          import os, pathlib, tomllib, xml.etree.ElementTree as ET
+          version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+          pom = ET.parse('java/pom.xml').getroot()
+          assert pom.findtext('{*}version') == version, 'POM/Cargo version mismatch'
+          if os.environ['GITHUB_REF_TYPE'] == 'tag':
+              assert os.environ['GITHUB_REF_NAME'] == 'v' + version, 'Tag/POM version mismatch'
+          root = pathlib.Path('java/src/main/resources/native')
+          assert len(list(root.glob('*/*'))) == 5, 'Expected all five native libraries'
+          PY_META
+      - name: Package main, source and Javadoc jars and independent replay input
+        run: |
+          mvn -B -ntp -f java/pom.xml package
+          cargo fetch --locked
+          mkdir -p distribution
+          cargo run --offline --locked -j 2 --release --quiet -p ricemath-qmc-wasm --example fixture_results > distribution/fixture_results.tsv
+          cp java/target/*.jar java/pom.xml distribution/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-distribution
+          path: distribution/
+          if-no-files-found: error
+  replay:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: so
+            static: a
+          - platform: linux-aarch64
+            target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            shared: so
+            static: a
+          - platform: macos-x86_64
+            target: x86_64-apple-darwin
+            os: macos-15-intel
+            shared: dylib
+            static: a
+          - platform: macos-aarch64
+            target: aarch64-apple-darwin
+            os: macos-15
+            shared: dylib
+            static: a
+          - platform: windows-x86_64
+            target: x86_64-pc-windows-msvc
+            os: windows-2025
+            shared: dll
+            static: lib
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Java 25 from its verified distribution archive
+        run: |
+          python - <<'PY_JAVA'
+          import hashlib, json, os, pathlib, platform, tarfile, urllib.request, zipfile
+          system = {'Linux': 'linux', 'Darwin': 'mac', 'Windows': 'windows'}[platform.system()]
+          arch = 'aarch64' if platform.machine().lower() in ('arm64', 'aarch64') else 'x64'
+          url = f'https://api.adoptium.net/v3/assets/latest/25/hotspot?architecture={arch}&image_type=jdk&os={system}'
+          with urllib.request.urlopen(url) as response:
+              package = json.load(response)[0]['binary']['package']
+          archive = pathlib.Path(os.environ['RUNNER_TEMP']) / package['name']
+          urllib.request.urlretrieve(package['link'], archive)
+          if hashlib.sha256(archive.read_bytes()).hexdigest() != package['checksum']:
+              raise SystemExit('Java archive checksum mismatch')
+          dest = pathlib.Path(os.environ['RUNNER_TEMP']) / 'qmc-jdk'
+          dest.mkdir()
+          if system == 'windows':
+              with zipfile.ZipFile(archive) as packed: packed.extractall(dest)
+          else:
+              with tarfile.open(archive) as packed: packed.extractall(dest, filter='data')
+          home = next(dest.iterdir())
+          if system == 'mac': home /= 'Contents/Home'
+          with open(os.environ['GITHUB_ENV'], 'a') as output: output.write(f'JAVA_HOME={home}\n')
+          with open(os.environ['GITHUB_PATH'], 'a') as output: output.write(f'{home / "bin"}\n')
+          PY_JAVA
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-distribution
+          path: distribution
+      - name: Replay the assembled jar without a native library override
+        run: |
+          unset RICEMATH_QMC_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          jar="distribution/ricemath-qmc-$version.jar"
+          mkdir -p target/java/tests
+          javac --release 22 -Xlint:all -Werror -cp "$jar" -d target/java/tests java/src/test/java/com/ricemath/qmc/ReplayTest.java
+          separator=:
+          if [[ "$RUNNER_OS" == Windows ]]; then separator=';'; fi
+          java -XX:-UsePerfData -Xmx512m --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$jar${separator}target/java/tests" com.ricemath.qmc.ReplayTest distribution/fixture_results.tsv
+  publish:
+    needs: [package, replay]
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    environment: maven-central
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check publishing secrets and existing version
+        id: central
+        env:
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          python - <<'PY_CENTRAL'
+          import os, pathlib, urllib.error, urllib.request, xml.etree.ElementTree as ET
+          for name in ('CENTRAL_USERNAME', 'CENTRAL_PASSWORD', 'SIGNING_KEY', 'SIGNING_PASSPHRASE'):
+              if not os.environ.get(name): raise SystemExit('Maven Central publishing secret is not set: ' + name)
+          version = ET.parse('java/pom.xml').getroot().findtext('{*}version')
+          if os.environ['GITHUB_REF_NAME'] != 'v' + version: raise SystemExit('Tag/POM version mismatch')
+          url = f'https://repo.maven.apache.org/maven2/com/ricemath/ricemath-qmc/{version}/ricemath-qmc-{version}.pom'
+          try:
+              with urllib.request.urlopen(url): pass
+          except urllib.error.HTTPError as error:
+              if error.code != 404: raise
+              exists = False
+          else:
+              exists = True
+              print('Version already on Maven Central; no upload needed')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output: output.write(f'exists={str(exists).lower()}\n')
+          PY_CENTRAL
+      - name: Install Java 25 from its verified distribution archive
+        if: steps.central.outputs.exists == 'false'
+        run: |
+          python - <<'PY_JAVA'
+          import hashlib, json, os, pathlib, platform, tarfile, urllib.request, zipfile
+          system = {'Linux': 'linux', 'Darwin': 'mac', 'Windows': 'windows'}[platform.system()]
+          arch = 'aarch64' if platform.machine().lower() in ('arm64', 'aarch64') else 'x64'
+          url = f'https://api.adoptium.net/v3/assets/latest/25/hotspot?architecture={arch}&image_type=jdk&os={system}'
+          with urllib.request.urlopen(url) as response:
+              package = json.load(response)[0]['binary']['package']
+          archive = pathlib.Path(os.environ['RUNNER_TEMP']) / package['name']
+          urllib.request.urlretrieve(package['link'], archive)
+          if hashlib.sha256(archive.read_bytes()).hexdigest() != package['checksum']:
+              raise SystemExit('Java archive checksum mismatch')
+          dest = pathlib.Path(os.environ['RUNNER_TEMP']) / 'qmc-jdk'
+          dest.mkdir()
+          if system == 'windows':
+              with zipfile.ZipFile(archive) as packed: packed.extractall(dest)
+          else:
+              with tarfile.open(archive) as packed: packed.extractall(dest, filter='data')
+          home = next(dest.iterdir())
+          if system == 'mac': home /= 'Contents/Home'
+          with open(os.environ['GITHUB_ENV'], 'a') as output: output.write(f'JAVA_HOME={home}\n')
+          with open(os.environ['GITHUB_PATH'], 'a') as output: output.write(f'{home / "bin"}\n')
+          PY_JAVA
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.central.outputs.exists == 'false'
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: java/src/main/resources
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.central.outputs.exists == 'false'
+        with:
+          name: java-distribution
+          path: distribution
+      - name: Sign and publish the tested version
+        if: steps.central.outputs.exists == 'false'
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          settings="$RUNNER_TEMP/qmc-maven-settings.xml"
+          cat > "$settings" <<'XML'
+          <settings><servers><server><id>central</id><username>${env.MAVEN_CENTRAL_USERNAME}</username><password>${env.MAVEN_CENTRAL_PASSWORD}</password></server></servers></settings>
+          XML
+          chmod 600 "$settings"
+          mvn -B -ntp -s "$settings" -f java/pom.xml -Prelease verify
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          cmp "java/target/ricemath-qmc-$version.jar" "distribution/ricemath-qmc-$version.jar"
+          mvn -B -ntp -s "$settings" -f java/pom.xml -Prelease deploy
