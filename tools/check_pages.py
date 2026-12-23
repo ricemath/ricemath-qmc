@@ -15,9 +15,9 @@ LANGUAGES = "**Languages:** " + " | ".join(
      f"[Java]({BASE}java/README.md)", f"[Ada]({BASE}docs/ada.md)",
      f"[Kotlin (under construction)]({UC}kotlin)", f"[Fortran]({BASE}fortran/README.md)",
      f"[COBOL]({BASE}cobol/README.md)",
+     f"[MATLAB and Octave (under construction)]({UC}matlab)", f"[C# and .NET]({BASE}csharp/README.md)",
      *[f"[{n} (under construction)]({UC}{k})" for n, k in (
-         ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"), ("Excel", "excel"),
-         ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"))]])
+         ("Excel", "excel"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"))]])
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -29,12 +29,12 @@ FOOTER = (
 MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
           "route X", "not yet published", "names no overlap"]
-PAGES = ["java/README.md", "README.md", "python/README.md", "wasm/js/README.md",
+PAGES = ["java/README.md", "csharp/README.md", "README.md", "python/README.md", "wasm/js/README.md",
          "go/README.md", "fortran/README.md",
          "r/README.md", "cobol/README.md", "docs/*.md",
          "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
-ANCHORS = [ "kotlin", "matlab", "csharp", "excel", "php", "swift", "vb"]
+ANCHORS = [ "kotlin", "matlab", "excel", "php", "swift", "vb"]
 
 
 def key(name: str) -> str:

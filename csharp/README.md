@@ -499,7 +499,9 @@ Not in this language: batch_kernel, centered_discrepancy_squared_batch, l2_star_
 **Errors:** `count` times the dimension is too large, or the length of `out` is wrong, or the last index passes 18446744073709551615. The list stays as it was.
 
 
-### SobolTableInit
+### SobolTable::new
+
+In C#, the method is `SobolTableInit`.
 
 **In plain words:** Makes a table of direction numbers that you keep and reuse. Use it when you make many Sobol points and want to save time.
 
