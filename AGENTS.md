@@ -86,6 +86,8 @@
 
 The Java binding rows edit `java/`, `tools/gate.sh`, the user-page checker and the user pages named by the task. They use Java 22 FFM with no third-party Java dependency, compile with all warnings as errors, and run plain Java main programs and warning-free Javadoc in the gate.
 
+The C# binding rows edit `csharp/`, `tools/gate.sh`, the user-page checker and the user pages named by the task. They use `net10.0` with source-generated P/Invoke and no third-party package, build with warnings as errors and no package source, and run a console test program in the gate. Build output goes under `target/`.
+
 ## 6. Where things are
 
 | Path | Content |
