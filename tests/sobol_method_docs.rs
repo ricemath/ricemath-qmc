@@ -18,8 +18,7 @@ const METHOD_PAGES: [&str; 10] = [
     "wasm/js/README.md",
 ];
 
-const GRAY_SENTENCE: &str =
-    "It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.";
+const GRAY_SENTENCE: &str = "It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.";
 
 fn read_repo(rel: &str) -> String {
     let path = format!("{}/{}", env!("CARGO_MANIFEST_DIR"), rel);
@@ -90,7 +89,11 @@ fn sobol_point_u64_method_line_uses_natural_order() {
 fn sobol_point_u64_language_pages_match_functions_method() {
     let functions = read_repo("docs/pages/functions.md");
     let expected = method_sentence(&section_of(&functions, "sobol_point_u64"));
-    assert!(expected.contains("in natural order"), "expected: {}", expected);
+    assert!(
+        expected.contains("in natural order"),
+        "expected: {}",
+        expected
+    );
     for rel in METHOD_PAGES {
         let page = read_repo(rel);
         let section = section_of(&page, "sobol_point_u64");
