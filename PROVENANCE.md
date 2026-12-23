@@ -50,3 +50,4 @@ Each citation has a source, a locator and a read value. The literature locators 
 | mpmath 1.3.0; numpy 2.3.5 | exact values at 50 digits; second implementation in the generator | documentation | documentation |
 
 Joe and Kuo direction numbers are not used and not read. Their licence check is pending.
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |

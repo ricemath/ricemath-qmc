@@ -1,101 +1,143 @@
+# Builds the pyrmathqmc wheels and publishes them on a py-v* tag (PyPI trusted publishing).
+# The publish job needs no token and no secret: PyPI trusts this workflow, environment pypi.
+# Library-specific names: only the env block below (the publish job keeps its fixed text).
 name: wheels
 
-# This workflow builds the pyrmathqmc platform wheels and publishes them on a `py-v*` tag.
-# Each wheel holds the compiled pyo3 module pyrmathqmc._native_pyo3 (abi3, Python 3.11 or later) and the
-# ctypes layer with its C library. The publish job uses PyPI trusted publishing: no token, no secret.
 on:
   push:
-    tags:
-      - "py-v*"
+    tags: ["py-v*"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  LIB_CAPI_PACKAGE: ricemath-qmc-capi
+  LIB_WASM_PACKAGE: ricemath-qmc-wasm
+  LIB_PYTHON_PACKAGE: pyrmathqmc
+  LIB_REPLAY_EXAMPLE: fixture_results
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: "2"
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: "false"
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
 jobs:
   wheels:
-    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-24.04
-            arch: x86_64
-            target: x86_64-unknown-linux-gnu
-            library: libricemath_qmc_capi.so
-          - os: ubuntu-24.04-arm
-            arch: aarch64
-            target: aarch64-unknown-linux-gnu
-            library: libricemath_qmc_capi.so
-          - os: macos-15-intel
-            arch: x86_64
-            target: x86_64-apple-darwin
-            library: libricemath_qmc_capi.dylib
-          - os: macos-15
-            arch: arm64
-            target: aarch64-apple-darwin
-            library: libricemath_qmc_capi.dylib
-          - os: windows-2022
-            arch: AMD64
-            target: x86_64-pc-windows-msvc
-            library: ricemath_qmc_capi.dll
+          - { name: linux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_x86_64", pre: "" }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/manylinux2014_aarch64", pre: "" }
+          - { name: linux-i686, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_i686", pre: "linux32" }
+          - { name: musllinux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/musllinux_1_2_x86_64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: musllinux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/musllinux_1_2_aarch64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: macos-x86_64, os: macos-15-intel, arch: x64, deployment: "10.12" }
+          - { name: macos-arm64, os: macos-15, arch: arm64, deployment: "11.0" }
+          - { name: windows-x64, os: windows-2025, arch: x64 }
+          - { name: windows-arm64, os: windows-11-arm, arch: arm64 }
     steps:
-      - name: Keep the line ends of the repository
-        shell: bash
-        run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - name: Rust fixture records and fresh records
+      # Linux: build and test inside the manylinux or musllinux image, so the wheel tag is true.
+      - name: Build and test the wheel in the image
+        if: matrix.image != ''
         shell: bash
         env:
+          IMAGE: ${{ matrix.image }}
+          PRE: ${{ matrix.pre }}
+          IMAGE_RUSTFLAGS: ${{ matrix.rustflags }}
+        run: |
+          script="$RUNNER_TEMP/wheel-in-image.sh"
+          cat > "$script" <<'SH'
+          set -euxo pipefail
+          py=/opt/python/cp312-cp312/bin
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          . "$HOME/.cargo/env"
+          export RUSTUP_TOOLCHAIN=stable
+          export RUSTFLAGS="$IMAGE_RUSTFLAGS"
+          "$py/python" -m pip install "maturin>=1.7,<2" pytest
+          mkdir -p target/wasm
+          export RICEMATH_QMC_FRESH_RESULTS=/w/target/fresh-binding-results.tsv
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/wasm/fixture_results.tsv
+          cargo test --locked --workspace
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+          mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
+          cp "$(find target/release -maxdepth 1 -name '*.so' | head -n 1)" "python/$LIB_PYTHON_PACKAGE/_lib/"
+          cd python
+          "$py/python" -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          "$py/python" -m venv target/wheel-venv
+          target/wheel-venv/bin/python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          target/wheel-venv/bin/python -m pip install pytest
+          mkdir -p target/wheel-run && cd target/wheel-run
+          RICEMATH_QMC_EXPECT_BACKEND=pyo3 \
+          RICEMATH_QMC_RESULTS=/w/target/wasm/fixture_results.tsv \
+          RICEMATH_QMC_FRESH_RESULTS=/w/target/fresh-binding-results.tsv \
+            ../wheel-venv/bin/python /w/python/tests/test_replay.py
+          RICEMATH_QMC_WHEEL_TEST=1 ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --noconftest \
+            --rootdir . /w/python/tests/test_wheel_pyo3.py
+          SH
+          docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
+            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
+            "$IMAGE" $PRE bash /wheel-in-image.sh
+      # macOS and Windows: build on the runner with the maturin module, no maturin-action.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: matrix.image == ''
+        with:
+          python-version: "3.12"
+          architecture: ${{ matrix.arch }}
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        if: matrix.image == ''
+        with:
+          toolchain: stable
+      - name: Rust fixture records and fresh records
+        if: matrix.image == ''
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: stable
           RICEMATH_QMC_FRESH_RESULTS: ${{ github.workspace }}/target/fresh-binding-results.tsv
         run: |
-          rustup toolchain install stable --profile minimal
           mkdir -p target/wasm
-          cargo run --locked --quiet -p ricemath-qmc-wasm --example fixture_results > target/wasm/fixture_results.tsv
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/wasm/fixture_results.tsv
           cargo test --locked --workspace
-      # On Linux the C library is built inside the manylinux container (before-script-linux below), so that
-      # it links against the same old glibc as the pyo3 module.
-      - name: C library of the ctypes layer (macOS and Windows)
-        if: runner.os != 'Linux'
+      - name: Build the wheel
+        if: matrix.image == ''
         shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
         run: |
-          cargo build --release --locked -p ricemath-qmc-capi
-          mkdir -p python/pyrmathqmc/_lib
-          cp "target/release/${{ matrix.library }}" python/pyrmathqmc/_lib/
-      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
-        with:
-          working-directory: python
-          target: ${{ matrix.target }}
-          args: --release --locked --out ../wheelhouse
-          manylinux: auto
-          before-script-linux: |
-            set -e
-            cargo build --manifest-path ../Cargo.toml --release --locked -p ricemath-qmc-capi
-            mkdir -p pyrmathqmc/_lib
-            cp "../target/release/${{ matrix.library }}" pyrmathqmc/_lib/
-      - name: Install the wheel in a fresh virtual environment and replay through the pyo3 module
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+          mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
+          cp "$(find target/release -maxdepth 1 \( -name '*.dylib' -o -name '*.dll' \) | head -n 1)" "python/$LIB_PYTHON_PACKAGE/_lib/"
+          python -m pip install "maturin>=1.7,<2" pytest
+          cd python
+          python -m maturin build --release --locked --out ../wheelhouse
+      - name: Test the wheel with the fixture replay
+        if: matrix.image == ''
         shell: bash
         run: |
           python -m venv target/wheel-venv
-          if [ -x target/wheel-venv/Scripts/python.exe ]; then PY=target/wheel-venv/Scripts/python.exe; else PY=target/wheel-venv/bin/python; fi
-          "$PY" -m pip install --no-deps --no-index wheelhouse/pyrmathqmc-*.whl
+          if [ -x target/wheel-venv/Scripts/python.exe ]; then PY="$PWD/target/wheel-venv/Scripts/python.exe"; else PY="$PWD/target/wheel-venv/bin/python"; fi
+          "$PY" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
           "$PY" -m pip install pytest
           mkdir -p target/wheel-run
           cd target/wheel-run
           RICEMATH_QMC_EXPECT_BACKEND=pyo3 \
           RICEMATH_QMC_RESULTS="$GITHUB_WORKSPACE/target/wasm/fixture_results.tsv" \
           RICEMATH_QMC_FRESH_RESULTS="$GITHUB_WORKSPACE/target/fresh-binding-results.tsv" \
-            "../../$PY" "$GITHUB_WORKSPACE/python/tests/test_replay.py"
-          RICEMATH_QMC_WHEEL_TEST=1 "../../$PY" -m pytest -q -p no:cacheprovider --noconftest \
+            "$PY" "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+          RICEMATH_QMC_WHEEL_TEST=1 "$PY" -m pytest -q -p no:cacheprovider --noconftest \
             --rootdir . "$GITHUB_WORKSPACE/python/tests/test_wheel_pyo3.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
+
   publish:
     name: publish to PyPI
     needs: wheels
