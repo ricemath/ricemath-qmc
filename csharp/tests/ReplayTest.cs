@@ -59,58 +59,58 @@ internal static class ReplayTest
                 case 15: Us(Num(a, 2), o => Qmc.KorobovGenerator(a[0], a[1], o)); break;
                 case 16: Pt(Num(a, 2), o => Qmc.LatticePoint(a[0], a[1], a[3..], o), o => Qmc.LatticePoint(a[0], a[1], a[3..], o)); break;
                 case 17:
-                {
-                    int stop = 4 + Num(a, 3); ulong[] g = a[4..stop];
-                    Pt(Num(a, 2), o => Qmc.ShiftedLatticePoint(a[0], a[1], g, D(a, stop, a.Length), o), o => Qmc.ShiftedLatticePoint(a[0], a[1], g, F(a, stop, a.Length), o));
-                    break;
-                }
+                    {
+                        int stop = 4 + Num(a, 3); ulong[] g = a[4..stop];
+                        Pt(Num(a, 2), o => Qmc.ShiftedLatticePoint(a[0], a[1], g, D(a, stop, a.Length), o), o => Qmc.ShiftedLatticePoint(a[0], a[1], g, F(a, stop, a.Length), o));
+                        break;
+                    }
                 case 18: Pt(Num(a, 1), o => Qmc.SobolPoint(a[0], o), o => Qmc.SobolPoint(a[0], o)); break;
                 case 19: Us(Num(a, 1), o => Qmc.SobolPointU64(a[0], o)); break;
                 case 20: { var t = Qmc.SobolTableInit((ulong)Num(a, 0)); Us(Num(a, 2), o => Qmc.SobolPointU64With(t, a[1], o)); break; }
                 case 21: { var t = Qmc.SobolTableInit((ulong)Num(a, 0)); Pt(Num(a, 2), o => Qmc.SobolPointWith(t, a[1], o), o => Qmc.SobolPointWith(t, a[1], o)); break; }
                 case 22: { var t = Qmc.SobolTableInit((ulong)Num(a, 0)); ulong c = (ulong)Num(a, 2); Pt(Num(a, 3), o => Qmc.SobolPointsWith(t, a[1], c, o), o => Qmc.SobolPointsWith(t, a[1], c, o)); break; }
                 case >= 23 and <= 28:
-                {
-                    ulong dim = (ulong)Num(a, 0);
-                    if (f)
                     {
-                        float[] p = F(a, 1, a.Length);
-                        E(r, id switch { 23 => Qmc.L2StarDiscrepancySquared(p, dim), 24 => Qmc.CenteredDiscrepancySquared(p, dim), 25 => Qmc.WrapAroundDiscrepancySquared(p, dim), 26 => Qmc.MixtureDiscrepancySquared(p, dim), 27 => Qmc.SymmetricDiscrepancySquared(p, dim), _ => Qmc.UnanchoredDiscrepancySquared(p, dim) });
+                        ulong dim = (ulong)Num(a, 0);
+                        if (f)
+                        {
+                            float[] p = F(a, 1, a.Length);
+                            E(r, id switch { 23 => Qmc.L2StarDiscrepancySquared(p, dim), 24 => Qmc.CenteredDiscrepancySquared(p, dim), 25 => Qmc.WrapAroundDiscrepancySquared(p, dim), 26 => Qmc.MixtureDiscrepancySquared(p, dim), 27 => Qmc.SymmetricDiscrepancySquared(p, dim), _ => Qmc.UnanchoredDiscrepancySquared(p, dim) });
+                        }
+                        else
+                        {
+                            double[] p = D(a, 1, a.Length);
+                            E(r, id switch { 23 => Qmc.L2StarDiscrepancySquared(p, dim), 24 => Qmc.CenteredDiscrepancySquared(p, dim), 25 => Qmc.WrapAroundDiscrepancySquared(p, dim), 26 => Qmc.MixtureDiscrepancySquared(p, dim), 27 => Qmc.SymmetricDiscrepancySquared(p, dim), _ => Qmc.UnanchoredDiscrepancySquared(p, dim) });
+                        }
+                        break;
                     }
-                    else
-                    {
-                        double[] p = D(a, 1, a.Length);
-                        E(r, id switch { 23 => Qmc.L2StarDiscrepancySquared(p, dim), 24 => Qmc.CenteredDiscrepancySquared(p, dim), 25 => Qmc.WrapAroundDiscrepancySquared(p, dim), 26 => Qmc.MixtureDiscrepancySquared(p, dim), 27 => Qmc.SymmetricDiscrepancySquared(p, dim), _ => Qmc.UnanchoredDiscrepancySquared(p, dim) });
-                    }
-                    break;
-                }
                 case 29 or 30:
-                {
-                    int stop = 2 + Num(a, 1); ulong dim = (ulong)Num(a, 0);
-                    if (f) { float[] p = F(a, 2, stop), w = F(a, stop, a.Length); E(r, id == 29 ? Qmc.WeightedL2StarDiscrepancySquared(p, dim, w) : Qmc.WeightedCenteredDiscrepancySquared(p, dim, w)); }
-                    else { double[] p = D(a, 2, stop), w = D(a, stop, a.Length); E(r, id == 29 ? Qmc.WeightedL2StarDiscrepancySquared(p, dim, w) : Qmc.WeightedCenteredDiscrepancySquared(p, dim, w)); }
-                    break;
-                }
+                    {
+                        int stop = 2 + Num(a, 1); ulong dim = (ulong)Num(a, 0);
+                        if (f) { float[] p = F(a, 2, stop), w = F(a, stop, a.Length); E(r, id == 29 ? Qmc.WeightedL2StarDiscrepancySquared(p, dim, w) : Qmc.WeightedCenteredDiscrepancySquared(p, dim, w)); }
+                        else { double[] p = D(a, 2, stop), w = D(a, stop, a.Length); E(r, id == 29 ? Qmc.WeightedL2StarDiscrepancySquared(p, dim, w) : Qmc.WeightedCenteredDiscrepancySquared(p, dim, w)); }
+                        break;
+                    }
                 case 31 or 32:
-                {
-                    int n = Num(a, 0);
-                    if (f) { float[] p = F(a, 1, a.Length), w = new float[n]; E(r, w.Length >= 0 && id == 31 ? Qmc.StarDiscrepancy1d(p, w) : Qmc.StarDiscrepancy2d(p, w)); }
-                    else { double[] p = D(a, 1, a.Length), w = new double[n]; E(r, id == 31 ? Qmc.StarDiscrepancy1d(p, w) : Qmc.StarDiscrepancy2d(p, w)); }
-                    break;
-                }
+                    {
+                        int n = Num(a, 0);
+                        if (f) { float[] p = F(a, 1, a.Length), w = new float[n]; E(r, w.Length >= 0 && id == 31 ? Qmc.StarDiscrepancy1d(p, w) : Qmc.StarDiscrepancy2d(p, w)); }
+                        else { double[] p = D(a, 1, a.Length), w = new double[n]; E(r, id == 31 ? Qmc.StarDiscrepancy1d(p, w) : Qmc.StarDiscrepancy2d(p, w)); }
+                        break;
+                    }
                 case 33:
-                {
-                    var g = new ulong[Num(a, 1)]; int wn = Num(a, 2);
-                    if (f) { var w = new float[wn]; float c = Qmc.CbcGenerator(a[0], F(a, 3, a.Length), g, w); r.AddRange(g); E(r, c); }
-                    else { var w = new double[wn]; double c = Qmc.CbcGenerator(a[0], D(a, 3, a.Length), g, w); r.AddRange(g); E(r, c); }
-                    break;
-                }
+                    {
+                        var g = new ulong[Num(a, 1)]; int wn = Num(a, 2);
+                        if (f) { var w = new float[wn]; float c = Qmc.CbcGenerator(a[0], F(a, 3, a.Length), g, w); r.AddRange(g); E(r, c); }
+                        else { var w = new double[wn]; double c = Qmc.CbcGenerator(a[0], D(a, 3, a.Length), g, w); r.AddRange(g); E(r, c); }
+                        break;
+                    }
                 case 34:
-                {
-                    int stop = 2 + Num(a, 1); ulong[] g = a[2..stop];
-                    if (f) E(r, Qmc.LatticeCriterion(a[0], g, F(a, stop, a.Length))); else E(r, Qmc.LatticeCriterion(a[0], g, D(a, stop, a.Length)));
-                    break;
-                }
+                    {
+                        int stop = 2 + Num(a, 1); ulong[] g = a[2..stop];
+                        if (f) E(r, Qmc.LatticeCriterion(a[0], g, F(a, stop, a.Length))); else E(r, Qmc.LatticeCriterion(a[0], g, D(a, stop, a.Length)));
+                        break;
+                    }
                 case 35: Pt(Num(a, 2), o => Qmc.EmbeddedLatticePoint(a[0], (uint)Num(a, 1), a[3..], o), o => Qmc.EmbeddedLatticePoint(a[0], (uint)Num(a, 1), a[3..], o)); break;
                 case 36: { var x = Qmc.RadicalInverseExact(a[0], (uint)Num(a, 1)); r.AddRange([x.NumLo, x.NumHi, x.DenLo, x.DenHi]); break; }
                 case 37: Us(Num(a, 2), o => Qmc.EmbeddedLatticePointU64(a[0], (uint)Num(a, 1), a[3..], o)); break;
