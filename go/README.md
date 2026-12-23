@@ -555,7 +555,7 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
   [11529215046068469760 2305843009213693952 6917529027641081856]
   ```
 
-- **Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
+- **Method:** It combines the direction numbers of the set bits of the index, in natural order, with the exclusive-or operation.
 
 ### `SobolPoint`
 

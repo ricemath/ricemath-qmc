@@ -535,7 +535,7 @@ Ok::<(), Error>(())
 [13835058055282163712, 4611686018427387904]
 ```
 
-- **Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
+- **Method:** It combines the direction numbers of the set bits of the index, in natural order, with the exclusive-or operation.
 
 ### `sobol_point`
 

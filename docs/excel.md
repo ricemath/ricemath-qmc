@@ -985,7 +985,7 @@ Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `cent
 =QMC.SOBOL_POINT_U64(5, 2) | 11529215046068469760 2305843009213693952
 ```
 
-**Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
+**Method:** It combines the direction numbers of the set bits of the index, in natural order, with the exclusive-or operation.
 
 ### `SCRAMBLED_RADICAL_INVERSE`
 

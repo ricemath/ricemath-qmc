@@ -998,7 +998,7 @@ result = ricemath.qmc.sobol_point_u64(n, out_len);
 
 The printed output of this call is not recorded here yet.
 
-**Method:** It combines the direction numbers of the set bits of the Gray code of the index with the exclusive-or operation.
+**Method:** It combines the direction numbers of the set bits of the index, in natural order, with the exclusive-or operation.
 
 ### `sobol_point_u64_with`
 **In plain words:** Fills one Sobol point as fixed-point whole numbers, with a table that you made before. Use it when you want bits and speed.
