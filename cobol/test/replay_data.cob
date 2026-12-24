@@ -172,7 +172,8 @@
                    END-IF
                END-READ
            END-PERFORM
-           CLOSE TSV.
+           CLOSE TSV
+           DISPLAY FUNCTION TRIM(WS-PATH) " " FUNCTION CURRENT-DATE(13:4).
 
       *> WS-TXT (decimal text) to WS-NU (unsigned 64 bit).
        PARSE-U64.
@@ -427,7 +428,7 @@
                * FUNCTION NUMVAL-F(F(WS-I + 1))
            ADD 1 TO WS-CHECKED
            IF WS-DIFF > WS-TOL
-               MOVE "value differs" TO WS-TXT
+               MOVE F(2) TO WS-TXT
                PERFORM FAIL
            END-IF.
 
@@ -511,7 +512,6 @@
            MOVE WS-DPT TO WS-SZ
            PERFORM VARYING WS-PI FROM 0 BY 1 UNTIL WS-PI >= WS-NPT
                MOVE WS-PI TO WS-IU
-               PERFORM CLEAR-OUT
                EVALUATE TRUE
                WHEN WS-SET(1:3) = "vdc"
                    CALL "rm_qmc_van_der_corput" USING BY VALUE WS-IU
@@ -717,6 +717,7 @@
                RETURNING WS-STATUS
            PERFORM EXPECT-ERROR
            MOVE 8 TO WS-WKLEN
+           MOVE 3 TO WS-PLEN
            CALL "rm_qmc_star_discrepancy_2d" USING BY REFERENCE PTS(1)
                BY VALUE WS-PLEN BY REFERENCE WRK(1) BY VALUE WS-WKLEN
                BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
