@@ -571,7 +571,9 @@
                        COMPUTE OD(WS-PJ) = FUNCTION MOD(WS-PI, 2)
                    END-PERFORM
                WHEN OTHER
-                   CONTINUE
+                   PERFORM VARYING WS-PJ FROM 1 BY 1 UNTIL WS-PJ > WS-DPT
+                       MOVE 0 TO OD(WS-PJ)
+                   END-PERFORM
                END-EVALUATE
                PERFORM VARYING WS-PJ FROM 1 BY 1 UNTIL WS-PJ > WS-DPT
                    MOVE OD(WS-PJ) TO PTS(WS-PI * WS-DPT + WS-PJ)
