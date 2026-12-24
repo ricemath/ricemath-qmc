@@ -90,8 +90,72 @@ fn workflow_fails_if_pin_removed() -> Result<(), String> {
     Ok(())
 }
 
+/// Returns the text of the `build` matrix entries, one string per `- target:` entry.
+fn matrix_entries(text: &str) -> Vec<&str> {
+    let start = text.find("        include:\n").unwrap_or(0);
+    let end = text.find("    runs-on: ${{ matrix.os }}").unwrap_or(text.len());
+    text[start..end].split("          - target: ").skip(1).collect()
+}
+
 #[test]
-fn docs_have_prebuilt_archives() -> Result<(), String> {
+fn matrix_has_ten_entries() {
+    let text = root(".github/workflows/c-release.yml").unwrap_or_default();
+    let entries = matrix_entries(&text);
+    assert_eq!(entries.len(), 10);
+    let baseline = entries.iter().filter(|e| e.contains("level: baseline")).count();
+    assert_eq!(baseline, 6);
+    for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            let found = entries
+                .iter()
+                .any(|e| e.starts_with(target) && e.contains(&format!("level: {level}")));
+            assert!(found, "{target} {level}");
+        }
+    }
+    let arm = entries.iter().find(|e| e.starts_with("aarch64-pc-windows-msvc"));
+    assert!(arm.is_some_and(|e| e.contains("os: windows-11-arm") && e.contains("static: lib")));
+}
+
+#[test]
+fn level_builds_disable_fma_and_replay() {
+    let text = root(".github/workflows/c-release.yml").unwrap_or_default();
+    assert!(text.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("tests/c-archives/cpu.rs"));
+    assert!(text.contains("RICEMATH_QMC_EXPECT_BACKEND=ctypes"));
+    assert!(text.contains("python/tests/test_replay.py"));
+    assert!(text.contains("built and not run"));
+    assert!(text.contains("-arch=$arch -host_arch=$arch"));
+    assert!(text.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(text.contains("name: c-archive-${{ matrix.target }}-${{ matrix.level }}"));
+}
+
+#[test]
+fn release_counts_ten_archives() -> Result<(), String> {
+    let text = root(".github/workflows/c-release.yml")?;
+    let job = release_job(&text)?;
+    assert!(job.contains("-eq 10"));
+    assert!(!job.contains("-eq 5"));
+    Ok(())
+}
+
+#[test]
+fn docs_have_archive_table_normal_first() -> Result<(), String> {
+    let doc = root("docs/c-api.md")?;
+    let table = doc.find("| Archive |").ok_or("no table")?;
+    let first = doc[table..].find("| baseline |").ok_or("no baseline row")? + table;
+    for level in ["`x86-64-v3`", "`x86-64-v4`"] {
+        let at = doc[table..].find(level).ok_or("no level row")? + table;
+        assert!(first < at);
+    }
+    for want in ["aarch64-pc-windows-msvc", "/lib64/ld-linux-x86-64.so.2 --help"] {
+        assert!(doc.contains(want), "missing {want}");
+    }
+    Ok(())
+}
+
+#[test]
+fn docs_have_prebuilt_archives()-> Result<(), String> {
     let doc = root("docs/c-api.md")?;
     for want in [
         "## Prebuilt archives",
