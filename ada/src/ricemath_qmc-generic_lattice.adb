@@ -168,19 +168,19 @@ is
    end Shifted_Lattice_Point;
 
    function Embedded_Check
-     (M_Max : Natural; Generator : U64_Array; Dim : Natural) return Point is
+     (M_Max : U32; Generator : U64_Array; Dim : Natural) return Point is
    begin
       if M_Max not in 1 .. 63 then
          return Fail ("m_max", "must be in 1..=63");
       end if;
-      return Check (U64 (2)**M_Max, Generator, Dim);
+      return Check (U64 (2)**Natural (M_Max), Generator, Dim);
    end Embedded_Check;
 
-   function Reversed (I : U64; M_Max : Natural) return U64 is
+   function Reversed (I : U64; M_Max : U32) return U64 is
       Rest   : U64 := I;
       Result : U64 := 0;
    begin
-      for Bit in 1 .. M_Max loop
+      for Bit in 1 .. Natural (M_Max) loop
          Result := Result * 2 + (Rest mod 2);
          Rest := Rest / 2;
       end loop;
@@ -188,12 +188,12 @@ is
    end Reversed;
 
    function Embedded_Lattice_Point
-     (I : U64; M_Max : Natural; Generator : U64_Array; Dim : Natural)
+     (I : U64; M_Max : U32; Generator : U64_Array; Dim : Natural)
       return Point
    is
       Checked : constant Point := Embedded_Check (M_Max, Generator, Dim);
       Result  : Point := Checked;
-      Modulus : constant U64 := U64 (2)**M_Max;
+      Modulus : constant U64 := U64 (2)**Natural (M_Max);
       K       : constant U64 := Reversed (I, M_Max);
    begin
       if Checked.OK then
@@ -208,11 +208,11 @@ is
    end Embedded_Lattice_Point;
 
    function Embedded_Lattice_Point_U64
-     (I : U64; M_Max : Natural; Generator : U64_Array; Dim : Natural)
+     (I : U64; M_Max : U32; Generator : U64_Array; Dim : Natural)
       return Integers
    is
       Checked : constant Point := Embedded_Check (M_Max, Generator, Dim);
-      Modulus : constant U64 := U64 (2)**M_Max;
+      Modulus : constant U64 := U64 (2)**Natural (M_Max);
       K       : constant U64 := Reversed (I, M_Max);
    begin
       if not Checked.OK then
@@ -291,7 +291,9 @@ is
               * (1.0
                  + Weights (Weights'First + J)
                    * Criterion_Q
-                       (U64 (Residue (K, N_Points, Generator (Generator'First + J))),
+                       (U64
+                          (Residue
+                             (K, N_Points, Generator (Generator'First + J))),
                         N_Points));
          end loop;
          Sum := Sum + Product;

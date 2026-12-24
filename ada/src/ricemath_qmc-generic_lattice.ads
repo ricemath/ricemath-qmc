@@ -14,6 +14,7 @@ is
    --  finite and in [0, 1) ("shift").
 
    subtype U64 is Interfaces.Unsigned_64;
+   subtype U32 is Interfaces.Unsigned_32;
 
    type U64_Array is array (Positive range <>) of U64;
    type Real_Array is array (Positive range <>) of Real;
@@ -83,7 +84,7 @@ is
    --  Real. Unit: none, in [0, 1). Errors: as in the package comment.
 
    function Embedded_Lattice_Point
-     (I : U64; M_Max : Natural; Generator : U64_Array; Dim : Natural)
+     (I : U64; M_Max : U32; Generator : U64_Array; Dim : Natural)
       return Point;
    --  Port of embedded_lattice_point. k is the reversal of the lowest M_Max
    --  bits of I; coordinate j is ((k * (g_j mod 2**M_Max)) mod 2**M_Max) /
@@ -93,7 +94,7 @@ is
    --  (length mismatch) when Generator'Length /= Dim.
 
    function Embedded_Lattice_Point_U64
-     (I : U64; M_Max : Natural; Generator : U64_Array; Dim : Natural)
+     (I : U64; M_Max : U32; Generator : U64_Array; Dim : Natural)
       return Integers;
    --  Port of embedded_lattice_point_u64: the exact numerators of the point
    --  above, in 0 .. 2**M_Max - 1 (denominator 2**M_Max). Same errors.

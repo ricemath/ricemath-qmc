@@ -242,7 +242,7 @@ is
             Gen  : constant G.U64_Array := List (Col ("generator"));
             Dim  : constant Natural := Natural'Value (Col ("dim"));
             I    : constant G.U64 := G.U64'Value (Col ("i"));
-            M    : constant Natural := Natural'Value (Col ("m_max"));
+            M    : constant G.U32 := G.U32'Value (Col ("m_max"));
             P    : constant G.Point := G.Embedded_Lattice_Point (I, M, Gen, Dim);
             N    : constant G.Integers :=
               G.Embedded_Lattice_Point_U64 (I, M, Gen, Dim);
