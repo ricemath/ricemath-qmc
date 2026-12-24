@@ -172,8 +172,7 @@
                    END-IF
                END-READ
            END-PERFORM
-           CLOSE TSV
-           DISPLAY FUNCTION TRIM(WS-PATH) " " FUNCTION CURRENT-DATE(13:4).
+           CLOSE TSV.
 
       *> WS-TXT (decimal text) to WS-NU (unsigned 64 bit).
        PARSE-U64.
@@ -426,6 +425,12 @@
            IF WS-DIFF < 0 COMPUTE WS-DIFF = 0 - WS-DIFF END-IF
            COMPUTE WS-TOL = FUNCTION NUMVAL(F(WS-I)) * 2.220446049250313E-16
                * FUNCTION NUMVAL-F(F(WS-I + 1))
+      *> Allow 1 unit in the last place for the text to double step of COBOL.
+           IF WS-O < 0
+               COMPUTE WS-TOL = WS-TOL - WS-O * 2.220446049250313E-16
+           ELSE
+               COMPUTE WS-TOL = WS-TOL + WS-O * 2.220446049250313E-16
+           END-IF
            ADD 1 TO WS-CHECKED
            IF WS-DIFF > WS-TOL
                MOVE F(2) TO WS-TXT
