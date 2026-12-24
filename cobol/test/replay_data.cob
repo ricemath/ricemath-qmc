@@ -65,6 +65,20 @@
        01 WS-WKLEN                BINARY-C-LONG UNSIGNED.
        01 WS-CRIT                 COMP-2.
        01 WS-LIST                 PIC X(1024).
+       01 PTS-T.
+          05 PTS                  COMP-2 OCCURS 4096 TIMES.
+       01 WS-SET                  PIC X(40).
+       01 WS-NPT                  PIC 9(9) COMP-5.
+       01 WS-DPT                  PIC 9(9) COMP-5.
+       01 WS-PI                   PIC 9(9) COMP-5.
+       01 WS-PJ                   PIC 9(9) COMP-5.
+       01 WS-PLEN                 BINARY-C-LONG UNSIGNED.
+       01 WS-DSZ                  BINARY-C-LONG UNSIGNED.
+       01 WS-NPU                  BINARY-DOUBLE UNSIGNED.
+       01 WS-IU                   BINARY-DOUBLE UNSIGNED.
+       01 WS-SEED                 BINARY-DOUBLE UNSIGNED.
+       01 WS-SEEDQ                BINARY-DOUBLE UNSIGNED.
+       01 WS-ERRS                 PIC 9(4) COMP-5.
        01 WS-CHECKED              PIC 9(9) COMP-5 VALUE 0.
        01 WS-REJECTED             PIC 9(9) COMP-5 VALUE 0.
        01 WS-FAILURES             PIC 9(9) COMP-5 VALUE 0.
@@ -95,6 +109,13 @@
            MOVE "cbc.tsv" TO WS-TXT PERFORM REPLAY-FILE
            MOVE 4 TO WS-KIND
            MOVE "lattice_criterion.tsv" TO WS-TXT PERFORM REPLAY-FILE
+           MOVE 5 TO WS-KIND
+           MOVE "star.tsv" TO WS-TXT PERFORM REPLAY-FILE
+           MOVE 6 TO WS-KIND
+           MOVE "symmetric_unanchored.tsv" TO WS-TXT PERFORM REPLAY-FILE
+           MOVE 7 TO WS-KIND
+           MOVE "weighted_discrepancy.tsv" TO WS-TXT PERFORM REPLAY-FILE
+           PERFORM CHECK-ERRORS
            MOVE 2 TO WS-KIND
            MOVE 1 TO WS-F32
            MOVE "embedded_lattice_f32.tsv" TO WS-TXT PERFORM REPLAY-FILE
@@ -144,6 +165,9 @@
                        WHEN 2 PERFORM DO-EMBEDDED-ROW
                        WHEN 3 PERFORM DO-CBC-ROW
                        WHEN 4 PERFORM DO-CRIT-ROW
+                       WHEN 5 PERFORM DO-STAR-ROW
+                       WHEN 6 PERFORM DO-SYM-ROW
+                       WHEN 7 PERFORM DO-WEIGHTED-ROW
                        END-EVALUATE
                    END-IF
                END-READ
@@ -478,3 +502,231 @@
            COMPUTE WS-O = FUNCTION NUMVAL-F(F(6))
            MOVE 7 TO WS-I
            PERFORM CHECK-BOUND.
+
+      *> Builds the point set WS-SET with WS-NPT points of WS-DPT numbers in PTS.
+      *> The sets are those of the generators in tools/oracle.
+       BUILD-SET.
+           MOVE 42 TO WS-SEED
+           MOVE WS-NPT TO WS-NPU
+           MOVE WS-DPT TO WS-SZ
+           PERFORM VARYING WS-PI FROM 0 BY 1 UNTIL WS-PI >= WS-NPT
+               MOVE WS-PI TO WS-IU
+               PERFORM CLEAR-OUT
+               EVALUATE TRUE
+               WHEN WS-SET(1:3) = "vdc"
+                   CALL "rm_qmc_van_der_corput" USING BY VALUE WS-IU
+                       BY REFERENCE OD(1) RM-QMC-ERROR-DETAIL
+                       RETURNING WS-STATUS
+                   PERFORM VARYING WS-PJ FROM 2 BY 1 UNTIL WS-PJ > WS-DPT
+                       MOVE OD(1) TO OD(WS-PJ)
+                   END-PERFORM
+               WHEN WS-SET(1:6) = "halton"
+                   CALL "rm_qmc_halton_point" USING BY VALUE WS-IU
+                       BY REFERENCE OD(1) BY VALUE WS-SZ
+                       BY REFERENCE RM-QMC-ERROR-DETAIL
+                       RETURNING WS-STATUS
+               WHEN WS-SET(1:5) = "sobol"
+                   CALL "rm_qmc_sobol_point" USING BY VALUE WS-IU
+                       BY REFERENCE OD(1) BY VALUE WS-SZ
+                       BY REFERENCE RM-QMC-ERROR-DETAIL
+                       RETURNING WS-STATUS
+               WHEN WS-SET(1:10) = "hammersley"
+                   CALL "rm_qmc_hammersley_point" USING BY VALUE WS-IU
+                       WS-NPU BY REFERENCE OD(1) BY VALUE WS-SZ
+                       BY REFERENCE RM-QMC-ERROR-DETAIL
+                       RETURNING WS-STATUS
+               WHEN WS-SET(1:7) = "lattice"
+                   PERFORM VARYING WS-PJ FROM 1 BY 1 UNTIL WS-PJ > WS-DPT
+                       IF WS-KIND = 5
+                           COMPUTE GEN(WS-PJ) = 2 * WS-PJ - 1
+                           IF WS-PJ > 2 MOVE 0 TO GEN(WS-PJ) END-IF
+                       ELSE
+                           COMPUTE GEN(WS-PJ) = 2 * WS-PJ - 1
+                       END-IF
+                   END-PERFORM
+                   MOVE WS-DPT TO WS-GLEN
+                   IF WS-KIND = 5 AND WS-DPT > 2 MOVE 2 TO WS-GLEN END-IF
+                   CALL "rm_qmc_lattice_point" USING BY VALUE WS-IU
+                       WS-NPU BY REFERENCE GEN(1) BY VALUE WS-GLEN
+                       BY REFERENCE OD(1) BY VALUE WS-SZ
+                       BY REFERENCE RM-QMC-ERROR-DETAIL
+                       RETURNING WS-STATUS
+               WHEN WS-SET(1:7) = "uniform"
+                   PERFORM VARYING WS-PJ FROM 1 BY 1 UNTIL WS-PJ > WS-DPT
+                       COMPUTE WS-SEEDQ = WS-SEED * 1664525 + 1013904223
+                       COMPUTE WS-SEED = FUNCTION MOD(WS-SEEDQ, 4294967296)
+                       COMPUTE WS-SEEDQ = WS-SEED / 65536
+                       COMPUTE OD(WS-PJ) = WS-SEEDQ / 65536
+                   END-PERFORM
+               WHEN WS-SET(1:5) = "equal"
+                   PERFORM VARYING WS-PJ FROM 1 BY 1 UNTIL WS-PJ > WS-DPT
+                       MOVE 0.5 TO OD(WS-PJ)
+                   END-PERFORM
+               WHEN WS-SET(1:3) = "one"
+                   PERFORM VARYING WS-PJ FROM 1 BY 1 UNTIL WS-PJ > WS-DPT
+                       MOVE 1 TO OD(WS-PJ)
+                   END-PERFORM
+               WHEN WS-SET(1:7) = "corners"
+                   PERFORM VARYING WS-PJ FROM 1 BY 1 UNTIL WS-PJ > WS-DPT
+                       COMPUTE OD(WS-PJ) = FUNCTION MOD(WS-PI, 2)
+                   END-PERFORM
+               WHEN OTHER
+                   CONTINUE
+               END-EVALUATE
+               PERFORM VARYING WS-PJ FROM 1 BY 1 UNTIL WS-PJ > WS-DPT
+                   MOVE OD(WS-PJ) TO PTS(WS-PI * WS-DPT + WS-PJ)
+               END-PERFORM
+           END-PERFORM
+           COMPUTE WS-PLEN = WS-NPT * WS-DPT
+           MOVE WS-DPT TO WS-DSZ.
+
+      *> Columns: function set n o k scale.
+       DO-STAR-ROW.
+           MOVE F(1) TO WS-NAME
+           IF F(2)(1:6) = "error_" EXIT PARAGRAPH END-IF
+           MOVE F(2) TO WS-SET
+           MOVE FUNCTION NUMVAL(F(3)) TO WS-NPT
+           MOVE 1 TO WS-DPT
+           IF WS-NAME(1:19) = "star_discrepancy_2d" MOVE 2 TO WS-DPT END-IF
+           PERFORM BUILD-SET
+           COMPUTE WS-WKLEN = 4 * WS-NPT + 4
+           IF WS-DPT = 1
+               CALL "rm_qmc_star_discrepancy_1d" USING BY REFERENCE PTS(1)
+                   BY VALUE WS-PLEN BY REFERENCE WRK(1) BY VALUE WS-WKLEN
+                   BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+                   RETURNING WS-STATUS
+           ELSE
+               CALL "rm_qmc_star_discrepancy_2d" USING BY REFERENCE PTS(1)
+                   BY VALUE WS-PLEN BY REFERENCE WRK(1) BY VALUE WS-WKLEN
+                   BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+                   RETURNING WS-STATUS
+           END-IF
+           PERFORM CHECK-DISC-4.
+
+       CHECK-DISC-4.
+           IF WS-STATUS NOT = 0
+               MOVE "status not 0" TO WS-TXT PERFORM FAIL
+               EXIT PARAGRAPH
+           END-IF
+           MOVE WS-CRIT TO WS-X
+           COMPUTE WS-O = FUNCTION NUMVAL-F(F(4))
+           MOVE 5 TO WS-I
+           PERFORM CHECK-BOUND.
+
+      *> Columns: function set n o k scale. The set is name:dim.
+       DO-SYM-ROW.
+           MOVE F(1) TO WS-NAME
+           IF F(2)(1:6) = "error_" EXIT PARAGRAPH END-IF
+           MOVE SPACES TO WS-SET
+           MOVE 1 TO WS-PTR
+           UNSTRING F(2) DELIMITED BY ":" INTO WS-SET WS-TXT
+           END-UNSTRING
+           MOVE FUNCTION NUMVAL(WS-TXT) TO WS-DPT
+           MOVE FUNCTION NUMVAL(F(3)) TO WS-NPT
+           MOVE 6 TO WS-KIND
+           PERFORM BUILD-SET
+           IF WS-NAME(1:3) = "sym"
+               CALL "rm_qmc_symmetric_discrepancy_squared" USING
+                   BY REFERENCE PTS(1) BY VALUE WS-PLEN WS-DSZ
+                   BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+                   RETURNING WS-STATUS
+           ELSE
+               CALL "rm_qmc_unanchored_discrepancy_squared" USING
+                   BY REFERENCE PTS(1) BY VALUE WS-PLEN WS-DSZ
+                   BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+                   RETURNING WS-STATUS
+           END-IF
+           PERFORM CHECK-DISC-4.
+
+      *> Columns: function set n dim weights o x k scale.
+       DO-WEIGHTED-ROW.
+           MOVE F(1) TO WS-NAME
+           IF F(2)(1:6) = "error_" EXIT PARAGRAPH END-IF
+           MOVE F(2) TO WS-SET
+           MOVE FUNCTION NUMVAL(F(3)) TO WS-NPT
+           MOVE FUNCTION NUMVAL(F(4)) TO WS-DPT
+           MOVE 7 TO WS-KIND
+           PERFORM BUILD-SET
+           MOVE F(5) TO WS-LIST PERFORM PARSE-WEIGHTS
+           IF WS-NAME(1:11) = "weighted_l2"
+               CALL "rm_qmc_weighted_l2_star_discrepancy_squared" USING
+                   BY REFERENCE PTS(1) BY VALUE WS-PLEN WS-DSZ
+                   BY REFERENCE WGT(1) BY VALUE WS-WLEN
+                   BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+                   RETURNING WS-STATUS
+           ELSE
+               CALL "rm_qmc_weighted_centered_discrepancy_squared" USING
+                   BY REFERENCE PTS(1) BY VALUE WS-PLEN WS-DSZ
+                   BY REFERENCE WGT(1) BY VALUE WS-WLEN
+                   BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+                   RETURNING WS-STATUS
+           END-IF
+           IF WS-STATUS NOT = 0
+               MOVE "status not 0" TO WS-TXT PERFORM FAIL
+               EXIT PARAGRAPH
+           END-IF
+           MOVE WS-CRIT TO WS-X
+           COMPUTE WS-O = FUNCTION NUMVAL-F(F(6))
+           MOVE 8 TO WS-I
+           PERFORM CHECK-BOUND.
+
+      *> One invalid input for each new discrepancy function: the status is not 0.
+       CHECK-ERRORS.
+           MOVE "check-errors" TO WS-NAME
+           MOVE 0.5 TO PTS(1)
+           MOVE 1.5 TO PTS(2)
+           MOVE 1 TO WGT(1)
+           MOVE 1 TO WGT(2)
+           MOVE 2 TO WS-PLEN
+           MOVE 8 TO WS-WKLEN
+           MOVE 1 TO WS-DSZ
+           MOVE 0 TO WS-WLEN
+           CALL "rm_qmc_symmetric_discrepancy_squared" USING
+               BY REFERENCE PTS(1) BY VALUE WS-PLEN WS-DSZ
+               BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+               RETURNING WS-STATUS
+           PERFORM EXPECT-ERROR
+           CALL "rm_qmc_unanchored_discrepancy_squared" USING
+               BY REFERENCE PTS(1) BY VALUE WS-PLEN WS-DSZ
+               BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+               RETURNING WS-STATUS
+           PERFORM EXPECT-ERROR
+           MOVE 1 TO WS-WLEN
+           CALL "rm_qmc_weighted_l2_star_discrepancy_squared" USING
+               BY REFERENCE PTS(1) BY VALUE WS-PLEN WS-DSZ
+               BY REFERENCE WGT(1) BY VALUE WS-WLEN
+               BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+               RETURNING WS-STATUS
+           PERFORM EXPECT-ERROR
+           CALL "rm_qmc_weighted_centered_discrepancy_squared" USING
+               BY REFERENCE PTS(1) BY VALUE WS-PLEN WS-DSZ
+               BY REFERENCE WGT(1) BY VALUE WS-WLEN
+               BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+               RETURNING WS-STATUS
+           PERFORM EXPECT-ERROR
+           CALL "rm_qmc_star_discrepancy_1d" USING BY REFERENCE PTS(1)
+               BY VALUE WS-PLEN BY REFERENCE WRK(1) BY VALUE WS-WKLEN
+               BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+               RETURNING WS-STATUS
+           PERFORM EXPECT-ERROR
+           MOVE 0.5 TO PTS(2)
+           MOVE 1 TO WS-WKLEN
+           CALL "rm_qmc_star_discrepancy_1d" USING BY REFERENCE PTS(1)
+               BY VALUE WS-PLEN BY REFERENCE WRK(1) BY VALUE WS-WKLEN
+               BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+               RETURNING WS-STATUS
+           PERFORM EXPECT-ERROR
+           MOVE 8 TO WS-WKLEN
+           CALL "rm_qmc_star_discrepancy_2d" USING BY REFERENCE PTS(1)
+               BY VALUE WS-PLEN BY REFERENCE WRK(1) BY VALUE WS-WKLEN
+               BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+               RETURNING WS-STATUS
+           MOVE 1 TO WS-ERRS
+           PERFORM EXPECT-ERROR.
+
+       EXPECT-ERROR.
+           ADD 1 TO WS-REJECTED
+           IF WS-STATUS = 0
+               MOVE "invalid input gave status 0" TO WS-TXT
+               PERFORM FAIL
+           END-IF.
