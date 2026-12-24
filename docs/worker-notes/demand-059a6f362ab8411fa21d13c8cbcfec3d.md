@@ -3,3 +3,4 @@
 - Done: release.yml replaced; gate-prerequisites.mjs release checks updated (outside listed scope, needed for gate); 3 doc lines fixed. Next: run node tests, gate.
 - 2026-12-24T05:43:55Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/perl.md, docs/worker-notes/demand-059a6f362ab8411fa21d13c8cbcfec3d.md, go/README.md.
 - 2026-12-24T05:44:55Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/perl.md, docs/worker-notes/demand-059a6f362ab8411fa21d13c8cbcfec3d.md, go/README.md.
+- 2026-12-24T05:45:56Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/perl.md, docs/worker-notes/demand-059a6f362ab8411fa21d13c8cbcfec3d.md, go/README.md.
