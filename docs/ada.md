@@ -764,6 +764,96 @@ package P is new Ricemath_Qmc.Generic_Permuted (Long_Float);
 R : constant P.Scalar := P.Permuted_Radical_Inverse (N => 5, Base => 3, Seed => 7);
 ```
 
+### halton_points
+
+**In plain words:** Fills many Halton points at one time. Use it when you need a block of points in a row.
+
+**Call** (package `Ricemath_Qmc.Generic_Halton`):
+```ada
+function Halton_Points (Start : U64; Dim, Length : Natural) return Point;
+```
+**Units and result:** dimensionless. `Values'Length = Length`, row by row; row r is `Halton_Point (Start + r, Dim)`. Each value is in [0, 1). Length 0 is allowed and gives no values.
+**Errors:** when `OK` is false, `Err` holds the error. In order: "dim" when Dim is 0 or above Max_Dimension; "out" when Length is not a multiple of Dim; "start" when the last index does not fit in 64 bits.
+
+**Example:**
+```ada
+package P is new Ricemath_Qmc.Generic_Halton (Long_Float);
+R : constant P.Point := P.Halton_Points (Start => 1, Dim => 2, Length => 4);
+--  rows are Halton_Point (1, 2) and Halton_Point (2, 2): (0.5, 0.333...) and (0.25, 0.666...)
+```
+
+### hammersley_point
+
+**In plain words:** Fills one point of a Hammersley set, when you know the total count of points in advance. Use it when the count of points is fixed.
+
+**Call** (package `Ricemath_Qmc.Generic_Halton`):
+```ada
+function Hammersley_Point (I, N_Points : U64; Dim : Natural) return Point;
+```
+**Units and result:** dimensionless. The values are I / N_Points, then the radical inverses of I in the bases 2, 3, 5 and on, each truncated to Real, in [0, 1).
+**Errors:** when `OK` is false, `Err` holds the error. In order: "out" when Dim is 0 or above Max_Dimension; "n_points" when it is 0; "i" when I >= N_Points.
+
+**Example:**
+```ada
+package P is new Ricemath_Qmc.Generic_Halton (Long_Float);
+R : constant P.Point := P.Hammersley_Point (I => 1, N_Points => 4, Dim => 2);
+--  R.Values = (0.25, 0.5)
+```
+
+### embedded_lattice_point
+
+**In plain words:** Gives one point of an embedded lattice rule. Use it when you want to add points later, in powers of two, and keep the points you already have.
+
+**Call** (package `Ricemath_Qmc.Generic_Lattice`):
+```ada
+function Embedded_Lattice_Point (I : U64; M_Max : U32; Generator : U64_Array; Dim : Natural) return Point;
+```
+**Units and result:** dimensionless. k is the reversal of the lowest M_Max bits of I. Coordinate j is ((k * (g_j mod 2**M_Max)) mod 2**M_Max) / 2**M_Max, truncated to Real, in [0, 1). The period in I is 2**M_Max.
+**Errors:** when `OK` is false, `Err` holds the error. In order: "m_max" outside 1 .. 63; "out" when Dim is 0; "generator" (length mismatch) when Generator'Length /= Dim.
+
+**Example:**
+```ada
+package P is new Ricemath_Qmc.Generic_Lattice (Long_Float);
+R : constant P.Point := P.Embedded_Lattice_Point (I => 3, M_Max => 3, Generator => [3, 5], Dim => 2);
+--  k = 6, so R.Values = (0.25, 0.75)
+```
+
+### embedded_lattice_point_u64
+
+**In plain words:** Gives the exact whole-number form of one point of an embedded lattice rule. Use it when you need the point without any rounding.
+
+**Call** (package `Ricemath_Qmc.Generic_Lattice`):
+```ada
+function Embedded_Lattice_Point_U64 (I : U64; M_Max : U32; Generator : U64_Array; Dim : Natural) return Integers;
+```
+**Units and result:** the numerators of the point above, each in 0 .. 2**M_Max - 1. The denominator is 2**M_Max.
+**Errors:** the same as `Embedded_Lattice_Point`.
+
+**Example:**
+```ada
+package P is new Ricemath_Qmc.Generic_Lattice (Long_Float);
+R : constant P.Integers := P.Embedded_Lattice_Point_U64 (I => 3, M_Max => 3, Generator => [3, 5], Dim => 2);
+--  R.Values = (2, 6), over the denominator 8
+```
+
+### lattice_criterion
+
+**In plain words:** Scores a lattice rule with one number. Use it to compare generating vectors: the smaller number is the better rule.
+
+**Call** (package `Ricemath_Qmc.Generic_Lattice`):
+```ada
+function Lattice_Criterion (N_Points : U64; Generator : U64_Array; Weights : Real_Array) return Scalar;
+```
+**Units and result:** dimensionless (a squared L2 discrepancy; weights are dimensionless). The value is -1 + (1/n) times the sum over k of the product over j of (1 + w_j * q (k * g_j mod n, n)), with q (r, n) = (n**2 - 6 r (n - r)) / n**2.
+**Errors:** when `OK` is false, `Err` holds the error. In order: "n_points" outside 2 .. 2**20; "generator" when its length is 0 or above Max_Dimension; "weights" on a length mismatch; "weights" when a weight is negative or not finite.
+
+**Example:**
+```ada
+package P is new Ricemath_Qmc.Generic_Lattice (Long_Float);
+R : constant P.Scalar := P.Lattice_Criterion (N_Points => 2, Generator => [1], Weights => [1.0]);
+--  R.Value = 0.25
+```
+
 ### Helpers
 
 Error functions in `Ricemath_Qmc`:
