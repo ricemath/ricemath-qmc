@@ -7,3 +7,4 @@ cbc+criterion replay green (45s). next discrepancy sets
 - 2026-12-24T20:53:12Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: cobol/test/replay_data.cob, cobol/test_data.sh, docs/worker-notes/demand-d38e5bb3fce642e6a4f206b69b64da60.md.
 - 2026-12-24T20:56:44Z launcher: no commit for 60 s; 696 s elapsed. Files changed so far: cobol/test/replay_data.cob, cobol/test_data.sh, docs/worker-notes/demand-d38e5bb3fce642e6a4f206b69b64da60.md.
 replay all green; committing; next docs (README sections, functions.md, CHANGELOG, gate hook)
+cbc limited n<=251 for time; test 25s green. next docs
