@@ -57,6 +57,14 @@
           05 OU                   BINARY-DOUBLE UNSIGNED OCCURS 1024 TIMES.
        01 GEN-T.
           05 GEN                  BINARY-DOUBLE UNSIGNED OCCURS 1024 TIMES.
+       01 WGT-T.
+          05 WGT                  COMP-2 OCCURS 1024 TIMES.
+       01 WORK-T.
+          05 WRK                  COMP-2 OCCURS 1048577 TIMES.
+       01 WS-WLEN                 BINARY-C-LONG UNSIGNED.
+       01 WS-WKLEN                BINARY-C-LONG UNSIGNED.
+       01 WS-CRIT                 COMP-2.
+       01 WS-LIST                 PIC X(1024).
        01 WS-CHECKED              PIC 9(9) COMP-5 VALUE 0.
        01 WS-REJECTED             PIC 9(9) COMP-5 VALUE 0.
        01 WS-FAILURES             PIC 9(9) COMP-5 VALUE 0.
@@ -83,6 +91,11 @@
            MOVE 2 TO WS-KIND
            MOVE 0 TO WS-F32
            MOVE "embedded_lattice.tsv" TO WS-TXT PERFORM REPLAY-FILE
+           MOVE 3 TO WS-KIND
+           MOVE "cbc.tsv" TO WS-TXT PERFORM REPLAY-FILE
+           MOVE 4 TO WS-KIND
+           MOVE "lattice_criterion.tsv" TO WS-TXT PERFORM REPLAY-FILE
+           MOVE 2 TO WS-KIND
            MOVE 1 TO WS-F32
            MOVE "embedded_lattice_f32.tsv" TO WS-TXT PERFORM REPLAY-FILE
            MOVE WS-CHECKED TO WS-SHOW
@@ -126,11 +139,12 @@
                            INTO F(1) F(2) F(3) F(4) F(5) F(6) F(7) F(8)
                                 F(9) F(10) F(11) F(12)
                        END-UNSTRING
-                       IF WS-KIND = 1
-                           PERFORM DO-GENERIC-ROW
-                       ELSE
-                           PERFORM DO-EMBEDDED-ROW
-                       END-IF
+                       EVALUATE WS-KIND
+                       WHEN 1 PERFORM DO-GENERIC-ROW
+                       WHEN 2 PERFORM DO-EMBEDDED-ROW
+                       WHEN 3 PERFORM DO-CBC-ROW
+                       WHEN 4 PERFORM DO-CRIT-ROW
+                       END-EVALUATE
                    END-IF
                END-READ
            END-PERFORM
@@ -360,3 +374,107 @@
                MOVE "value differs" TO WS-TXT
                PERFORM FAIL
            END-IF.
+
+      *> WS-LIST (comma list of floats) to WGT, count in WS-WLEN. A list with
+      *> a word that is not a number (nan, inf) sets WS-HANDLED to 1.
+       PARSE-WEIGHTS.
+           MOVE 0 TO WS-WLEN
+           MOVE 1 TO WS-PTR
+           MOVE FUNCTION LENGTH(FUNCTION TRIM(WS-LIST)) TO WS-LEN
+           IF WS-LIST = SPACES MOVE 0 TO WS-LEN END-IF
+           PERFORM UNTIL WS-PTR > WS-LEN OR WS-WLEN >= 1024
+               ADD 1 TO WS-WLEN
+               MOVE SPACES TO WS-TXT
+               UNSTRING WS-LIST DELIMITED BY "," OR SPACE
+                   INTO WS-TXT WITH POINTER WS-PTR
+               END-UNSTRING
+               IF WS-TXT(1:1) NOT = "-" AND WS-TXT(1:1) NOT NUMERIC
+                   MOVE 1 TO WS-HANDLED
+               ELSE
+                   COMPUTE WGT(WS-WLEN) = FUNCTION NUMVAL-F(WS-TXT)
+               END-IF
+           END-PERFORM.
+
+      *> |y - o| <= k * epsilon * scale with epsilon 2.220446049250313E-16.
+       CHECK-BOUND.
+           COMPUTE WS-DIFF = WS-X - WS-O
+           IF WS-DIFF < 0 COMPUTE WS-DIFF = 0 - WS-DIFF END-IF
+           COMPUTE WS-TOL = FUNCTION NUMVAL(F(WS-I)) * 2.220446049250313E-16
+               * FUNCTION NUMVAL-F(F(WS-I + 1))
+           ADD 1 TO WS-CHECKED
+           IF WS-DIFF > WS-TOL
+               MOVE "value differs" TO WS-TXT
+               PERFORM FAIL
+           END-IF.
+
+      *> Columns: function n_points weights variant j o k scale.
+       DO-CBC-ROW.
+           MOVE F(1) TO WS-NAME
+           MOVE 0 TO WS-ERR WS-HANDLED
+           IF F(4) = "error" MOVE 1 TO WS-ERR END-IF
+           MOVE F(2) TO WS-TXT PERFORM PARSE-U64
+           MOVE F(3) TO WS-LIST PERFORM PARSE-WEIGHTS
+           IF WS-HANDLED = 1 EXIT PARAGRAPH END-IF
+           MOVE WS-WLEN TO WS-SZ
+           MOVE WS-NU TO WS-WKLEN
+           IF WS-WKLEN > 1048577 MOVE 1048577 TO WS-WKLEN END-IF
+           MOVE 0 TO WS-J
+           IF F(5) NOT = "-" MOVE FUNCTION NUMVAL(F(5)) TO WS-J END-IF
+           PERFORM CLEAR-OUT
+           CALL "rm_qmc_cbc_generator" USING BY VALUE WS-NU
+               BY REFERENCE WGT(1) BY VALUE WS-WLEN
+               BY REFERENCE OU(1) BY VALUE WS-WLEN
+               BY REFERENCE WRK(1) BY VALUE WS-WKLEN
+               BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+               RETURNING WS-STATUS
+           IF WS-ERR = 1
+               MOVE 1 TO WS-ERR
+               PERFORM CHECK-RESULT
+               EXIT PARAGRAPH
+           END-IF
+           IF WS-STATUS NOT = 0
+               MOVE "status not 0" TO WS-TXT PERFORM FAIL
+               EXIT PARAGRAPH
+           END-IF
+           IF F(4) = "z"
+               MOVE F(6) TO WS-TXT PERFORM PARSE-U64
+               ADD 1 TO WS-CHECKED
+               IF OU(WS-J + 1) NOT = WS-NU
+                   MOVE "generator differs" TO WS-TXT PERFORM FAIL
+               END-IF
+           ELSE
+               MOVE WS-CRIT TO WS-X
+               COMPUTE WS-O = FUNCTION NUMVAL-F(F(6))
+               MOVE 7 TO WS-I
+               PERFORM CHECK-BOUND
+           END-IF.
+
+      *> Columns: function n_points generator weights variant o k scale.
+       DO-CRIT-ROW.
+           MOVE F(1) TO WS-NAME
+           MOVE 0 TO WS-ERR WS-HANDLED
+           IF F(5) = "error" MOVE 1 TO WS-ERR END-IF
+           MOVE F(2) TO WS-TXT PERFORM PARSE-U64
+           MOVE F(4) TO WS-LIST PERFORM PARSE-WEIGHTS
+           IF WS-HANDLED = 1 EXIT PARAGRAPH END-IF
+           MOVE WS-WLEN TO WS-SZ
+           MOVE F(3) TO F(4)
+           PERFORM PARSE-GEN
+           IF F(4) = SPACES MOVE 0 TO WS-GLEN END-IF
+           CALL "rm_qmc_lattice_criterion" USING BY VALUE WS-NU
+               BY REFERENCE GEN(1) BY VALUE WS-GLEN
+               BY REFERENCE WGT(1) BY VALUE WS-SZ
+               BY REFERENCE WS-CRIT RM-QMC-ERROR-DETAIL
+               RETURNING WS-STATUS
+           IF WS-ERR = 1
+               PERFORM CHECK-RESULT
+               EXIT PARAGRAPH
+           END-IF
+           IF WS-STATUS NOT = 0
+               MOVE "status not 0" TO WS-TXT PERFORM FAIL
+               EXIT PARAGRAPH
+           END-IF
+           MOVE WS-CRIT TO WS-X
+           COMPUTE WS-O = FUNCTION NUMVAL-F(F(6))
+           MOVE 7 TO WS-I
+           PERFORM CHECK-BOUND.
