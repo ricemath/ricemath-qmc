@@ -213,6 +213,20 @@ is
               "halton point 1");
       Assert (not Bad.OK and then Code (Bad.Err) = "invalid:out", "out error");
       Assert (not T64.Halton_Point (1, 0).OK, "dimension 0 is an error");
+      declare
+         Ham : constant T64.Point := T64.Hammersley_Point (1, 4, 2);
+         Blk : constant T64.Point := T64.Halton_Points (0, 2, 4);
+         Max_Start : constant T64.Point := T64.Halton_Points (R32.U64'Last, 1, 2);
+      begin
+         Assert (Ham.OK and then Ham.Values (1) = 0.25 and then Ham.Values (2) = 0.5,
+                 "hammersley point 1 of 4");
+         Assert (Code (T64.Hammersley_Point (4, 4, 2).Err) = "invalid:i",
+                 "hammersley i error");
+         Assert (Blk.OK and then Blk.Values (3) = 0.5 and then Blk.Values (4) = 1.0 / 3.0,
+                 "halton points row 1");
+         Assert (Code (Max_Start.Err) = "invalid:start", "halton points start error");
+         Assert (T64.Halton_Points (5, 3, 0).OK, "empty block is allowed");
+      end;
       Assert (T64.Nth_Prime (3).Value = 7 and then T64.Nth_Prime (999).Value = 7919,
               "primes");
       Assert (not T64.Nth_Prime (1000).OK

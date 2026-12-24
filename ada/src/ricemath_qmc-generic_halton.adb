@@ -3,6 +3,8 @@ with Ricemath_Qmc.Generic_Radical;
 package body Ricemath_Qmc.Generic_Halton
   with SPARK_Mode => Off  --  float result on a generic float type
 is
+   use type Interfaces.Unsigned_64;
+
    package R is new Ricemath_Qmc.Generic_Radical (Real);
 
    type Prime_Array is array (1 .. Max_Dimension) of Positive;
