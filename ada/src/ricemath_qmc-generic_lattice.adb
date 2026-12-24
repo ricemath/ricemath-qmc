@@ -188,8 +188,7 @@ is
    end Reversed;
 
    function Embedded_Lattice_Point
-     (I : U64; M_Max : U32; Generator : U64_Array; Dim : Natural)
-      return Point
+     (I : U64; M_Max : U32; Generator : U64_Array; Dim : Natural) return Point
    is
       Checked : constant Point := Embedded_Check (M_Max, Generator, Dim);
       Result  : Point := Checked;
@@ -239,8 +238,7 @@ is
       do
          for J in 1 .. Dim loop
             Result.Values (J) :=
-              U64
-                (Residue (K, Modulus, Generator (Generator'First + J - 1)));
+              U64 (Residue (K, Modulus, Generator (Generator'First + J - 1)));
          end loop;
       end return;
    end Embedded_Lattice_Point_U64;

@@ -126,8 +126,7 @@ is
       end return;
    end Halton_Points;
 
-   function Hammersley_Point (I, N_Points : U64; Dim : Natural) return Point
-   is
+   function Hammersley_Point (I, N_Points : U64; Dim : Natural) return Point is
    begin
       if Dim = 0 or else Dim > Max_Dimension then
          return

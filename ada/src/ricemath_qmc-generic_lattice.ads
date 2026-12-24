@@ -84,8 +84,7 @@ is
    --  Real. Unit: none, in [0, 1). Errors: as in the package comment.
 
    function Embedded_Lattice_Point
-     (I : U64; M_Max : U32; Generator : U64_Array; Dim : Natural)
-      return Point;
+     (I : U64; M_Max : U32; Generator : U64_Array; Dim : Natural) return Point;
    --  Port of embedded_lattice_point. k is the reversal of the lowest M_Max
    --  bits of I; coordinate j is ((k * (g_j mod 2**M_Max)) mod 2**M_Max) /
    --  2**M_Max, truncated to Real. Unit: none, in [0, 1). Any I and any
