@@ -551,8 +551,269 @@ The batch functions are in the Rust library only.
 
 **Method:** It computes the direction numbers once and stores them in an array.
 
+## More functions of the C library
+
+These functions are new on this page. They are called the same way as the functions above. Units: all points and results are pure numbers (no unit). The tests are in `cobol/test/replay_data.cob`; run them with `bash cobol/test_data.sh`. They replay `tests/data` files at the tolerance of the Rust tests. The example output of each function is a row of those files. Every function has one invalid-input test.
+
+The replay leaves out the rows of `cbc_generator` with more than 251 points, and the single-precision files of `permuted_halton_point` and `embedded_lattice_point`, to keep the run under 1 minute. The Rust tests cover them.
+
+### `digital_shift_sobol_point`
+
+**In plain words:** Fills one Sobol point with a random digital shift. Use it when you want a Sobol set that hides its first point.
+
+**Call:** `CALL "rm_qmc_digital_shift_sobol_point"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_digital_shift_sobol_point_f32` where it exists.
+
+**Inputs:**
+- `n`: index of the point.
+- `seed`: whole number, the key of the shift.
+- `out`: list of `COMP-2` for the point; its length is the dimension (1 to 1000).
+
+**Result:** Each number is from 0 up to, but not including, 1. The same seed gives the same point.
+
+**It fails when:** The length of `out` is 0 or above 1000. The result stays as it was.
+
+**Example:** `n` 0, `seed` 0, length 1.
+Output (a row of the reference file): `0.6935121390102292`
+
+### `lms_sobol_point`
+
+**In plain words:** Fills one Sobol point with a linear matrix scramble and a digital shift. Use it when you want the Owen-like error rate at low cost. `rm_qmc_lms_sobol_point_u64` gives the 64 bit integer (`BINARY-DOUBLE UNSIGNED` list) in place of the float; the float is that integer over 2^64.
+
+**Call:** `CALL "rm_qmc_lms_sobol_point"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_lms_sobol_point_f32` where it exists.
+
+**Inputs:**
+- `n`: index of the point.
+- `seed`: whole number, the key of the scramble.
+- `out`: list for the point; its length is the dimension (1 to 1000).
+
+**Result:** Each float is from 0 up to, but not including, 1.
+
+**It fails when:** The length of `out` is 0 or above 1000. The result stays as it was.
+
+**Example:** `n` 0, `seed` 0, length 1. The `_u64` call gives 12793040940332582595.
+Output (a row of the reference file): `0.6935121390102292`
+
+### `interlaced_sobol_point`
+
+**In plain words:** Fills one interlaced Sobol point. Use it for smooth functions: higher `alpha` gives a higher order of convergence. `rm_qmc_interlaced_sobol_point_u64` gives the 64 bit integer.
+
+**Call:** `CALL "rm_qmc_interlaced_sobol_point"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_interlaced_sobol_point_f32` where it exists.
+
+**Inputs:**
+- `n`: index of the point.
+- `alpha`: `BINARY-LONG`, the order, 1 or more.
+- `out`: list for the point; its length is the dimension (1 to 1000 divided by `alpha`).
+
+**Result:** Each float is from 0 up to, but not including, 1.
+
+**It fails when:** `alpha` is 0, or the length of `out` is 0 or too large. The result stays as it was.
+
+**Example:** `n` 3, `alpha` 2, length 2. The `_u64` call gives 12682136550675316736 for each place.
+Output (a row of the reference file): `0.6875`
+
+### `permuted_radical_inverse`
+
+**In plain words:** Gives the radical inverse of `n` in a base with a digit permutation that the seed picks. Use it to break the patterns of a Halton set.
+
+**Call:** `CALL "rm_qmc_permuted_radical_inverse"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_permuted_radical_inverse_f32` where it exists.
+
+**Inputs:**
+- `n`: index.
+- `base`: `BINARY-LONG`, 2 or more.
+- `seed`: whole number.
+- `out`: one `COMP-2`.
+
+**Result:** A number from 0 up to, but not including, 1.
+
+**It fails when:** `base` is 0, 1 or not a prime. The result stays as it was.
+
+**Example:** `n` 0, `base` 2, `seed` 0.
+Output (a row of the reference file): `0.9387147715502676`
+
+### `permuted_halton_point`
+
+**In plain words:** Fills one Halton point whose digits are permuted by a seed. Use it as a random Halton set.
+
+**Call:** `CALL "rm_qmc_permuted_halton_point"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_permuted_halton_point_f32` where it exists.
+
+**Inputs:**
+- `n`: index of the point.
+- `seed`: whole number.
+- `out`: list for the point; its length is the dimension (1 to 1000).
+
+**Result:** Each number is from 0 up to, but not including, 1; place `j` uses the prime at place `j` as its base.
+
+**It fails when:** The length of `out` is 0 or above 1000. The result stays as it was.
+
+**Example:** `n` 1, `seed` 0, length 2. The first number is 0.3548955994093112 and the second is 0.8470160190012962.
+Output (a row of the reference file): `0.3548955994093112`
+
+### `embedded_lattice_point`
+
+**In plain words:** Fills one point of an embedded lattice: the first 2^m points are a lattice rule for each m up to `m_max`. Use it when you may stop at any power of 2. `rm_qmc_embedded_lattice_point_u64` gives the numerator over 2^`m_max`.
+
+**Call:** `CALL "rm_qmc_embedded_lattice_point"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_embedded_lattice_point_f32` where it exists.
+
+**Inputs:**
+- `i`: index of the point.
+- `m_max`: `BINARY-LONG`, from 1 to 63.
+- `generator`: list of `BINARY-DOUBLE UNSIGNED`, one per place; `generator_len` is its length.
+- `out`: list for the point; its length equals the generator length.
+
+**Result:** Each number is from 0 up to, but not including, 1.
+
+**It fails when:** `m_max` is outside 1 to 63, the generator is empty, or its length is not the length of `out`. The result stays as it was.
+
+**Example:** `i` 1, `m_max` 2, generator 1 and 3. Both numbers are 0.5.
+Output (a row of the reference file): `0.5`
+
+### `lattice_criterion`
+
+**In plain words:** Gives the worst-case error figure (the weighted P2 criterion, `e2`) of a lattice rule. Use it to compare generating vectors.
+
+**Call:** `CALL "rm_qmc_lattice_criterion"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_lattice_criterion_f32` where it exists.
+
+**Inputs:**
+- `n_points`: the count of points, from 2 to 1048576.
+- `generator`: list of `BINARY-DOUBLE UNSIGNED`; `generator_len` is its length.
+- `weights`: list of `COMP-2`, 0 or more, as long as the generator; `weights_len` is its length.
+- `out`: one `COMP-2`.
+
+**Result:** The value of `e2`, 0 or more.
+
+**It fails when:** `n_points` is below 2 or above 1048576, the generator is empty, the lengths differ, or a weight is negative or not a number. The result stays as it was.
+
+**Example:** `n_points` 2, generator 1, weight 1.0.
+Output (a row of the reference file): `0.25`
+
+### `cbc_generator`
+
+**In plain words:** Builds a generating vector one place after another (component by component) so that `e2` is small. Use it to get a good lattice rule for a given weight list.
+
+**Call:** `CALL "rm_qmc_cbc_generator"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_cbc_generator_f32` where it exists.
+
+**Inputs:**
+- `n_points`: the count of points, from 2 to 1048576.
+- `weights`: list of `COMP-2`; its length is the dimension.
+- `out`: list of `BINARY-DOUBLE UNSIGNED` as long as `weights`; it gets the generating vector.
+- `work`: scratch list of `COMP-2`, as long as `n_points` (or longer).
+- `criterion`: one `COMP-2` that gets the final `e2`.
+
+**Result:** `out` holds the vector and `criterion` holds its `e2`. Ties go to the smallest value.
+
+**It fails when:** `n_points` is below 2 or above 1048576, a weight is negative or not a number, or the work list is too short. The result stays as it was.
+
+**Example:** `n_points` 3, weights 1.0 and 0.25. The vector is 1 and 1.
+Output (a row of the reference file): `e2 0.24074074074074073`
+
+### `star_discrepancy_1d`
+
+**In plain words:** Gives the star discrepancy (not squared) of points on a line. Use it when the dimension is 1.
+
+**Call:** `CALL "rm_qmc_star_discrepancy_1d"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_star_discrepancy_1d_f32` where it exists.
+
+**Inputs:**
+- `points`: a list of `COMP-2`, one point after another, each from 0 to 1; `points_len` is its length (for 2D, a multiple of 2).
+- `work`: scratch list of `COMP-2`; give 4 times the count of points, plus 4.
+- `out`: one `COMP-2`.
+
+**Result:** A number from 0 to 1.
+
+**It fails when:** The points are empty, one is not a number or is outside 0 to 1, the length is odd (2D), or the work list is too short. The result stays as it was.
+
+**Example:** The points 0.25 and 0.75 give 0.25.
+Output (a row of the reference file): `0.25`
+
+### `star_discrepancy_2d`
+
+**In plain words:** Gives the star discrepancy (not squared) of points in the plane. Use it when the dimension is 2.
+
+**Call:** `CALL "rm_qmc_star_discrepancy_2d"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_star_discrepancy_2d_f32` where it exists.
+
+**Inputs:**
+- `points`: a list of `COMP-2`, one point after another, each from 0 to 1; `points_len` is its length (for 2D, a multiple of 2).
+- `work`: scratch list of `COMP-2`; give 4 times the count of points, plus 4.
+- `out`: one `COMP-2`.
+
+**Result:** A number from 0 to 1.
+
+**It fails when:** The points are empty, one is not a number or is outside 0 to 1, the length is odd (2D), or the work list is too short. The result stays as it was.
+
+**Example:** The first 2 Halton points.
+Output (a row of the reference file): `0.83333333333333337`
+
+### `symmetric_discrepancy_squared`
+
+**In plain words:** Tells you how uneven a set is, with the symmetric measure (it counts a box and its mirror alike). The result is the square of the discrepancy.
+
+**Call:** `CALL "rm_qmc_symmetric_discrepancy_squared"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_symmetric_discrepancy_squared_f32` where it exists.
+
+**Inputs:**
+- `points`: a list of `COMP-2`, one point after another, each from 0 to 1; `points_len` is its length; `dim`: the count of numbers in one point.
+
+**Result:** A float that is 0 or more.
+
+**It fails when:** `dim` is 0, the length is not a positive multiple of `dim`, or a number is not a number or is outside 0 to 1. The result stays as it was.
+
+**Example:** Points from the Halton set, dimension 1.
+Output (a row of the reference file): `1.3333333333333333 (one point, dimension 1, halton:1)`
+
+### `unanchored_discrepancy_squared`
+
+**In plain words:** Tells you how uneven a set is, with boxes that need not touch a corner. The result is the square of the discrepancy.
+
+**Call:** `CALL "rm_qmc_unanchored_discrepancy_squared"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_unanchored_discrepancy_squared_f32` where it exists.
+
+**Inputs:**
+- `points`: a list of `COMP-2`, one point after another, each from 0 to 1; `points_len` is its length; `dim`: the count of numbers in one point.
+
+**Result:** A float that is 0 or more.
+
+**It fails when:** `dim` is 0, the length is not a positive multiple of `dim`, or a number is not a number or is outside 0 to 1. The result stays as it was.
+
+**Example:** Points from the Halton set, dimension 1.
+Output (a row of the reference file): `0.020833333333333332 (the first 2 Halton points, dimension 1)`
+
+### `weighted_l2_star_discrepancy_squared`
+
+**In plain words:** The star measure with a weight for each place. A small weight makes the place count less. The result is the square of the discrepancy.
+
+**Call:** `CALL "rm_qmc_weighted_l2_star_discrepancy_squared"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_weighted_l2_star_discrepancy_squared_f32` where it exists.
+
+**Inputs:**
+- `points`: a list of `COMP-2`, one point after another, each from 0 to 1; `points_len` is its length; `dim`: the count of numbers in one point.
+- `weights`: list of `COMP-2`, 0 or more, one per place; `weights_len` is its length.
+
+**Result:** A float that is 0 or more.
+
+**It fails when:** `dim` is 0, the length is not a positive multiple of `dim`, `weights_len` is not `dim`, a weight is negative or not a number, or a point is outside 0 to 1. The result stays as it was.
+
+**Example:** Points from the Halton set, dimension 1, weight 1.0.
+Output (a row of the reference file): `0.33333333333333331 (one Halton point, dimension 1, weight 1)`
+
+### `weighted_centered_discrepancy_squared`
+
+**In plain words:** The centered measure with a weight for each place. The result is the square of the discrepancy.
+
+**Call:** `CALL "rm_qmc_weighted_centered_discrepancy_squared"` with the inputs below, then the result field last, then the detail record. The status goes in `RETURNING`. Scalars go `BY VALUE`, lists and results `BY REFERENCE`. The single-precision form is `rm_qmc_weighted_centered_discrepancy_squared_f32` where it exists.
+
+**Inputs:**
+- `points`: a list of `COMP-2`, one point after another, each from 0 to 1; `points_len` is its length; `dim`: the count of numbers in one point.
+- `weights`: list of `COMP-2`, 0 or more, one per place; `weights_len` is its length.
+
+**Result:** A float that is 0 or more.
+
+**It fails when:** `dim` is 0, the length is not a positive multiple of `dim`, `weights_len` is not `dim`, a weight is negative or not a number, or a point is outside 0 to 1. The result stays as it was.
+
+**Example:** Points from the Halton set, dimension 1, weight 1.0.
+Output (a row of the reference file): `0.33333333333333331 (one Halton point, dimension 1, weight 1)`
+
 ## Release notes
 Newest first. The [full list of changes](https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md) covers all languages.
+
+### Unreleased
+
+- Page and tests for 17 more functions of the C library: `cbc_generator`, `digital_shift_sobol_point`, `embedded_lattice_point`, `interlaced_sobol_point`, `lattice_criterion`, `lms_sobol_point`, `permuted_halton_point`, `permuted_radical_inverse`, `star_discrepancy_1d`, `star_discrepancy_2d`, `symmetric_discrepancy_squared`, `unanchored_discrepancy_squared`, `weighted_centered_discrepancy_squared`, `weighted_l2_star_discrepancy_squared`, and the `_u64` forms.
 
 ### 0.1.0
 

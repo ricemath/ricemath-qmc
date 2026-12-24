@@ -91,6 +91,8 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 - **Score the result.** Put the points in one list, row by row. Call a discrepancy function: [l2_star_discrepancy_squared](#l2_star_discrepancy_squared), [centered_discrepancy_squared](#centered_discrepancy_squared), [wrap_around_discrepancy_squared](#wrap_around_discrepancy_squared) or [mixture_discrepancy_squared](#mixture_discrepancy_squared). Use the `_batch` form for many sets. [batch_kernel](#batch_kernel) names the code path in use.
 - **Use instead of:** [halton_point](#halton_point) instead of [hammersley_point](#hammersley_point) when you do not know the count of points; [leaped_halton_point](#leaped_halton_point) to skip points in a fixed step; [wrap_around_discrepancy_squared](#wrap_around_discrepancy_squared) for sets that repeat, such as lattice rules.
 
+**COBOL:** the functions `cbc_generator`, `digital_shift_sobol_point`, `embedded_lattice_point`, `interlaced_sobol_point`, `lattice_criterion`, `lms_sobol_point`, `permuted_halton_point`, `permuted_radical_inverse`, `star_discrepancy_1d`, `star_discrepancy_2d`, `symmetric_discrepancy_squared`, `unanchored_discrepancy_squared`, `weighted_centered_discrepancy_squared` and `weighted_l2_star_discrepancy_squared` (with their `_u64` and `_f32` forms) are on the [COBOL page](https://github.com/ricemath/ricemath-qmc/blob/main/cobol/README.md), with units, errors, one example with its real output, and tests that replay the reference files.
+
 ## Radical inverses and conversions
 
 ![The first eight points of the base 2 sequence on a line from 0 to 1. Index 0 to 7, with the bits mirrored, land at 0, 1/2, 1/4, 3/4, 1/8, 5/8, 3/8 and 7/8.](../images/radical-inverse-line.svg)

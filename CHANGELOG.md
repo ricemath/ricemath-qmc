@@ -6,6 +6,8 @@ This file lists what is new for a user. The list of functions is in [docs/pages/
 
 ## Unreleased
 
+- COBOL: the page and a replay test (`cobol/test_data.sh`) now cover 17 more functions of the C library, such as `lms_sobol_point`, `cbc_generator` and `star_discrepancy_2d`.
+
 - Rust adds four discrepancy batch functions with scalar kernels, per-lane results, and typed length errors. `batch_kernel()` returns `"scalar"`.
 
 - The C library, the Go module and the Perl module are in this repository. They are in no package registry. Build them from a checkout. See [docs/c-api.md](docs/c-api.md), [docs/go.md](docs/go.md) and [docs/perl.md](docs/perl.md).
