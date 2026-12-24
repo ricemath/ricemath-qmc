@@ -71,7 +71,7 @@ A release has 10 archives. Use the normal archive (the baseline rows, first in t
 | `ricemath-qmc-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | `x86-64-v4` | Processors with AVX-512 |
 
 The level builds use `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit.
-The workflow replays the fixture results on each archive before it packs it. The bits must be equal to the baseline.
+The workflow replays the reference results on each archive before it packs it. The bits must be equal to the baseline.
 When the build runner has no `x86-64-v4` processor, the archive is built and not run. The release text then has a line `<target> <level>: built and not run`.
 
 To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows `x86-64-v3 (supported, searched)` for each level that the processor has.

@@ -93,8 +93,13 @@ fn workflow_fails_if_pin_removed() -> Result<(), String> {
 /// Returns the text of the `build` matrix entries, one string per `- target:` entry.
 fn matrix_entries(text: &str) -> Vec<&str> {
     let start = text.find("        include:\n").unwrap_or(0);
-    let end = text.find("    runs-on: ${{ matrix.os }}").unwrap_or(text.len());
-    text[start..end].split("          - target: ").skip(1).collect()
+    let end = text
+        .find("    runs-on: ${{ matrix.os }}")
+        .unwrap_or(text.len());
+    text[start..end]
+        .split("          - target: ")
+        .skip(1)
+        .collect()
 }
 
 #[test]
@@ -102,7 +107,10 @@ fn matrix_has_ten_entries() {
     let text = root(".github/workflows/c-release.yml").unwrap_or_default();
     let entries = matrix_entries(&text);
     assert_eq!(entries.len(), 10);
-    let baseline = entries.iter().filter(|e| e.contains("level: baseline")).count();
+    let baseline = entries
+        .iter()
+        .filter(|e| e.contains("level: baseline"))
+        .count();
     assert_eq!(baseline, 6);
     for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
         for level in ["x86-64-v3", "x86-64-v4"] {
@@ -112,7 +120,9 @@ fn matrix_has_ten_entries() {
             assert!(found, "{target} {level}");
         }
     }
-    let arm = entries.iter().find(|e| e.starts_with("aarch64-pc-windows-msvc"));
+    let arm = entries
+        .iter()
+        .find(|e| e.starts_with("aarch64-pc-windows-msvc"));
     assert!(arm.is_some_and(|e| e.contains("os: windows-11-arm") && e.contains("static: lib")));
 }
 
@@ -148,14 +158,17 @@ fn docs_have_archive_table_normal_first() -> Result<(), String> {
         let at = doc[table..].find(level).ok_or("no level row")? + table;
         assert!(first < at);
     }
-    for want in ["aarch64-pc-windows-msvc", "/lib64/ld-linux-x86-64.so.2 --help"] {
+    for want in [
+        "aarch64-pc-windows-msvc",
+        "/lib64/ld-linux-x86-64.so.2 --help",
+    ] {
         assert!(doc.contains(want), "missing {want}");
     }
     Ok(())
 }
 
 #[test]
-fn docs_have_prebuilt_archives()-> Result<(), String> {
+fn docs_have_prebuilt_archives() -> Result<(), String> {
     let doc = root("docs/c-api.md")?;
     for want in [
         "## Prebuilt archives",
