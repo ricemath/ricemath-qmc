@@ -10,6 +10,8 @@ This file lists what is new for a user. The list of functions is in [docs/pages/
 
 - The C library, the Go module and the Perl module are in this repository. They are in no package registry. Build them from a checkout. See [docs/c-api.md](docs/c-api.md), [docs/go.md](docs/go.md) and [docs/perl.md](docs/perl.md).
 
+- The C# binding has a NuGet package, `RiceMath.Qmc`, with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. No C library is needed. The workflow `nuget.yml` builds and tests it; a `v*` tag publishes it. See [csharp/README.md](csharp/README.md).
+
 ## Rust crate `ricemath-qmc` and Python package `pyrmathqmc` 0.1.2 (2026-12-14)
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.

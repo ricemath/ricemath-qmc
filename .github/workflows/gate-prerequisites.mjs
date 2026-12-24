@@ -106,6 +106,54 @@ if (process.argv[2] === '--check-workflows') {
     assert.match(publish, /cmp "java\/target\/ricemath-qmc-\$version.jar" "distribution\/ricemath-qmc-\$version.jar"/);
   });
 
+  const nuget = readFileSync(new URL('nuget.yml', import.meta.url), 'utf8');
+  test('NuGet: only a v* tag publishes, actions pinned, matrices equal the C release matrix', () => {
+    assert.match(nuget, /tags: \['v\*'\]/);
+    assert.match(nuget, /workflow_dispatch:/);
+    const publish = nuget.split('\n  publish:\n')[1];
+    assert.match(publish, /needs: \[package, replay\]/);
+    assert.match(publish, /if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+    assert.match(publish, /environment: nuget\n/);
+    assert.equal(nuget.split('\n').filter((line) => /\bdotnet nuget push\b/.test(line)).length, 1);
+    for (const line of nuget.split('\n').filter((line) => /\buses:/.test(line))) {
+      assert.match(line, /uses: [\w.-]+\/[\w.-]+@[a-f0-9]{40} # /);
+      assert.doesNotMatch(line, /uses: ricemath\/|\/\.github\/workflows\//);
+    }
+    const expected = nativeMatrix(cRelease);
+    assert.deepEqual(nativeMatrix(nuget.split('\n  package:')[0]), expected);
+    assert.deepEqual(nativeMatrix(nuget.split('\n  replay:')[1].split('\n  publish:')[0]), expected);
+    assert.match(nuget, /unset RICEMATH_QMC_LIB/);
+    checkWorkflows(fileURLToPath(new URL('.', import.meta.url)));
+  });
+  test('NuGet: a missing secret stops and an existing version skips the push', () => {
+    const publish = nuget.split('\n  publish:\n')[1];
+    const python = publish.match(/python3 - <<'PY_NUGET'\n([\s\S]*?)          PY_NUGET/)[1]
+      .split('\n').map((line) => line.replace(/^ {10}/, '')).join('\n');
+    // Run the real preflight with a stub HTTP service; never contact NuGet or use a key.
+    for (const [status, missing, expected, output] of [
+      [200, false, 0, 'exists=true'], [404, false, 0, 'exists=false'],
+      [503, false, 1, ''], [200, true, 1, ''],
+    ]) {
+      const code = `import os, urllib.request, urllib.error, tempfile, tomllib
+from unittest.mock import patch
+from contextlib import nullcontext
+with tempfile.TemporaryDirectory() as root:
+    os.environ['GITHUB_OUTPUT'] = root + '/output'
+    os.environ['GITHUB_REF_NAME'] = 'v' + tomllib.load(open('Cargo.toml', 'rb'))['package']['version']
+    ${missing ? "os.environ.pop('NUGET_API_KEY', None)" : "os.environ['NUGET_API_KEY'] = 'test-value'"}
+    response = ${status === 200 ? 'nullcontext()' : `urllib.error.HTTPError('test', ${status}, 'test', None, None)`}
+    with patch('urllib.request.urlopen', ${status === 200 ? 'return_value=response' : 'side_effect=response'}):
+        exec(${JSON.stringify(python)})
+    print(open(os.environ['GITHUB_OUTPUT']).read())
+`;
+      const result = spawnSync('python3', ['-I', '-c', code], { encoding: 'utf8', timeout: 5000 });
+      assert.ifError(result.error);
+      assert.equal(result.status, expected, result.stderr);
+      assert.ok(result.stdout.includes(output), result.stdout);
+      if (missing) assert.match(result.stderr, /publishing secret is not set: NUGET_API_KEY/);
+    }
+  });
+
   test('Maven: gate rejects malformed, incomplete and mismatched POM metadata', (t) => {
     const root = temporary(t);
     mkdirSync(join(root, 'java'));

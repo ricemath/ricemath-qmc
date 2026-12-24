@@ -554,6 +554,54 @@ dotnet format csharp/tests/RiceMath.Qmc.Tests.csproj --verify-no-changes --no-re
   dotnet target/csharp/out/RiceMath.Qmc.Tests.dll target/wasm/fixture_results.tsv
 )
 
+step "C#: NuGet package for this platform in target/, metadata, replay against the package from its folder"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) QMC_RID=linux-x64; QMC_NATIVE=libricemath_qmc_capi.so ;;
+  Linux-aarch64|Linux-arm64) QMC_RID=linux-arm64; QMC_NATIVE=libricemath_qmc_capi.so ;;
+  Darwin-x86_64) QMC_RID=osx-x64; QMC_NATIVE=libricemath_qmc_capi.dylib ;;
+  Darwin-arm64) QMC_RID=osx-arm64; QMC_NATIVE=libricemath_qmc_capi.dylib ;;
+  MINGW*-x86_64|MSYS*-x86_64|CYGWIN*-x86_64) QMC_RID=win-x64; QMC_NATIVE=ricemath_qmc_capi.dll ;;
+  *) fail "C# package: no runtime identifier for this platform" ;;
+esac
+QMC_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+[ -n "$QMC_VERSION" ] || fail "C# package: no version in Cargo.toml"
+grep -q "<Version>$QMC_VERSION</Version>" csharp/src/RiceMath.Qmc.csproj || fail "C# package: version of csharp/src/RiceMath.Qmc.csproj differs from Cargo.toml ($QMC_VERSION)"
+rm -rf target/csharp/stage target/csharp/pkg target/csharp/package-out target/csharp/nuget-cache
+mkdir -p "target/csharp/stage/runtimes/$QMC_RID/native" target/csharp/pkg
+cp "target/release/$QMC_NATIVE" "target/csharp/stage/runtimes/$QMC_RID/native/"
+dotnet restore csharp/src/RiceMath.Qmc.csproj --source "$PWD/target/csharp/no-source"
+dotnet pack csharp/src/RiceMath.Qmc.csproj --no-restore -c Release -p:QmcStage="$PWD/target/csharp/stage" -o target/csharp/pkg
+python3 -I - "$QMC_VERSION" "$QMC_RID" "$QMC_NATIVE" <<'PY_NUPKG'
+import sys, zipfile
+import xml.etree.ElementTree as ET
+version, rid, native = sys.argv[1:4]
+with zipfile.ZipFile(f"target/csharp/pkg/RiceMath.Qmc.{version}.nupkg") as z:
+    names = z.namelist()
+    spec = ET.fromstring(z.read("RiceMath.Qmc.nuspec"))
+meta = spec.find("{*}metadata")
+def field(name):
+    node = meta.find("{*}" + name)
+    return None if node is None else (node.text or "").strip()
+assert field("id") == "RiceMath.Qmc", "package id"
+assert field("version") == version, "package version differs from Cargo.toml"
+assert field("license") == "MIT OR Apache-2.0", "licence expression"
+assert field("readme") == "README.md", "readme field"
+assert (field("projectUrl") or "").rstrip("/") == "https://ricemath.com", "project url"
+assert meta.find("{*}repository").get("url") == "https://github.com/ricemath/ricemath-qmc", "repository url"
+assert meta.find("{*}dependencies") is None or not list(meta.iter("{*}dependency")), "package has a dependency"
+for need in ("README.md", f"runtimes/{rid}/native/{native}", "lib/net10.0/RiceMath.Qmc.dll", "lib/net10.0/RiceMath.Qmc.xml"):
+    assert need in names, "missing in package: " + need
+print("package metadata and files ok")
+PY_NUPKG
+(
+  unset RICEMATH_QMC_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH DOTNET_gcServer
+  export NUGET_PACKAGES="$PWD/target/csharp/nuget-cache"
+  dotnet restore csharp/package-replay/RiceMath.Qmc.PackageReplay.csproj --source "$PWD/target/csharp/pkg" -p:QmcPackageVersion="$QMC_VERSION"
+  dotnet build csharp/package-replay/RiceMath.Qmc.PackageReplay.csproj --no-restore -c Release -p:QmcPackageVersion="$QMC_VERSION" -o target/csharp/package-out
+  dotnet format csharp/package-replay/RiceMath.Qmc.PackageReplay.csproj --verify-no-changes --no-restore
+  dotnet target/csharp/package-out/RiceMath.Qmc.PackageReplay.dll target/wasm/fixture_results.tsv
+)
+
 step "R: package builds; tests replay the fixture rows with the same bits (r/)"
 require_tool R
 require_tool Rscript
