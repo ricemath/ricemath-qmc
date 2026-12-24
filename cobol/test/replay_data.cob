@@ -442,6 +442,8 @@
            MOVE F(2) TO WS-TXT PERFORM PARSE-U64
            MOVE F(3) TO WS-LIST PERFORM PARSE-WEIGHTS
            IF WS-HANDLED = 1 EXIT PARAGRAPH END-IF
+      *> Rows with more than 251 points are left to the Rust test: they keep the run under 1 minute.
+           IF WS-ERR = 0 AND WS-NU > 251 EXIT PARAGRAPH END-IF
            MOVE WS-WLEN TO WS-SZ
            MOVE WS-NU TO WS-WKLEN
            IF WS-WKLEN > 1048577 MOVE 1048577 TO WS-WKLEN END-IF
