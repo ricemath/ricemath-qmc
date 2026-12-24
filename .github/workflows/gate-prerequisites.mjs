@@ -55,6 +55,9 @@ if (process.argv[2] === '--check-workflows') {
   function nativeMatrix(text) {
     return [...text.matchAll(/target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
   }
+  // The wrappers ship the baseline archives of the five older targets; level builds and Windows on ARM64 are C-only.
+  const wrapperMatrix = [...cRelease.matchAll(/target: (\S+)\n\s+os: (\S+)\n\s+shared: \S+\n\s+static: \S+\n\s+level: baseline/g)]
+    .map((match) => match.slice(1)).filter(([target]) => target !== 'aarch64-pc-windows-msvc');
   test('Maven: tag-only publication, manual build, pinned repository-owned workflow', () => {
     assert.match(maven, /tags: \['v\*'\]/);
     assert.match(maven, /workflow_dispatch:/);
@@ -69,7 +72,7 @@ if (process.argv[2] === '--check-workflows') {
     checkWorkflows(fileURLToPath(new URL('.', import.meta.url)));
   });
   test('Maven: native and replay matrices equal the C release matrix', () => {
-    const expected = nativeMatrix(cRelease);
+    const expected = wrapperMatrix;
     assert.deepEqual(nativeMatrix(maven.split('\n  package:')[0]), expected);
     assert.deepEqual(nativeMatrix(maven.split('\n  replay:')[1].split('\n  publish:')[0]), expected);
     assert.match(maven, /path: java\/src\/main\/resources/);
@@ -119,7 +122,7 @@ if (process.argv[2] === '--check-workflows') {
       assert.match(line, /uses: [\w.-]+\/[\w.-]+@[a-f0-9]{40} # /);
       assert.doesNotMatch(line, /uses: ricemath\/|\/\.github\/workflows\//);
     }
-    const expected = nativeMatrix(cRelease);
+    const expected = wrapperMatrix;
     assert.deepEqual(nativeMatrix(nuget.split('\n  package:')[0]), expected);
     assert.deepEqual(nativeMatrix(nuget.split('\n  replay:')[1].split('\n  publish:')[0]), expected);
     assert.match(nuget, /unset RICEMATH_QMC_LIB/);
