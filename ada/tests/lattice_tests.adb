@@ -158,12 +158,130 @@ is
       Assert (Rows > 10 and then Errors > 0, "korobov rows and error rows");
    end Replay_Korobov;
 
+   generic
+      type Real is digits <>;
+   procedure Replay_Data (Criterion_File, Embedded_File : String);
+
+   procedure Replay_Data (Criterion_File, Embedded_File : String) is
+      package G is new Ricemath_Qmc.Generic_Lattice (Real);
+      package H is new Ricemath_Qmc.Generic_Float_Helpers (Real);
+      Eps : constant Long_Float := Long_Float (Real'Epsilon);
+
+      function List (Text : String) return G.U64_Array is
+         Result : G.U64_Array (1 .. 1024);
+         Count  : Natural := 0;
+         Start  : Positive := Text'First;
+      begin
+         if Text = "-" or else Text = "" then
+            return Result (1 .. 0);
+         end if;
+         for Pos in Text'First .. Text'Last + 1 loop
+            if Pos > Text'Last or else Text (Pos) = ',' then
+               Count := Count + 1;
+               Result (Count) := G.U64'Value (Text (Start .. Pos - 1));
+               Start := Pos + 1;
+            end if;
+         end loop;
+         return Result (1 .. Count);
+      end List;
+
+      function Real_List (Text : String) return G.Real_Array is
+         Result : G.Real_Array (1 .. 1024);
+         Count  : Natural := 0;
+         Start  : Positive := Text'First;
+      begin
+         if Text = "-" or else Text = "" then
+            return Result (1 .. 0);
+         end if;
+         for Pos in Text'First .. Text'Last + 1 loop
+            if Pos > Text'Last or else Text (Pos) = ',' then
+               Count := Count + 1;
+               Result (Count) :=
+                 H.From_F64 (Fixtures.Num (Text (Start .. Pos - 1)));
+               Start := Pos + 1;
+            end if;
+         end loop;
+         return Result (1 .. Count);
+      end Real_List;
+
+      Criterion : constant Fixtures.Table :=
+        Fixtures.Read (Criterion_File, "tests/data/");
+      Embedded  : constant Fixtures.Table :=
+        Fixtures.Read (Embedded_File, "tests/data/");
+      Crit_Rows, Crit_Errors, Emb_Rows, Emb_Errors : Natural := 0;
+   begin
+      for Row of Criterion.Rows loop
+         declare
+            function Col (Name : String) return String
+            is (Fixtures.Field (Row, Fixtures.Column (Criterion, Name)));
+            R : constant G.Scalar :=
+              G.Lattice_Criterion
+                (G.U64'Value (Col ("n_points")), List (Col ("generator")),
+                 Real_List (Col ("weights")));
+         begin
+            Crit_Rows := Crit_Rows + 1;
+            if Col ("variant") = "error" then
+               Crit_Errors := Crit_Errors + 1;
+               Assert (not R.OK and then R.Err.Name = Col ("o"),
+                       "criterion error name: " & Row);
+            else
+               Assert
+                 (R.OK
+                  and then abs (H.To_F64 (R.Value) - Fixtures.Num (Col ("o")))
+                           <= Fixtures.Num (Col ("k")) * Eps
+                              * Fixtures.Num (Col ("scale")),
+                  "criterion value: " & Row);
+            end if;
+         end;
+      end loop;
+      Assert (Crit_Rows >= 8 and then Crit_Errors > 0, "criterion rows");
+      for Row of Embedded.Rows loop
+         declare
+            function Col (Name : String) return String
+            is (Fixtures.Field (Row, Fixtures.Column (Embedded, Name)));
+            Gen  : constant G.U64_Array := List (Col ("generator"));
+            Dim  : constant Natural := Natural'Value (Col ("dim"));
+            I    : constant G.U64 := G.U64'Value (Col ("i"));
+            M    : constant Natural := Natural'Value (Col ("m_max"));
+            P    : constant G.Point := G.Embedded_Lattice_Point (I, M, Gen, Dim);
+            N    : constant G.Integers :=
+              G.Embedded_Lattice_Point_U64 (I, M, Gen, Dim);
+         begin
+            Emb_Rows := Emb_Rows + 1;
+            if Col ("variant") = "error" then
+               Emb_Errors := Emb_Errors + 1;
+               Assert (not P.OK and then not N.OK
+                       and then P.Err.Name = Col ("o")
+                       and then N.Err.Name = Col ("o"),
+                       "embedded error name: " & Row);
+            else
+               declare
+                  J : constant Positive := Natural'Value (Col ("j")) + 1;
+               begin
+                  Assert (P.OK and then N.OK
+                          and then Fixtures.Bit_Equal
+                                     (H.To_F64 (P.Values (J)),
+                                      Fixtures.Num (Col ("o")))
+                          and then N.Values (J) = G.U64'Value (Col ("numerator")),
+                          "embedded value: " & Row);
+               end;
+            end if;
+         end;
+      end loop;
+      Assert (Emb_Rows > 9000 and then Emb_Errors > 0, "embedded rows");
+   end Replay_Data;
+
+   procedure Replay_Data_F64 is new Replay_Data (Long_Float);
+   procedure Replay_Data_F32 is new Replay_Data (Float);
+
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Replay_F64 ("points.tsv", 2.0 ** (-52));
       Replay_F32 ("points_f32.tsv", 2.0 ** (-23));
       Replay_Korobov;
+      Replay_Data_F64 ("lattice_criterion.tsv", "embedded_lattice.tsv");
+      Replay_Data_F32 ("lattice_criterion_f32.tsv", "embedded_lattice_f32.tsv");
    end Test_Replay;
 
    generic
