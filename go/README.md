@@ -8,7 +8,7 @@ Some jobs need many sample points that cover a space evenly. Random points leave
 
 ## Install
 
-The Go module is not released yet. `go get` does not work today. Build it from a checkout of this repository:
+Install it with `go get ricemath.com/qmc@latest`. To build it from a checkout of this repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-qmc.git
@@ -1700,8 +1700,8 @@ The discrepancy batch functions and `batch_kernel` are in the Rust library only.
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md).
 
-- **Unreleased:** The Go module is in this repository. It is in no package registry, and `go get` does not work yet. Build it from a checkout (see Install).
-- **0.1.2 (module version, no release tag yet):** Halton, Sobol, lattice and Owen-scrambled point functions. Radical inverses. Squared discrepancies and star discrepancies. The error types `InvalidInputError` and `LengthMismatchError`. The functions have the same names and results as the Rust crate `ricemath-qmc` 0.1.2.
+- **0.1.2:** The Go module `ricemath.com/qmc` v0.1.2 is on the module proxy, so `go get ricemath.com/qmc@v0.1.2` works. You can also build it from a checkout (see Install).
+- **0.1.2 (module version):** Halton, Sobol, lattice and Owen-scrambled point functions. Radical inverses. Squared discrepancies and star discrepancies. The error types `InvalidInputError` and `LengthMismatchError`. The functions have the same names and results as the Rust crate `ricemath-qmc` 0.1.2.
 
 ## Help
 
