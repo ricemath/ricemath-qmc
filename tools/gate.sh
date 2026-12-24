@@ -383,6 +383,7 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c t
 
 step "COBOL: build and replay the fixtures over the C library"
 bash cobol/test.sh
+bash cobol/test_data.sh
 target/capi/smoke
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
