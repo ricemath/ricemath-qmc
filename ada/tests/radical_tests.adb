@@ -61,8 +61,13 @@ is
             Value := H.To_F64 (O.Owen_Van_Der_Corput (N, R.U64'Value (Col ("b"))));
          else
             declare
-               P : constant T.Point :=
-                 T.Halton_Point (N, Natural'Value (Col ("dim")));
+               Dim : constant Natural := Natural'Value (Col ("dim"));
+               P   : constant T.Point :=
+                 (if Name = "hammersley_point"
+                  then T.Hammersley_Point (N, T.U64'Value (Col ("a")), Dim)
+                  elsif Name = "halton_points"
+                  then T.Halton_Points (N, Dim, Natural'Value (Col ("a")))
+                  else T.Halton_Point (N, Dim));
             begin
                if P.OK then
                   Value := H.To_F64 (P.Values (Natural'Value (Col ("j")) + 1));
@@ -79,7 +84,9 @@ is
          begin
             Fixtures.Replay (Data, Name, Eps, Evaluate'Access, Counts);
             Assert (Counts.Rows > 10, File_Name & " " & Name & ": rows");
-            if Name = "radical_inverse" or else Name = "halton_point" then
+            if Name = "radical_inverse" or else Name = "halton_point"
+              or else Name = "hammersley_point" or else Name = "halton_points"
+            then
                Assert (Counts.Error_Rows > 0, Name & ": error rows");
             end if;
          end Run;
@@ -89,6 +96,8 @@ is
          Run ("unit_from_u64");
          Run ("owen_van_der_corput");
          Run ("halton_point");
+         Run ("hammersley_point");
+         Run ("halton_points");
       end;
    end Replay_File;
 
