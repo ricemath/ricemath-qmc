@@ -3,3 +3,4 @@ Found: cobol/ calls C directly; replay.cob replays tests/fixtures only. Plan: ne
 replay_data.cob passes except 2 embedded error rows; investigating
 replay_data.cob green (66396 values). committed. next: lattice_criterion, cbc, discrepancies
 cbc+criterion replay green (45s). next discrepancy sets
+- 2026-12-24T20:50:41Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: cobol/test/replay_data.cob, cobol/test_data.sh, docs/worker-notes/demand-d38e5bb3fce642e6a4f206b69b64da60.md.
