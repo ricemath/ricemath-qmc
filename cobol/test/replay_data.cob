@@ -149,15 +149,13 @@
            MOVE F(1) TO WS-NAME
            MOVE 0 TO WS-ERR WS-HANDLED
            IF F(12) NOT = "-" MOVE 1 TO WS-ERR END-IF
-           MOVE F(3) TO WS-TXT PERFORM PARSE-U64
-           MOVE WS-NU TO WS-AU
            MOVE F(5) TO WS-TXT PERFORM PARSE-U64
-           MOVE WS-NU TO WS-BU
+           MOVE WS-NU TO WS-AU
            MOVE F(6) TO WS-TXT PERFORM PARSE-U64
-           MOVE WS-NU TO WS-EXPECT
-           MOVE WS-AU TO WS-NU
-           MOVE WS-BU TO WS-ALPHA
-           MOVE WS-BU TO WS-BASE
+           MOVE WS-NU TO WS-BU
+           MOVE F(3) TO WS-TXT PERFORM PARSE-U64
+           MOVE WS-AU TO WS-ALPHA
+           MOVE WS-AU TO WS-BASE
            MOVE FUNCTION NUMVAL(F(4)) TO WS-SZ
            MOVE -1 TO WS-J
            IF F(7) NOT = "-" MOVE FUNCTION NUMVAL(F(7)) TO WS-J END-IF
@@ -179,13 +177,6 @@
 
       *> a column is the first number of the function, b column the second.
        CALL-GENERIC-F64.
-           MOVE F(5) TO WS-TXT PERFORM PARSE-U64
-           MOVE WS-NU TO WS-AU
-           MOVE F(6) TO WS-TXT PERFORM PARSE-U64
-           MOVE WS-NU TO WS-BU
-           MOVE F(3) TO WS-TXT PERFORM PARSE-U64
-           MOVE WS-AU TO WS-ALPHA
-           MOVE WS-AU TO WS-BASE
            EVALUATE FUNCTION TRIM(WS-NAME)
            WHEN "digital_shift_sobol_point"
                CALL "rm_qmc_digital_shift_sobol_point" USING BY VALUE WS-NU
@@ -226,13 +217,6 @@
            END-EVALUATE.
 
        CALL-GENERIC-F32.
-           MOVE F(5) TO WS-TXT PERFORM PARSE-U64
-           MOVE WS-NU TO WS-AU
-           MOVE F(6) TO WS-TXT PERFORM PARSE-U64
-           MOVE WS-NU TO WS-BU
-           MOVE F(3) TO WS-TXT PERFORM PARSE-U64
-           MOVE WS-AU TO WS-ALPHA
-           MOVE WS-AU TO WS-BASE
            EVALUATE FUNCTION TRIM(WS-NAME)
            WHEN "digital_shift_sobol_point"
                CALL "rm_qmc_digital_shift_sobol_point_f32" USING BY VALUE WS-NU
