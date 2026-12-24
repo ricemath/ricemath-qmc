@@ -1685,7 +1685,7 @@ The discrepancy batch functions and `batch_kernel` are in the Rust library only.
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-qmc/blob/main/CHANGELOG.md).
 
-- **Unreleased:** The Perl module `Math::RiceMath::Qmc` is in this repository. It is in no package registry. Build it from a checkout (see Install). It has the same functions as the Rust crate `ricemath-qmc` 0.1.1, and more.
+- **0.1.2:** The Perl module `Math::RiceMath::Qmc` 0.1.2 is on CPAN. Install it with `cpanm Math::RiceMath::Qmc`. You can also build it from a checkout (see Install). It has the same functions as the Rust crate `ricemath-qmc` 0.1.1, and more.
 
 ## Help
 
