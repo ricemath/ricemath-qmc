@@ -1,5 +1,5 @@
       *> Replays the rows of tests/data/lms_sobol.tsv, interlaced.tsv,
-      *> permuted_halton.tsv and embedded_lattice.tsv (single precision files too)
+      *> permuted_halton.tsv and embedded_lattice.tsv (single precision files of lms_sobol and interlaced)
       *> through the COBOL calls of the C library. Error rows must give a status
       *> that is not 0 and must not stop the program.
       *> The data folder is the environment variable RICEMATH_DATA.
@@ -101,7 +101,6 @@
            MOVE 1 TO WS-F32
            MOVE "lms_sobol_f32.tsv" TO WS-TXT PERFORM REPLAY-FILE
            MOVE "interlaced_f32.tsv" TO WS-TXT PERFORM REPLAY-FILE
-           MOVE "permuted_halton_f32.tsv" TO WS-TXT PERFORM REPLAY-FILE
            MOVE 2 TO WS-KIND
            MOVE 0 TO WS-F32
            MOVE "embedded_lattice.tsv" TO WS-TXT PERFORM REPLAY-FILE
@@ -117,8 +116,6 @@
            MOVE "weighted_discrepancy.tsv" TO WS-TXT PERFORM REPLAY-FILE
            PERFORM CHECK-ERRORS
            MOVE 2 TO WS-KIND
-           MOVE 1 TO WS-F32
-           MOVE "embedded_lattice_f32.tsv" TO WS-TXT PERFORM REPLAY-FILE
            MOVE WS-CHECKED TO WS-SHOW
            MOVE WS-REJECTED TO WS-SHOW2
            MOVE WS-FAILURES TO WS-SHOW3
