@@ -171,7 +171,7 @@
            IF WS-HANDLED = 0 PERFORM CHECK-RESULT END-IF.
 
        CLEAR-OUT.
-           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1024
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > WS-SZ + 1 OR WS-I > 1024
                MOVE 0 TO OD(WS-I) OS(WS-I) OU(WS-I)
            END-PERFORM.
 
@@ -285,7 +285,6 @@
 
        CHECK-EMBEDDED.
       *> o is column 8; the u64 numerator (column 10) is checked on the u64 call.
-           MOVE F(8) TO F(8)
            PERFORM CHECK-RESULT
            IF WS-F32 = 0 AND WS-STATUS = 0 AND WS-J >= 0
                MOVE F(10) TO WS-TXT PERFORM PARSE-U64
@@ -307,6 +306,7 @@
            MOVE 1 TO WS-PTR
            MOVE 0 TO WS-I
            MOVE FUNCTION LENGTH(FUNCTION TRIM(F(4))) TO WS-LEN
+           IF F(4) = "-" MOVE 0 TO WS-LEN END-IF
            PERFORM UNTIL WS-PTR > WS-LEN OR WS-I >= 1024
                ADD 1 TO WS-I
                MOVE SPACES TO WS-TXT
