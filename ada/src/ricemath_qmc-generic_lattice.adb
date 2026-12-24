@@ -193,8 +193,10 @@ is
    is
       Checked : constant Point := Embedded_Check (M_Max, Generator, Dim);
       Result  : Point := Checked;
-      Modulus : constant U64 := U64 (2)**Natural (M_Max);
-      K       : constant U64 := Reversed (I, M_Max);
+      Shift   : constant Natural :=
+        (if M_Max in 1 .. 63 then Natural (M_Max) else 1);
+      Modulus : constant U64 := U64 (2)**Shift;
+      K       : constant U64 := Reversed (I, U32 (Shift));
    begin
       if Checked.OK then
          for J in 1 .. Dim loop
@@ -212,8 +214,10 @@ is
       return Integers
    is
       Checked : constant Point := Embedded_Check (M_Max, Generator, Dim);
-      Modulus : constant U64 := U64 (2)**Natural (M_Max);
-      K       : constant U64 := Reversed (I, M_Max);
+      Shift   : constant Natural :=
+        (if M_Max in 1 .. 63 then Natural (M_Max) else 1);
+      Modulus : constant U64 := U64 (2)**Shift;
+      K       : constant U64 := Reversed (I, U32 (Shift));
    begin
       if not Checked.OK then
          return
