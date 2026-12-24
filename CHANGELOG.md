@@ -6,6 +6,8 @@ This file lists what is new for a user. The list of functions is in [docs/pages/
 
 ## Unreleased
 
+- Ada adds `halton_points`, `hammersley_point`, `embedded_lattice_point`, `embedded_lattice_point_u64` and `lattice_criterion`, tested against the reference data. See [docs/ada.md](docs/ada.md).
+
 - Rust adds four discrepancy batch functions with scalar kernels, per-lane results, and typed length errors. `batch_kernel()` returns `"scalar"`.
 
 - The C library, the Go module and the Perl module are in this repository. They are in no package registry. Build them from a checkout. See [docs/c-api.md](docs/c-api.md), [docs/go.md](docs/go.md) and [docs/perl.md](docs/perl.md).

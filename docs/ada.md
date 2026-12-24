@@ -96,7 +96,7 @@ The last line shows an error case: dimension 0 is not allowed.
 
 ## Functions
 
-Not in this language: batch_kernel, centered_discrepancy_squared_batch, halton_points, hammersley_point, l2_star_discrepancy_squared_batch, mixture_discrepancy_squared_batch, wrap_around_discrepancy_squared_batch
+Not in this language: batch_kernel, centered_discrepancy_squared_batch, l2_star_discrepancy_squared_batch, mixture_discrepancy_squared_batch, wrap_around_discrepancy_squared_batch
 
 The section title is the name of the function in the Rust library. The call shows the Ada name.
 The example in each section shows the form of the call. The program above is the checked example.
