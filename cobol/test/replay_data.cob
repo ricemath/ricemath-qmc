@@ -22,7 +22,7 @@
        01 WS-DIR                  PIC X(1024).
        01 WS-FS                   PIC XX.
        01 WS-FIELDS.
-          05 F                    PIC X(1024) OCCURS 12 TIMES.
+          05 F                    PIC X(400) OCCURS 12 TIMES.
        01 WS-NAME                 PIC X(40).
        01 WS-TXT                  PIC X(1024).
        01 WS-N20                  PIC 9(20).
