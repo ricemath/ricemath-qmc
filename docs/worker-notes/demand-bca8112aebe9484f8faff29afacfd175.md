@@ -2,3 +2,4 @@ Plan: read AGENTS.md; write tools/bibliography.py, docs/bibliography/*, methods 
 turn7: read AGENTS, specs; all citations read:none. Plan: python tool + toml + methods; gap = non-definition fns
 turn11: read code of hash,radical,halton,owen,owen_sobol,permuted,discrepancy,periodic,lattice(part)
 - 2026-12-25T21:06:56Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-bca8112aebe9484f8faff29afacfd175.md.
+turn14: design done; writing tools/bibliography.py then toml, methods, tests
