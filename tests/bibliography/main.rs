@@ -8,14 +8,18 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 static NEXT_CASE: AtomicUsize = AtomicUsize::new(0);
 
 const WORKS: &str = "[halton1960]\nkind = \"paper\"\nauthors = [\"Halton, J. H.\"]\ntitle = \"T\"\nyear = 1960\nchecked = \"no\"\n";
-const FUNCTIONS: &str = "[\"alpha\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\n";
+const FUNCTIONS: &str =
+    "[\"alpha\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\n";
 const METHODS: &str = "# Methods\n\n## alpha\n\nText.\n\n## beta\n\nText.\n";
 
 /// Make a sample tree and write the generated files. Return its folder.
 fn sample(functions: &str, gaps: &str, first: &str, src: &str) -> PathBuf {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let case = NEXT_CASE.fetch_add(1, Ordering::Relaxed);
-    let dir = root.join(format!("target/bibliography-tests/{}-{case}", std::process::id()));
+    let dir = root.join(format!(
+        "target/bibliography-tests/{}-{case}",
+        std::process::id()
+    ));
     let _ = fs::remove_dir_all(&dir);
     for sub in ["src", "docs/bibliography", "docs/methods"] {
         fs::create_dir_all(dir.join(sub)).expect("make folder");
@@ -27,7 +31,11 @@ fn sample(functions: &str, gaps: &str, first: &str, src: &str) -> PathBuf {
     fs::write(dir.join("docs/missing-citations.txt"), gaps).expect("write gaps");
     fs::write(dir.join("docs/methods/m.md"), METHODS).expect("write methods");
     let write = run(&dir, "--write");
-    assert!(write.status.success(), "{}", String::from_utf8_lossy(&write.stderr));
+    assert!(
+        write.status.success(),
+        "{}",
+        String::from_utf8_lossy(&write.stderr)
+    );
     dir
 }
 
@@ -45,7 +53,10 @@ fn run(dir: &Path, mode: &str) -> Output {
 
 fn check(dir: &Path) -> (bool, String) {
     let out = run(dir, "--check");
-    (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 const SRC: &str = "/// Doc.\npub fn alpha() {}\n";
@@ -82,7 +93,10 @@ fn given_a_gap_name_not_in_first_gaps_when_checked_then_it_fails() {
     let dir = sample(functions, "alpha\tpaper not read\n", "", SRC);
     let (ok, text) = check(&dir);
     assert!(!ok);
-    assert!(text.contains("alpha: gap name is not in docs/bibliography/first-gaps.txt"), "{text}");
+    assert!(
+        text.contains("alpha: gap name is not in docs/bibliography/first-gaps.txt"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -103,7 +117,9 @@ fn given_a_complete_function_in_the_gap_list_when_checked_then_it_fails() {
 
 #[test]
 fn given_a_name_not_in_src_when_checked_then_it_fails() {
-    let functions = format!("{FUNCTIONS}\n[\"gone\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#beta\"\n");
+    let functions = format!(
+        "{FUNCTIONS}\n[\"gone\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#beta\"\n"
+    );
     let dir = sample(&functions, "", "", SRC);
     let (ok, text) = check(&dir);
     assert!(!ok);
@@ -144,7 +160,10 @@ fn given_a_written_file_changed_by_hand_when_checked_then_it_fails() {
     fs::write(dir.join("docs/bibliography/works.bib"), "changed\n").expect("write bib");
     let (ok, text) = check(&dir);
     assert!(!ok);
-    assert!(text.contains("works.bib: differs from the generated text"), "{text}");
+    assert!(
+        text.contains("works.bib: differs from the generated text"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -158,5 +177,8 @@ fn given_a_spec_citation_that_says_more_than_the_register_when_checked_then_it_f
     .expect("write spec");
     let (ok, text) = check(&dir);
     assert!(!ok);
-    assert!(text.contains("says read: direct, the register says less"), "{text}");
+    assert!(
+        text.contains("says read: direct, the register says less"),
+        "{text}"
+    );
 }

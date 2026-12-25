@@ -8,3 +8,4 @@ turn17: toml + gap lists written; writing docs/methods/*.md
 turn18: methods hash radical halton batch owen owen_sobol done
 turn20: --check green on repo; checking diffs, then tests, gate.sh, AGENTS, README
 turn23: AGENTS, gate.sh done; writing README + tests/bibliography/main.rs
+turn26: committed; fixing ruff on tools/bibliography.py, then clippy/tests

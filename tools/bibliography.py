@@ -4,6 +4,7 @@
 Standard library only. Run with `python3 -I tools/bibliography.py --check` or `--write`.
 `--root DIR` selects another tree (the tests use a small sample).
 """
+
 import re
 import sys
 import tomllib
@@ -48,14 +49,26 @@ def lines_of(path):
     """Read the non-comment lines of a list file."""
     if not path.is_file():
         return []
-    return [x for x in path.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")]
+    return [
+        x
+        for x in path.read_text(encoding="utf-8").splitlines()
+        if x.strip() and not x.startswith("#")
+    ]
 
 
 def load(root):
     """Load the register files."""
     bib = root / "docs" / "bibliography"
-    works = tomllib.loads((bib / "works.toml").read_text(encoding="utf-8")) if (bib / "works.toml").is_file() else {}
-    funcs = tomllib.loads((bib / "functions.toml").read_text(encoding="utf-8")) if (bib / "functions.toml").is_file() else {}
+    works = (
+        tomllib.loads((bib / "works.toml").read_text(encoding="utf-8"))
+        if (bib / "works.toml").is_file()
+        else {}
+    )
+    funcs = (
+        tomllib.loads((bib / "functions.toml").read_text(encoding="utf-8"))
+        if (bib / "functions.toml").is_file()
+        else {}
+    )
     gaps = {}
     for line in lines_of(root / "docs" / "missing-citations.txt"):
         name, _, reason = line.partition("\t")
@@ -70,7 +83,10 @@ def headings(root, method):
     path = root / file
     if not file.startswith("docs/methods/") or not path.is_file():
         return False
-    found = [slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*)$", path.read_text(encoding="utf-8"), re.M)]
+    found = [
+        slug(m.group(1))
+        for m in re.finditer(r"^#+\s+(.*)$", path.read_text(encoding="utf-8"), re.MULTILINE)
+    ]
     return anchor in found
 
 
@@ -87,14 +103,16 @@ def is_complete(root, name, funcs, seen=()):
     if kind in ("definition", "derived"):
         return True
     return any(
-        r.get("role") != "see-also" and r.get("read") in ("direct", "via") and r.get("locator", "missing") != "missing"
+        r.get("role") != "see-also"
+        and r.get("read") in ("direct", "via")
+        and r.get("locator", "missing") != "missing"
         for r in entry.get("refs", [])
     )
 
 
-def check_spec_works(root, works, funcs, errors):
+def check_spec_works(root, works, funcs, errors) -> None:
     """A spec citation with a work key may not say more than the register."""
-    level = {key: 0 for key in works}
+    level = dict.fromkeys(works, 0)
     for entry in funcs.values():
         for r in entry.get("refs", []):
             if r.get("work") in level and r.get("read") in READS:
@@ -106,13 +124,17 @@ def check_spec_works(root, works, funcs, errors):
             if m:
                 cur = m.group(1)
                 if cur not in works:
-                    errors.append(f"{path.name}: citation names work {cur}, which is not in works.toml; add it or remove work:")
+                    errors.append(
+                        f"{path.name}: citation names work {cur}, which is not in works.toml; add it or remove work:"
+                    )
                     cur = None
                 continue
             m = re.match(r"\s+read:\s*(\S+)", line)
             if m and cur is not None:
                 if m.group(1) in READS and READS.index(m.group(1)) > level[cur]:
-                    errors.append(f"{path.name}: citation of {cur} says read: {m.group(1)}, the register says less")
+                    errors.append(
+                        f"{path.name}: citation of {cur} says read: {m.group(1)}, the register says less"
+                    )
             if re.match(r"\s+- source:", line):
                 cur = None
 
@@ -128,7 +150,9 @@ def check(root):
 
     for name in public:
         if not covered(name) and name not in gaps:
-            errors.append(f"{name}: no entry; write [\"{name}\"] in docs/bibliography/functions.toml or a line in docs/missing-citations.txt")
+            errors.append(
+                f'{name}: no entry; write ["{name}"] in docs/bibliography/functions.toml or a line in docs/missing-citations.txt'
+            )
     for name, entry in funcs.items():
         if name not in public and not name.endswith("::*"):
             errors.append(f"{name}: not a public function in src/; fix the name in functions.toml")
@@ -139,7 +163,9 @@ def check(root):
                 errors.append(f"{name}: same-as needs `of` = a public function")
             continue
         if not headings(root, entry.get("method", "")):
-            errors.append(f"{name}: method heading is missing; write the section and set method = docs/methods/<module>.md#<heading>")
+            errors.append(
+                f"{name}: method heading is missing; write the section and set method = docs/methods/<module>.md#<heading>"
+            )
         for r in entry.get("refs", []):
             if r.get("work") not in works:
                 errors.append(f"{name}: ref names no work: {r.get('work')}; add it to works.toml")
@@ -149,41 +175,64 @@ def check(root):
                 errors.append(f"{name}: ref role must be one of {sorted(ROLES)}")
             if r.get("read") == "via" and r.get("via") not in works:
                 errors.append(f"{name}: read via needs `via` = the key of the work that was read")
-            if r.get("read") in ("direct", "via") and r.get("locator", "missing") in ("", "missing"):
-                errors.append(f"{name}: a direct or via ref needs a locator; write the page or equation that was read")
+            if r.get("read") in ("direct", "via") and r.get("locator", "missing") in (
+                "",
+                "missing",
+            ):
+                errors.append(
+                    f"{name}: a direct or via ref needs a locator; write the page or equation that was read"
+                )
     for name in public:
         if covered(name) and name in funcs and name in gaps and is_complete(root, name, funcs):
             errors.append(f"{name}: is complete; remove its line from docs/missing-citations.txt")
         if name in funcs and name not in gaps and not is_complete(root, name, funcs):
-            errors.append(f"{name}: is not complete; add it to docs/missing-citations.txt with a reason")
+            errors.append(
+                f"{name}: is not complete; add it to docs/missing-citations.txt with a reason"
+            )
     for name in gaps:
         if name not in public:
             errors.append(f"{name}: gap name is not a public function in src/")
         if name not in first:
-            errors.append(f"{name}: gap name is not in docs/bibliography/first-gaps.txt; the list only gets shorter")
+            errors.append(
+                f"{name}: gap name is not in docs/bibliography/first-gaps.txt; the list only gets shorter"
+            )
     check_spec_works(root, works, funcs, errors)
     for rel, text in render(root, works, funcs, gaps, public).items():
         path = root / rel
         if not path.is_file() or path.read_text(encoding="utf-8") != text:
-            errors.append(f"{rel}: differs from the generated text; run python3 -I tools/bibliography.py --write")
+            errors.append(
+                f"{rel}: differs from the generated text; run python3 -I tools/bibliography.py --write"
+            )
     return errors
 
 
 def cite(work):
     """One plain citation line for a work."""
-    parts = ["; ".join(work.get("authors", [])), f"({work.get('year', '')})", work.get("title", "") + ","]
+    parts = [
+        "; ".join(work.get("authors", [])),
+        f"({work.get('year', '')})",
+        work.get("title", "") + ",",
+    ]
     where = work.get("container") or work.get("publisher", "")
     if where:
         vol = work.get("volume", "")
         if vol:
             vol += f"({work['issue']})" if work.get("issue") else ""
-        parts.append(" ".join(x for x in (where, vol) if x) + (f", {work['pages']}" if work.get("pages") else ""))
+        parts.append(
+            " ".join(x for x in (where, vol) if x)
+            + (f", {work['pages']}" if work.get("pages") else "")
+        )
     return " ".join(parts).rstrip(",") + (f", doi `{work['doi']}`" if work.get("doi") else "") + "."
 
 
-def read_words(work_key, funcs):
+def read_words(work_key, funcs) -> str:
     """The read state of a work in plain words."""
-    reads = {r.get("read") for e in funcs.values() for r in e.get("refs", []) if r.get("work") == work_key}
+    reads = {
+        r.get("read")
+        for e in funcs.values()
+        for r in e.get("refs", [])
+        if r.get("work") == work_key
+    }
     if "direct" in reads:
         return "Read directly by the author of an entry."
     if "via" in reads:
@@ -201,7 +250,16 @@ def bib_text(works):
         out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
         out.append("  title = {" + w.get("title", "") + "},")
         out.append(f"  year = {{{w.get('year', '')}}},")
-        for field, name in (("container", "journal" if kind == "article" else "series"), ("volume", "volume"), ("issue", "number"), ("pages", "pages"), ("publisher", "publisher"), ("edition", "edition"), ("doi", "doi"), ("url", "url")):
+        for field, name in (
+            ("container", "journal" if kind == "article" else "series"),
+            ("volume", "volume"),
+            ("issue", "number"),
+            ("pages", "pages"),
+            ("publisher", "publisher"),
+            ("edition", "edition"),
+            ("doi", "doi"),
+            ("url", "url"),
+        ):
             if w.get(field):
                 out.append(f"  {name} = {{{w[field]}}},")
         out.append("}\n")
@@ -210,12 +268,19 @@ def bib_text(works):
 
 def page_text(works, funcs, gaps):
     """The bibliography page."""
-    out = ["# Sources and methods\n", "Each public function names where its method comes from. A gap stays visible until it is closed.\n"]
+    out = [
+        "# Sources and methods\n",
+        "Each public function names where its method comes from. A gap stays visible until it is closed.\n",
+    ]
     out.append("## Works\n")
     for key in sorted(works):
-        uses = sorted(n for n, e in funcs.items() if any(r.get("work") == key for r in e.get("refs", [])))
+        uses = sorted(
+            n for n, e in funcs.items() if any(r.get("work") == key for r in e.get("refs", []))
+        )
         out.append(f"### {key}\n\n{cite(works[key])}\n")
-        out.append(f"Publication data checked: {works[key].get('checked', 'no')}. {read_words(key, funcs)}\n")
+        out.append(
+            f"Publication data checked: {works[key].get('checked', 'no')}. {read_words(key, funcs)}\n"
+        )
         if uses:
             out.append("Functions: " + ", ".join(f"`{n}`" for n in uses) + ".\n")
     out.append("## Gaps\n")
@@ -242,7 +307,10 @@ def refs_text(name, entry, gaps):
 
 def render(root, works, funcs, gaps, public):
     """Return {relative path: text} of every generated file."""
-    out = {"docs/bibliography/works.bib": bib_text(works), "docs/pages/bibliography.md": page_text(works, funcs, gaps)}
+    out = {
+        "docs/bibliography/works.bib": bib_text(works),
+        "docs/pages/bibliography.md": page_text(works, funcs, gaps),
+    }
     by_file = {}
     for name, (rel, idx) in public.items():
         if name in funcs:
@@ -258,11 +326,13 @@ def render(root, works, funcs, gaps, public):
             while start > 0 and src[start - 1].startswith("///"):
                 start -= 1
             indent = re.match(r"\s*", src[idx]).group(0)
-            doc = [x for x in src[start:top]]
+            doc = list(src[start:top])
             cut = next((i for i, x in enumerate(doc) if x.strip() == "/// # References"), None)
             if cut is not None:
                 doc = doc[: cut - 1] if cut > 0 and doc[cut - 1].strip() == "///" else doc[:cut]
-            doc += [f"{indent}///{(' ' + x) if x else ''}" for x in refs_text(name, funcs[name], gaps)]
+            doc += [
+                f"{indent}///{(' ' + x) if x else ''}" for x in refs_text(name, funcs[name], gaps)
+            ]
             src[start:top] = doc
         out[rel] = "\n".join(src) + "\n"
     page = root / "docs" / "pages" / "functions.md"
@@ -271,11 +341,13 @@ def render(root, works, funcs, gaps, public):
     readme = root / "README.md"
     if readme.is_file():
         done = sum(1 for n in public if n in funcs and is_complete(root, n, funcs))
-        line = (f"**Sources and methods:** {done} of {len(public)} public functions have a complete source or derivation, "
-                f"{len(gaps)} are listed as gaps; see [the bibliography](docs/pages/bibliography.md).")
+        line = (
+            f"**Sources and methods:** {done} of {len(public)} public functions have a complete source or derivation, "
+            f"{len(gaps)} are listed as gaps; see [the bibliography](docs/pages/bibliography.md)."
+        )
         text = readme.read_text(encoding="utf-8")
-        if re.search(r"^\*\*Sources and methods:\*\*.*$", text, re.M):
-            text = re.sub(r"^\*\*Sources and methods:\*\*.*$", lambda _: line, text, flags=re.M)
+        if re.search(r"^\*\*Sources and methods:\*\*.*$", text, re.MULTILINE):
+            text = re.sub(r"^\*\*Sources and methods:\*\*.*$", lambda _: line, text, flags=re.MULTILINE)
         else:
             text = text.rstrip("\n") + "\n\n" + line + "\n"
         out["README.md"] = text
@@ -301,14 +373,16 @@ def page_sources(text, funcs, gaps):
             line += f" Gap: {gaps[name]}."
         part = part.rstrip("\n")
         if re.search(r"(?m)^\*\*Method:\*\*", part):
-            part = re.sub(r"(?m)^(\*\*Method:\*\*.*)$", lambda mm: mm.group(1) + "\n\n" + line, part, count=1)
+            part = re.sub(
+                r"(?m)^(\*\*Method:\*\*.*)$", lambda mm: mm.group(1) + "\n\n" + line, part, count=1
+            )
         else:
             part += "\n\n" + line
         parts[i] = part + "\n\n"
     return "".join(parts).rstrip("\n") + "\n"
 
 
-def main(argv):
+def main(argv) -> int:
     """Entry point."""
     root = Path(__file__).resolve().parent.parent
     if "--root" in argv:
