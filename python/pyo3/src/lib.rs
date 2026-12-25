@@ -191,7 +191,10 @@ fn raise_core_error(py: Python<'_>, kind_name: &str) -> PyResult<()> {
 
 /// The module `pyrmathqmc._native_pyo3`.
 #[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
-#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let classes = PyModule::from_code(py, CLASSES, c"_native_pyo3.py", c"pyrmathqmc._native_pyo3")?;
