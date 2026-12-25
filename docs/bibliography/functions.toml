@@ -1,0 +1,237 @@
+# One table for each public function. See docs/bibliography/README.md for the form.
+
+["mix64"]
+kind = "constants"
+method = "docs/methods/hash.md#mix64"
+refs = [
+  { work = "steele2014", locator = "missing", read = "none", role = "constants" },
+]
+note = "The constants are the usual ones of the SplitMix64 output step; they are not traced to a source that was read."
+
+["dimension_seed"]
+kind = "definition"
+method = "docs/methods/hash.md#dimension_seed"
+
+["radical_inverse_exact"]
+kind = "definition"
+method = "docs/methods/radical.md#radical_inverse_exact"
+refs = [
+  { work = "halton1960", locator = "missing", read = "none", role = "see-also" },
+]
+
+["radical_inverse"]
+kind = "definition"
+method = "docs/methods/radical.md#radical_inverse"
+refs = [
+  { work = "halton1960", locator = "missing", read = "none", role = "see-also" },
+]
+
+["van_der_corput"]
+kind = "definition"
+method = "docs/methods/radical.md#van_der_corput"
+
+["unit_from_u64"]
+kind = "definition"
+method = "docs/methods/radical.md#unit_from_u64"
+
+["nth_prime"]
+kind = "definition"
+method = "docs/methods/halton.md#nth_prime"
+
+["halton_point"]
+kind = "definition"
+method = "docs/methods/halton.md#halton_point"
+refs = [
+  { work = "halton1960", locator = "missing", read = "none", role = "see-also" },
+]
+
+["halton_points"]
+kind = "same-as"
+of = "halton_point"
+
+["hammersley_point"]
+kind = "definition"
+method = "docs/methods/batch.md#hammersley_point"
+refs = [
+  { work = "hammersley1960", locator = "missing", read = "none", role = "see-also" },
+]
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["l2_star_discrepancy_squared_batch"]
+kind = "same-as"
+of = "l2_star_discrepancy_squared"
+
+["centered_discrepancy_squared_batch"]
+kind = "same-as"
+of = "centered_discrepancy_squared"
+
+["wrap_around_discrepancy_squared_batch"]
+kind = "same-as"
+of = "wrap_around_discrepancy_squared"
+
+["mixture_discrepancy_squared_batch"]
+kind = "same-as"
+of = "mixture_discrepancy_squared"
+
+["l2_star_discrepancy_squared"]
+kind = "published"
+method = "docs/methods/discrepancy.md#l2_star_discrepancy_squared"
+note = "The spec names Warnock (1972); no publication data were checked for it, so no work entry exists."
+
+["centered_discrepancy_squared"]
+kind = "published"
+method = "docs/methods/discrepancy.md#centered_discrepancy_squared"
+refs = [
+  { work = "hickernell1998", locator = "missing", read = "none", role = "formula" },
+]
+
+["weighted_l2_star_discrepancy_squared"]
+kind = "published"
+method = "docs/methods/discrepancy.md#weighted_l2_star_discrepancy_squared"
+refs = [
+  { work = "hickernell1998", locator = "missing", read = "none", role = "formula" },
+]
+note = "The spec also names Warnock; no publication data were checked for it."
+
+["weighted_centered_discrepancy_squared"]
+kind = "published"
+method = "docs/methods/discrepancy.md#weighted_centered_discrepancy_squared"
+refs = [
+  { work = "hickernell1998", locator = "missing", read = "none", role = "formula" },
+]
+
+["symmetric_discrepancy_squared"]
+kind = "published"
+method = "docs/methods/discrepancy.md#symmetric_discrepancy_squared"
+refs = [
+  { work = "hickernell1998", locator = "missing", read = "none", role = "formula" },
+]
+
+["unanchored_discrepancy_squared"]
+kind = "published"
+method = "docs/methods/discrepancy.md#unanchored_discrepancy_squared"
+refs = [
+  { work = "hickernell1998", locator = "missing", read = "none", role = "formula" },
+]
+
+["star_discrepancy_1d"]
+kind = "algorithm"
+method = "docs/methods/discrepancy.md#star_discrepancy_1d"
+
+["star_discrepancy_2d"]
+kind = "algorithm"
+method = "docs/methods/discrepancy.md#star_discrepancy_2d"
+
+["wrap_around_discrepancy_squared"]
+kind = "published"
+method = "docs/methods/discrepancy_periodic.md#wrap_around_discrepancy_squared"
+refs = [
+  { work = "hickernell1998", locator = "missing", read = "none", role = "formula" },
+]
+
+["mixture_discrepancy_squared"]
+kind = "published"
+method = "docs/methods/discrepancy_periodic.md#mixture_discrepancy_squared"
+refs = [
+  { work = "zhou2013", locator = "missing", read = "none", role = "formula" },
+]
+
+["lattice_point"]
+kind = "definition"
+method = "docs/methods/lattice.md#lattice_point"
+refs = [
+  { work = "hlawka1962", locator = "missing", read = "none", role = "see-also" },
+  { work = "sloan1994", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The spec also names Korobov (1959); no publication data were checked for it."
+
+["korobov_generator"]
+kind = "definition"
+method = "docs/methods/lattice.md#korobov_generator"
+refs = [
+  { work = "hlawka1962", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The spec names Korobov (1959); no publication data were checked for it."
+
+["shifted_lattice_point"]
+kind = "definition"
+method = "docs/methods/lattice.md#shifted_lattice_point"
+refs = [
+  { work = "cranley1976", locator = "missing", read = "none", role = "see-also" },
+]
+
+["cbc_generator"]
+kind = "algorithm"
+method = "docs/methods/lattice.md#cbc_generator"
+
+["lattice_criterion"]
+kind = "algorithm"
+method = "docs/methods/lattice.md#lattice_criterion"
+
+["embedded_lattice_point"]
+kind = "definition"
+method = "docs/methods/lattice.md#embedded_lattice_point"
+
+["embedded_lattice_point_u64"]
+kind = "same-as"
+of = "embedded_lattice_point"
+
+["owen_scramble_u64"]
+kind = "definition"
+method = "docs/methods/owen.md#owen_scramble_u64"
+refs = [
+  { work = "owen1995", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The hash-based form is this crate's own; the spec says so. No claim is made that it equals Owen's scrambling in distribution."
+
+["owen_van_der_corput"]
+kind = "definition"
+method = "docs/methods/owen.md#owen_van_der_corput"
+refs = [
+  { work = "owen1995", locator = "missing", read = "none", role = "see-also" },
+]
+
+["owen_sobol_point"]
+kind = "definition"
+method = "docs/methods/owen_sobol.md#owen_sobol_point"
+refs = [
+  { work = "owen1995", locator = "missing", read = "none", role = "see-also" },
+]
+
+["digital_shift_sobol_point"]
+kind = "definition"
+method = "docs/methods/owen_sobol.md#digital_shift_sobol_point"
+
+["lms_sobol_point"]
+kind = "definition"
+method = "docs/methods/owen_sobol.md#lms_sobol_point"
+
+["lms_sobol_point_u64"]
+kind = "same-as"
+of = "lms_sobol_point"
+
+["scrambled_radical_inverse"]
+kind = "definition"
+method = "docs/methods/permuted.md#scrambled_radical_inverse"
+
+["scrambled_halton_point"]
+kind = "definition"
+method = "docs/methods/permuted.md#scrambled_halton_point"
+
+["leaped_halton_point"]
+kind = "definition"
+method = "docs/methods/permuted.md#leaped_halton_point"
+refs = [
+  { work = "kocis1997", locator = "missing", read = "none", role = "see-also" },
+]
+
+["permuted_radical_inverse"]
+kind = "definition"
+method = "docs/methods/permuted.md#permuted_radical_inverse"
+
+["permuted_halton_point"]
+kind = "definition"
+method = "docs/methods/permuted.md#permuted_halton_point"
