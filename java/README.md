@@ -12,7 +12,31 @@ Sobol uses this library's own direction numbers; their quality in high dimension
 ## Install
 
 Use Java 22 or later and a 64-bit runtime. No Java dependency or JNI is needed.
-Add the dependency from Maven Central. The jar includes the native library:
+The package is not on Maven Central yet. Until then, build it from the source.
+
+From a clone of this repository, build the C library:
+
+```sh
+cargo build --release -p ricemath-qmc-capi
+```
+
+Compile the Java files and make a jar:
+
+```sh
+mkdir -p build/classes
+javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')
+jar --create --file build/ricemath-qmc.jar -C build/classes .
+```
+
+Put `build/ricemath-qmc.jar` on the class path. Set the system property
+`ricemath.qmc.lib` to the full path of the C library file from `target/release/`,
+and run Java with `--enable-native-access=ALL-UNNAMED`:
+
+```sh
+java --enable-native-access=ALL-UNNAMED -Dricemath.qmc.lib=/absolute/path/to/library -cp build/ricemath-qmc.jar:. Example
+```
+
+When the package is on Maven Central, this command installs it. The jar includes the native library:
 
 ```xml
 <dependency>

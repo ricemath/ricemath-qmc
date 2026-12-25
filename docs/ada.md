@@ -11,13 +11,14 @@ The Ada package gives the same numbers as the Rust library. An error is a value,
 
 ## Install
 
-With Alire:
+The crate is not in the Alire index yet, so `alr with ricemath_qmc` alone does not work.
+Make a copy of this repository. Then use the crate name of `ada/alire.toml` and the path of the copy:
 
 ```sh
-alr with ricemath_qmc
+alr with ricemath_qmc --use=<path of the copy>/ada
 ```
 
-From a clone of the repository:
+Or use the project file in `ada/` with `gprbuild`, in the copy of the repository:
 
 ```sh
 cd ada
