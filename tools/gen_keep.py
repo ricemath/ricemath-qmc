@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_qmc.h"
 TARGET = ROOT / "python/pyo3/src/keep.rs"
-NAME = re.compile(r"^[A-Za-z_][\w \*]*?\b(rm_qmc_\w+)\(", re.M)
+NAME = re.compile(r"^[A-Za-z_][\w \*]*?\b(rm_qmc_\w+)\(", re.MULTILINE)
 
 
 def names() -> list[str]:

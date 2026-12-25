@@ -85,7 +85,8 @@ def load() -> ctypes.CDLL:
     else:
         path = module if module is not None else built
     if not path.is_file():
-        message = f"C library not found: {ENV_NAME}={given!r}, {bundled}, {built} or the module file {module}"
+        places = f"{bundled}, {built} or the module file {module}"
+        message = f"C library not found: {ENV_NAME}={given!r}, {places}"
         raise LibraryNotFoundError(message)
     return ctypes.CDLL(str(path))
 

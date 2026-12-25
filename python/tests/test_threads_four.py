@@ -1,13 +1,13 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Four threads run the replay rows with the same bits as one thread; the import keeps the GIL off."""
+"""Four threads match one thread bit for bit; the import keeps the GIL off."""
 
 import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-import pytest
 import pyrmathqmc as q
+import pytest
 from test_replay import decode_line, function_names
 from test_threads import _outcome, _selected_lines, _suffix
 
@@ -15,7 +15,7 @@ _WORKERS = 4
 
 
 def test_four_threads_match_one_thread() -> None:
-    """Given the replay rows, when 4 threads run them, then each result has the bits of the serial run."""
+    """Given the replay rows, when 4 threads run them, then bits equal the serial run."""
     path = os.environ.get("RICEMATH_QMC_RESULTS")
     assert path, "RICEMATH_QMC_RESULTS must name the Rust core fixture_results.tsv"
     names = function_names()
@@ -29,7 +29,7 @@ def test_four_threads_match_one_thread() -> None:
 
 
 def test_import_keeps_gil_off() -> None:
-    """Given a GIL that is off before the import, when the package is imported, then it stays off."""
+    """Given the GIL is off before the import, when it is imported, then it stays off."""
     check = getattr(sys, "_is_gil_enabled", None)
     if check is None or check():
         pytest.skip("this Python is not a free-threaded build with the GIL off")
@@ -37,4 +37,4 @@ def test_import_keeps_gil_off() -> None:
         "import sys; assert not sys._is_gil_enabled(); "
         "import pyrmathqmc; assert not sys._is_gil_enabled()"
     )
-    subprocess.run([sys.executable, "-c", code], check=True)
+    subprocess.run([sys.executable, "-c", code], check=True)  # noqa: S603
