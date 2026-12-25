@@ -98,6 +98,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-qmc",
+ "ricemath-qmc-capi",
 ]
 
 [[package]]
@@ -112,6 +113,13 @@ dependencies = [
 [[package]]
 name = "ricemath-qmc"
 version = "0.1.2"
+
+[[package]]
+name = "ricemath-qmc-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-qmc",
+]
 
 [[package]]
 name = "syn"
