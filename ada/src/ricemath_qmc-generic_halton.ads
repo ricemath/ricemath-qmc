@@ -51,4 +51,18 @@ is
    --  truncated to Real. Unit: none, in [0, 1). Error: "out" when Dim is 0
    --  or above Max_Dimension. Index 0 is the origin.
 
+   function Halton_Points (Start : U64; Dim, Length : Natural) return Point;
+   --  Port of halton_points: Length values, row by row. Row r (length Dim)
+   --  is Halton_Point (Start + r, Dim); the result has Values'Length =
+   --  Length. Unit: none, in [0, 1). Errors, in order: "dim" when Dim is 0
+   --  or above Max_Dimension; "out" when Length is not a multiple of Dim;
+   --  "start" when Start + (rows - 1) does not fit in 64 bits. Length 0
+   --  is allowed and gives no values.
+
+   function Hammersley_Point (I, N_Points : U64; Dim : Natural) return Point;
+   --  Port of hammersley_point: (I / N_Points, phi_2 (I), phi_3 (I), ...),
+   --  Dim values, each truncated to Real. Unit: none, in [0, 1). Errors, in
+   --  order: "out" when Dim is 0 or above Max_Dimension; "n_points" when 0;
+   --  "i" when I >= N_Points.
+
 end Ricemath_Qmc.Generic_Halton;
