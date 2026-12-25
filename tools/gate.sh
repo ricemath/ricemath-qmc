@@ -143,7 +143,7 @@ require("publish" in blocks, "job publish is missing")
 publish = blocks["publish"]
 def extra_only(block):
     # A job whose artifacts are all named extra-* is not taken by publish (it takes wheels-* only).
-    names = re.findall(r"^\s+name: (\S+)\s*$", block.split("upload-artifact@", 1)[1], re.M) if "upload-artifact@" in block else []
+    names = re.findall(r"^\s+name: (.+?)\s*$", block.split("upload-artifact@", 1)[1], re.M) if "upload-artifact@" in block else []
     return bool(names) and all(name.startswith("extra-") for name in names[:1]) and "wheels-" not in block.split("upload-artifact@", 1)[1]
 
 
