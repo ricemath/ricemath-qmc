@@ -61,8 +61,13 @@ is
             Value := H.To_F64 (O.Owen_Van_Der_Corput (N, R.U64'Value (Col ("b"))));
          else
             declare
-               P : constant T.Point :=
-                 T.Halton_Point (N, Natural'Value (Col ("dim")));
+               Dim : constant Natural := Natural'Value (Col ("dim"));
+               P   : constant T.Point :=
+                 (if Name = "hammersley_point"
+                  then T.Hammersley_Point (N, T.U64'Value (Col ("a")), Dim)
+                  elsif Name = "halton_points"
+                  then T.Halton_Points (N, Dim, Natural'Value (Col ("a")))
+                  else T.Halton_Point (N, Dim));
             begin
                if P.OK then
                   Value := H.To_F64 (P.Values (Natural'Value (Col ("j")) + 1));
@@ -79,7 +84,9 @@ is
          begin
             Fixtures.Replay (Data, Name, Eps, Evaluate'Access, Counts);
             Assert (Counts.Rows > 10, File_Name & " " & Name & ": rows");
-            if Name = "radical_inverse" or else Name = "halton_point" then
+            if Name = "radical_inverse" or else Name = "halton_point"
+              or else Name = "hammersley_point" or else Name = "halton_points"
+            then
                Assert (Counts.Error_Rows > 0, Name & ": error rows");
             end if;
          end Run;
@@ -89,6 +96,8 @@ is
          Run ("unit_from_u64");
          Run ("owen_van_der_corput");
          Run ("halton_point");
+         Run ("hammersley_point");
+         Run ("halton_points");
       end;
    end Replay_File;
 
@@ -204,6 +213,20 @@ is
               "halton point 1");
       Assert (not Bad.OK and then Code (Bad.Err) = "invalid:out", "out error");
       Assert (not T64.Halton_Point (1, 0).OK, "dimension 0 is an error");
+      declare
+         Ham : constant T64.Point := T64.Hammersley_Point (1, 4, 2);
+         Blk : constant T64.Point := T64.Halton_Points (0, 2, 4);
+         Max_Start : constant T64.Point := T64.Halton_Points (R32.U64'Last, 1, 2);
+      begin
+         Assert (Ham.OK and then Ham.Values (1) = 0.25 and then Ham.Values (2) = 0.5,
+                 "hammersley point 1 of 4");
+         Assert (Code (T64.Hammersley_Point (4, 4, 2).Err) = "invalid:i",
+                 "hammersley i error");
+         Assert (Blk.OK and then Blk.Values (3) = 0.5 and then Blk.Values (4) = 1.0 / 3.0,
+                 "halton points row 1");
+         Assert (Code (Max_Start.Err) = "invalid:start", "halton points start error");
+         Assert (T64.Halton_Points (5, 3, 0).OK, "empty block is allowed");
+      end;
       Assert (T64.Nth_Prime (3).Value = 7 and then T64.Nth_Prime (999).Value = 7919,
               "primes");
       Assert (not T64.Nth_Prime (1000).OK
