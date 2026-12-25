@@ -1,6 +1,6 @@
 # ricemath-qmc
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-qmc/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qmc/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qmc/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qmc/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qmc/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-qmc/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-qmc/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-qmc/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-qmc/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-qmc/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-qmc/blob/main/cobol/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-qmc/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-qmc/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qmc/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qmc/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qmc/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qmc/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-qmc/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-qmc/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-qmc/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-qmc/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-qmc/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-qmc/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qmc/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-qmc/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-qmc/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/under-construction.md#vb)
 
 Some jobs need many sample points that cover a space evenly. Random points leave gaps and make clumps. This library makes points that spread out more evenly than random points. These points are called quasi-random points. Use them to estimate an average, to test a design with many settings, or to place sample points in a simulation. For example, a builder wants to test a roof design. The builder picks 1000 combinations of span, slope and load. The points cover the range of combinations without big gaps. A person who writes software uses the library, for example an engineer, a scientist or a data analyst. The library gives the same points on every computer. It needs no other library.
 
@@ -10,7 +10,7 @@ It also scrambles points and calculates squared L2 discrepancies.
 All results are dimensionless.
 
 - `no_std` without the default `std` feature.
-- No dependencies, no allocation and no unsafe code.
+- No dependencies and no allocation. No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - `f32` and `f64`.
 - Point coordinates have the same bits on every platform.
 - MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
@@ -1402,7 +1402,7 @@ cargo test --features simd
 
 The feature gives a faster batch. [`docs/benchmarks.md`](https://github.com/ricemath/ricemath-qmc/blob/main/docs/benchmarks.md) has the measured times.
 The results do not change. Each batch result has the same bits as the scalar function for that element.
-Without the feature, the crate has no `unsafe` code.
+Without the feature, the crate has no `unsafe` code. With the feature, unsafe code is in `src/simd/` only.
 
 ## Errors
 
@@ -1494,7 +1494,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 - Scrambling and coordinate seeds: `mix64`, `dimension_seed`, `owen_scramble_u64`, `owen_van_der_corput`, `owen_sobol_point`.
 - Sobol points with the direction numbers of this crate: `sobol_point_u64`, `sobol_point`. Caller-owned cached directions: `SobolTable::new`, `sobol_point_u64_with`, `sobol_point_with`, `sobol_points_with`.
 - Squared discrepancies: `l2_star_discrepancy_squared`, `centered_discrepancy_squared`, `wrap_around_discrepancy_squared`, `mixture_discrepancy_squared`.
-- Every function works with `f32` and `f64`. The crate has no dependencies, uses no unsafe code, works without the standard library and does not allocate memory. Results are the same on every platform.
+- Every function works with `f32` and `f64`. The crate has no dependencies, uses no unsafe code in the default build (the optional feature `simd` uses unsafe code in `src/simd/` only), works without the standard library and does not allocate memory. Results are the same on every platform.
 
 ## Help
 
