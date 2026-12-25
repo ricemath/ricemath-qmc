@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Cranley and Patterson (1976), the random shift"
+    work: cranley1976
     locator: "missing"
     read: none
 validation:

@@ -1506,3 +1506,5 @@ To report a problem or ask a question, open an issue on the [issues page](https:
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-qmc/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-qmc/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources and methods:** 22 of 51 public functions have a complete source or derivation, 29 are listed as gaps; see [the bibliography](docs/pages/bibliography.md).

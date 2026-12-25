@@ -61,6 +61,10 @@ use crate::primes::PRIMES;
 /// - [`radical_inverse`](crate::radical_inverse): no digit scrambling.
 /// - [`scrambled_halton_point`]: all prime-base coordinates.
 /// - [`owen_van_der_corput`](crate::owen_van_der_corput): nested base-2 scrambling.
+///
+/// # References
+///
+/// - Method: `docs/methods/permuted.md#scrambled_radical_inverse`.
 pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Result<T, Error> {
     if PRIMES.binary_search(&base).is_err() {
         return Err(Error::InvalidInput {
@@ -139,6 +143,10 @@ pub fn scrambled_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Resu
 /// - [`halton_point`]: no scrambling.
 /// - [`scrambled_radical_inverse`]: one chosen prime base.
 /// - [`leaped_halton_point`]: index stride instead of scrambling.
+///
+/// # References
+///
+/// - Method: `docs/methods/permuted.md#scrambled_halton_point`.
 pub fn scrambled_halton_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (j, (slot, &base)) in out.iter_mut().zip(PRIMES.iter()).enumerate() {
@@ -225,6 +233,11 @@ fn radical_inverse_wide(index: u128, base: u32) -> Option<(u128, u128)> {
 /// - [`halton_point`]: consecutive indices.
 /// - [`scrambled_halton_point`]: digit scrambling.
 /// - [`halton_points`](crate::halton_points): a batch of plain points.
+///
+/// # References
+///
+/// - Method: `docs/methods/permuted.md#leaped_halton_point`.
+/// - `kocis1997` (see-also), locator missing, read: none.
 pub fn leaped_halton_point<T: Float>(n: u64, leap: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     if leap == 0 {
@@ -311,6 +324,10 @@ fn permutation(base: u32, seed: u64, position: u64) -> Result<[u8; 256], Error> 
 ///
 /// [`permuted_halton_point`] for full points; [`scrambled_radical_inverse`] for
 /// affine digit permutations over a larger range of bases.
+///
+/// # References
+///
+/// - Method: `docs/methods/permuted.md#permuted_radical_inverse`.
 pub fn permuted_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Result<T, Error> {
     let invalid = Error::InvalidInput {
         name: "base",
@@ -359,6 +376,10 @@ pub fn permuted_radical_inverse<T: Float>(n: u64, base: u32, seed: u64) -> Resul
 ///
 /// [`permuted_radical_inverse`] for one base; [`scrambled_halton_point`] for affine
 /// digit permutations in up to 1000 dimensions.
+///
+/// # References
+///
+/// - Method: `docs/methods/permuted.md#permuted_halton_point`.
 pub fn permuted_halton_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), 54)?;
     for (j, (slot, &base)) in out.iter_mut().zip(PRIMES.iter()).enumerate() {

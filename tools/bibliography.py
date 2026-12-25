@@ -294,7 +294,7 @@ def page_sources(text, funcs, gaps):
         if entry.get("kind") == "same-as":
             line = f"**Sources:** same method as `{entry['of']}`."
         else:
-            works = ", ".join(sorted({r["work"] for r in entry.get("refs", [])})) or "none named"
+            works = ", ".join(sorted({r["work"] for r in entry.get("refs", [])})) or "none"
             file, _, anchor = entry["method"].partition("#")
             line = f"**Sources:** method in [{file}](../methods/{file.split('/')[-1]}#{anchor}); works named: {works}."
         if name in gaps:

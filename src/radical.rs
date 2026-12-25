@@ -48,6 +48,11 @@ use crate::float::Float;
 ///
 /// - [`radical_inverse`]: truncated float result.
 /// - [`van_der_corput`]: base-2 float sequence.
+///
+/// # References
+///
+/// - Method: `docs/methods/radical.md#radical_inverse_exact`.
+/// - `halton1960` (see-also), locator missing, read: none.
 pub fn radical_inverse_exact(n: u64, base: u32) -> Result<(u128, u128), Error> {
     if base < 2 {
         return Err(Error::InvalidInput {
@@ -113,6 +118,11 @@ pub(crate) fn digits_reversed(n: u64, base: u32) -> (u128, u128) {
 /// - [`radical_inverse_exact`]: integer fraction.
 /// - [`van_der_corput`]: base 2 without errors.
 /// - [`scrambled_radical_inverse`](crate::scrambled_radical_inverse): affine digit scrambling.
+///
+/// # References
+///
+/// - Method: `docs/methods/radical.md#radical_inverse`.
+/// - `halton1960` (see-also), locator missing, read: none.
 pub fn radical_inverse<T: Float>(n: u64, base: u32) -> Result<T, Error> {
     let (num, den) = radical_inverse_exact(n, base)?;
     Ok(truncate_ratio(num, den))
@@ -155,6 +165,10 @@ pub fn radical_inverse<T: Float>(n: u64, base: u32) -> Result<T, Error> {
 /// - [`radical_inverse`]: other integer bases.
 /// - [`unit_from_u64`]: conversion without bit reversal.
 /// - [`owen_van_der_corput`](crate::owen_van_der_corput): nested scrambling.
+///
+/// # References
+///
+/// - Method: `docs/methods/radical.md#van_der_corput`.
 #[must_use]
 pub fn van_der_corput<T: Float>(n: u64) -> T {
     unit_from_fixed(n.reverse_bits())
@@ -196,6 +210,10 @@ pub fn van_der_corput<T: Float>(n: u64) -> T {
 /// - [`van_der_corput`]: reverses index bits first.
 /// - [`sobol_point_u64`](crate::sobol_point_u64): fixed-point Sobol coordinates.
 /// - [`sobol_point`](crate::sobol_point): direct float coordinates.
+///
+/// # References
+///
+/// - Method: `docs/methods/radical.md#unit_from_u64`.
 #[must_use]
 pub fn unit_from_u64<T: Float>(x: u64) -> T {
     unit_from_fixed(x)

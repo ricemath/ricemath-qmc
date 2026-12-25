@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Owen (1995)"
+    work: owen1995
     locator: "missing"
     read: none
 validation:

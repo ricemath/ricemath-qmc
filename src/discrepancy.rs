@@ -70,6 +70,12 @@ use crate::float::Float;
 ///
 /// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
 /// digits than `f64`. Each coordinate must be in the range `[0, 1]`.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrepancy.md#weighted_l2_star_discrepancy_squared`.
+/// - `hickernell1998` (formula), locator missing, read: none.
+/// - Gap: formula is published in a work that nobody read; no full derivation written.
 pub fn weighted_l2_star_discrepancy_squared<T: Float>(
     points: &[T],
     dim: usize,
@@ -98,6 +104,12 @@ pub fn weighted_l2_star_discrepancy_squared<T: Float>(
 ///
 /// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
 /// digits than `f64`. Each coordinate must be in the range `[0, 1]`.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrepancy.md#weighted_centered_discrepancy_squared`.
+/// - `hickernell1998` (formula), locator missing, read: none.
+/// - Gap: formula is published in a work that nobody read; no full derivation written.
 pub fn weighted_centered_discrepancy_squared<T: Float>(
     points: &[T],
     dim: usize,
@@ -196,6 +208,12 @@ fn weighted_discrepancy<T: Float>(
 ///
 /// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
 /// digits than `f64`.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrepancy.md#symmetric_discrepancy_squared`.
+/// - `hickernell1998` (formula), locator missing, read: none.
+/// - Gap: formula is published in a work that nobody read; no full derivation written.
 pub fn symmetric_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let count = T::from_u64(point_count(points, dim)? as u64);
     let two = T::from_f64(2.0);
@@ -243,6 +261,12 @@ pub fn symmetric_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Resu
 ///
 /// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
 /// digits than `f64`.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrepancy.md#unanchored_discrepancy_squared`.
+/// - `hickernell1998` (formula), locator missing, read: none.
+/// - Gap: formula is published in a work that nobody read; no full derivation written.
 pub fn unanchored_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let count = T::from_u64(point_count(points, dim)? as u64);
     let two = T::from_f64(2.0);
@@ -386,6 +410,11 @@ where
 ///
 /// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
 /// digits than `f64`.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrepancy.md#l2_star_discrepancy_squared`.
+/// - Gap: formula is published in a work that nobody read; no full derivation written.
 pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n = point_count(points, dim)?;
     let count = T::from_u64(n as u64);
@@ -470,6 +499,12 @@ pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
 ///
 /// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
 /// digits than `f64`.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrepancy.md#centered_discrepancy_squared`.
+/// - `hickernell1998` (formula), locator missing, read: none.
+/// - Gap: formula is published in a work that nobody read; no full derivation written.
 pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n = point_count(points, dim)?;
     let count = T::from_u64(n as u64);
@@ -523,6 +558,11 @@ pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Resul
 ///
 /// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
 /// digits than `f64`.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrepancy.md#star_discrepancy_1d`.
+/// - Gap: no source read and no derivation written.
 pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, Error> {
     let n = point_count(points, 1)?;
     let work = star_work(work, points.len())?;
@@ -578,6 +618,11 @@ pub fn star_discrepancy_1d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, 
 ///
 /// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
 /// digits than `f64`.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrepancy.md#star_discrepancy_2d`.
+/// - Gap: no source read and no derivation written.
 pub fn star_discrepancy_2d<T: Float>(points: &[T], work: &mut [T]) -> Result<T, Error> {
     let n = point_count(points, 2)?;
     let work = star_work(work, points.len())?;

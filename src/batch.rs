@@ -55,6 +55,10 @@ use crate::radical::digits_reversed;
 /// - [`crate::hammersley_point`]: a fixed-size set.
 ///
 /// Both float types are accepted; `f32` keeps fewer bits of each coordinate than `f64`.
+///
+/// # References
+///
+/// - Same method as `halton_point`.
 pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<(), Error> {
     if dim == 0 || dim > MAX_DIMENSION {
         return Err(Error::InvalidInput {
@@ -131,6 +135,11 @@ pub fn halton_points<T: Float>(start: u64, dim: usize, out: &mut [T]) -> Result<
 /// - [`crate::halton_points`]: several consecutive Halton points.
 ///
 /// Both float types are accepted; `f32` keeps fewer bits of each coordinate than `f64`.
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#hammersley_point`.
+/// - `hammersley1960` (see-also), locator missing, read: none.
 pub fn hammersley_point<T: Float>(i: u64, n_points: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     if n_points == 0 {
@@ -204,6 +213,10 @@ impl core::error::Error for BatchError {}
 /// [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 /// # See also
 /// [`l2_star_discrepancy_squared_batch`].
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#batch_kernel`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -241,6 +254,11 @@ pub fn batch_kernel() -> &'static str {
 /// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
 /// # See also
 /// [`crate::l2_star_discrepancy_squared`], [`batch_kernel`].
+///
+/// # References
+///
+/// - Same method as `l2_star_discrepancy_squared`.
+/// - Gap: same as l2_star_discrepancy_squared, which is a gap.
 pub fn l2_star_discrepancy_squared_batch<T: Float>(
     points: &[&[T]],
     dims: &[usize],
@@ -273,6 +291,11 @@ pub fn l2_star_discrepancy_squared_batch<T: Float>(
 /// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
 /// # See also
 /// [`crate::centered_discrepancy_squared`], [`batch_kernel`].
+///
+/// # References
+///
+/// - Same method as `centered_discrepancy_squared`.
+/// - Gap: same as centered_discrepancy_squared, which is a gap.
 pub fn centered_discrepancy_squared_batch<T: Float>(
     points: &[&[T]],
     dims: &[usize],
@@ -306,6 +329,11 @@ pub fn centered_discrepancy_squared_batch<T: Float>(
 /// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
 /// # See also
 /// [`crate::wrap_around_discrepancy_squared`], [`batch_kernel`].
+///
+/// # References
+///
+/// - Same method as `wrap_around_discrepancy_squared`.
+/// - Gap: same as wrap_around_discrepancy_squared, which is a gap.
 pub fn wrap_around_discrepancy_squared_batch<T: Float>(
     points: &[&[T]],
     dims: &[usize],
@@ -338,6 +366,11 @@ pub fn wrap_around_discrepancy_squared_batch<T: Float>(
 /// [discrepancy](https://en.wikipedia.org/wiki/Equidistributed_sequence#Discrepancy).
 /// # See also
 /// [`crate::mixture_discrepancy_squared`], [`batch_kernel`].
+///
+/// # References
+///
+/// - Same method as `mixture_discrepancy_squared`.
+/// - Gap: same as mixture_discrepancy_squared, which is a gap.
 pub fn mixture_discrepancy_squared_batch<T: Float>(
     points: &[&[T]],
     dims: &[usize],

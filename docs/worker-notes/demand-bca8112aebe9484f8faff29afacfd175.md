@@ -6,3 +6,4 @@ turn14: design done; writing tools/bibliography.py then toml, methods, tests
 turn16: tools/bibliography.py written; next toml/methods/tests
 turn17: toml + gap lists written; writing docs/methods/*.md
 turn18: methods hash radical halton batch owen owen_sobol done
+turn20: --check green on repo; checking diffs, then tests, gate.sh, AGENTS, README

@@ -49,6 +49,10 @@ pub const MAX_DIMENSION: usize = 1000;
 ///
 /// - [`crate::halton_point`]: coordinates using these bases.
 /// - [`crate::radical_inverse`]: one coordinate with a caller-chosen base.
+///
+/// # References
+///
+/// - Method: `docs/methods/halton.md#nth_prime`.
 pub fn nth_prime(j: usize) -> Result<u32, Error> {
     PRIMES.get(j).copied().ok_or(Error::InvalidInput {
         name: "j",
@@ -99,6 +103,11 @@ pub fn nth_prime(j: usize) -> Result<u32, Error> {
 /// - [`crate::halton_points`]: batch output.
 /// - [`crate::scrambled_halton_point`]: affine digit scrambling.
 /// - [`crate::hammersley_point`]: a fixed-size set.
+///
+/// # References
+///
+/// - Method: `docs/methods/halton.md#halton_point`.
+/// - `halton1960` (see-also), locator missing, read: none.
 pub fn halton_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (o, &base) in out.iter_mut().zip(PRIMES.iter()) {

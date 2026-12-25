@@ -195,18 +195,18 @@ refs = [
 ]
 
 ["owen_sobol_point"]
-kind = "definition"
+kind = "algorithm"
 method = "docs/methods/owen_sobol.md#owen_sobol_point"
 refs = [
   { work = "owen1995", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["digital_shift_sobol_point"]
-kind = "definition"
+kind = "algorithm"
 method = "docs/methods/owen_sobol.md#digital_shift_sobol_point"
 
 ["lms_sobol_point"]
-kind = "definition"
+kind = "algorithm"
 method = "docs/methods/owen_sobol.md#lms_sobol_point"
 
 ["lms_sobol_point_u64"]

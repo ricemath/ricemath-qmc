@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Hammersley (1960)"
+    work: hammersley1960
     locator: "missing"
     read: none
 validation:

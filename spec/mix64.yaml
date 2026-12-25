@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Steele, Lea and Flood (2014), SplitMix64 (the constants as they are commonly given)"
+    work: steele2014
     locator: "missing"
     read: none
 validation:

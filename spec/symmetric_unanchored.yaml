@@ -18,6 +18,7 @@ formula: |
 range_note: "Check dim >= 1, positive length multiple of dim, then finite coordinates in [0,1]. No allocation; O(n*n*dim) work; no size limit. Tiny negative results from roundoff are not clamped."
 citations:
   - source: "Hickernell (1998)"
+    work: hickernell1998
     locator: missing
     read: none
 validation:

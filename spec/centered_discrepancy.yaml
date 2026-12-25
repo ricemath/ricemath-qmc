@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Hickernell (1998), the centered L2 discrepancy"
+    work: hickernell1998
     locator: "missing"
     read: none
   - source: "scipy.stats.qmc (BSD-3-Clause), scipy 1.16.3"
