@@ -270,12 +270,16 @@ def bib_text(works: Table) -> str:
     out = []
     for key in sorted(works):
         work = works[key]
-        kind = {"paper": "article", "book": "book"}.get(work.get("kind"), "misc")
+        kind = {"paper": "article", "book": "book"}.get(str(work.get("kind")), "misc")
         journal = "journal" if kind == "article" else "series"
-        out.append(f"@{kind}{{{key},")
-        out.append("  author = {" + " and ".join(work.get("authors", [])) + "},")
-        out.append("  title = {" + work.get("title", "") + "},")
-        out.append(f"  year = {{{work.get('year', '')}}},")
+        out.extend(
+            (
+                f"@{kind}{{{key},",
+                "  author = {" + " and ".join(work.get("authors", [])) + "},",
+                "  title = {" + work.get("title", "") + "},",
+                f"  year = {{{work.get('year', '')}}},",
+            )
+        )
         fields = (("container", journal), ("volume", "volume"), ("issue", "number"))
         fields += (("pages", "pages"), ("publisher", "publisher"), ("edition", "edition"))
         fields += (("doi", "doi"), ("url", "url"))
@@ -287,20 +291,27 @@ def bib_text(works: Table) -> str:
 def page_text(works: Table, funcs: Table, gaps: dict[str, str]) -> str:
     """Return the bibliography page."""
     out = ["# Sources and methods\n"]
-    out.append("Each public function names where its method comes from.")
-    out.append("A gap stays visible until it is closed.\n")
-    out.append("## Works\n")
+    out.extend(
+        (
+            "Each public function names where its method comes from.",
+            "A gap stays visible until it is closed.\n",
+            "## Works\n",
+        )
+    )
     for key in sorted(works):
         users = sorted(
             n for n, e in funcs.items() if any(r.get("work") == key for r in e.get("refs", []))
         )
         out.append(f"### {key}\n\n{cite(works[key])}\n")
-        out.append(f"Publication data checked: {works[key].get('checked', 'no')}.")
-        out.append(read_words(key, funcs) + "\n")
+        out.extend(
+            (
+                f"Publication data checked: {works[key].get('checked', 'no')}.",
+                read_words(key, funcs) + "\n",
+            )
+        )
         if users:
             out.append("Functions: " + ", ".join(f"`{n}`" for n in users) + ".\n")
-    out.append("## Gaps\n")
-    out.append("A function in this list has no complete source or derivation yet.\n")
+    out.extend(("## Gaps\n", "A function in this list has no complete source or derivation yet.\n"))
     out.extend(f"- `{n}`: {gaps[n]}" for n in sorted(gaps))
     return "\n".join(out) + "\n"
 
@@ -330,7 +341,7 @@ def edit_doc(src: list[str], idx: int, new: list[str]) -> None:
     start = top
     while start > 0 and src[start - 1].startswith("///"):
         start -= 1
-    indent = re.match(r"\s*", src[idx]).group(0)
+    indent = src[idx][: len(src[idx]) - len(src[idx].lstrip())]
     doc = src[start:top]
     cut = next((i for i, x in enumerate(doc) if x.strip() == "/// # References"), None)
     if cut is not None:
