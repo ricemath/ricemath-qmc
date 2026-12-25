@@ -317,7 +317,8 @@ def refs_text(name: str, entry: dict, gaps: dict[str, str]) -> list[str]:
         via = f", via `{ref['via']}`" if ref.get("via") else ""
         lines.append(f"- `{ref['work']}` ({ref['role']}), locator {loc}, read: {ref['read']}{via}.")
     if name in gaps:
-        lines.append(f"- Gap: {gaps[name]}.")
+        gap = re.sub(r"(?<!`)\b(\w+_\w+(?:::\w+)*)\b(?!`)", r"`\1`", gaps[name])
+        lines.append(f"- Gap: {gap}.")
     return lines
 
 
@@ -361,12 +362,15 @@ def readme_text(root: Path, reg: tuple, public: dict) -> str:
     line = (
         f"**Sources and methods:** {done} of {len(public)} public functions have a complete"
         f" source or derivation, {len(gaps)} are listed as gaps;"
-        " see [the bibliography](docs/pages/bibliography.md)."
+        " see [the bibliography](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/bibliography.md)."
     )
     text = (root / "README.md").read_text(encoding="utf-8")
     pattern = r"^\*\*Sources and methods:\*\*.*$"
     if re.search(pattern, text, re.MULTILINE):
         return re.sub(pattern, lambda _: line, text, flags=re.MULTILINE)
+    footer = "\n---\n**[justanyone.com]"
+    if footer in text:
+        return text.replace(footer, "\n" + line + "\n" + footer, 1)
     return text.rstrip("\n") + "\n\n" + line + "\n"
 
 

@@ -258,7 +258,7 @@ pub fn batch_kernel() -> &'static str {
 /// # References
 ///
 /// - Same method as `l2_star_discrepancy_squared`.
-/// - Gap: same as l2_star_discrepancy_squared, which is a gap.
+/// - Gap: same as `l2_star_discrepancy_squared`, which is a gap.
 pub fn l2_star_discrepancy_squared_batch<T: Float>(
     points: &[&[T]],
     dims: &[usize],
@@ -295,7 +295,7 @@ pub fn l2_star_discrepancy_squared_batch<T: Float>(
 /// # References
 ///
 /// - Same method as `centered_discrepancy_squared`.
-/// - Gap: same as centered_discrepancy_squared, which is a gap.
+/// - Gap: same as `centered_discrepancy_squared`, which is a gap.
 pub fn centered_discrepancy_squared_batch<T: Float>(
     points: &[&[T]],
     dims: &[usize],
@@ -333,7 +333,7 @@ pub fn centered_discrepancy_squared_batch<T: Float>(
 /// # References
 ///
 /// - Same method as `wrap_around_discrepancy_squared`.
-/// - Gap: same as wrap_around_discrepancy_squared, which is a gap.
+/// - Gap: same as `wrap_around_discrepancy_squared`, which is a gap.
 pub fn wrap_around_discrepancy_squared_batch<T: Float>(
     points: &[&[T]],
     dims: &[usize],
@@ -370,7 +370,7 @@ pub fn wrap_around_discrepancy_squared_batch<T: Float>(
 /// # References
 ///
 /// - Same method as `mixture_discrepancy_squared`.
-/// - Gap: same as mixture_discrepancy_squared, which is a gap.
+/// - Gap: same as `mixture_discrepancy_squared`, which is a gap.
 pub fn mixture_discrepancy_squared_batch<T: Float>(
     points: &[&[T]],
     dims: &[usize],

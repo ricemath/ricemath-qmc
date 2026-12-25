@@ -10,3 +10,4 @@ turn20: --check green on repo; checking diffs, then tests, gate.sh, AGENTS, READ
 turn23: AGENTS, gate.sh done; writing README + tests/bibliography/main.rs
 turn26: committed; fixing ruff on tools/bibliography.py, then clippy/tests
 turn28: lint-config edit denied; fixing tools/bibliography.py lint in code
+turn31: tool lint-clean; running tests+clippy
