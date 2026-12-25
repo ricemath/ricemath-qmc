@@ -5,7 +5,12 @@ function failures = run_tests()
     files = dir('matlab/tests/test_*.m');
     assert(~isempty(files));
     for k = 1:numel(files)
-        [passed, total] = test(fullfile(files(k).folder, files(k).name), 'quiet');
+        path = fullfile(files(k).folder, files(k).name);
+        [passed, total] = test(path, 'quiet');
+        if passed < total
+            fprintf('FAILED: %s: %d of %d tests passed\n', path, passed, total);
+            test(path, 'verbose');
+        end
         failures = failures + max(1, total) - passed;
     end
 end
