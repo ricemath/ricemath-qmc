@@ -150,7 +150,7 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It mirrors the bits of the index across the point and cuts the result to the float type.
 
-**Sources:** method in [docs/methods/radical.md](../methods/radical.md#van_der_corput); works named: none named.
+**Sources:** method in [docs/methods/radical.md](../methods/radical.md#van_der_corput); works named: none.
 
 **More detail:** This is the simplest quasi-random sequence. It takes the bits of the index and mirrors them across the point. The first values are 0, 1/2, 1/4, 3/4, 1/8 and so on. Each new value falls into one of the largest gaps. The code computes `reverse_bits(n) / 2^64` and truncates. For the largest index the result is 1 minus 2 to the power -24 in `f32`, or 1 minus 2 to the power -53 in `f64`. It never reaches 1.
 
@@ -169,7 +169,7 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It divides by 2 to the power 64 as an exact fraction and cuts the result, so it never reaches 1.
 
-**Sources:** method in [docs/methods/radical.md](../methods/radical.md#unit_from_u64); works named: none named.
+**Sources:** method in [docs/methods/radical.md](../methods/radical.md#unit_from_u64); works named: none.
 
 ## Halton and Hammersley points
 
@@ -190,7 +190,7 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It reads the number from a fixed table of the first 1000 primes.
 
-**Sources:** method in [docs/methods/halton.md](../methods/halton.md#nth_prime); works named: none named.
+**Sources:** method in [docs/methods/halton.md](../methods/halton.md#nth_prime); works named: none.
 
 **More detail:** A [prime number](https://en.wikipedia.org/wiki/Prime_number) has no divisors except 1 and itself. The Halton sequence needs one prime base for each dimension, and this function gives them in order: 2, 3, 5, 7 and so on. It reads a fixed table of the first 1000 primes. So the largest dimension of this library is 1000, and the largest base is 7919.
 
@@ -497,7 +497,7 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It mixes the main key with the mixed place number.
 
-**Sources:** method in [docs/methods/hash.md](../methods/hash.md#dimension_seed); works named: none named.
+**Sources:** method in [docs/methods/hash.md](../methods/hash.md#dimension_seed); works named: none.
 
 **More detail:** One scramble seed is not enough, because every dimension needs its own random choices. If all dimensions used the same seed, their numbers would be linked. This function makes a separate key for each dimension `j`. The formula is `mix64(seed ^ mix64(j + 1))`. Two dimensions of one point, or one dimension under two seeds, get unrelated keys. The function accepts every seed and every `j`.
 
@@ -518,7 +518,7 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It changes each digit with a rule that the seed sets and then builds the radical inverse.
 
-**Sources:** method in [docs/methods/permuted.md](../methods/permuted.md#scrambled_radical_inverse); works named: none named.
+**Sources:** method in [docs/methods/permuted.md](../methods/permuted.md#scrambled_radical_inverse); works named: none.
 
 **More detail:** This is a [radical inverse](#radical_inverse) with a random permutation of each digit. Each digit `d` becomes `(a * d + c) mod base`. The numbers `a` and `c` come from a hash of the seed and the digit position. A zero digit is not left at 0, so index 0 does not always give 0. The scramble keeps the points even, but different seeds give different sets. You can use the spread of the results to measure the error of an estimate.
 
@@ -539,7 +539,7 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It scrambles each number with its own key from `dimension_seed`.
 
-**Sources:** method in [docs/methods/permuted.md](../methods/permuted.md#scrambled_halton_point); works named: none named.
+**Sources:** method in [docs/methods/permuted.md](../methods/permuted.md#scrambled_halton_point); works named: none.
 
 **More detail:** This is a [Halton point](#halton_point) whose digits are scrambled. Number `j` is the scrambled radical inverse of `n` in the `j`-th prime base, with the key `dimension_seed(seed, j)`. Use one seed for all points of one set. A new seed gives a new, equally good set. You can then run your calculation with several seeds and look at how much the answers differ. Point 0 need not be the origin.
 
@@ -622,7 +622,7 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It sums closed-form terms over all points and all pairs of points.
 
-**Sources:** method in [docs/methods/discrepancy.md](../methods/discrepancy.md#l2_star_discrepancy_squared); works named: none named. Gap: formula is published in a work that nobody read; no full derivation written.
+**Sources:** method in [docs/methods/discrepancy.md](../methods/discrepancy.md#l2_star_discrepancy_squared); works named: none. Gap: formula is published in a work that nobody read; no full derivation written.
 
 **More detail:** Discrepancy measures how far a point set is from a perfectly even one. The star version compares the share of points in each box that starts at the origin with the volume of the box. The L2 version averages the squared difference over all such boxes. The code gives the square of that value, with a closed formula over all points and all ordered pairs of points. For one point at 0.5 in one dimension the square is 1/12. The work grows as `n * n * dim` for `n` points.
 
@@ -700,7 +700,7 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It asks the optional SIMD code if it is available. If not, it answers `"scalar"`.
 
-**Sources:** method in [docs/methods/batch.md](../methods/batch.md#batch_kernel); works named: none named.
+**Sources:** method in [docs/methods/batch.md](../methods/batch.md#batch_kernel); works named: none.
 
 **More detail:** The batch functions can use a fast [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) path when the optional `simd` feature is on and the computer supports it. This function names the path in use: `"avx2"`, `"neon"` or `"scalar"`. The batch results do not change with the path. Set `RICEMATH_QMC_FORCE_SCALAR` before the build to force the scalar path for tests.
 
