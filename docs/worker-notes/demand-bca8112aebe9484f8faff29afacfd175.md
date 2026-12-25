@@ -4,3 +4,4 @@ turn11: read code of hash,radical,halton,owen,owen_sobol,permuted,discrepancy,pe
 - 2026-12-25T21:06:56Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-bca8112aebe9484f8faff29afacfd175.md.
 turn14: design done; writing tools/bibliography.py then toml, methods, tests
 turn16: tools/bibliography.py written; next toml/methods/tests
+turn17: toml + gap lists written; writing docs/methods/*.md
