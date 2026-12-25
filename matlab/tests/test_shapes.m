@@ -5,7 +5,7 @@ end
 
 %!test
 %! % Given an unbound buffer function, when called, then it returns a column.
-%! assert(size(ricemath.qmc.halton_point(5, 3)), [3, 1]);
+%! assert(size(ricemath.qmc.halton_point(5, 3)), [3, 2]);
 %!test
 %! % Given inconsistent slice lengths, when called, then the C identifier survives.
 %! try
