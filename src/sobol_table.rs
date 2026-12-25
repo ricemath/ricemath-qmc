@@ -64,6 +64,10 @@ impl<const D: usize> SobolTable<D> {
     /// - [`sobol_points_with`](crate::sobol_points_with): consecutive float points.
     ///
     /// The accepted `dim` range is `1..=min(D, 1000)`.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/sobol.md#sobol_table_new`.
     pub fn new(dim: usize) -> Result<Self, Error> {
         if dim == 0 || dim > MAX_DIMENSION || dim > D {
             return Err(Error::InvalidInput {

@@ -5,6 +5,15 @@ A gap stays visible until it is closed.
 
 ## Works
 
+### bratley1988
+
+Bratley, P.; Fox, B. L. (1988) Algorithm 659: Implementing Sobol's quasirandom sequence generator, ACM Transactions on Mathematical Software 14(1), 88-100, doi `10.1145/42288.214372`.
+
+Publication data checked: Crossref register, 2026-12-25.
+Nobody read this work for this library. Its data come from the register; the work is named as the place where the method is published.
+
+Functions: `sobol_point_u64`.
+
 ### cranley1976
 
 Cranley, R.; Patterson, T. N. L. (1976) Randomization of Number Theoretic Methods for Multiple Integration, SIAM Journal on Numerical Analysis 13(6), 904-914, doi `10.1137/0713071`.
@@ -77,6 +86,15 @@ Nobody read this work for this library. Its data come from the register; the wor
 
 Functions: `lattice_point`.
 
+### sobol1967
+
+Sobol', I. M. (1967) On the distribution of points in a cube and the approximate evaluation of integrals, USSR Computational Mathematics and Mathematical Physics 7(4), 86-112, doi `10.1016/0041-5553(67)90144-9`.
+
+Publication data checked: Crossref register, 2026-12-25.
+Nobody read this work for this library. Its data come from the register; the work is named as the place where the method is published.
+
+Functions: `sobol_point_u64`.
+
 ### steele2014
 
 Steele, G. L.; Lea, D.; Flood, C. H. (2014) Fast splittable pseudorandom number generators, ACM SIGPLAN Notices 49(10), 453-472, doi `10.1145/2714064.2660195`.
@@ -99,27 +117,21 @@ Functions: `mixture_discrepancy_squared`.
 
 A function in this list has no complete source or derivation yet.
 
-- `SobolTable::new`: next part
 - `cbc_generator`: no source read and no derivation written
 - `centered_discrepancy_squared`: formula is published in a work that nobody read; no full derivation written
 - `centered_discrepancy_squared_batch`: same as centered_discrepancy_squared, which is a gap
-- `digital_shift_sobol_point`: uses the Sobol point sobol_point_u64, which is next part
-- `interlaced_sobol_point`: next part
-- `interlaced_sobol_point_u64`: next part
+- `digital_shift_sobol_point`: uses the Sobol point sobol_point_u64, which is a gap
 - `l2_star_discrepancy_squared`: formula is published in a work that nobody read; no full derivation written
 - `l2_star_discrepancy_squared_batch`: same as l2_star_discrepancy_squared, which is a gap
 - `lattice_criterion`: no source read and no derivation written
-- `lms_sobol_point`: uses the Sobol point sobol_point_u64, which is next part
+- `lms_sobol_point`: uses the Sobol point sobol_point_u64, which is a gap
 - `lms_sobol_point_u64`: same as lms_sobol_point, which is a gap
 - `mix64`: constants not traced to a source that was read; Steele, Lea and Flood (2014) not read
 - `mixture_discrepancy_squared`: formula is published in a work that nobody read; no full derivation written
 - `mixture_discrepancy_squared_batch`: same as mixture_discrepancy_squared, which is a gap
-- `owen_sobol_point`: uses the Sobol point sobol_point_u64, which is next part
-- `sobol_point`: next part
-- `sobol_point_u64`: next part
-- `sobol_point_u64_with`: next part
-- `sobol_point_with`: next part
-- `sobol_points_with`: next part
+- `owen_sobol_point`: uses the Sobol point sobol_point_u64, which is a gap
+- `sobol_point`: same as sobol_point_u64, which is a gap
+- `sobol_point_u64`: formula and recurrence are published in works that nobody read; no full derivation written
 - `star_discrepancy_1d`: no source read and no derivation written
 - `star_discrepancy_2d`: no source read and no derivation written
 - `symmetric_discrepancy_squared`: formula is published in a work that nobody read; no full derivation written

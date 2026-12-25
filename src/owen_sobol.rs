@@ -86,7 +86,7 @@ use crate::halton::MAX_DIMENSION;
 ///
 /// - Method: `docs/methods/owen_sobol.md#owen_sobol_point`.
 /// - `owen1995` (see-also), locator missing, read: none.
-/// - Gap: uses the Sobol point `sobol_point_u64`, which is next part.
+/// - Gap: uses the Sobol point `sobol_point_u64`, which is a gap.
 pub fn owen_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     let mut buffer = [0_u64; MAX_DIMENSION];
@@ -154,7 +154,7 @@ fn lms_u64(x: u64, s: u64) -> u64 {
 /// # References
 ///
 /// - Method: `docs/methods/owen_sobol.md#digital_shift_sobol_point`.
-/// - Gap: uses the Sobol point `sobol_point_u64`, which is next part.
+/// - Gap: uses the Sobol point `sobol_point_u64`, which is a gap.
 pub fn digital_shift_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     let mut buffer = [0_u64; MAX_DIMENSION];
@@ -250,7 +250,7 @@ pub fn lms_sobol_point_u64(n: u64, seed: u64, out: &mut [u64]) -> Result<(), Err
 /// # References
 ///
 /// - Method: `docs/methods/owen_sobol.md#lms_sobol_point`.
-/// - Gap: uses the Sobol point `sobol_point_u64`, which is next part.
+/// - Gap: uses the Sobol point `sobol_point_u64`, which is a gap.
 pub fn lms_sobol_point<T: Float>(n: u64, seed: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     let mut buffer = [0_u64; MAX_DIMENSION];
