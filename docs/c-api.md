@@ -54,13 +54,28 @@ A tag `v*` or `c-v*` makes the workflow `.github/workflows/c-release.yml` attach
 Each archive holds the header, the shared library, the static library and the licence files.
 
 The archive name is `ricemath-qmc-capi-<version>-<target>.tar.gz`. On Windows it is `ricemath-qmc-capi-<version>-<target>.zip`.
-These are the 5 supported targets:
+The archives for a fixed processor level add `-<level>` after the target.
+A release has 10 archives. Use the normal archive (the baseline rows, first in the table) unless you know that your processors have a higher level.
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| `ricemath-qmc-capi-<version>-x86_64-unknown-linux-gnu` | `x86_64-unknown-linux-gnu` | baseline | Normal and recommended |
+| `ricemath-qmc-capi-<version>-aarch64-unknown-linux-gnu` | `aarch64-unknown-linux-gnu` | baseline | Normal and recommended |
+| `ricemath-qmc-capi-<version>-x86_64-apple-darwin` | `x86_64-apple-darwin` | baseline | Normal and recommended |
+| `ricemath-qmc-capi-<version>-aarch64-apple-darwin` | `aarch64-apple-darwin` | baseline | Normal and recommended |
+| `ricemath-qmc-capi-<version>-x86_64-pc-windows-msvc` | `x86_64-pc-windows-msvc` | baseline | Normal and recommended |
+| `ricemath-qmc-capi-<version>-aarch64-pc-windows-msvc` | `aarch64-pc-windows-msvc` | baseline | Normal and recommended (Windows on ARM64) |
+| `ricemath-qmc-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | `x86_64-unknown-linux-gnu` | `x86-64-v3` | Processors with AVX2 |
+| `ricemath-qmc-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | `x86_64-unknown-linux-gnu` | `x86-64-v4` | Processors with AVX-512 |
+| `ricemath-qmc-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | `x86_64-pc-windows-msvc` | `x86-64-v3` | Processors with AVX2 |
+| `ricemath-qmc-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | `x86-64-v4` | Processors with AVX-512 |
+
+The level builds use `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit.
+The workflow replays the reference results on each archive before it packs it. The bits must be equal to the baseline.
+When the build runner has no `x86-64-v4` processor, the archive is built and not run. The release text then has a line `<target> <level>: built and not run`.
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows `x86-64-v3 (supported, searched)` for each level that the processor has.
+A program from a level archive stops on a processor below the level of its archive.
 
 Each release has a file `SHA256SUMS.txt`. Download it with the archives. Then verify them:
 
