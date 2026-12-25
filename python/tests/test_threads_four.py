@@ -1,11 +1,12 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Four threads match one thread bit for bit; the import keeps the GIL off."""
 
+import multiprocessing
 import os
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+import gil_probe
 import pyrmathqmc as q
 import pytest
 from test_replay import decode_line, function_names
@@ -33,8 +34,7 @@ def test_import_keeps_gil_off() -> None:
     check = getattr(sys, "_is_gil_enabled", None)
     if check is None or check():
         pytest.skip("this Python is not a free-threaded build with the GIL off")
-    code = (
-        "import sys; assert not sys._is_gil_enabled(); "
-        "import pyrmathqmc; assert not sys._is_gil_enabled()"
-    )
-    subprocess.run([sys.executable, "-c", code], check=True)  # noqa: S603
+    probe = multiprocessing.get_context("spawn").Process(target=gil_probe.check)
+    probe.start()
+    probe.join()
+    assert probe.exitcode == 0
