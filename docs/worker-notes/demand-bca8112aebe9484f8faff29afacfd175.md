@@ -11,3 +11,4 @@ turn23: AGENTS, gate.sh done; writing README + tests/bibliography/main.rs
 turn26: committed; fixing ruff on tools/bibliography.py, then clippy/tests
 turn28: lint-config edit denied; fixing tools/bibliography.py lint in code
 turn31: tool lint-clean; running tests+clippy
+turn35: all focused checks green (bibliography tests, fn_docs, readme, clippy, check_pages/specs/lints, --check). Done; final commit.
