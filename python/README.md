@@ -19,6 +19,12 @@ The wheels are for these platforms:
 - Windows: x86_64.
 
 A wheel has no runtime dependency.
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (see the list above) | Wheel, abi3, Python 3.11 or later | On PyPI |
+| Any platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package (`.tar.gz`) | Not on PyPI yet |
+| Free-threaded Python 3.14t | Wheel without abi3 | Built for each major release; not on PyPI yet |
 Then use this line in your program:
 
 ```python

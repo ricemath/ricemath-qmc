@@ -2,6 +2,7 @@
 """Load the C library and describe its functions for ctypes."""
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -55,19 +56,37 @@ def _file_name() -> str:
     return "libricemath_qmc_capi.so"
 
 
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module (found without an import), or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    origin = getattr(spec, "origin", None)
+    return Path(origin) if origin else None
+
+
 def load() -> ctypes.CDLL:
-    """Return the C library: `RICEMATH_QMC_LIB`, else the wheel `_lib/`, else the repo build."""
+    """Return the C library.
+
+    Order: `RICEMATH_QMC_LIB`, the wheel `_lib/`, the repo build, then the file of the pyo3 module
+    (it holds the C functions when the package was built from the source package).
+    """
     bundled = Path(__file__).resolve().parent / "_lib" / _file_name()
     built = ROOT / "target" / "release" / _file_name()
+    module = _module_file()
     given = os.environ.get(ENV_NAME)
     if given:
         path = Path(given)
     elif bundled.is_file():
         path = bundled
-    else:
+    elif built.is_file():
         path = built
+    else:
+        path = module if module is not None else built
     if not path.is_file():
-        message = f"C library not found: {ENV_NAME}={given!r}, {bundled} or {built}"
+        places = f"{bundled}, {built} or the module file {module}"
+        message = f"C library not found: {ENV_NAME}={given!r}, {places}"
         raise LibraryNotFoundError(message)
     return ctypes.CDLL(str(path))
 

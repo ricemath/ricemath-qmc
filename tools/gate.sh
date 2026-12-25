@@ -141,7 +141,15 @@ for job in jobs:
     blocks[name] = job
 require("publish" in blocks, "job publish is missing")
 publish = blocks["publish"]
-build = [name for name in blocks if name != "publish"]
+def extra_only(block):
+    # A job whose artifacts are all named extra-* is not taken by publish (it takes wheels-* only).
+    names = re.findall(r"^\s+name: (.+?)\s*$", block.split("upload-artifact@", 1)[1], re.M) if "upload-artifact@" in block else []
+    return bool(names) and all(name.startswith("extra-") for name in names[:1]) and "wheels-" not in block.split("upload-artifact@", 1)[1]
+
+
+build = [name for name in blocks if name != "publish" and not extra_only(blocks[name])]
+require("sdist" in blocks and "freethreaded" in blocks, "jobs sdist and freethreaded are missing")
+require(extra_only(blocks["sdist"]) and extra_only(blocks["freethreaded"]), "artifacts of sdist and freethreaded must start with extra-")
 require(build, "no build job")
 needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
 require(needs is not None, "job publish has no needs")
@@ -246,7 +254,7 @@ ALLOWED = (
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
     "CITATION.cff",
 )
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Extra data folders of the include list (none: the packed tests read only tests/).
 EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
@@ -672,6 +680,39 @@ PY_WHEEL
   ) || fail "pyrmathqmc wheel replay or wheel tests"
 else
   echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
+step "Python: source package without a built C library, install and replay"
+python3 -I tools/gen_keep.py --check
+if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv' >/dev/null 2>&1 \
+  && cargo fetch --offline --locked --manifest-path python/pyo3/Cargo.toml >/dev/null 2>&1; then
+  mkdir -p target/sdist-out
+  find target/sdist-out -maxdepth 1 -name '*.tar.gz' -delete
+  find python/pyrmathqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete 2>/dev/null || true
+  (cd python && CARGO_NET_OFFLINE=true maturin sdist --out ../target/sdist-out) || fail "maturin sdist of pyrmathqmc"
+  python3 -I - target/sdist-out <<'PY_SDIST'
+import sys
+import tarfile
+from pathlib import Path
+archives = sorted(Path(sys.argv[1]).glob("pyrmathqmc-*.tar.gz"))
+assert len(archives) == 1, archives
+names = tarfile.open(archives[0]).getnames()
+tails = {name.split("/", 1)[1] for name in names if "/" in name}
+for need in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+             "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    assert need in tails, f"the source package lacks {need}"
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+assert not bad, f"the source package holds built files: {bad}"
+print("source package files:", len(names))
+PY_SDIST
+  RESULTS_FRESH="$PWD/target/fresh-binding-results.tsv"
+  [[ -f "$RESULTS_FRESH" ]] || RESULTS_FRESH="$RICEMATH_QMC_FRESH_RESULTS"
+  RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" CARGO_NET_OFFLINE=true \
+    bash tools/python/sdist_install_check.sh target/sdist-out "$RESULTS_FRESH" || fail "source package install check"
+  cargo check --offline --locked --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded \
+    || fail "free-threaded check of python/pyo3"
+else
+  echo "SKIPPED: maturin or the pyo3 crates are not available; source package check"
 fi
 
 step "Python: pyo3 extension pyrmathqmc._native_pyo3 (python/pyo3, outside the root workspace)"

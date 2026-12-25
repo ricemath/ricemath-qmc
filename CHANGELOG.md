@@ -6,6 +6,7 @@ This file lists what is new for a user. The list of functions is in [docs/pages/
 
 ## Unreleased
 
+- Python: `wheels.yml` builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t. Both are artifacts only and not on PyPI yet. See [python/README.md](python/README.md).
 - The C release adds an archive for Windows on ARM64, and archives for `x86-64-v3` and `x86-64-v4` on Linux and Windows. The normal archives stay baseline. See [docs/c-api.md](docs/c-api.md).
 - Ada adds `halton_points`, `hammersley_point`, `embedded_lattice_point`, `embedded_lattice_point_u64` and `lattice_criterion`, tested against the reference data. See [docs/ada.md](docs/ada.md).
 - COBOL: the page and a replay test (`cobol/test_data.sh`) now cover 17 more functions of the C library, such as `lms_sobol_point`, `cbc_generator` and `star_discrepancy_2d`.

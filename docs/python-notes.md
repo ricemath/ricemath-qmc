@@ -123,6 +123,10 @@ In the ctypes layer, ctypes releases the GIL during each C call.
 The C library has no shared state, and each call has its own error detail.
 Two threads can call a function at the same time.
 
+The workflow `wheels.yml` builds a source package with `maturin sdist`. It holds no built C library: the pyo3 module links the C functions of `capi/` into its own file, and the ctypes layer loads them from that file when it finds no other C library.
+The same workflow builds wheels for free-threaded Python 3.14t with `--no-default-features --features free-threaded`, because the abi3 wheels cannot run there. The module then declares that it does not need the GIL, and `test_threads_four.py` runs four threads on it.
+Their artifacts start with `extra-`, so the publish job does not take them.
+
 ## Which backend is in use
 
 The compiled pyo3 module `pyrmathqmc._native_pyo3` is the first choice.
