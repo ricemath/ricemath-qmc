@@ -15,10 +15,11 @@ LANGUAGES = "**Languages:** " + " | ".join(
      f"[Java]({BASE}java/README.md)", f"[Ada]({BASE}docs/ada.md)",
      f"[Kotlin (under construction)]({UC}kotlin)", f"[Fortran]({BASE}fortran/README.md)",
      f"[COBOL]({BASE}cobol/README.md)",
-     f"[MATLAB and Octave (under construction)]({UC}matlab)",
+     f"[MATLAB and Octave]({BASE}docs/matlab.md)",
      f"[C# and .NET]({BASE}csharp/README.md)",
+     f"[Excel]({BASE}docs/excel.md)",
      *[f"[{n} (under construction)]({UC}{k})" for n, k in (
-         ("Excel", "excel"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"))]])
+         ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"))]])
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -35,7 +36,7 @@ PAGES = ["java/README.md", "csharp/README.md", "README.md", "python/README.md", 
          "r/README.md", "cobol/README.md", "docs/*.md",
          "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
-ANCHORS = [ "kotlin", "matlab", "excel", "php", "swift", "vb"]
+ANCHORS = ["kotlin", "php", "swift", "vb"]
 
 
 def key(name: str) -> str:
@@ -105,14 +106,7 @@ def check_page(name: str, text: str, funcs: list[str], ref: dict[str, str]) -> l
     if MARK not in text:
         return []
     base, errs = name.rsplit("/", 1)[-1], []
-    wanted = LANGUAGES
-    if base == "matlab.md":
-        wanted = LANGUAGES.replace(f"[MATLAB and Octave (under construction)]({UC}matlab)",
-                                   f"[MATLAB and Octave]({BASE}docs/matlab.md)")
-    if base == "excel.md":
-        wanted = LANGUAGES.replace(f"[Excel (under construction)]({UC}excel)",
-                                   f"[Excel]({BASE}docs/excel.md)")
-    if wanted not in text.split("\n"):
+    if LANGUAGES not in text.split("\n"):
         errs.append("the Languages line is missing or changed")
     if base in ("matlab.md", "excel.md"):
         errs += field_faults(text)
