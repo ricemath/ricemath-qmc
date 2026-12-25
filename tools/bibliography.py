@@ -339,7 +339,7 @@ def edit_doc(src: list[str], idx: int, new: list[str]) -> None:
     while top > 0 and src[top - 1].strip().startswith("#["):
         top -= 1
     start = top
-    while start > 0 and src[start - 1].startswith("///"):
+    while start > 0 and src[start - 1].lstrip().startswith("///"):
         start -= 1
     indent = src[idx][: len(src[idx]) - len(src[idx].lstrip())]
     doc = src[start:top]
