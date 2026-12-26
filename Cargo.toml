@@ -17,7 +17,8 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/oracle_density.rs",
-    "!/tests/sverif.rs", "!/tests/benchmarks_doc.rs",
+    "!/tests/sverif.rs", "!/tests/benchmarks_doc.rs", "!/tests/sobol_method_docs.rs",
+    "!/tests/bibliography/**", "!/tests/sverif/**",
 ]
 
 [[bench]]

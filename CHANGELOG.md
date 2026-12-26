@@ -6,6 +6,7 @@ This file lists what is new for a user. The list of functions is in [docs/pages/
 
 ## Unreleased
 
+- The gate and the platform runs test the crate package as a user gets it: the package is unpacked outside the repository and `cargo test` runs there with no python3, node or git. Tests of documents, lint and generators stay in the repository and are left out of the package.
 - The GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each `task/...` branch; a new push cancels the older gate run of the same ref except on tags and release branches.
 - Python: `wheels.yml` builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t. Both are artifacts only and not on PyPI yet. See [python/README.md](python/README.md).
 - The C release adds an archive for Windows on ARM64, and archives for `x86-64-v3` and `x86-64-v4` on Linux and Windows. The normal archives stay baseline. See [docs/c-api.md](docs/c-api.md).

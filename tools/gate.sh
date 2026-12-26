@@ -294,6 +294,9 @@ require(size <= LIMIT, "archive of " + str(size) + " bytes is larger than "
 print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
 PY_PACKAGE
 
+step "crates.io package: the unpacked package passes its own tests (no python3, node or git)"
+bash tools/package_test.sh
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
