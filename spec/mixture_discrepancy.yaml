@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Zhou, Fang and Ning (2013), the mixture discrepancy"
+    work: zhou2013
     locator: "missing"
     read: none
   - source: "scipy.stats.qmc (BSD-3-Clause), scipy 1.16.3"

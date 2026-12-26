@@ -91,6 +91,12 @@ fn check_points<T: Float>(points: &[T], dim: usize) -> Result<usize, Error> {
 ///
 /// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
 /// digits than `f64`.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrepancy_periodic.md#wrap_around_discrepancy_squared`.
+/// - `hickernell1998` (formula), locator missing, read: none.
+/// - Gap: formula is published in a work that nobody read; no full derivation written.
 pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n_points = check_points(points, dim)?;
     let n = T::from_u64(n_points as u64);
@@ -177,6 +183,12 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
 ///
 /// Both float types are accepted; all arithmetic is in `T`, so `f32` gives fewer correct
 /// digits than `f64`.
+///
+/// # References
+///
+/// - Method: `docs/methods/discrepancy_periodic.md#mixture_discrepancy_squared`.
+/// - `zhou2013` (formula), locator missing, read: none.
+/// - Gap: formula is published in a work that nobody read; no full derivation written.
 pub fn mixture_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result<T, Error> {
     let n_points = check_points(points, dim)?;
     let n = T::from_u64(n_points as u64);

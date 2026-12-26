@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Halton (1960)"
+    work: halton1960
     locator: "missing"
     read: none
 validation:

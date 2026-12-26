@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Owen (1995), nested uniform scrambling (the hash-based form here is this crate's own)"
+    work: owen1995
     locator: "missing"
     read: none
 validation:

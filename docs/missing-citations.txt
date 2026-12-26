@@ -1,0 +1,29 @@
+mix64	constants not traced to a source that was read; Steele, Lea and Flood (2014) not read
+star_discrepancy_1d	no source read and no derivation written
+star_discrepancy_2d	no source read and no derivation written
+cbc_generator	no source read and no derivation written
+lattice_criterion	no source read and no derivation written
+owen_sobol_point	uses the Sobol point sobol_point_u64, which is next part
+digital_shift_sobol_point	uses the Sobol point sobol_point_u64, which is next part
+lms_sobol_point	uses the Sobol point sobol_point_u64, which is next part
+lms_sobol_point_u64	same as lms_sobol_point, which is a gap
+l2_star_discrepancy_squared	formula is published in a work that nobody read; no full derivation written
+centered_discrepancy_squared	formula is published in a work that nobody read; no full derivation written
+weighted_l2_star_discrepancy_squared	formula is published in a work that nobody read; no full derivation written
+weighted_centered_discrepancy_squared	formula is published in a work that nobody read; no full derivation written
+symmetric_discrepancy_squared	formula is published in a work that nobody read; no full derivation written
+unanchored_discrepancy_squared	formula is published in a work that nobody read; no full derivation written
+wrap_around_discrepancy_squared	formula is published in a work that nobody read; no full derivation written
+mixture_discrepancy_squared	formula is published in a work that nobody read; no full derivation written
+l2_star_discrepancy_squared_batch	same as l2_star_discrepancy_squared, which is a gap
+centered_discrepancy_squared_batch	same as centered_discrepancy_squared, which is a gap
+wrap_around_discrepancy_squared_batch	same as wrap_around_discrepancy_squared, which is a gap
+mixture_discrepancy_squared_batch	same as mixture_discrepancy_squared, which is a gap
+sobol_point_u64	next part
+sobol_point	next part
+interlaced_sobol_point_u64	next part
+interlaced_sobol_point	next part
+sobol_point_u64_with	next part
+sobol_point_with	next part
+sobol_points_with	next part
+SobolTable::new	next part

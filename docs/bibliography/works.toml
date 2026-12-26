@@ -1,0 +1,117 @@
+# The works that the functions name. Publication data: Crossref register, checked 2026-12-25.
+# The register proves the data, not that the work was read. See docs/bibliography/README.md.
+
+[hammersley1960]
+kind = "paper"
+authors = ["Hammersley, J. M."]
+title = "MONTE CARLO METHODS FOR SOLVING MULTIVARIABLE PROBLEMS"
+year = 1960
+container = "Annals of the New York Academy of Sciences"
+volume = "86"
+issue = "3"
+pages = "844-874"
+doi = "10.1111/j.1749-6632.1960.tb42846.x"
+checked = "Crossref register, 2026-12-25"
+
+[hickernell1998]
+kind = "paper"
+authors = ["Hickernell, F."]
+title = "A generalized discrepancy and quadrature error bound"
+year = 1998
+container = "Mathematics of Computation"
+volume = "67"
+issue = "221"
+pages = "299-322"
+doi = "10.1090/s0025-5718-98-00894-1"
+checked = "Crossref register, 2026-12-25"
+
+[zhou2013]
+kind = "paper"
+authors = ["Zhou, Y. D.", "Fang, K. T.", "Ning, J. H."]
+title = "Mixture discrepancy for quasi-random point sets"
+year = 2013
+container = "Journal of Complexity"
+volume = "29"
+issue = "3-4"
+pages = "283-301"
+doi = "10.1016/j.jco.2012.11.006"
+checked = "Crossref register, 2026-12-25"
+
+[halton1960]
+kind = "paper"
+authors = ["Halton, J. H."]
+title = "On the efficiency of certain quasi-random sequences of points in evaluating multi-dimensional integrals"
+year = 1960
+container = "Numerische Mathematik"
+volume = "2"
+issue = "1"
+pages = "84-90"
+doi = "10.1007/bf01386213"
+checked = "Crossref register, 2026-12-25"
+
+[steele2014]
+kind = "paper"
+authors = ["Steele, G. L.", "Lea, D.", "Flood, C. H."]
+title = "Fast splittable pseudorandom number generators"
+year = 2014
+container = "ACM SIGPLAN Notices"
+volume = "49"
+issue = "10"
+pages = "453-472"
+doi = "10.1145/2714064.2660195"
+checked = "Crossref register, 2026-12-25"
+
+[cranley1976]
+kind = "paper"
+authors = ["Cranley, R.", "Patterson, T. N. L."]
+title = "Randomization of Number Theoretic Methods for Multiple Integration"
+year = 1976
+container = "SIAM Journal on Numerical Analysis"
+volume = "13"
+issue = "6"
+pages = "904-914"
+doi = "10.1137/0713071"
+checked = "Crossref register, 2026-12-25"
+
+[hlawka1962]
+kind = "paper"
+authors = ["Hlawka, E."]
+title = "Zur angenäherten Berechnung mehrfacher Integrale"
+year = 1962
+container = "Monatshefte für Mathematik"
+volume = "66"
+issue = "2"
+pages = "140-151"
+doi = "10.1007/bf01387711"
+checked = "Crossref register, 2026-12-25"
+
+[sloan1994]
+kind = "book"
+authors = ["Sloan, I. H.", "Joe, S."]
+title = "Lattice Methods for Multiple Integration"
+year = 1994
+publisher = "Oxford University Press"
+doi = "10.1093/oso/9780198534723.001.0001"
+checked = "Crossref register, 2026-12-25"
+
+[owen1995]
+kind = "paper"
+authors = ["Owen, A. B."]
+title = "Randomly Permuted (t,m,s)-Nets and (t, s)-Sequences"
+year = 1995
+container = "Lecture Notes in Statistics"
+pages = "299-317"
+doi = "10.1007/978-1-4612-2552-2_19"
+checked = "Crossref register, 2026-12-25"
+
+[kocis1997]
+kind = "paper"
+authors = ["Kocis, L.", "Whiten, W. J."]
+title = "Computational investigations of low-discrepancy sequences"
+year = 1997
+container = "ACM Transactions on Mathematical Software"
+volume = "23"
+issue = "2"
+pages = "266-294"
+doi = "10.1145/264029.264064"
+checked = "Crossref register, 2026-12-25"

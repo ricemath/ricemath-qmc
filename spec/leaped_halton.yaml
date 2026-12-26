@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Kocis and Whiten (1997), the leaped Halton sequence"
+    work: kocis1997
     locator: "missing"
     read: none
 validation:

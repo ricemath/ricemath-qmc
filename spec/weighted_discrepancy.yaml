@@ -12,6 +12,7 @@ formula: "(prod(1+g/c)-(2/n)*s1)+s2/(n*n), c=3 star or 12 centered. Star f=1+g*(
 range_note: "Check dim, point length, coordinates as l2_star_discrepancy_squared, then weights length dim, then finite nonnegative weights. O(n*n*dim), no allocation or size limit; roundoff is not clamped; finite weights may overflow."
 citations:
   - source: "Warnock; Hickernell (1998); product-weighted definitions in the work packet"
+    work: hickernell1998
     locator: missing
     read: none
 validation:

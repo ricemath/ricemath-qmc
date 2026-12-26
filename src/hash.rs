@@ -44,6 +44,12 @@
 ///
 /// - [`crate::dimension_seed`]: coordinate-specific seeds.
 /// - [`crate::owen_scramble_u64`]: nested scrambling of fixed-point coordinates.
+///
+/// # References
+///
+/// - Method: `docs/methods/hash.md#mix64`.
+/// - `steele2014` (constants), locator missing, read: none.
+/// - Gap: constants not traced to a source that was read; Steele, Lea and Flood (2014) not read.
 #[must_use]
 pub fn mix64(x: u64) -> u64 {
     let mut z = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
@@ -85,6 +91,10 @@ pub fn mix64(x: u64) -> u64 {
 ///
 /// - [`crate::mix64`]: the underlying integer mixer.
 /// - [`crate::owen_sobol_point`]: a point using one derived seed per coordinate.
+///
+/// # References
+///
+/// - Method: `docs/methods/hash.md#dimension_seed`.
 #[must_use]
 pub fn dimension_seed(seed: u64, j: usize) -> u64 {
     mix64(seed ^ mix64((j as u64).wrapping_add(1)))
