@@ -26,9 +26,9 @@ dirs=("$tmp"/unpacked/ricemath-qmc-*)
 out="$tmp/test.out"
 home_cargo="${CARGO_HOME:-$HOME/.cargo}"
 (cd "${dirs[0]}" && PATH="$tmp/bin" CARGO_HOME="$home_cargo" CARGO_TARGET_DIR="$repo/target/package-test" \
-  cargo test --offline) >"$out" 2>&1
+  cargo test --offline --no-fail-fast) >"$out" 2>&1
 code=$?
-if [ "$code" -ne 0 ]; then cat "$out"; fail "cargo test failed in the unpacked package (exit $code)"; fi
+if [ "$code" -ne 0 ]; then grep -E "^(error: test failed|     Running|test result: FAILED)" "$out"; fail "cargo test failed in the unpacked package (exit $code)"; fi
 sum=0
 while IFS= read -r line; do
   if [[ "$line" =~ test\ result:\ ok\.\ ([0-9]+)\ passed ]]; then sum=$((sum + BASH_REMATCH[1])); fi
