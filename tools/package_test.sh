@@ -30,7 +30,7 @@ dirs=("$tmp"/unpacked/ricemath-qmc-*)
 [ "${#dirs[@]}" -eq 1 ] || fail "expected one unpacked folder"
 out="$tmp/test.out"
 home_cargo="${CARGO_HOME:-$HOME/.cargo}"
-(cd "${dirs[0]}" && PATH="$tmp/bin" CARGO_HOME="$home_cargo" CARGO_TARGET_DIR="$repo/target/package-test" \
+(cd "${dirs[0]}" && PATH="$tmp/bin" CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_HOME="$home_cargo" CARGO_TARGET_DIR="$repo/target/package-test" \
   cargo test --offline --no-fail-fast) >"$out" 2>&1
 code=$?
 if [ "$code" -ne 0 ]; then grep -E "^(error: |    [a-z_0-9:]+$|test result: FAILED)|panicked" "$out"; fail "cargo test failed in the unpacked package (exit $code)"; fi
