@@ -12,7 +12,12 @@ crates=(target/package/ricemath-qmc-*.crate)
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/qmc-package-test.XXXXXX")" || fail "no temporary folder"
 trap 'python3 -I -c "import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)" "$tmp"' EXIT
 mkdir "$tmp/unpacked" "$tmp/bin" || fail "cannot make folders"
-python3 -I -c "import tarfile,sys; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter='data')" \
+# The files get the time of now: cargo compares file times, and an old time would let it reuse
+# a binary of an earlier run that has the path of an earlier folder (CARGO_MANIFEST_DIR).
+python3 -I -c "import tarfile,sys,os
+t=tarfile.open(sys.argv[1]); t.extractall(sys.argv[2], filter='data')
+for r,d,f in os.walk(sys.argv[2]):
+    for n in f: os.utime(os.path.join(r,n))" \
   "$repo/${crates[0]}" "$tmp/unpacked" || fail "cannot unpack"
 for tool in cargo rustc cc gcc ld as ar; do
   p="$(type -P "$tool")" && ln -s "$p" "$tmp/bin/$tool"
