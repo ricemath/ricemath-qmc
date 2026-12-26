@@ -235,3 +235,40 @@ method = "docs/methods/permuted.md#permuted_radical_inverse"
 ["permuted_halton_point"]
 kind = "definition"
 method = "docs/methods/permuted.md#permuted_halton_point"
+
+["sobol_point_u64"]
+kind = "published"
+method = "docs/methods/sobol.md#sobol_point_u64"
+refs = [
+  { work = "sobol1967", locator = "missing", read = "none", role = "algorithm" },
+  { work = "bratley1988", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The direction numbers (primitive polynomials and initial numbers) are this crate's own; neither work was read. The code recurrence is written in the method section as the code does it."
+
+["sobol_point"]
+kind = "same-as"
+of = "sobol_point_u64"
+
+["interlaced_sobol_point_u64"]
+kind = "definition"
+method = "docs/methods/sobol.md#interlaced_sobol_point_u64"
+
+["interlaced_sobol_point"]
+kind = "same-as"
+of = "interlaced_sobol_point_u64"
+
+["SobolTable::new"]
+kind = "derived"
+method = "docs/methods/sobol.md#sobol_table_new"
+
+["sobol_point_u64_with"]
+kind = "derived"
+method = "docs/methods/sobol.md#sobol_point_u64_with"
+
+["sobol_point_with"]
+kind = "same-as"
+of = "sobol_point_u64_with"
+
+["sobol_points_with"]
+kind = "derived"
+method = "docs/methods/sobol.md#sobol_points_with"

@@ -295,6 +295,8 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It combines the direction numbers of the set bits of the index, in natural order, with the exclusive-or operation.
 
+**Sources:** method in [docs/methods/sobol.md](../methods/sobol.md#sobol_point_u64); works named: bratley1988, sobol1967. Gap: formula and recurrence are published in works that nobody read; no full derivation written.
+
 **More detail:** A [Sobol sequence](https://en.wikipedia.org/wiki/Sobol_sequence) works in base 2. Coordinate 0 is the van der Corput sequence. Each later coordinate uses its own table of direction numbers, built from a primitive polynomial. The index bits pick direction numbers, and the code combines them with the [exclusive-or](https://en.wikipedia.org/wiki/Exclusive_or) operation. This version keeps all 64 bits as a fixed-point whole number. Index 1 in coordinate 0 gives `1 << 63`, which stands for 0.5.
 
 **How it fits:** Use [sobol_point](#sobol_point) to get floats. Use [sobol_point_u64_with](#sobol_point_u64_with) to reuse a table of direction numbers. [unit_from_u64](#unit_from_u64) converts each number to a float.
@@ -313,6 +315,8 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It makes the fixed-point point and cuts it to the float type.
 
+**Sources:** same method as `sobol_point_u64`. Gap: same as sobol_point_u64, which is a gap.
+
 **More detail:** This gives the point of index `n` of the [Sobol sequence](https://en.wikipedia.org/wiki/Sobol_sequence) as floats. The first `2^m` points of the first `s` coordinates form a `(t, m, s)`-net in base 2. In plain words, the points share out evenly among many small boxes. The number `t` says how good the share is, and a smaller `t` is better. The direction numbers belong to this library, so the points are not the same as those of other libraries, except in coordinate 0. They are not tuned for high dimensions.
 
 **How it fits:** Use [sobol_point_with](#sobol_point_with) or [sobol_points_with](#sobol_points_with) to save time with a table. Use [owen_sobol_point](#owen_sobol_point) to scramble. Use [sobol_point_u64](#sobol_point_u64) for the exact bits.
@@ -329,6 +333,8 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 **It fails when:** `dim` is 0, or above 1000, or above the capacity `D`.
 
 **Method:** It computes the direction numbers once and stores them in an array.
+
+**Sources:** method in [docs/methods/sobol.md](../methods/sobol.md#sobol_table_new); works named: none.
 
 **More detail:** The direction numbers of a Sobol point take time to compute. This function computes them once and keeps them in a table that you own. The table has room for `D` coordinates and uses `dim` of them. It uses a fixed-size array, so it needs no heap memory. It stores running exclusive-or values of the direction numbers, which allows one exclusive-or per coordinate for each step to the next index. The result is the same as the functions without a table.
 
@@ -349,6 +355,8 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It combines the stored direction numbers with the exclusive-or operation.
 
+**Sources:** method in [docs/methods/sobol.md](../methods/sobol.md#sobol_point_u64_with); works named: none.
+
 **More detail:** This does the same work as [sobol_point_u64](#sobol_point_u64), but it reads the direction numbers from a table that you made before. That saves the set-up work at each call. The list `out` may be shorter than the table, and then it holds the first numbers of the point. The values are fixed-point numbers: `x` stands for `x / 2^64`.
 
 **How it fits:** Make the table with [SobolTable::new](#soboltablenew). Use [sobol_point_with](#sobol_point_with) for floats.
@@ -367,6 +375,8 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 **It fails when:** `out` is empty or longer than the active dimension of the table. The list stays as it was.
 
 **Method:** It builds the fixed-point point from the stored numbers and cuts it to the float type.
+
+**Sources:** same method as `sobol_point_u64_with`.
 
 **More detail:** This gives a Sobol point as floats from a table that you made before. It builds the fixed-point point and truncates each number, so every number is below 1. It gives the same numbers as [sobol_point](#sobol_point), but faster when you call it many times. The list `out` may be shorter than the table.
 
@@ -387,6 +397,8 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 **It fails when:** `count` times the dimension is too large, or the length of `out` is wrong, or the last index passes 18446744073709551615. The list stays as it was.
 
 **Method:** It makes each point from the stored numbers and cuts it to the float type.
+
+**Sources:** method in [docs/methods/sobol.md](../methods/sobol.md#sobol_points_with); works named: none.
 
 ## Lattice rules
 
@@ -600,7 +612,7 @@ The next result comes from the tests of the library. The index 6 is `110` in bas
 
 **Method:** It makes the fixed-point Sobol point and scrambles each number with its own key from `dimension_seed`.
 
-**Sources:** method in [docs/methods/owen_sobol.md](../methods/owen_sobol.md#owen_sobol_point); works named: owen1995. Gap: uses the Sobol point sobol_point_u64, which is next part.
+**Sources:** method in [docs/methods/owen_sobol.md](../methods/owen_sobol.md#owen_sobol_point); works named: owen1995. Gap: uses the Sobol point sobol_point_u64, which is a gap.
 
 ## Discrepancy
 

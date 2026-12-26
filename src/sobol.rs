@@ -118,6 +118,13 @@ fn coordinate(n: u64, directions: &[u64; 64]) -> u64 {
 /// - [`sobol_point`]: float coordinates.
 /// - [`sobol_point_u64_with`]: reusable directions.
 /// - [`unit_from_u64`](crate::unit_from_u64): fixed-point conversion.
+///
+/// # References
+///
+/// - Method: `docs/methods/sobol.md#sobol_point_u64`.
+/// - `sobol1967` (algorithm), locator missing, read: none.
+/// - `bratley1988` (algorithm), locator missing, read: none.
+/// - Gap: formula and recurrence are published in works that nobody read; no full derivation written.
 pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (j, slot) in out.iter_mut().enumerate() {
@@ -171,6 +178,11 @@ pub fn sobol_point_u64(n: u64, out: &mut [u64]) -> Result<(), Error> {
 /// - [`sobol_point_u64`]: fixed-point coordinates.
 /// - [`sobol_point_with`]: reusable directions.
 /// - [`owen_sobol_point`](crate::owen_sobol_point): nested scrambling.
+///
+/// # References
+///
+/// - Same method as `sobol_point_u64`.
+/// - Gap: same as `sobol_point_u64`, which is a gap.
 pub fn sobol_point<T: Float>(n: u64, out: &mut [T]) -> Result<(), Error> {
     check_out_len(out.len(), MAX_DIMENSION)?;
     for (j, slot) in out.iter_mut().enumerate() {
@@ -265,6 +277,10 @@ fn interlaced_coordinate(n: u64, j: usize, components: usize) -> u64 {
 ///
 /// Each value is a numerator in units of `2^-64`; the fraction it represents is in the
 /// range `[0, 1)`.
+///
+/// # References
+///
+/// - Method: `docs/methods/sobol.md#interlaced_sobol_point_u64`.
 pub fn interlaced_sobol_point_u64(n: u64, alpha: u32, out: &mut [u64]) -> Result<(), Error> {
     let components = check_interlaced(alpha, out.len())?;
     for (j, slot) in out.iter_mut().enumerate() {
@@ -306,6 +322,10 @@ pub fn interlaced_sobol_point_u64(n: u64, alpha: u32, out: &mut [u64]) -> Result
 /// - [`sobol_point`]: no interlacing.
 ///
 /// Both float types are accepted; `f32` keeps fewer bits of each coordinate than `f64`.
+///
+/// # References
+///
+/// - Same method as `interlaced_sobol_point_u64`.
 pub fn interlaced_sobol_point<T: Float>(n: u64, alpha: u32, out: &mut [T]) -> Result<(), Error> {
     let components = check_interlaced(alpha, out.len())?;
     for (j, slot) in out.iter_mut().enumerate() {
@@ -360,6 +380,10 @@ pub fn interlaced_sobol_point<T: Float>(n: u64, alpha: u32, out: &mut [T]) -> Re
 ///
 /// Each value is a numerator in units of `2^-64`; the fraction it represents is in the
 /// range `[0, 1)`.
+///
+/// # References
+///
+/// - Method: `docs/methods/sobol.md#sobol_point_u64_with`.
 pub fn sobol_point_u64_with<const D: usize>(
     table: &crate::sobol_table::SobolTable<D>,
     n: u64,
@@ -416,6 +440,10 @@ pub fn sobol_point_u64_with<const D: usize>(
 /// - [`sobol_point`]: no reusable table.
 /// - [`sobol_point_u64_with`]: fixed-point coordinates.
 /// - [`sobol_points_with`]: consecutive float points.
+///
+/// # References
+///
+/// - Same method as `sobol_point_u64_with`.
 pub fn sobol_point_with<T: Float, const D: usize>(
     table: &crate::sobol_table::SobolTable<D>,
     n: u64,
@@ -483,6 +511,10 @@ pub fn sobol_point_with<T: Float, const D: usize>(
 /// - [`sobol_point_with`]: one index or coordinate prefix.
 /// - [`sobol_point_u64_with`]: one fixed-point point.
 /// - [`sobol_point`]: no reusable table.
+///
+/// # References
+///
+/// - Method: `docs/methods/sobol.md#sobol_points_with`.
 pub fn sobol_points_with<T: Float, const D: usize>(
     table: &crate::sobol_table::SobolTable<D>,
     start: u64,

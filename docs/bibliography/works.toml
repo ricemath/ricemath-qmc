@@ -115,3 +115,27 @@ issue = "2"
 pages = "266-294"
 doi = "10.1145/264029.264064"
 checked = "Crossref register, 2026-12-25"
+
+[bratley1988]
+kind = "paper"
+authors = ["Bratley, P.", "Fox, B. L."]
+title = "Algorithm 659: Implementing Sobol's quasirandom sequence generator"
+year = 1988
+container = "ACM Transactions on Mathematical Software"
+volume = "14"
+issue = "1"
+pages = "88-100"
+doi = "10.1145/42288.214372"
+checked = "Crossref register, 2026-12-25"
+
+[sobol1967]
+kind = "paper"
+authors = ["Sobol', I. M."]
+title = "On the distribution of points in a cube and the approximate evaluation of integrals"
+year = 1967
+container = "USSR Computational Mathematics and Mathematical Physics"
+volume = "7"
+issue = "4"
+pages = "86-112"
+doi = "10.1016/0041-5553(67)90144-9"
+checked = "Crossref register, 2026-12-25"
