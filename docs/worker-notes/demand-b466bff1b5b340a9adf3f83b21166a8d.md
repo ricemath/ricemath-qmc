@@ -2,3 +2,4 @@
 - Why: user copying examples gets Undefined subroutine errors; gate failing on lint and dist test.
 - Fixed: autodie close in 30-examples.t; added t/30-examples.t to perl/MANIFEST. Next: build capi + fixture tsv, run prove on 30-examples and 00-dist.
 - Ran 30-examples.t: PASS 50; 00-dist PASS; critic clean; tidy clean. Committing.
+- Last: done; full gate not run in-session (factory runs it). RESULT: COMPLETE.
