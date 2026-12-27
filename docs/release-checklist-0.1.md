@@ -165,6 +165,7 @@ files that are not in it:
 - `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`.
 - `tests/oracle_density.rs`: runs `tools/oracle/gen_fixtures.py`.
 - `tests/sverif.rs`: reads `docs/sverif/` and `spec/`.
+- `tests/wheel_licences.rs`: reads `.github/workflows/wheels.yml`.
 
 Owner steps for trusted publishing, after the first publish by hand (remove `publish = false`
 from `Cargo.toml` for that publish; with it, `cargo publish --dry-run` in `release.yml` fails):
