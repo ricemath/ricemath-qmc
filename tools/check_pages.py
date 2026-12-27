@@ -7,19 +7,18 @@ import sys
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-qmc/blob/main/"
-UC = BASE + "docs/pages/under-construction.md#"
 LANGUAGES = "**Languages:** " + " | ".join(
     [f"[Rust]({BASE}README.md)", f"[Go]({BASE}go/README.md)", f"[Python]({BASE}python/README.md)",
      f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)", f"[C]({BASE}docs/c-api.md)",
      f"[R]({BASE}r/README.md)", f"[Perl]({BASE}docs/perl.md)",
      f"[Java]({BASE}java/README.md)", f"[Ada]({BASE}docs/ada.md)",
-     f"[Kotlin (under construction)]({UC}kotlin)", f"[Fortran]({BASE}fortran/README.md)",
+     f"[Kotlin]({BASE}kotlin/README.md)", f"[Fortran]({BASE}fortran/README.md)",
      f"[COBOL]({BASE}cobol/README.md)",
      f"[MATLAB and Octave]({BASE}docs/matlab.md)",
      f"[C# and .NET]({BASE}csharp/README.md)",
      f"[Excel]({BASE}docs/excel.md)",
-     *[f"[{n} (under construction)]({UC}{k})" for n, k in (
-         ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"))]])
+     f"[PHP]({BASE}php/README.md)", f"[Swift]({BASE}swift/README.md)",
+     f"[Visual Basic]({BASE}vb/README.md)"])
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -33,10 +32,11 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route X", "not yet published", "names no overlap"]
 PAGES = ["java/README.md", "csharp/README.md", "README.md", "python/README.md", "wasm/js/README.md",
          "go/README.md", "fortran/README.md",
-         "r/README.md", "cobol/README.md", "docs/*.md",
+         "r/README.md", "cobol/README.md", "kotlin/README.md", "php/README.md",
+         "swift/README.md", "vb/README.md", "docs/*.md",
          "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
-ANCHORS = ["kotlin", "php", "swift", "vb"]
+PREP = "<!-- package: in preparation -->"
 
 
 def key(name: str) -> str:
@@ -115,7 +115,7 @@ def check_page(name: str, text: str, funcs: list[str], ref: dict[str, str]) -> l
     if base not in SPECIAL and not re.search(r"^## Release notes\s*$", text, flags=re.MULTILINE):
         errs.append("## Release notes is missing")
     errs += banned_faults(text)
-    if base not in SPECIAL:
+    if base not in SPECIAL and PREP not in text:
         errs += function_faults(text, funcs, ref)
     return [f"{name}: {e}" for e in errs]
 
@@ -137,9 +137,10 @@ def check_reference(text: str, funcs: list[str]) -> tuple[list[str], dict[str, s
 
 
 def check_construction(text: str) -> list[str]:
-    """Check that under-construction.md has each anchor."""
-    return [f"docs/pages/under-construction.md: anchor {a} is missing" for a in ANCHORS
-            if f'<a id="{a}"></a>' not in text]
+    """Check that under-construction.md has a section or the one sentence."""
+    if "\n## " in text or "Each language has its own page." in text:
+        return []
+    return ["docs/pages/under-construction.md: no section and no closing sentence"]
 
 
 def run(root: Path) -> list[str]:
@@ -197,7 +198,13 @@ def self_test() -> None:
     assert len(errs) == 1, errs
     assert "alpha_one" in errs[0]
     assert check_construction("")
-    assert not check_construction("".join(f'<a id="{a}"></a>' for a in ANCHORS))
+    assert not check_construction("Each language has its own page.")
+    page = good.replace(fn, "")
+    assert any("no section for" in e for e in check_page("kotlin/README.md", page, funcs, ref))
+    prep = page.replace("# T\n", f"# T\n\n{PREP}\n")
+    assert not check_page("kotlin/README.md", prep, funcs, ref)
+    assert any("Release notes" in e for e in check_page(
+        "vb/README.md", prep.replace("## Release notes", "## News"), funcs, ref))
     print("check_pages self-test: ok")
 
 
