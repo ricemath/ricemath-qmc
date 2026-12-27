@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that every .whl in FOLDER holds the licence files of the repository root.
 
 Each wheel must hold <name>.dist-info/licenses/<name> for LICENSE-MIT, LICENSE-APACHE and NOTICE,
