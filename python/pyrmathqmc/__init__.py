@@ -26,8 +26,8 @@ def _load_pyo3() -> ModuleType | None:
 __version__: str
 
 _pyo3 = _load_pyo3()
-if _pyo3 is not None:
-    BACKEND: str = "pyo3"
+BACKEND: str = "ctypes" if _pyo3 is None else "pyo3"
+if BACKEND == "pyo3" and _pyo3 is not None:
     _layer = _pyo3
     from importlib import metadata as _metadata
 
@@ -36,7 +36,6 @@ if _pyo3 is not None:
     except _metadata.PackageNotFoundError:  # a source-tree build of the module
         __version__ = "0.1.2"
 else:
-    BACKEND = "ctypes"
     from . import _errors, _functions, _native
 
     _layer = ModuleType("pyrmathqmc._ctypes_layer")
