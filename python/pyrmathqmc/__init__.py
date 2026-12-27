@@ -23,12 +23,11 @@ def _load_pyo3() -> ModuleType | None:
         return None
 
 
-BACKEND: str
 __version__: str
 
 _pyo3 = _load_pyo3()
 if _pyo3 is not None:
-    BACKEND = "pyo3"
+    BACKEND: str = "pyo3"
     _layer = _pyo3
     from importlib import metadata as _metadata
 
