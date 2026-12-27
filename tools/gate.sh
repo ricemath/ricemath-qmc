@@ -643,6 +643,11 @@ else
   node --test wasm/tests/readme.mjs
 fi
 
+step "Python: public types are complete"
+require_tool pyright
+PYTHONPATH=python pyright --verifytypes pyrmathqmc --ignoreexternal
+node --test python/tests/types.mjs
+
 step "Python: public ctypes replay, existing and fresh native records"
 PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" python3 python/tests/test_replay.py
 
