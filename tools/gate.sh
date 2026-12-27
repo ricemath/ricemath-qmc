@@ -704,6 +704,7 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv' >/dev/null 2>&
   mkdir -p target/sdist-out
   find target/sdist-out -maxdepth 1 -name '*.tar.gz' -delete
   find python/pyrmathqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete 2>/dev/null || true
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   CARGO_NET_OFFLINE=true bash tools/python/build_sdist.sh target/sdist-out || fail "maturin sdist of pyrmathqmc"
   python3 -I - target/sdist-out <<'PY_SDIST'
 import sys
@@ -716,6 +717,10 @@ tails = {name.split("/", 1)[1] for name in names if "/" in name}
 for need in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
              "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     assert need in tails, f"the source package lacks {need}"
+for need in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    count = sum(name.split("/", 1)[-1] == need for name in names)
+    assert count == 1, f"the source package contains {need} {count} times"
+    assert Path("python", need).is_file(), f"the build script did not restore python/{need}"
 bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 assert not bad, f"the source package holds built files: {bad}"
 print("source package files:", len(names))
