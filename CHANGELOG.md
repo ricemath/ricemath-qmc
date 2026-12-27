@@ -1,5 +1,7 @@
 # Release notes
 
+The wheel, the npm package, the C archive and the Go module carry NOTICE with the licence texts of the crates they compile in. `tools/third_party_notices.py` writes that section and the gate checks it. The libm crate is MIT only.
+
 Optional `simd` kernels use AVX2 (x86-64) or NEON (ARM64) for discrepancy batches. Results keep scalar bits.
 
 This file lists what is new for a user. The list of functions is in [docs/pages/functions.md](docs/pages/functions.md).
