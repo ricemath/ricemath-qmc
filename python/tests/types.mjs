@@ -16,7 +16,7 @@ const step = gate.slice(start + marker.length).split('\nstep ')[0];
 const helpers = gate.slice(gate.indexOf('fail()'), gate.indexOf('require_target()'));
 
 function runStep(path) {
-  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${helpers}\n${step}`], {
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nPATH="$1"\n${helpers}\n${step}`, 'types', path], {
     cwd: root, env: { ...process.env, PATH: path }, encoding: 'utf8', timeout: 10000,
   });
 }
