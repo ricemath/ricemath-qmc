@@ -73,8 +73,8 @@ fn given_a_linux_build_when_read_then_the_soname_is_the_short_name() -> Result<(
 }
 
 #[test]
-fn given_a_program_linked_with_the_full_path_when_read_then_needed_has_only_the_short_name(
-) -> Result<(), String> {
+fn given_a_program_linked_with_the_full_path_when_read_then_needed_has_only_the_short_name()
+-> Result<(), String> {
     let lib = built_library()?;
     let root = workspace_root();
     let out_dir = target_dir().join("soname-test");
