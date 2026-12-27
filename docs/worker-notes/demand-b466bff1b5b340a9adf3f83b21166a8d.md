@@ -1,2 +1,3 @@
 - Plan: fix perl/t/30-examples.t (run each example as-is in a new perl process), add missing use Math::RiceMath::Qmc lines to docs/perl.md examples, fix perlcritic naming/map lint, fix MANIFEST/00-dist failure.
 - Why: user copying examples gets Undefined subroutine errors; gate failing on lint and dist test.
+- Fixed: autodie close in 30-examples.t; added t/30-examples.t to perl/MANIFEST. Next: build capi + fixture tsv, run prove on 30-examples and 00-dist.

@@ -70,8 +70,11 @@ while ( $index < @lines ) {
     close $out;
 
     open my $child, '-|', $^X, "-I$root/perl/lib", $file;
-    my $actual        = do { local $/ = undef; <$child> };
-    my $success       = close $child;
+    my $actual  = do { local $/ = undef; <$child> };
+    my $success = do {
+        no autodie qw(close);
+        close $child;
+    };
     my $expected_text = join( "\n", @expected ) . "\n";
     subtest "Given the example $count, when run alone, then it prints its output" => sub {
         ok( $success, 'it exits successfully' );
