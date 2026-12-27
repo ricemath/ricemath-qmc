@@ -94,6 +94,8 @@ The Java binding rows edit `java/`, `tools/gate.sh`, the user-page checker and t
 
 The C# binding rows edit `csharp/`, `tools/gate.sh`, the user-page checker and the user pages named by the task. They use `net10.0` with source-generated P/Invoke and no third-party package, build with warnings as errors and no package source, and run a console test program in the gate. Build output goes under `target/`.
 
+The folders `kotlin/`, `php/`, `swift/` and `vb/` each hold their package, its tests, its page and its own `gate.sh` (`tools/gate.sh` runs it when it exists). A task of one language changes only its folder and its generator in `tools/`.
+
 ## 6. Where things are
 
 | Path | Content |
