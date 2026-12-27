@@ -16,11 +16,12 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def normal(data: bytes) -> bytes:
+    """Return DATA with every line end written as a single LF."""
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
 def problems(wheel: pathlib.Path, root: pathlib.Path = REPO_ROOT) -> list[str]:
-    """Return the reasons why WHEEL lacks a licence file; an empty list means it holds all of them."""
+    """Return the reasons why WHEEL lacks a licence file; [] means it holds all of them."""
     found: list[str] = []
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
@@ -31,13 +32,16 @@ def problems(wheel: pathlib.Path, root: pathlib.Path = REPO_ROOT) -> list[str]:
                 found.append(f"{wheel.name} lacks *.dist-info/licenses/{name}")
                 continue
             expected = normal((root / name).read_bytes())
-            for copy in copies:
-                if normal(archive.read(copy)) != expected:
-                    found.append(f"{wheel.name}: {copy} differs from the root {name}")
+            found.extend(
+                f"{wheel.name}: {copy} differs from the root {name}"
+                for copy in copies
+                if normal(archive.read(copy)) != expected
+            )
     return found
 
 
 def main(argv: list[str]) -> int:
+    """Check every wheel in the folder named by argv[1]; return the exit status."""
     if len(argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2

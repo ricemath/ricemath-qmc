@@ -64,14 +64,18 @@ fn violations(text: &str) -> Vec<String> {
             if let Some(build_at) = step.find("maturin build") {
                 match step.find(STAGE) {
                     Some(stage_at) if stage_at < build_at => {}
-                    _ => found.push(format!("{job_name}: a step runs maturin build without {STAGE} before it")),
+                    _ => found.push(format!(
+                        "{job_name}: a step runs maturin build without {STAGE} before it"
+                    )),
                 }
             }
         }
         if let Some(build_at) = job.find("maturin build") {
             match job.find(CHECK) {
                 Some(check_at) if check_at > build_at => {}
-                _ => found.push(format!("{job_name}: a wheel job has no {CHECK} after maturin build")),
+                _ => found.push(format!(
+                    "{job_name}: a wheel job has no {CHECK} after maturin build"
+                )),
             }
         }
     }
@@ -81,16 +85,28 @@ fn violations(text: &str) -> Vec<String> {
 #[test]
 fn real_workflow_stages_and_checks_every_wheel_build() {
     let found = violations(&workflow_text());
-    assert!(found.is_empty(), "wheels.yml breaks the licence rules: {found:?}");
+    assert!(
+        found.is_empty(),
+        "wheels.yml breaks the licence rules: {found:?}"
+    );
 }
 
 #[test]
 fn the_rules_see_every_wheel_job() {
     let text = workflow_text();
-    let builds = jobs(&text).iter().filter(|job| job.contains("maturin build")).count();
-    assert_eq!(builds, 2, "the wheels and freethreaded jobs both run maturin build");
+    let builds = jobs(&text)
+        .iter()
+        .filter(|job| job.contains("maturin build"))
+        .count();
+    assert_eq!(
+        builds, 2,
+        "the wheels and freethreaded jobs both run maturin build"
+    );
     let stages = text.matches(&format!("bash {STAGE}")).count();
-    assert_eq!(stages, 3, "one stage call per maturin build step: Linux container, macOS and Windows, free-threaded");
+    assert_eq!(
+        stages, 3,
+        "one stage call per maturin build step: Linux container, macOS and Windows, free-threaded"
+    );
 }
 
 #[test]
@@ -112,7 +128,10 @@ fn a_changed_copy_of_the_stage_call_is_refused() {
 fn a_wheel_job_without_check_is_refused() {
     let text = workflow_text().replace(&format!("python -I {CHECK} wheelhouse"), "echo checked");
     let found = violations(&text);
-    assert!(found.iter().any(|line| line.contains(CHECK)), "missing check must be refused: {found:?}");
+    assert!(
+        found.iter().any(|line| line.contains(CHECK)),
+        "missing check must be refused: {found:?}"
+    );
 }
 
 #[test]
@@ -125,5 +144,8 @@ fn stage_call_after_the_build_is_refused() {
     moved.replace_range(at..at + line.len(), "");
     let marker = "--out ../wheelhouse)\n";
     let late = moved.replacen(marker, &format!("{marker}{line}"), 1);
-    assert!(!violations(&late).is_empty(), "a stage call after maturin build must be refused");
+    assert!(
+        !violations(&late).is_empty(),
+        "a stage call after maturin build must be refused"
+    );
 }
