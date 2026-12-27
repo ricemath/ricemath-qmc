@@ -700,6 +700,7 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv' >/dev/null 2>&
   mkdir -p target/sdist-out
   find target/sdist-out -maxdepth 1 -name '*.tar.gz' -delete
   find python/pyrmathqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete 2>/dev/null || true
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   (cd python && CARGO_NET_OFFLINE=true maturin sdist --out ../target/sdist-out) || fail "maturin sdist of pyrmathqmc"
   python3 -I - target/sdist-out <<'PY_SDIST'
 import sys
@@ -976,5 +977,15 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 step "Fortran: fpm build and test against the C library, fixtures replayed (fortran/)"
 cargo build --offline --locked $J --release -p ricemath-qmc-capi
 bash fortran/test.sh
+
+step "Licence texts: NOTICE is current; the Go, wheel, npm and C copies carry it"
+python3 -I tools/third_party_notices.py --check || fail "NOTICE is old; run python3 -I tools/third_party_notices.py --write"
+cmp -s NOTICE go/NOTICE || fail "go/NOTICE differs from NOTICE"
+for copy in python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE; do
+  [[ -f "$copy" ]] && { cmp -s "${copy#python/}" "$copy" || fail "$copy differs from the root file"; }
+done
+grep -q 'NOTICE' wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy NOTICE"
+grep -q '"NOTICE"' wasm/js/package.json || fail "wasm/js/package.json does not ship NOTICE"
+grep -q 'NOTICE' .github/workflows/c-release.yml || fail "c-release.yml does not copy NOTICE"
 
 printf '\nGATE GREEN\n'
