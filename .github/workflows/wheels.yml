@@ -67,9 +67,11 @@ jobs:
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           cp "$(find target/release -maxdepth 1 -name '*.so' | head -n 1)" "python/$LIB_PYTHON_PACKAGE/_lib/"
+          bash tools/python/stage_licences.sh
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
+          "$py/python" -I tools/python/check_wheel_licences.py wheelhouse
           "$py/python" -m venv target/wheel-venv
           target/wheel-venv/bin/python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
           target/wheel-venv/bin/python -m pip install pytest
@@ -115,8 +117,13 @@ jobs:
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           cp "$(find target/release -maxdepth 1 \( -name '*.dylib' -o -name '*.dll' \) | head -n 1)" "python/$LIB_PYTHON_PACKAGE/_lib/"
           python -m pip install "maturin>=1.7,<2" pytest
+          bash tools/python/stage_licences.sh
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
+      - name: Check the wheel licences
+        if: matrix.image == ''
+        shell: bash
+        run: python -I tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel with the fixture replay
         if: matrix.image == ''
         shell: bash
@@ -214,7 +221,11 @@ jobs:
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           cp "$(find target/release -maxdepth 1 \( -name '*.so' -o -name '*.dylib' -o -name '*.dll' \) | head -n 1)" "python/$LIB_PYTHON_PACKAGE/_lib/"
           python -m pip install "maturin>=1.7,<2" pytest
+          bash tools/python/stage_licences.sh
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+      - name: Check the wheel licences
+        shell: bash
+        run: python -I tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel
         shell: bash
         run: |
