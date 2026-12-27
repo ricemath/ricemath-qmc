@@ -666,8 +666,10 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv, pytest' >/dev/
   find target/wheels -maxdepth 1 -name 'pyrmathqmc-*.whl' -delete
   find python/pyrmathqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete
   cp target/release/libricemath_qmc_capi.so python/pyrmathqmc/_lib/
+  bash tools/python/stage_licences.sh || fail "stage the licence files in python/"
   CARGO_NET_OFFLINE=true maturin build --release --locked --offline --compatibility linux \
     -m python/pyo3/Cargo.toml -o target/wheels || fail "maturin build of the pyrmathqmc wheel"
+  python3 -I tools/python/check_wheel_licences.py target/wheels || fail "licence files of the pyrmathqmc wheel"
   mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.2-cp311-abi3-*.whl' | sort)
   [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
   python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'

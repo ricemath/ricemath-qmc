@@ -90,7 +90,7 @@ fn the_rules_see_every_wheel_job() {
     let builds = jobs(&text).iter().filter(|job| job.contains("maturin build")).count();
     assert_eq!(builds, 2, "the wheels and freethreaded jobs both run maturin build");
     let stages = text.matches(&format!("bash {STAGE}")).count();
-    assert_eq!(stages, 4, "one stage call per maturin build step: Linux, macOS and Windows, free-threaded");
+    assert_eq!(stages, 3, "one stage call per maturin build step: Linux container, macOS and Windows, free-threaded");
 }
 
 #[test]
@@ -117,11 +117,13 @@ fn a_wheel_job_without_check_is_refused() {
 
 #[test]
 fn stage_call_after_the_build_is_refused() {
+    // Move the free-threaded stage call (the last one) to after its maturin build.
     let text = workflow_text();
-    let stage = format!("bash {STAGE}\n");
-    let moved = text.replace(&stage, "") .replacen("maturin build", &format!("{stage}maturin build"), 0);
-    // Put the stage call after the first build in the free-threaded job instead.
+    let line = format!("          bash {STAGE}\n");
+    let at = text.rfind(&line).expect("free-threaded stage call exists");
+    let mut moved = text.clone();
+    moved.replace_range(at..at + line.len(), "");
     let marker = "--out ../wheelhouse)\n";
-    let late = moved.replacen(marker, &format!("{marker}          {STAGE}\n"), 1);
+    let late = moved.replacen(marker, &format!("{marker}{line}"), 1);
     assert!(!violations(&late).is_empty(), "a stage call after maturin build must be refused");
 }
