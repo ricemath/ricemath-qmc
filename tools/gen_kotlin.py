@@ -84,8 +84,9 @@ def kt_type(java: str) -> str:
 def plain_words(text: str) -> dict[str, str]:
     """Map the key of each function of functions.md to its In plain words paragraph."""
     result = {}
-    for title, body in re.findall(r"^#{2,6} +(.*?)\n(.*?)(?=^#{1,6} |\Z)", text, re.M | re.S):
-        match = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", body, re.S)
+    pattern = r"^#{2,6} +(.*?)\n(.*?)(?=^#{1,6} |\Z)"
+    for title, body in re.findall(pattern, text, re.MULTILINE | re.DOTALL):
+        match = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", body, re.DOTALL)
         if match:
             result[key(title.strip("`"))] = " ".join(match.group(1).split())
     return result
@@ -112,7 +113,7 @@ def body(func: Func) -> str:
 
 def kdoc(func: Func, plain: dict[str, str]) -> str:
     """Return the KDoc comment of a function."""
-    base = func.name[:-3] if func.name.endswith("F32") else func.name
+    base = func.name.removesuffix("F32")
     text = plain.get(key(base), "Call the Java method of the same name.")
     lines = ["/**", f" * {text.replace('*/', '* /')}"]
     lines += [f" * @param {p} {INPUT_UNITS.get(p, 'value, no unit')}." for p, _ in func.params]
@@ -140,9 +141,8 @@ typealias SobolTable = JavaQmc.SobolTable
 data class Fraction(val numLo: Long, val numHi: Long, val denLo: Long, val denHi: Long)
 """
     parts = [head]
-    for func in funcs:
-        parts.append(f"{kdoc(func, plain)}\nfun {func.name}({signature(func)}): "
-                     f"{kt_type(func.ret)} =\n    {body(func)}\n")
+    parts.extend(f"{kdoc(func, plain)}\nfun {func.name}({signature(func)}): "
+                 f"{kt_type(func.ret)} =\n    {body(func)}\n" for func in funcs)
     return "\n".join(parts)
 
 
@@ -199,10 +199,9 @@ def sections(funcs: list[Func], plain: dict[str, str], rust: list[str]) -> str:
             missing.append(f"`{name}`")
             continue
         title = name if "::" in name else func.name
+        wanted = (func.name, f"{func.name}F32")
         sigs = "\n".join(f"fun {f.name}({signature(f)}): {kt_type(f.ret)}"
-                         for f in funcs if f.name in (func.name, f.name[:-3] if
-                                                      f.name.endswith("F32") else "")
-                         and (f.name == func.name or f.name[:-3] == func.name))
+                         for f in funcs if f.name in wanted)
         out.append(f"### {title}\n\n**In plain words:** {plain[key(name)]}\n\n"
                    f"**Call:**\n\n```kotlin\n{sigs}\n```\n")
     if missing:
