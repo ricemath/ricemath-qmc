@@ -5,7 +5,7 @@ use warnings;
 use autodie;
 use File::Spec;
 use File::Temp qw(tempdir);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use Test2::V0;
 
 # Each Perl example of docs/perl.md that has an output block is written to a
@@ -25,6 +25,21 @@ my @lines = <$doc_file>;
 close $doc_file;
 chomp @lines;
 
+# Removes the indent of the fence from one line of an example.
+sub unindent {
+    my ( $line, $indent ) = @_;
+    $line =~ s/ \A \Q$indent\E //xms;
+    return $line;
+}
+
+# Returns the index of the closing fence that follows an opening fence.
+sub closing_fence {
+    my ( $lines_ref, $start, $indent ) = @_;
+    my $end = $start + 1;
+    $end++ while $end < @{$lines_ref} && $lines_ref->[$end] ne $indent . q{```};
+    return $end;
+}
+
 my $dir   = tempdir( CLEANUP => 1 );
 my $count = 0;
 my $index = 0;
@@ -34,21 +49,19 @@ while ( $index < @lines ) {
         $index++;
         next;
     }
-    my $close = $index + 1;
-    $close++ while $close < @lines && $lines[$close] ne $indent . q{```};
-    my @code = map { my $line = $_; $line =~ s/ \A \Q$indent\E //xms; $line }
-        @lines[ $index + 1 .. $close - 1 ];
-    my $next = $close + 1;
-    $next++ while $next < @lines && ( $lines[$next] =~ / \A \s* \z /xms || $lines[$next] =~ / \A \s* <!-- /xms );
+    my $closing = closing_fence( \@lines, $index, $indent );
+    my @code    = map { unindent( $_, $indent ) } @lines[ $index + 1 .. $closing - 1 ];
+    my $next    = $closing + 1;
+    $next++
+        while $next < @lines
+        && ( $lines[$next] =~ / \A \s* \z /xms || $lines[$next] =~ / \A \s* <!-- /xms );
     my $has_output = $next < @lines && $lines[$next] =~ / \A \s* ```text \s* \z /xms;
-    $index = $close + 1;
+    $index = $closing + 1;
     next if !$has_output;
 
     my $output_start = $next + 1;
-    my $output_end   = $output_start;
-    $output_end++ while $output_end < @lines && $lines[$output_end] ne $indent . q{```};
-    my @expected = map { my $line = $_; $line =~ s/ \A \Q$indent\E //xms; $line }
-        @lines[ $output_start .. $output_end - 1 ];
+    my $output_end   = closing_fence( \@lines, $next, $indent );
+    my @expected     = map { unindent( $_, $indent ) } @lines[ $output_start .. $output_end - 1 ];
 
     $count++;
     my $file = File::Spec->catfile( $dir, "example_$count.pl" );
@@ -57,8 +70,8 @@ while ( $index < @lines ) {
     close $out;
 
     open my $child, '-|', $^X, "-I$root/perl/lib", $file;
-    my $actual = do { local $/ = undef; <$child> };
-    my $success = close $child;
+    my $actual        = do { local $/ = undef; <$child> };
+    my $success       = close $child;
     my $expected_text = join( "\n", @expected ) . "\n";
     subtest "Given the example $count, when run alone, then it prints its output" => sub {
         ok( $success, 'it exits successfully' );
