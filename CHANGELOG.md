@@ -8,6 +8,8 @@ This file lists what is new for a user. The list of functions is in [docs/pages/
 
 ## Unreleased
 
+- C: the shared library no longer records a build folder; a program linked against it on macOS or Linux finds it where it is installed.
+
 - Python: all public names have complete types; the gate requires pyright to verify 100% type completeness.
 
 - Python: each wheel built by `wheels.yml` stages LICENSE-MIT, LICENSE-APACHE and NOTICE into `python/` before `maturin build`, and checks that each wheel holds them (`tools/python/stage_licences.sh`, `tools/python/check_wheel_licences.py`) before the upload.

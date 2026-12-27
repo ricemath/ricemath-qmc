@@ -53,6 +53,8 @@ Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemat
 A tag `v*` or `c-v*` makes the workflow `.github/workflows/c-release.yml` attach them.
 Each archive holds the header, the shared library, the static library and the licence files.
 
+The shared library names itself by its file name (SONAME `libricemath_qmc_capi.so` on Linux, install name `@rpath/libricemath_qmc_capi.dylib` on macOS). A program finds it through an rpath set at link time, or in a standard folder such as `/usr/local/lib`; it does not need the build folder.
+
 The archive name is `ricemath-qmc-capi-<version>-<target>.tar.gz`. On Windows it is `ricemath-qmc-capi-<version>-<target>.zip`.
 The archives for a fixed processor level add `-<level>` after the target.
 A release has 10 archives. Use the normal archive (the baseline rows, first in the table) unless you know that your processors have a higher level.
