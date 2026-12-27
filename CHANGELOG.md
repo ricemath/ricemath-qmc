@@ -10,6 +10,8 @@ This file lists what is new for a user. The list of functions is in [docs/pages/
 
 - Python: all public names have complete types; the gate requires pyright to verify 100% type completeness.
 
+- Python: each wheel built by `wheels.yml` stages LICENSE-MIT, LICENSE-APACHE and NOTICE into `python/` before `maturin build`, and checks that each wheel holds them (`tools/python/stage_licences.sh`, `tools/python/check_wheel_licences.py`) before the upload.
+
 - The gate and the platform runs test the crate package as a user gets it: the package is unpacked outside the repository and `cargo test` runs there with no python3, node or git. Tests of documents, lint and generators stay in the repository and are left out of the package.
 - The GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each `task/...` branch; a new push cancels the older gate run of the same ref except on tags and release branches.
 - Python: `wheels.yml` builds a source package that needs no built C library, and wheels for free-threaded Python 3.14t. Both are artifacts only and not on PyPI yet. See [python/README.md](python/README.md).
