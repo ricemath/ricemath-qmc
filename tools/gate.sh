@@ -151,9 +151,11 @@ build = [name for name in blocks if name != "publish" and not extra_only(blocks[
 require("sdist" in blocks and "freethreaded" in blocks, "jobs sdist and freethreaded are missing")
 require(extra_only(blocks["sdist"]) and extra_only(blocks["freethreaded"]), "artifacts of sdist and freethreaded must start with extra-")
 require("tools/python/build_sdist.sh sdist-out" in blocks["sdist"], "sdist job must use the source package build script")
-require(not re.search(r"\bmaturin\s+sdist\b", blocks["sdist"]), "sdist job must not run maturin sdist directly")
 require(not re.search(r"cp\s+.*(?:LICENSE-MIT|LICENSE-APACHE|NOTICE).*python/", blocks["sdist"]),
         "sdist job must not copy licence files into python/")
+for workflow in Path(".github/workflows").glob("*.yml"):
+    require(not re.search(r"\bmaturin\s+sdist\b", uncommented(workflow.read_text(encoding="utf-8"))),
+            workflow.name + " must not run maturin sdist directly")
 require(build, "no build job")
 needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
 require(needs is not None, "job publish has no needs")
