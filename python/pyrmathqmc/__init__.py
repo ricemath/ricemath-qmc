@@ -9,7 +9,8 @@ public names. `RICEMATH_QMC_BACKEND=ctypes` selects the ctypes layer.
 import importlib
 import os
 from types import ModuleType
-from typing import TYPE_CHECKING, Final as _Final
+from typing import TYPE_CHECKING
+from typing import Final as _Final
 
 
 def _load_pyo3() -> ModuleType | None:
