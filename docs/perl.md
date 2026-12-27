@@ -205,6 +205,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(radical_inverse);
   printf "%.6f\n", radical_inverse( 6, 2 );
   ```
 
@@ -234,6 +235,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(radical_inverse_exact);
   my $fraction = radical_inverse_exact( 6, 3 );
   print join( q{ }, $fraction->num_lo, $fraction->num_hi, $fraction->den_lo, $fraction->den_hi ), "\n";
   ```
@@ -262,6 +264,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(van_der_corput);
   printf "%.6f\n", van_der_corput(6);
   ```
 
@@ -289,6 +292,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(unit_from_u64);
   printf "%.6f\n", unit_from_u64( 2**63 );
   ```
 
@@ -317,6 +321,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(nth_prime);
   print nth_prime(3), "\n";
   ```
 
@@ -347,6 +352,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(halton_point);
   my $out = [ (0) x 3 ];
   halton_point( 5, $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -380,6 +386,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(halton_points);
   my $out = [ (0) x 6 ];
   halton_points( 2, 2, $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -413,6 +420,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(hammersley_point);
   my $out = [ (0) x 3 ];
   hammersley_point( 3, 8, $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -445,6 +453,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(scrambled_radical_inverse);
   printf "%.6f\n", scrambled_radical_inverse( 5, 3, 42 );
   ```
 
@@ -476,6 +485,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(scrambled_halton_point);
   my $out = [ (0) x 2 ];
   scrambled_halton_point( 5, 42, $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -509,6 +519,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(leaped_halton_point);
   my $out = [ (0) x 2 ];
   leaped_halton_point( 5, 3, $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -541,6 +552,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(permuted_radical_inverse);
   printf "%.6f\n", permuted_radical_inverse( 5, 3, 42 );
   ```
 
@@ -571,6 +583,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(permuted_halton_point);
   my $out = [ (0) x 2 ];
   permuted_halton_point( 5, 42, $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -603,6 +616,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(sobol_point_u64);
   my $out = [ (0) x 3 ];
   sobol_point_u64( 5, $out );
   print join( q{ }, @{$out} ), "\n";
@@ -635,6 +649,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(sobol_point);
   my $out = [ (0) x 3 ];
   sobol_point( 5, $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -668,6 +683,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(interlaced_sobol_point_u64);
   my $out = [ (0) x 2 ];
   interlaced_sobol_point_u64( 5, 2, $out );
   print join( q{ }, @{$out} ), "\n";
@@ -701,6 +717,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(interlaced_sobol_point);
   my $out = [ (0) x 2 ];
   interlaced_sobol_point( 5, 2, $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -731,6 +748,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(sobol_point_u64_with sobol_table_init);
   my $table = sobol_table_init(3);
   my $out = [ 0, 0, 0 ];
   sobol_point_u64_with( $table, 5, $out );
@@ -764,6 +782,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(sobol_point_u64_with sobol_table_init);
   my $table = sobol_table_init(3);
   my $out = [ (0) x 2 ];
   sobol_point_u64_with( $table, 6, $out );
@@ -797,6 +816,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(sobol_point_with sobol_table_init);
   my $table = sobol_table_init(3);
   my $out = [ (0) x 3 ];
   sobol_point_with( $table, 5, $out );
@@ -832,6 +852,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(sobol_points_with sobol_table_init);
   my $table = sobol_table_init(3);
   my $out = [ (0) x 6 ];
   sobol_points_with( $table, 0, 2, $out );
@@ -867,6 +888,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(lattice_point);
   my $out = [ (0) x 2 ];
   lattice_point( 3, 8, [ 1, 3 ], $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -899,6 +921,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(korobov_generator);
   my $out = [ (0) x 4 ];
   korobov_generator( 3, 8, $out );
   print join( q{ }, @{$out} ), "\n";
@@ -934,6 +957,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(shifted_lattice_point);
   my $out = [ (0) x 2 ];
   shifted_lattice_point( 3, 8, [ 1, 3 ], [ 0.5, 0.25 ], $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -968,6 +992,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(cbc_generator);
   my $out  = [ 0, 0 ];
   my $work = [ (0) x 16 ];
   my $criterion = cbc_generator( 16, [ 1, 1 ], $out, $work );
@@ -1002,6 +1027,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(lattice_criterion);
   printf "%.6f\n", lattice_criterion( 16, [ 1, 7 ], [ 1, 1 ] );
   ```
 
@@ -1034,6 +1060,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(embedded_lattice_point);
   my $out = [ (0) x 2 ];
   embedded_lattice_point( 3, 4, [ 1, 7 ], $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -1068,6 +1095,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(embedded_lattice_point_u64);
   my $out = [ (0) x 2 ];
   embedded_lattice_point_u64( 3, 4, [ 1, 7 ], $out );
   print join( q{ }, @{$out} ), "\n";
@@ -1097,6 +1125,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(mix64);
   print mix64(1), "\n";
   ```
 
@@ -1125,6 +1154,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(dimension_seed);
   print dimension_seed( 42, 3 ), "\n";
   ```
 
@@ -1153,6 +1183,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(owen_scramble_u64);
   print owen_scramble_u64( 2**63, 42 ), "\n";
   ```
 
@@ -1181,6 +1212,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(owen_van_der_corput);
   printf "%.6f\n", owen_van_der_corput( 5, 42 );
   ```
 
@@ -1212,6 +1244,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(owen_sobol_point);
   my $out = [ (0) x 3 ];
   owen_sobol_point( 5, 42, $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -1244,6 +1277,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(digital_shift_sobol_point);
   my $out = [ (0) x 3 ];
   digital_shift_sobol_point( 5, 42, $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -1276,6 +1310,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(lms_sobol_point_u64);
   my $out = [ (0) x 3 ];
   lms_sobol_point_u64( 5, 42, $out );
   print join( q{ }, @{$out} ), "\n";
@@ -1308,6 +1343,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(lms_sobol_point);
   my $out = [ (0) x 3 ];
   lms_sobol_point( 5, 42, $out );
   print join( q{ }, map { sprintf q{%.6f}, $_ } @{$out} ), "\n";
@@ -1340,6 +1376,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(l2_star_discrepancy_squared);
   my $points = [ 0.25, 0.75, 0.75, 0.25 ];
   printf "%.6f\n", l2_star_discrepancy_squared( $points, 2 );
   ```
@@ -1372,6 +1409,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(weighted_l2_star_discrepancy_squared);
   my $points = [ 0.25, 0.75, 0.75, 0.25 ];
   printf "%.6f\n", weighted_l2_star_discrepancy_squared( $points, 2, [ 1, 0.5 ] );
   ```
@@ -1403,6 +1441,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(centered_discrepancy_squared);
   my $points = [ 0.25, 0.75, 0.75, 0.25 ];
   printf "%.6f\n", centered_discrepancy_squared( $points, 2 );
   ```
@@ -1435,6 +1474,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(weighted_centered_discrepancy_squared);
   my $points = [ 0.25, 0.75, 0.75, 0.25 ];
   printf "%.6f\n", weighted_centered_discrepancy_squared( $points, 2, [ 1, 0.5 ] );
   ```
@@ -1466,6 +1506,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(symmetric_discrepancy_squared);
   my $points = [ 0.25, 0.75, 0.75, 0.25 ];
   printf "%.6f\n", symmetric_discrepancy_squared( $points, 2 );
   ```
@@ -1497,6 +1538,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(unanchored_discrepancy_squared);
   my $points = [ 0.25, 0.75, 0.75, 0.25 ];
   printf "%.6f\n", unanchored_discrepancy_squared( $points, 2 );
   ```
@@ -1528,6 +1570,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(wrap_around_discrepancy_squared);
   my $points = [ 0.25, 0.75, 0.75, 0.25 ];
   printf "%.6f\n", wrap_around_discrepancy_squared( $points, 2 );
   ```
@@ -1559,6 +1602,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(mixture_discrepancy_squared);
   my $points = [ 0.25, 0.75, 0.75, 0.25 ];
   printf "%.6f\n", mixture_discrepancy_squared( $points, 2 );
   ```
@@ -1589,6 +1633,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(star_discrepancy_1d);
   my $points = [ 0.2, 0.5, 0.9 ];
   printf "%.6f\n", star_discrepancy_1d( $points, [ 0, 0, 0 ] );
   ```
@@ -1620,6 +1665,7 @@ base: must be at least 2
 - **Example:**
 
   ```perl
+  use Math::RiceMath::Qmc qw(star_discrepancy_2d);
   my $points = [ 0.25, 0.75, 0.75, 0.25 ];
   printf "%.6f\n", star_discrepancy_2d( $points, [ 0, 0, 0, 0 ] );
   ```
@@ -1637,6 +1683,7 @@ When the C library reports an error, the module throws an object of the class `M
 Catch the error with `eval`. Save `$@` at once, because the next call can change it. Then test the object with `->isa`:
 
 ```perl
+use Math::RiceMath::Qmc qw(radical_inverse);
 my $ok    = eval { radical_inverse( 5, 0 ); 1 };
 my $error = $@;
 if ( !$ok ) {
