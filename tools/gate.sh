@@ -150,6 +150,12 @@ def extra_only(block):
 build = [name for name in blocks if name != "publish" and not extra_only(blocks[name])]
 require("sdist" in blocks and "freethreaded" in blocks, "jobs sdist and freethreaded are missing")
 require(extra_only(blocks["sdist"]) and extra_only(blocks["freethreaded"]), "artifacts of sdist and freethreaded must start with extra-")
+require("tools/python/build_sdist.sh sdist-out" in blocks["sdist"], "sdist job must use the source package build script")
+require(not re.search(r"cp\s+.*(?:LICENSE-MIT|LICENSE-APACHE|NOTICE).*python/", blocks["sdist"]),
+        "sdist job must not copy licence files into python/")
+for workflow in Path(".github/workflows").glob("*.yml"):
+    require(not re.search(r"\bmaturin\s+sdist\b", uncommented(workflow.read_text(encoding="utf-8"))),
+            workflow.name + " must not run maturin sdist directly")
 require(build, "no build job")
 needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
 require(needs is not None, "job publish has no needs")
@@ -701,7 +707,7 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv' >/dev/null 2>&
   find target/sdist-out -maxdepth 1 -name '*.tar.gz' -delete
   find python/pyrmathqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete 2>/dev/null || true
   cp LICENSE-MIT LICENSE-APACHE NOTICE python/
-  (cd python && CARGO_NET_OFFLINE=true maturin sdist --out ../target/sdist-out) || fail "maturin sdist of pyrmathqmc"
+  CARGO_NET_OFFLINE=true bash tools/python/build_sdist.sh target/sdist-out || fail "maturin sdist of pyrmathqmc"
   python3 -I - target/sdist-out <<'PY_SDIST'
 import sys
 import tarfile
@@ -711,8 +717,12 @@ assert len(archives) == 1, archives
 names = tarfile.open(archives[0]).getnames()
 tails = {name.split("/", 1)[1] for name in names if "/" in name}
 for need in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-             "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+             "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     assert need in tails, f"the source package lacks {need}"
+for need in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    count = sum(name.split("/", 1)[-1] == need for name in names)
+    assert count == 1, f"the source package contains {need} {count} times"
+    assert Path("python", need).is_file(), f"the build script did not restore python/{need}"
 bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 assert not bad, f"the source package holds built files: {bad}"
 print("source package files:", len(names))
