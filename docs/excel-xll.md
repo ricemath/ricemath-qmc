@@ -1,9 +1,16 @@
 # Excel XLL
 
-## Status
+## Install
 
-The XLL is a native add-in for 64-bit Excel for Windows only. It is not signed and not published.
-Owner decision D55: the XLL is never code-signed.
+The XLL is a native add-in for 64-bit Excel for Windows only. It is not signed and not published. The add-in is never code-signed.
+
+Do these steps by hand on your computer.
+
+1. Copy `ricemath_qmc.xll` to a trusted folder.
+2. Right-click the downloaded file, choose Properties, tick Unblock and press OK.
+3. In Excel choose File > Options > Add-ins > Excel Add-ins > Go > Browse, select the file and add it.
+
+Windows SmartScreen or Excel may warn about an unsigned add-in. This is expected.
 
 ## Which route
 
@@ -75,43 +82,11 @@ frees results with `xlFree` (0x4000); the status codes are the C ABI codes `RM_Q
 - `#NUM!`: the C library rejects the input (invalid input), or an integer argument is above 2^53 or not whole.
 - `#VALUE!`: a range is empty or holds a cell that is not a number, or the C library reports another failure.
 
-## Build
-
-From the repository root run:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate limits Cargo builds to two jobs and requires mingw-w64, wine and the installed Rust Windows GNU target. The XLL steps build the C library for the Rust `x86_64-pc-windows-gnu` target and
-compile `excel-xll/src/xll.c` with mingw-w64. The output is `target/xll/ricemath_qmc.xll`.
-The build has no signing step and no certificate placeholder.
-
-## Install and unblock
-
-These steps are for the owner.
-
-1. Copy `ricemath_qmc.xll` to a trusted folder.
-2. The add-in is never signed (D55). Right-click the downloaded file, choose Properties, tick Unblock and press OK.
-3. In Excel choose File > Options > Add-ins > Excel Add-ins > Go > Browse, select the file and add it.
-
-Windows SmartScreen or Excel may warn about an unsigned add-in. This is expected.
-
 ## The declarations
 
 The Excel declarations in `excel-xll/src/xll_abi.h` are original interoperability declarations for the public reference ABI.
 They carry the repository licence, MIT OR Apache-2.0. The provenance records that no reference source text was read in the offline row.
 No Microsoft SDK file is in the tree or fetched. Static size checks pin 8-byte pointers, 2-byte characters, a 32-byte `XLOPER12` and its type field at offset 24.
-
-## Lint and tests
-
-- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror` and the other flags of `XLL_FLAGS` in `tools/gate.sh`.
-- `clang-tidy` and `cppcheck` check the XLL source and the harness.
-- The wine harness `target/xll/harness.exe` loads the XLL, checks every registration, the bit results, the
-  errors, the replay of the fixture rows and this document.
-- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine loads no Mono or Gecko.
-- Lint exceptions use `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
-- The gate links `-static-libgcc`, so the XLL needs no libgcc DLL.
 
 ## Example
 
@@ -125,3 +100,27 @@ QMC.HALTON_POINT(3, 1) = 0.75
 QMC.OWEN_VAN_DER_CORPUT(5, 7) = 0.966552177723
 QMC.NTH_PRIME(-1) = #NUM!
 ```
+
+## Technical notes
+
+### Build
+
+From the repository root run:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate limits Cargo builds to two jobs and requires mingw-w64, wine and the installed Rust Windows GNU target. The XLL steps build the C library for the Rust `x86_64-pc-windows-gnu` target and
+compile `excel-xll/src/xll.c` with mingw-w64. The output is `target/xll/ricemath_qmc.xll`.
+The build has no signing step and no certificate placeholder.
+
+### Lint and tests
+
+- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror` and the other flags of `XLL_FLAGS` in `tools/gate.sh`.
+- `clang-tidy` and `cppcheck` check the XLL source and the harness.
+- The wine harness `target/xll/harness.exe` loads the XLL, checks every registration, the bit results, the
+  errors, the replay of the fixture rows and this document.
+- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so that wine loads no Mono or Gecko.
+- Lint exceptions use `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+- The gate links `-static-libgcc`, so the XLL needs no libgcc DLL.
