@@ -13,7 +13,7 @@
     <PackageId>RiceMath.Qmc</PackageId>
     <Version>0.1.2</Version>
     <Description>Quasi-Monte Carlo sampling for .NET: Halton, Hammersley, Sobol sequences, rank-1 lattice rules, Owen scrambling and squared L2 discrepancies. The package holds the native library for each platform.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-qmc</RepositoryUrl>
@@ -25,5 +25,7 @@
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <!-- QmcStage is a folder with runtimes/<rid>/native/<library file>; the gate and nuget.yml set it. -->
     <None Include="$(QmcStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/" Condition="'$(QmcStage)' != ''" />
+    <!-- NativeDir is a folder with <rid>/native/<library file>; csharp/pack.sh and nuget.yml set it. -->
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>
