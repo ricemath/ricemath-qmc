@@ -1,4 +1,8 @@
-"""Write the function table and sections of vb/README.md from docs/pages/functions.md. Run: python3 -I tools/gen_vb_readme.py"""
+"""Write the tables and sections of vb/README.md.
+
+Run: python3 -I tools/gen_vb_readme.py
+"""
+
 import re
 import sys
 from pathlib import Path
@@ -11,13 +15,18 @@ BODY = ROOT / "tools/vb_page_body.md"
 
 
 def pascal(name: str) -> str:
-    return "SobolTableInit" if name == "SobolTable::new" else "".join(p.capitalize() for p in name.split("_"))
+    """Return the C# method name for a Rust function name."""
+    if name == "SobolTable::new":
+        return "SobolTableInit"
+    return "".join(p.capitalize() for p in name.split("_"))
 
 
 def main() -> None:
+    """Build vb/README.md from the page body and the function reference."""
     lib = (ROOT / "src/lib.rs").read_text()
-    funcs = [n for m in re.finditer(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib)
-             for n in re.findall(r"\w+", m.group(1)) if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
+    uses = re.finditer(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib)
+    names = [n for m in uses for n in re.findall(r"\w+", m.group(1))]
+    funcs = [n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
     funcs.append("SobolTable::new")
     _, ref = cp.check_reference((ROOT / "docs/pages/functions.md").read_text(), funcs)
     cs = (ROOT / "csharp/src/Qmc.cs").read_text()
@@ -34,9 +43,11 @@ def main() -> None:
         secs.append(f"### {title}\n{note}\n**In plain words:** {plain}\n")
     miss = ", ".join(f"`{m}`" for m in missing)
     out = BODY.read_text()
-    out = out.replace("@@TABLE@@", "\n".join(rows)).replace("@@SECTIONS@@", "\n".join(secs)).replace("@@MISSING@@", miss)
+    out = out.replace("@@TABLE@@", "\n".join(rows))
+    out = out.replace("@@SECTIONS@@", "\n".join(secs)).replace("@@MISSING@@", miss)
     out = out.replace("@@CODE@@", (ROOT / "vb/example/Program.vb").read_text())
     (ROOT / "vb/README.md").write_text(out)
 
 
-main()
+if __name__ == "__main__":
+    main()
