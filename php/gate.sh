@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Gate of the PHP package: works alone in a new clone. A missing php is the only SKIPPED case.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+HERE="${BASH_SOURCE[0]%/*}"; [ "$HERE" != "${BASH_SOURCE[0]}" ] || HERE=.
+cd "$HERE/.."
 
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 
