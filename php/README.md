@@ -2,6 +2,154 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-qmc/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-qmc/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-qmc/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-qmc/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-qmc/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-qmc/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-qmc/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-qmc/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-qmc/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-qmc/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-qmc/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-qmc/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-qmc/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-qmc/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-qmc/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-qmc/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-qmc/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-qmc/blob/main/vb/README.md)
 
+This package makes quasi-random points that spread out evenly in a space.
+Use them to estimate integrals, test a model, or compare designs.
+It also measures how evenly points cover the space.
+Coordinates have no physical units. They range from zero up to, but not including, one.
+Discrepancies are dimensionless. Methods named `...DiscrepancySquared` return the square.
+Sobol uses this library's own direction numbers; their quality in high dimension is not tuned.
+The package calls the C library of this project with the FFI extension of PHP.
+
+## Install
+
+Use PHP 8.2 or later (checked up to 8.5) with the `ffi` extension, and a 64-bit system.
+The package is not in a package index yet. Build it from the source.
+
+From a clone of this repository, build the C library:
+
+```sh
+cargo build --release -p ricemath-qmc-capi
+```
+
+Copy the `php/` folder into your project (for example to `vendor-local/ricemath-qmc`).
+Optional: put the library file from `target/release/` into the `lib/` folder of the copy.
+Then add a Composer path repository to the `composer.json` of your project:
+
+```json
+{
+    "repositories": [{"type": "path", "url": "vendor-local/ricemath-qmc"}],
+    "require": {"ricemath/qmc": "*@dev"}
+}
+```
+
+Run `composer update ricemath/qmc`. The package has no other package as a dependency.
+
+The loader tries these places, in this order:
+
+1. The file that the environment variable `RICEMATH_QMC_LIB` names.
+2. The `lib/` folder of the package.
+3. The system search of the operating system (for example `LD_LIBRARY_PATH`).
+
+If all places fail, the exception names each place that it tried.
+The file is `libricemath_qmc_capi.so` on Linux, `libricemath_qmc_capi.dylib` on macOS,
+and `ricemath_qmc_capi.dll` on Windows.
+
+### FFI settings and web servers
+
+PHP allows FFI in the command line without a setting. For a web server (PHP-FPM or Apache),
+the setting `ffi.enable` has the default value `preload`: FFI works only in a preloaded file.
+There are two ways to use the package on a web server:
+
+- Set `ffi.enable=1` in `php.ini`. This lets every script use FFI. Use it only on a server that you control.
+- Keep `ffi.enable=preload` and set `opcache.preload` to a PHP file of yours that runs
+  `require` for the files in `src/`. Preloading a file that calls `FFI::cdef` lets scripts use that FFI object.
+  Make the preload file load the library with `RiceMath\Qmc\Loader::openDefault()`.
+
+For the command line you can also run `php -d ffi.enable=1 script.php`.
+
+## Example
+
+Save this complete program as `example.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\Qmc\Qmc;
+
+echo json_encode(Qmc::haltonPoint(5, 3)), "\n";
+echo json_encode(Qmc::vanDerCorput(6)), "\n";
+```
+
+It prints:
+
+```text
+[0.625,0.7777777777777777,0.039999999999999994]
+0.375
+```
+
+## Errors
+
+A failed call throws `RiceMath\Qmc\QmcException`. The program can catch it and continue:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\Qmc\Qmc;
+use RiceMath\Qmc\QmcException;
+
+try {
+    Qmc::radicalInverse(5, 1);
+} catch (QmcException $error) {
+    echo $error->kind->name, "\n";
+    echo $error->field, "\n";
+    echo $error->reason, "\n";
+}
+```
+
+It prints:
+
+```text
+InvalidInput
+base
+must be at least 2
+```
+
+`kind` is a value of the enum `ErrorKind`: `InvalidInput`, `LengthMismatch`, `NullPointer`,
+`Panic`, `UnknownError`, or `LibraryNotLoaded` (the library did not load).
+`status` is the C return code. `argument` is the zero-based C argument, or -1 when it is not known.
+`field` and `reason` identify the input and explain the error. A length error can have an empty
+`reason`; read `expected` and `found` for the two lengths. `set` has the presence bits for
+`expected` (1), `found` (2), `index` (4), `expectedValue` (8) and `foundValue` (16).
+A field that is not set is `null`. An output is not changed when a call fails.
+The package refuses a negative length before it calls C, with the same exception.
+
+## Results and standard deviations
+
+This library has no call that gives a standard deviation or another uncertain result with a note.
+Each call gives a plain value: a `float`, a whole number, a list, or one of these result objects:
+
+- `Fraction` has `numLo`, `numHi`, `denLo` and `denHi`: the 64-bit halves of two 128-bit whole numbers.
+- `CbcGeneratorResult` and `CbcGeneratorF32Result` have `out` (the generator list) and `criterion`.
+- `SobolTable` holds the storage of a Sobol table. Make it with `Qmc::sobolTableInit`.
+
+## Types and memory
+
+C `uint64_t` values are PHP `int` values with the same bits. PHP has no unsigned 64-bit type,
+so a value above 9223372036854775807 shows as a negative number. Use `sprintf('%u', $x)` to print it.
+Lists of numbers are PHP arrays. A method gives back a PHP array for an output list; you pass
+its length as an argument (`outLen`), and for a scratch list (`work`) you pass `workLen`.
+Each method with a C `_f32` form has a second method with the suffix `F32`
+(for example `haltonPointF32`). It takes and gives numbers that are rounded to 32 bits.
+Calls keep no state and can run in several PHP workers. Do not share a `SobolTable` between processes.
+
+## Functions
+
+All methods are static members of `RiceMath\Qmc\Qmc`. There is one method for each function of the C header.
+The constants of the C header are constants of the same class (for example `Qmc::MAX_DIMENSION`).
+The table has one line for each function. The method for `float` input and the method for `double`
+input share a line. Every number is without a unit: indexes, counts and seeds are whole numbers,
+and points and discrepancies are dimensionless.
+For every `work` argument pass the size of a scratch list. `starDiscrepancy1d` needs at least as many
+slots as points. `cbcGenerator` needs at least `nPoints` slots.
+
 <!-- functions:begin (made by tools/gen_php.py) -->
 
 | Method | Inputs | Result |
@@ -262,9 +410,11 @@
 
 <!-- functions:end -->
 
+Not in this language: `batch_kernel`, `l2_star_discrepancy_squared_batch`, `centered_discrepancy_squared_batch`, `wrap_around_discrepancy_squared_batch`, `mixture_discrepancy_squared_batch`. These Rust batch helpers have no export in the C header. Use the single-set methods in a PHP loop.
+
 ## Release notes
 
-No release yet.
+Version 0.1.2 provides the PHP 8.2 FFI package for all exports of the C library, `float` and `double` lists, exact fractions, Sobol tables, and one exception class with the C error detail.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

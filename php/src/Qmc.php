@@ -33,14 +33,14 @@ final class Qmc
     public static function errorKindName(int $code): string
     {
         $ffi = Support::ffi();
-        return \FFI::string($ffi->rm_qmc_error_kind_name($code));
+        return $ffi->rm_qmc_error_kind_name($code);
     }
 
     /** Call rm_qmc_version. */
     public static function version(): string
     {
         $ffi = Support::ffi();
-        return \FFI::string($ffi->rm_qmc_version());
+        return $ffi->rm_qmc_version();
     }
 
     /** Call rm_qmc_radical_inverse: n: whole number; base: whole number. */

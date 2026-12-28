@@ -213,7 +213,7 @@ def method(f: Func) -> tuple[str, str | None]:
     args = ", ".join(b.call)
     if not has_detail:
         call = f"$ffi->{f.cname}({args})"
-        lines.append("        return " + (f"\\FFI::string({call});" if ret == "string" else f"{call};"))
+        lines.append(f"        return {call};")
         return "\n".join(lines + ["    }"]), None
     lines.append("        $detail = Support::detail($ffi);")
     sep = ", " if args else ""
