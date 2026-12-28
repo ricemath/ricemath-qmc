@@ -144,7 +144,9 @@ $cache = [];
 $covered = [[], []];
 $count = 0;
 $end = -1;
-foreach (file($file, FILE_IGNORE_NEW_LINES) as $line) {
+$handle = fopen($file, 'rb');
+while (($line = fgets($handle)) !== false) {
+    $line = rtrim($line, "\n");
     check($end === -1, 'data after END');
     if (str_starts_with($line, 'END ')) {
         $end = (int) substr($line, 4);
