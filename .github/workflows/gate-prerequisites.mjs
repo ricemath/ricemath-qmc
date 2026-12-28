@@ -184,7 +184,7 @@ with tempfile.TemporaryDirectory() as root:
   const setupText = readFileSync(setupPath, 'utf8');
   const gateText = readFileSync(gate, 'utf8');
   const ciText = readFileSync(new URL('ci.yml', import.meta.url), 'utf8');
-  const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+  const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9';
   // Given the shared gate image, setup and the workflow must not install any tool or language runtime.
   const installers = /\b(apt-get|apt|npm|pip3?|cpanm|cpan|alr|curl|wget|sudo|rustup|setup-node|setup-go|setup-python|dtolnay\/rust-toolchain)\b|go install|python3 -m pip|node-version|go-version|python-version|--component/;
   const withoutComments = (text) => text.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
