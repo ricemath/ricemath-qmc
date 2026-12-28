@@ -4,12 +4,13 @@ import XCTest
 
 final class ThreadTests: XCTestCase {
     func testFourThreadsGiveTheSameResultsAsOne() throws {
-        var expected: [[Double]] = []
+        var points: [[Double]] = []
         for n in 0..<200 {
             var p = [Double](repeating: 0, count: 5)
             try Qmc.haltonPoint(n: UInt64(n), out: &p)
-            expected.append(p)
+            points.append(p)
         }
+        let expected = points
         let table = try SobolTable(dimension: 4)
         let group = DispatchGroup()
         let results = LockedBox<[Int]>([])

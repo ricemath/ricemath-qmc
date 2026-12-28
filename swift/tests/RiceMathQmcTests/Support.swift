@@ -1,4 +1,5 @@
 import Foundation
+import RiceMathQmc
 import XCTest
 
 /// Absolute path of the folder `swift/` of this package.
