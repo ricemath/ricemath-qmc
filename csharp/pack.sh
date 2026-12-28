@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Packs RiceMath.Qmc into target/csharp/pack/pkg, checks the metadata, then builds and runs the fixture replay
+# Packs RiceMath.Qmc into target/csharp/pkg, checks the metadata, then builds and runs the fixture replay
 # against that package with no other package source and no library variable. Run by tools/gate.sh and nuget.yml.
 # Usage: csharp/pack.sh [native-dir]   native-dir holds <rid>/native/<library file> for each platform;
 # with no argument the library of this platform in target/release is used.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-out="$PWD/target/csharp/pack"
+out="$PWD/target/csharp"
 command -v dotnet >/dev/null 2>&1 || { echo "csharp/pack.sh: required tool dotnet is not installed" >&2; exit 1; }
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 unset RICEMATH_QMC_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH DOTNET_gcServer
