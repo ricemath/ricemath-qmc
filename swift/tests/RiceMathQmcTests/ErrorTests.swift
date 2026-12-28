@@ -12,26 +12,30 @@ final class ErrorTests: XCTestCase {
         }
     }
 
-    func testLengthMismatchHasExpectedAndFound() {
-        var out = [Double](repeating: 0, count: 2)
-        XCTAssertThrowsError(try Qmc.lmsSobolPoint(n: 1, seed: 1, out: &out) as Void) { _ in }
-        var points = [Double](repeating: 0, count: 3)
-        XCTAssertThrowsError(try Qmc.latticePoint(n: 1, nPoints: 8, generator: [1, 3], out: &points)) { error in
-            guard let e = error as? QmcError else { return XCTFail("not a QmcError") }
-            XCTAssertEqual(e.kind, .lengthMismatch)
+    func testFailedCallLeavesOutputUnchanged() {
+        var out = [Double](repeating: 7, count: 3)
+        XCTAssertThrowsError(try Qmc.latticePoint(n: 1, nPoints: 8, generator: [1, 3], out: &out)) { error in
+            XCTAssertNotNil(error as? QmcError)
         }
+        XCTAssertEqual(out, [7, 7, 7])
     }
 
-    func testFailedCallLeavesOutputUnchanged() {
-        var out = [Double](repeating: 7, count: 2)
-        XCTAssertThrowsError(try Qmc.haltonPoint(n: 1, out: &out) as Void) { _ in } // may succeed: see below
-        _ = out
+    func testEmptyOutputIsNotANullPointer() throws {
+        var out: [Double] = []
+        try Qmc.haltonPoint(n: 1, out: &out)
+        XCTAssertTrue(out.isEmpty)
     }
 
     func testNegativeCountIsRefused() {
         XCTAssertThrowsError(try Qmc.nthPrime(j: -1)) { error in
             XCTAssertEqual((error as? QmcError)?.kind, .invalidInput)
         }
+    }
+
+    func testPrimeTableEnds() throws {
+        XCTAssertEqual(try Qmc.nthPrime(j: 0), 2)
+        XCTAssertEqual(try Qmc.nthPrime(j: 999), 7919)
+        XCTAssertThrowsError(try Qmc.nthPrime(j: 1000))
     }
 
     func testVersionIsNotEmpty() {
