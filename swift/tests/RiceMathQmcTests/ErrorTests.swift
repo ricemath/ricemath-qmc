@@ -20,10 +20,17 @@ final class ErrorTests: XCTestCase {
         XCTAssertEqual(out, [7, 7, 7])
     }
 
-    func testEmptyOutputIsNotANullPointer() throws {
+    func testEmptyOutputIsNotANullPointer() {
         var out: [Double] = []
-        try Qmc.haltonPoint(n: 1, out: &out)
-        XCTAssertTrue(out.isEmpty)
+        XCTAssertThrowsError(try Qmc.haltonPoint(n: 1, out: &out)) { error in
+            XCTAssertEqual((error as? QmcError)?.kind, .invalidInput)
+        }
+    }
+
+    func testDescriptionNamesTheKind() {
+        XCTAssertThrowsError(try Qmc.radicalInverse(n: 5, base: 1)) { error in
+            XCTAssertTrue("\(error)".contains("invalid_input"), "\(error)")
+        }
     }
 
     func testNegativeCountIsRefused() {

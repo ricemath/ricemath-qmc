@@ -14,6 +14,8 @@ public enum QmcErrorKind: Int32, Sendable {
 
 /// The error of a failed native call.
 public struct QmcError: Error, Sendable, CustomStringConvertible {
+    /// The C code of the failed call.
+    public let code: Int32
     /// The kind of the error.
     public let kind: QmcErrorKind
     /// The zero-based C argument that failed, or -1 when it is not known.
@@ -31,7 +33,8 @@ public struct QmcError: Error, Sendable, CustomStringConvertible {
     public let foundValue: Double
 
     public var description: String {
-        "\(kind) (argument \(argument)): \(field) \(reason)"
+        let name = String(cString: rm_qmc_error_kind_name(code))
+        return "\(name) (argument \(argument)): \(field) \(reason)"
     }
 }
 
@@ -64,7 +67,7 @@ func check(_ code: Int32, _ detail: rm_qmc_error_detail) throws {
     let kind = QmcErrorKind(rawValue: raw) ?? .unknownError
     let argument = Int(code >> 8) - 1
     throw QmcError(
-        kind: kind, argument: argument, field: text(&detail.field), reason: text(&detail.reason),
+        code: code, kind: kind, argument: argument, field: text(&detail.field), reason: text(&detail.reason),
         set: detail.set, expected: detail.expected, found: detail.found, index: detail.index,
         expectedValue: detail.expected_value, foundValue: detail.found_value)
 }
@@ -72,7 +75,7 @@ func check(_ code: Int32, _ detail: rm_qmc_error_detail) throws {
 func checkCount(_ value: Int, _ name: String) throws {
     if value < 0 {
         throw QmcError(
-            kind: .invalidInput, argument: -1, field: name, reason: "must not be negative",
+            code: 1, kind: .invalidInput, argument: -1, field: name, reason: "must not be negative",
             set: 0, expected: 0, found: 0, index: 0, expectedValue: 0, foundValue: 0)
     }
 }
