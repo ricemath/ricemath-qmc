@@ -66,9 +66,9 @@ Module Program
         Return r.ToArray()
     End Function
 
-    Private Sub Replay(path As String, root As String)
-        Dim lib As String = File.ReadAllText(Path.Combine(root, "wasm", "src", "lib.rs"))
-        Dim catalog As String = lib.Split({"names! {"}, 2, StringSplitOptions.None)(1).Split("}"c)(0)
+    Private Sub Replay(dataPath As String, root As String)
+        Dim wasmSource As String = File.ReadAllText(Path.Combine(root, "wasm", "src", "lib.rs"))
+        Dim catalog As String = wasmSource.Split({"names! {"}, 2, StringSplitOptions.None)(1).Split("}"c)(0)
         Dim names = Regex.Matches(catalog, "c""([a-z0-9_]+)"";").Select(Function(m) m.Groups(1).Value).ToList()
         Dim wanted As New Dictionary(Of String, Integer) From {{"radical_inverse", 0}, {"halton_point", 8}, {"radical_inverse_exact", 36}}
         For Each kv In wanted
@@ -76,7 +76,7 @@ Module Program
         Next
         Dim count As Integer = 0
         Dim seen As New HashSet(Of String)
-        For Each line In File.ReadLines(path)
+        For Each line In File.ReadLines(dataPath)
             If line.StartsWith("END ", StringComparison.Ordinal) Then Continue For
             Dim fields = line.Split(ControlChars.Tab)
             Check(fields.Length = 8 AndAlso fields(0) = "R", "Bad record " & line)
