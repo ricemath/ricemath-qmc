@@ -38,3 +38,20 @@ func emitFraction(_ f: Fraction, _ values: inout [UInt64]) {
 func readText(_ url: URL) throws -> String {
     try String(contentsOf: url, encoding: .utf8)
 }
+
+/// Read a list of hexadecimal slots such as `3ff0,0`; a single `-` is an empty list.
+func parseSlots(_ text: Slice<UnsafeBufferPointer<UInt8>>) -> [UInt64] {
+    if text.count == 1 && text.first == 45 { return [] }
+    var result: [UInt64] = []
+    var current: UInt64 = 0
+    for c in text {
+        if c == 44 {
+            result.append(current)
+            current = 0
+        } else {
+            current = (current << 4) | UInt64(c <= 57 ? c - 48 : (c | 32) - 87)
+        }
+    }
+    result.append(current)
+    return result
+}

@@ -14,7 +14,7 @@ final class ReplayTests: XCTestCase {
     }
 
     func slots(_ text: String) -> [UInt64] {
-        text == "-" ? [] : text.split(separator: ",").map { UInt64($0, radix: 16)! }
+        Array(text.utf8).withUnsafeBufferPointer { parseSlots($0[...]) }
     }
 
     func outcome(_ name: String, f32: Bool, _ a: [UInt64]) throws -> (Int, [UInt64], String) {
@@ -31,25 +31,48 @@ final class ReplayTests: XCTestCase {
         let path = try XCTUnwrap(environment["RICEMATH_QMC_RESULTS"], "RICEMATH_QMC_RESULTS is not set")
         let names = try catalog()
         XCTAssertFalse(names.isEmpty)
+        let data = try Data(contentsOf: URL(fileURLWithPath: path), options: .alwaysMapped)
         var cache: [String: (Int, [UInt64], String)] = [:]
         var covered = Set<String>()
         var count = 0
         var end = -1
-        for line in try readText(URL(fileURLWithPath: path)).split(separator: "\n") {
-            XCTAssertEqual(end, -1, "data after END")
-            if line.hasPrefix("END ") { end = Int(line.dropFirst(4))!; continue }
-            let f = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
-            XCTAssertEqual(f.count, 8, String(line))
-            let id = Int(f[2])!
-            let f32 = f[1] == "f32"
-            let key = "\(f[1]):\(id):\(f[4])"
-            if cache[key] == nil { cache[key] = try outcome(names[id], f32: f32, slots(f[4])) }
-            let actual = cache[key]!
-            XCTAssertEqual(actual.0, Int(f[6])!, "\(f[3]) \(names[id]) \(f[1]) status")
-            XCTAssertEqual(actual.1, slots(f[5]), "\(f[3]) \(names[id]) \(f[1]) values")
-            XCTAssertEqual(actual.2, f[7], "\(f[3]) \(names[id]) \(f[1]) field")
-            covered.insert("\(f[1]):\(names[id])")
-            count += 1
+        data.withUnsafeBytes { raw in
+            let bytes = raw.bindMemory(to: UInt8.self)
+            var lineStart = 0
+            while lineStart < bytes.count {
+                var lineEnd = lineStart
+                while lineEnd < bytes.count && bytes[lineEnd] != 10 { lineEnd += 1 }
+                defer { lineStart = lineEnd + 1 }
+                let line = bytes[lineStart..<lineEnd]
+                if line.isEmpty { continue }
+                if end != -1 { XCTFail("data after END"); return }
+                if line.starts(with: "END ".utf8) {
+                    end = Int(String(decoding: line.dropFirst(4), as: UTF8.self))!
+                    continue
+                }
+                var f: [Range<Int>] = []
+                var fieldStart = lineStart
+                for i in lineStart...lineEnd where i == lineEnd || bytes[i] == 9 {
+                    f.append(fieldStart..<i)
+                    fieldStart = i + 1
+                }
+                if f.count != 8 { XCTFail("bad row: \(String(decoding: line, as: UTF8.self))"); return }
+                func text(_ k: Int) -> String { String(decoding: bytes[f[k]], as: UTF8.self) }
+                let id = Int(text(2))!
+                let f32 = text(1) == "f32"
+                let key = "\(text(1)):\(id):\(text(4))"
+                if cache[key] == nil {
+                    do {
+                        cache[key] = try outcome(names[id], f32: f32, parseSlots(bytes[f[4]]))
+                    } catch { XCTFail("\(names[id]): \(error)"); return }
+                }
+                let actual = cache[key]!
+                if actual.0 != Int(text(6))! || actual.1 != parseSlots(bytes[f[5]]) || actual.2 != text(7) {
+                    XCTFail("\(text(3)) \(names[id]) \(text(1)): status \(actual.0) field \(actual.2) differ from the data")
+                }
+                covered.insert("\(text(1)):\(names[id])")
+                count += 1
+            }
         }
         XCTAssertTrue(count > 0 && end == count, "missing or wrong END")
         let header = try readText(repositoryRoot.appendingPathComponent("capi/include/ricemath_qmc.h"))
