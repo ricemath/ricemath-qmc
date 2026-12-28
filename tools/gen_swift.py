@@ -376,7 +376,7 @@ def replay_file(funcs: list[Func]) -> str:
         out.append("    var values: [UInt64] = []")
         out.append("    switch name {")
         for name, spec in REPLAY_SPEC.items():
-            f = by_name.get((name, flag))
+            f = by_name.get((name, flag)) or (by_name.get((name, False)) if flag else None)
             if f is None:
                 continue
             out.append(f'    case "{name}":')

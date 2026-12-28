@@ -22,13 +22,13 @@ SWIFT_FLAGS=(--package-path swift --scratch-path "$PWD/target/swift"
   -Xswiftc -warnings-as-errors -Xlinker -L -Xlinker "$LIB_DIR" -Xlinker -rpath -Xlinker "$LIB_DIR")
 
 RICEMATH_QMC_RESULTS="$PWD/target/swift/fixture_results.tsv" \
-  swift test "${SWIFT_FLAGS[@]}" 2>&1 | tee target/swift/test.log
+  swift test -c release -Xswiftc -enable-testing "${SWIFT_FLAGS[@]}" 2>&1 | tee target/swift/test.log
 grep -Eq 'Executed [1-9][0-9]* tests?, with 0 failures' target/swift/test.log \
   || fail "no XCTest line 'Executed N tests, with 0 failures'"
 if grep -Eq 'skipped|Skipped' target/swift/test.log; then fail "a test was skipped"; fi
 grep -q 'Swift replay: ' target/swift/test.log || fail "the replay test did not run"
 
-swift build "${SWIFT_FLAGS[@]}" --product RiceMathQmcExample
+swift build -c release "${SWIFT_FLAGS[@]}" --product RiceMathQmcExample
 python3 -I - <<'PY'
 import re
 import sys
@@ -43,6 +43,6 @@ if program != m.group(1):
     sys.exit("Swift gate: the example on the page differs from main.swift")
 Path("target/swift/example.expected").write_text(m.group(2))
 PY
-target/swift/debug/RiceMathQmcExample > target/swift/example.out
+target/swift/release/RiceMathQmcExample > target/swift/example.out
 diff -u target/swift/example.expected target/swift/example.out
 echo "Swift: tests and example passed"

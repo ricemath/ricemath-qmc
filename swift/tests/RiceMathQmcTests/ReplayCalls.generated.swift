@@ -277,6 +277,18 @@ func replayFloat(_ name: String, _ a: [UInt64]) throws -> [UInt64] {
     case "owen_van_der_corput":
             let returned = try Qmc.owenVanDerCorputF32(n: a[0], seed: a[1])
             emitFloats([returned], &values)
+    case "nth_prime":
+            let returned = try Qmc.nthPrime(j: try number(a, 0))
+            emitFloats([Double(returned)], &values)
+    case "mix64":
+            let returned = try Qmc.mix64(x: a[0])
+            values.append(returned)
+    case "dimension_seed":
+            let returned = try Qmc.dimensionSeed(seed: a[0], j: try number(a, 1))
+            values.append(returned)
+    case "owen_scramble_u64":
+            let returned = try Qmc.owenScrambleU64(x: a[0], seed: a[1])
+            values.append(returned)
     case "halton_point":
             let outSize = try number(a, 1)
             var out = [Float](repeating: 0, count: outSize)
@@ -310,6 +322,11 @@ func replayFloat(_ name: String, _ a: [UInt64]) throws -> [UInt64] {
             var out = [Float](repeating: 0, count: outSize)
             try Qmc.haltonPoints(start: a[0], dim: try number(a, 1), out: &out)
             emitFloats(out, &values)
+    case "korobov_generator":
+            let outSize = try number(a, 2)
+            var out = [UInt64](repeating: 0, count: outSize)
+            try Qmc.korobovGenerator(a: a[0], nPoints: a[1], out: &out)
+            emitWords(out, &values)
     case "lattice_point":
             let generatorStart = 3
             let generatorStop = a.count
@@ -335,6 +352,16 @@ func replayFloat(_ name: String, _ a: [UInt64]) throws -> [UInt64] {
             var out = [Float](repeating: 0, count: outSize)
             try Qmc.sobolPoint(n: a[0], out: &out)
             emitFloats(out, &values)
+    case "sobol_point_u64":
+            let outSize = try number(a, 1)
+            var out = [UInt64](repeating: 0, count: outSize)
+            try Qmc.sobolPointU64(n: a[0], out: &out)
+            emitWords(out, &values)
+    case "sobol_point_u64_with":
+            let outSize = try number(a, 2)
+            var out = [UInt64](repeating: 0, count: outSize)
+            try Qmc.sobolPointU64With(table: try SobolTable(dimension: try number(a, 0)), n: a[1], out: &out)
+            emitWords(out, &values)
     case "sobol_point_with":
             let outSize = try number(a, 2)
             var out = [Float](repeating: 0, count: outSize)
@@ -446,6 +473,17 @@ func replayFloat(_ name: String, _ a: [UInt64]) throws -> [UInt64] {
             var out = [Float](repeating: 0, count: outSize)
             try Qmc.embeddedLatticePoint(i: a[0], mMax: UInt32(try number(a, 1)), generator: generator, out: &out)
             emitFloats(out, &values)
+    case "radical_inverse_exact":
+            let returned = try Qmc.radicalInverseExact(n: a[0], base: UInt32(try number(a, 1)))
+            emitFraction(returned, &values)
+    case "embedded_lattice_point_u64":
+            let generatorStart = 3
+            let generatorStop = a.count
+            let generator = (generatorStart..<generatorStop).map { i in a[i] }
+            let outSize = try number(a, 2)
+            var out = [UInt64](repeating: 0, count: outSize)
+            try Qmc.embeddedLatticePointU64(i: a[0], mMax: UInt32(try number(a, 1)), generator: generator, out: &out)
+            emitWords(out, &values)
     case "permuted_radical_inverse":
             let returned = try Qmc.permutedRadicalInverseF32(n: a[0], base: UInt32(try number(a, 1)), seed: a[2])
             emitFloats([returned], &values)
@@ -459,11 +497,21 @@ func replayFloat(_ name: String, _ a: [UInt64]) throws -> [UInt64] {
             var out = [Float](repeating: 0, count: outSize)
             try Qmc.digitalShiftSobolPoint(n: a[0], seed: a[1], out: &out)
             emitFloats(out, &values)
+    case "lms_sobol_point_u64":
+            let outSize = try number(a, 2)
+            var out = [UInt64](repeating: 0, count: outSize)
+            try Qmc.lmsSobolPointU64(n: a[0], seed: a[1], out: &out)
+            emitWords(out, &values)
     case "lms_sobol_point":
             let outSize = try number(a, 2)
             var out = [Float](repeating: 0, count: outSize)
             try Qmc.lmsSobolPoint(n: a[0], seed: a[1], out: &out)
             emitFloats(out, &values)
+    case "interlaced_sobol_point_u64":
+            let outSize = try number(a, 2)
+            var out = [UInt64](repeating: 0, count: outSize)
+            try Qmc.interlacedSobolPointU64(n: a[0], alpha: UInt32(try number(a, 1)), out: &out)
+            emitWords(out, &values)
     case "interlaced_sobol_point":
             let outSize = try number(a, 2)
             var out = [Float](repeating: 0, count: outSize)
