@@ -1,0 +1,252 @@
+"""Write the Kotlin wrapper and the function tables of kotlin/README.md from the Java sources.
+
+Standard library only. Use `--check` to compare the files on disk with the generated text.
+"""
+
+import re
+import sys
+from pathlib import Path
+from typing import NamedTuple
+
+JAVA = "java/src/main/java/com/ricemath/qmc/Qmc.java"
+OUT = "kotlin/src/main/kotlin/com/ricemath/qmc/kotlin/Functions.kt"
+PAGE = "kotlin/README.md"
+REFERENCE = "docs/pages/functions.md"
+TABLE_MARK = ("<!-- functions-table:begin -->", "<!-- functions-table:end -->")
+SECTION_MARK = ("<!-- functions-sections:begin -->", "<!-- functions-sections:end -->")
+TYPES = {
+    "long": "Long", "int": "Int", "double": "Double", "float": "Float",
+    "double[]": "DoubleArray", "float[]": "FloatArray", "long[]": "LongArray",
+    "void": "Unit", "String": "String", "Fraction": "Fraction", "SobolTable": "SobolTable",
+    "QmcException.Kind": "Kind",
+}
+WORK_DEFAULT = {
+    "starDiscrepancy1d": "points.size",
+    "starDiscrepancy2d": "points.size",
+    "cbcGenerator": "nPoints.toInt()",
+}
+INPUT_UNITS = {
+    "n": "index, whole number", "i": "index, whole number", "j": "place, whole number",
+    "x": "fixed-point whole number", "base": "digit base, whole number",
+    "seed": "seed, whole number", "leap": "step, whole number",
+    "start": "first index, whole number", "dim": "count of coordinates",
+    "count": "count of points", "nPoints": "count of points", "mMax": "level, whole number",
+    "alpha": "interlacing order, whole number", "a": "multiplier, whole number",
+    "points": "coordinates, unit interval", "weights": "weights, no unit",
+    "generator": "generating vector, whole numbers", "shift": "shift, unit interval",
+    "out": "output array", "work": "scratch array", "table": "Sobol table",
+    "code": "error code, whole number",
+}
+POINT_NAMES = ("radicalInverse", "vanDerCorput", "unitFromU64", "owenVanDerCorput",
+               "scrambledRadicalInverse", "permutedRadicalInverse")
+
+
+class Func(NamedTuple):
+    """One public static method of the Java class."""
+
+    name: str
+    ret: str
+    params: list[tuple[str, str]]
+
+
+def camel(name: str) -> str:
+    """Turn a snake case name into a camel case name."""
+    head, *rest = name.split("_")
+    return head + "".join(part.capitalize() for part in rest)
+
+
+def key(name: str) -> str:
+    """Give a name without case, underscores and colons, as `tools/check_pages.py` does."""
+    k = re.sub(r"[^a-z0-9]", "", name.lower())
+    if k.startswith("new") and len(k) > 3:
+        return k[3:]
+    return k[:-3] if k.endswith("new") and len(k) > 3 else k
+
+
+def parse_java(text: str) -> list[Func]:
+    """Read the public static methods of the Java class."""
+    found = []
+    pattern = r"public static ([\w.\[\]]+) (\w+)\(([^)]*)\) \{"
+    for ret, name, raw in re.findall(pattern, text):
+        params = []
+        for part in filter(None, (p.strip() for p in raw.split(","))):
+            kind, pname = part.rsplit(" ", 1)
+            params.append((pname, kind))
+        found.append(Func(name, ret, params))
+    return found
+
+
+def kt_type(java: str) -> str:
+    """Return the Kotlin type of a Java type."""
+    return TYPES[java]
+
+
+def plain_words(text: str) -> dict[str, str]:
+    """Map the key of each function of functions.md to its In plain words paragraph."""
+    result = {}
+    pattern = r"^#{2,6} +(.*?)\n(.*?)(?=^#{1,6} |\Z)"
+    for title, body in re.findall(pattern, text, re.MULTILINE | re.DOTALL):
+        match = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", body, re.DOTALL)
+        if match:
+            result[key(title.strip("`"))] = " ".join(match.group(1).split())
+    return result
+
+
+def signature(func: Func) -> str:
+    """Return the Kotlin parameter list with default values."""
+    items = []
+    for pname, kind in func.params:
+        item = f"{pname}: {kt_type(kind)}"
+        if pname == "work" and func.name in WORK_DEFAULT:
+            item += f" = {kt_type(kind)}({WORK_DEFAULT[func.name]})"
+        items.append(item)
+    return ", ".join(items)
+
+
+def body(func: Func) -> str:
+    """Return the Kotlin expression that calls the Java method."""
+    call = f"JavaQmc.{func.name}(" + ", ".join(p for p, _ in func.params) + ")"
+    if func.ret == "Fraction":
+        return f"{call}.let {{ Fraction(it.numLo(), it.numHi(), it.denLo(), it.denHi()) }}"
+    return call
+
+
+def kdoc(func: Func, plain: dict[str, str]) -> str:
+    """Return the KDoc comment of a function."""
+    base = func.name.removesuffix("F32")
+    text = plain.get(key(base), "Call the Java method of the same name.")
+    lines = ["/**", f" * {text.replace('*/', '* /')}"]
+    lines += [f" * @param {p} {INPUT_UNITS.get(p, 'value, no unit')}." for p, _ in func.params]
+    lines.append(" */")
+    return "\n".join(lines)
+
+
+def kotlin_source(funcs: list[Func], plain: dict[str, str]) -> str:
+    """Write the text of the generated Kotlin file."""
+    head = """// DO NOT EDIT: generated by tools/gen_kotlin.py from the Java sources.
+package com.ricemath.qmc.kotlin
+
+import com.ricemath.qmc.Qmc as JavaQmc
+
+/** The error type of the library, thrown by each function that fails. */
+typealias QmcException = com.ricemath.qmc.QmcException
+
+/** The kind of a [QmcException]. */
+typealias Kind = com.ricemath.qmc.QmcException.Kind
+
+/** A table of Sobol direction numbers, made by [sobolTableInit]. */
+typealias SobolTable = JavaQmc.SobolTable
+
+/** An exact fraction of two 128-bit whole numbers, in unsigned 64-bit halves. */
+data class Fraction(val numLo: Long, val numHi: Long, val denLo: Long, val denHi: Long)
+"""
+    parts = [head]
+    parts.extend(f"{kdoc(func, plain)}\nfun {func.name}({signature(func)}): "
+                 f"{kt_type(func.ret)} =\n    {body(func)}\n" for func in funcs)
+    return "\n".join(parts)
+
+
+def result_unit(func: Func) -> str:
+    """Describe the result of a function with its unit."""
+    outs = [kind for pname, kind in func.params if pname == "out"]
+    if func.ret in ("double", "float"):
+        if func.name.startswith(POINT_NAMES):
+            return "point coordinate, unit interval (0 up to, not including, 1)"
+        return "no unit"
+    if func.ret == "void":
+        unit = "whole numbers" if outs == ["long[]"] else "coordinates, unit interval"
+        return f"none; the numbers go in `out` ({unit})"
+    return {"Fraction": "`Fraction`, no unit", "String": "text", "SobolTable": "table, no unit"
+            }.get(func.ret, "whole number, no unit")
+
+
+def table(funcs: list[Func]) -> str:
+    """Write the function table: one line for each function."""
+    names = {f.name for f in funcs}
+    rows = ["| Function | Inputs, with units | Result, with unit | `float` form |",
+            "| --- | --- | --- | --- |"]
+    done = set()
+    for func in funcs:
+        if func.name in done or (func.name.endswith("F32") and func.name[:-3] in names):
+            continue
+        done.add(func.name)
+        inputs = ", ".join(f"`{p}` ({INPUT_UNITS.get(p, 'no unit')})" for p, _ in func.params)
+        if f"{func.name}F32" in names:
+            other = f"`{func.name}F32`"
+        elif any(k == "float[]" for _, k in func.params):
+            other = "same name, `FloatArray` arguments"
+        else:
+            other = "none"
+        rows.append(f"| `{func.name}` | {inputs or 'none'} | {result_unit(func)} | {other} |")
+    return "\n".join(rows)
+
+
+def rust_functions(lib: str) -> list[str]:
+    """List the public Rust functions, as `tools/check_pages.py` does."""
+    names = [n for m in re.finditer(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib)
+             for n in re.findall(r"\w+", m.group(1)) if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
+    return [*names, "SobolTable::new"]
+
+
+def sections(funcs: list[Func], plain: dict[str, str], rust: list[str]) -> str:
+    """Write one section for each Rust function that has a Kotlin function."""
+    by_key = {key(f.name): f for f in funcs if not f.name.endswith("F32")}
+    by_key[key("SobolTable::new")] = next(f for f in funcs if f.name == "sobolTableInit")
+    out, missing = [], []
+    for name in rust:
+        func = by_key.get(key(name))
+        if func is None:
+            missing.append(f"`{name}`")
+            continue
+        title = name if "::" in name else func.name
+        wanted = (func.name, f"{func.name}F32")
+        sigs = "\n".join(f"fun {f.name}({signature(f)}): {kt_type(f.ret)}"
+                         for f in funcs if f.name in wanted)
+        out.append(f"### {title}\n\n**In plain words:** {plain[key(name)]}\n\n"
+                   f"**Call:**\n\n```kotlin\n{sigs}\n```\n")
+    if missing:
+        out.append("Not in this language: " + ", ".join(missing) + ". These Rust batch helpers "
+                   "have no export in the C header. Use the single-set functions in a Kotlin loop.")
+    return "\n".join(out)
+
+
+def replace_region(text: str, marks: tuple[str, str], new: str) -> str:
+    """Replace the text between two marker comments."""
+    begin, end = marks
+    if begin not in text or end not in text:
+        message = f"{PAGE}: marker {begin} is missing"
+        raise SystemExit(message)
+    head, rest = text.split(begin, 1)
+    tail = rest.split(end, 1)[1]
+    return f"{head}{begin}\n{new}\n{end}{tail}"
+
+
+def build(root: Path) -> dict[Path, str]:
+    """Return the text of each generated file."""
+    funcs = parse_java((root / JAVA).read_text())
+    plain = plain_words((root / REFERENCE).read_text())
+    rust = rust_functions((root / "src/lib.rs").read_text())
+    page = (root / PAGE).read_text()
+    page = replace_region(page, TABLE_MARK, table(funcs))
+    page = replace_region(page, SECTION_MARK, sections(funcs, plain, rust))
+    return {root / OUT: kotlin_source(funcs, plain), root / PAGE: page}
+
+
+def main() -> int:
+    """Write the files, or with `--check` compare them, and return the exit status."""
+    root = Path(__file__).resolve().parent.parent
+    check = "--check" in sys.argv[1:]
+    status = 0
+    for path, text in build(root).items():
+        if check:
+            if not path.exists() or path.read_text() != text:
+                sys.stderr.write(f"gen_kotlin: {path.relative_to(root)} differs from the output\n")
+                status = 1
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())
