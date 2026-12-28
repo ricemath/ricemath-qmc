@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import check_pages as cp  # noqa: E402
+import check_pages as cp
 
 ROOT = Path(__file__).resolve().parent.parent
 BODY = ROOT / "tools/vb_page_body.md"
