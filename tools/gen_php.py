@@ -218,8 +218,8 @@ def method(f: Func) -> tuple[str, str | None]:
         return "\n".join([*lines, "    }"]), None
     lines.append("        $detail = Support::detail($ffi);")
     sep = ", " if args else ""
-    lines.append(f"        $code = $ffi->{f.cname}({args}{sep}$detail);")
-    lines.append("        Support::check($code, $detail);")
+    lines.extend((f"        $code = $ffi->{f.cname}({args}{sep}$detail);",
+                  "        Support::check($code, $detail);"))
     if cls:
         parts = ", ".join(convert(o, cls) for o in b.outs)
         lines.append(f"        return new {cls}({parts});")
