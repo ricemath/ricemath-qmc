@@ -170,7 +170,8 @@ class Builder:
 
 def result_class(f: Func) -> str:
     """Name the result class of a function with several outputs."""
-    return "".join(p[:1].upper() + p[1:] for p in f.cname.removeprefix("rm_qmc_").split("_")) + "Result"
+    words = f.cname.removeprefix("rm_qmc_").split("_")
+    return "".join(p[:1].upper() + p[1:] for p in words) + "Result"
 
 
 def convert(o: Out, cls: str) -> str:
@@ -214,7 +215,7 @@ def method(f: Func) -> tuple[str, str | None]:
     if not has_detail:
         call = f"$ffi->{f.cname}({args})"
         lines.append(f"        return {call};")
-        return "\n".join(lines + ["    }"]), None
+        return "\n".join([*lines, "    }"]), None
     lines.append("        $detail = Support::detail($ffi);")
     sep = ", " if args else ""
     lines.append(f"        $code = $ffi->{f.cname}({args}{sep}$detail);")
@@ -224,7 +225,7 @@ def method(f: Func) -> tuple[str, str | None]:
         lines.append(f"        return new {cls}({parts});")
     elif b.outs:
         lines.append(f"        return {convert(b.outs[0], '')};")
-    return "\n".join(lines + ["    }"]), cls
+    return "\n".join([*lines, "    }"]), cls
 
 
 def result_php(cls: str, outs: list[Out]) -> str:
@@ -238,7 +239,7 @@ def result_php(cls: str, outs: list[Out]) -> str:
 
 FRACTION = (
     "<?php\n// " + NOTICE + "\n\ndeclare(strict_types=1);\n\nnamespace RiceMath\\Qmc;\n\n"
-    "/** An exact fraction: two 128-bit whole numbers, each as two 64-bit halves with the same bits. */\n"
+    "/** An exact fraction: two 128-bit whole numbers, each as two 64-bit halves. */\n"
     "final readonly class Fraction\n{\n    public function __construct(\n"
     "        public int $numLo,\n        public int $numHi,\n        public int $denLo,\n"
     "        public int $denHi,\n    ) {\n    }\n}\n")
@@ -324,8 +325,8 @@ def plain_words() -> list[tuple[str, str]]:
     """Read the title and the plain paragraph of each function of docs/pages/functions.md."""
     text = FUNCTIONS.read_text()
     out = []
-    for m in re.finditer(r"^### (.*?)\n(.*?)(?=^#{1,6} |\Z)", text, flags=re.M | re.S):
-        p = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", m.group(2), flags=re.S)
+    for m in re.finditer(r"^### (.*?)\n(.*?)(?=^#{1,6} |\Z)", text, flags=re.MULTILINE | re.DOTALL):
+        p = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", m.group(2), flags=re.DOTALL)
         if p:
             out.append((m.group(1).strip(), " ".join(p.group(1).split())))
     return out

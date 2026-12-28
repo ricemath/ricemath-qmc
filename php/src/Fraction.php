@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 namespace RiceMath\Qmc;
 
-/** An exact fraction: two 128-bit whole numbers, each as two 64-bit halves with the same bits. */
+/** An exact fraction: two 128-bit whole numbers, each as two 64-bit halves. */
 final readonly class Fraction
 {
     public function __construct(
