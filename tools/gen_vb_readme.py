@@ -1,4 +1,4 @@
-"""Write the function table and sections of vb/README.md from docs/pages/functions.md. Run: python3 -I tools/gen_vb_page.py"""
+"""Write the function table and sections of vb/README.md from docs/pages/functions.md. Run: python3 -I tools/gen_vb_readme.py"""
 import re
 import sys
 from pathlib import Path
@@ -7,9 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_pages as cp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-HEAD = (ROOT / "vb/README.md").read_text().split("<!-- package: in preparation -->")[0] \
-    if "<!-- package: in preparation -->" in (ROOT / "vb/README.md").read_text() else None
-BODY = ROOT / "vb/body.md"
+BODY = ROOT / "tools/vb_page_body.md"
 
 
 def pascal(name: str) -> str:
@@ -31,10 +29,13 @@ def main() -> None:
     for f in present:
         plain = ref[cp.key(f)]
         rows.append(f"| `{pascal(f)}` | {plain.split('. ')[0].rstrip('.')}. |")
-        secs.append(f"### {pascal(f)}\n\n**In plain words:** {plain}\n")
+        title = f if "::" in f else pascal(f)
+        note = f"\nIn Visual Basic, the method is `{pascal(f)}`.\n" if "::" in f else ""
+        secs.append(f"### {title}\n{note}\n**In plain words:** {plain}\n")
     miss = ", ".join(f"`{m}`" for m in missing)
     out = BODY.read_text()
     out = out.replace("@@TABLE@@", "\n".join(rows)).replace("@@SECTIONS@@", "\n".join(secs)).replace("@@MISSING@@", miss)
+    out = out.replace("@@CODE@@", (ROOT / "vb/example/Program.vb").read_text())
     (ROOT / "vb/README.md").write_text(out)
 
 
