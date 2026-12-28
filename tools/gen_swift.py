@@ -77,7 +77,7 @@ class Func:
         return self.name.endswith("_f32")
 
 
-def camel(name: str, upper: bool = False) -> str:
+def camel(name: str, *, upper: bool = False) -> str:
     """Turn a snake_case name into camelCase (or PascalCase)."""
     parts = name.split("_")
     head = parts[0].capitalize() if upper else parts[0]
@@ -180,56 +180,49 @@ def signature(f: Func) -> str:
     return f"{swift_name(f)}({', '.join(args)}) throws{arrow}"
 
 
+def nest(params: list[Param], inner: str) -> str:
+    """Wrap the C call in the closures that give the array pointers."""
+    for p in reversed(params):
+        label = camel(p.name)
+        if p.ctype == "rm_qmc_sobol_table":
+            inner = f"{label}.withC {{ {label}Ptr in {inner} }}"
+        elif p.length:
+            fn, amp = ("withBuffer", "") if p.const else ("withMutableBuffer", "&")
+            inner = f"{fn}({amp}{label}) {{ {label}Ptr in {inner} }}"
+    return inner
+
+
+def c_argument(c: Param) -> str:
+    """Give the Swift text of one argument of the C call."""
+    label = camel(c.name)
+    if c.name == "detail":
+        return "&detail"
+    if c.name.endswith("_len"):
+        return f"{camel(c.name[:-4])}Count"
+    if c.pointer and not c.length and c.name in ("out", "criterion"):
+        return "&result"
+    if c.length or c.ctype == "rm_qmc_sobol_table":
+        return f"{label}Ptr"
+    return label
+
+
 def wrapper(f: Func) -> str:
     """Write the Swift function that calls one C function."""
     params = swift_params(f)
     lines = [f"    public static func {signature(f)} {{"]
-    if scalar_out(f) is not None and out_type(f) != "Fraction":
-        lines.append(f"        var result: {out_type(f)} = 0")
-    elif out_type(f):
+    if out_type(f) == "Fraction":
         lines.append("        var result = rm_qmc_fraction()")
+    elif out_type(f):
+        lines.append(f"        var result: {out_type(f)} = 0")
     lines.append("        var detail = rm_qmc_error_detail()")
-    for p in params:
-        if p.length:
-            lines.append(f"        let {camel(p.name)}Count = {camel(p.name)}.count")
-        elif p.ctype == "size_t":
-            lines.append(f"        try checkCount({camel(p.name)}, \"{p.name}\")")
-    call, closers = [], 0
     for p in params:
         label = camel(p.name)
         if p.length:
-            fn = "withBuffer" if p.const else "withMutableBuffer"
-            amp = "" if p.const else "&"
-            lines.append(f"{'    ' * (2 + closers)}let code = {fn}({amp}{label}) {{ {label}Ptr in"
-                         if closers == 0 else
-                         f"{'    ' * (2 + closers)}{fn}({amp}{label}) {{ {label}Ptr in")
-            closers += 1
-    for c in f.params:
-        label = camel(c.name)
-        if c.name == "detail":
-            call.append("&detail")
-        elif c.name.endswith("_len"):
-            call.append(f"{camel(c.name[:-4])}Count")
-        elif c.pointer and not c.length and c.name in ("out", "criterion"):
-            call.append("&result")
-        elif c.ctype == "rm_qmc_sobol_table":
-            call.append("tablePtr")
-        elif c.length:
-            call.append(f"{label}Ptr")
-        else:
-            call.append(label)
-    invocation = f"{f.name}({', '.join(call)})"
-    table = next((p for p in params if p.ctype == "rm_qmc_sobol_table"), None)
-    if table is not None:
-        invocation = f"table.withC {{ tablePtr in {invocation} }}"
-    pad = "    " * (2 + closers)
-    if closers == 0:
-        lines.append(f"        let code = {invocation}")
-    else:
-        lines.append(f"{pad}{invocation}")
-        for level in range(closers - 1, 0, -1):
-            lines.append(f"{'    ' * (2 + level)}}}")
-        lines.append("        }")
+            lines.append(f"        let {label}Count = {label}.count")
+        elif p.ctype == "size_t":
+            lines.append(f'        try checkCount({label}, "{p.name}")')
+    invocation = f"{f.name}({', '.join(c_argument(c) for c in f.params)})"
+    lines.append(f"        let code: Int32 = {nest(params, invocation)}")
     lines.append("        try check(code, detail)")
     if out_type(f) == "Fraction":
         lines.append("        return Fraction(result)")
@@ -246,7 +239,8 @@ def doc_line(f: Func) -> str:
 
 def section_file(section: str) -> str:
     """Give the file name of a header section."""
-    return "Qmc" + camel(section.replace(" ", "_").replace("-", "_"), upper=True) + ".generated.swift"
+    pascal = camel(section.replace(" ", "_").replace("-", "_"), upper=True)
+    return f"Qmc{pascal}.generated.swift"
 
 
 def wrapper_files(funcs: list[Func]) -> dict[Path, str]:
@@ -316,13 +310,26 @@ def replay_tokens(f: Func, spec: str) -> list[str]:
     return tokens
 
 
+def wire_range(tok: str, label: str, previous: str) -> list[str]:
+    """Write the lines that cut a slot range of a token such as `f2:+1` or `g$:*`."""
+    start_text, stop_text = tok[1:].split(":")
+    start = previous if start_text == "$" else start_text
+    lines = []
+    if stop_text.startswith("+"):
+        lines.append(f"let {label}Len = try number(a, {stop_text[1:]})")
+        stop = f"{start} + {label}Len"
+    else:
+        stop = "a.count" if stop_text == "*" else stop_text
+    lines.append(f"let {label}Start = {start}")
+    lines.append(f"let {label}Stop = {stop}")
+    return lines
+
+
 def replay_case(f: Func, spec: str, real: str) -> str:
     """Write the Swift lines that replay one function in one precision."""
-    lines, args, emits = [], [], []
-    end_of_previous = ""
+    lines, args, emits, previous = [], [], [], ""
     for tok, p in zip(replay_tokens(f, spec), swift_params(f), strict=True):
-        label, kind, rest = camel(p.name), tok[0], tok[1:]
-        slot = rest.split(":")[0]
+        label, kind, slot = camel(p.name), tok[0], tok[1:].split(":")[0]
         if kind == "u":
             args.append(f"{label}: a[{slot}]")
         elif kind == "w":
@@ -332,55 +339,51 @@ def replay_case(f: Func, spec: str, real: str) -> str:
         elif kind == "t":
             args.append(f"{label}: try SobolTable(dimension: try number(a, {slot}))")
         elif kind in "gf":
-            start = end_of_previous if slot == "$" else slot
-            stop = rest.split(":")[1]
-            stop = f"{start} + (try number(a, {stop[1:]}))" if stop.startswith("+") else (
-                "a.count" if stop == "*" else stop)
-            lines.append(f"let {label}Start = {start}")
-            lines.append(f"let {label}Stop = {stop}")
-            end_of_previous = f"{label}Stop"
+            lines += wire_range(tok, label, previous)
+            previous = f"{label}Stop"
             conv = "a[i]" if kind == "g" else f"{real}(Double(bitPattern: a[i]))"
-            lines.append(f"let {label} = (({label}Start)..<({label}Stop)).map {{ i in {conv} }}")
+            lines.append(f"let {label} = ({label}Start..<{label}Stop).map {{ i in {conv} }}")
             args.append(f"{label}: {label}")
         else:
             elem = real if kind in "ok" else "UInt64"
-            lines.append(f"var {label} = [{elem}](repeating: 0, count: try number(a, {slot}))")
+            lines.append(f"let {label}Size = try number(a, {slot})")
+            lines.append(f"var {label} = [{elem}](repeating: 0, count: {label}Size)")
             args.append(f"{label}: &{label}")
             if kind != "k":
-                emits.append(f"emit({label}, &values)" if kind == "O" else f"emit32({label}, &values)")
+                fn = "emitWords" if kind == "O" else "emitFloats"
+                emits.append(f"{fn}({label}, &values)")
     call = f"Qmc.{swift_name(f)}({', '.join(args)})"
     if out_type(f):
         lines.append(f"let returned = try {call}")
-        emits.append({"Fraction": "emitFraction(returned, &values)", "UInt64": "values.append(returned)",
-                      "UInt32": "values.append(Double(returned).bitPattern)"}.get(
-            out_type(f), "values.append(Double(returned).bitPattern)"))
+        emits.append(RETURN_EMIT.get(out_type(f), "emitFloats([returned], &values)"))
     else:
         lines.append(f"try {call}")
     return "\n".join("            " + x for x in [*lines, *emits])
 
 
+RETURN_EMIT = {"Fraction": "emitFraction(returned, &values)",
+               "UInt64": "values.append(returned)",
+               "UInt32": "emitFloats([Double(returned)], &values)",
+               "Int": "emitFloats([Double(returned)], &values)"}
+
+
 def replay_file(funcs: list[Func]) -> str:
     """Make the file with the replay switch of both precisions."""
-    by_name: dict[tuple[str, bool], Func] = {(f.base, f.is_f32): f for f in funcs}
+    by_name = {(f.base, f.is_f32): f for f in funcs}
     out = [BANNER, "import RiceMathQmc\n"]
     for real, flag in (("Double", False), ("Float", True)):
         out.append(f"func replay{real}(_ name: String, _ a: [UInt64]) throws -> [UInt64] {{")
         out.append("    var values: [UInt64] = []")
         out.append("    switch name {")
         for name, spec in REPLAY_SPEC.items():
-            f = by_name.get((name, flag)) or by_name.get((name, False))
-            if f is None or (flag and not f.is_f32 and has_float_array(f)):
-                continue
-            if flag and not f.is_f32 and not out_type(f).startswith("Fraction") and name in F32_ONLY:
+            f = by_name.get((name, flag))
+            if f is None:
                 continue
             out.append(f'    case "{name}":')
             out.append(replay_case(f, spec, real))
-        out.append('    default: throw ReplayError.unmapped(name)')
+        out.append("    default: throw ReplayError.unmapped(name)")
         out.append("    }\n    return values\n}\n")
     return "\n".join(out)
-
-
-F32_ONLY: set[str] = set()
 
 
 def plain_words(text: str) -> dict[str, str]:
@@ -421,34 +424,39 @@ def inputs_text(f: Func) -> str:
     return ", ".join(items) + "; no units" if items else "none"
 
 
+def page_row(f: Func, forms: list[Func]) -> str:
+    """Write the table line of a function and its Float form."""
+    if f.base == "sobol_table_init":
+        return "| `SobolTable(dimension:)` | `dimension`; no units | `SobolTable`, no unit |"
+    calls = " / ".join(f"`{swift_name(g)}`" for g in forms)
+    return f"| {calls} | {inputs_text(f)} | {result_text(f)} |"
+
+
+def page_section(f: Func, forms: list[Func], plain: dict[str, str]) -> str:
+    """Write the section of one function, or an empty text when functions.md has none."""
+    table = f.base == "sobol_table_init"
+    key = "soboltablenew" if table else re.sub(r"[^a-z0-9]", "", f.base)
+    if key not in plain:
+        return ""
+    sigs = "\n".join("SobolTable(dimension: Int) throws" if table else signature(g)
+                     for g in forms)
+    title = "SobolTable" if table else camel(f.base)
+    return (f"### {title}\n\n**In plain words:** {plain[key]}\n\n"
+            f"**Call:**\n\n```swift\n{sigs}\n```\n")
+
+
 def page_block(funcs: list[Func]) -> str:
     """Make the table and the function sections of the page."""
     plain = plain_words(FUNCTIONS.read_text())
     rows = ["| Swift call | Inputs | Result |", "|---|---|---|"]
     sections = []
-    seen = set()
     for f in funcs:
-        if f.base in SKIP or (f.base, True) in seen or (f.base, f.is_f32) in seen:
+        if f.base in SKIP or f.is_f32:
             continue
-        seen.add((f.base, f.is_f32))
-        if f.is_f32:
-            continue
-        forms = [f]
-        twin = next((g for g in funcs if g.name == f.name + "_f32"), None)
-        if twin is not None:
-            forms.append(twin)
-        calls = " / ".join(f"`{swift_name(g)}`" for g in forms)
-        name = "SobolTable.init" if f.base == "sobol_table_init" else calls
-        rows.append(f"| {name} | {inputs_text(f)} | {result_text(f)} |")
-        key = "soboltable" if f.base == "sobol_table_init" else re.sub(r"[^a-z0-9]", "", f.base)
-        if key in plain:
-            title = "SobolTable" if f.base == "sobol_table_init" else camel(f.base)
-            sigs = "\n".join(
-                "SobolTable(dimension: Int) throws" if g.base == "sobol_table_init"
-                else signature(g) for g in forms)
-            sections.append(f"### {title}\n\n**In plain words:** {plain[key]}\n\n"
-                            f"**Call:**\n\n```swift\n{sigs}\n```\n")
-    return "\n".join([BEGIN, "", *rows, "", *sections, END])
+        forms = [f, *[g for g in funcs if g.name == f.name + "_f32"]]
+        rows.append(page_row(f, forms))
+        sections.append(page_section(f, forms, plain))
+    return "\n".join([BEGIN, "", *rows, "", *[x for x in sections if x], END])
 
 
 def page_text(funcs: list[Func]) -> str:

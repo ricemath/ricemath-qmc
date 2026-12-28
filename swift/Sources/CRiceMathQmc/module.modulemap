@@ -1,0 +1,5 @@
+module CRiceMathQmc [system] {
+    header "../../../capi/include/ricemath_qmc.h"
+    link "ricemath_qmc_capi"
+    export *
+}
