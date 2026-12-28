@@ -145,7 +145,7 @@ Module Program
         }
         For Each t In tests
             Try
-                t.Value()
+                t.Value.Invoke()
                 Console.WriteLine("ok " & t.Key)
             Catch ex As Exception
                 failed += 1
