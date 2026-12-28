@@ -222,8 +222,8 @@ def wrapper(f: Func) -> str:
         elif p.ctype == "size_t":
             lines.append(f'        try checkCount({label}, "{p.name}")')
     invocation = f"{f.name}({', '.join(c_argument(c) for c in f.params)})"
-    lines.append(f"        let code: Int32 = {nest(params, invocation)}")
-    lines.append("        try check(code, detail)")
+    lines.extend((f"        let code: Int32 = {nest(params, invocation)}",
+                  "        try check(code, detail)"))
     if out_type(f) == "Fraction":
         lines.append("        return Fraction(result)")
     elif out_type(f):
@@ -320,38 +320,58 @@ def wire_range(tok: str, label: str, previous: str) -> list[str]:
         stop = f"{start} + {label}Len"
     else:
         stop = "a.count" if stop_text == "*" else stop_text
-    lines.append(f"let {label}Start = {start}")
-    lines.append(f"let {label}Stop = {stop}")
+    lines.extend((f"let {label}Start = {start}", f"let {label}Stop = {stop}"))
     return lines
+
+
+SCALAR_ARG = {
+    "u": "{label}: a[{slot}]",
+    "w": "{label}: UInt32(try number(a, {slot}))",
+    "i": "{label}: try number(a, {slot})",
+    "t": "{label}: try SobolTable(dimension: try number(a, {slot}))",
+}
+
+
+def range_token(tok: str, label: str, real: str, previous: str) -> list[str]:
+    """Write the lines of a `g` or `f` token that reads a slot range."""
+    conv = "a[i]" if tok[0] == "g" else f"{real}(Double(bitPattern: a[i]))"
+    return [
+        *wire_range(tok, label, previous),
+        f"let {label} = ({label}Start..<{label}Stop).map {{ i in {conv} }}",
+    ]
+
+
+def output_token(tok: str, label: str, real: str) -> tuple[list[str], str | None]:
+    """Write the lines and the emit call of an output token."""
+    elem = real if tok[0] in "ok" else "UInt64"
+    lines = [
+        f"let {label}Size = try number(a, {tok[1:].split(':', 1)[0]})",
+        f"var {label} = [{elem}](repeating: 0, count: {label}Size)",
+    ]
+    if tok[0] == "k":
+        return lines, None
+    fn = "emitWords" if tok[0] == "O" else "emitFloats"
+    return lines, f"{fn}({label}, &values)"
 
 
 def replay_case(f: Func, spec: str, real: str) -> str:
     """Write the Swift lines that replay one function in one precision."""
     lines, args, emits, previous = [], [], [], ""
     for tok, p in zip(replay_tokens(f, spec), swift_params(f), strict=True):
-        label, kind, slot = camel(p.name), tok[0], tok[1:].split(":")[0]
-        if kind == "u":
-            args.append(f"{label}: a[{slot}]")
-        elif kind == "w":
-            args.append(f"{label}: UInt32(try number(a, {slot}))")
-        elif kind == "i":
-            args.append(f"{label}: try number(a, {slot})")
-        elif kind == "t":
-            args.append(f"{label}: try SobolTable(dimension: try number(a, {slot}))")
-        elif kind in "gf":
-            lines += wire_range(tok, label, previous)
+        label, kind = camel(p.name), tok[0]
+        if kind in SCALAR_ARG:
+            slot = tok[1:].split(":")[0]
+            args.append(SCALAR_ARG[kind].format(label=label, slot=slot))
+        elif kind in ("g", "f"):
+            lines += range_token(tok, label, real, previous)
             previous = f"{label}Stop"
-            conv = "a[i]" if kind == "g" else f"{real}(Double(bitPattern: a[i]))"
-            lines.append(f"let {label} = ({label}Start..<{label}Stop).map {{ i in {conv} }}")
             args.append(f"{label}: {label}")
         else:
-            elem = real if kind in "ok" else "UInt64"
-            lines.append(f"let {label}Size = try number(a, {slot})")
-            lines.append(f"var {label} = [{elem}](repeating: 0, count: {label}Size)")
+            more, emit = output_token(tok, label, real)
+            lines += more
             args.append(f"{label}: &{label}")
-            if kind != "k":
-                fn = "emitWords" if kind == "O" else "emitFloats"
-                emits.append(f"{fn}({label}, &values)")
+            if emit:
+                emits.append(emit)
     call = f"Qmc.{swift_name(f)}({', '.join(args)})"
     if out_type(f):
         lines.append(f"let returned = try {call}")
@@ -373,16 +393,14 @@ def replay_file(funcs: list[Func]) -> str:
     out = [BANNER, "import RiceMathQmc\n"]
     for real, flag in (("Double", False), ("Float", True)):
         out.append(f"func replay{real}(_ name: String, _ a: [UInt64]) throws -> [UInt64] {{")
-        out.append("    var values: [UInt64] = []")
-        out.append("    switch name {")
+        out.extend(("    var values: [UInt64] = []", "    switch name {"))
         for name, spec in REPLAY_SPEC.items():
             f = by_name.get((name, flag)) or (by_name.get((name, False)) if flag else None)
             if f is None:
                 continue
-            out.append(f'    case "{name}":')
-            out.append(replay_case(f, spec, real))
-        out.append("    default: throw ReplayError.unmapped(name)")
-        out.append("    }\n    return values\n}\n")
+            out.extend((f'    case "{name}":', replay_case(f, spec, real)))
+        out.extend(("    default: throw ReplayError.unmapped(name)",
+                    "    }\n    return values\n}\n"))
     return "\n".join(out)
 
 
