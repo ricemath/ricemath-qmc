@@ -378,7 +378,7 @@ def replay_case(f: Func, spec: str, real: str) -> str:
         emits.append(RETURN_EMIT.get(out_type(f), "emitFloats([returned], &values)"))
     else:
         lines.append(f"try {call}")
-    return "\n".join("            " + x for x in [*lines, *emits])
+    return "\n".join("            " + x for x in (*lines, *emits))
 
 
 RETURN_EMIT = {"Fraction": "emitFraction(returned, &values)",
