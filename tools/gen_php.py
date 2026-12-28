@@ -202,9 +202,11 @@ def method(f: Func) -> tuple[str, str | None]:
         ret = "void"
     else:
         o = b.outs[0]
-        ret = {"rm_qmc_fraction": "Fraction", "rm_qmc_sobol_table": "SobolTable"}.get(
-            o.ctype, "array" if o.isarray else PHP_TYPES[o.ctype])
-    lines = ["    /** Call " + f.cname + ": " + "; ".join(b.doc) + ". */",
+        ret = PHP_TYPES.get(o.ctype, o.ctype.removeprefix("rm_qmc_"))
+        ret = {"fraction": "Fraction", "sobol_table": "SobolTable"}.get(ret, ret)
+        ret = "array" if o.isarray else ret
+    doc = ": " + "; ".join(b.doc) if b.doc else ""
+    lines = [f"    /** Call {f.cname}{doc}. */",
              f"    public static function {name}({', '.join(b.sig)}): {ret}", "    {",
              "        $ffi = Support::ffi();"]
     lines += [f"        {x}" for x in b.pre]
