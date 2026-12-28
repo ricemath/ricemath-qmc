@@ -110,51 +110,31 @@ if (process.argv[2] === '--check-workflows') {
   });
 
   const nuget = readFileSync(new URL('nuget.yml', import.meta.url), 'utf8');
-  test('NuGet: only a v* tag publishes, actions pinned, matrices equal the C release matrix', () => {
+  test('NuGet: no publish job, no secret, read-only permissions, pinned actions, package replayed on each platform', () => {
     assert.match(nuget, /tags: \['v\*'\]/);
     assert.match(nuget, /workflow_dispatch:/);
-    const publish = nuget.split('\n  publish:\n')[1];
-    assert.match(publish, /needs: \[package, replay\]/);
-    assert.match(publish, /if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
-    assert.match(publish, /environment: nuget\n/);
-    assert.equal(nuget.split('\n').filter((line) => /\bdotnet nuget push\b/.test(line)).length, 1);
+    assert.doesNotMatch(nuget, /\n  publish:/);
+    assert.doesNotMatch(nuget, /secrets\.|NUGET_API_KEY|environment:|dotnet nuget push|id-token/);
+    assert.match(nuget, /\npermissions:\n  contents: read\n/);
+    assert.doesNotMatch(nuget, /: write\b/);
     for (const line of nuget.split('\n').filter((line) => /\buses:/.test(line))) {
       assert.match(line, /uses: [\w.-]+\/[\w.-]+@[a-f0-9]{40} # /);
       assert.doesNotMatch(line, /uses: ricemath\/|\/\.github\/workflows\//);
     }
     const expected = wrapperMatrix;
-    assert.deepEqual(nativeMatrix(nuget.split('\n  package:')[0]), expected);
-    assert.deepEqual(nativeMatrix(nuget.split('\n  replay:')[1].split('\n  publish:')[0]), expected);
-    assert.match(nuget, /unset RICEMATH_QMC_LIB/);
+    const [build, pack] = nuget.split('\n  package:');
+    assert.deepEqual(nativeMatrix(build), expected);
+    assert.deepEqual(pack.match(/os: \[([^\]]*)\]/)[1].split(', '), expected.map(([, os]) => os));
+    assert.match(pack, /run: bash csharp\/pack\.sh target\/csharp\/native/);
+    assert.match(pack, /name: nuget-package\n\s+path: target\/csharp\/pkg\/\*\.nupkg/);
     checkWorkflows(fileURLToPath(new URL('.', import.meta.url)));
   });
-  test('NuGet: a missing secret stops and an existing version skips the push', () => {
-    const publish = nuget.split('\n  publish:\n')[1];
-    const python = publish.match(/python3 - <<'PY_NUGET'\n([\s\S]*?)          PY_NUGET/)[1]
-      .split('\n').map((line) => line.replace(/^ {10}/, '')).join('\n');
-    // Run the real preflight with a stub HTTP service; never contact NuGet or use a key.
-    for (const [status, missing, expected, output] of [
-      [200, false, 0, 'exists=true'], [404, false, 0, 'exists=false'],
-      [503, false, 1, ''], [200, true, 1, ''],
-    ]) {
-      const code = `import os, urllib.request, urllib.error, tempfile, tomllib
-from unittest.mock import patch
-from contextlib import nullcontext
-with tempfile.TemporaryDirectory() as root:
-    os.environ['GITHUB_OUTPUT'] = root + '/output'
-    os.environ['GITHUB_REF_NAME'] = 'v' + tomllib.load(open('Cargo.toml', 'rb'))['package']['version']
-    ${missing ? "os.environ.pop('NUGET_API_KEY', None)" : "os.environ['NUGET_API_KEY'] = 'test-value'"}
-    response = ${status === 200 ? 'nullcontext()' : `urllib.error.HTTPError('test', ${status}, 'test', None, None)`}
-    with patch('urllib.request.urlopen', ${status === 200 ? 'return_value=response' : 'side_effect=response'}):
-        exec(${JSON.stringify(python)})
-    print(open(os.environ['GITHUB_OUTPUT']).read())
-`;
-      const result = spawnSync('python3', ['-I', '-c', code], { encoding: 'utf8', timeout: 5000 });
-      assert.ifError(result.error);
-      assert.equal(result.status, expected, result.stderr);
-      assert.ok(result.stdout.includes(output), result.stdout);
-      if (missing) assert.match(result.stderr, /publishing secret is not set: NUGET_API_KEY/);
-    }
+  test('NuGet: pack.sh is a gate step and unsets the library override', () => {
+    const gateSource = readFileSync(gate, 'utf8');
+    assert.match(gateSource, /bash csharp\/pack\.sh \|\| fail /);
+    const packSource = readFileSync(new URL('../../csharp/pack.sh', import.meta.url), 'utf8');
+    assert.match(packSource, /unset RICEMATH_QMC_LIB/);
+    assert.match(packSource, /dotnet pack csharp\/src\/RiceMath\.Qmc\.csproj .*-p:NativeDir=/);
   });
 
   test('Maven: gate rejects malformed, incomplete and mismatched POM metadata', (t) => {

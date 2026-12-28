@@ -623,6 +623,9 @@ PY_NUPKG
   dotnet target/csharp/package-out/RiceMath.Qmc.PackageReplay.dll target/wasm/fixture_results.tsv
 )
 
+step "C#: csharp/pack.sh builds RiceMath.Qmc.<version>.nupkg, checks it and replays the fixtures against it"
+bash csharp/pack.sh || fail "C# package: csharp/pack.sh failed"
+
 step "R: package builds; tests replay the fixture rows with the same bits (r/)"
 require_tool R
 require_tool Rscript
