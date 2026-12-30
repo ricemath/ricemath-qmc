@@ -2,6 +2,8 @@
 
 The wheel, the npm package, the C archive and the Go module carry NOTICE with the licence texts of the crates they compile in. `tools/third_party_notices.py` writes that section and the gate checks it. The libm crate is MIT only.
 
+A review runs only the gate steps of the languages that its change touches: a review sets `SKYBUILD_REVIEW_BASE` to the base commit and `tools/gate_scope.py` leaves out the other languages' steps. The merge gate runs every step as before.
+
 Optional `simd` kernels use AVX2 (x86-64) or NEON (ARM64) for discrepancy batches. Results keep scalar bits.
 
 This file lists what is new for a user. The list of functions is in [docs/pages/functions.md](docs/pages/functions.md).
