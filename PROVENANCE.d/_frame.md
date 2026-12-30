@@ -15,6 +15,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Sobol (1967); Bratley and Fox (1988) | as published | not code | text | the Sobol sequence and the recurrence of the direction numbers; not read (`read: none`) |
 | Warnock (1972); Hickernell (1998); Zhou, Fang and Ning (2013) | as published | not code | text | the L2-star, centered, wrap-around and mixture discrepancies; not read (`read: none`) |
 | Steele, Lea and Flood (2014) | as published | not code | text | the SplitMix64 output step used as `mix64`; not read (`read: none`) |
+<!-- parts -->
 
 The Rust code is written new from the definitions in `PLAN.md` and the stub docs. No upstream code is ported.
 The formulas of the four discrepancies were written from the mathematics and then compared with the values of

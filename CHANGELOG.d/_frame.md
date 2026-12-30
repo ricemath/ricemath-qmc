@@ -8,6 +8,7 @@ This file lists what is new for a user. The list of functions is in [docs/pages/
 
 ## Unreleased
 
+<!-- parts -->
 - Kotlin, PHP, Swift and Visual Basic: each language has a page that says the package is in preparation and names the page to use now.
 - C: the shared library no longer records a build folder; a program linked against it on macOS or Linux finds it where it is installed.
 
