@@ -58,13 +58,13 @@ const G: [u64; 3] = [1, 7, 11];
 
 fn radical_calls() -> Vec<(&'static str, String)> {
     pins! {
-        radical_inverse::<f64>(1234567, 7);
-        radical_inverse::<f32>(1234567, 7);
-        radical_inverse::<f64>(99991, 2);
-        radical_inverse_exact(1234567, 7);
+        radical_inverse::<f64>(1_234_567, 7);
+        radical_inverse::<f32>(1_234_567, 7);
+        radical_inverse::<f64>(99_991, 2);
+        radical_inverse_exact(1_234_567, 7);
         radical_inverse_exact(u64::MAX, 3);
-        van_der_corput::<f64>(1234567);
-        van_der_corput::<f32>(1234567);
+        van_der_corput::<f64>(1_234_567);
+        van_der_corput::<f32>(1_234_567);
         van_der_corput::<f64>(u64::MAX);
         unit_from_u64::<f64>(0x9E37_79B9_7F4A_7C15);
         unit_from_u64::<f32>(0x9E37_79B9_7F4A_7C15);
@@ -74,12 +74,12 @@ fn radical_calls() -> Vec<(&'static str, String)> {
         mix64(0x1234_5678_9ABC_DEF1);
         dimension_seed(0xDEAD_BEEF_1357_9BDF, 17);
         owen_scramble_u64(0x1357_9BDF_0246_8ACE, 4242);
-        owen_van_der_corput::<f64>(12345, 777);
-        owen_van_der_corput::<f32>(12345, 777);
-        scrambled_radical_inverse::<f64>(12345, 5, 31337);
-        scrambled_radical_inverse::<f32>(12345, 5, 31337);
-        permuted_radical_inverse::<f64>(12345, 5, 31337);
-        permuted_radical_inverse::<f32>(12345, 5, 31337);
+        owen_van_der_corput::<f64>(12_345, 777);
+        owen_van_der_corput::<f32>(12_345, 777);
+        scrambled_radical_inverse::<f64>(12_345, 5, 31_337);
+        scrambled_radical_inverse::<f32>(12_345, 5, 31_337);
+        permuted_radical_inverse::<f64>(12_345, 5, 31_337);
+        permuted_radical_inverse::<f32>(12_345, 5, 31_337);
         scrambled_radical_inverse::<f64>(1, 1, 3);
     }
     .to_vec()
@@ -87,8 +87,8 @@ fn radical_calls() -> Vec<(&'static str, String)> {
 
 fn halton_calls() -> Vec<(&'static str, String)> {
     pins! {
-        with(&[0.0f64; 5], |out| halton_point(98765, out));
-        with(&[0.0f32; 5], |out| halton_point(98765, out));
+        with(&[0.0f64; 5], |out| halton_point(98_765, out));
+        with(&[0.0f32; 5], |out| halton_point(98_765, out));
         with(&[0.0f64; 4], |out| scrambled_halton_point(4321, 99, out));
         with(&[0.0f32; 4], |out| scrambled_halton_point(4321, 99, out));
         with(&[0.0f64; 4], |out| permuted_halton_point(4321, 99, out));
