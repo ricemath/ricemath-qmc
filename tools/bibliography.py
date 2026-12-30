@@ -15,6 +15,7 @@ KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constan
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 FN_RE = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)")
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 HOW = "run python3 -I tools/bibliography.py --write"
 
 
@@ -228,7 +229,10 @@ def check(root: Path) -> list[str]:
         errors += check_spec_file(path, works, level)
     for rel, text in render(root, (works, funcs, gaps), public).items():
         path = root / rel
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+        if rel in MADE:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        elif not path.is_file() or path.read_text(encoding="utf-8") != text:
             errors.append(f"{rel}: differs from the generated text; {HOW}")
     return errors
 
@@ -366,25 +370,6 @@ def rustdoc_files(root: Path, reg: tuple, public: dict) -> dict[str, str]:
     return out
 
 
-def readme_text(root: Path, reg: tuple, public: dict) -> str:
-    """Return the README with the line of true counts."""
-    _, funcs, gaps = reg
-    done = sum(1 for n in public if n in funcs and is_complete(root, n, funcs))
-    line = (
-        f"**Sources and methods:** {done} of {len(public)} public functions have a complete"
-        f" source or derivation, {len(gaps)} are listed as gaps;"
-        " see [the bibliography](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/bibliography.md)."
-    )
-    text = (root / "README.md").read_text(encoding="utf-8")
-    pattern = r"^\*\*Sources and methods:\*\*.*$"
-    if re.search(pattern, text, re.MULTILINE):
-        return re.sub(pattern, lambda _: line, text, flags=re.MULTILINE)
-    footer = "\n---\n**[justanyone.com]"
-    if footer in text:
-        return text.replace(footer, "\n" + line + "\n" + footer, 1)
-    return text.rstrip("\n") + "\n\n" + line + "\n"
-
-
 def render(root: Path, reg: tuple, public: dict) -> dict[str, str]:
     """Return {relative path: text} of every generated file. reg is (works, funcs, gaps)."""
     works, funcs, gaps = reg
@@ -396,8 +381,6 @@ def render(root: Path, reg: tuple, public: dict) -> dict[str, str]:
     page = root / "docs" / "pages" / "functions.md"
     if page.is_file():
         out["docs/pages/functions.md"] = page_sources(page.read_text(encoding="utf-8"), funcs, gaps)
-    if (root / "README.md").is_file():
-        out["README.md"] = readme_text(root, reg, public)
     return out
 
 

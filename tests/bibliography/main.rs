@@ -155,15 +155,13 @@ fn given_a_direct_ref_without_a_locator_when_checked_then_it_fails() {
 }
 
 #[test]
-fn given_a_written_file_changed_by_hand_when_checked_then_it_fails() {
+fn given_a_made_file_changed_by_hand_when_checked_then_it_is_written_again() {
     let dir = sample(FUNCTIONS, "", "", SRC);
     fs::write(dir.join("docs/bibliography/works.bib"), "changed\n").expect("write bib");
-    let (ok, text) = check(&dir);
-    assert!(!ok);
-    assert!(
-        text.contains("works.bib: differs from the generated text"),
-        "{text}"
-    );
+    let (_, text) = check(&dir);
+    assert!(!text.contains("works.bib"), "{text}");
+    let bib = fs::read_to_string(dir.join("docs/bibliography/works.bib")).expect("read bib");
+    assert_ne!(bib, "changed\n");
 }
 
 #[test]
