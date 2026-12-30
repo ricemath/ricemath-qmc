@@ -249,7 +249,7 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 - **Example:**
 
   ```go
-  fmt.Println(qmc.VanDerCorput[float64](6))
+  fmt.Println((qmc.VanDerCorput[float64])(6))
   ```
 
   ```text
@@ -680,7 +680,7 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 - **Example:**
 
   ```go
-  table, err := qmc.NewSobolTable[float64](3)
+  table, err := (qmc.NewSobolTable[float64])(3)
   if err != nil {
   	panic(err)
   }
@@ -718,7 +718,7 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 - **Example:**
 
   ```go
-  table, err := qmc.NewSobolTable[float64](3)
+  table, err := (qmc.NewSobolTable[float64])(3)
   if err != nil {
   	panic(err)
   }
@@ -756,7 +756,7 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 - **Example:**
 
   ```go
-  table, err := qmc.NewSobolTable[float64](3)
+  table, err := (qmc.NewSobolTable[float64])(3)
   if err != nil {
   	panic(err)
   }
@@ -796,7 +796,7 @@ These functions have no Go port yet. Use the Rust crate or the C library for the
 - **Example:**
 
   ```go
-  table, err := qmc.NewSobolTable[float64](3)
+  table, err := (qmc.NewSobolTable[float64])(3)
   if err != nil {
   	panic(err)
   }
