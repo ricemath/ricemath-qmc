@@ -15,6 +15,14 @@ const maxDimension = 1000
 // maxCbcPoints is the largest point count of the CBC construction and the criterion.
 const maxCbcPoints = 1 << 20
 
+// finiteCriterion makes an overflowed criterion an error of the weights, never a NaN or an infinity.
+func finiteCriterion[T Float](value T) (T, error) {
+	if !isFinite(value) {
+		return 0, invalid("weights", "the criterion overflows")
+	}
+	return value, nil
+}
+
 func invalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
 
 func mismatch(name string, expected, got int) error {
@@ -220,7 +228,7 @@ func CbcGenerator[T Float](nPoints uint64, weights []T, out []uint64, work []T) 
 			work[k] *= 1 + T(weight*q)
 		}
 	}
-	return criterion(work, nPoints), nil
+	return finiteCriterion(criterion(work, nPoints))
 }
 
 // criterion returns sum(work) / n - 1.
@@ -296,7 +304,7 @@ func LatticeCriterion[T Float](nPoints uint64, generator []uint64, weights []T) 
 		}
 		sum += product
 	}
-	return sum/fromU64[T](nPoints) - 1, nil
+	return finiteCriterion(sum/fromU64[T](nPoints) - 1)
 }
 
 // checkEmbedded runs the checks of the embedded sequence and returns 2^mMax.
