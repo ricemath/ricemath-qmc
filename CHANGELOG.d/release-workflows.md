@@ -1,0 +1,1 @@
+- Workflows: cpan.yml installs cpanm and sets PERL5LIB; maven.yml uses setup-java 25 (temurin) in every Java job; new test tests/workflow_programs.rs checks programs and LIB_ names.
