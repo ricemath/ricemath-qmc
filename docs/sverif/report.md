@@ -351,7 +351,7 @@ tests/fixtures/discrepancy.tsv and tests/data (cbc, lattice_criterion, star, sym
 N is above that `k`; an absolute literal is wider when it is above that `k * eps * scale`. A tolerance built from the `k` of a row is the spec form and is not listed.
 When an item names more than one spec function, the strictest bound applies. A literal in an item that names no spec function has no spec bound.
 Command: `cargo test --offline --test sverif given_spec_bounds -- --nocapture`.
-Output: tolerance scan: 23 literals, 0 wider; the list is below; the test passes and fails when the list or the D7.3 verdict changes.
+Output: tolerance scan: 24 literals, 0 wider; the list is below; the test passes and fails when the list or the D7.3 verdict changes.
 
 - tolerance: `tests/cbc_generator.rs` `fn direct_coordinates_and_zero_weights`: `25.0 * EPSILON` against `cbc_generator`: within
 - tolerance: `tests/cbc_generator.rs` `fn direct_coordinates_and_zero_weights`: `25.0 * EPSILON` against `cbc_generator`: within
@@ -366,6 +366,7 @@ Output: tolerance scan: 23 literals, 0 wider; the list is below; the test passes
 - tolerance: `tests/lattice_criterion.rs` `fn cbc_agreement_properties_and_errors`: `25.0 * EPSILON` against `cbc_generator`: within
 - tolerance: `tests/mutants_1_discrepancy_lattice.rs` `fn star_2d_open_count_is_divided_by_n`: `3.5e-15` against `star_discrepancy_2d`: within
 - tolerance: `tests/mutants_9_discrepancy_float.rs` `fn wrap_around_single_point_sign`: `4.0 * EPSILON` against `wrap_around_discrepancy_squared`: within
+- tolerance: `tests/properties.rs` `fn cbc_criterion_is_the_criterion_of_its_vector`: `1e-12` against `cbc_generator`: within
 - tolerance: `tests/star_discrepancy.rs` `fn replay<T: Float>`: `EPSILON` against `star_discrepancy_1d`: within
 - tolerance: `tests/star_discrepancy.rs` `fn midpoints_and_single_point`: `1e-15` against `star_discrepancy_1d`: within
 - tolerance: `tests/star_discrepancy.rs` `fn midpoints_and_single_point`: `EPSILON` against `star_discrepancy_1d`: within
