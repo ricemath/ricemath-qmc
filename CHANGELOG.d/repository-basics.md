@@ -1,0 +1,1 @@
+- Releases: the crate file and the C archives come with a parts list (SBOM, CycloneDX) and, in a public repository, a build proof. The C archives carry a pkg-config file. `wheels.yml` publishes only for a tag `py-v*`.

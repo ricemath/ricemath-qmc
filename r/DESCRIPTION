@@ -1,7 +1,7 @@
 Package: ricemathqmc
 Type: Package
 Title: Quasi-Monte Carlo Points and Discrepancy
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "justanyone@gmail.com")
 Description: Quasi-random (low-discrepancy) points, scrambling, lattice rules and
     discrepancy measures. Calls the C library of ricemath-qmc.
