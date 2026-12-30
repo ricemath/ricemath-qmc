@@ -1305,7 +1305,7 @@ Ok::<(), Error>(())
 
 - **Method:** It sums closed-form terms over all points and all pairs of points.
 
-**Sources and methods:** 28 of 51 public functions have a complete source or derivation, 23 are listed as gaps; see [the bibliography](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/bibliography.md).
+The [bibliography](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
