@@ -45,8 +45,18 @@ const WHOLE: [u64; 9] = [
     1 << 63,
     u64::MAX - 1,
     u64::MAX,
-    u32::MAX as u64,
+    u64::from(u32::MAX),
 ];
+
+/// A whole number as a length; a number that is too large stays the largest length.
+fn to_usize(x: u64) -> usize {
+    usize::try_from(x).unwrap_or(usize::MAX)
+}
+
+/// A whole number as a `u32`; a number that is too large stays the largest `u32`.
+fn to_u32(x: u64) -> u32 {
+    u32::try_from(x).unwrap_or(u32::MAX)
+}
 
 /// Runs the call; a panic gives the name of the function.
 fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
@@ -157,14 +167,14 @@ fn discrepancy_of_points() {
         };
     }
     whole_sweeps! {
-        l2_star_dim(dim = 2) => l2_star_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], dim as usize);
-        centered_dim(dim = 2) => centered_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], dim as usize);
-        wrap_dim(dim = 2) => wrap_around_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], dim as usize);
-        mixture_dim(dim = 2) => mixture_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], dim as usize);
-        symmetric_dim(dim = 2) => symmetric_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], dim as usize);
-        unanchored_dim(dim = 2) => unanchored_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], dim as usize);
-        weighted_l2_star_dim(dim = 2) => weighted_l2_star_discrepancy_squared(&[0.3, 0.6], dim as usize, &[0.5, 0.25]);
-        weighted_centered_dim(dim = 2) => weighted_centered_discrepancy_squared(&[0.3, 0.6], dim as usize, &[0.5, 0.25]);
+        l2_star_dim(dim = 2) => l2_star_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], to_usize(dim));
+        centered_dim(dim = 2) => centered_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], to_usize(dim));
+        wrap_dim(dim = 2) => wrap_around_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], to_usize(dim));
+        mixture_dim(dim = 2) => mixture_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], to_usize(dim));
+        symmetric_dim(dim = 2) => symmetric_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], to_usize(dim));
+        unanchored_dim(dim = 2) => unanchored_discrepancy_squared(&[0.3, 0.6, 0.1, 0.9], to_usize(dim));
+        weighted_l2_star_dim(dim = 2) => weighted_l2_star_discrepancy_squared(&[0.3, 0.6], to_usize(dim), &[0.5, 0.25]);
+        weighted_centered_dim(dim = 2) => weighted_centered_discrepancy_squared(&[0.3, 0.6], to_usize(dim), &[0.5, 0.25]);
     }
 }
 
@@ -205,29 +215,29 @@ fn lattices() {
         shifted_lattice_whole(n = 5, m = 101, g0 = 1, g1 = 7) => fill(3, 0.0, |out| shifted_lattice_point(n, m, &[g0, g1, 11], &[0.1, 0.2, 0.3], out));
         cbc_whole(m = 31) => {
             let mut out = [0_u64; 3];
-            cbc_generator(m, &[0.7, 0.3, 0.55], &mut out, &mut vec![0.0; m.min(64) as usize]).map(|x| (x, out))
+            cbc_generator(m, &[0.7, 0.3, 0.55], &mut out, &mut vec![0.0; to_usize(m.min(64))]).map(|x| (x, out))
         };
         lattice_criterion_whole(m = 31, g0 = 1, g1 = 12) => lattice_criterion(m, &[g0, g1, 5], &[0.7, 0.3, 0.55]);
-        embedded_lattice_point(i = 5, m_max = 4, g0 = 1, g1 = 7) => fill(3, 0.0, |out| embedded_lattice_point(i, m_max as u32, &[g0, g1, 11], out));
-        embedded_lattice_point_u64(i = 5, m_max = 4, g0 = 1, g1 = 7) => fill(3, 0_u64, |out| embedded_lattice_point_u64(i, m_max as u32, &[g0, g1, 11], out));
+        embedded_lattice_point(i = 5, m_max = 4, g0 = 1, g1 = 7) => fill(3, 0.0, |out| embedded_lattice_point(i, to_u32(m_max), &[g0, g1, 11], out));
+        embedded_lattice_point_u64(i = 5, m_max = 4, g0 = 1, g1 = 7) => fill(3, 0_u64, |out| embedded_lattice_point_u64(i, to_u32(m_max), &[g0, g1, 11], out));
     }
 }
 
 #[test]
 fn radical_and_halton() {
     whole_sweeps! {
-        radical_inverse(n = 1234, base = 7) => radical_inverse::<f64>(n, base as u32);
-        radical_inverse_f32(n = 1234, base = 7) => radical_inverse::<f32>(n, base as u32);
-        radical_inverse_exact(n = 1234, base = 7) => radical_inverse_exact(n, base as u32);
-        nth_prime(j = 5) => nth_prime(j as usize);
-        halton_point(n = 1234, len = 5) => fill(len.min(1100) as usize, 0.0_f64, |out| halton_point(n, out));
-        halton_points(start = 12, dim = 3, len = 6) => fill(len.min(2200) as usize, 0.0_f64, |out| halton_points(start, dim as usize, out));
-        hammersley_point(i = 3, n = 10, len = 3) => fill(len.min(1100) as usize, 0.0_f64, |out| hammersley_point(i, n, out));
-        scrambled_radical_inverse(n = 1234, base = 7, seed = 9) => scrambled_radical_inverse::<f64>(n, base as u32, seed);
-        permuted_radical_inverse(n = 1234, base = 7, seed = 9) => permuted_radical_inverse::<f64>(n, base as u32, seed);
-        scrambled_halton_point(n = 1234, seed = 9, len = 4) => fill(len.min(1100) as usize, 0.0_f64, |out| scrambled_halton_point(n, seed, out));
-        permuted_halton_point(n = 1234, seed = 9, len = 4) => fill(len.min(1100) as usize, 0.0_f64, |out| permuted_halton_point(n, seed, out));
-        leaped_halton_point(n = 1234, leap = 5, len = 4) => fill(len.min(1100) as usize, 0.0_f64, |out| leaped_halton_point(n, leap, out));
+        radical_inverse(n = 1234, base = 7) => radical_inverse::<f64>(n, to_u32(base));
+        radical_inverse_f32(n = 1234, base = 7) => radical_inverse::<f32>(n, to_u32(base));
+        radical_inverse_exact(n = 1234, base = 7) => radical_inverse_exact(n, to_u32(base));
+        nth_prime(j = 5) => nth_prime(to_usize(j));
+        halton_point(n = 1234, len = 5) => fill(to_usize(len.min(1100)), 0.0_f64, |out| halton_point(n, out));
+        halton_points(start = 12, dim = 3, len = 6) => fill(to_usize(len.min(2200)), 0.0_f64, |out| halton_points(start, to_usize(dim), out));
+        hammersley_point(i = 3, n = 10, len = 3) => fill(to_usize(len.min(1100)), 0.0_f64, |out| hammersley_point(i, n, out));
+        scrambled_radical_inverse(n = 1234, base = 7, seed = 9) => scrambled_radical_inverse::<f64>(n, to_u32(base), seed);
+        permuted_radical_inverse(n = 1234, base = 7, seed = 9) => permuted_radical_inverse::<f64>(n, to_u32(base), seed);
+        scrambled_halton_point(n = 1234, seed = 9, len = 4) => fill(to_usize(len.min(1100)), 0.0_f64, |out| scrambled_halton_point(n, seed, out));
+        permuted_halton_point(n = 1234, seed = 9, len = 4) => fill(to_usize(len.min(1100)), 0.0_f64, |out| permuted_halton_point(n, seed, out));
+        leaped_halton_point(n = 1234, leap = 5, len = 4) => fill(to_usize(len.min(1100)), 0.0_f64, |out| leaped_halton_point(n, leap, out));
     }
 }
 
@@ -237,7 +247,7 @@ fn whole_number_functions() {
         van_der_corput(n = 1234) => Ok::<_, Error>(van_der_corput::<f64>(n));
         unit_from_u64(x = 1234) => Ok::<_, Error>((unit_from_u64::<f64>(x), unit_from_u64::<f32>(x)));
         mix64(x = 1234) => Ok::<_, Error>(mix64(x));
-        dimension_seed(seed = 1234, j = 3) => Ok::<_, Error>(dimension_seed(seed, j as usize));
+        dimension_seed(seed = 1234, j = 3) => Ok::<_, Error>(dimension_seed(seed, to_usize(j)));
         owen_scramble_u64(x = 1234, seed = 9) => Ok::<_, Error>(owen_scramble_u64(x, seed));
         owen_van_der_corput(n = 1234, seed = 9) => Ok::<_, Error>(owen_van_der_corput::<f64>(n, seed));
     }
@@ -246,32 +256,32 @@ fn whole_number_functions() {
 #[test]
 fn sobol() {
     whole_sweeps! {
-        sobol_point_u64(n = 1234, len = 5) => fill(len.min(1100) as usize, 0_u64, |out| sobol_point_u64(n, out));
-        sobol_point(n = 1234, len = 5) => fill(len.min(1100) as usize, 0.0_f64, |out| sobol_point(n, out));
-        interlaced_sobol_point_u64(n = 1234, alpha = 2, len = 5) => fill(len.min(1100) as usize, 0_u64, |out| interlaced_sobol_point_u64(n, alpha as u32, out));
-        interlaced_sobol_point(n = 1234, alpha = 2, len = 5) => fill(len.min(1100) as usize, 0.0_f64, |out| interlaced_sobol_point(n, alpha as u32, out));
-        owen_sobol_point(n = 1234, seed = 9, len = 5) => fill(len.min(1100) as usize, 0.0_f64, |out| owen_sobol_point(n, seed, out));
-        digital_shift_sobol_point(n = 1234, seed = 9, len = 5) => fill(len.min(1100) as usize, 0.0_f64, |out| digital_shift_sobol_point(n, seed, out));
-        lms_sobol_point_u64(n = 1234, seed = 9, len = 5) => fill(len.min(1100) as usize, 0_u64, |out| lms_sobol_point_u64(n, seed, out));
-        lms_sobol_point(n = 1234, seed = 9, len = 5) => fill(len.min(1100) as usize, 0.0_f64, |out| lms_sobol_point(n, seed, out));
+        sobol_point_u64(n = 1234, len = 5) => fill(to_usize(len.min(1100)), 0_u64, |out| sobol_point_u64(n, out));
+        sobol_point(n = 1234, len = 5) => fill(to_usize(len.min(1100)), 0.0_f64, |out| sobol_point(n, out));
+        interlaced_sobol_point_u64(n = 1234, alpha = 2, len = 5) => fill(to_usize(len.min(1100)), 0_u64, |out| interlaced_sobol_point_u64(n, to_u32(alpha), out));
+        interlaced_sobol_point(n = 1234, alpha = 2, len = 5) => fill(to_usize(len.min(1100)), 0.0_f64, |out| interlaced_sobol_point(n, to_u32(alpha), out));
+        owen_sobol_point(n = 1234, seed = 9, len = 5) => fill(to_usize(len.min(1100)), 0.0_f64, |out| owen_sobol_point(n, seed, out));
+        digital_shift_sobol_point(n = 1234, seed = 9, len = 5) => fill(to_usize(len.min(1100)), 0.0_f64, |out| digital_shift_sobol_point(n, seed, out));
+        lms_sobol_point_u64(n = 1234, seed = 9, len = 5) => fill(to_usize(len.min(1100)), 0_u64, |out| lms_sobol_point_u64(n, seed, out));
+        lms_sobol_point(n = 1234, seed = 9, len = 5) => fill(to_usize(len.min(1100)), 0.0_f64, |out| lms_sobol_point(n, seed, out));
     }
 }
 
 #[test]
 fn tables() {
     whole_sweeps! {
-        new(dim = 4) => SobolTable::<4>::new(dim as usize).map(|_| ());
+        new(dim = 4) => SobolTable::<4>::new(to_usize(dim)).map(|_| ());
         sobol_point_u64_with(n = 1234) => {
             let t = SobolTable::<4>::new(4).unwrap();
             fill(4, 0_u64, |out| sobol_point_u64_with(&t, n, out))
         };
         sobol_point_with(n = 1234, len = 4) => {
             let t = SobolTable::<4>::new(4).unwrap();
-            fill(len.min(100) as usize, 0.0_f64, |out| sobol_point_with(&t, n, out))
+            fill(to_usize(len.min(100)), 0.0_f64, |out| sobol_point_with(&t, n, out))
         };
         sobol_points_with(start = 12, count = 3, len = 12) => {
             let t = SobolTable::<4>::new(4).unwrap();
-            fill(len.min(100) as usize, 0.0_f64, |out| sobol_points_with(&t, start, count.min(1 << 40) as usize, out))
+            fill(to_usize(len.min(100)), 0.0_f64, |out| sobol_points_with(&t, start, to_usize(count.min(1 << 40)), out))
         };
     }
 }
