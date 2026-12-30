@@ -170,8 +170,8 @@ fn discrepancy_calls() -> Vec<(&'static str, String)> {
         unanchored_discrepancy_squared(&Q, 2);
         with(&[0.0f64; 5], |w| star_discrepancy_1d(&[0.137, 0.862, 0.4491, 0.7203, 0.9317], w));
         with(&[0.0f32; 5], |w| star_discrepancy_1d(&[0.137f32, 0.862, 0.4491, 0.7203, 0.9317], w));
-        with(&[0.0f64; 3], |w| star_discrepancy_2d(&P, w));
-        with(&[0.0f32; 3], |w| star_discrepancy_2d(&Q, w));
+        with(&[0.0f64; 6], |w| star_discrepancy_2d(&P, w));
+        with(&[0.0f32; 6], |w| star_discrepancy_2d(&Q, w));
         with(&[Ok(0.0f64), Ok(0.0)], |out| l2_star_discrepancy_squared_batch(&r, &rd, out));
         with(&[Ok(0.0f64), Ok(0.0)], |out| centered_discrepancy_squared_batch(&r, &rd, out));
         with(&[Ok(0.0f64), Ok(0.0)], |out| wrap_around_discrepancy_squared_batch(&r, &rd, out));
