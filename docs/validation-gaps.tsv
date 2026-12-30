@@ -1,0 +1,27 @@
+# function	reason: functions that the validation report has no row for
+batch_kernel	gives a text that names the kernel of the machine
+cbc_generator	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+digital_shift_sobol_point	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+embedded_lattice_point	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+embedded_lattice_point_u64	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+error_kind	C function only: it maps an error code to a class
+error_kind_name	C function only: it gives a text
+interlaced_sobol_point	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+interlaced_sobol_point_u64	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+lattice_criterion	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+lms_sobol_point	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+lms_sobol_point_u64	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+new	SobolTable::new: gives a table, not a number; checked in tests/sobol_table.rs and tests/plain_api.rs
+permuted_halton_point	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+permuted_radical_inverse	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+sobol_point_u64_with	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+sobol_point_with	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+sobol_points_with	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+sobol_table_init	C function only: it fills a table, the Rust name is SobolTable::new
+star_discrepancy_1d	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+star_discrepancy_2d	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+symmetric_discrepancy_squared	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+unanchored_discrepancy_squared	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+version	C function only: it gives a text
+weighted_centered_discrepancy_squared	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
+weighted_l2_star_discrepancy_squared	no fixture rows in the report: laws in tests/properties.rs, bits in tests/plain_api.rs
