@@ -9,7 +9,6 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 """
 
 import re
-import subprocess
 import sys
 from collections import Counter
 from fnmatch import fnmatch
@@ -170,9 +169,29 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    command = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
-    done = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603, RUF100
-    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    data = Path(library).read_bytes()
+    if data[:5] != b"\x7fELF\x02":
+        sys.exit(f"{library}: not a 64-bit ELF library")
+    little = "little" if data[5] == 1 else "big"
+
+    def num(at: int, size: int) -> int:
+        return int.from_bytes(data[at : at + size], little)
+
+    start, entry, count = num(0x28, 8), num(0x3A, 2), num(0x3C, 2)
+    sections = [start + i * entry for i in range(count)]
+    there: set[str] = set()
+    for head in sections:
+        if num(head + 4, 4) != 11:  # the table of dynamic symbols
+            continue
+        table, size, link = num(head + 0x18, 8), num(head + 0x20, 8), num(head + 0x28, 4)
+        strings = num(sections[link] + 0x18, 8)
+        for at in range(table, table + size, 24):
+            if num(at + 6, 2) == 0:  # not defined here
+                continue
+            begin = strings + num(at, 4)
+            name = data[begin : data.index(b"\0", begin)].decode("ascii", errors="replace")
+            if name.startswith("rm_"):
+                there.add(name)
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
     return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]
