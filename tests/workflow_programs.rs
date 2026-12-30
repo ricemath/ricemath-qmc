@@ -90,19 +90,28 @@ fn faults(name: &str, text: &str) -> Vec<String> {
                 && before.contains("PERL5LIB=")
                 && before.contains("GITHUB_ENV"))
             {
-                out.push(format!("{name} {head} calls cpanm with no earlier install and PERL5LIB"));
+                out.push(format!(
+                    "{name} {head} calls cpanm with no earlier install and PERL5LIB"
+                ));
             }
         }
         if let Some(at) = first_call(&job, "pytest") {
             let before = &job[..at];
-            if !before.lines().any(|l| l.contains("pip install") && l.contains("pytest")) {
-                out.push(format!("{name} {head} calls pytest with no earlier install"));
+            if !before
+                .lines()
+                .any(|l| l.contains("pip install") && l.contains("pytest"))
+            {
+                out.push(format!(
+                    "{name} {head} calls pytest with no earlier install"
+                ));
             }
         }
         for w in ["javac", "java", "mvn"] {
             if let Some(at) = first_call(&job, w) {
                 if !job[..at].contains("actions/setup-java@") {
-                    out.push(format!("{name} {head} calls {w} with no earlier setup-java"));
+                    out.push(format!(
+                        "{name} {head} calls {w} with no earlier setup-java"
+                    ));
                 }
             }
         }
@@ -131,7 +140,11 @@ fn every_workflow_installs_what_it_calls() {
             continue;
         }
         let text = fs::read_to_string(&path).expect("workflow is readable");
-        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("?").to_string();
+        let name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("?")
+            .to_string();
         all.extend(faults(&name, &text));
         seen += 1;
     }
@@ -143,7 +156,10 @@ fn every_workflow_installs_what_it_calls() {
 fn maven_has_no_machine_java_search() {
     let Some(dir) = workflow_dir() else { return };
     let text = fs::read_to_string(dir.join("maven.yml")).expect("maven.yml is readable");
-    assert!(!text.contains("JAVA_HOME_"), "maven.yml names a JAVA_HOME_ variable");
+    assert!(
+        !text.contains("JAVA_HOME_"),
+        "maven.yml names a JAVA_HOME_ variable"
+    );
     assert!(text.contains("java-version: '25'"));
 }
 
@@ -160,7 +176,8 @@ fn cpanm_without_install_fails() {
     let bad = "jobs:\n  j:\n    steps:\n      - run: |\n          cpanm --notest X\n";
     assert!(faults("bad.yml", bad).iter().any(|m| m.contains("cpanm")));
     let ok = "jobs:\n  j:\n    steps:\n      - name: Install cpanm\n        run: |\n          sudo apt-get install -y cpanminus\n          echo \"PERL5LIB=x\" >> \"$GITHUB_ENV\"\n      - run: |\n          cpanm --notest X\n";
-    assert!(faults("ok.yml", ok).is_empty());
+    let f = faults("ok.yml", ok);
+    assert_eq!(f, Vec::<String>::new());
 }
 
 #[test]
