@@ -205,9 +205,9 @@ fn lattices() {
         shifted_lattice_whole(n = 5, m = 101, g0 = 1, g1 = 7) => fill(3, 0.0, |out| shifted_lattice_point(n, m, &[g0, g1, 11], &[0.1, 0.2, 0.3], out));
         cbc_whole(m = 31) => {
             let mut out = [0_u64; 3];
-            cbc_generator(m.min(1 << 20), &[0.7, 0.3, 0.55], &mut out, &mut vec![0.0; m.min(1 << 20) as usize]).map(|x| (x, out))
+            cbc_generator(m, &[0.7, 0.3, 0.55], &mut out, &mut vec![0.0; m.min(64) as usize]).map(|x| (x, out))
         };
-        lattice_criterion_whole(m = 31, g0 = 1, g1 = 12) => lattice_criterion(m.min(1 << 20), &[g0, g1, 5], &[0.7, 0.3, 0.55]);
+        lattice_criterion_whole(m = 31, g0 = 1, g1 = 12) => lattice_criterion(m, &[g0, g1, 5], &[0.7, 0.3, 0.55]);
         embedded_lattice_point(i = 5, m_max = 4, g0 = 1, g1 = 7) => fill(3, 0.0, |out| embedded_lattice_point(i, m_max as u32, &[g0, g1, 11], out));
         embedded_lattice_point_u64(i = 5, m_max = 4, g0 = 1, g1 = 7) => fill(3, 0_u64, |out| embedded_lattice_point_u64(i, m_max as u32, &[g0, g1, 11], out));
     }
@@ -314,7 +314,7 @@ fn empty_and_wrong_lengths() {
         assert!(result, "{name}: no error");
     }
     let table = SobolTable::<3>::new(3).unwrap();
-    assert!(sobol_point_with::<f64, 3>(&table, 1, &mut [0.0; 2]).is_err());
+    assert!(sobol_point_with::<f64, 3>(&table, 1, &mut [0.0; 4]).is_err());
     assert!(sobol_point_u64_with(&table, 1, &mut []).is_err());
     assert!(sobol_points_with::<f64, 3>(&table, 1, 2, &mut [0.0; 5]).is_err());
 }
