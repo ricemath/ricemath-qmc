@@ -59,7 +59,11 @@ func weightedDiscrepancy[T Float](points []T, dim int, weights []T, centered boo
 	}
 	s1 := weightedS1(points, dim, weights, centered, two)
 	s2 := weightedS2(points, dim, weights, centered, two)
-	return (t1 - T((two/n)*s1)) + s2/(n*n), nil
+	value := (t1 - T((two/n)*s1)) + s2/(n*n)
+	if !isFinite(value) {
+		return 0, &InvalidInputError{Name: "weights", Reason: "the result overflows"}
+	}
+	return value, nil
 }
 
 func weightedS1[T Float](points []T, dim int, weights []T, centered bool, two T) T {
@@ -164,7 +168,11 @@ func UnanchoredDiscrepancySquared[T Float](points []T, dim int) (T, error) {
 	s1, s2 := termSums(points, dim,
 		func(x T) T { return T(x*(1-x)) / two },
 		func(a, b T) T { return minOf(a, b) - T(a*b) })
-	return (t1 - T((two/n)*s1)) + s2/(n*n), nil
+	value := (t1 - T((two/n)*s1)) + s2/(n*n)
+	if !isFinite(value) {
+		return 0, &InvalidInputError{Name: "weights", Reason: "the result overflows"}
+	}
+	return value, nil
 }
 
 // L2StarDiscrepancySquared returns the square of the L2-star discrepancy
