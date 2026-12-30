@@ -50,7 +50,7 @@ NEEDS = {
 }
 # Slow steps that a change of languages only does not need.
 CORE = re.compile(
-    r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
+    r"(cargo (clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")

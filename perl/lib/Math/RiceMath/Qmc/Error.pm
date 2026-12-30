@@ -64,4 +64,3 @@ NullPointer, Panic or UnknownError. library_not_found raises LibraryNotFound.
 
 Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 =cut
-
