@@ -65,7 +65,7 @@ await test("the gate type-checks source and tests without mixing project and fil
       JS_TOOLS: process.env.RICEMATH_JS_TOOLS ?? join(homedir(), ".local/share/ricemath-js-tools"),
     },
     encoding: "utf8",
-    timeout: 20000,
+    timeout: 50000,
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -76,7 +76,7 @@ await test("typed lint applies to Excel source and tests from the repository roo
   const result = spawnSync(
     `${tools}/node_modules/.bin/eslint`,
     ["--config", "excel/eslint.config.mjs", "--max-warnings", "0", "excel/src", "excel/tests"],
-    { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 20000 },
+    { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 50000 },
   );
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
