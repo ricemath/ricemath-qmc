@@ -171,7 +171,14 @@ fn weighted_discrepancy<T: Float>(
             s2 = s2 + prod;
         }
     }
-    Ok((t1 - (two / n) * s1) + s2 / (n * n))
+    let value = (t1 - (two / n) * s1) + s2 / (n * n);
+    if !value.is_finite() {
+        return Err(Error::InvalidInput {
+            name: "weights",
+            reason: "the result overflows",
+        });
+    }
+    Ok(value)
 }
 /// The square of the symmetric L2 discrepancy of row-major points in `[0, 1]`.
 ///

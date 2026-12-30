@@ -402,7 +402,19 @@ pub fn cbc_generator<T: Float>(
         }
     }
     let sum = work.iter().fold(T::ZERO, |sum, &x| sum + x);
-    Ok(sum / T::from_u64(n_points) - T::ONE)
+    finite_criterion(sum / T::from_u64(n_points) - T::ONE)
+}
+
+/// A criterion that overflowed is an error of the weights, never a NaN or an infinity.
+fn finite_criterion<T: Float>(value: T) -> Result<T, Error> {
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(Error::InvalidInput {
+            name: "weights",
+            reason: "the criterion overflows",
+        })
+    }
 }
 
 fn check_cbc<T: Float>(n: u64, weights: &[T], out: usize, work: usize) -> Result<(), Error> {
@@ -528,7 +540,7 @@ pub fn lattice_criterion<T: Float>(
         }
         sum = sum + product;
     }
-    Ok(sum / T::from_u64(n_points) - T::ONE)
+    finite_criterion(sum / T::from_u64(n_points) - T::ONE)
 }
 
 fn cbc_score<T: Float>(n: u64, z: u64, work: &[T], prefix: (&[T], &[u64], usize)) -> (f64, f64) {
