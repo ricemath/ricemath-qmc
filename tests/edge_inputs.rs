@@ -283,32 +283,86 @@ fn empty_and_wrong_lengths() {
     let g = [1_u64, 7, 11];
     for (name, result) in [
         ("l2_star", l2_star_discrepancy_squared(&none, 2).is_err()),
-        ("centered", centered_discrepancy_squared(&[0.5; 3], 2).is_err()),
+        (
+            "centered",
+            centered_discrepancy_squared(&[0.5; 3], 2).is_err(),
+        ),
         ("wrap", wrap_around_discrepancy_squared(&none, 1).is_err()),
-        ("mixture", mixture_discrepancy_squared(&[0.5; 3], 2).is_err()),
-        ("weighted", weighted_l2_star_discrepancy_squared(&[0.5; 4], 2, &[0.5]).is_err()),
-        ("weighted_c", weighted_centered_discrepancy_squared(&[0.5; 4], 2, &none).is_err()),
-        ("symmetric", symmetric_discrepancy_squared(&none, 2).is_err()),
-        ("unanchored", unanchored_discrepancy_squared(&[0.5; 5], 2).is_err()),
+        (
+            "mixture",
+            mixture_discrepancy_squared(&[0.5; 3], 2).is_err(),
+        ),
+        (
+            "weighted",
+            weighted_l2_star_discrepancy_squared(&[0.5; 4], 2, &[0.5]).is_err(),
+        ),
+        (
+            "weighted_c",
+            weighted_centered_discrepancy_squared(&[0.5; 4], 2, &none).is_err(),
+        ),
+        (
+            "symmetric",
+            symmetric_discrepancy_squared(&none, 2).is_err(),
+        ),
+        (
+            "unanchored",
+            unanchored_discrepancy_squared(&[0.5; 5], 2).is_err(),
+        ),
         ("star_1d", star_discrepancy_1d(&none, &mut []).is_err()),
-        ("star_1d_work", star_discrepancy_1d(&[0.5; 3], &mut [0.0; 1]).is_err()),
+        (
+            "star_1d_work",
+            star_discrepancy_1d(&[0.5; 3], &mut [0.0; 1]).is_err(),
+        ),
         ("star_2d", star_discrepancy_2d(&none, &mut []).is_err()),
-        ("star_2d_work", star_discrepancy_2d(&[0.5; 4], &mut [0.0; 1]).is_err()),
+        (
+            "star_2d_work",
+            star_discrepancy_2d(&[0.5; 4], &mut [0.0; 1]).is_err(),
+        ),
         ("lattice", lattice_point(1, 11, &g, &mut [0.0; 2]).is_err()),
-        ("lattice_empty", lattice_point::<f64>(1, 11, &[], &mut []).is_err()),
-        ("shifted", shifted_lattice_point(1, 11, &g, &[0.5; 2], &mut [0.0; 3]).is_err()),
-        ("cbc_work", cbc_generator(11, &[0.5; 3], &mut [0; 3], &mut [0.0; 2]).is_err()),
-        ("cbc_empty", cbc_generator::<f64>(11, &[], &mut [], &mut [0.0; 11]).is_err()),
+        (
+            "lattice_empty",
+            lattice_point::<f64>(1, 11, &[], &mut []).is_err(),
+        ),
+        (
+            "shifted",
+            shifted_lattice_point(1, 11, &g, &[0.5; 2], &mut [0.0; 3]).is_err(),
+        ),
+        (
+            "cbc_work",
+            cbc_generator(11, &[0.5; 3], &mut [0; 3], &mut [0.0; 2]).is_err(),
+        ),
+        (
+            "cbc_empty",
+            cbc_generator::<f64>(11, &[], &mut [], &mut [0.0; 11]).is_err(),
+        ),
         ("criterion", lattice_criterion(11, &g, &[0.5; 2]).is_err()),
-        ("embedded", embedded_lattice_point(1, 3, &g, &mut [0.0; 2]).is_err()),
-        ("embedded_u64", embedded_lattice_point_u64(1, 3, &[], &mut []).is_err()),
+        (
+            "embedded",
+            embedded_lattice_point(1, 3, &g, &mut [0.0; 2]).is_err(),
+        ),
+        (
+            "embedded_u64",
+            embedded_lattice_point_u64(1, 3, &[], &mut []).is_err(),
+        ),
         ("halton", halton_point::<f64>(3, &mut []).is_err()),
-        ("halton_points", halton_points::<f64>(3, 2, &mut [0.0; 3]).is_err()),
-        ("hammersley", hammersley_point::<f64>(1, 3, &mut []).is_err()),
+        (
+            "halton_points",
+            halton_points::<f64>(3, 2, &mut [0.0; 3]).is_err(),
+        ),
+        (
+            "hammersley",
+            hammersley_point::<f64>(1, 3, &mut []).is_err(),
+        ),
         ("sobol", sobol_point::<f64>(3, &mut []).is_err()),
         ("sobol_u64", sobol_point_u64(3, &mut []).is_err()),
-        ("owen_sobol", owen_sobol_point::<f64>(3, 1, &mut []).is_err()),
-        ("scrambled_halton", scrambled_halton_point::<f64>(3, 1, &mut []).is_err()),
+        (
+            "owen_sobol",
+            owen_sobol_point::<f64>(3, 1, &mut []).is_err(),
+        ),
+        (
+            "scrambled_halton",
+            scrambled_halton_point::<f64>(3, 1, &mut []).is_err(),
+        ),
         ("batch", batch_lengths()),
     ] {
         assert!(result, "{name}: no error");

@@ -83,7 +83,11 @@ fn hash_laws() {
     law(2, [BIG, BIG, (1.0, 900.0)], |[x, y, j]| {
         let (x, y, j) = (whole(x), whole(y), j as usize);
         assert_eq!(x == y, mix64(x) == mix64(y), "mix64 {x} {y}");
-        assert_ne!(dimension_seed(x, j), dimension_seed(x, j + 1), "seed {x} {j}");
+        assert_ne!(
+            dimension_seed(x, j),
+            dimension_seed(x, j + 1),
+            "seed {x} {j}"
+        );
     });
 }
 
@@ -110,27 +114,31 @@ fn halton_laws() {
 
 #[test]
 fn lattice_laws() {
-    law(4, [(0.0, 5.0e6), (2.0, 5000.0), (1.0, 4999.0)], |[x, m, a]| {
-        let (n, m, a) = (whole(x), whole(m), whole(a));
-        let mut korobov = [0_u64; 4];
-        korobov_generator(a, m, &mut korobov).unwrap();
-        assert_eq!(korobov[0], 1 % m);
-        for k in 0..3 {
-            assert_eq!(korobov[k + 1], korobov[k] * (a % m) % m, "a={a} m={m}");
-        }
-        // The rule repeats after `m` points, and a zero shift changes nothing.
-        let mut one = [0.0_f64; 4];
-        let mut two = [0.0_f64; 4];
-        if lattice_point(n % m, m, &korobov, &mut one).is_ok() {
-            lattice_point(n % m + m, m, &korobov, &mut two).unwrap_or_default();
-            if two != [0.0; 4] {
-                assert_eq!(one, two, "n={n} m={m}");
+    law(
+        4,
+        [(0.0, 5.0e6), (2.0, 5000.0), (1.0, 4999.0)],
+        |[x, m, a]| {
+            let (n, m, a) = (whole(x), whole(m), whole(a));
+            let mut korobov = [0_u64; 4];
+            korobov_generator(a, m, &mut korobov).unwrap();
+            assert_eq!(korobov[0], 1 % m);
+            for k in 0..3 {
+                assert_eq!(korobov[k + 1], korobov[k] * (a % m) % m, "a={a} m={m}");
             }
-            shifted_lattice_point(n % m, m, &korobov, &[0.0; 4], &mut two).unwrap();
-            assert_eq!(one, two, "n={n} m={m}");
-            assert!(one.iter().all(|c| (0.0..1.0).contains(c)));
-        }
-    });
+            // The rule repeats after `m` points, and a zero shift changes nothing.
+            let mut one = [0.0_f64; 4];
+            let mut two = [0.0_f64; 4];
+            if lattice_point(n % m, m, &korobov, &mut one).is_ok() {
+                lattice_point(n % m + m, m, &korobov, &mut two).unwrap_or_default();
+                if two != [0.0; 4] {
+                    assert_eq!(one, two, "n={n} m={m}");
+                }
+                shifted_lattice_point(n % m, m, &korobov, &[0.0; 4], &mut two).unwrap();
+                assert_eq!(one, two, "n={n} m={m}");
+                assert!(one.iter().all(|c| (0.0..1.0).contains(c)));
+            }
+        },
+    );
 }
 
 #[test]
@@ -139,7 +147,12 @@ fn cbc_criterion_is_the_criterion_of_its_vector() {
         let weights = [a, b, c];
         let mut vector = [0_u64; 3];
         let e2 = cbc_generator(61, &weights, &mut vector, &mut [0.0; 61]).unwrap();
-        near("cbc", lattice_criterion(61, &vector, &weights).unwrap(), e2, 1e-12);
+        near(
+            "cbc",
+            lattice_criterion(61, &vector, &weights).unwrap(),
+            e2,
+            1e-12,
+        );
         assert!(e2 >= -1e-12);
     });
 }
@@ -182,7 +195,12 @@ fn centered_and_mixture_keep_under_reflection_and_wrap_around_under_shift() {
         let reflected: Vec<f64> = p.iter().map(|x| 1.0 - x).collect();
         for (name, measure) in &MEASURES[1..4] {
             if *name != "wrap_around" {
-                near(name, measure(&reflected, 2).unwrap(), measure(&p, 2).unwrap(), 1e-12);
+                near(
+                    name,
+                    measure(&reflected, 2).unwrap(),
+                    measure(&p, 2).unwrap(),
+                    1e-12,
+                );
             }
         }
         let shifted: Vec<f64> = p.iter().map(|x| (x + c) % 1.0).collect();
@@ -268,7 +286,10 @@ fn scrambles_stay_in_the_unit_interval_and_keep_distinct_points_distinct() {
     law(11, [BIG, BIG, (0.0, 4.0e15)], |[x, y, s]| {
         let (n, m, seed) = (whole(x), whole(y), whole(s));
         // The Owen scramble is a bijection of the 64-bit numbers.
-        assert_eq!(n == m, owen_scramble_u64(n, seed) == owen_scramble_u64(m, seed));
+        assert_eq!(
+            n == m,
+            owen_scramble_u64(n, seed) == owen_scramble_u64(m, seed)
+        );
         for v in [
             owen_van_der_corput::<f64>(n, seed),
             scrambled_radical_inverse::<f64>(n, 5, seed).unwrap(),
@@ -278,9 +299,15 @@ fn scrambles_stay_in_the_unit_interval_and_keep_distinct_points_distinct() {
         }
         let mut p = [0.0_f64; 3];
         owen_sobol_point(n, seed, &mut p).unwrap();
-        assert!(p.iter().all(|c| (0.0..1.0).contains(c)), "n={n} seed={seed}");
+        assert!(
+            p.iter().all(|c| (0.0..1.0).contains(c)),
+            "n={n} seed={seed}"
+        );
         digital_shift_sobol_point(n, seed, &mut p).unwrap();
-        assert!(p.iter().all(|c| (0.0..1.0).contains(c)), "n={n} seed={seed}");
+        assert!(
+            p.iter().all(|c| (0.0..1.0).contains(c)),
+            "n={n} seed={seed}"
+        );
     });
 }
 
