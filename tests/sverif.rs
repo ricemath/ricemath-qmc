@@ -2127,7 +2127,10 @@ fn given_spec_citations_when_compared_with_provenance_then_read_fields_match() {
         .current_dir(root)
         .output()
         .unwrap();
-    assert!(shown.status.success(), "tools/parts.py --show PROVENANCE.md failed");
+    assert!(
+        shown.status.success(),
+        "tools/parts.py --show PROVENANCE.md failed"
+    );
     let provenance = String::from_utf8(shown.stdout).unwrap();
     let mut specs: Vec<_> = fs::read_dir(format!("{root}/spec"))
         .unwrap()
