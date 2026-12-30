@@ -2121,7 +2121,14 @@ fn given_tolerance_rules_when_applied_to_samples_then_they_read_the_literals() {
 #[test]
 fn given_spec_citations_when_compared_with_provenance_then_read_fields_match() {
     let root = env!("CARGO_MANIFEST_DIR");
-    let provenance = fs::read_to_string(format!("{root}/PROVENANCE.md")).unwrap();
+    // PROVENANCE.md is joined from PROVENANCE.d/; it is not in git, so ask the tool for its text.
+    let shown = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "PROVENANCE.md"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(shown.status.success(), "tools/parts.py --show PROVENANCE.md failed");
+    let provenance = String::from_utf8(shown.stdout).unwrap();
     let mut specs: Vec<_> = fs::read_dir(format!("{root}/spec"))
         .unwrap()
         .map(|e| e.unwrap().path())
