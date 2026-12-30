@@ -45,7 +45,7 @@ const WHOLE: [u64; 9] = [
     1 << 63,
     u64::MAX - 1,
     u64::MAX,
-    u64::from(u32::MAX),
+    0xFFFF_FFFF,
 ];
 
 /// A whole number as a length; a number that is too large stays the largest length.
@@ -290,7 +290,6 @@ fn tables() {
 #[test]
 fn empty_and_wrong_lengths() {
     let none: [f64; 0] = [];
-    let g = [1_u64, 7, 11];
     for (name, result) in [
         ("l2_star", l2_star_discrepancy_squared(&none, 2).is_err()),
         (
@@ -328,6 +327,16 @@ fn empty_and_wrong_lengths() {
             "star_2d_work",
             star_discrepancy_2d(&[0.5; 4], &mut [0.0; 1]).is_err(),
         ),
+    ] {
+        assert!(result, "{name}: no error");
+    }
+}
+
+/// The same for the lattices, the point sequences, the tables and the batches.
+#[test]
+fn empty_and_wrong_lengths_of_sequences() {
+    let g = [1_u64, 7, 11];
+    for (name, result) in [
         ("lattice", lattice_point(1, 11, &g, &mut [0.0; 2]).is_err()),
         (
             "lattice_empty",

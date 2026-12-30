@@ -26,6 +26,36 @@ impl Random {
     }
 }
 
+impl Random {
+    /// A whole number in `low..high`.
+    fn whole(&mut self, low: u64, high: u64) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        low + self.0 % (high - low)
+    }
+}
+
+/// Runs a law with `N` random whole numbers in the given limits.
+fn law_whole<const N: usize>(seed: u64, limits: [(u64, u64); N], check: impl Fn([u64; N])) {
+    let mut random = Random(seed);
+    for _ in 0..CASES {
+        check(limits.map(|(low, high)| random.whole(low, high)));
+    }
+}
+
+/// A whole number below 2^64 as a float, rounded once.
+fn float(x: u64) -> f64 {
+    let high = u32::try_from(x >> 32).unwrap();
+    let low = u32::try_from(x & 0xFFFF_FFFF).unwrap();
+    f64::from(high) * 4_294_967_296.0 + f64::from(low)
+}
+
+/// The bits of the numbers: the laws that say "the same" compare bits.
+fn bits(x: &[f64]) -> Vec<u64> {
+    x.iter().map(|v| v.to_bits()).collect()
+}
+
 /// Runs a law with `N` random numbers in the given limits.
 fn law<const N: usize>(seed: u64, limits: [(f64, f64); N], check: impl Fn([f64; N])) {
     let mut random = Random(seed);
@@ -49,17 +79,11 @@ fn near(what: &str, got: f64, want: f64, tolerance: f64) {
     );
 }
 
-/// A whole number from a random float in `0..2^52`.
-fn whole(x: f64) -> u64 {
-    x as u64
-}
-
-const BIG: (f64, f64) = (0.0, 4.0e15);
+const BIG: (u64, u64) = (0, 4_000_000_000_000_000);
 
 #[test]
 fn radical_laws() {
-    law(1, [BIG], |[x]| {
-        let n = whole(x);
+    law_whole(1, [BIG], |[n]| {
         // Base 2 is the van der Corput sequence, and it is in [0, 1).
         let v = van_der_corput::<f64>(n);
         assert_eq!(v, radical_inverse::<f64>(n, 2).unwrap(), "n={n}");
@@ -69,7 +93,7 @@ fn radical_laws() {
         close(
             "exact",
             radical_inverse::<f64>(n, 3).unwrap(),
-            num as f64 / den as f64,
+            float(u64::try_from(num).unwrap()) / float(u64::try_from(den).unwrap()),
             1e-15,
         );
         // The unit map is in [0, 1) and does not decrease.
@@ -80,8 +104,8 @@ fn radical_laws() {
 
 #[test]
 fn hash_laws() {
-    law(2, [BIG, BIG, (1.0, 900.0)], |[x, y, j]| {
-        let (x, y, j) = (whole(x), whole(y), j as usize);
+    law_whole(2, [BIG, BIG, (1, 900)], |[x, y, j]| {
+        let j = usize::try_from(j).unwrap();
         assert_eq!(x == y, mix64(x) == mix64(y), "mix64 {x} {y}");
         assert_ne!(
             dimension_seed(x, j),
@@ -93,9 +117,8 @@ fn hash_laws() {
 
 #[test]
 fn halton_laws() {
-    law(3, [BIG, (1.0, 40.0)], |[x, d]| {
-        let n = whole(x);
-        let d = d as usize;
+    law_whole(3, [BIG, (1, 40)], |[n, d]| {
+        let d = usize::try_from(d).unwrap();
         let mut point = vec![0.0_f64; d];
         halton_point(n, &mut point).unwrap();
         // The first coordinate is the van der Corput number, and a block holds the single points.
@@ -103,42 +126,36 @@ fn halton_laws() {
         let mut block = vec![0.0_f64; 2 * d];
         halton_points(n.min(1 << 50), d, &mut block).unwrap();
         halton_point(n.min(1 << 50) + 1, &mut point).unwrap();
-        assert_eq!(&block[d..], &point[..], "n={n}");
+        assert_eq!(bits(&block[d..]), bits(&point), "n={n}");
         // Leap 1 is the plain sequence.
         let mut leaped = vec![0.0_f64; d];
         leaped_halton_point(n, 1, &mut leaped).unwrap();
         halton_point(n, &mut point).unwrap();
-        assert_eq!(leaped, point, "n={n}");
+        assert_eq!(bits(&leaped), bits(&point), "n={n}");
     });
 }
 
 #[test]
 fn lattice_laws() {
-    law(
-        4,
-        [(0.0, 5.0e6), (2.0, 5000.0), (1.0, 4999.0)],
-        |[x, m, a]| {
-            let (n, m, a) = (whole(x), whole(m), whole(a));
-            let mut korobov = [0_u64; 4];
-            korobov_generator(a, m, &mut korobov).unwrap();
-            assert_eq!(korobov[0], 1 % m);
-            for k in 0..3 {
-                assert_eq!(korobov[k + 1], korobov[k] * (a % m) % m, "a={a} m={m}");
+    law_whole(4, [(0, 5_000_000), (2, 5000), (1, 4999)], |[n, m, a]| {
+        let mut korobov = [0_u64; 4];
+        korobov_generator(a, m, &mut korobov).unwrap();
+        assert_eq!(korobov[0], 1 % m);
+        for k in 0..3 {
+            assert_eq!(korobov[k + 1], korobov[k] * (a % m) % m, "a={a} m={m}");
+        }
+        // The rule repeats after `m` points, and a zero shift changes nothing.
+        let mut one = [0.0_f64; 4];
+        let mut two = [0.0_f64; 4];
+        if lattice_point(n % m, m, &korobov, &mut one).is_ok() {
+            if lattice_point(n % m + m, m, &korobov, &mut two).is_ok() {
+                assert_eq!(bits(&one), bits(&two), "n={n} m={m}");
             }
-            // The rule repeats after `m` points, and a zero shift changes nothing.
-            let mut one = [0.0_f64; 4];
-            let mut two = [0.0_f64; 4];
-            if lattice_point(n % m, m, &korobov, &mut one).is_ok() {
-                lattice_point(n % m + m, m, &korobov, &mut two).unwrap_or_default();
-                if two != [0.0; 4] {
-                    assert_eq!(one, two, "n={n} m={m}");
-                }
-                shifted_lattice_point(n % m, m, &korobov, &[0.0; 4], &mut two).unwrap();
-                assert_eq!(one, two, "n={n} m={m}");
-                assert!(one.iter().all(|c| (0.0..1.0).contains(c)));
-            }
-        },
-    );
+            shifted_lattice_point(n % m, m, &korobov, &[0.0; 4], &mut two).unwrap();
+            assert_eq!(bits(&one), bits(&two), "n={n} m={m}");
+            assert!(one.iter().all(|c| (0.0..1.0).contains(c)));
+        }
+    });
 }
 
 #[test]
@@ -255,26 +272,27 @@ fn batch_equals_the_single_calls() {
 #[test]
 fn sobol_laws() {
     let table = SobolTable::<4>::new(4).unwrap();
-    law(10, [BIG], |[x]| {
-        let n = whole(x);
+    law_whole(10, [BIG], |[n]| {
         let mut integer = [0_u64; 4];
-        let mut float = [0.0_f64; 4];
+        let mut point = [0.0_f64; 4];
         let mut cached = [0.0_f64; 4];
         sobol_point_u64(n, &mut integer).unwrap();
-        sobol_point(n, &mut float).unwrap();
+        sobol_point(n, &mut point).unwrap();
         sobol_point_with(&table, n, &mut cached).unwrap();
-        assert_eq!(float, cached, "n={n}");
-        for (f, i) in float.iter().zip(integer) {
-            assert_eq!(*f, unit_from_u64::<f64>(i), "n={n}");
+        assert_eq!(bits(&point), bits(&cached), "n={n}");
+        for (f, i) in point.iter().zip(integer) {
+            assert_eq!(f.to_bits(), unit_from_u64::<f64>(i).to_bits(), "n={n}");
         }
     });
     // The first 64 points have one point in each sixty-fourth of every coordinate.
     for dim in 0..4 {
         let mut seen = [false; 64];
-        for n in 0..64 {
+        for n in 0_u64..64 {
             let mut p = [0.0_f64; 4];
             sobol_point(n, &mut p).unwrap();
-            let cell = (p[dim] * 64.0) as usize;
+            let cell = (0_u32..64)
+                .position(|c| p[dim] < f64::from(c + 1) / 64.0)
+                .unwrap();
             assert!(!seen[cell], "dim {dim} cell {cell}");
             seen[cell] = true;
         }
@@ -283,8 +301,7 @@ fn sobol_laws() {
 
 #[test]
 fn scrambles_stay_in_the_unit_interval_and_keep_distinct_points_distinct() {
-    law(11, [BIG, BIG, (0.0, 4.0e15)], |[x, y, s]| {
-        let (n, m, seed) = (whole(x), whole(y), whole(s));
+    law_whole(11, [BIG, BIG, BIG], |[n, m, seed]| {
         // The Owen scramble is a bijection of the 64-bit numbers.
         assert_eq!(
             n == m,
@@ -313,13 +330,12 @@ fn scrambles_stay_in_the_unit_interval_and_keep_distinct_points_distinct() {
 
 #[test]
 fn hammersley_has_the_halton_coordinates_after_the_first() {
-    law(12, [(0.0, 999.0), (1000.0, 5000.0)], |[i, n]| {
-        let (i, n) = (whole(i), whole(n));
+    law_whole(12, [(0, 999), (1000, 5000)], |[i, n]| {
         let mut h = [0.0_f64; 4];
         hammersley_point(i, n, &mut h).unwrap();
         let mut p = [0.0_f64; 3];
         halton_point(i, &mut p).unwrap();
-        close("first", h[0], i as f64 / n as f64, 4e-16);
-        assert_eq!(h[1..], p, "i={i}");
+        close("first", h[0], float(i) / float(n), 4e-16);
+        assert_eq!(bits(&h[1..]), bits(&p), "i={i}");
     });
 }
