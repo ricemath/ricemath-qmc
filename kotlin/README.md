@@ -14,7 +14,7 @@ It runs on the desktop and server JVM with Java 22 or later. It does not run on 
 
 ## Install
 
-Use Java 22 or later and a 64-bit runtime. The package is not on a package index.
+Use Java 22 or later and a 64-bit runtime.
 Build it from the source folder with `javac` and `kotlinc`.
 
 From a clone of this repository, build the C library:
