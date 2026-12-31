@@ -77,7 +77,7 @@ def build(kind: object, value: object) -> object:
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in getattr(value, "_asdict")().items()}
+        return {k: simple(v) for k, v in typing.cast("typing.Any", value)._asdict().items()}
     # Both backends expose these result classes; neither has a namedtuple interface.
     if type(value).__name__ == "CbcGenerator":
         return {k: simple(getattr(value, k)) for k in ("generator", "criterion")}
