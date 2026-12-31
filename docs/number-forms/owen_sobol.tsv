@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+owen_sobol_point	-	native	-	-	-			no real number
+digital_shift_sobol_point	-	native	-	-	-			no real number
+lms_sobol_point_u64	-	-	-	-	-			no real number
+lms_sobol_point	-	native	-	-	-			no real number

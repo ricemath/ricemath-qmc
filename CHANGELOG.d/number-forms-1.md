@@ -1,0 +1,2 @@
+- Add reviewed number-form lists for discrepancy, discrepancy_periodic, halton, hash, lattice, owen, owen_sobol, permuted, radical and sobol; generate supported exact-input wrappers and inherit plain-function documentation and citations.
+- Preserve files owned by other generators when writing or checking number forms; use a separate `_forms.rs` output when a generated table already has the module name.

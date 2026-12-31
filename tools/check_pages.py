@@ -149,6 +149,10 @@ def run(root: Path) -> list[str]:
     lib = (root / "src/lib.rs").read_text()
     funcs = [n for m in re.finditer(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib)
              for n in re.findall(r"\w+", m.group(1)) if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
+    # Generated forms inherit the plain function's page and language coverage.
+    generated = {n for p in (root / "src/generated").glob("*.rs")
+                 for n in re.findall(r"^pub fn (\w+)", p.read_text(), flags=re.MULTILINE)}
+    funcs = [n for n in funcs if n not in generated]
     funcs.append("SobolTable::new")
     ftext = (root / "docs/pages/functions.md").read_text()
     errs, ref = check_reference(ftext, funcs)

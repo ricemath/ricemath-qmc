@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+scrambled_radical_inverse	yes	native	-	-	-			no real parameter
+scrambled_halton_point	-	native	-	-	-			no real number
+leaped_halton_point	-	native	-	-	-			no real number
+permuted_radical_inverse	yes	native	-	-	-			no real parameter
+permuted_halton_point	-	native	-	-	-			no real number

@@ -679,6 +679,11 @@ fn check_embedded_lattice(m_max: u32, generator: &[u64], out_len: usize) -> Resu
     Ok(modulus)
 }
 
+#[rustfmt::skip]
+#[path = "generated/lattice.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::shifted_numerator;

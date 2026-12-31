@@ -1,5 +1,8 @@
 //! README.md is the crate page on crates.io: it is for users of the crate.
 
+#[path = "generated_forms/mod.rs"]
+mod generated_forms;
+
 const README: &str = include_str!("../README.md");
 const LIB: &str = include_str!("../src/lib.rs");
 
@@ -64,7 +67,10 @@ fn readme_has_a_section_for_each_public_function() {
             continue;
         };
         for name in list.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
-            if name.starts_with(|c: char| c.is_ascii_lowercase()) {
+            // Generated forms inherit the plain function's documentation.
+            if name.starts_with(|c: char| c.is_ascii_lowercase())
+                && !generated_forms::names().contains(name)
+            {
                 names.push(name.to_string());
             }
         }
