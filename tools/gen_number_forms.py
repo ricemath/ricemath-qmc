@@ -35,8 +35,7 @@ def functions(module: str) -> set[str]:
         return set()
     text = re.sub(r"//[^\n]*", "", path.read_text(encoding="utf-8").split("#[cfg(test)]")[0])
     found = {m[1] for m in FUNCTION.finditer(text)}
-    plain = {name for name in found if not FORM.search(name)}
-    return plain
+    return {name for name in found if not FORM.search(name)}
 
 
 def modules() -> list[str]:
@@ -50,7 +49,7 @@ def modules() -> list[str]:
     ]
 
 
-def check(complete: bool) -> None:
+def check(*, complete: bool) -> None:
     """Validate available number-form lists and optional joined list."""
     listed = (
         sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))
@@ -87,7 +86,7 @@ def main() -> None:
     """Run requested check."""
     args = sys.argv[1:]
     if args and set(args) <= {"--check", "--complete"} and "--check" in args:
-        check("--complete" in args)
+        check(complete="--complete" in args)
     else:
         sys.exit(__doc__)
 
