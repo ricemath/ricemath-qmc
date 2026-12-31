@@ -9,6 +9,7 @@
 #define TYPE_bqbb "QBQBB$"
 #define TYPE_bqq "QBQQ$"
 #define TYPE_qb "QQB$"
+#define TYPE_none "Q$"
 #endif
 UDF(radical_inverse, RADICAL_INVERSE, bb, "radical inverse; dimensionless, indices and lengths in integers.")
 UDF(van_der_corput, VAN_DER_CORPUT, b, "van der corput; dimensionless, indices and lengths in integers.")
@@ -53,3 +54,6 @@ UDF(lms_sobol_point_u64, LMS_SOBOL_POINT_U64, bbb, "lms sobol point u64; dimensi
 UDF(lms_sobol_point, LMS_SOBOL_POINT, bbb, "lms sobol point; dimensionless, indices and lengths in integers.")
 UDF(interlaced_sobol_point_u64, INTERLACED_SOBOL_POINT_U64, bbb, "interlaced sobol point u64; dimensionless, indices and lengths in integers.")
 UDF(interlaced_sobol_point, INTERLACED_SOBOL_POINT, bbb, "interlaced sobol point; dimensionless, indices and lengths in integers.")
+UDF(halton_points, HALTON_POINTS, bbb, "halton points; dimensionless, indices and lengths in integers.")
+UDF(hammersley_point, HAMMERSLEY_POINT, bbb, "hammersley point; dimensionless, indices and lengths in integers.")
+UDF(version, VERSION, none, "version; text of the library version.")
