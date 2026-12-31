@@ -3,6 +3,11 @@
 use std::process::Command;
 
 fn python(code: &str) {
+    // The unpacked crates.io package has no tools/ or docs/ folder: nothing to check there.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/check_assistant.py").is_file() {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "-c", code])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
