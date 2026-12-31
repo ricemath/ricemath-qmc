@@ -27,7 +27,9 @@ function checkWorkflows(directory) {
   if (!directory || !readdirSync(directory).length) return;
   const pin = /^\s*(?:-\s+)?uses:\s+[\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[0-9a-fA-F]{40} # \S.*$/;
   for (const name of readdirSync(directory).filter((name) => name.endsWith('.yml'))) {
-    const lines = readFileSync(join(directory, name), 'utf8').split('\n');
+    const text = readFileSync(join(directory, name), 'utf8');
+    const lines = text.split('\n');
+    checkOfflineCargoFetch(text, name);
     for (const [index, line] of lines.entries()) {
       if (/^\s*(?:-\s+)?uses:/.test(line) && !pin.test(line)) {
         throw new Error(`${name}:${index + 1}: workflow action must be pinned by full commit hash with a tag comment`);
@@ -35,6 +37,20 @@ function checkWorkflows(directory) {
       if (/\bmacos-1[34]\b/.test(line)) {
         throw new Error(`${name}:${index + 1}: retired macOS runner (macos-13 or macos-14) must not be used; use macos-15-intel or macos-15`);
       }
+    }
+  }
+}
+
+function checkOfflineCargoFetch(text, name = 'workflow') {
+  const jobs = text.split(/^  [\w-]+:\n/m).slice(1);
+  for (const job of jobs) {
+    if (!/--offline/.test(job) && !/csharp\/pack\.sh/.test(job)) continue;
+    const steps = job.split(/^      - /m);
+    for (let index = 0; index < steps.length; index += 1) {
+      if (!/--offline/.test(steps[index]) && !/csharp\/pack\.sh/.test(steps[index])) continue;
+      const fetchBeforeStep = steps.slice(0, index).some((step) => /cargo fetch --locked\b/.test(step));
+      const fetchBeforeCommand = /cargo fetch --locked\b[\s\S]*?(?:--offline|csharp\/pack\.sh)/.test(steps[index]);
+      assert.ok(fetchBeforeStep || fetchBeforeCommand, `${name}: cargo fetch --locked must precede offline Cargo use`);
     }
   }
 }
@@ -133,7 +149,11 @@ if (process.argv[2] === '--check-workflows') {
     assert.deepEqual(nativeMatrix(build), expected);
     assert.deepEqual(pack.match(/os: \[([^\]]*)\]/)[1].split(', '), expected.map(([, os]) => os));
     assert.match(pack, /run: bash csharp\/pack\.sh target\/csharp\/native/);
+    assert.match(pack, /uses: dtolnay\/rust-toolchain@[a-f0-9]{40} # [^\n]+\n\s+with:\n\s+toolchain: 1\.100\.1\n\s+- name: Fetch locked dependencies before packing\n\s+run: cargo fetch --locked/);
     assert.match(pack, /name: nuget-package\n\s+path: target\/csharp\/pkg\/\*\.nupkg/);
+    checkOfflineCargoFetch(nuget, 'nuget.yml');
+    const missingFetch = nuget.replace(/      - name: Fetch locked dependencies before packing\n        run: cargo fetch --locked\n/, '');
+    assert.throws(() => checkOfflineCargoFetch(missingFetch, 'nuget.yml'), /cargo fetch --locked must precede/);
     checkWorkflows(fileURLToPath(new URL('.', import.meta.url)));
   });
   test('NuGet: pack.sh is a gate step and unsets the library override', () => {
