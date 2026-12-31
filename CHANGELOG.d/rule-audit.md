@@ -1,0 +1,1 @@
+- Repair the offline unpacked crate test: copy the checked number dependency outside the checkout, use a fresh archive and build tree, show cargo failures, and test both std and no_std with two build jobs and repository tools unavailable.
