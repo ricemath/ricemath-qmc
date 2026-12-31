@@ -8,7 +8,7 @@ mod unix {
     use std::process::{Command, Output};
 
     // A fake cargo checks the orchestration; the gate also runs the real crate tests.
-    const CARGO: &str = r#"#!/bin/bash
+    const CARGO: &str = r##"#!/bin/bash
 set -euo pipefail
 case "$1" in
 package)
@@ -69,7 +69,7 @@ test)
   ;;
 *) exit 11 ;;
 esac
-"#;
+"##;
 
     fn run(name: &str, fail_mode: &str) -> Option<Output> {
         let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -85,7 +85,11 @@ esac
         fs::create_dir_all(root.join("bin")).unwrap();
         fs::create_dir_all(root.join("vendor/generated/num-core")).unwrap();
         fs::write(root.join("package_test.sh"), script).unwrap();
-        fs::write(root.join("vendor/generated/num-core/checked-dependency"), "").unwrap();
+        fs::write(
+            root.join("vendor/generated/num-core/checked-dependency"),
+            "",
+        )
+        .unwrap();
         let cargo = root.join("bin/cargo");
         fs::write(&cargo, CARGO).unwrap();
         fs::set_permissions(cargo, fs::Permissions::from_mode(0o755)).unwrap();
