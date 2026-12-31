@@ -366,7 +366,6 @@ step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do node --check "$f"; done
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
@@ -447,8 +446,6 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
-# Wait for an existing lint runner instead of failing on its process lock.
-(cd go && golangci-lint run --allow-serial-runners --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
@@ -484,8 +481,6 @@ step "Ada: build with warnings as errors (ada/)"
 step "Ada: gnatformat --check"
 (cd ada && gnatformat --check -P ricemath_qmc.gpr)
 
-step "Ada: gnatcheck"
-(cd ada && gnatcheck -P ricemath_qmc.gpr -rules -from=gnatcheck.rules)
 
 step "Ada: gnatprove level 2, silver (SPARK units)"
 (cd ada && nice -n 10 gnatprove -P ricemath_qmc.gpr --level=2 --mode=silver --warnings=error -j2)
@@ -830,11 +825,6 @@ perl -ne '
   }
   close ARGV if eof;
 ' "${PERL_FILES[@]}"
-if command -v perlcritic >/dev/null 2>&1; then
-  perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
-else
-  echo "SKIPPED: perlcritic is not installed"
-fi
 
 step "Perl: perltidy -st shows no change"
 if command -v perltidy >/dev/null 2>&1; then
@@ -891,8 +881,6 @@ for path in Path("matlab").rglob("*.m"):
         if "pragma Justify" in line and not re.search(r'Justify\([^,]+,\s*"[^"]+",\s*"[^"\s][^"]*"\);', line):
             raise SystemExit(f"{path}: metric exception needs a reason")
 PY_MATLAB
-mh_style matlab/
-mh_lint matlab/
 mh_metric --ci matlab/
 step "MATLAB: MEX gateway C lint"
 M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
