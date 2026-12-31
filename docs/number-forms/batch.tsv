@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+halton_points	-	native	-	-	-			no real number
+hammersley_point	-	native	-	-	-			no real number
+batch_kernel	-	-	-	-	-			no real number
+l2_star_discrepancy_squared_batch	yes	native	-	-	-			?
+centered_discrepancy_squared_batch	yes	native	-	-	-			?
+wrap_around_discrepancy_squared_batch	yes	native	-	-	-			?
+mixture_discrepancy_squared_batch	yes	native	-	-	-			?
