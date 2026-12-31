@@ -2301,8 +2301,12 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
     let exe = std::env::current_exe().unwrap();
     let mut dirs = vec![exe.parent().unwrap().to_path_buf()];
     if let Some(build) = exe.ancestors().find(|a| a.ends_with("build")) {
-        if let Ok(units) = fs::read_dir(build.join("ricemath-qmc")) {
-            dirs.extend(units.filter_map(Result::ok).map(|u| u.path().join("out")));
+        if let Ok(packages) = fs::read_dir(build) {
+            for package in packages.filter_map(Result::ok) {
+                if let Ok(units) = fs::read_dir(package.path()) {
+                    dirs.extend(units.filter_map(Result::ok).map(|u| u.path().join("out")));
+                }
+            }
         }
     }
     let rlib = dirs
