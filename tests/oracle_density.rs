@@ -44,6 +44,11 @@ assert out("target/dense-oracle", 10) == "target/dense-oracle"
     let output = match Command::new("python3").args(["-I", "-c", script]).output() {
         Ok(output) => output,
         Err(error) => {
+            assert_ne!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+                Ok("1"),
+                "MISSING TOOL: python3: {error}"
+            );
             eprintln!("SKIP: python3 cannot start: {error}");
             return;
         }

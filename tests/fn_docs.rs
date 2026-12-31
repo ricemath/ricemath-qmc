@@ -10,6 +10,11 @@ fn run_python(command: &mut Command) -> Option<Output> {
     match command.output() {
         Ok(output) => Some(output),
         Err(error) => {
+            assert_ne!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+                Ok("1"),
+                "MISSING TOOL: python3: {error}"
+            );
             eprintln!("SKIP: python3 cannot start: {error}");
             None
         }

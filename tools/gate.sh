@@ -3,11 +3,78 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin:$HOME/perl5/bin"
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
-cd "$(dirname "$0")/.."
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+cd "${BASH_SOURCE[0]%/*}/.."
+export CARGO_NET_OFFLINE=true
+J="-j 2"
+
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$1" >&2; exit 1; }
+}
+require_target() {
+  local installed target
+  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  for target in $installed; do
+    if [ "$target" = "$1" ]; then return; fi
+  done
+  printf 'MISSING TOOL: %s\n' "$1" >&2
+  exit 1
+}
+
+# Check every prerequisite before running a check or selecting a shorter gate.
+# Prefixes distinguish modules, components and targets from executable names.
+require_tools() {
+  local item name installed='' missing=0
+  for item in "$@"; do
+    name=${item#*:}
+    case "$item" in
+      target:*)
+        if [ -z "$installed" ] && command -v rustup >/dev/null 2>&1; then
+          installed=$(rustup target list --installed) || { printf 'gate: ERROR: cannot list installed Rust targets\n' >&2; missing=1; }
+        fi
+        case " $installed " in *" $name "*) continue;; esac
+        # rustup prints one target on each line.
+        for item in $installed; do [ "$item" != "$name" ] || break; done
+        [ "$item" != "$name" ] || continue
+        ;;
+      cargo:*)
+        command -v cargo >/dev/null 2>&1 && cargo "$name" --version >/dev/null 2>&1 && continue
+        name="cargo $name"
+        ;;
+      python:*) command -v python3 >/dev/null 2>&1 && python3 -c "import $name" >/dev/null 2>&1 && continue;;
+      perl:*) command -v perl >/dev/null 2>&1 && perl "-M$name" -e1 >/dev/null 2>&1 && continue;;
+      R:*) command -v Rscript >/dev/null 2>&1 && Rscript -e "library($name)" >/dev/null 2>&1 && continue;;
+      js:*) [ -d "$JS_TOOLS/node_modules/$name" ] && continue;;
+      AUnit) command -v gprls >/dev/null 2>&1 && RICEMATH_ADA_OBJ="$PWD/target/ada" gprls -P ada/tests.gpr >/dev/null 2>&1 && continue;;
+      pyo3) command -v cargo >/dev/null 2>&1 && cargo fetch --offline --locked --manifest-path python/pyo3/Cargo.toml >/dev/null 2>&1 && continue;;
+      *) command -v "$item" >/dev/null 2>&1 && continue;;
+    esac
+    printf 'MISSING TOOL: %s\n' "$name" >&2
+    missing=1
+  done
+  return "$missing"
+}
+
+require_tools \
+  aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go \
+  gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove \
+  AUnit node qemu-aarch64 ruff rustup staticcheck tsc python3 perl perltidy perlcritic \
+  podchecker prove R Rscript maturin pyright javac java javadoc jar dotnet \
+  mh_style mh_lint mh_metric octave mkoctfile eslint prettier x86_64-w64-mingw32-gcc \
+  wine pkg-config kotlinc php swift bash sh dirname find sort git grep awk sed diff \
+  cp mkdir mktemp cat env nice tee tar make readelf readlink uname cut touch gofmt nm ar \
+  target:aarch64-unknown-linux-gnu target:thumbv7em-none-eabihf \
+  target:wasm32-unknown-unknown target:x86_64-pc-windows-gnu cargo:fmt cargo:clippy \
+  python:venv python:pytest python:pip perl:FFI::Platypus=2.00 perl:Test2::V0 \
+  R:testthat R:codetools js:@types/node js:typescript-eslint pyo3
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -19,33 +86,6 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   fi
   unset SKYBUILD_REVIEW_BASE
 fi
-export CARGO_NET_OFFLINE=true
-J="-j 2"
-
-fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() {
-  if [ "$1" = AUnit ]; then
-    RICEMATH_ADA_OBJ="$PWD/target/ada" gprls -P ada/tests.gpr >/dev/null 2>&1 || fail "required tool AUnit is not installed"
-    return
-  fi
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
-}
-require_target() {
-  local installed target
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  for target in $installed; do
-    if [ "$target" = "$1" ]; then return; fi
-  done
-  fail "required Rust target $1 is not installed (rustup target add $1)"
-}
-
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove AUnit node qemu-aarch64 ruff rustup staticcheck tsc; do
-  require_tool "$tool"
-done
-require_target aarch64-unknown-linux-gnu
-require_target thumbv7em-none-eabihf
-cargo fmt --version >/dev/null 2>&1 || fail "required cargo fmt component is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required cargo clippy component is not installed"
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -352,7 +392,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "No C files to check"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -364,7 +404,7 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
+if [ -z "$JS_FILES" ]; then echo "No JavaScript files to check"; fi
 for f in $JS_FILES; do node --check "$f"; done
 step "Python: package name prefix is pyrmath"
 a='py''rm'
@@ -638,7 +678,7 @@ bash csharp/pack.sh || fail "C# package: csharp/pack.sh failed"
 step "R: package builds; tests replay the fixture rows with the same bits (r/)"
 require_tool R
 require_tool Rscript
-PATH="$HOME/.local/rlang/bin:$PATH" Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is not installed"
+PATH="$HOME/.local/rlang/bin:$PATH" Rscript -e 'library(testthat)' >/dev/null 2>&1 || { printf "MISSING TOOL: testthat\n" >&2; exit 1; }
 mkdir -p target/r/library
 PATH="$HOME/.local/rlang/bin:$PATH" PKG_CPPFLAGS="-I\"$PWD/capi/include\"" \
   PKG_LIBS="\"$PWD/target/release/libricemath_qmc_capi.a\" -ldl -lpthread -lm" \
@@ -649,9 +689,9 @@ PATH="$HOME/.local/rlang/bin:$PATH" R_LIBS="$PWD/target/r/library" RICEMATH_QMC_
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; WebAssembly types and fixture replay"
+  require_tool node
 elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly types and fixture replay"
+  require_target wasm32-unknown-unknown
 else
   cargo build --offline --locked $J --release -p ricemath-qmc-wasm --target wasm32-unknown-unknown
   mkdir -p target/wasm
@@ -710,7 +750,7 @@ PY_WHEEL
       --rootdir . "$OLDPWD/python/tests/test_wheel_pyo3.py"
   ) || fail "pyrmathqmc wheel replay or wheel tests"
 else
-  echo "SKIPPED: setuptools or wheel is not installed"
+  fail "Python wheel prerequisites changed after preflight"
 fi
 
 step "Python: source package without a built C library, install and replay"
@@ -748,21 +788,19 @@ PY_SDIST
   cargo check --offline --locked --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded \
     || fail "free-threaded check of python/pyo3"
 else
-  echo "SKIPPED: maturin or the pyo3 crates are not available; source package check"
+  fail "Python source package prerequisites changed after preflight"
 fi
 
 step "Python: pyo3 extension pyrmathqmc._native_pyo3 (python/pyo3, outside the root workspace)"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/conftest.py python/tests/test_pyo3_api.py python/pyrmathqmc/__init__.py
 ruff format --check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/conftest.py python/tests/test_pyo3_api.py python/pyrmathqmc/__init__.py
-# The gate is offline: the pyo3 crates (pyo3, memoffset, ...) build only when the local cargo cache already
-# holds them. A missing crate in offline mode is a SKIPPED line, as for a missing target or tool; any other
-# resolution error (a bad manifest, a stale Cargo.lock) still fails the gate.
+# The gate is offline: required pyo3 crates must already be in the local cargo cache.
 PYO3_FETCH_LOG=$(cargo fetch --offline --locked --manifest-path python/pyo3/Cargo.toml 2>&1) && PYO3_DEPS=1 || PYO3_DEPS=0
 if [[ $PYO3_DEPS -eq 0 ]]; then
   printf '%s\n' "$PYO3_FETCH_LOG"
   grep -q 'offline' <<<"$PYO3_FETCH_LOG" || fail "cargo fetch of python/pyo3 failed (not an offline cache miss)"
-  echo "SKIPPED: the pyo3 crates are not in the offline cargo cache; pyo3 extension clippy, build and tests"
+  printf "MISSING TOOL: pyo3 offline crates\n" >&2; exit 1
 elif ! cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings; then
   fail "clippy of python/pyo3"
 elif ! cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml; then
@@ -771,14 +809,14 @@ elif python3 -c 'import pytest' >/dev/null 2>&1; then
   PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" \
     python3 -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests python/tests/test_pyo3_api.py python/tests/test_wheel_pyo3.py
 else
-  echo "SKIPPED: pytest is not installed; pyo3 extension tests"
+  printf "MISSING TOOL: pytest\n" >&2; exit 1
 fi
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; WebAssembly example"
+  require_tool node
 elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly example"
+  require_target wasm32-unknown-unknown
 else
   node wasm/js/example.mjs target/wasm/ricemath_qmc_wasm.wasm > target/wasm/example.out
   awk '
@@ -832,14 +870,14 @@ if command -v perltidy >/dev/null 2>&1; then
     perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
   done
 else
-  echo "SKIPPED: perltidy is not installed"
+  require_tool perltidy
 fi
 
 step "Perl: tests under prove"
 if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: FFI::Platypus 2.00 is not installed"
+  printf "MISSING TOOL: FFI::Platypus 2.00\n" >&2; exit 1
 elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: Test2::V0 is not installed"
+  printf "MISSING TOOL: Test2::V0\n" >&2; exit 1
 else
   cargo build --offline --locked $J --release -p ricemath-qmc-capi
   mkdir -p target/perl
@@ -899,7 +937,7 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS
 
 excel_need() {
   if ! command -v "$1" >/dev/null 2>&1; then
-    echo "FAILED: $1 is not installed; it is required for the Excel steps"
+    echo "MISSING TOOL: $1" >&2
     exit 1
   fi
 }
@@ -909,7 +947,7 @@ excel_need node
 if [ -f excel/tools/addin.mjs ] && [ -f excel/functions.json ]; then
   node excel/tools/addin.mjs functions-json --check
 else
-  echo "SKIPPED: excel/tools/addin.mjs or excel/functions.json does not exist yet"
+  echo "Not present yet: excel/tools/addin.mjs or excel/functions.json does not exist yet"
 fi
 
 step "Excel: tsc --strict --noEmit"
@@ -921,7 +959,7 @@ if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
     --noUncheckedIndexedAccess --skipLibCheck --types node \
     --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 else
-  echo "FAILED: @types/node is not installed under $JS_TOOLS"
+  echo "MISSING TOOL: @types/node" >&2
   exit 1
 fi
 
@@ -929,7 +967,7 @@ step "Excel: eslint (typescript-eslint strict) and prettier --check"
 excel_need eslint
 excel_need prettier
 if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  echo "FAILED: typescript-eslint is not installed under $JS_TOOLS"
+  echo "MISSING TOOL: typescript-eslint" >&2
   exit 1
 fi
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
@@ -944,7 +982,7 @@ step "Excel: manifest check"
 if [ -f excel/tools/addin.mjs ] && [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: excel/tools/addin.mjs or excel/manifest.xml does not exist yet"
+  echo "Not present yet: excel/tools/addin.mjs or excel/manifest.xml does not exist yet"
 fi
 
 step "Excel: custom functions under Node over the wasm module"
@@ -960,7 +998,7 @@ if [ -f excel/tools/addin.mjs ]; then
   excel_need tsc
   node excel/tools/addin.mjs build target/excel/dist
 else
-  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+  echo "Not present yet: excel/tools/addin.mjs does not exist yet"
 fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
