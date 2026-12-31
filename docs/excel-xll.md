@@ -49,6 +49,9 @@ The output length of `SOBOL_POINTS_WITH` is point count times table dimension (a
 | `QMC.SOBOL_POINT_U64_WITH` | table dimension, index, output length | `rm_qmc_sobol_point_u64_with` |
 | `QMC.SOBOL_POINT_WITH` | table dimension, index, output length | `rm_qmc_sobol_point_with` |
 | `QMC.SOBOL_POINTS_WITH` | table dimension, start index, point count, output length | `rm_qmc_sobol_points_with` |
+| `QMC.HALTON_POINTS` | start index, dimension, output length | `rm_qmc_halton_points` |
+| `QMC.HAMMERSLEY_POINT` | index, point count, output length | `rm_qmc_hammersley_point` |
+| `QMC.VERSION` | none | `rm_qmc_version` |
 | `QMC.L2_STAR_DISCREPANCY_SQUARED` | a range of points, dimension | `rm_qmc_l2_star_discrepancy_squared` |
 | `QMC.CENTERED_DISCREPANCY_SQUARED` | a range of points, dimension | `rm_qmc_centered_discrepancy_squared` |
 | `QMC.WRAP_AROUND_DISCREPANCY_SQUARED` | a range of points, dimension | `rm_qmc_wrap_around_discrepancy_squared` |
