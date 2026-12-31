@@ -8,3 +8,4 @@ Authored all 43 plain-function entries and 43 natural-language questions from do
 Coverage/example/search checker and negative self-tests pass: 43 functions, 43 questions. Resource equality passes; offline wheel build and installed-resource test are next.
 Offline wheel built successfully. mw-test does not run Python scripts and rejected zero collected Rust tests; adding focused Rust contract tests for the catalogue and checker.
 Installed PyO3 table is opaque; represent its example by stable public type name, not private ctypes storage. Shared basic check reports pre-existing missing docs/pages/bibliography.md; no unrelated fix.
+Focused Rust tests pass (3 in 0.20 s); installed-wheel backend tests pass (2 in 0.10 s). Both source and installed PyO3 checker modes pass with 43 functions/questions; dedicated gate part and strict Ruff pass.
