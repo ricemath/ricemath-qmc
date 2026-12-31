@@ -119,7 +119,9 @@ pub use discrepancy_periodic::{
 };
 pub use halton::{MAX_DIMENSION, halton_point, nth_prime};
 pub use hash::{dimension_seed, mix64};
-pub use lattice::{korobov_generator, lattice_point, shifted_lattice_point};
+pub use lattice::{
+    korobov_generator, lattice_criterion_ratio, lattice_point, shifted_lattice_point,
+};
 pub use owen::{owen_scramble_u64, owen_van_der_corput};
 pub use owen_sobol::owen_sobol_point;
 pub use permuted::{leaped_halton_point, scrambled_halton_point, scrambled_radical_inverse};
