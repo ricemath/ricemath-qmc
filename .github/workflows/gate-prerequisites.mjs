@@ -446,6 +446,44 @@ exit 73`);
     });
   }
 
+  // Exercise the package runner with a stub cargo to verify environment isolation without rebuilding the crate.
+  for (const repoTests of [undefined, '1']) {
+    test(`Given RICEMATH_REPO_TESTS=${repoTests ?? 'unset'}, when package tests run, then cargo sees standalone mode`, (t) => {
+      const root = temporary(t);
+      const bin = join(root, 'bin');
+      mkdirSync(bin);
+      mkdirSync(join(root, 'target/package'), { recursive: true });
+      mkdirSync(join(root, 'ricemath-qmc-test'));
+      writeFileSync(join(root, 'ricemath-qmc-test/Cargo.toml'), '# package runner test\n');
+      const archive = spawnSync('tar', ['-czf', 'target/package/ricemath-qmc-test.crate', 'ricemath-qmc-test'], {
+        cwd: root, encoding: 'utf8', timeout: 5000,
+      });
+      assert.ifError(archive.error);
+      assert.equal(archive.status, 0, archive.stderr);
+      writeFileSync(join(bin, 'cargo'), `#!/bin/bash
+case "$1" in
+  package) exit 0;;
+  test)
+    [[ ! -v RICEMATH_REPO_TESTS ]] || { echo 'repository flag leaked into package tests' >&2; exit 1; }
+    for tool in python3 node git; do
+      if "$tool" --version >/dev/null 2>&1; then exit 1; fi
+    done
+    echo 'test result: ok. 1 passed';;
+  *) exit 1;;
+esac
+`, { mode: 0o755 });
+      const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+      delete env.RICEMATH_REPO_TESTS;
+      if (repoTests !== undefined) env.RICEMATH_REPO_TESTS = repoTests;
+      const result = spawnSync('/bin/bash', [fileURLToPath(new URL('../../tools/package_test.sh', import.meta.url))], {
+        cwd: root, env, encoding: 'utf8', timeout: 5000,
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stdout, /package test: 1 tests passed in the unpacked package/);
+    });
+  }
+
   // Given a stub cargo that prints a file list, run the exact crates.io package gate step.
   let repositoryList;
   function packageList() {
