@@ -111,7 +111,9 @@ pub use batch::{
 };
 pub use discrepancy::{
     centered_discrepancy_squared, centered_discrepancy_squared_ratio, l2_star_discrepancy_squared,
-    l2_star_discrepancy_squared_ratio,
+    l2_star_discrepancy_squared_ratio, symmetric_discrepancy_squared_ratio,
+    unanchored_discrepancy_squared_ratio, weighted_centered_discrepancy_squared_ratio,
+    weighted_l2_star_discrepancy_squared_ratio,
 };
 pub use discrepancy_periodic::{
     mixture_discrepancy_squared, mixture_discrepancy_squared_ratio,
