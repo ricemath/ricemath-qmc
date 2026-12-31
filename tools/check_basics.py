@@ -132,7 +132,7 @@ def links(root: Path) -> list[str]:
 
 
 def words(root: Path) -> list[str]:
-    """Check that no user page names a task, a branch of the work, a home folder, or an absent registry."""
+    """Check that no user page names a task, branch, home folder, or absent registry."""
     task = package(root)["name"].removeprefix("ricemath-").replace("-", "").upper()
     bad = re.compile(
         rf"(?<![\w-]){task}(?:-[A-Z0-9]+){{3,}}|\bdev-\d{{3}}\b|/hom[e]/\w+|\bPLAN\.md\b"
