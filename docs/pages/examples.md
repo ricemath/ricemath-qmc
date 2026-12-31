@@ -86,7 +86,7 @@ print(f"{score:.12f}")
 ```
 
 ```text
-0.000000000000
+0.024197048611
 ```
 
 A smaller squared discrepancy means the points cover the unit square more evenly.
