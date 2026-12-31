@@ -185,7 +185,10 @@ def rust_functions(lib: str) -> list[str]:
     """List the public Rust functions, as `tools/check_pages.py` does."""
     names = [n for m in re.finditer(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib)
              for n in re.findall(r"\w+", m.group(1)) if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
-    return [*names, "SobolTable::new"]
+    # Generated forms inherit the plain function's page and language coverage.
+    generated = {n for p in (Path(__file__).resolve().parent.parent / "src/generated").glob("*.rs")
+                 for n in re.findall(r"^pub fn (\w+)", p.read_text(), flags=re.MULTILINE)}
+    return [*[n for n in names if n not in generated], "SobolTable::new"]
 
 
 def sections(funcs: list[Func], plain: dict[str, str], rust: list[str]) -> str:

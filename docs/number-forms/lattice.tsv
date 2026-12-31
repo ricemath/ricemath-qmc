@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+lattice_point	-	native	-	-	-			no real number
+korobov_generator	-	-	-	-	-			no real number
+shifted_lattice_point	yes	native	-	-	-		1, 8, &[1], &[0.25], &mut [0.0; 1]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: to do
+cbc_generator	yes	native	-	-	-		4, &[1.0, 0.25], &mut [0_u64; 2], &mut [0.0; 4]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: to do
+lattice_criterion	yes	native	-	rounded	yes		4, &[1, 3], &[1.0_f64, 0.25]	uncertain: to do
+embedded_lattice_point	-	native	-	-	-			no real number
+embedded_lattice_point_u64	-	-	-	-	-			no real number

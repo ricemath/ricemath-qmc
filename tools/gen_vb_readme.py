@@ -27,6 +27,10 @@ def main() -> None:
     uses = re.finditer(r"pub use [\w:]+::(\{[^}]*\}|\w+);", lib)
     names = [n for m in uses for n in re.findall(r"\w+", m.group(1))]
     funcs = [n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
+    # Generated forms inherit the plain function's page and language coverage.
+    generated = {n for p in (ROOT / "src/generated").glob("*.rs")
+                 for n in re.findall(r"^pub fn (\w+)", p.read_text(), flags=re.MULTILINE)}
+    funcs = [n for n in funcs if n not in generated]
     funcs.append("SobolTable::new")
     _, ref = cp.check_reference((ROOT / "docs/pages/functions.md").read_text(), funcs)
     cs = (ROOT / "csharp/src/Qmc.cs").read_text()

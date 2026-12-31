@@ -109,11 +109,21 @@ pub use batch::{
     l2_star_discrepancy_squared_batch, mixture_discrepancy_squared_batch,
     wrap_around_discrepancy_squared_batch,
 };
-pub use discrepancy::{centered_discrepancy_squared, l2_star_discrepancy_squared};
-pub use discrepancy_periodic::{mixture_discrepancy_squared, wrap_around_discrepancy_squared};
+pub use discrepancy::{
+    centered_discrepancy_squared, centered_discrepancy_squared_ratio, l2_star_discrepancy_squared,
+    l2_star_discrepancy_squared_ratio, symmetric_discrepancy_squared_ratio,
+    unanchored_discrepancy_squared_ratio, weighted_centered_discrepancy_squared_ratio,
+    weighted_l2_star_discrepancy_squared_ratio,
+};
+pub use discrepancy_periodic::{
+    mixture_discrepancy_squared, mixture_discrepancy_squared_ratio,
+    wrap_around_discrepancy_squared, wrap_around_discrepancy_squared_ratio,
+};
 pub use halton::{MAX_DIMENSION, halton_point, nth_prime};
 pub use hash::{dimension_seed, mix64};
-pub use lattice::{korobov_generator, lattice_point, shifted_lattice_point};
+pub use lattice::{
+    korobov_generator, lattice_criterion_ratio, lattice_point, shifted_lattice_point,
+};
 pub use owen::{owen_scramble_u64, owen_van_der_corput};
 pub use owen_sobol::owen_sobol_point;
 pub use permuted::{leaped_halton_point, scrambled_halton_point, scrambled_radical_inverse};

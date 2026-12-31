@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+radical_inverse_exact	-	-	-	-	-			no real number
+radical_inverse	yes	native	-	-	-			no real parameter
+van_der_corput	yes	native	-	-	-			no real parameter
+unit_from_u64	yes	native	-	-	-			no real parameter

@@ -30,6 +30,7 @@ def scan(root: Path) -> dict[str, tuple[str, int]]:
     found: dict[str, tuple[str, int]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
         rel = path.relative_to(root).as_posix()
+        # Generated forms inherit the citations of their plain functions.
         if "/generated/" in rel:
             continue
         owner = None
