@@ -26,7 +26,7 @@ test('Given no pyright, when the Python type gate runs, then it fails with a cle
   const result = runStep(empty);
   assert.ifError(result.error);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /required tool pyright is not installed/);
+  assert.match(result.stderr, /MISSING TOOL: pyright/);
 });
 
 test('Given an incomplete type report, when the Python gate runs, then it fails', () => {

@@ -3,3 +3,4 @@ I will add a failing focused regression test, then make the gate fail early and 
 I will preserve optional checks for absent repository content and standalone test behavior.
 I will run focused checks only; the factory will run the complete gate.
 Inspection found first-error checks plus later tool skips, including called language gates; I will extend the existing Node regression suite and aggregate prerequisites before any build.
+The expanded Node tests failed on the original behavior as expected. Implementation now aggregates executable, module, Rust target and component checks, removes missing-tool skips, and makes repository Rust tests require Python.

@@ -252,10 +252,12 @@ if (process.argv[2] === '--check-workflows') {
     mkdirSync(bin);
     mkdirSync(join(root, 'tools'));
     copyFileSync(gate, join(root, 'tools/gate.sh'));
+    for (const name of ['@types/node', 'typescript-eslint']) {
+      mkdirSync(join(root, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
+    }
     function stub(name, body) {
       writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
-    stub('dirname', 'printf "%s\\n" "${1%/*}"');
     for (const name of tools) {
       if (name !== missing && !missingMany.includes(name)) stub(name, 'exit 0');
     }
@@ -270,7 +272,7 @@ exit 73`);
     }
     for (const name of ['python3', 'perl', 'Rscript', 'php']) {
       if (name !== missing && !missingMany.includes(name)) {
-        stub(name, `case "$*" in *'${failedProbe ?? '__never__'}'*) exit 9;; esac\nexit 0`);
+        stub(name, `case "$*" in *'${failedProbe ?? '__never__'}'*) exit 9;; esac\n${name === 'python3' ? '[[ "$1" == -c ]] || { echo preflight-passed; exit 73; }' : ''}\nexit 0`);
       }
     }
     if (missing !== 'rustup') {
@@ -308,6 +310,13 @@ exit 73`);
     });
   }
 
+  test('Given all prerequisites, when the gate starts, then it reaches the first check', (t) => {
+    const result = runGate(t);
+    assert.ifError(result.error);
+    assert.equal(result.status, 73, result.stdout + result.stderr);
+    assert.equal(result.stdout.trim(), 'preflight-passed');
+    assert.equal(result.stderr, '');
+  });
   test('Given several absent tools, when the gate starts, then it names all before a build', (t) => {
     const result = runGate(t, { missingMany: ['gcc', 'perltidy', 'swift'] });
     for (const name of ['gcc', 'perltidy', 'swift']) failsBeforeBuild(result, `MISSING TOOL: ${name}`);
