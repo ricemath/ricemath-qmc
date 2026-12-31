@@ -42,7 +42,9 @@ function checkOfflineCargoFetch(text, name = 'workflow') {
     const steps = job.split(/^      - /m);
     for (let index = 0; index < steps.length; index += 1) {
       if (!/--offline/.test(steps[index]) && !/csharp\/pack\.sh/.test(steps[index])) continue;
-      assert.ok(steps.slice(0, index).some((step) => /cargo fetch --locked\b/.test(step)), `${name}: cargo fetch --locked must precede offline Cargo use`);
+      const fetchBeforeStep = steps.slice(0, index).some((step) => /cargo fetch --locked\b/.test(step));
+      const fetchBeforeCommand = /cargo fetch --locked\b[\s\S]*?(?:--offline|csharp\/pack\.sh)/.test(steps[index]);
+      assert.ok(fetchBeforeStep || fetchBeforeCommand, `${name}: cargo fetch --locked must precede offline Cargo use`);
     }
   }
 }
