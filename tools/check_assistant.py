@@ -82,7 +82,8 @@ def simple(value: object) -> object:
     if type(value).__name__ == "CbcGenerator":
         return {k: simple(getattr(value, k)) for k in ("generator", "criterion")}
     if type(value).__name__ == "SobolTable":
-        return {"storage": list(value.storage)}
+        # Tables are opaque in the compiled backend; use the stable public type name.
+        return type(value).__name__
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
