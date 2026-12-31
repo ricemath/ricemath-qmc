@@ -76,8 +76,13 @@ def radical_inverse(n, base):
     return value
 
 points = [(float(radical_inverse(i, 2)), float(radical_inverse(i, 3))) for i in range(8)]
-# This line is replaced by the library score in the Rust example.
-print(f"{points[0][0]:.12f}")
+n, dim = len(points), 2
+s1 = sum(__import__("math").prod(1 + abs(x - 0.5) / 2 - abs(x - 0.5) ** 2 / 2 for x in point) for point in points)
+s2 = sum(__import__("math").prod(1 + abs(a - 0.5) / 2 + abs(b - 0.5) / 2 - abs(a - b) / 2
+                                    for a, b in zip(left, right))
+          for left in points for right in points)
+score = (13 / 12) ** dim - 2 * s1 / n + s2 / (n * n)
+print(f"{score:.12f}")
 ```
 
 ```text
