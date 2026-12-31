@@ -1,0 +1,8 @@
+QMC-NUMBER-FORMS-TOOL: write the number-forms tool
+
+tools/gen_number_forms.py is the copy of the task text with four spaces per
+indent (sha256 de600d25...). Its --check passes with no list. The gate step
+is tools/gate.d/12-number-forms.sh; the AGENTS.md section and the CHANGELOG
+part are in place.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
