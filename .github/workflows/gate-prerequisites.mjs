@@ -139,6 +139,7 @@ if (process.argv[2] === '--check-workflows') {
     assert.deepEqual(nativeMatrix(build), expected);
     assert.deepEqual(pack.match(/os: \[([^\]]*)\]/)[1].split(', '), expected.map(([, os]) => os));
     assert.match(pack, /run: bash csharp\/pack\.sh target\/csharp\/native/);
+    assert.match(pack, /uses: dtolnay\/rust-toolchain@[a-f0-9]{40} # [^\n]+\n\s+with:\n\s+toolchain: 1\.100\.1\n\s+- name: Fetch locked dependencies before packing\n\s+run: cargo fetch --locked/);
     assert.match(pack, /name: nuget-package\n\s+path: target\/csharp\/pkg\/\*\.nupkg/);
     checkOfflineCargoFetch(nuget, 'nuget.yml');
     const missingFetch = nuget.replace(/      - name: Fetch locked dependencies before packing\n        run: cargo fetch --locked\n/, '');
