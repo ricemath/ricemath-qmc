@@ -2325,6 +2325,21 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
         .expect("no libricemath_qmc rlib in the test build directory")
         .path();
     let deps = rlib.parent().unwrap();
+    let core = dirs
+        .iter()
+        .filter_map(|d| fs::read_dir(d).ok())
+        .flatten()
+        .filter_map(Result::ok)
+        .filter(|e| {
+            let n = e.file_name().to_string_lossy().into_owned();
+            n.starts_with("libricemath_core-")
+                && std::path::Path::new(&n)
+                    .extension()
+                    .is_some_and(|ext| ext == "rlib")
+        })
+        .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok())
+        .expect("no libricemath_core rlib in the test build directory")
+        .path();
     let dir = exe
         .ancestors()
         .find(|a| a.ends_with("target"))
@@ -2354,6 +2369,8 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
     .arg(&dir)
     .arg("--extern")
     .arg(format!("ricemath_qmc={}", rlib.display()))
+    .arg("--extern")
+    .arg(format!("ricemath_core={}", core.display()))
     .arg("-L")
     .arg(format!("dependency={}", deps.display()));
     for dir in &dirs {
