@@ -4,3 +4,4 @@ I will preserve optional checks for absent repository content and standalone tes
 I will run focused checks only; the factory will run the complete gate.
 Inspection found first-error checks plus later tool skips, including called language gates; I will extend the existing Node regression suite and aggregate prerequisites before any build.
 The expanded Node tests failed on the original behavior as expected. Implementation now aggregates executable, module, Rust target and component checks, removes missing-tool skips, and makes repository Rust tests require Python.
+All 147 Node prerequisite regressions passed in 11 seconds. Review found RICEMATH_REPO_TESTS was originally exported after Rust tests, so it now applies before those tests; adding standalone language-gate and module coverage next.

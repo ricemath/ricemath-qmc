@@ -12,6 +12,7 @@ export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
@@ -31,18 +32,22 @@ require_target() {
 # Check every prerequisite before running a check or selecting a shorter gate.
 # Prefixes distinguish modules, components and targets from executable names.
 require_tools() {
-  local item name installed='' missing=0
+  local item name target installed='' targets_read=0 missing=0 found
   for item in "$@"; do
     name=${item#*:}
     case "$item" in
       target:*)
-        if [ -z "$installed" ] && command -v rustup >/dev/null 2>&1; then
-          installed=$(rustup target list --installed) || { printf 'gate: ERROR: cannot list installed Rust targets\n' >&2; missing=1; }
+        if [ "$targets_read" -eq 0 ]; then
+          targets_read=1
+          if command -v rustup >/dev/null 2>&1; then
+            installed=$(rustup target list --installed) || { printf 'gate: ERROR: cannot list installed Rust targets\n' >&2; missing=1; }
+          fi
         fi
-        case " $installed " in *" $name "*) continue;; esac
-        # rustup prints one target on each line.
-        for item in $installed; do [ "$item" != "$name" ] || break; done
-        [ "$item" != "$name" ] || continue
+        found=0
+        for target in $installed; do
+          if [ "$target" = "$name" ]; then found=1; break; fi
+        done
+        [ "$found" -eq 0 ] || continue
         ;;
       cargo:*)
         command -v cargo >/dev/null 2>&1 && cargo "$name" --version >/dev/null 2>&1 && continue
@@ -69,7 +74,7 @@ require_tools \
   podchecker prove R Rscript maturin pyright javac java javadoc jar dotnet \
   mh_style mh_lint mh_metric octave mkoctfile eslint prettier x86_64-w64-mingw32-gcc \
   wine pkg-config kotlinc php swift bash sh dirname find sort git grep awk sed diff \
-  cp mkdir mktemp cat env nice tee tar make readelf readlink uname cut touch gofmt nm ar \
+  cp mkdir mktemp cat env nice tee tar make readelf readlink uname cut touch gofmt nm ar basename chmod cmp \
   target:aarch64-unknown-linux-gnu target:thumbv7em-none-eabihf \
   target:wasm32-unknown-unknown target:x86_64-pc-windows-gnu cargo:fmt cargo:clippy \
   python:venv python:pytest python:pip perl:FFI::Platypus=2.00 perl:Test2::V0 \
@@ -750,7 +755,7 @@ PY_WHEEL
       --rootdir . "$OLDPWD/python/tests/test_wheel_pyo3.py"
   ) || fail "pyrmathqmc wheel replay or wheel tests"
 else
-  fail "Python wheel prerequisites changed after preflight"
+  require_tools maturin python:venv python:pytest pyo3; fail "Python wheel prerequisite check failed"
 fi
 
 step "Python: source package without a built C library, install and replay"
@@ -788,7 +793,7 @@ PY_SDIST
   cargo check --offline --locked --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded \
     || fail "free-threaded check of python/pyo3"
 else
-  fail "Python source package prerequisites changed after preflight"
+  require_tools maturin python:venv pyo3; fail "Python source package prerequisite check failed"
 fi
 
 step "Python: pyo3 extension pyrmathqmc._native_pyo3 (python/pyo3, outside the root workspace)"

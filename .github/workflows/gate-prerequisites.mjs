@@ -19,7 +19,7 @@ const tools = [
   'x86_64-w64-mingw32-gcc', 'wine', 'pkg-config', 'kotlinc', 'php', 'swift',
   'bash', 'sh', 'dirname', 'find', 'sort', 'git', 'grep', 'awk', 'sed', 'diff',
   'cp', 'mkdir', 'mktemp', 'cat', 'env', 'nice', 'tee', 'tar', 'make', 'readelf',
-  'readlink', 'uname', 'cut', 'touch', 'gofmt', 'nm', 'ar',
+  'readlink', 'uname', 'cut', 'touch', 'gofmt', 'nm', 'ar', 'basename', 'chmod', 'cmp',
 ];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
@@ -246,13 +246,13 @@ if (process.argv[2] === '--check-workflows') {
     });
   }
 
-  function runGate(t, { missing, installed = targets, rustupFails = false, component, missingMany = [], failedProbe } = {}) {
+  function runGate(t, { missing, installed = targets, rustupFails = false, component, missingMany = [], failedProbe, missingJs } = {}) {
     const root = temporary(t);
     const bin = join(root, 'bin');
     mkdirSync(bin);
     mkdirSync(join(root, 'tools'));
     copyFileSync(gate, join(root, 'tools/gate.sh'));
-    for (const name of ['@types/node', 'typescript-eslint']) {
+    for (const name of ['@types/node', 'typescript-eslint'].filter((name) => name !== missingJs)) {
       mkdirSync(join(root, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
     }
     function stub(name, body) {
@@ -261,6 +261,7 @@ if (process.argv[2] === '--check-workflows') {
     for (const name of tools) {
       if (name !== missing && !missingMany.includes(name)) stub(name, 'exit 0');
     }
+    if (missing !== 'gprls') stub('gprls', `exit ${failedProbe === 'AUnit' ? 9 : 0}`);
     if (missing !== 'cargo') {
       stub('cargo', `if [[ "$1" == fetch ]]; then exit ${failedProbe === 'pyo3' ? 9 : 0}; fi
 if [[ "$2" == --version ]]; then
@@ -321,9 +322,27 @@ exit 73`);
     const result = runGate(t, { missingMany: ['gcc', 'perltidy', 'swift'] });
     for (const name of ['gcc', 'perltidy', 'swift']) failsBeforeBuild(result, `MISSING TOOL: ${name}`);
   });
-  for (const probe of ['venv', 'pytest', 'pip', 'FFI::Platypus', 'Test2::V0', 'testthat', 'codetools', 'pyo3']) {
+  for (const probe of ['venv', 'pytest', 'pip', 'FFI::Platypus', 'Test2::V0', 'testthat', 'codetools', 'pyo3', 'AUnit']) {
     test(`Given missing ${probe}, when the gate starts, then it fails before builds`, (t) => {
       failsBeforeBuild(runGate(t, { failedProbe: probe }), `MISSING TOOL: ${probe}`);
+    });
+  }
+  for (const name of ['@types/node', 'typescript-eslint']) {
+    test(`Given missing ${name}, when the gate starts, then it fails before builds`, (t) => {
+      failsBeforeBuild(runGate(t, { missingJs: name }), `MISSING TOOL: ${name}`);
+    });
+  }
+  for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+    test(`Given missing ${tool}, when the ${language} gate runs alone, then it exits 1`, (t) => {
+      const root = temporary(t);
+      mkdirSync(join(root, language));
+      mkdirSync(join(root, 'bin'));
+      writeFileSync(join(root, 'bin/dirname'), '#!/bin/bash\nprintf "%s\\n" "${1%/*}"\n', { mode: 0o755 });
+      copyFileSync(new URL(`../../${language}/gate.sh`, import.meta.url), join(root, language, 'gate.sh'));
+      const result = spawnSync('/bin/bash', [join(root, language, 'gate.sh')], {
+        cwd: root, env: { HOME: root, PATH: join(root, 'bin') }, encoding: 'utf8', timeout: 1000,
+      });
+      failsBeforeBuild(result, `MISSING TOOL: ${tool}`);
     });
   }
   test('Given gate scripts, when searched, then none skips a missing tool', () => {
