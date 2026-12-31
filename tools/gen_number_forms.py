@@ -673,7 +673,7 @@ def files_of(module: str) -> dict[Path, str]:
         here = here.with_name(f"{here.stem}_forms.rs")
         if here.is_file() and not here.read_text(encoding="utf-8").startswith(marker):
             sys.exit(f"{here}: belongs to another generator; refusing to overwrite")
-    link = f'#[rustfmt::skip]\n#[path = "generated/{here.name}"]\nmod forms;\npub use forms::*;\n' 
+    link = f'#[rustfmt::skip]\n#[path = "generated/{here.name}"]\nmod forms;\npub use forms::*;\n'
     if forms and link not in current:
         before, mark, after = current.partition("#[cfg(test)]")
         current = before.rstrip() + "\n\n" + link + (f"\n{mark}{after}" if mark else "")
