@@ -18,7 +18,7 @@ All results are dimensionless.
 - [Excel add-in](https://github.com/ricemath/ricemath-qmc/blob/main/docs/excel.md)
 - Ada package (Alire `ricemath_qmc`): [docs/ada.md](https://github.com/ricemath/ricemath-qmc/blob/main/docs/ada.md).
 
-[Worked examples](docs/pages/examples.md)
+[Worked examples](https://github.com/ricemath/ricemath-qmc/blob/main/docs/pages/examples.md)
 
 ## Install
 

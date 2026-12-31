@@ -1,0 +1,5 @@
+I will inspect the current README link convention and the example page checks.
+I will identify why the unpacked crate rejects the new examples link.
+I will make the smallest change within the task scope and keep the example page intact.
+I will run focused documentation and packaged-crate tests, since the full gate is prohibited here.
+The package failure comes from the new relative README link; the README test permits only absolute, in-page, MATLAB, and XLL links. I changed the examples link to the repository's existing absolute GitHub format. Next I am running the focused README and examples tests.
