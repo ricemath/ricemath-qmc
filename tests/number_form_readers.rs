@@ -10,7 +10,7 @@ fn given_generated_forms_when_readers_scan_then_only_generated_items_are_exclude
         println!("skipped: tools/ is absent in the crate package");
         return;
     }
-    let script = r#"
+    let script = r"
 import pathlib
 import runpy
 import tempfile
@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as directory:
     assert count == 2
     assert any('manual_ratio: missing' in error for error in errors)
 print('generated reader boundaries: ok')
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(root)
