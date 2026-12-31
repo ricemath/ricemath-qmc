@@ -9,7 +9,7 @@ fail() { echo "package test: $*"; exit 1; }
 # both packaging and the unpacked tests work before that version is cached in the
 # offline registry. This does not add the dependency source to the .crate file.
 core_patch="patch.crates-io.ricemath-core.path=\"$repo/vendor/generated/num-core\""
-cargo package --no-verify --allow-dirty --offline --config "$core_patch" || fail "cargo package failed"
+cargo package --no-verify --allow-dirty --offline --locked --config "$core_patch" || fail "cargo package failed"
 shopt -s nullglob
 crates=(target/package/ricemath-qmc-*.crate)
 [ "${#crates[@]}" -eq 1 ] || fail "expected exactly one .crate file, found ${#crates[@]}"
@@ -35,7 +35,7 @@ dirs=("$tmp"/unpacked/ricemath-qmc-*)
 out="$tmp/test.out"
 home_cargo="${CARGO_HOME:-$HOME/.cargo}"
 (cd "${dirs[0]}" && PATH="$tmp/bin" CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_HOME="$home_cargo" CARGO_TARGET_DIR="$repo/target/package-test" \
-  cargo test --offline --no-fail-fast --config "$core_patch") >"$out" 2>&1
+  cargo test --offline --locked -j 2 --no-fail-fast --config "$core_patch") >"$out" 2>&1
 code=$?
 if [ "$code" -ne 0 ]; then grep -E "^(error: |    [a-z_0-9:]+$|test result: FAILED)|panicked" "$out"; fail "cargo test failed in the unpacked package (exit $code)"; fi
 sum=0
