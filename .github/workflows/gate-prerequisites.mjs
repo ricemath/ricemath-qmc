@@ -33,6 +33,18 @@ function checkWorkflows(directory) {
   }
 }
 
+function checkOfflineCargoFetch(text, name = 'workflow') {
+  const jobs = text.split(/^  [\w-]+:\n/m).slice(1);
+  for (const job of jobs) {
+    if (!/--offline/.test(job) && !/csharp\/pack\.sh/.test(job)) continue;
+    const steps = job.split(/^      - /m);
+    for (let index = 0; index < steps.length; index += 1) {
+      if (!/--offline/.test(steps[index]) && !/csharp\/pack\.sh/.test(steps[index])) continue;
+      assert.ok(steps.slice(0, index).some((step) => /cargo fetch --locked\b/.test(step)), `${name}: cargo fetch --locked must precede offline Cargo use`);
+    }
+  }
+}
+
 if (process.argv[2] === '--check-workflows') {
   try {
     checkWorkflows(process.argv[3]);
@@ -128,6 +140,9 @@ if (process.argv[2] === '--check-workflows') {
     assert.deepEqual(pack.match(/os: \[([^\]]*)\]/)[1].split(', '), expected.map(([, os]) => os));
     assert.match(pack, /run: bash csharp\/pack\.sh target\/csharp\/native/);
     assert.match(pack, /name: nuget-package\n\s+path: target\/csharp\/pkg\/\*\.nupkg/);
+    checkOfflineCargoFetch(nuget, 'nuget.yml');
+    const missingFetch = nuget.replace(/      - name: Fetch locked dependencies before packing\n        run: cargo fetch --locked\n/, '');
+    assert.throws(() => checkOfflineCargoFetch(missingFetch, 'nuget.yml'), /cargo fetch --locked must precede/);
     checkWorkflows(fileURLToPath(new URL('.', import.meta.url)));
   });
   test('NuGet: pack.sh is a gate step and unsets the library override', () => {
