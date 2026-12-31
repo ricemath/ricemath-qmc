@@ -74,7 +74,8 @@ require_tools \
   podchecker prove R Rscript maturin pyright javac java javadoc jar dotnet \
   mh_style mh_lint mh_metric octave mkoctfile eslint prettier x86_64-w64-mingw32-gcc \
   wine pkg-config kotlinc php swift bash sh dirname find sort git grep awk sed diff \
-  cp mkdir mktemp cat env nice tee tar make readelf readlink uname cut touch gofmt nm ar basename chmod cmp \
+  cp mkdir mktemp cat env nice tee tar make readelf readlink uname cut touch gofmt nm ar \
+  basename chmod cmp \
   target:aarch64-unknown-linux-gnu target:thumbv7em-none-eabihf \
   target:wasm32-unknown-unknown target:x86_64-pc-windows-gnu cargo:fmt cargo:clippy \
   python:venv python:pytest python:pip perl:FFI::Platypus=2.00 perl:Test2::V0 \
@@ -693,18 +694,14 @@ PATH="$HOME/.local/rlang/bin:$PATH" R_LIBS="$PWD/target/r/library" RICEMATH_QMC_
   'library(testthat); library(ricemathqmc); test_dir("r/tests/testthat", package = "ricemathqmc", load_package = "installed", stop_on_failure = TRUE)'
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-if ! command -v node >/dev/null 2>&1; then
-  require_tool node
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  require_target wasm32-unknown-unknown
-else
-  cargo build --offline --locked $J --release -p ricemath-qmc-wasm --target wasm32-unknown-unknown
-  mkdir -p target/wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_qmc_wasm.wasm target/wasm/
-  node wasm/tests/check-types.mjs
-  node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_qmc_wasm.wasm "$RICEMATH_QMC_FRESH_RESULTS"
-  node --test wasm/tests/readme.mjs
-fi
+require_tool node
+require_target wasm32-unknown-unknown
+cargo build --offline --locked $J --release -p ricemath-qmc-wasm --target wasm32-unknown-unknown
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_qmc_wasm.wasm target/wasm/
+node wasm/tests/check-types.mjs
+node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_qmc_wasm.wasm "$RICEMATH_QMC_FRESH_RESULTS"
+node --test wasm/tests/readme.mjs
 
 step "Python: public types are complete"
 require_tool pyright
@@ -717,19 +714,17 @@ PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_c
 step "Python: wheel build (maturin, pyo3 module and ctypes layer), install and replay"
 # The wheel is built offline with maturin from python/pyproject.toml. It holds the compiled pyo3 module
 # pyrmathqmc._native_pyo3 and the ctypes layer with its C library in pyrmathqmc/_lib/.
-if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv, pytest' >/dev/null 2>&1 \
-  && cargo fetch --offline --locked --manifest-path python/pyo3/Cargo.toml >/dev/null 2>&1; then
-  mkdir -p target/wheels python/pyrmathqmc/_lib
-  find target/wheels -maxdepth 1 -name 'pyrmathqmc-*.whl' -delete
-  find python/pyrmathqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete
-  cp target/release/libricemath_qmc_capi.so python/pyrmathqmc/_lib/
-  bash tools/python/stage_licences.sh || fail "stage the licence files in python/"
-  CARGO_NET_OFFLINE=true maturin build --release --locked --offline --compatibility linux \
-    -m python/pyo3/Cargo.toml -o target/wheels || fail "maturin build of the pyrmathqmc wheel"
-  python3 -I tools/python/check_wheel_licences.py target/wheels || fail "licence files of the pyrmathqmc wheel"
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.2-cp311-abi3-*.whl' | sort)
-  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
-  python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'
+mkdir -p target/wheels python/pyrmathqmc/_lib
+find target/wheels -maxdepth 1 -name 'pyrmathqmc-*.whl' -delete
+find python/pyrmathqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete
+cp target/release/libricemath_qmc_capi.so python/pyrmathqmc/_lib/
+bash tools/python/stage_licences.sh || fail "stage the licence files in python/"
+CARGO_NET_OFFLINE=true maturin build --release --locked --offline --compatibility linux \
+  -m python/pyo3/Cargo.toml -o target/wheels || fail "maturin build of the pyrmathqmc wheel"
+python3 -I tools/python/check_wheel_licences.py target/wheels || fail "licence files of the pyrmathqmc wheel"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathqmc-0.1.2-cp311-abi3-*.whl' | sort)
+[[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathqmc-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'
 import sys
 import zipfile
 names = zipfile.ZipFile(sys.argv[1]).namelist()
@@ -741,33 +736,28 @@ assert native, f"{sys.argv[1]} holds no pyo3 module pyrmathqmc/_native_pyo3"
 assert layer <= set(names), f"{sys.argv[1]} lacks ctypes layer files {layer - set(names)}"
 print("wheel library:", *lib, "pyo3 module:", *native)
 PY_WHEEL
-  rm -rf target/wheel-venv
-  python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
-  mkdir -p target/wheel-run
-  (
-    cd target/wheel-run
-    env -u RICEMATH_QMC_LIB -u PYTHONPATH -u RICEMATH_QMC_BACKEND RICEMATH_QMC_EXPECT_BACKEND=pyo3 \
-      RICEMATH_QMC_RESULTS="$OLDPWD/target/wasm/fixture_results.tsv" \
-      "$OLDPWD/target/wheel-venv/bin/python" "$OLDPWD/python/tests/test_replay.py"
-    env -u RICEMATH_QMC_LIB -u PYTHONPATH -u RICEMATH_QMC_BACKEND RICEMATH_QMC_WHEEL_TEST=1 \
-      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --noconftest \
-      --rootdir . "$OLDPWD/python/tests/test_wheel_pyo3.py"
-  ) || fail "pyrmathqmc wheel replay or wheel tests"
-else
-  require_tools maturin python:venv python:pytest pyo3; fail "Python wheel prerequisite check failed"
-fi
+rm -rf target/wheel-venv
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
+mkdir -p target/wheel-run
+(
+  cd target/wheel-run
+  env -u RICEMATH_QMC_LIB -u PYTHONPATH -u RICEMATH_QMC_BACKEND RICEMATH_QMC_EXPECT_BACKEND=pyo3 \
+    RICEMATH_QMC_RESULTS="$OLDPWD/target/wasm/fixture_results.tsv" \
+    "$OLDPWD/target/wheel-venv/bin/python" "$OLDPWD/python/tests/test_replay.py"
+  env -u RICEMATH_QMC_LIB -u PYTHONPATH -u RICEMATH_QMC_BACKEND RICEMATH_QMC_WHEEL_TEST=1 \
+    "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --noconftest \
+    --rootdir . "$OLDPWD/python/tests/test_wheel_pyo3.py"
+) || fail "pyrmathqmc wheel replay or wheel tests"
 
 step "Python: source package without a built C library, install and replay"
 python3 -I tools/gen_keep.py --check
-if command -v maturin >/dev/null 2>&1 && python3 -c 'import venv' >/dev/null 2>&1 \
-  && cargo fetch --offline --locked --manifest-path python/pyo3/Cargo.toml >/dev/null 2>&1; then
-  mkdir -p target/sdist-out
-  find target/sdist-out -maxdepth 1 -name '*.tar.gz' -delete
-  find python/pyrmathqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete 2>/dev/null || true
-  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
-  CARGO_NET_OFFLINE=true bash tools/python/build_sdist.sh target/sdist-out || fail "maturin sdist of pyrmathqmc"
-  python3 -I - target/sdist-out <<'PY_SDIST'
+mkdir -p target/sdist-out
+find target/sdist-out -maxdepth 1 -name '*.tar.gz' -delete
+find python/pyrmathqmc/_lib -mindepth 1 -maxdepth 1 -name '*ricemath_qmc_capi*' -delete 2>/dev/null || true
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+CARGO_NET_OFFLINE=true bash tools/python/build_sdist.sh target/sdist-out || fail "maturin sdist of pyrmathqmc"
+python3 -I - target/sdist-out <<'PY_SDIST'
 import sys
 import tarfile
 from pathlib import Path
@@ -776,63 +766,47 @@ assert len(archives) == 1, archives
 names = tarfile.open(archives[0]).getnames()
 tails = {name.split("/", 1)[1] for name in names if "/" in name}
 for need in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-             "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-    assert need in tails, f"the source package lacks {need}"
+           "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+  assert need in tails, f"the source package lacks {need}"
 for need in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-    count = sum(name.split("/", 1)[-1] == need for name in names)
-    assert count == 1, f"the source package contains {need} {count} times"
-    assert Path("python", need).is_file(), f"the build script did not restore python/{need}"
+  count = sum(name.split("/", 1)[-1] == need for name in names)
+  assert count == 1, f"the source package contains {need} {count} times"
+  assert Path("python", need).is_file(), f"the build script did not restore python/{need}"
 bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 assert not bad, f"the source package holds built files: {bad}"
 print("source package files:", len(names))
 PY_SDIST
-  RESULTS_FRESH="$PWD/target/fresh-binding-results.tsv"
-  [[ -f "$RESULTS_FRESH" ]] || RESULTS_FRESH="$RICEMATH_QMC_FRESH_RESULTS"
-  RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" CARGO_NET_OFFLINE=true \
-    bash tools/python/sdist_install_check.sh target/sdist-out "$RESULTS_FRESH" || fail "source package install check"
-  cargo check --offline --locked --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded \
-    || fail "free-threaded check of python/pyo3"
-else
-  require_tools maturin python:venv pyo3; fail "Python source package prerequisite check failed"
-fi
+RESULTS_FRESH="$PWD/target/fresh-binding-results.tsv"
+[[ -f "$RESULTS_FRESH" ]] || RESULTS_FRESH="$RICEMATH_QMC_FRESH_RESULTS"
+RICEMATH_QMC_RESULTS="$PWD/target/wasm/fixture_results.tsv" CARGO_NET_OFFLINE=true \
+  bash tools/python/sdist_install_check.sh target/sdist-out "$RESULTS_FRESH" || fail "source package install check"
+cargo check --offline --locked --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded \
+  || fail "free-threaded check of python/pyo3"
 
 step "Python: pyo3 extension pyrmathqmc._native_pyo3 (python/pyo3, outside the root workspace)"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/conftest.py python/tests/test_pyo3_api.py python/pyrmathqmc/__init__.py
 ruff format --check --config tools/lint/ruff-baseline.toml python/pyo3/tests/*.py python/tests/conftest.py python/tests/test_pyo3_api.py python/pyrmathqmc/__init__.py
 # The gate is offline: required pyo3 crates must already be in the local cargo cache.
-PYO3_FETCH_LOG=$(cargo fetch --offline --locked --manifest-path python/pyo3/Cargo.toml 2>&1) && PYO3_DEPS=1 || PYO3_DEPS=0
-if [[ $PYO3_DEPS -eq 0 ]]; then
-  printf '%s\n' "$PYO3_FETCH_LOG"
-  grep -q 'offline' <<<"$PYO3_FETCH_LOG" || fail "cargo fetch of python/pyo3 failed (not an offline cache miss)"
-  printf "MISSING TOOL: pyo3 offline crates\n" >&2; exit 1
-elif ! cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings; then
-  fail "clippy of python/pyo3"
-elif ! cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml; then
-  fail "build of python/pyo3"
-elif python3 -c 'import pytest' >/dev/null 2>&1; then
-  PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" \
-    python3 -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests python/tests/test_pyo3_api.py python/tests/test_wheel_pyo3.py
-else
-  printf "MISSING TOOL: pytest\n" >&2; exit 1
-fi
+require_tools pyo3 python:pytest
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings \
+  || fail "clippy of python/pyo3"
+cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml || fail "build of python/pyo3"
+PYTHONPATH="$PWD/python" RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" \
+  python3 -m pytest -q -p no:cacheprovider --rootdir python/pyo3 python/pyo3/tests python/tests/test_pyo3_api.py python/tests/test_wheel_pyo3.py
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-if ! command -v node >/dev/null 2>&1; then
-  require_tool node
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  require_target wasm32-unknown-unknown
-else
-  node wasm/js/example.mjs target/wasm/ricemath_qmc_wasm.wasm > target/wasm/example.out
-  awk '
-    $0 == "<!-- expected output of wasm/js/example.mjs -->" { marked = 1; next }
-    marked && $0 == "```text" { block = 1; marked = 0; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/wasm.md > target/wasm/example.expected
-  test -s target/wasm/example.expected
-  diff -u target/wasm/example.expected target/wasm/example.out
-fi
+require_tool node
+require_target wasm32-unknown-unknown
+node wasm/js/example.mjs target/wasm/ricemath_qmc_wasm.wasm > target/wasm/example.out
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marked = 1; next }
+  marked && $0 == "```text" { block = 1; marked = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/wasm.md > target/wasm/example.expected
+test -s target/wasm/example.expected
+diff -u target/wasm/example.expected target/wasm/example.out
 
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
@@ -870,24 +844,17 @@ perl -ne '
 ' "${PERL_FILES[@]}"
 
 step "Perl: perltidy -st shows no change"
-if command -v perltidy >/dev/null 2>&1; then
-  for f in "${PERL_FILES[@]}"; do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done
-else
-  require_tool perltidy
-fi
+require_tool perltidy
+for f in "${PERL_FILES[@]}"; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
 
 step "Perl: tests under prove"
-if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
-  printf "MISSING TOOL: FFI::Platypus 2.00\n" >&2; exit 1
-elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
-  printf "MISSING TOOL: Test2::V0\n" >&2; exit 1
-else
-  cargo build --offline --locked $J --release -p ricemath-qmc-capi
-  mkdir -p target/perl
-  cp target/wasm/fixture_results.tsv target/perl/fixture_results.tsv
-  python3 - "$RICEMATH_QMC_FRESH_RESULTS" <<'PY_FRESH_PERL'
+require_tools perl:FFI::Platypus=2.00 perl:Test2::V0
+cargo build --offline --locked $J --release -p ricemath-qmc-capi
+mkdir -p target/perl
+cp target/wasm/fixture_results.tsv target/perl/fixture_results.tsv
+python3 - "$RICEMATH_QMC_FRESH_RESULTS" <<'PY_FRESH_PERL'
 from pathlib import Path
 import sys
 path = Path("target/perl/fixture_results.tsv")
@@ -895,20 +862,19 @@ records = path.read_text().splitlines()[:-1]
 records.extend(Path(sys.argv[1]).read_text().splitlines()[:-1])
 path.write_text("\n".join([*records, f"END {len(records)}", ""]))
 PY_FRESH_PERL
-  RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+RICEMATH_QMC_LIB="$PWD/target/release/libricemath_qmc_capi.so" RICEMATH_QMC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
-  step "Perl: standalone CPAN tarball test outside the repository"
-  REPO_ROOT="$PWD"
-  PERL_SRC_TMP="$(mktemp -d)"
-  PERL_UNPACK_TMP="$(mktemp -d)"
-  cp -R perl/. "$PERL_SRC_TMP/"
-  (cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
-  tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Qmc-v0.1.2.tar.gz" -C "$PERL_UNPACK_TMP"
-  (cd "$PERL_UNPACK_TMP/Math-RiceMath-Qmc-v0.1.2" && perl Makefile.PL && \
-    env -u RICEMATH_QMC_RESULTS -u RICEMATH_QMC_FRESH_RESULTS \
-      RICEMATH_QMC_LIB="$REPO_ROOT/target/release/libricemath_qmc_capi.so" make test)
-  rm -rf "$PERL_SRC_TMP" "$PERL_UNPACK_TMP"
-fi
+step "Perl: standalone CPAN tarball test outside the repository"
+REPO_ROOT="$PWD"
+PERL_SRC_TMP="$(mktemp -d)"
+PERL_UNPACK_TMP="$(mktemp -d)"
+cp -R perl/. "$PERL_SRC_TMP/"
+(cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Qmc-v0.1.2.tar.gz" -C "$PERL_UNPACK_TMP"
+(cd "$PERL_UNPACK_TMP/Math-RiceMath-Qmc-v0.1.2" && perl Makefile.PL && \
+  env -u RICEMATH_QMC_RESULTS -u RICEMATH_QMC_FRESH_RESULTS \
+    RICEMATH_QMC_LIB="$REPO_ROOT/target/release/libricemath_qmc_capi.so" make test)
+rm -rf "$PERL_SRC_TMP" "$PERL_UNPACK_TMP"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
