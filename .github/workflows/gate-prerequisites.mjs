@@ -21,7 +21,9 @@ function checkWorkflows(directory) {
   if (!directory || !readdirSync(directory).length) return;
   const pin = /^\s*(?:-\s+)?uses:\s+[\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[0-9a-fA-F]{40} # \S.*$/;
   for (const name of readdirSync(directory).filter((name) => name.endsWith('.yml'))) {
-    const lines = readFileSync(join(directory, name), 'utf8').split('\n');
+    const text = readFileSync(join(directory, name), 'utf8');
+    const lines = text.split('\n');
+    checkOfflineCargoFetch(text, name);
     for (const [index, line] of lines.entries()) {
       if (/^\s*(?:-\s+)?uses:/.test(line) && !pin.test(line)) {
         throw new Error(`${name}:${index + 1}: workflow action must be pinned by full commit hash with a tag comment`);
