@@ -42,7 +42,10 @@ fn sample(functions: &str, gaps: &str, first: &str, src: &str) -> PathBuf {
 }
 
 fn run(dir: &Path, mode: &str) -> Option<Output> {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    run_from(&PathBuf::from(env!("CARGO_MANIFEST_DIR")), dir, mode)
+}
+
+fn run_from(root: &Path, dir: &Path, mode: &str) -> Option<Output> {
     let tools = root.join("tools");
     if !tools.is_dir() {
         println!("bibliography tests skipped: tools/ directory is absent");
@@ -50,21 +53,26 @@ fn run(dir: &Path, mode: &str) -> Option<Output> {
     }
     let script = tools.join("bibliography.py");
     assert!(script.is_file(), "{} is absent", script.display());
-    Some(Command::new("python3")
-        .arg("-I")
-        .arg(script)
-        .arg(mode)
-        .arg("--root")
-        .arg(dir)
-        .output()
-        .expect("python3 starts"))
+    Some(
+        Command::new("python3")
+            .arg("-I")
+            .arg(script)
+            .arg(mode)
+            .arg("--root")
+            .arg(dir)
+            .output()
+            .expect("python3 starts"),
+    )
 }
 
 fn check(dir: &Path) -> (bool, String) {
     let Some(out) = run(dir, "--check") else {
         return (true, "tools/ directory absent; skipped".to_owned());
     };
-    (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 const SRC: &str = "/// Doc.\npub fn alpha() {}\n";
@@ -187,4 +195,27 @@ fn given_a_spec_citation_that_says_more_than_the_register_when_checked_then_it_f
         text.contains("says read: direct, the register says less"),
         "{text}"
     );
+}
+
+#[test]
+fn given_tools_folder_is_absent_when_run_then_bibliography_check_skips() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!(
+        "target/bibliography-no-tools-{}-{}",
+        std::process::id(),
+        NEXT_CASE.fetch_add(1, Ordering::Relaxed)
+    ));
+    fs::create_dir_all(&root).expect("make root without tools");
+    assert!(run_from(&root, &root, "--check").is_none());
+}
+
+#[test]
+#[should_panic(expected = "bibliography.py is absent")]
+fn given_tools_folder_exists_without_script_when_run_then_it_fails() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!(
+        "target/bibliography-no-script-{}-{}",
+        std::process::id(),
+        NEXT_CASE.fetch_add(1, Ordering::Relaxed)
+    ));
+    fs::create_dir_all(root.join("tools")).expect("make tools folder");
+    let _ = run_from(&root, &root, "--check");
 }
