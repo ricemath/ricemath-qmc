@@ -2,10 +2,10 @@ module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch	halton_points	-	native	-	-	-			no real number
 batch	hammersley_point	-	native	-	-	-			no real number
 batch	batch_kernel	-	-	-	-	-			no real number
-batch	l2_star_discrepancy_squared_batch	yes	native	-	-	-			?
-batch	centered_discrepancy_squared_batch	yes	native	-	-	-			?
-batch	wrap_around_discrepancy_squared_batch	yes	native	-	-	-			?
-batch	mixture_discrepancy_squared_batch	yes	native	-	-	-			?
+batch	l2_star_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
+batch	centered_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
+batch	wrap_around_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
+batch	mixture_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
 discrepancy	weighted_l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[2.0]	uncertain: to do
 discrepancy	weighted_centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[0.0]	uncertain: to do
 discrepancy	symmetric_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do

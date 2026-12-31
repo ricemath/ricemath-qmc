@@ -2,7 +2,7 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 halton_points	-	native	-	-	-			no real number
 hammersley_point	-	native	-	-	-			no real number
 batch_kernel	-	-	-	-	-			no real number
-l2_star_discrepancy_squared_batch	yes	native	-	-	-			?
-centered_discrepancy_squared_batch	yes	native	-	-	-			?
-wrap_around_discrepancy_squared_batch	yes	native	-	-	-			?
-mixture_discrepancy_squared_batch	yes	native	-	-	-			?
+l2_star_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
+centered_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
+wrap_around_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
+mixture_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
