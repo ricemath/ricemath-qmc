@@ -299,7 +299,7 @@
  {
   "function": "radical_inverse",
   "summary": "Mirrored-digit fraction of an integer written in a chosen base",
-  "other_names": ["digit reversal fraction", "radical inversion", "exact mirrored digit fraction"],
+  "other_names": ["digit reversal fraction", "radical inversion", "exact mirrored digit fraction", "mirror digits across decimal point"],
   "group": "radical",
   "whole_task": true,
   "inputs": [{"name": "n", "unit": "1", "meaning": "Point or sequence index, counted from zero; unsigned 64-bit integer."}, {"name": "base", "unit": "1", "meaning": "Digit base; at least 2 for a plain inverse, a supported prime for scrambling."}],
@@ -362,7 +362,7 @@
  {
   "function": "sobol_point_u64",
   "summary": "Fixed-point integers of a base-two quasi-random sample point",
-  "other_names": ["Sobol integer bits", "binary digital net fixed point"],
+  "other_names": ["Sobol integer bits", "binary digital net fixed point", "base two sample fixed point integers"],
   "group": "sobol",
   "whole_task": true,
   "inputs": [{"name": "n", "unit": "1", "meaning": "Point or sequence index, counted from zero; unsigned 64-bit integer."}, {"name": "out", "unit": "1", "meaning": "Number of output elements, not a buffer; a single point uses one element per dimension."}],
