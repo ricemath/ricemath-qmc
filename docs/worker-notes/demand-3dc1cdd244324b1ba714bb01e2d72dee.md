@@ -7,3 +7,6 @@ The focused Node workflow suite and pinned-action workflow check pass; I am revi
 I applied the fetch-order check to every workflow file, and the NuGet test also proves removal of its fetch fails.
 The final focused suite passes 79 tests; workflow pin validation and diff whitespace checks pass.
 The full gate remains for factory verification because this session explicitly forbids running it.
+The first all-workflow check exposed Maven fetching inside the same multiline run step; I updated the check to preserve command order.
+The corrected workflow suite passes all 79 tests, and the standalone workflow check and diff check pass.
+Final: NuGet package job now fetches locked dependencies before pack.sh; the factory will run the full gate.
