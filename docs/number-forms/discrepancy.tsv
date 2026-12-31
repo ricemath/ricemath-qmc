@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+weighted_l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[2.0]	?
+weighted_centered_discrepancy_squared	yes	native	-	rounded	yes		?	?
+symmetric_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	?
+unanchored_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	?
+l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	?
+centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	?
+star_discrepancy_1d	yes	native	-	rounded	yes		&[0.25_f64, 0.75], &mut [0.0; 2]	?
+star_discrepancy_2d	yes	native	-	rounded	yes		&[0.5_f64, 0.5], &mut [0.0; 2]	?

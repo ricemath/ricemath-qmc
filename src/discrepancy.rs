@@ -735,3 +735,8 @@ fn sort_coordinates<T: Float>(values: &mut [T]) {
         }
     });
 }
+
+#[rustfmt::skip]
+#[path = "generated/discrepancy.rs"]
+mod forms;
+pub use forms::*;

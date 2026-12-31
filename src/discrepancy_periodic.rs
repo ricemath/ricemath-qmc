@@ -232,3 +232,8 @@ pub fn mixture_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
     }
     Ok((t1 - two * s1 / n) + s2 / (n * n))
 }
+
+#[rustfmt::skip]
+#[path = "generated/discrepancy_periodic.rs"]
+mod forms;
+pub use forms::*;
