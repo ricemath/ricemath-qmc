@@ -58,5 +58,5 @@ fn given_missing_tools_when_preflight_runs_then_all_are_named() {
         String::from_utf8_lossy(&output.stderr),
         "MISSING TOOL: cargo\nMISSING TOOL: python3\nMISSING TOOL: node\n"
     );
-    assert_eq!(output.stdout, [] as [u8; 0]);
+    assert_eq!(output.stdout, Vec::<u8>::new());
 }
