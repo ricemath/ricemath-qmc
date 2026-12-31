@@ -246,7 +246,7 @@ if (process.argv[2] === '--check-workflows') {
     });
   }
 
-  function runGate(t, { missing, installed = targets, rustupFails = false, component, missingMany = [], failedProbe, missingJs } = {}) {
+  function runGate(t, { missing, installed = targets, rustupFails = false, component, missingMany = [], failedProbe, missingJs, reviewBase } = {}) {
     const root = temporary(t);
     const bin = join(root, 'bin');
     mkdirSync(bin);
@@ -280,7 +280,7 @@ exit 73`);
       stub('rustup', rustupFails ? 'exit 9' : `printf '%s\\n' '${installed.join('\n')}'`);
     }
     return spawnSync('/bin/bash', ['tools/gate.sh'], {
-      cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000,
+      cwd: root, env: { HOME: root, PATH: bin, ...(reviewBase ? { SKYBUILD_REVIEW_BASE: reviewBase } : {}) }, encoding: 'utf8', timeout: 5000,
     });
   }
 
@@ -317,6 +317,22 @@ exit 73`);
     assert.equal(result.status, 73, result.stdout + result.stderr);
     assert.equal(result.stdout.trim(), 'preflight-passed');
     assert.equal(result.stderr, '');
+  });
+  test('Given a review base and a missing tool, when the gate runs, then preflight fails before scope selection', (t) => {
+    failsBeforeBuild(runGate(t, { missing: 'gcc', reviewBase: '1'.repeat(40) }), 'MISSING TOOL: gcc');
+  });
+  test('Given no installed targets, when the gate starts, then it names every required target', (t) => {
+    const result = runGate(t, { installed: [] });
+    for (const name of targets) failsBeforeBuild(result, `MISSING TOOL: ${name}`);
+  });
+  test('Given no Ruff, when the lint standard runs, then it fails instead of omitting the Python check', (t) => {
+    const root = temporary(t);
+    const python = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8', timeout: 1000 });
+    assert.equal(python.status, 0, python.stderr);
+    const result = spawnSync(python.stdout.trim(), ['-I', fileURLToPath(new URL('../../tools/lint/check_lints.py', import.meta.url))], {
+      env: { ...process.env, PATH: root }, encoding: 'utf8', timeout: 1000,
+    });
+    failsBeforeBuild(result, 'MISSING TOOL: ruff');
   });
   test('Given several absent tools, when the gate starts, then it names all before a build', (t) => {
     const result = runGate(t, { missingMany: ['gcc', 'perltidy', 'swift'] });

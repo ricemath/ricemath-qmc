@@ -470,7 +470,6 @@ cargo rustc --offline --locked $J --release -p ricemath-qmc-capi --lib --crate-t
 test -s target/thumbv7em-none-eabihf/release/libricemath_qmc_capi.a
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 # Keep lint caches writable and separate for each checkout.
 export XDG_CACHE_HOME="$PWD/target/gate-cache"
 
@@ -766,12 +765,12 @@ assert len(archives) == 1, archives
 names = tarfile.open(archives[0]).getnames()
 tails = {name.split("/", 1)[1] for name in names if "/" in name}
 for need in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-           "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-  assert need in tails, f"the source package lacks {need}"
+             "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    assert need in tails, f"the source package lacks {need}"
 for need in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-  count = sum(name.split("/", 1)[-1] == need for name in names)
-  assert count == 1, f"the source package contains {need} {count} times"
-  assert Path("python", need).is_file(), f"the build script did not restore python/{need}"
+    count = sum(name.split("/", 1)[-1] == need for name in names)
+    assert count == 1, f"the source package contains {need} {count} times"
+    assert Path("python", need).is_file(), f"the build script did not restore python/{need}"
 bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 assert not bad, f"the source package holds built files: {bad}"
 print("source package files:", len(names))

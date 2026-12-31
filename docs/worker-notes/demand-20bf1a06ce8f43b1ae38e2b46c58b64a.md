@@ -7,3 +7,4 @@ The expanded Node tests failed on the original behavior as expected. Implementat
 All 147 Node prerequisite regressions passed in 11 seconds. Review found RICEMATH_REPO_TESTS was originally exported after Rust tests, so it now applies before those tests; adding standalone language-gate and module coverage next.
 The 160 Node tests and 8 focused Rust tests pass. The lint-standard check exposed a Ruff diagnostic-pair mismatch; I am inspecting it before the final focused validation.
 Ruff found two new style diagnostics in the error construction; fixed them without exceptions. Lint-standard checks and self-tests now pass. Redundant skip branches are removed; adding coverage for an empty target list and preflight before scope selection.
+A cleanup script could not match a heredoc marker and stopped before writing. Existing tests remain green; I will correct the cleanup and finish targeted checks.
