@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const script = fileURLToPath(import.meta.url);
+const lint = fileURLToPath(new URL('../../tools/lint.sh', import.meta.url));
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const tools = [
   'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
@@ -451,9 +452,10 @@ exit 73`);
     test(`Go lint waits for another runner and preserves exit status ${lintStatus}`, (t) => {
       const root = temporary(t);
       mkdirSync(join(root, 'go'));
-      const lines = readFileSync(gate, 'utf8').split('\n');
-      const command = lines.find((line) => line.includes('(cd go && golangci-lint run '));
-      const cache = lines.find((line) => line.startsWith('export XDG_CACHE_HOME='));
+      const lines = readFileSync(lint, 'utf8').split('\n');
+      const found = lines.find((line) => line.includes('golangci-lint run '));
+      const command = found && `(cd go && ${found.slice(found.indexOf('golangci-lint run '))}`;
+      const cache = lines.map((line) => line.trim()).find((line) => line.startsWith('export XDG_CACHE_HOME='));
       assert.ok(command, 'gate must run golangci-lint');
       assert.ok(cache, 'gate must use a writable cache in this checkout');
       writeFileSync(join(root, 'golangci-lint'), `#!/bin/bash

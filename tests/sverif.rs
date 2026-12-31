@@ -2301,8 +2301,12 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
     let exe = std::env::current_exe().unwrap();
     let mut dirs = vec![exe.parent().unwrap().to_path_buf()];
     if let Some(build) = exe.ancestors().find(|a| a.ends_with("build")) {
-        if let Ok(units) = fs::read_dir(build.join("ricemath-qmc")) {
-            dirs.extend(units.filter_map(Result::ok).map(|u| u.path().join("out")));
+        if let Ok(packages) = fs::read_dir(build) {
+            for package in packages.filter_map(Result::ok) {
+                if let Ok(units) = fs::read_dir(package.path()) {
+                    dirs.extend(units.filter_map(Result::ok).map(|u| u.path().join("out")));
+                }
+            }
         }
     }
     let rlib = dirs
@@ -2321,6 +2325,21 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
         .expect("no libricemath_qmc rlib in the test build directory")
         .path();
     let deps = rlib.parent().unwrap();
+    let core = dirs
+        .iter()
+        .filter_map(|d| fs::read_dir(d).ok())
+        .flatten()
+        .filter_map(Result::ok)
+        .filter(|e| {
+            let n = e.file_name().to_string_lossy().into_owned();
+            n.starts_with("libricemath_core-")
+                && std::path::Path::new(&n)
+                    .extension()
+                    .is_some_and(|ext| ext == "rlib")
+        })
+        .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok())
+        .expect("no libricemath_core rlib in the test build directory")
+        .path();
     let dir = exe
         .ancestors()
         .find(|a| a.ends_with("target"))
@@ -2350,11 +2369,14 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
     .arg(&dir)
     .arg("--extern")
     .arg(format!("ricemath_qmc={}", rlib.display()))
+    .arg("--extern")
+    .arg(format!("ricemath_core={}", core.display()))
     .arg("-L")
-    .arg(format!("dependency={}", deps.display()))
-    .arg(&file)
-    .output()
-    .expect("rustc did not start")
+    .arg(format!("dependency={}", deps.display()));
+    for dir in &dirs {
+        cmd.arg("-L").arg(format!("dependency={}", dir.display()));
+    }
+    cmd.arg(&file).output().expect("rustc did not start")
 }
 
 /// The target triple of the test binary when cargo built it with `--target`: the nearest path
