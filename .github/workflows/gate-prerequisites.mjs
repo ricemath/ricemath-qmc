@@ -13,9 +13,15 @@ const tools = [
   'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'gnat', 'gprbuild', 'gprls',
   'gnatformat', 'gnatcheck', 'gnatprove', 'node', 'qemu-aarch64', 'ruff', 'rustup',
-  'staticcheck', 'tsc',
+  'staticcheck', 'tsc', 'python3', 'perl', 'perltidy', 'perlcritic', 'podchecker', 'prove',
+  'R', 'Rscript', 'maturin', 'pyright', 'javac', 'java', 'javadoc', 'jar', 'dotnet',
+  'mh_style', 'mh_lint', 'mh_metric', 'octave', 'mkoctfile', 'eslint', 'prettier',
+  'x86_64-w64-mingw32-gcc', 'wine', 'pkg-config', 'kotlinc', 'php', 'swift',
+  'bash', 'sh', 'dirname', 'find', 'sort', 'git', 'grep', 'awk', 'sed', 'diff',
+  'cp', 'mkdir', 'mktemp', 'cat', 'env', 'nice', 'tee', 'tar', 'make', 'readelf',
+  'readlink', 'uname', 'cut', 'touch', 'gofmt', 'nm', 'ar',
 ];
-const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function checkWorkflows(directory) {
   if (!directory || !readdirSync(directory).length) return;
@@ -240,7 +246,7 @@ if (process.argv[2] === '--check-workflows') {
     });
   }
 
-  function runGate(t, { missing, installed = targets, rustupFails = false, component } = {}) {
+  function runGate(t, { missing, installed = targets, rustupFails = false, component, missingMany = [], failedProbe } = {}) {
     const root = temporary(t);
     const bin = join(root, 'bin');
     mkdirSync(bin);
@@ -251,15 +257,21 @@ if (process.argv[2] === '--check-workflows') {
     }
     stub('dirname', 'printf "%s\\n" "${1%/*}"');
     for (const name of tools) {
-      if (name !== missing) stub(name, 'exit 0');
+      if (name !== missing && !missingMany.includes(name)) stub(name, 'exit 0');
     }
     if (missing !== 'cargo') {
-      stub('cargo', `if [[ "$2" == --version ]]; then
+      stub('cargo', `if [[ "$1" == fetch ]]; then exit ${failedProbe === 'pyo3' ? 9 : 0}; fi
+if [[ "$2" == --version ]]; then
   if [[ "$1" == '${component ?? ''}' ]]; then exit 9; fi
   exit 0
 fi
 echo 'unexpected cargo invocation' >&2
 exit 73`);
+    }
+    for (const name of ['python3', 'perl', 'Rscript', 'php']) {
+      if (name !== missing && !missingMany.includes(name)) {
+        stub(name, `case "$*" in *'${failedProbe ?? '__never__'}'*) exit 9;; esac\nexit 0`);
+      }
     }
     if (missing !== 'rustup') {
       stub('rustup', rustupFails ? 'exit 9' : `printf '%s\\n' '${installed.join('\n')}'`);
@@ -272,19 +284,19 @@ exit 73`);
   function failsBeforeBuild(result, message) {
     assert.ifError(result.error);
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+    assert.ok(result.stderr.includes(message), result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
   }
 
   for (const missing of tools) {
     test(`missing tool ${missing} fails before cargo`, (t) => {
-      failsBeforeBuild(runGate(t, { missing }), `required tool ${missing} is not installed`);
+      failsBeforeBuild(runGate(t, { missing }), `MISSING TOOL: ${missing}`);
     });
   }
   for (const target of targets) {
     test(`missing target ${target} fails before cargo`, (t) => {
       failsBeforeBuild(runGate(t, { installed: targets.filter((value) => value !== target) }),
-        `required Rust target ${target} is not installed (rustup target add ${target})`);
+        `MISSING TOOL: ${target}`);
     });
   }
   test('rustup failure is explicit', (t) => {
@@ -292,9 +304,27 @@ exit 73`);
   });
   for (const component of ['fmt', 'clippy']) {
     test(`missing cargo ${component} fails before builds`, (t) => {
-      failsBeforeBuild(runGate(t, { component }), `required cargo ${component} component is not installed`);
+      failsBeforeBuild(runGate(t, { component }), `MISSING TOOL: cargo ${component}`);
     });
   }
+
+  test('Given several absent tools, when the gate starts, then it names all before a build', (t) => {
+    const result = runGate(t, { missingMany: ['gcc', 'perltidy', 'swift'] });
+    for (const name of ['gcc', 'perltidy', 'swift']) failsBeforeBuild(result, `MISSING TOOL: ${name}`);
+  });
+  for (const probe of ['venv', 'pytest', 'pip', 'FFI::Platypus', 'Test2::V0', 'testthat', 'codetools', 'pyo3']) {
+    test(`Given missing ${probe}, when the gate starts, then it fails before builds`, (t) => {
+      failsBeforeBuild(runGate(t, { failedProbe: probe }), `MISSING TOOL: ${probe}`);
+    });
+  }
+  test('Given gate scripts, when searched, then none skips a missing tool', () => {
+    assert.doesNotMatch(gateText, /SKIPPED/);
+    for (const language of ['kotlin', 'php', 'swift', 'vb']) {
+      const text = readFileSync(new URL(`../../${language}/gate.sh`, import.meta.url), 'utf8');
+      assert.doesNotMatch(text, /SKIPPED/);
+      assert.match(text, /MISSING TOOL:/);
+    }
+  });
 
   // Given release metadata, exercise the exact gate step against real and altered copies.
   const releaseCases = [
