@@ -49,6 +49,7 @@ lint_wasm() {
 
 lint_go() {
     test -z "$(gofmt -l go | tee /dev/stderr)" || return 1
+    export XDG_CACHE_HOME="$PWD/target/gate-cache"
     (cd go && go vet ./... && golangci-lint run --allow-serial-runners --build-tags ricemath_capi ./...)
 }
 
