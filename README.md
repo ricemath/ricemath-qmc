@@ -1437,7 +1437,7 @@ They have no limit on point count or dimension. Their work is proportional to `n
 
 ## Number types
 
-Each real-number function has four input forms. `name` takes `f64`; `name_f32` takes `f32` and rounds its result one time; `name_u` takes measured numbers; and `name_ratio` takes integers or exact ratios. For example, `van_der_corput::<f64>(1)` gives `0.5`, `van_der_corput_f32(1)` gives `0.5_f32`, `centered_discrepancy_squared_u(&[0.5], 1, &mut [0.0; 1])` gives the measured-number result `Ok(0.0625)`, and `l2_star_discrepancy_squared_ratio(&[(1, 2)], 1, &mut [0.0; 1])` gives `Ok(1/12)` as a `Fraction`.
+Each real-number function has four input forms. `name` takes `f64`; `name_f32` takes `f32` and rounds its result one time; `name_u` takes measured numbers; and `name_ratio` takes integers or exact ratios. For example, `van_der_corput::<f64>(1)` gives `0.5`, `van_der_corput_f32(1)` gives `0.5_f32`, `l2_star_discrepancy_squared_u(&[0.5], 1, &mut [0.0; 1])` gives a discrepancy result, and `l2_star_discrepancy_squared_ratio(&[(1, 2)], 1, &mut [0.0; 1])` gives `Ok(1/12)` as a `Fraction`.
 
 A ratio result is exact when the calculation fits in the fraction type; otherwise the function returns an error. A 64-bit integer that `f64` cannot hold exactly is also an error. The complete list of forms is in `docs/number-forms.tsv`.
 
