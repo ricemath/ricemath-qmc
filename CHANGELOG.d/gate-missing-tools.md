@@ -1,0 +1,1 @@
+- Fail the gate before builds when prerequisites are missing, report all missing tools together, and make called language gates fail instead of skipping their checks.

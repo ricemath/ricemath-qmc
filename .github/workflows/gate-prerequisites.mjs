@@ -13,9 +13,15 @@ const tools = [
   'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'gnat', 'gprbuild', 'gprls',
   'gnatformat', 'gnatcheck', 'gnatprove', 'node', 'qemu-aarch64', 'ruff', 'rustup',
-  'staticcheck', 'tsc',
+  'staticcheck', 'tsc', 'python3', 'perl', 'perltidy', 'perlcritic', 'podchecker', 'prove',
+  'R', 'Rscript', 'maturin', 'pyright', 'javac', 'java', 'javadoc', 'jar', 'dotnet',
+  'mh_style', 'mh_lint', 'mh_metric', 'octave', 'mkoctfile', 'eslint', 'prettier',
+  'x86_64-w64-mingw32-gcc', 'wine', 'pkg-config', 'kotlinc', 'php', 'swift',
+  'bash', 'sh', 'dirname', 'find', 'sort', 'git', 'grep', 'awk', 'sed', 'diff',
+  'cp', 'mkdir', 'mktemp', 'cat', 'env', 'nice', 'tee', 'tar', 'make', 'readelf',
+  'readlink', 'uname', 'cut', 'touch', 'gofmt', 'nm', 'ar', 'basename', 'chmod', 'cmp',
 ];
-const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function checkWorkflows(directory) {
   if (!directory || !readdirSync(directory).length) return;
@@ -260,51 +266,60 @@ if (process.argv[2] === '--check-workflows') {
     });
   }
 
-  function runGate(t, { missing, installed = targets, rustupFails = false, component } = {}) {
+  function runGate(t, { missing, installed = targets, rustupFails = false, component, missingMany = [], failedProbe, missingJs, reviewBase, viaCommand = false } = {}) {
     const root = temporary(t);
     const bin = join(root, 'bin');
     mkdirSync(bin);
     mkdirSync(join(root, 'tools'));
     copyFileSync(gate, join(root, 'tools/gate.sh'));
+    for (const name of ['@types/node', 'typescript-eslint'].filter((name) => name !== missingJs)) {
+      mkdirSync(join(root, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
+    }
     function stub(name, body) {
       writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
-    stub('dirname', 'printf "%s\\n" "${1%/*}"');
     for (const name of tools) {
-      if (name !== missing) stub(name, 'exit 0');
+      if (name !== missing && !missingMany.includes(name)) stub(name, 'exit 0');
     }
+    if (missing !== 'gprls') stub('gprls', `exit ${failedProbe === 'AUnit' ? 9 : 0}`);
     if (missing !== 'cargo') {
-      stub('cargo', `if [[ "$2" == --version ]]; then
+      stub('cargo', `if [[ "$1" == fetch ]]; then exit ${failedProbe === 'pyo3' ? 9 : 0}; fi
+if [[ "$2" == --version ]]; then
   if [[ "$1" == '${component ?? ''}' ]]; then exit 9; fi
   exit 0
 fi
 echo 'unexpected cargo invocation' >&2
 exit 73`);
     }
+    for (const name of ['python3', 'perl', 'Rscript', 'php']) {
+      if (name !== missing && !missingMany.includes(name)) {
+        stub(name, `case "$*" in *'${failedProbe ?? '__never__'}'*) exit 9;; esac\n${name === 'python3' ? '[[ "$1" == -c ]] || { echo preflight-passed; exit 73; }' : ''}\nexit 0`);
+      }
+    }
     if (missing !== 'rustup') {
       stub('rustup', rustupFails ? 'exit 9' : `printf '%s\\n' '${installed.join('\n')}'`);
     }
-    return spawnSync('/bin/bash', ['tools/gate.sh'], {
-      cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000,
+    return spawnSync('/bin/bash', viaCommand ? ['-c', gateText, join(root, 'tools/gate.sh')] : ['tools/gate.sh'], {
+      cwd: root, env: { HOME: root, PATH: bin, ...(reviewBase ? { SKYBUILD_REVIEW_BASE: reviewBase } : {}) }, encoding: 'utf8', timeout: 5000,
     });
   }
 
   function failsBeforeBuild(result, message) {
     assert.ifError(result.error);
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+    assert.ok(result.stderr.includes(message), result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
   }
 
   for (const missing of tools) {
     test(`missing tool ${missing} fails before cargo`, (t) => {
-      failsBeforeBuild(runGate(t, { missing }), `required tool ${missing} is not installed`);
+      failsBeforeBuild(runGate(t, { missing }), `MISSING TOOL: ${missing}`);
     });
   }
   for (const target of targets) {
     test(`missing target ${target} fails before cargo`, (t) => {
       failsBeforeBuild(runGate(t, { installed: targets.filter((value) => value !== target) }),
-        `required Rust target ${target} is not installed (rustup target add ${target})`);
+        `MISSING TOOL: ${target}`);
     });
   }
   test('rustup failure is explicit', (t) => {
@@ -312,9 +327,77 @@ exit 73`);
   });
   for (const component of ['fmt', 'clippy']) {
     test(`missing cargo ${component} fails before builds`, (t) => {
-      failsBeforeBuild(runGate(t, { component }), `required cargo ${component} component is not installed`);
+      failsBeforeBuild(runGate(t, { component }), `MISSING TOOL: cargo ${component}`);
     });
   }
+
+  test('Given all prerequisites, when the gate starts, then it reaches the first check', (t) => {
+    const result = runGate(t);
+    assert.ifError(result.error);
+    assert.equal(result.status, 73, result.stdout + result.stderr);
+    assert.equal(result.stdout.trim(), 'preflight-passed');
+    assert.equal(result.stderr, '');
+  });
+  test('Given the gate is invoked with bash -c, when prerequisites pass, then it reaches the first check', (t) => {
+    const result = runGate(t, { viaCommand: true });
+    assert.ifError(result.error);
+    assert.equal(result.status, 73, result.stdout + result.stderr);
+    assert.equal(result.stdout.trim(), 'preflight-passed');
+    assert.equal(result.stderr, '');
+  });
+  test('Given a review base and a missing tool, when the gate runs, then preflight fails before scope selection', (t) => {
+    failsBeforeBuild(runGate(t, { missing: 'gcc', reviewBase: '1'.repeat(40) }), 'MISSING TOOL: gcc');
+  });
+  test('Given no installed targets, when the gate starts, then it names every required target', (t) => {
+    const result = runGate(t, { installed: [] });
+    for (const name of targets) failsBeforeBuild(result, `MISSING TOOL: ${name}`);
+  });
+  test('Given no Ruff, when the lint standard runs, then it fails instead of omitting the Python check', (t) => {
+    const root = temporary(t);
+    const python = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8', timeout: 1000 });
+    assert.equal(python.status, 0, python.stderr);
+    const result = spawnSync(python.stdout.trim(), ['-I', fileURLToPath(new URL('../../tools/lint/check_lints.py', import.meta.url))], {
+      env: { ...process.env, PATH: root }, encoding: 'utf8', timeout: 1000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout + result.stderr, /MISSING TOOL: ruff/);
+  });
+  test('Given several absent tools, when the gate starts, then it names all before a build', (t) => {
+    const result = runGate(t, { missingMany: ['gcc', 'perltidy', 'swift'] });
+    for (const name of ['gcc', 'perltidy', 'swift']) failsBeforeBuild(result, `MISSING TOOL: ${name}`);
+  });
+  for (const probe of ['venv', 'pytest', 'pip', 'FFI::Platypus', 'Test2::V0', 'testthat', 'codetools', 'pyo3', 'AUnit']) {
+    test(`Given missing ${probe}, when the gate starts, then it fails before builds`, (t) => {
+      failsBeforeBuild(runGate(t, { failedProbe: probe }), `MISSING TOOL: ${probe}`);
+    });
+  }
+  for (const name of ['@types/node', 'typescript-eslint']) {
+    test(`Given missing ${name}, when the gate starts, then it fails before builds`, (t) => {
+      failsBeforeBuild(runGate(t, { missingJs: name }), `MISSING TOOL: ${name}`);
+    });
+  }
+  for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+    test(`Given missing ${tool}, when the ${language} gate runs alone, then it exits 1`, (t) => {
+      const root = temporary(t);
+      mkdirSync(join(root, language));
+      mkdirSync(join(root, 'bin'));
+      writeFileSync(join(root, 'bin/dirname'), '#!/bin/bash\nprintf "%s\\n" "${1%/*}"\n', { mode: 0o755 });
+      copyFileSync(new URL(`../../${language}/gate.sh`, import.meta.url), join(root, language, 'gate.sh'));
+      const result = spawnSync('/bin/bash', [join(root, language, 'gate.sh')], {
+        cwd: root, env: { HOME: root, PATH: join(root, 'bin') }, encoding: 'utf8', timeout: 1000,
+      });
+      failsBeforeBuild(result, `MISSING TOOL: ${tool}`);
+    });
+  }
+  test('Given gate scripts, when searched, then none skips a missing tool', () => {
+    assert.doesNotMatch(gateText, /SKIPPED/);
+    for (const language of ['kotlin', 'php', 'swift', 'vb']) {
+      const text = readFileSync(new URL(`../../${language}/gate.sh`, import.meta.url), 'utf8');
+      assert.doesNotMatch(text, /SKIPPED/);
+      assert.match(text, /MISSING TOOL:/);
+    }
+  });
 
   // Given release metadata, exercise the exact gate step against real and altered copies.
   const releaseCases = [
@@ -380,6 +463,61 @@ exit 73`);
       assert.ifError(result.error);
       assert.equal(result.status, status, result.stdout + result.stderr);
       if (status) assert.match(result.stderr, /version: python\/pyproject\.toml has 1\.2\.4/);
+    });
+  }
+
+  // Exercise the package runner with a stub cargo to verify environment isolation without rebuilding the crate.
+  for (const repoTests of [undefined, '1']) {
+    test(`Given RICEMATH_REPO_TESTS=${repoTests ?? 'unset'}, when package tests run, then cargo sees standalone mode`, (t) => {
+      const root = temporary(t);
+      const bin = join(root, 'bin');
+      mkdirSync(bin);
+      mkdirSync(join(root, 'target/package'), { recursive: true });
+      mkdirSync(join(root, 'ricemath-qmc-test'));
+      writeFileSync(join(root, 'ricemath-qmc-test/Cargo.toml'), '# package runner test\n');
+      const archive = spawnSync('tar', ['-czf', 'target/package/ricemath-qmc-test.crate', 'ricemath-qmc-test'], {
+        cwd: root, encoding: 'utf8', timeout: 5000,
+      });
+      assert.ifError(archive.error);
+      assert.equal(archive.status, 0, archive.stderr);
+      writeFileSync(join(bin, 'cargo'), `#!/bin/bash
+case "$1" in
+  package)
+    shift
+    target_dir=
+    while (( $# )); do
+      if [[ "$1" == --target-dir ]]; then target_dir="$2"; shift; fi
+      shift
+    done
+    [[ -n "$target_dir" ]] || { echo 'missing packaging target directory' >&2; exit 1; }
+    mkdir -p "$target_dir/package"
+    cp target/package/ricemath-qmc-test.crate "$target_dir/package/"
+    ;;
+  test)
+    [[ ! -v RICEMATH_REPO_TESTS ]] || { echo 'repository flag leaked into package tests' >&2; exit 1; }
+    for tool in python3 node git; do
+      if "$tool" --version >/dev/null 2>&1; then exit 1; fi
+    done
+    case " $* " in
+      *' --no-default-features '*) echo 'standalone mode: no_std';;
+      *) echo 'standalone mode: std';;
+    esac
+    echo 'test result: ok. 1 passed';;
+  *) exit 1;;
+esac
+`, { mode: 0o755 });
+      const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+      delete env.RICEMATH_REPO_TESTS;
+      if (repoTests !== undefined) env.RICEMATH_REPO_TESTS = repoTests;
+      const result = spawnSync('/bin/bash', [fileURLToPath(new URL('../../tools/package_test.sh', import.meta.url))], {
+        cwd: root, env, encoding: 'utf8', timeout: 5000,
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.deepEqual(result.stdout.match(/standalone mode: \w+/g), [
+        'standalone mode: std', 'standalone mode: no_std',
+      ]);
+      assert.match(result.stdout, /package test: unpacked crate passed \(std and no_std; no python3, node or git\)/);
     });
   }
 

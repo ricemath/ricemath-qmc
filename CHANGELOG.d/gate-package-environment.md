@@ -1,0 +1,1 @@
+- Clear the repository-test flag for unpacked crate tests so the gate checks the package in standalone mode; cover inherited and absent flags with package-runner regression tests.

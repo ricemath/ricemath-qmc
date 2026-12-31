@@ -38,7 +38,7 @@ home_cargo="${CARGO_HOME:-$HOME/.cargo}"
 for features in std no_std; do
   flags=()
   if [ "$features" = no_std ]; then flags=(--no-default-features); fi
-  if output=$(cd "${dirs[0]}" && PATH="$tmp/bin" CARGO_PROFILE_DEV_DEBUG=0 \
+  if output=$(cd "${dirs[0]}" && unset RICEMATH_REPO_TESTS && PATH="$tmp/bin" CARGO_PROFILE_DEV_DEBUG=0 \
     CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_HOME="$home_cargo" \
     CARGO_TARGET_DIR="$tmp/build" \
     cargo test --offline --locked -j 2 "${config[@]}" "${flags[@]}" --no-fail-fast 2>&1); then
