@@ -105,3 +105,41 @@ fn given_exact_ratios_when_discrepancies_run_then_plain_bits_are_preserved() {
         assert_eq!(ratio.unwrap().to_bits(), plain.unwrap().to_bits());
     }
 }
+
+#[test]
+fn given_assigned_modules_when_lists_are_read_then_every_form_is_accounted_for() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/number-forms");
+    if !root.is_dir() {
+        println!("skipped: docs/number-forms/ is absent in the crate package");
+        return;
+    }
+    for module in [
+        "discrepancy",
+        "discrepancy_periodic",
+        "halton",
+        "hash",
+        "lattice",
+        "owen",
+        "owen_sobol",
+        "permuted",
+        "radical",
+        "sobol",
+    ] {
+        let text = std::fs::read_to_string(root.join(format!("{module}.tsv"))).unwrap();
+        let mut lines = text.lines();
+        assert_eq!(lines.next().unwrap().split('\t').count(), 9);
+        let rows: Vec<_> = lines.filter(|line| !line.starts_with('#')).collect();
+        assert!(!rows.is_empty(), "{module}");
+        for row in rows {
+            let cells: Vec<_> = row.split('\t').collect();
+            assert_eq!(cells.len(), 9, "{module}: {row}");
+            assert!(!cells.contains(&"?"), "{module}: {row}");
+            if cells[1..6].contains(&"-") {
+                assert!(!cells[8].is_empty(), "{module}: {row}");
+            }
+            if cells[4] != "-" {
+                assert!(!cells[7].is_empty(), "{module}: {row}");
+            }
+        }
+    }
+}
