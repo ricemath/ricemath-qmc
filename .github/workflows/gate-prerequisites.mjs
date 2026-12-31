@@ -482,12 +482,26 @@ exit 73`);
       assert.equal(archive.status, 0, archive.stderr);
       writeFileSync(join(bin, 'cargo'), `#!/bin/bash
 case "$1" in
-  package) exit 0;;
+  package)
+    shift
+    target_dir=
+    while (( $# )); do
+      if [[ "$1" == --target-dir ]]; then target_dir="$2"; shift; fi
+      shift
+    done
+    [[ -n "$target_dir" ]] || { echo 'missing packaging target directory' >&2; exit 1; }
+    mkdir -p "$target_dir/package"
+    cp target/package/ricemath-qmc-test.crate "$target_dir/package/"
+    ;;
   test)
     [[ ! -v RICEMATH_REPO_TESTS ]] || { echo 'repository flag leaked into package tests' >&2; exit 1; }
     for tool in python3 node git; do
       if "$tool" --version >/dev/null 2>&1; then exit 1; fi
     done
+    case " $* " in
+      *' --no-default-features '*) echo 'standalone mode: no_std';;
+      *) echo 'standalone mode: std';;
+    esac
     echo 'test result: ok. 1 passed';;
   *) exit 1;;
 esac
@@ -500,7 +514,10 @@ esac
       });
       assert.ifError(result.error);
       assert.equal(result.status, 0, result.stdout + result.stderr);
-      assert.match(result.stdout, /package test: 1 tests passed in the unpacked package/);
+      assert.deepEqual(result.stdout.match(/standalone mode: \w+/g), [
+        'standalone mode: std', 'standalone mode: no_std',
+      ]);
+      assert.match(result.stdout, /package test: unpacked crate passed \(std and no_std; no python3, node or git\)/);
     });
   }
 
