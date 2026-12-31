@@ -6,6 +6,7 @@
 //! by its definition in `PLAN.md`, on every platform. A point is written into a caller
 //! slice `out`, whose length is the dimension. The functions are generic over the sealed
 //! trait [`Float`].
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! The function modules are [`batch`], [`discrepancy`], [`discrepancy_periodic`],
 //! [`halton`], [`hash`], [`lattice`], [`owen`], [`owen_sobol`], [`permuted`], [`radical`]
@@ -78,6 +79,7 @@ mod simd;
 mod error;
 mod exact;
 mod float;
+mod number;
 // The generated tables (tools/oracle/gen_fixtures.py; held by tests/fixtures/MANIFEST) are
 // not formatted by rustfmt: the generator writes them.
 #[path = "generated/primes.rs"]
@@ -99,6 +101,7 @@ pub mod sobol_table;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of every public function.
 pub use batch::{
