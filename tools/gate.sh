@@ -10,7 +10,7 @@ fi
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-cd "${BASH_SOURCE[0]%/*}/.."
+cd "${0%/*}/.."
 export CARGO_NET_OFFLINE=true
 export RICEMATH_REPO_TESTS=1
 J="-j 2"

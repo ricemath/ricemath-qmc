@@ -246,7 +246,7 @@ if (process.argv[2] === '--check-workflows') {
     });
   }
 
-  function runGate(t, { missing, installed = targets, rustupFails = false, component, missingMany = [], failedProbe, missingJs, reviewBase } = {}) {
+  function runGate(t, { missing, installed = targets, rustupFails = false, component, missingMany = [], failedProbe, missingJs, reviewBase, viaCommand = false } = {}) {
     const root = temporary(t);
     const bin = join(root, 'bin');
     mkdirSync(bin);
@@ -279,7 +279,7 @@ exit 73`);
     if (missing !== 'rustup') {
       stub('rustup', rustupFails ? 'exit 9' : `printf '%s\\n' '${installed.join('\n')}'`);
     }
-    return spawnSync('/bin/bash', ['tools/gate.sh'], {
+    return spawnSync('/bin/bash', viaCommand ? ['-c', gateText, join(root, 'tools/gate.sh')] : ['tools/gate.sh'], {
       cwd: root, env: { HOME: root, PATH: bin, ...(reviewBase ? { SKYBUILD_REVIEW_BASE: reviewBase } : {}) }, encoding: 'utf8', timeout: 5000,
     });
   }
@@ -313,6 +313,13 @@ exit 73`);
 
   test('Given all prerequisites, when the gate starts, then it reaches the first check', (t) => {
     const result = runGate(t);
+    assert.ifError(result.error);
+    assert.equal(result.status, 73, result.stdout + result.stderr);
+    assert.equal(result.stdout.trim(), 'preflight-passed');
+    assert.equal(result.stderr, '');
+  });
+  test('Given the gate is invoked with bash -c, when prerequisites pass, then it reaches the first check', (t) => {
+    const result = runGate(t, { viaCommand: true });
     assert.ifError(result.error);
     assert.equal(result.status, 73, result.stdout + result.stderr);
     assert.equal(result.stdout.trim(), 'preflight-passed');
