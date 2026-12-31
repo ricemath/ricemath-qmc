@@ -14,7 +14,7 @@ fn worked_example_blocks_match_results() {
     let page = std::fs::read_to_string(page_path).unwrap();
     let examples: Vec<_> = page.split("\n## ").skip(1).collect();
     assert!(examples.len() >= 3);
-    let rust_results = ["7/9", "[0.375, 0.125]", "0.000000000000"];
+    let rust_results = ["7/9", "[0.375, 0.125]", "0.024197048611"];
     for (example, expected) in examples.iter().zip(rust_results) {
         let mut blocks = Vec::new();
         let mut current: Option<(String, Vec<&str>)> = None;
@@ -37,6 +37,7 @@ fn worked_example_blocks_match_results() {
         assert_eq!(blocks[0].0, "rust");
         assert_eq!(blocks[1].0, "python");
         assert_eq!(blocks[2].0, "text");
+        assert_eq!(blocks[2].1.trim(), expected, "printed result text differs");
         let python = Command::new("python3").args(["-c", &blocks[1].1]).output();
         let Ok(python) = python else {
             eprintln!("python3 is unavailable; Python example execution skipped");
