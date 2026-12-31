@@ -1,0 +1,1 @@
+- Add reviewed number-form lists for discrepancy, discrepancy_periodic, halton, hash, lattice, owen, owen_sobol, permuted, radical and sobol; generate supported exact-input wrappers and inherit plain-function documentation and citations.
