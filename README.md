@@ -1437,12 +1437,9 @@ They have no limit on point count or dimension. Their work is proportional to `n
 
 ## Number types
 
-Float functions use the sealed `Float` trait. Only `f32` and `f64` implement it.
-To select the type, give a typed output slice or a type parameter such as `van_der_corput::<f32>(n)`.
-Point functions truncate exact fractions toward zero. Thus coordinates stay below 1 and have platform-independent bits.
-Discrepancy arithmetic uses the selected float type. Its tests use tolerances.
-Fixed-point values are `u64` integers. A value `x` stands for `x / 2^64`.
-Indices, counts and seeds are `u64` or `usize`. Bases are `u32`.
+Each real-number function has four input forms. `name` takes `f64`; `name_f32` takes `f32` and rounds its result one time; `name_u` takes measured numbers; and `name_ratio` takes integers or exact ratios. For example, `van_der_corput::<f64>(1)` gives `0.5`, `van_der_corput_f32(1)` gives `0.5_f32`, `centered_discrepancy_squared_u(&[0.5], 1, &mut [0.0; 1])` gives the measured-number result `Ok(0.0625)`, and `l2_star_discrepancy_squared_ratio(&[(1, 2)], 1, &mut [0.0; 1])` gives `Ok(1/12)` as a `Fraction`.
+
+A ratio result is exact when the calculation fits in the fraction type; otherwise the function returns an error. A 64-bit integer that `f64` cannot hold exactly is also an error. The complete list of forms is in `docs/number-forms.tsv`.
 
 ## Accuracy
 

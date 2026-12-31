@@ -4,6 +4,8 @@
 
 ## In plain words
 
+Each real-number function has four input forms: `name` takes `f64`, `name_f32` takes `f32` and rounds once, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. A ratio result is exact when its fraction calculation fits; an integer that `f64` cannot hold exactly is an error. See `docs/number-forms.tsv` for the complete list. For example, `van_der_corput::<f64>(1)` gives `0.5`; `van_der_corput_f32(1)` gives `0.5_f32`; a measured input can use `centered_discrepancy_squared_u(&[0.5], 1, &mut [0.0; 1])`; and `l2_star_discrepancy_squared_ratio(&[(1, 2)], 1, &mut [0.0; 1])` returns the exact ratio `1/12`.
+
 This library makes sample points that cover a space more evenly than random points do. These points are called [quasi-random](https://en.wikipedia.org/wiki/Low-discrepancy_sequence) points, and they give the same numbers on every computer.
 
 ![Two squares with 32 points each. Random points on the left leave gaps and make clumps. The first 32 Halton points on the right cover the square more evenly.](../images/random-vs-halton.svg)
