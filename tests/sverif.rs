@@ -2355,10 +2355,11 @@ fn rustc_probe(name: &str, source: &str) -> std::process::Output {
     .arg("--extern")
     .arg(format!("ricemath_qmc={}", rlib.display()))
     .arg("-L")
-    .arg(format!("dependency={}", deps.display()))
-    .arg(&file)
-    .output()
-    .expect("rustc did not start")
+    .arg(format!("dependency={}", deps.display()));
+    for dir in &dirs {
+        cmd.arg("-L").arg(format!("dependency={}", dir.display()));
+    }
+    cmd.arg(&file).output().expect("rustc did not start")
 }
 
 /// The target triple of the test binary when cargo built it with `--target`: the nearest path
