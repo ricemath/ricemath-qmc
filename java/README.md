@@ -12,7 +12,24 @@ Sobol uses this library's own direction numbers; their quality in high dimension
 ## Install
 
 Use Java 22 or later and a 64-bit runtime. No Java dependency or JNI is needed.
-The package is not on Maven Central yet. Until then, build it from the source.
+The jar includes the native library:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-qmc</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+For Gradle:
+
+```groovy
+repositories { mavenCentral() }
+dependencies { implementation 'com.ricemath:ricemath-qmc:0.1.2' }
+```
+
+If the registry does not have this version, build it from the source:
 
 From a clone of this repository, build the C library:
 
@@ -34,23 +51,6 @@ and run Java with `--enable-native-access=ALL-UNNAMED`:
 
 ```sh
 java --enable-native-access=ALL-UNNAMED -Dricemath.qmc.lib=/absolute/path/to/library -cp build/ricemath-qmc.jar:. Example
-```
-
-When the package is on Maven Central, this command installs it. The jar includes the native library:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-qmc</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-For Gradle:
-
-```groovy
-repositories { mavenCentral() }
-dependencies { implementation 'com.ricemath:ricemath-qmc:0.1.2' }
 ```
 
 Bundled platforms are Linux (glibc) x86_64 and aarch64, macOS x86_64 and aarch64,

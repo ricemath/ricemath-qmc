@@ -10,7 +10,13 @@ The add-in works in Excel for the web, in Excel for Mac and in Excel for Windows
 
 There is also an XLL add-in for Excel for Windows. An XLL is a native file that Windows Excel loads like a program. It does not need a web page. See [docs/excel-xll.md](excel-xll.md). Both add-ins use the namespace `QMC`. Load only one of them.
 
-The add-in is not on AppSource and not on npm. You build it from the source checkout and load it yourself. You need Rust (with the target `wasm32-unknown-unknown`) and Node.js. Do these steps by hand on your computer. The manifest URLs in the build are placeholders.
+```sh
+npm install ricemath-qmc-excel@0.1.2
+```
+
+If the registry does not have this version, build it from the source:
+
+You need Rust (with the target `wasm32-unknown-unknown`) and Node.js. Do these steps by hand on your computer. The manifest URLs in the build are placeholders.
 
 1. Build the add-in files from the repository root:
 

@@ -14,7 +14,11 @@ There is no second wrapper. VBA in Office is not covered. For Excel, read the pa
 
 ## Install
 
-The package is not published. Build it from the source.
+```sh
+dotnet add package RiceMath.Qmc --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 From a clone of this repository, build the C library:
 
@@ -80,7 +84,7 @@ Not in this language: @@MISSING@@ (the C library has no export for them; call th
 @@SECTIONS@@
 ## Release notes
 
-No release yet.
+Version 0.1.2.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

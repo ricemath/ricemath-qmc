@@ -11,7 +11,15 @@ Sobol uses this library's own direction numbers; their quality in high dimension
 
 ## Install
 
-Use .NET 10 or later. The package is not on NuGet yet. Until then, build it from the source.
+Use .NET 10 or later.
+
+```sh
+dotnet add package RiceMath.Qmc --version 0.1.2
+```
+
+The package has no package dependency and holds the native library, so you install no C library.
+
+If the registry does not have this version, build it from the source:
 
 From a clone of this repository, build the C library:
 
@@ -33,14 +41,6 @@ dotnet add reference csharp/src/RiceMath.Qmc.csproj
 
 Set the environment variable `RICEMATH_QMC_LIB` to the full path of the C library file
 from `target/release/` (the file names are below).
-
-When the package is on NuGet, this command installs it:
-
-```text
-dotnet add package RiceMath.Qmc
-```
-
-The package, when it is on NuGet, has no package dependency and holds the native library, so you install no C library.
 The assembly is `RiceMath.Qmc`. The package has the library `ricemath_qmc_capi` in
 `runtimes/<platform>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
 The platform win-arm64 is not built, so the package has no library for it. On win-arm64, build the C library
