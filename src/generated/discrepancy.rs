@@ -129,6 +129,11 @@ mod tests {
     }
 
     #[test]
+    fn weighted_centered_discrepancy_squared_forms() {
+        assert_eq!(weighted_centered_discrepancy_squared_ratio(&[(1, 2)], 1, &[0_i64], &mut [0.0; 64]), super::super::weighted_centered_discrepancy_squared(&[0.5], 1, &[0.0]));
+    }
+
+    #[test]
     fn symmetric_discrepancy_squared_forms() {
         assert_eq!(symmetric_discrepancy_squared_ratio(&[(1, 2)], 1, &mut [0.0; 64]), super::super::symmetric_discrepancy_squared(&[0.5], 1));
     }

@@ -56,6 +56,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn shifted_lattice_point_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(shifted_lattice_point_ratio(1, 8, &[1], &[(1, 4)], &mut out_f64, &mut [0.0; 64]), super::super::shifted_lattice_point(1, 8, &[1], &[0.25], &mut out_f64));
+    }
+
+    #[test]
+    fn cbc_generator_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(cbc_generator_ratio(4, &[(1, 1), (1, 4)], &mut [0_u64; 2], &mut work_f64, &mut [0.0; 64]), super::super::cbc_generator(4, &[1.0, 0.25], &mut [0_u64; 2], &mut work_f64));
+    }
+
+    #[test]
     fn lattice_criterion_forms() {
         assert_eq!(lattice_criterion_ratio(4, &[1, 3], &[(1, 1), (1, 4)], &mut [0.0; 64]), super::super::lattice_criterion(4, &[1, 3], &[1.0, 0.25]));
     }
