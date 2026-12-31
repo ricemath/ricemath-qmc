@@ -4,3 +4,4 @@ Run focused Python, packaging, and lint checks; leave the full gate to factory t
 Read project rules and PLAN; empty CodeGraph index yields no code, so use direct repository reads. Catalogue and resource-test implementation next.
 - 2026-12-31T11:53:21Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-8bef8da3093f4348a5f5ab65cbd9f0fd.md, python/tests/check_assistant_resource.py.
 - 2026-12-31T11:55:22Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-8bef8da3093f4348a5f5ab65cbd9f0fd.md, python/tests/check_assistant_resource.py, tools/check_assistant.py.
+Authored all 43 plain-function entries and 43 natural-language questions from docs and specs. Generating example results and checking search rankings next.

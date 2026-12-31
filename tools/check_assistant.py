@@ -54,7 +54,8 @@ def words(value: object) -> list[str]:
 def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
     every = {
-        n: f for n, f in vars(package).items()
+        n: f
+        for n, f in vars(package).items()
         if (inspect.isfunction(f) or inspect.isbuiltin(f)) and n[0] != "_"
     }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
@@ -103,10 +104,14 @@ def run(function: Function, entry: Entry) -> object:
     kinds = typing.get_type_hints(function)
     arguments = entry["example"]["arguments"]
     # The ctypes functions have positional calls and runtime signatures, but no annotations.
-    return simple(function(*[
-        build("SobolTable" if k == "table" else kinds.get(k), arguments[k])
-        for k in inspect.signature(function).parameters
-    ]))
+    return simple(
+        function(
+            *[
+                build("SobolTable" if k == "table" else kinds.get(k), arguments[k])
+                for k in inspect.signature(function).parameters
+            ]
+        )
+    )
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
@@ -206,13 +211,24 @@ def main() -> None:
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
         # Keep each field on one line: the catalogue is duplicated in the installed package.
-        entries = [" {\n" + ",\n".join(
-            "  " + json.dumps(k) + ": " + json.dumps(v, ensure_ascii=False)
-            for k, v in entry.items()
-        ) + "\n }" for entry in data["functions"]]
-        text = ("{\n \"library\": " + json.dumps(data["library"])
-                + ",\n \"groups\": " + json.dumps(data["groups"], ensure_ascii=False)
-                + ",\n \"functions\": [\n" + ",\n".join(entries) + "\n ]\n}\n")
+        entries = [
+            " {\n"
+            + ",\n".join(
+                "  " + json.dumps(k) + ": " + json.dumps(v, ensure_ascii=False)
+                for k, v in entry.items()
+            )
+            + "\n }"
+            for entry in data["functions"]
+        ]
+        text = (
+            '{\n "library": '
+            + json.dumps(data["library"])
+            + ',\n "groups": '
+            + json.dumps(data["groups"], ensure_ascii=False)
+            + ',\n "functions": [\n'
+            + ",\n".join(entries)
+            + "\n ]\n}\n"
+        )
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
