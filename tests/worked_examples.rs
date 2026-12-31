@@ -15,7 +15,12 @@ fn worked_example_blocks_match_results() {
     let examples: Vec<_> = page.split("\n## ").skip(1).collect();
     assert!(examples.len() >= 3);
     let rust_results = ["7/9", "[0.375, 0.125]", "0.024197048611"];
-    for (example, expected) in examples.iter().zip(rust_results) {
+    let rust_calls = [
+        "radical_inverse_exact(5, 3)",
+        "lattice_point(3, 8, &[1, 3], &mut point)",
+        "centered_discrepancy_squared(&points, 2)",
+    ];
+    for ((example, expected), rust_call) in examples.iter().zip(rust_results).zip(rust_calls) {
         let mut blocks = Vec::new();
         let mut current: Option<(String, Vec<&str>)> = None;
         for line in example.lines() {
@@ -35,6 +40,7 @@ fn worked_example_blocks_match_results() {
             "each example needs Rust, Python, and result blocks"
         );
         assert_eq!(blocks[0].0, "rust");
+        assert!(blocks[0].1.contains(rust_call), "Rust example call changed");
         assert_eq!(blocks[1].0, "python");
         assert_eq!(blocks[2].0, "text");
         assert_eq!(blocks[2].1.trim(), expected, "printed result text differs");
