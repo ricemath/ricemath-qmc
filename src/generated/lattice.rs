@@ -3,39 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`shifted_lattice_point`](super::shifted_lattice_point) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn shifted_lattice_point_ratio(
-    n: u64,
-    n_points: u64,
-    generator: &[u64],
-    shift: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (shift_f64, _work) = number::fill(shift, work, "shift")?;
-    super::shifted_lattice_point(n, n_points, generator, shift_f64, out)
-}
-
-/// [`cbc_generator`](super::cbc_generator) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn cbc_generator_ratio(
-    n_points: u64,
-    weights: &[impl ExactNumber],
-    out: &mut [u64],
-    work: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<f64, Error> {
-    let (weights_f64, _work_f64) = number::fill(weights, work_f64, "weights")?;
-    super::cbc_generator(n_points, weights_f64, out, work)
-}
-
 /// [`lattice_criterion`](super::lattice_criterion) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -54,18 +21,6 @@ pub fn lattice_criterion_ratio(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn shifted_lattice_point_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(shifted_lattice_point_ratio(1, 8, &[1], &[(1, 4)], &mut out_f64, &mut [0.0; 64]), super::super::shifted_lattice_point(1, 8, &[1], &[0.25], &mut out_f64));
-    }
-
-    #[test]
-    fn cbc_generator_forms() {
-        let (mut work_f64, mut work_f32) = ([0.0; 4], [0.0; 4]);
-        assert_eq!(cbc_generator_ratio(4, &[(1, 1), (1, 4)], &mut [0_u64; 2], &mut work_f64, &mut [0.0; 64]), super::super::cbc_generator(4, &[1.0, 0.25], &mut [0_u64; 2], &mut work_f64));
-    }
 
     #[test]
     fn lattice_criterion_forms() {

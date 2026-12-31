@@ -119,7 +119,8 @@ def main() -> int:
     paths = (
         [Path(arg) for arg in sys.argv[1:]]
         if len(sys.argv) > 1
-        else sorted((ROOT / "src").rglob("*.rs"))
+        # Generated forms inherit the documentation of their plain functions.
+        else sorted(p for p in (ROOT / "src").rglob("*.rs") if "generated" not in p.parts)
     )
     errors = []
     count = 0

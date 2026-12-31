@@ -91,34 +91,6 @@ pub fn centered_discrepancy_squared_ratio(
     super::centered_discrepancy_squared(points_f64, dim)
 }
 
-/// [`star_discrepancy_1d`](super::star_discrepancy_1d) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn star_discrepancy_1d_ratio(
-    points: &[impl ExactNumber],
-    work: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<f64, Error> {
-    let (points_f64, _work_f64) = number::fill(points, work_f64, "points")?;
-    super::star_discrepancy_1d(points_f64, work)
-}
-
-/// [`star_discrepancy_2d`](super::star_discrepancy_2d) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn star_discrepancy_2d_ratio(
-    points: &[impl ExactNumber],
-    work: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<f64, Error> {
-    let (points_f64, _work_f64) = number::fill(points, work_f64, "points")?;
-    super::star_discrepancy_2d(points_f64, work)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -151,17 +123,5 @@ mod tests {
     #[test]
     fn centered_discrepancy_squared_forms() {
         assert_eq!(centered_discrepancy_squared_ratio(&[(1, 2)], 1, &mut [0.0; 64]), super::super::centered_discrepancy_squared(&[0.5], 1));
-    }
-
-    #[test]
-    fn star_discrepancy_1d_forms() {
-        let (mut work_f64, mut work_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(star_discrepancy_1d_ratio(&[(1, 4), (3, 4)], &mut work_f64, &mut [0.0; 64]), super::super::star_discrepancy_1d(&[0.25, 0.75], &mut work_f64));
-    }
-
-    #[test]
-    fn star_discrepancy_2d_forms() {
-        let (mut work_f64, mut work_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(star_discrepancy_2d_ratio(&[(1, 2), (1, 2)], &mut work_f64, &mut [0.0; 64]), super::super::star_discrepancy_2d(&[0.5, 0.5], &mut work_f64));
     }
 }

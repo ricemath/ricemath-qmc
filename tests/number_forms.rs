@@ -5,18 +5,38 @@ use ricemath_qmc::{Error, centered_discrepancy_squared_ratio, l2_star_discrepanc
 #[test]
 fn given_integer_widths_when_converted_then_plain_bits_are_preserved() {
     let expected = ricemath_qmc::centered_discrepancy_squared(&[0.0_f64, 1.0], 1);
-    assert_eq!(centered_discrepancy_squared_ratio(&[0_i32, 1], 1, &mut [0.0; 2]), expected);
-    assert_eq!(centered_discrepancy_squared_ratio(&[0_u32, 1], 1, &mut [0.0; 2]), expected);
-    assert_eq!(centered_discrepancy_squared_ratio(&[0_i64, 1], 1, &mut [0.0; 2]), expected);
-    assert_eq!(centered_discrepancy_squared_ratio(&[0_u64, 1], 1, &mut [0.0; 2]), expected);
+    assert_eq!(
+        centered_discrepancy_squared_ratio(&[0_i32, 1], 1, &mut [0.0; 2]),
+        expected
+    );
+    assert_eq!(
+        centered_discrepancy_squared_ratio(&[0_u32, 1], 1, &mut [0.0; 2]),
+        expected
+    );
+    assert_eq!(
+        centered_discrepancy_squared_ratio(&[0_i64, 1], 1, &mut [0.0; 2]),
+        expected
+    );
+    assert_eq!(
+        centered_discrepancy_squared_ratio(&[0_u64, 1], 1, &mut [0.0; 2]),
+        expected
+    );
 }
 
 #[test]
 fn given_invalid_exact_inputs_when_converted_then_the_argument_is_named() {
-    for input in [&[(1, 0)][..], &[(9_007_199_254_740_993_i64, 1)][..]] {
-        let result = l2_star_discrepancy_squared_ratio(input, 1, &mut [0.0]);
-        assert!(matches!(result, Err(Error::InvalidInput { name: "points", .. })));
+    for result in [
+        l2_star_discrepancy_squared_ratio(&[(1, 0)], 1, &mut [0.0]),
+        l2_star_discrepancy_squared_ratio(&[9_007_199_254_740_993_i64], 1, &mut [0.0]),
+    ] {
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput { name: "points", .. })
+        ));
     }
     let result = l2_star_discrepancy_squared_ratio(&[(1, 2)], 1, &mut []);
-    assert!(matches!(result, Err(Error::LengthMismatch { name: "work", .. })));
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
 }

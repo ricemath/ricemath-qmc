@@ -5,5 +5,5 @@ symmetric_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain:
 unanchored_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
 l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
 centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
-star_discrepancy_1d	yes	native	-	rounded	yes		&[0.25_f64, 0.75], &mut [0.0; 2]	uncertain: to do
-star_discrepancy_2d	yes	native	-	rounded	yes		&[0.5_f64, 0.5], &mut [0.0; 2]	uncertain: to do
+star_discrepancy_1d	yes	native	-	-	-		&[0.25_f64, 0.75], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: to do
+star_discrepancy_2d	yes	native	-	-	-		&[0.5_f64, 0.5], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: to do
