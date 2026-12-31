@@ -339,7 +339,9 @@ exit 73`);
     const result = spawnSync(python.stdout.trim(), ['-I', fileURLToPath(new URL('../../tools/lint/check_lints.py', import.meta.url))], {
       env: { ...process.env, PATH: root }, encoding: 'utf8', timeout: 1000,
     });
-    failsBeforeBuild(result, 'MISSING TOOL: ruff');
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout + result.stderr, /MISSING TOOL: ruff/);
   });
   test('Given several absent tools, when the gate starts, then it names all before a build', (t) => {
     const result = runGate(t, { missingMany: ['gcc', 'perltidy', 'swift'] });

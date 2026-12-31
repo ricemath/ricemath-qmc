@@ -9,3 +9,4 @@ The 160 Node tests and 8 focused Rust tests pass. The lint-standard check expose
 Ruff found two new style diagnostics in the error construction; fixed them without exceptions. Lint-standard checks and self-tests now pass. Redundant skip branches are removed; adding coverage for an empty target list and preflight before scope selection.
 A cleanup script could not match a heredoc marker and stopped before writing. Existing tests remain green; I will correct the cleanup and finish targeted checks.
 Final review caught the scoped gate's bash -c invocation: use the script argument ($0) for its directory, preserving that invocation path. Added a regression for it; final focused verification is running.
+The new missing-Ruff regression caught a test-harness assumption: this checker reports diagnostics on stdout. Corrected the assertion to accept its documented output stream; production behavior was correct. Final Node and no_std Rust checks are running.
