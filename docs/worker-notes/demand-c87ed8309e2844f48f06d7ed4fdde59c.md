@@ -1,3 +1,4 @@
 Starting review repair: I will read PLAN.md and inspect the retained failure sites in the sverif probe and Python source package handling.
 I will keep edits within the packet scope, make the smallest fixes, and run focused checks because the full gate exceeds this run's time budget.
 The sverif probe uses dependency search paths but does not explicitly pass the public transitive `ricemath_core` crate; I will make that resolution explicit. The pyo3 manifest has only a patch override, so its source archive does not include the patched package; I will add the stated direct path dependency and update only its lockfile.
+Added explicit core crate resolution to the Rust compiler probe and the direct vendored dependency to the pyo3 manifest; its lockfile now has the single matching package dependency change. Focused sverif compilation is still building dependencies; next I will verify the failing test and pyo3 metadata/source-packaging path.
