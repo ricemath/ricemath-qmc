@@ -66,6 +66,7 @@ test)
     exit 23
   fi
   echo "isolated $mode test passed"
+  if [ "$QMC_TEST_FAIL" != empty ]; then echo 'test result: ok. 1 passed'; fi
   ;;
 *) exit 11 ;;
 esac
@@ -129,5 +130,15 @@ esac
             assert!(text.contains(&format!("intentional {mode} cargo failure")));
             assert!(text.contains("cargo test failed in the unpacked package"));
         }
+    }
+
+    #[test]
+    fn an_empty_test_run_fails_the_package_step() {
+        let Some(output) = run("empty", "empty") else {
+            return;
+        };
+        assert!(!output.status.success());
+        let text = String::from_utf8(output.stderr).unwrap();
+        assert!(text.contains("no test ran (std)"));
     }
 }

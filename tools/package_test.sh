@@ -43,6 +43,13 @@ for features in std no_std; do
     CARGO_TARGET_DIR="$tmp/build" \
     cargo test --offline --locked -j 2 "${config[@]}" "${flags[@]}" --no-fail-fast 2>&1); then
     printf '%s\n' "$output"
+    sum=0
+    while IFS= read -r line; do
+      if [[ "$line" =~ test\ result:\ ok\.\ ([0-9]+)\ passed ]]; then
+        sum=$((sum + BASH_REMATCH[1]))
+      fi
+    done <<< "$output"
+    [ "$sum" -gt 0 ] || fail "no test ran ($features)"
   else
     printf '%s\n' "$output" >&2
     fail "cargo test failed in the unpacked package ($features)"
