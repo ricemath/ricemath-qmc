@@ -30,7 +30,10 @@ fn given_assigned_functions_when_lists_are_read_then_no_reason_is_to_do() {
         let text = std::fs::read_to_string(root.join(format!("{module}.tsv"))).unwrap();
         let mut lines = text.lines();
         let header = lines.next().unwrap();
-        let reason_column = header.split('\t').position(|cell| cell == "reason").unwrap();
+        let reason_column = header
+            .split('\t')
+            .position(|cell| cell == "reason")
+            .unwrap();
         let row = lines
             .find(|line| line.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("{module}::{name}: missing function row"));
