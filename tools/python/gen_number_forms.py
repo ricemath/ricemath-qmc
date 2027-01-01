@@ -55,7 +55,8 @@ def outputs() -> dict[Path, str]:
         }
     typed = (
         HEADER
-        + "from fractions import Fraction\nfrom typing import Any, Protocol\n\nFORMS: dict[str, Any]\n"
+        + "from fractions import Fraction\nfrom typing import Any, Protocol\n"
+        + "\nFORMS: dict[str, Any]\n"
     )
     typed += "\nclass _Float32(Protocol):\n"
     typed += '    """A NumPy real scalar; recognized without importing NumPy at runtime."""\n'
