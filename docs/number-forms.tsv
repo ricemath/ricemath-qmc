@@ -6,25 +6,25 @@ batch	l2_star_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &
 batch	centered_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
 batch	wrap_around_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
 batch	mixture_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
-discrepancy	weighted_l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[2.0]	uncertain: to do
-discrepancy	weighted_centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[0.0]	uncertain: to do
-discrepancy	symmetric_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
-discrepancy	unanchored_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
-discrepancy	l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
-discrepancy	centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
-discrepancy	star_discrepancy_1d	yes	native	-	-	-		&[0.25_f64, 0.75], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: to do
-discrepancy	star_discrepancy_2d	yes	native	-	-	-		&[0.5_f64, 0.5], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: to do
-discrepancy_periodic	wrap_around_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
-discrepancy_periodic	mixture_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
+discrepancy	weighted_l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[2.0]	uncertain: list input, use Monte Carlo of the caller
+discrepancy	weighted_centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[0.0]	uncertain: list input, use Monte Carlo of the caller
+discrepancy	symmetric_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+discrepancy	unanchored_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+discrepancy	l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+discrepancy	centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+discrepancy	star_discrepancy_1d	yes	native	-	-	-		&[0.25_f64, 0.75], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: list input, use Monte Carlo of the caller
+discrepancy	star_discrepancy_2d	yes	native	-	-	-		&[0.5_f64, 0.5], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: list input, use Monte Carlo of the caller
+discrepancy_periodic	wrap_around_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+discrepancy_periodic	mixture_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
 halton	nth_prime	-	-	-	-	-			no real number
 halton	halton_point	-	native	-	-	-			no real number
 hash	mix64	-	-	-	-	-			no real number
 hash	dimension_seed	-	-	-	-	-			no real number
 lattice	lattice_point	-	native	-	-	-			no real number
 lattice	korobov_generator	-	-	-	-	-			no real number
-lattice	shifted_lattice_point	yes	native	-	-	-		1, 8, &[1], &[0.25], &mut [0.0; 1]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: to do
-lattice	cbc_generator	yes	native	-	-	-		4, &[1.0, 0.25], &mut [0_u64; 2], &mut [0.0; 4]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: to do
-lattice	lattice_criterion	yes	native	-	rounded	yes		4, &[1, 3], &[1.0_f64, 0.25]	uncertain: to do
+lattice	shifted_lattice_point	yes	native	-	-	-		1, 8, &[1], &[0.25], &mut [0.0; 1]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: list input, use Monte Carlo of the caller
+lattice	cbc_generator	yes	native	-	-	-		4, &[1.0, 0.25], &mut [0_u64; 2], &mut [0.0; 4]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: list input, use Monte Carlo of the caller
+lattice	lattice_criterion	yes	native	-	rounded	yes		4, &[1, 3], &[1.0_f64, 0.25]	uncertain: list input, use Monte Carlo of the caller
 lattice	embedded_lattice_point	-	native	-	-	-			no real number
 lattice	embedded_lattice_point_u64	-	-	-	-	-			no real number
 owen	owen_scramble_u64	-	-	-	-	-			no real number
