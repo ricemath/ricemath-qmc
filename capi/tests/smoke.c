@@ -201,8 +201,8 @@ static void number_forms(void)
     double work[8];
     double want = 0.0;
     double got = -1.0;
-    rm_ratio bad[1] = {{1, 0}};
-    int64_t big[1] = {INT64_C(9007199254740993)};
+    const rm_ratio bad[1] = {{1, 0}};
+    const int64_t big[1] = {INT64_C(9007199254740993)};
     CALL(rm_qmc_weighted_l2_star_discrepancy_squared(plain_points, 1, 1, plain_weights, 1, &want, NULL));
     CALL(rm_qmc_weighted_l2_star_discrepancy_squared_ratio(half, 1, 1, weights, 1, work, 8, &got, NULL));
     CHECK(got == want);
