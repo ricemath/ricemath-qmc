@@ -7,15 +7,15 @@ No numerical defect was established. B describes incomplete verification and doc
 The original audited base contained the generator but neither tests/sverif.rs nor its generated TSV. The new tests preserve existing passing suites.
 No implementation, spec, binding, protected fixture, oracle or shared helper was changed.
 
-Evidence keys: G = project gate command below; S = `python3 -I tools/check_specs.py` (33 specs, 45 functions, all implemented);
-L = `python3 -I tools/lint/check_fn_docs.py` (46 public functions, required sections present);
+Evidence keys: G = project gate command below; S = `python3 -I tools/check_specs.py` (34 specs, 50 functions, all implemented);
+L = `python3 -I tools/lint/check_fn_docs.py` (51 public functions, required sections present);
 R = `cargo test --offline --locked -j 2 --test sverif`; I = same command followed by `-- --ignored`.
 An existing fixture replay supports its sampled inputs only. It does not satisfy a requirement for additional fresh samples.
 
 | Statement | Result | Evidence |
 |---|---|---|
 | D1.1 | yes | src/lib.rs exports all original scope functions; module replay tests compile and run in G. |
-| D1.2 | yes | S checks all 45 spec functions; G compiles f32/f64 fixture consumers and signatures. |
+| D1.2 | yes | S checks all 50 spec functions; G compiles f32/f64 fixture consumers and signatures. |
 | D1.3 | yes | src/halton.rs, hash.rs, radical.rs and lib.rs expose these helpers and MAX_DIMENSION=1000. |
 | D1.4 | yes | src/error.rs has both variants, non_exhaustive, Display and core::error::Error; R reaches both. |
 | D1.5 | yes | F1 (QMC-SVERIF-FIX-R3-4): rustc compile-fail probe of a foreign `Float` impl fails with E0277 on `private::Sealed`; a control probe using `Float` for f32/f64 compiles. See "D1.5 sealed-trait probe". |
@@ -563,6 +563,14 @@ D3.1/D3.2 use the spec-specific valid ranges and ordered errors. D3.3 uses each 
 - D5.1 remains no as originally written: the header-count regression passes with 83 callables, rather than the definition's 86. The cgo surface check also passes and records omissions explicitly.
 - The historical package SKIPPED notes in dod.md and earlier report sections were retried: `python3 -I -c 'import mpmath'` succeeds. Installed versions are mpmath 1.3.0, NumPy 2.3.5 and scipy 1.16.3. Namespace queries confirm Halton, Sobol, LatinHypercube, PoissonDisk, MultivariateNormalQMC, MultinomialQMC, QMCEngine, scale, update_discrepancy, geometric_discrepancy and discrepancy; van_der_corput is present in scipy.stats._qmc. Calls to all four discrepancy methods succeed. No package source, upstream Sobol table or excluded source was read. The fresh-table provenance/package-route and complete replay tests pass.
 - D7.7 is the only current SKIPPED table row: the factory runs the full gate. This is pending validation, not evidence of a failing gate and not a numerical finding.
+
+### Final focused validation
+
+- `nice -n 10 mw-test --full tests/sverif.rs --features simd`: 54 passed, 0 failed, 0 ignored (11.12 seconds in the test binary).
+- `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif --features simd -- -D warnings`: exit 0.
+- `cargo fmt --all --check`, `git diff --check`, and `python3 -I tools/parts.py --check`: exit 0.
+- `python3 -I tools/check_pages.py`, `python3 -I tools/check_specs.py`, `python3 -I tools/bibliography.py --check`, `python3 -I tools/lint/check_fn_docs.py`, `python3 -I tools/check_fixtures.py`, `python3 -I tools/lint/check_lints.py`, `python3 -I tools/check_basics.py`, and `python3 -I tools/check_plain_words.py`: exit 0. Current counts: 34 specs, 50 functions, 51 documented public functions, 11 manifest files, 50 function pages.
+- `ruff check --config tools/lint/ruff-baseline.toml tools/sverif/exact_bounds.py` and `vulture tools/sverif/exact_bounds.py`: exit 0, no finding.
 
 ## Current finding status
 
