@@ -3003,3 +3003,12 @@ fn d35_rows(kind: &str, rows: &[Vec<&str>]) {
         }
     }
 }
+
+#[test]
+fn given_open_findings_when_followups_read_then_repairs_have_evidence() {
+    let followups = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/sverif/followups.md")).unwrap();
+    for id in ["D2.22", "D3.1", "D3.2", "D3.3", "D3.9", "D3.10", "D3.12", "D3.13", "D3.14"] {
+        let row = followups.lines().find(|line| line.starts_with(&format!("| {id} |"))).unwrap_or_else(|| panic!("missing repair {id}"));
+        assert!(row.contains("repaired") && row.contains("given_"), "{row}");
+    }
+}
