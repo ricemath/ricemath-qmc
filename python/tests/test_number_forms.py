@@ -121,7 +121,7 @@ def test_zero_denominator_refused() -> None:
 
 def test_ratio_bounds() -> None:
     """Given oversized ratio components, when dispatched, then C narrowing cannot wrap them."""
-    for value in (Fraction(1, 2**63), Fraction(2**63, 1)):
+    for value in (Fraction(1, 2**63), Fraction(2**63)):
         with pytest.raises(OverflowError, match="64-bit"):
             q.centered_discrepancy_squared([value], 1)
 
