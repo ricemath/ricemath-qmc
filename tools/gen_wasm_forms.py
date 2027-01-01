@@ -35,7 +35,7 @@ def forms() -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     head = lines[0].split("\t")
     f32, ratio = [], []
     for line in lines[1:]:
-        cells = dict(zip(head, line.split("\t")))
+        cells = dict(zip(head, line.split("\t"), strict=False))
         entry = known.get(cells["function"])
         if entry is None:
             continue
@@ -50,9 +50,9 @@ def forms() -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
 def ts_type(kind: str, form: str) -> str:
     """Return the TypeScript type of an argument."""
     real = "number" if form == "F32" else "Exact"
-    return {
-        "f": real, "F": f"readonly {real}[]", "u": "U64", "i": "number", "U": "readonly U64[]",
-    }[kind]
+    table = {"f": real, "F": f"readonly {real}[]", "u": "U64", "i": "number"}
+    table["U"] = "readonly U64[]"
+    return table[kind]
 
 
 def render() -> tuple[str, str]:
@@ -63,7 +63,8 @@ def render() -> tuple[str, str]:
     js.append("/** Forms that round each real input to single precision: [form, function]. */")
     js.append("export const F32_FORMS = [")
     js += [f'  ["{a}", "{b}"],' for a, b in f32]
-    js += ["];", "", "/** Forms that take each real input as a bigint or a ratio: [form, function]. */"]
+    js += ["];", ""]
+    js.append("/** Forms that take each real input as a bigint or a ratio: [form, function]. */")
     js.append("export const RATIO_FORMS = [")
     js += [f'  ["{a}", "{b}"],' for a, b in ratio]
     js += ["];", ""]
@@ -79,9 +80,7 @@ def render() -> tuple[str, str]:
         for form, member in rows:
             _, given, result = known[member]
             args = ", ".join(f"{n}: {ts_type(k, suffix)}" for n, k in given)
-            out = {"f": "number", "P": "readonly number[]", "C": "CbcResult"}.get(result)
-            if out is None:
-                raise SystemExit(f"{member}: no form for the result kind {result}")
+            out = {"f": "number", "P": "readonly number[]", "C": "CbcResult"}[result]
             ts.append(f"  {form}({args}): {out};")
     ts += ["}", ""]
     return "\n".join(js), "\n".join(ts)
@@ -93,7 +92,7 @@ def main() -> int:
     if mode not in ("--write", "--check"):
         print(__doc__)
         return 2
-    texts = dict(zip((JS, TS), render()))
+    texts = dict(zip((JS, TS), render(), strict=True))
     bad = 0
     for path, text in texts.items():
         if mode == "--write":
