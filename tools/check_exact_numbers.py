@@ -52,8 +52,9 @@ def mask_noncode(text: str) -> tuple[str, dict[int, str]]:
     position = 0
     while match := NONCODE.search(text, position):
         end = hidden_end(text, match)
-        parts.append(text[position : match.start()])
-        parts.append(re.sub(r"[^\n]", " ", text[match.start() : end]))
+        parts.extend(
+            (text[position : match.start()], re.sub(r"[^\n]", " ", text[match.start() : end]))
+        )
         if match.lastgroup == "line":
             comments[text.count("\n", 0, match.start()) + 1] = match[0][2:].strip()
         position = end
