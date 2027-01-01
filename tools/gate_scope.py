@@ -89,7 +89,10 @@ def owner(name: str) -> str | None:
         if name.startswith(folders):
             return lang
         for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}-[\w.-]+|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            own = (
+                rf"(docs/{stem}\.md|docs/{stem}-[\w.-]+|docs/{stem}/.+"
+                rf"|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            )
             if re.fullmatch(own, name):
                 return lang
     if name.startswith((TESTS, "docs/")) or name in PAGES:
