@@ -918,8 +918,12 @@ fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
 
 fn first_error<V: core::fmt::Debug>(result: Result<V, Error>, field: &str) {
     match result.unwrap_err() {
-        Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => {
+        Error::InvalidInput { name, .. } => {
             assert_eq!(name, field);
+        }
+        Error::LengthMismatch { name, expected, got } => {
+            assert_eq!(name, field);
+            assert_ne!(expected, got);
         }
         other => panic!("unexpected {other:?}"),
     }
@@ -3011,4 +3015,61 @@ fn given_open_findings_when_followups_read_then_repairs_have_evidence() {
         let row = followups.lines().find(|line| line.starts_with(&format!("| {id} |"))).unwrap_or_else(|| panic!("missing repair {id}"));
         assert!(row.contains("repaired") && row.contains("given_"), "{row}");
     }
+}
+
+const BOUND_FUNCTIONS: [&str; 22] = [
+    "unit_from_u64", "van_der_corput", "radical_inverse", "scrambled_radical_inverse",
+    "permuted_radical_inverse", "owen_van_der_corput", "halton_point",
+    "scrambled_halton_point", "permuted_halton_point", "leaped_halton_point",
+    "hammersley_point", "sobol_point", "sobol_point_with", "owen_sobol_point",
+    "digital_shift_sobol_point", "lms_sobol_point", "interlaced_sobol_point",
+    "lattice_point", "shifted_lattice_point", "embedded_lattice_point",
+    "halton_points", "sobol_points_with",
+];
+
+fn exact_bound_calls<T: Float>(stream: &mut impl std::io::Write, kind: &str) {
+    for i in 0..1000 {
+        let index = fresh_index(i + 90_000);
+        let seed = fresh_index(i + 95_000);
+        for function in BOUND_FUNCTIONS {
+            let (n, a, b, dim, input, weights) = match function {
+                "radical_inverse" => (index, [2, 3, 7, 7919, 65521, 4_294_967_291][usize::try_from(i % 6).unwrap()], 0, 1, "-".to_owned(), "-"),
+                "scrambled_radical_inverse" | "permuted_radical_inverse" => (index, 7, seed, 1, "-".to_owned(), "-"),
+                "unit_from_u64" | "van_der_corput" | "owen_van_der_corput" => (index, seed, 0, 1, "-".to_owned(), "-"),
+                "leaped_halton_point" => (index >> 3, 7, 0, 3, "-".to_owned(), "-"),
+                "hammersley_point" => (index % u64::MAX, u64::MAX, 0, 3, "-".to_owned(), "-"),
+                "halton_points" | "sobol_points_with" => (index >> 1, 2, 0, 3, "-".to_owned(), "-"),
+                "interlaced_sobol_point" => (index, 2 + i % 3, 0, 3, "-".to_owned(), "-"),
+                "lattice_point" | "shifted_lattice_point" | "embedded_lattice_point" => (
+                    index, if function == "embedded_lattice_point" { 63 } else { u64::MAX - 58 }, 0, 3,
+                    format!("1,{},{}", fresh_index(i + 99_000), u64::MAX - 1),
+                    if function == "shifted_lattice_point" { "0.5,0.75,0" } else { "-" },
+                ),
+                _ => (index, seed, 0, 3, "-".to_owned(), "-"),
+            };
+            let line = format!("{function}\t{kind}\t{n}\t{a}\t{b}\t{dim}\t{input}\t{weights}");
+            let columns: Vec<_> = line.split('\t').collect();
+            let call = FreshCall::<T>::new(&columns, &line).call0();
+            let values = call.out.iter().map(|v| v.to_f64().to_string()).collect::<Vec<_>>().join(",");
+            writeln!(stream, "{line}\t{values}").unwrap();
+        }
+    }
+}
+
+#[test]
+fn given_1000_fresh_points_when_exact_fractions_compared_then_both_float_neighbors_bound() {
+    use std::process::{Command, Stdio};
+    let mut child = Command::new("python3")
+        .args(["-I", "tools/sverif/exact_bounds.py"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    {
+        let mut stream = std::io::BufWriter::new(child.stdin.take().unwrap());
+        exact_bound_calls::<f32>(&mut stream, "f32");
+        exact_bound_calls::<f64>(&mut stream, "f64");
+    }
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert_eq!(String::from_utf8(output.stdout).unwrap().trim(),
+        "exact bounds: 22 point functions x 2 types x 1000 fresh calls passed");
 }
