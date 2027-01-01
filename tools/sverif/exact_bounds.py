@@ -10,17 +10,17 @@ import sys
 import types
 from fractions import Fraction
 from pathlib import Path
+from typing import Any, NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def definitions(name, env, prefix=False):
+def definitions(name: str, env: dict[str, Any], *, prefix: bool = False) -> dict[str, Any]:
     """Load definitions without importing optional numerical packages."""
     text = (ROOT / "tools/oracle" / name).read_text()
     if prefix:
         text = text.split("# ---------------------------------------------------------------- Q9:")[0]
-    nodes = ast.parse(text).body
-    nodes = [n for n in nodes if isinstance(n, ast.FunctionDef)
+    nodes = [n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef)
              or (prefix and isinstance(n, ast.Assign))]
     for node in nodes:
         if isinstance(node, ast.FunctionDef):
@@ -31,88 +31,127 @@ def definitions(name, env, prefix=False):
     return env
 
 
-O = definitions("oracle.py", {"math": math, "Fraction": Fraction}, True)
-oracle = types.SimpleNamespace(**O)
-P = definitions("gen_permuted_halton.py", {"oracle": oracle})
-L = definitions("gen_lms_sobol.py", {"oracle": oracle, "MASK": (1 << 64) - 1})
-I = definitions("gen_interlaced.py", {"oracle": oracle})
+EXACT = definitions("oracle.py", {"math": math, "Fraction": Fraction}, prefix=True)
+oracle = types.SimpleNamespace(**EXACT)
+PERMUTED = definitions("gen_permuted_halton.py", {"oracle": oracle})
+LMS = definitions("gen_lms_sobol.py", {"oracle": oracle, "MASK": (1 << 64) - 1})
+INTERLACED = definitions("gen_interlaced.py", {"oracle": oracle})
 
 
-def permuted(n, base, seed):
+class Call(NamedTuple):
+    """Arguments of one point function; unused arguments remain inert."""
+
+    n: int
+    a: int
+    b: int
+    dim: int
+    generator: list[int]
+    shifts: list[float]
+
+
+def radical(n: int, base: int) -> Fraction:
+    """Return a radical inverse before any float conversion."""
+    return Fraction(*EXACT["radical_inverse_exact"](n, base))
+
+
+def fixed(value: int) -> Fraction:
+    """Interpret a 64-bit fixed-point numerator as an exact fraction."""
+    return Fraction(value, 1 << 64)
+
+
+def permuted(n: int, base: int, seed: int) -> Fraction:
     """Accumulate exact permuted digits using the existing integer permutation oracle."""
     num = 0
-    count = O["scramble_digits"](base)
+    count = EXACT["scramble_digits"](base)
     for position in range(count):
         n, digit = divmod(n, base)
-        num = num * base + P["permutation"](base, seed, position)[digit]
+        num = num * base + PERMUTED["permutation"](base, seed, position)[digit]
     return Fraction(num, base ** count)
 
 
-def fractions(fn, n, a, b, dim, g, shifts):
-    """Return the mathematical fractions before truncation for one public call."""
-    radical = lambda index, base: Fraction(*O["radical_inverse_exact"](index, base))
-    fixed = lambda value: Fraction(value, 1 << 64)
-    if fn == "unit_from_u64":
-        return [fixed(n)]
-    if fn == "van_der_corput":
-        return [radical(n, 2)]
-    if fn == "radical_inverse":
-        return [radical(n, a)]
-    if fn == "scrambled_radical_inverse":
-        return [Fraction(*O["scrambled_radical_inverse_exact"](n, a, b))]
-    if fn == "permuted_radical_inverse":
-        return [permuted(n, a, b)]
-    if fn == "owen_van_der_corput":
-        return [fixed(O["owen_scramble_u64"](int(f"{n:064b}"[::-1], 2), a))]
+def radical_fractions(fn: str, call: Call) -> list[Fraction]:
+    """Evaluate scalar and vector radical inverses using exact integer definitions."""
+    n, a, b, dim, _g, _shifts = call
+    scalars = {
+        "unit_from_u64": lambda: fixed(n),
+        "van_der_corput": lambda: radical(n, 2),
+        "radical_inverse": lambda: radical(n, a),
+        "scrambled_radical_inverse": lambda: Fraction(
+            *EXACT["scrambled_radical_inverse_exact"](n, a, b)),
+        "permuted_radical_inverse": lambda: permuted(n, a, b),
+        "owen_van_der_corput": lambda: fixed(
+            EXACT["owen_scramble_u64"](int(f"{n:064b}"[::-1], 2), a)),
+    }
+    if fn in scalars:
+        return [scalars[fn]()]
     if fn == "hammersley_point":
-        return [Fraction(n, a)] + [radical(n, p) for p in O["PRIMES"][:dim - 1]]
-    if fn in ("halton_points", "sobol_points_with"):
-        single = "halton_point" if fn == "halton_points" else "sobol_point"
-        return [q for index in range(n, n + a)
-                for q in fractions(single, index, 0, 0, dim, [], [])]
+        return [Fraction(n, a)] + [radical(n, p) for p in EXACT["PRIMES"][:dim - 1]]
     if fn in ("halton_point", "leaped_halton_point"):
         return [radical(n * a if fn.startswith("leaped") else n, p)
-                for p in O["PRIMES"][:dim]]
-    if fn in ("scrambled_halton_point", "permuted_halton_point"):
-        return [(Fraction(*O["scrambled_radical_inverse_exact"](n, p, O["dimension_seed"](a, j)))
-                 if fn.startswith("scrambled") else permuted(n, p, O["dimension_seed"](a, j)))
-                for j, p in enumerate(O["PRIMES"][:dim])]
+                for p in EXACT["PRIMES"][:dim]]
+    assert fn in ("scrambled_halton_point", "permuted_halton_point"), fn
+    return [(Fraction(*EXACT["scrambled_radical_inverse_exact"](
+                n, p, EXACT["dimension_seed"](a, j))) if fn.startswith("scrambled")
+             else permuted(n, p, EXACT["dimension_seed"](a, j)))
+            for j, p in enumerate(EXACT["PRIMES"][:dim])]
+
+
+def lattice_fractions(fn: str, call: Call) -> list[Fraction]:
+    """Evaluate modular lattice coordinates with arbitrary-precision integers."""
+    n, a, _b, _dim, generator, shifts = call
     if fn == "lattice_point":
-        return [Fraction(*O["lattice_exact"](n, a, v)) for v in g]
+        return [Fraction(*EXACT["lattice_exact"](n, a, v)) for v in generator]
     if fn == "shifted_lattice_point":
-        return [Fraction(*O["shifted_lattice_exact"](n, a, v, s))
-                for v, s in zip(g, shifts, strict=True)]
-    if fn == "embedded_lattice_point":
-        k = int(f"{n % (1 << a):0{a}b}"[::-1], 2)
-        return [Fraction((k * v) % (1 << a), 1 << a) for v in g]
+        return [Fraction(*EXACT["shifted_lattice_exact"](n, a, v, s))
+                for v, s in zip(generator, shifts, strict=True)]
+    assert fn == "embedded_lattice_point", fn
+    k = int(f"{n % (1 << a):0{a}b}"[::-1], 2)
+    return [Fraction((k * v) % (1 << a), 1 << a) for v in generator]
+
+
+def sobol_fractions(fn: str, call: Call) -> list[Fraction]:
+    """Build the exact fixed-point numerator from independent oracle directions."""
     result = []
-    for j in range(dim):
-        x = O["sobol_u64"](n, j)
-        seed = O["dimension_seed"](a, j)
+    for j in range(call.dim):
+        x = EXACT["sobol_u64"](call.n, j)
+        seed = EXACT["dimension_seed"](call.a, j)
         if fn == "owen_sobol_point":
-            x = O["owen_scramble_u64"](x, seed)
+            x = EXACT["owen_scramble_u64"](x, seed)
         elif fn == "digital_shift_sobol_point":
-            x ^= O["mix64"](seed)
+            x ^= EXACT["mix64"](seed)
         elif fn == "lms_sobol_point":
-            x = L["lms_value"](x, seed)
+            x = LMS["lms_value"](x, seed)
         elif fn == "interlaced_sobol_point":
-            x = I["exact_value"](n, a, j)
+            x = INTERLACED["exact_value"](call.n, call.a, j)
         else:
             assert fn in ("sobol_point", "sobol_point_with"), fn
         result.append(fixed(x))
     return result
 
 
-def next_float(value, kind):
+def fractions(fn: str, call: Call) -> list[Fraction]:
+    """Return the mathematical fractions before truncation for one public call."""
+    if fn in ("halton_points", "sobol_points_with"):
+        single = "halton_point" if fn == "halton_points" else "sobol_point"
+        return [q for index in range(call.n, call.n + call.a)
+                for q in fractions(single, call._replace(n=index, a=0))]
+    if "sobol" in fn:
+        return sobol_fractions(fn, call)
+    if "lattice" in fn:
+        return lattice_fractions(fn, call)
+    return radical_fractions(fn, call)
+
+
+def next_float(value: float, kind: str) -> float:
     """Return the next positive IEEE float using its encoding, including zero."""
     fmt, integer = (">f", ">I") if kind == "f32" else (">d", ">Q")
     bits = struct.unpack(integer, struct.pack(fmt, value))[0]
     return struct.unpack(fmt, struct.pack(integer, bits + 1))[0]
 
 
-def main():
-    """Validate both inequalities and sample counts; fail on either wrong neighbor."""
-    old_indices = set()
+def prior_indices() -> set[str]:
+    """Collect existing fixture indices so every streamed call must be fresh."""
+    indices = set()
     for folder in ("fixtures", "data"):
         for path in (ROOT / "tests" / folder).glob("*.tsv"):
             rows = [line.split("\t") for line in path.read_text().splitlines()
@@ -120,8 +159,14 @@ def main():
             if rows:
                 for column, name in enumerate(rows[0]):
                     if name in ("n", "i"):
-                        old_indices.update(row[column] for row in rows[1:])
-    counts = {}
+                        indices.update(row[column] for row in rows[1:])
+    return indices
+
+
+def main() -> None:
+    """Validate both inequalities and sample counts; fail on either wrong neighbor."""
+    old_indices = prior_indices()
+    counts: dict[tuple[str, str], int] = {}
     seen = set()
     for line in sys.stdin:
         fn, kind, n, a, b, dim, inp, weights, values = line.rstrip().split("\t")
@@ -129,9 +174,10 @@ def main():
         key = (fn, kind, n)
         assert key not in seen, ("duplicate sample", key)
         seen.add(key)
-        parse = lambda s, convert: [] if s == "-" else list(map(convert, s.split(",")))
-        exact = fractions(fn, int(n), int(a), int(b), int(dim), parse(inp, int), parse(weights, float))
-        observed = parse(values, float)
+        g = [] if inp == "-" else [int(v) for v in inp.split(",")]
+        shifts = [] if weights == "-" else [float(v) for v in weights.split(",")]
+        exact = fractions(fn, Call(int(n), int(a), int(b), int(dim), g, shifts))
+        observed = [float(v) for v in values.split(",")]
         assert len(observed) == len(exact), line
         for value, q in zip(observed, exact, strict=True):
             assert 0 <= value < 1, line
