@@ -27,12 +27,15 @@ def _is_float32(value: object) -> bool:
 def _checked_float(value: object) -> float:
     """Convert a mixed real input, refusing integers that lose bits."""
     if isinstance(value, bool):
-        raise TypeError("bool is not a real argument")
+        msg = "bool is not a real argument"
+        raise TypeError(msg)
     if not isinstance(value, (int, float, Fraction)) and not _is_float32(value):
-        raise TypeError("real arguments must be float, int, Fraction or numpy.float32")
+        msg = "real arguments must be float, int, Fraction or numpy.float32"
+        raise TypeError(msg)
     result = float(value)
     if isinstance(value, int) and (not math.isfinite(result) or int(result) != value):
-        raise ValueError("integer is not exactly representable as float64")
+        msg = "integer is not exactly representable as float64"
+        raise ValueError(msg)
     return result
 
 
@@ -52,14 +55,16 @@ def _ratio_call(name: str, args: list[Any], real: tuple[int, ...]) -> object:
                     not -(2**63) <= fraction.numerator < 2**63
                     or not 0 < fraction.denominator < 2**63
                 ):
-                    raise OverflowError("ratio components must fit signed 64-bit integers")
+                    msg = "ratio components must fit signed 64-bit integers"
+                    raise OverflowError(msg)
                 values.append(_Ratio(fraction.numerator, fraction.denominator))
             buffer = (_Ratio * len(values))(*values)
             buffers.append(buffer)
             c_args.extend((buffer, ctypes.c_size_t(len(buffer))))
         elif isinstance(arg, int):
             if not 0 <= arg < 2**64:
-                raise OverflowError("integer argument is outside the C input range")
+                msg = "integer argument is outside the C input range"
+                raise OverflowError(msg)
             c_args.append(ctypes.c_uint64(arg))
         else:
             buffer = (ctypes.c_uint64 * len(arg))(*arg)
@@ -87,7 +92,8 @@ def _make(layer: ModuleType, name: str, spec: dict, *, single: bool = False):
         elements = [value for i in real for value in values[i]]
         # Validate before either backend can coerce a Python integer or bool.
         if any(isinstance(value, bool) for value in elements + values):
-            raise TypeError("bool is not a numeric argument")
+            msg = "bool is not a numeric argument"
+            raise TypeError(msg)
         all_f32 = bool(elements) and all(_is_float32(value) for value in elements)
         exact = any(isinstance(value, (int, Fraction)) for value in elements)
         mixed = any(isinstance(value, float) or _is_float32(value) for value in elements)
@@ -101,7 +107,8 @@ def _make(layer: ModuleType, name: str, spec: dict, *, single: bool = False):
                     math.isfinite(value) and abs(value) > (2 - 2**-23) * 2**127
                     for value in values[index]
                 ):
-                    raise OverflowError("real argument is outside the float32 range")
+                    msg = "real argument is outside the float32 range"
+                    raise OverflowError(msg)
         target = spec["f32"] if single or all_f32 else name
         return getattr(layer, target)(*values)
 

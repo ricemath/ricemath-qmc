@@ -64,7 +64,8 @@ def main() -> None:
     for path, text in outputs().items():
         if args.check:
             if not path.is_file() or path.read_text() != text:
-                raise SystemExit(f"stale Python number forms: {path.relative_to(ROOT)}")
+                msg = f"stale Python number forms: {path.relative_to(ROOT)}"
+                raise SystemExit(msg)
         else:
             path.write_text(text)
 
