@@ -896,24 +896,32 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = RmRatio { num: 1, den: 0 };
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_weighted_l2_star_discrepancy_squared_ratio(
-                points.as_ptr(),
-                points.len(),
-                1,
-                weights.as_ptr(),
-                weights.len(),
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+        ] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_weighted_l2_star_discrepancy_squared_ratio(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    weights.as_ptr(),
+                    weights.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -948,24 +956,26 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = 9_007_199_254_740_993_i64;
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_weighted_l2_star_discrepancy_squared_i64(
-                points.as_ptr(),
-                points.len(),
-                1,
-                weights.as_ptr(),
-                weights.len(),
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [9_007_199_254_740_993_i64] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_weighted_l2_star_discrepancy_squared_i64(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    weights.as_ptr(),
+                    weights.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1000,24 +1010,32 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = RmRatio { num: 1, den: 0 };
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_weighted_centered_discrepancy_squared_ratio(
-                points.as_ptr(),
-                points.len(),
-                1,
-                weights.as_ptr(),
-                weights.len(),
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+        ] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_weighted_centered_discrepancy_squared_ratio(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    weights.as_ptr(),
+                    weights.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1052,24 +1070,26 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = 9_007_199_254_740_993_i64;
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_weighted_centered_discrepancy_squared_i64(
-                points.as_ptr(),
-                points.len(),
-                1,
-                weights.as_ptr(),
-                weights.len(),
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [9_007_199_254_740_993_i64] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_weighted_centered_discrepancy_squared_i64(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    weights.as_ptr(),
+                    weights.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1097,22 +1117,30 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = RmRatio { num: 1, den: 0 };
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_symmetric_discrepancy_squared_ratio(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+        ] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_symmetric_discrepancy_squared_ratio(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1140,22 +1168,24 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = 9_007_199_254_740_993_i64;
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_symmetric_discrepancy_squared_i64(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [9_007_199_254_740_993_i64] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_symmetric_discrepancy_squared_i64(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1183,22 +1213,30 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = RmRatio { num: 1, den: 0 };
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_unanchored_discrepancy_squared_ratio(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+        ] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_unanchored_discrepancy_squared_ratio(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1226,22 +1264,24 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = 9_007_199_254_740_993_i64;
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_unanchored_discrepancy_squared_i64(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [9_007_199_254_740_993_i64] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_unanchored_discrepancy_squared_i64(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1269,22 +1309,30 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = RmRatio { num: 1, den: 0 };
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_l2_star_discrepancy_squared_ratio(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+        ] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_l2_star_discrepancy_squared_ratio(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1312,22 +1360,24 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = 9_007_199_254_740_993_i64;
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_l2_star_discrepancy_squared_i64(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [9_007_199_254_740_993_i64] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_l2_star_discrepancy_squared_i64(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1355,22 +1405,30 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = RmRatio { num: 1, den: 0 };
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_centered_discrepancy_squared_ratio(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+        ] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_centered_discrepancy_squared_ratio(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1398,22 +1456,24 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = 9_007_199_254_740_993_i64;
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_centered_discrepancy_squared_i64(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [9_007_199_254_740_993_i64] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_centered_discrepancy_squared_i64(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1444,22 +1504,30 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = RmRatio { num: 1, den: 0 };
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_wrap_around_discrepancy_squared_ratio(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+        ] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_wrap_around_discrepancy_squared_ratio(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1488,22 +1556,24 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = 9_007_199_254_740_993_i64;
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_wrap_around_discrepancy_squared_i64(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [9_007_199_254_740_993_i64] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_wrap_around_discrepancy_squared_i64(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1532,22 +1602,30 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = RmRatio { num: 1, den: 0 };
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_mixture_discrepancy_squared_ratio(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+        ] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_mixture_discrepancy_squared_ratio(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1575,22 +1653,24 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        points[0] = 9_007_199_254_740_993_i64;
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_mixture_discrepancy_squared_i64(
-                points.as_ptr(),
-                points.len(),
-                1,
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [9_007_199_254_740_993_i64] {
+            points[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_mixture_discrepancy_squared_i64(
+                    points.as_ptr(),
+                    points.len(),
+                    1,
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1622,24 +1702,32 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        weights[0] = RmRatio { num: 1, den: 0 };
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_lattice_criterion_ratio(
-                4,
-                generator.as_ptr(),
-                generator.len(),
-                weights.as_ptr(),
-                weights.len(),
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+        ] {
+            weights[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_lattice_criterion_ratio(
+                    4,
+                    generator.as_ptr(),
+                    generator.len(),
+                    weights.as_ptr(),
+                    weights.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 
     #[test]
@@ -1670,23 +1758,25 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        weights[0] = 9_007_199_254_740_993_i64;
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {
-            rm_qmc_lattice_criterion_i64(
-                4,
-                generator.as_ptr(),
-                generator.len(),
-                weights.as_ptr(),
-                weights.len(),
-                work.as_mut_ptr(),
-                work.len(),
-                &raw mut out,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [9_007_199_254_740_993_i64] {
+            weights[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {
+                rm_qmc_lattice_criterion_i64(
+                    4,
+                    generator.as_ptr(),
+                    generator.len(),
+                    weights.as_ptr(),
+                    weights.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }
     }
 }

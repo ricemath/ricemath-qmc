@@ -184,7 +184,11 @@ def tests(module: str, name: str, form: str, params: list[tuple[str, str]], valu
             cursor += 2
     call = ", ".join([*order, *args[-4:]])
     bad = first[0]
-    bad_lit = "RmRatio { num: 1, den: 0 }" if form == "ratio" else "9_007_199_254_740_993_i64"
+    bad_literals = (
+        ["RmRatio { num: 1, den: 0 }", "RmRatio { num: 9_007_199_254_740_993, den: 1 }"]
+        if form == "ratio" else ["9_007_199_254_740_993_i64"]
+    )
+    bad_cases = ", ".join(bad_literals)
     fn = f"rm_qmc_{name}_{form}"
     return f"""
     #[test]
@@ -202,12 +206,14 @@ def tests(module: str, name: str, form: str, params: list[tuple[str, str]], valu
             }}
             Err(_) => assert_ne!(code, 0),
         }}
-        {bad}[0] = {bad_lit};
-        out = -1.0;
-        // SAFETY: the pointers come from live arrays of the stated length.
-        let code = unsafe {{ {fn}({call}) }};
-        assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
-        assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        for invalid in [{bad_cases}] {{
+            {bad}[0] = invalid;
+            out = -1.0;
+            // SAFETY: the pointers come from live arrays of the stated length.
+            let code = unsafe {{ {fn}({call}) }};
+            assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
+            assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
+        }}
     }}
 """
 
