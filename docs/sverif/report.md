@@ -88,11 +88,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D4.18 | yes | tests/radical.rs and sobol.rs conversion/coordinate-zero properties, exact fixture replay. |
 | D4.19 | yes | tests/batch.rs concatenation and tests/sobol_table.rs random_indices_match_legacy_and_batch. |
 | D4.20 | yes | Cargo.toml has no core dependency; src/lib.rs no_std/forbid unsafe; G builds host no_std and microcontroller target. This supports portability, not an exhaustive platform proof. |
-<<<<<<< HEAD
-| D5.1 | no | F3: header has 101 distinct rm_qmc callable names (83 existing and 18 ratio/integer forms); comparison finds every spec function represented. |
-=======
-| D5.1 | no | Closed count finding: R given_c_header_when_names_counted_then_there_are_83_callables passes (83, not 86); R given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_absent_named checks the present binding surface and names omissions. |
->>>>>>> 23a71b44456c5c45b3bc335fd0ea9e96b9baace4
+| D5.1 | no | Closed count finding: R given_c_header_when_names_counted_then_there_are_101_callables checks 101 distinct rm_qmc callables (83 existing and 18 generated ratio/integer forms), with every spec function represented; R given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_absent_named checks the present binding and all documented exclusions. |
 | D5.2 | yes | Header constants 0..5; capi/tests/replay.rs checks packed codes, fields, expected/got and null-detail retries. |
 | D5.3 | yes | G capi/tests/replay.rs compares binding outputs to core; core independently passes fixture replays in G. |
 | D5.4 | yes | wasm catalog contains every spec function; wrapper types and status/field replay are in G. |
