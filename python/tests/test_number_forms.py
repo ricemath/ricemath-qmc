@@ -116,7 +116,7 @@ def test_mixed_large_integer_refused() -> None:
 def test_zero_denominator_refused() -> None:
     """Given a zero denominator, when constructing a ratio input, then it raises."""
     with pytest.raises(ZeroDivisionError):
-        q.centered_discrepancy_squared([Fraction(1, 0)], 1)
+        q.centered_discrepancy_squared([Fraction(denominator=0)], 1)
 
 
 def test_ratio_bounds() -> None:
