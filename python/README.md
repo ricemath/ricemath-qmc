@@ -1002,16 +1002,62 @@ except q.InvalidInputError as error:
 ```
 
 ## Number types
-- A list input can be a list of numbers.
-- Use nonnegative integers that fit 64 bits.
-- An `out` or `work` argument is a number of elements, not a buffer.
-- Point and batch results are lists. A batch is flat, and the coordinates of each point are adjacent.
-- Integer results keep all bits. `radical_inverse_exact` returns `(numerator, denominator)`.
-- Functions without `_f32` calculate in `f64`.
-- An `_f32` function calculates in `f32` and returns the exact `f32` values as Python floats.
-- Point dimensions are at most 1000. A Sobol table has 1 to 64 dimensions.
-- Discrepancy input coordinates are in `[0, 1]`.
-- A fixed-point whole number `x` stands for `x` divided by 2^64.
+
+The plain name selects the calculation from the types of its real inputs, including the
+numbers inside lists. Lists of Python `float` keep the existing f64 calculation and bits.
+Lists containing only `numpy.float32` use the f32 calculation. The package does not import
+NumPy: this choice is available after you import NumPy yourself. Existing `_f32` names
+remain available and return Python floats with the f32 result's bits.
+
+```python
+import pyrmathqmc as q
+print(q.star_discrepancy_1d([0.25, 0.75], 2))
+print(q.star_discrepancy_1d_f32([0.25, 0.75], 2))
+```
+```text
+0.25
+0.25
+```
+
+For example, after `import numpy as np`,
+`q.star_discrepancy_1d([np.float32(0.25), np.float32(0.75)], 2)` gives `0.25` through f32.
+
+An `int` or `fractions.Fraction` in a real input selects the ratio form when that form
+exists in the number-form table. The current ratio forms round to f64 and return a `float`;
+none of this package's real-input functions has an exact-result form in that table.
+An exact-result form would return a `Fraction`. The existing `radical_inverse_exact`
+keeps its `(numerator, denominator)` result. Ratio components must fit signed 64-bit
+integers, with a positive denominator. A zero denominator is an error.
+
+```python
+from fractions import Fraction
+import pyrmathqmc as q
+print(q.centered_discrepancy_squared([0], 1))
+print(q.centered_discrepancy_squared([Fraction(0, 1)], 1))
+```
+```text
+0.33333333333333326
+0.33333333333333326
+```
+
+When a Python float appears beside an integer or fraction, the plain f64 calculation
+runs. Each integer must be exactly representable as f64. The rounded ratio calculation
+also refuses a lossy integer such as `2**53 + 1`. Booleans are refused as real inputs.
+An f32 call rejects a finite input above the f32 range instead of turning it into infinity.
+
+`shifted_lattice_point`, `cbc_generator`, `star_discrepancy_1d` and `star_discrepancy_2d`
+have no ratio form in the table or C library. Their existing buffers and structured
+outputs have no ratio export to call; integer and fraction real inputs therefore use
+checked conversion to the plain form. Their f32 forms remain available. Other functions
+with only index, seed, table or integer-vector inputs keep their existing forms: there
+is no real input type on which to dispatch. Functions outside the existing Python API,
+including the batch discrepancy and measured-number APIs, have no binding here; their
+per-lane result or measured-value structures cannot pass through the present binding.
+
+Use nonnegative integer indices and seeds that fit 64 bits. An `out` or `work` argument
+is a number of elements, not a buffer. Point results are lists. Point dimensions are at
+most 1000; a Sobol table has 1 to 64 dimensions. Discrepancy coordinates are in `[0, 1]`.
+A fixed-point integer `x` stands for `x` divided by 2^64.
 
 ## Accuracy
 The package returns the same result bits as the Rust core.
