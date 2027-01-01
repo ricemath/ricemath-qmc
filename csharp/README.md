@@ -153,6 +153,24 @@ Every function of the C header is a method, except these:
 
 - `rm_qmc_error_kind`: not needed; the exception holds the kind as `QmcErrorKind`.
 - `rm_qmc_error_kind_name`: not needed; `QmcErrorKind` is an enum, and `ToString()` gives its name.
+- `rm_qmc_centered_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_centered_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_l2_star_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_l2_star_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_lattice_criterion_i64`: the forms of this language come with its own task.
+- `rm_qmc_lattice_criterion_ratio`: the forms of this language come with its own task.
+- `rm_qmc_mixture_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_mixture_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_symmetric_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_symmetric_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_unanchored_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_unanchored_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_weighted_centered_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_weighted_centered_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_weighted_l2_star_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_weighted_l2_star_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_wrap_around_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_wrap_around_discrepancy_squared_ratio`: the forms of this language come with its own task.
 
 Not in this language: batch_kernel, centered_discrepancy_squared_batch, l2_star_discrepancy_squared_batch, mixture_discrepancy_squared_batch, wrap_around_discrepancy_squared_batch (the C library has no export for them; call the single-set methods in a loop).
 
