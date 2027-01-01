@@ -9,7 +9,7 @@ signatures: |
 summary: "the square of the mixture discrepancy"
 fixture: discrepancy.tsv mixture_discrepancy_squared
 formula: "(19/12)^s - (2/n) sum_i prod_k (5/3 - |x-1/2|/4 - |x-1/2|^2/4) + (1/n^2) sum_i sum_j prod_k (15/8 - |x_i-1/2|/4 - |x_j-1/2|/4 - 3|x_i-x_j|/4 + |x_i-x_j|^2/2)"
-range_note: "as l2_star_discrepancy"
+range_note: "as l2_star_discrepancy; nonfinite computed result returns InvalidInput points"
 citations:
   - source: "The definition of this crate in PLAN.md (design point Q9); written from the mathematics, no source text was read in the seed session"
     locator: "missing"

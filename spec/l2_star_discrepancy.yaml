@@ -9,7 +9,7 @@ signatures: |
 summary: "the square of the L2-star discrepancy (Warnock formula)"
 fixture: discrepancy.tsv l2_star_discrepancy_squared
 formula: "3^-s - (2^(1-s) / n) sum_i prod_k (1 - x_ik^2) + (1 / n^2) sum_i sum_j prod_k (1 - max(x_ik, x_jk))"
-range_note: "dim >= 1 (dim); points.len() a non-zero multiple of dim and each coordinate in [0, 1], not NaN (points); work n^2 dim"
+range_note: "dim >= 1 (dim); points.len() a non-zero multiple of dim and each coordinate in [0, 1], not NaN (points); work n^2 dim; nonfinite computed result returns InvalidInput points (arithmetic remains in T)."
 citations:
   - source: "The definition of this crate in PLAN.md (design point Q9); written from the mathematics, no source text was read in the seed session"
     locator: "missing"

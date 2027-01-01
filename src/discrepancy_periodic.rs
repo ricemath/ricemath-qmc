@@ -64,6 +64,9 @@ fn check_points<T: Float>(points: &[T], dim: usize) -> Result<usize, Error> {
 ///
 /// # Errors
 ///
+/// Returns [`Error::InvalidInput`] named `"points"` if the computed result
+/// is nonfinite. Products can overflow in high dimension even with valid coordinates.
+///
 /// [`Error::InvalidInput`] `"dim"` when `dim` is 0, and `"points"` when the length is not a
 /// positive multiple of `dim` or a coordinate is NaN or outside `[0, 1]`.
 ///
@@ -119,7 +122,7 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
             s2 = s2 + prod;
         }
     }
-    Ok((t1 - T::ZERO) + s2 / (n * n))
+    crate::discrepancy::finite_discrepancy((t1 - T::ZERO) + s2 / (n * n))
 }
 
 /// Tells you how uneven a set of points is, with a mix of the centered and the wrap-around views.
@@ -155,6 +158,9 @@ pub fn wrap_around_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Re
 /// with no point-count limit; do not pass column-major coordinates.
 ///
 /// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"points"` if the computed result
+/// is nonfinite. Products can overflow in high dimension even with valid coordinates.
 ///
 /// [`Error::InvalidInput`] `"dim"` when `dim` is 0, and `"points"` when the length is not a
 /// positive multiple of `dim` or a coordinate is NaN or outside `[0, 1]`.
@@ -230,7 +236,7 @@ pub fn mixture_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
             s2 = s2 + prod;
         }
     }
-    Ok((t1 - two * s1 / n) + s2 / (n * n))
+    crate::discrepancy::finite_discrepancy((t1 - two * s1 / n) + s2 / (n * n))
 }
 
 #[rustfmt::skip]
