@@ -75,7 +75,7 @@ test("every js example prints the text block after it", { timeout: 55_000 }, (t)
   const pkg = join(dir, "node_modules/@ricemath/qmc");
   mkdirSync(pkg, { recursive: true });
   writeFileSync(join(dir, "package.json"), '{"name":"app","private":true,"type":"module"}\n');
-  for (const f of ["package.json", "qmc.js", "qmc.d.ts"]) copyFileSync(join(js, f), join(pkg, f));
+  for (const f of ["package.json", "qmc.js", "qmc.d.ts", "qmc.forms.js", "qmc.forms.d.ts"]) copyFileSync(join(js, f), join(pkg, f));
   copyFileSync(wasm, join(pkg, "qmc.wasm"));
   const prelude = 'import { load, QmcError, STATUS } from "@ricemath/qmc";\nconst qmc = await load();\n';
   for (const b of blocks) {

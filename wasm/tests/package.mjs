@@ -33,7 +33,7 @@ test("package.json is publishable", () => {
     assert(pkg.keywords.includes(keyword), `field "keywords" must contain "${keyword}"`);
   }
   assert.deepEqual([...pkg.files].sort(),
-    ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md", "qmc.d.ts", "qmc.js", "qmc.wasm"]);
+    ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md", "qmc.d.ts", "qmc.forms.d.ts", "qmc.forms.js", "qmc.js", "qmc.wasm"]);
   assert.deepEqual(pkg.publishConfig, { access: "public" });
   assert.equal(pkg.engines.node, ">=22");
 });

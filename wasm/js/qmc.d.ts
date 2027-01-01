@@ -1,5 +1,7 @@
 // Hand-written declarations of wasm/js/qmc.js.
 
+import type { FormFunctions } from "./qmc.forms.js";
+
 /** u64 input: a BigInt, or an integer number. */
 export type U64 = bigint | number;
 
@@ -24,6 +26,9 @@ export class QmcError extends Error {
   /** Reason text of the detail record. */
   reason: string;
 }
+
+/** Exact input of a ratio form: a bigint, or a ratio with bigint parts. A bigint is a 64-bit integer that a double holds. */
+export type Exact = bigint | { readonly num: bigint; readonly den: bigint };
 
 /** Exact fraction: numerator and denominator as 64-bit halves. */
 export interface Fraction {
@@ -95,7 +100,7 @@ export interface Module {
   readonly version: string;
   readonly exports: WebAssembly.Exports;
   readonly functionNames: readonly string[];
-  readonly f64: Precision;
+  readonly f64: Precision & FormFunctions;
   readonly f32: Precision;
 }
 
