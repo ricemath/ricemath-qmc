@@ -2,6 +2,11 @@
 
 import type { CbcResult, Exact, U64 } from "./qmc.js";
 
+/** The f32 forms: [form, function]. */
+export const F32_FORMS: readonly (readonly [string, string])[];
+/** The ratio forms: [form, function]. */
+export const RATIO_FORMS: readonly (readonly [string, string])[];
+
 /** The f32 and ratio forms. Members of `f64` of the loaded module. */
 export interface FormFunctions {
   haltonPointsF32(start: U64, dim: number, outLen: number): readonly number[];
