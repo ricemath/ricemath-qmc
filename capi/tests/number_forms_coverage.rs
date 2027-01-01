@@ -60,10 +60,11 @@ fn given_a_function_of_the_list_when_the_header_has_an_f32_export_then_the_list_
     let header = read("capi/include/ricemath_qmc.h");
     assert!(!header.is_empty(), "the header is not read");
     for (function, f32_form, _, _) in rows(&read("docs/number-forms.tsv")) {
-        if declared(&header, &format!("{function}_f32")) {
-            assert_ne!(
-                f32_form, "-",
-                "{function}_f32 is in the header but not in the list"
+        if declared(&header, &function) {
+            assert_eq!(
+                declared(&header, &format!("{function}_f32")),
+                f32_form != "-",
+                "{function}_f32 must match the list"
             );
         }
     }
