@@ -3241,6 +3241,11 @@ fn rejected_grids<T: Float>() {
         "work",
         true,
     );
+    rejected_numerical_grids::<T>();
+}
+
+fn rejected_numerical_grids<T: Float>() {
+    type D<T> = fn(&[T], usize) -> Result<T, Error>;
     for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0] {
         for function in [
             disc::weighted_l2_star_discrepancy_squared::<T>,
@@ -3275,18 +3280,17 @@ fn rejected_grids<T: Float>() {
         );
     }
     // Lattice has no 1000-coordinate ceiling: its contract requires only a nonempty output.
-    lattice_point(0, 1, &vec![1; 1001], &mut vec![T::ZERO; 1001]).unwrap();
+    lattice_point(0, 1, &vec![1; 1001], &mut [T::ZERO; 1001]).unwrap();
     rejected_kind(
-        lattice::cbc_generator(2, &vec![T::ZERO; 1001], &mut [], &mut []),
+        lattice::cbc_generator(2, &[T::ZERO; 1001], &mut [], &mut []),
         "weights",
         false,
     );
     rejected_kind(
-        lattice::lattice_criterion(2, &vec![1; 1001], &vec![T::ZERO; 1001]),
+        lattice::lattice_criterion(2, &vec![1; 1001], &[T::ZERO; 1001]),
         "generator",
         false,
     );
-    type D<T> = fn(&[T], usize) -> Result<T, Error>;
     let functions: [D<T>; 6] = [
         disc::l2_star_discrepancy_squared,
         disc::centered_discrepancy_squared,

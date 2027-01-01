@@ -27,7 +27,7 @@ def definitions(name, env, prefix=False):
             node.decorator_list = []
     future = ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0)
     tree = ast.fix_missing_locations(ast.Module(body=[future, *nodes], type_ignores=[]))
-    exec(compile(tree, name, "exec"), env)
+    types.FunctionType(compile(tree, name, "exec"), env)()
     return env
 
 
@@ -112,9 +112,23 @@ def next_float(value, kind):
 
 def main():
     """Validate both inequalities and sample counts; fail on either wrong neighbor."""
+    old_indices = set()
+    for folder in ("fixtures", "data"):
+        for path in (ROOT / "tests" / folder).glob("*.tsv"):
+            rows = [line.split("\t") for line in path.read_text().splitlines()
+                    if line and not line.startswith("#")]
+            if rows:
+                for column, name in enumerate(rows[0]):
+                    if name in ("n", "i"):
+                        old_indices.update(row[column] for row in rows[1:])
     counts = {}
+    seen = set()
     for line in sys.stdin:
         fn, kind, n, a, b, dim, inp, weights, values = line.rstrip().split("\t")
+        assert n not in old_indices, ("prior fixture index", fn, n)
+        key = (fn, kind, n)
+        assert key not in seen, ("duplicate sample", key)
+        seen.add(key)
         parse = lambda s, convert: [] if s == "-" else list(map(convert, s.split(",")))
         exact = fractions(fn, int(n), int(a), int(b), int(dim), parse(inp, int), parse(weights, float))
         observed = parse(values, float)
