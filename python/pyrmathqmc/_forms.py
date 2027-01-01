@@ -7,9 +7,9 @@ import math
 import sys
 from collections.abc import Callable
 from fractions import Fraction
-from functools import cache
+from functools import cache, wraps
 from types import ModuleType
-from typing import Any
+from typing import Any, SupportsFloat, TypeGuard
 
 from . import _errors, _native
 from ._number_forms import FORMS
@@ -21,7 +21,7 @@ class _Ratio(ctypes.Structure):
     _fields_ = (("num", ctypes.c_int64), ("den", ctypes.c_int64))
 
 
-def _is_float32(value: object) -> bool:
+def _is_float32(value: object) -> TypeGuard[SupportsFloat]:
     """Recognize numpy.float32 only when numpy is already loaded."""
     numpy = sys.modules.get("numpy")
     return numpy is not None and isinstance(value, numpy.float32)
@@ -146,9 +146,8 @@ def _make(
         target = spec["f32"] if single or all_f32 else name
         return getattr(layer, target)(*values)
 
-    call.__name__ = call.__qualname__ = name + ("_f32" if single else "")
-    call.__doc__ = getattr(layer, call.__name__).__doc__
-    call.__signature__ = signature
+    call = wraps(getattr(layer, name + ("_f32" if single else "")))(call)
+    call.__dict__["__signature__"] = signature
     return call
 
 

@@ -76,7 +76,10 @@ def test_coverage_matches_table() -> None:
         for node in ast.parse(source).body
         if isinstance(node, ast.FunctionDef)
         and node.name in rows
-        and any(ast.unparse(arg.annotation) == "Sequence[float]" for arg in node.args.args)
+        and any(
+            arg.annotation is not None and ast.unparse(arg.annotation) == "Sequence[float]"
+            for arg in node.args.args
+        )
     }
     assert set(FORMS) == expected
     page = (ROOT / "python/README.md").read_text().split("## Number types\n")[1].split("\n## ")[0]
@@ -147,15 +150,12 @@ def _example(name: str) -> list:
     """Translate the table's Rust argument notation to the existing Python binding."""
     text = _rows()[name]["example"]
     text = re.sub(r"_(?:f|u|i)(?:32|64)\b|&(?:mut )?", "", text)
-    text = re.sub(r"\[([^][;]+);\s*(\d+)\]", r"[\1] * \2", text)
-    # Repetition is the only expression beyond literals in these binding examples.
-    tree = ast.parse("[" + text + "]", mode="eval")
-    for node in ast.walk(tree):
-        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
-            node.__class__ = ast.List
-            node.elts = node.left.elts * node.right.value
-            node.ctx = ast.Load()
-    values = ast.literal_eval(tree)
+    text = re.sub(
+        r"\[([^][;]+);\s*(\d+)\]",
+        lambda match: "[" + ", ".join([match[1]] * int(match[2])) + "]",
+        text,
+    )
+    values = ast.literal_eval("[" + text + "]")
     return [
         len(value) if param in {"out", "work"} else value
         for param, value in zip(FORMS[name]["params"], values, strict=True)

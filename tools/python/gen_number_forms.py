@@ -26,7 +26,7 @@ def outputs() -> dict[Path, str]:
         real = tuple(
             i
             for i, arg in enumerate(node.args.args)
-            if ast.unparse(arg.annotation) == "Sequence[float]"
+            if arg.annotation is not None and ast.unparse(arg.annotation) == "Sequence[float]"
         )
         if not real:
             continue
@@ -53,7 +53,10 @@ def outputs() -> dict[Path, str]:
                 )
             },
         }
-    typed = HEADER + "from fractions import Fraction\nfrom typing import Protocol\n"
+    typed = (
+        HEADER
+        + "from fractions import Fraction\nfrom typing import Any, Protocol\n\nFORMS: dict[str, Any]\n"
+    )
     typed += "\nclass _Float32(Protocol):\n"
     typed += '    """A NumPy real scalar; recognized without importing NumPy at runtime."""\n'
     typed += "    @property\n    def itemsize(self) -> int: ...\n"
