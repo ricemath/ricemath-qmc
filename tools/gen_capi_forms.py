@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import ast
 import re
+import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -24,20 +25,20 @@ REFUSED = "must be an integer that `f64` holds, or a ratio with a denominator ot
 
 
 def functions() -> list[tuple[str, str]]:
-    """The (module, function) pairs that have a ratio form in the list."""
+    """Give the (module, function) pairs that have a ratio form in the list."""
     rows = [line.split("\t") for line in (ROOT / "docs/number-forms.tsv").read_text().splitlines()]
     column = rows[0].index("ratio")
     return [(row[0], row[1]) for row in rows[1:] if row[column] != "-"]
 
 
 def example(text: str) -> list:
-    """The arguments of an example of the list as Python values."""
+    """Give the arguments of an example of the list as Python values."""
     text = SUFFIX.sub("", re.sub(r"&(?:mut )?", "", text))
     return list(ast.literal_eval("(" + text + ",)"))
 
 
 def parameters(module: str, name: str) -> list[tuple[str, str]]:
-    """The (name, kind) pairs of a generated Rust `_ratio` form."""
+    """Give the (name, kind) pairs of a generated Rust `_ratio` form."""
     source = (ROOT / f"src/generated/{module}.rs").read_text()
     for found, args in SIGNATURE.findall(source):
         if found == name:
@@ -47,7 +48,7 @@ def parameters(module: str, name: str) -> list[tuple[str, str]]:
     raise SystemExit(msg)
 
 
-def ratio(value: object, whole: bool) -> tuple[int, int]:
+def ratio(value: object, *, whole: bool) -> tuple[int, int]:
     """One example number as a pair; `whole` rounds it to an integer."""
     fraction = Fraction(str(value))
     if whole:
@@ -55,12 +56,18 @@ def ratio(value: object, whole: bool) -> tuple[int, int]:
     return fraction.numerator, fraction.denominator
 
 
+def read_slice(name: str, *, mutable: bool) -> str:
+    """Give the lines that make a Rust slice from a pointer and a length."""
+    make = "from_raw_parts_mut" if mutable else "from_raw_parts"
+    return f"// SAFETY: {SAFE}\nlet {name} = unsafe {{ core::slice::{make}({name}, {name}_len) }};"
+
+
 def export(module: str, name: str, form: str, params: list[tuple[str, str]]) -> str:
-    """The full text of one C export."""
+    """Give the full text of one C export."""
     elem = "RmRatio" if form == "ratio" else "i64"
     args, checks, prep, call, slices = [], [], [], [], []
     for pname, kind in params:
-        if kind == "usize" or kind == "u64":
+        if kind in {"usize", "u64"}:
             args.append(f"{pname}: {kind}")
             call.append(pname)
         elif kind.startswith("&[impl ExactNumber]"):
@@ -71,12 +78,12 @@ def export(module: str, name: str, form: str, params: list[tuple[str, str]]) -> 
         elif kind == "&[u64]":
             args += [f"{pname}: *const u64", f"{pname}_len: usize"]
             checks.append(pname)
-            prep.append(f"// SAFETY: {SAFE}\nlet {pname} = unsafe {{ core::slice::from_raw_parts({pname}, {pname}_len) }};")
+            prep.append(read_slice(pname, mutable=False))
             call.append(pname)
         elif kind == "&mut [f64]":
             args += [f"{pname}: *mut f64", f"{pname}_len: usize"]
             checks.append(pname)
-            prep.append(f"// SAFETY: {SAFE}\nlet {pname} = unsafe {{ core::slice::from_raw_parts_mut({pname}, {pname}_len) }};")
+            prep.append(read_slice(pname, mutable=True))
         else:
             msg = f"{name}: a parameter of type {kind} has no C form"
             raise SystemExit(msg)
@@ -87,17 +94,20 @@ def export(module: str, name: str, form: str, params: list[tuple[str, str]]) -> 
     for i, pname in enumerate(slices):
         last = i == len(slices) - 1
         rest = "_work" if last else "work"
-        prep.append(f"let ({pname}_f64, {rest}) = widen({pname}, work, \"{pname}\", inputs, {convert})?;")
+        quoted = f'"{pname}"'
+        prep.append(f"let ({pname}_f64, {rest}) = widen({pname}, work, {quoted}, inputs, {convert})?;")
     null = ", ".join(f'("{c}", {c}.is_null())' for c in checks)
-    slice_lines = "\n        ".join(
-        f"// SAFETY: {SAFE}\nlet {p} = unsafe {{ core::slice::from_raw_parts({p}, {p}_len) }};"
-        for p in slices)
+    slice_lines = "\n        ".join(read_slice(p, mutable=False) for p in slices)
     # Order: read slices, then the others, then the conversions (which need `work`).
     plain = ", ".join(call)
     first = [line for line in prep if not line.startswith("let (")]
     later = [line for line in prep if line.startswith("let (")]
     lines = "\n        ".join([slice_lines, *first, *later])
-    return f'''/// Call core `{name}` with {"exact ratios" if form == "ratio" else "`int64_t` numbers"}; the result is rounded to `double`.
+    signature = ", ".join(args) + ", detail: *mut RmQmcErrorDetail"
+    quoted_names = ", ".join(f'"{n}"' for n in names)
+    module_call = f"ricemath_qmc::{module}::{name}"
+    what = "exact ratios" if form == "ratio" else "`int64_t` numbers"
+    return f"""/// Call core `{name}` with {what}; the result is rounded to `double`.
 /// Each number is rounded one time to `f64` in the caller-owned `work` buffer, which needs a place
 /// for each number of the lists. A denominator 0 or an integer that `f64` cannot hold is an error.
 /// # Safety
@@ -105,31 +115,32 @@ def export(module: str, name: str, form: str, params: list[tuple[str, str]]) -> 
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_{name}_{form}({", ".join(args)}, detail: *mut RmQmcErrorDetail) -> i32 {{
-    let inputs = &[{", ".join(f'"{n}"' for n in names)}];
+pub unsafe extern "C" fn rm_qmc_{name}_{form}({signature}) -> i32 {{
+    let inputs = &[{quoted_names}];
     let result = (|| {{
         for (name, null) in [{null}] {{
             if null {{
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }}
         }}
         {lines}
-        run(out, {len(names) - 1}, inputs, || ricemath_qmc::{module}::{name}({plain}))
+        run(out, {len(names) - 1}, inputs, || {module_call}({plain}))
     }})();
     finish(result, detail)
 }}
-'''
+"""
 
 
 def tests(module: str, name: str, form: str, params: list[tuple[str, str]], values: list) -> str:
     """One unit test of an export: the example, a denominator 0 and 2^53 + 1."""
     whole = form == "i64"
-    shown, plain, refs = [], [], []
+    shown, plain = [], []
     todo = [p for p in params if p[0] != "work"]
     first = None
     for (pname, kind), value in zip(todo, values, strict=True):
         if kind.startswith("&[impl"):
-            pairs = [ratio(v, whole) for v in value]
+            pairs = [ratio(v, whole=whole) for v in value]
             first = first or (pname, len(pairs))
             if whole:
                 lit = "[" + ", ".join(str(n) for n, _ in pairs) + "]"
@@ -196,7 +207,7 @@ def tests(module: str, name: str, form: str, params: list[tuple[str, str]], valu
 
 
 def generate() -> str:
-    """The text of the generated file."""
+    """Give the text of the generated file."""
     exports, cases = [], []
     for module, name in functions():
         params = parameters(module, name)
@@ -213,7 +224,8 @@ def generate() -> str:
     test = ("\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::RM_QMC_INVALID_INPUT;\n"
             + "".join(cases) + "}\n")
     text = head + "\n".join(exports) + test
-    done = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=text,
+    tool = shutil.which("rustfmt") or "rustfmt"
+    done = subprocess.run([tool, "--edition", "2024", "--emit", "stdout"], input=text,
                           capture_output=True, text=True, check=True, cwd=ROOT)
     return done.stdout
 
