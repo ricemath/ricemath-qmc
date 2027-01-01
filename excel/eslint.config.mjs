@@ -11,7 +11,7 @@ if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.m
 const parsed = ts.parseJsonConfigFileContent(
   {
     ...config.config,
-    include: ["src/**/*.ts", "tests/**/*.ts", "../wasm/js/qmc.d.ts"],
+    include: ["src/**/*.ts", "tests/**/*.ts", "../wasm/js/qmc.d.ts", "../wasm/js/qmc.forms.d.ts"],
   },
   ts.sys,
   import.meta.dirname,

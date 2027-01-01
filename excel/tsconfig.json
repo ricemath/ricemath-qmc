@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["src/**/*.ts", "../wasm/js/qmc.d.ts"]
+  "include": ["src/**/*.ts", "../wasm/js/qmc.d.ts", "../wasm/js/qmc.forms.d.ts"]
 }

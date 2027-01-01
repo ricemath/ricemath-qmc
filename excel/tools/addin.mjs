@@ -165,6 +165,7 @@ function build(excel, out) {
   const options = ["--noEmit", "false", "--outDir", out, "--rootDir", repo];
   run("tsc", ["-p", join(excel, "tsconfig.json"), ...options]);
   copy(join(repo, "wasm", "js", "qmc.js"), "wasm/js/qmc.js");
+  copy(join(repo, "wasm", "js", "qmc.forms.js"), "wasm/js/qmc.forms.js");
   const wasm = join(repo, "target", "wasm", "ricemath_qmc_wasm.wasm");
   if (existsSync(wasm)) copy(wasm, "ricemath_qmc_wasm.wasm");
   else console.log(`SKIPPED: ${wasm} is not built; the module is not copied`);
