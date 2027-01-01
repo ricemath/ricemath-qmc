@@ -517,5 +517,17 @@ The 22-function, 1000-call-per-type exact-bound campaign uses streamed arguments
 integers/Fraction from repository oracle definitions; no checked-in reference table was enlarged.
 No ignored SVERIF tests remain. This section records repairs and does not assign a grade.
 
+Focused validation of the repair:
+
+- `mw-test --full tests/sverif.rs`: 52 passed, 0 failed, 0 ignored; the suite also passed with `--features simd`.
+- `mw-test --full tests/sverif.rs given_1000_fresh_points_when_exact`: the final standard-library checker passed in 18.42 seconds.
+- Focused batch, table, discrepancy, periodic, symmetric/unanchored and weighted replays passed; the five discrepancy/lattice mutation-regression files passed with SIMD enabled.
+- `cargo test --offline --locked -j 2 --workspace --lib`: core 26, C 29, WebAssembly 9 tests passed.
+- `cargo test --offline --locked -j 2 --no-default-features --lib`: 25 passed.
+- `cargo test --offline --locked -j 2 -p ricemath-qmc-capi --test replay`: 107 passed in 8.75 seconds.
+- `cargo clippy --offline --locked -j 2 --workspace --all-targets --features simd -- -D warnings`: passed.
+- Spec, function-documentation, bibliography, number-form, lint-baseline, fixture-manifest and formatting checks passed. No lint exception or tolerance was added.
+- The full `tools/gate.sh` is reserved for the factory by the session instructions and was not run here.
+
 
 SVERIF: B 2026-12-09 3b779e1bfd5bafb2d02dc5b91247fb484a4066f4
