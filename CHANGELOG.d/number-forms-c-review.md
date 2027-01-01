@@ -1,0 +1,1 @@
+- Resolve the C number-form report count, require every listed f32 export in coverage, reserve ratio and integer exports explicitly in the MATLAB generator, and report a missing Ruff before scanning source files. Add focused regressions for both generator exclusions and lint prerequisite ordering.
