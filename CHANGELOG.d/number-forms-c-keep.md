@@ -1,0 +1,1 @@
+- Resolve generated C number form retention pointers through their public Rust module so the Python extension links every C export; reject header names with no C implementation.
