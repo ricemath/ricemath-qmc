@@ -21,7 +21,6 @@ TARGET = ROOT / "capi/src/number_forms.rs"
 SIGNATURE = re.compile(r"pub fn (\w+)_ratio\(\s*(.*?)\s*\) -> Result<f64, Error> \{", re.DOTALL)
 SUFFIX = re.compile(r"_(?:f|i|u)(?:32|64)\b")
 SAFE = "all nulls were checked; the caller guarantees aligned storage of the stated length."
-REFUSED = "must be an integer that `f64` holds, or a ratio with a denominator other than 0"
 
 
 def functions() -> list[tuple[str, str]]:
@@ -161,6 +160,8 @@ def tests(module: str, name: str, form: str, params: list[tuple[str, str]], valu
         else:
             shown.append((pname, str(value), "scalar"))
             plain.append(str(value))
+    if first is None:
+        raise SystemExit("no array parameter in " + name)
     decl, args = [], []
     for pname, lit, kind in shown:
         if kind == "scalar":
@@ -231,7 +232,7 @@ def generate() -> str:
             + "".join(cases) + "}\n")
     text = head + "\n".join(exports) + test
     tool = shutil.which("rustfmt") or "rustfmt"
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [tool, "--edition", "2024", "--emit", "stdout"], input=text,
                           capture_output=True, text=True, check=True, cwd=ROOT)
     return done.stdout
