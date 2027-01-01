@@ -42,7 +42,8 @@ final class CoverageTests: XCTestCase {
     func testAMissingFunctionIsNamed() throws {
         let header = try readText(repositoryRoot.appendingPathComponent("capi/include/ricemath_qmc.h"))
         let extra = header + "\nint32_t rm_qmc_new_bulk_thing(uint64_t n, double *out);\n"
-        let missing = uncoveredFunctions(header: extra, wrapperText: try wrapperText(), reasons: "")
+        let reasons = try readText(packageRoot.appendingPathComponent("not-in-this-package.tsv"))
+        let missing = uncoveredFunctions(header: extra, wrapperText: try wrapperText(), reasons: reasons)
         XCTAssertEqual(missing, ["rm_qmc_new_bulk_thing"])
     }
 
@@ -51,6 +52,22 @@ final class CoverageTests: XCTestCase {
         XCTAssertEqual(uncoveredFunctions(header: header, wrapperText: "", reasons: ""), ["rm_qmc_only_here"])
         XCTAssertEqual(
             uncoveredFunctions(header: header, wrapperText: "", reasons: "rm_qmc_only_here\ta reason\n"), [])
+    }
+
+    func testANumberFormWithoutAReasonIsNamed() {
+        let header = "int32_t rm_qmc_sample(void);\nint32_t rm_qmc_sample_ratio(void);\n"
+        XCTAssertEqual(
+            uncoveredFunctions(header: header, wrapperText: "rm_qmc_sample(", reasons: ""),
+            ["rm_qmc_sample_ratio"])
+    }
+
+    func testAReasonForAFormDoesNotExcuseItsPlainFunction() {
+        let header = "int32_t rm_qmc_sample(void);\nint32_t rm_qmc_sample_ratio(void);\n"
+        XCTAssertEqual(
+            uncoveredFunctions(
+                header: header, wrapperText: "",
+                reasons: "rm_qmc_sample_ratio\tthe forms of this language come with its own task\n"),
+            ["rm_qmc_sample"])
     }
 
     func testReasonsNameRealFunctions() throws {
