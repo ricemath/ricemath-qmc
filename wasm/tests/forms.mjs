@@ -19,7 +19,7 @@ const EXAMPLE = {
   starDiscrepancy1d: [4, [0.25, 0.75]], starDiscrepancy2d: [4, pts],
   wrapAroundDiscrepancySquared: [2, pts], mixtureDiscrepancySquared: [2, pts],
   latticePoint: [3n, 8n, 2, [1n, 3n]], shiftedLatticePoint: [3n, 8n, 2, [1n, 3n], [0.25, 0.5]],
-  cbcGenerator: [4n, 2, 64, [1, 0.25]], latticeCriterion: [4n, [1n, 3n], [1, 0.25]],
+  cbcGenerator: [4n, 2, 4, [1, 0.25]], latticeCriterion: [4n, [1n, 3n], [1, 0.25]],
   embeddedLatticePoint: [3n, 3, 2, [1n, 3n]], owenVanDerCorput: [5n, 7n], owenSobolPoint: [5n, 7n, 2],
   digitalShiftSobolPoint: [5n, 7n, 2], lmsSobolPoint: [5n, 7n, 2], scrambledRadicalInverse: [5n, 3, 7n],
   scrambledHaltonPoint: [5n, 7n, 2], leapedHaltonPoint: [5n, 3n, 2], permutedRadicalInverse: [5n, 3, 7n],
