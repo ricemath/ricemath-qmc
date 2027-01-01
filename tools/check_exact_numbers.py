@@ -21,7 +21,7 @@ NUMBER = re.compile(
     r"(?:[eE][+-]?[0-9][0-9_]*)?(?:f32|f64|[iu](?:8|16|32|64|128|size))?)"
 )
 MARK = re.compile(r"^(cited(?:-begin)?|exact-ok(?:-begin)?):\s*(.*)$")
-TEST_START = re.compile(r"^\s*#\[cfg\(test\)\][ \t]*$", re.MULTILINE)
+TEST_START = re.compile(r"^[ \t]*#\[cfg\(test\)\][ \t]*$", re.MULTILINE)
 
 
 def block_end(text: str, start: int) -> int:
@@ -175,6 +175,8 @@ def self_test() -> None:
         "/* #[cfg(test)] */\n0.1",
         '"#[cfg(test)]";\n0.1',
         "1..0.1",
+        "// cited:\n#[cfg(test)]\n0.1",
+        "// exact-ok-begin:\n#[cfg(test)]\n0.1",
         "// cited-begin: \t",
         "// exact-ok-begin: \t",
         "0.1; // exact-ok: \t",
