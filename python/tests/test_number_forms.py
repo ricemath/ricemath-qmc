@@ -4,12 +4,16 @@
 import ast
 import csv
 import re
+import subprocess
+import sys
 from fractions import Fraction
 from pathlib import Path
 
 import pyrmathqmc as q
 import pytest
+from pyrmathqmc import _forms
 from pyrmathqmc._number_forms import FORMS
+from test_wheel_pyo3 import _Child
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -156,3 +160,46 @@ def _example(name: str) -> list:
         len(value) if param in {"out", "work"} else value
         for param, value in zip(FORMS[name]["params"], values, strict=True)
     ]
+
+
+@pytest.mark.parametrize(
+    ("values", "route"),
+    [
+        ([0.5], "plain"),
+        ([0], "ratio"),
+        ([Fraction(1, 2)], "ratio"),
+        ([Fraction(1, 2), 0.5], "plain"),
+        ([0, 0.5], "plain"),
+    ],
+)
+def test_dispatch_calls_selected_backend(
+    monkeypatch: pytest.MonkeyPatch,
+    values: list,
+    route: str,
+) -> None:
+    """Given input types, when dispatched, then the selected native entry is called."""
+    plain, ratio = object(), object()
+    monkeypatch.setattr(vars(q)["_impl"], "centered_discrepancy_squared", lambda *args: plain)
+    monkeypatch.setattr(_forms, "_ratio_call", lambda *args: ratio)
+    assert q.centered_discrepancy_squared(values, 1) is (ratio if route == "ratio" else plain)
+
+
+def test_numpy_dispatch_calls_native_f32(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given NumPy float32 inputs, when dispatched, then the native f32 entry is called."""
+    numpy = pytest.importorskip("numpy")
+    single = object()
+    monkeypatch.setattr(vars(q)["_impl"], "centered_discrepancy_squared_f32", lambda *args: single)
+    assert q.centered_discrepancy_squared([numpy.float32(0.5)], 1) is single
+
+
+def test_import_does_not_load_numpy() -> None:
+    """Given a new interpreter, when the package loads, then NumPy stays unloaded."""
+    with _Child(
+        [sys.executable, "-c", "import sys, pyrmathqmc; print('numpy' in sys.modules)"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    ) as child:
+        stdout, stderr = child.communicate(timeout=5)
+    assert child.returncode == 0, stderr
+    assert stdout == "False\n"
