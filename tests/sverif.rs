@@ -30,6 +30,40 @@ fn given_dod_when_report_read_then_every_statement_has_evidence() {
     assert_eq!(last[3].len(), 40);
 }
 
+#[test]
+fn given_current_findings_when_report_graded_then_lowest_open_grade_is_last() {
+    let report = read_report();
+    let current = report.split("## Current finding status").nth(1).unwrap();
+    let rows: Vec<_> = current.lines().filter(|line| line.starts_with("| F")).collect();
+    assert_eq!(rows.len(), 4);
+    let grades = ["A", "B", "C", "D", "F"];
+    let worst = rows.iter().map(|row| {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert!(matches!(cells[2], "open" | "closed"), "{row}");
+        assert!(cells[4].len() > 20, "missing finding evidence: {row}");
+        if cells[2] == "closed" {
+            0
+        } else {
+            grades.iter().position(|grade| *grade == cells[3]).unwrap()
+        }
+    }).max().unwrap();
+    assert_eq!(report.lines().last().unwrap().split_whitespace().nth(1), Some(grades[worst]));
+    assert!(report.contains(&format!("Grade: **{}**", grades[worst])));
+}
+
+#[test]
+fn given_plan_exclusions_when_d1_8_rechecked_then_missing_poisson_disk_stays_open() {
+    let later = plan_later_list();
+    assert!(later.contains("Latin hypercube"));
+    assert!(!later.contains("PoissonDisk"));
+    let report = read_report();
+    let row = report.lines().find(|line| line.starts_with("| D1.8 | no |")).unwrap();
+    assert!(row.contains("PoissonDisk") && row.contains("F3"));
+    let followups = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/sverif/followups.md")).unwrap();
+    assert!(followups.contains("D1.8") && followups.contains("PoissonDisk"));
+    assert!(!followups.contains("No follow-up rows: grade A."));
+}
+
 fn edges<T: Float>() {
     for b in [2, 3, u32::MAX] {
         for n in [0, 1, 1 << 32, 1 << 53, u64::MAX] {
