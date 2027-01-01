@@ -87,13 +87,13 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D4.18 | yes | tests/radical.rs and sobol.rs conversion/coordinate-zero properties, exact fixture replay. |
 | D4.19 | yes | tests/batch.rs concatenation and tests/sobol_table.rs random_indices_match_legacy_and_batch. |
 | D4.20 | yes | Cargo.toml has no core dependency; src/lib.rs no_std/forbid unsafe; G builds host no_std and microcontroller target. This supports portability, not an exhaustive platform proof. |
-| D5.1 | no | F3: header has 83 distinct rm_qmc callable names, not 86; comparison finds every spec function represented. |
+| D5.1 | no | F3: header has 101 distinct rm_qmc callable names (83 existing and 18 ratio/integer forms); comparison finds every spec function represented. |
 | D5.2 | yes | Header constants 0..5; capi/tests/replay.rs checks packed codes, fields, expected/got and null-detail retries. |
 | D5.3 | yes | G capi/tests/replay.rs compares binding outputs to core; core independently passes fixture replays in G. |
 | D5.4 | yes | wasm catalog contains every spec function; wrapper types and status/field replay are in G. |
 | D5.5 | yes | G Node replay compares both precisions against native wire records and requires every catalog ID. |
 | D5.6 | yes | go/sobol_table_test.go TestEveryRustFunctionHasAGoFunction plus pure Go module replays in G. |
-| D5.7 | yes | F1 (QMC-SVERIF-FIX-R3-4): six-code grid in "D5.7 cgo six-code grid": codes 0, 1, 2 reached by the cgo tests; codes 3, 4, 5 not reached through cgo, with reasons; the 15 header functions that cgo does not wrap are named and checked by a test. |
+| D5.7 | yes | F1 (QMC-SVERIF-FIX-R3-4): six-code grid in "D5.7 cgo six-code grid": codes 0, 1, 2 reached by the cgo tests; codes 3, 4, 5 not reached through cgo, with reasons; the 33 header functions that cgo does not wrap are named and checked by a test. |
 | D5.8 | yes | Binding follow-up below: 100 fresh native inputs per present cgo function/type; all 37 present functions replayed. |
 | D5.9 | yes | Python stub/export checks cover present functions. Binding follow-up explicitly classifies absent Hammersley/batch Halton exports; CALLS is the wire catalog, not a claim of public availability. |
 | D5.10 | yes | Binding follow-up below: gate invokes Python replay for all 43 present functions, including 100 fresh inputs per function/type; two unavailable exports explicitly excluded. |
@@ -142,14 +142,14 @@ F3 — **B**, D1.8, D2.14, D3.7, D4.15, D5.1: verification statements conflict w
 Examples: natural-order Sobol uses n, while a scipy Gray-order comparison needs index conversion; a nonzero radical fraction has
 u128 denominator below base*2^64 < 2^96 and numerator at least one, so this domain cannot produce subnormal results.
 For unit-weight two-dimensional L2-star, the product-weighted formula contains the one-dimensional subset contributions as well as
-the two-dimensional discrepancy; equality to the latter alone is not the spec contract. Header-name counting found 83, with no spec function missing.
+the two-dimensional discrepancy; equality to the latter alone is not the spec contract. Header-name counting now finds 101 (83 existing and 18 ratio/integer forms), with no spec function missing.
 These are audit-definition discrepancies, not demonstrated C/D/F numerical defects. Reconcile them with the owner before changing the frozen definitions.
 
 F3 resolution (tests/sverif.rs, run by R). Each discrepancy has a regression or an explicit exclusion:
 - D2.14: `given_natural_sobol_order_when_index_used_then_it_is_not_gray_order`. Natural index n differs from the Gray index n ^ (n >> 1); a Gray-order reference must convert.
 - D3.7: `given_u64_index_and_u32_base_when_radical_nonzero_then_it_is_above_two_pow_minus_96`. Excluded as an unattainable premise: no subnormal result is reachable.
 - D4.15: `given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset_terms`. Unit weights recover the unweighted value only for the centered function, within roundoff.
-- D5.1: `given_c_header_when_names_counted_then_there_are_83_callables`. The current count is 83.
+- D5.1: `given_c_header_when_names_counted_then_there_are_101_callables`. The current count is 101.
 - D1.8: excluded. PLAN.md names Latin hypercube as out of scope and does not name PoissonDisk; the definition stays frozen until the owner agrees a change.
 F2 is not changed here. Edits to src/ doc comments, PLAN.md and the dod.md definitions are outside this packet's allowed paths and need owner agreement.
 
@@ -477,6 +477,27 @@ Absent cgo functions (in the header, not called by go/cgo/qmccgo.go), so outside
 `rm_qmc_embedded_lattice_point_u64`, `rm_qmc_interlaced_sobol_point_u64`, `rm_qmc_interlaced_sobol_point`,
 `rm_qmc_interlaced_sobol_point_f32`. The first two are helpers (cgo decodes with `rm_qmc_error_kind_name`); the others
 are the eight extension functions in their f64/f32/u64 forms. The test fails if a new unwrapped header function is not named here.
+
+The following number forms are also absent from cgo; the forms of this language come with its own task:
+- `rm_qmc_centered_discrepancy_squared_i64`
+- `rm_qmc_centered_discrepancy_squared_ratio`
+- `rm_qmc_l2_star_discrepancy_squared_i64`
+- `rm_qmc_l2_star_discrepancy_squared_ratio`
+- `rm_qmc_lattice_criterion_i64`
+- `rm_qmc_lattice_criterion_ratio`
+- `rm_qmc_mixture_discrepancy_squared_i64`
+- `rm_qmc_mixture_discrepancy_squared_ratio`
+- `rm_qmc_symmetric_discrepancy_squared_i64`
+- `rm_qmc_symmetric_discrepancy_squared_ratio`
+- `rm_qmc_unanchored_discrepancy_squared_i64`
+- `rm_qmc_unanchored_discrepancy_squared_ratio`
+- `rm_qmc_weighted_centered_discrepancy_squared_i64`
+- `rm_qmc_weighted_centered_discrepancy_squared_ratio`
+- `rm_qmc_weighted_l2_star_discrepancy_squared_i64`
+- `rm_qmc_weighted_l2_star_discrepancy_squared_ratio`
+- `rm_qmc_wrap_around_discrepancy_squared_i64`
+- `rm_qmc_wrap_around_discrepancy_squared_ratio`
+
 
 Finding status:
 - F1 — **B**, open. Closed parts: missing mpmath and scipy (tools now present, routes replayed), the D2.x sample sizes and D1.7,
