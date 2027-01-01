@@ -37,3 +37,21 @@ version: excel-xll
 weighted_centered_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
 weighted_l2_star_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
 wrap_around_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
+centered_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+centered_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+l2_star_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+l2_star_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+lattice_criterion_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+lattice_criterion_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mixture_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mixture_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+symmetric_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+symmetric_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+unanchored_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+unanchored_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+weighted_centered_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+weighted_centered_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+weighted_l2_star_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+weighted_l2_star_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+wrap_around_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+wrap_around_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
