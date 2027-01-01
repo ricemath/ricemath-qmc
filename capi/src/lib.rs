@@ -143,9 +143,9 @@ fn widen<'a, T: Copy>(
         expected: None,
         found: None,
     };
-    let (to, rest) = work.split_at_mut_checked(from.len()).ok_or_else(|| {
-        refuse("work", "must have a place for each number of the lists")
-    })?;
+    let (to, rest) = work
+        .split_at_mut_checked(from.len())
+        .ok_or_else(|| refuse("work", "must have a place for each number of the lists"))?;
     for (y, x) in to.iter_mut().zip(from) {
         *y = to_f64(*x).ok_or_else(|| {
             refuse(

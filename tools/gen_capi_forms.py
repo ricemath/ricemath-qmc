@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import ast
 import re
+import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -208,7 +209,10 @@ def generate() -> str:
             "use ricemath_qmc::ExactNumber;\n\n")
     test = ("\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::RM_QMC_INVALID_INPUT;\n"
             + "".join(cases) + "}\n")
-    return head + "\n".join(exports) + test
+    text = head + "\n".join(exports) + test
+    done = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=text,
+                          capture_output=True, text=True, check=True, cwd=ROOT)
+    return done.stdout
 
 
 def main() -> int:

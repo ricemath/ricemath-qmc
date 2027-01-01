@@ -11,21 +11,57 @@ use ricemath_qmc::ExactNumber;
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_weighted_l2_star_discrepancy_squared_ratio(points: *const RmRatio, points_len: usize, dim: usize, weights: *const RmRatio, weights_len: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
-    let inputs = &["points", "points_len", "dim", "weights", "weights_len", "work", "work_len", "out"];
+pub unsafe extern "C" fn rm_qmc_weighted_l2_star_discrepancy_squared_ratio(
+    points: *const RmRatio,
+    points_len: usize,
+    dim: usize,
+    weights: *const RmRatio,
+    weights_len: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
+    let inputs = &[
+        "points",
+        "points_len",
+        "dim",
+        "weights",
+        "weights_len",
+        "work",
+        "work_len",
+        "out",
+    ];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("weights", weights.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("weights", weights.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let weights = unsafe { core::slice::from_raw_parts(weights, weights_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, work) = widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
-        let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| (x.num, x.den).to_f64())?;
-        run(out, 7, inputs, || ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared(points_f64, dim, weights_f64))
+        let (points_f64, work) =
+            widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
+        let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| {
+            (x.num, x.den).to_f64()
+        })?;
+        run(out, 7, inputs, || {
+            ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared(
+                points_f64,
+                dim,
+                weights_f64,
+            )
+        })
     })();
     finish(result, detail)
 }
@@ -38,12 +74,39 @@ pub unsafe extern "C" fn rm_qmc_weighted_l2_star_discrepancy_squared_ratio(point
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_weighted_l2_star_discrepancy_squared_i64(points: *const i64, points_len: usize, dim: usize, weights: *const i64, weights_len: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
-    let inputs = &["points", "points_len", "dim", "weights", "weights_len", "work", "work_len", "out"];
+pub unsafe extern "C" fn rm_qmc_weighted_l2_star_discrepancy_squared_i64(
+    points: *const i64,
+    points_len: usize,
+    dim: usize,
+    weights: *const i64,
+    weights_len: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
+    let inputs = &[
+        "points",
+        "points_len",
+        "dim",
+        "weights",
+        "weights_len",
+        "work",
+        "work_len",
+        "out",
+    ];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("weights", weights.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("weights", weights.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -52,7 +115,13 @@ pub unsafe extern "C" fn rm_qmc_weighted_l2_star_discrepancy_squared_i64(points:
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
         let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| x.to_f64())?;
-        run(out, 7, inputs, || ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared(points_f64, dim, weights_f64))
+        run(out, 7, inputs, || {
+            ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared(
+                points_f64,
+                dim,
+                weights_f64,
+            )
+        })
     })();
     finish(result, detail)
 }
@@ -65,21 +134,57 @@ pub unsafe extern "C" fn rm_qmc_weighted_l2_star_discrepancy_squared_i64(points:
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_weighted_centered_discrepancy_squared_ratio(points: *const RmRatio, points_len: usize, dim: usize, weights: *const RmRatio, weights_len: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
-    let inputs = &["points", "points_len", "dim", "weights", "weights_len", "work", "work_len", "out"];
+pub unsafe extern "C" fn rm_qmc_weighted_centered_discrepancy_squared_ratio(
+    points: *const RmRatio,
+    points_len: usize,
+    dim: usize,
+    weights: *const RmRatio,
+    weights_len: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
+    let inputs = &[
+        "points",
+        "points_len",
+        "dim",
+        "weights",
+        "weights_len",
+        "work",
+        "work_len",
+        "out",
+    ];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("weights", weights.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("weights", weights.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let weights = unsafe { core::slice::from_raw_parts(weights, weights_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, work) = widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
-        let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| (x.num, x.den).to_f64())?;
-        run(out, 7, inputs, || ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared(points_f64, dim, weights_f64))
+        let (points_f64, work) =
+            widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
+        let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| {
+            (x.num, x.den).to_f64()
+        })?;
+        run(out, 7, inputs, || {
+            ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared(
+                points_f64,
+                dim,
+                weights_f64,
+            )
+        })
     })();
     finish(result, detail)
 }
@@ -92,12 +197,39 @@ pub unsafe extern "C" fn rm_qmc_weighted_centered_discrepancy_squared_ratio(poin
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_weighted_centered_discrepancy_squared_i64(points: *const i64, points_len: usize, dim: usize, weights: *const i64, weights_len: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
-    let inputs = &["points", "points_len", "dim", "weights", "weights_len", "work", "work_len", "out"];
+pub unsafe extern "C" fn rm_qmc_weighted_centered_discrepancy_squared_i64(
+    points: *const i64,
+    points_len: usize,
+    dim: usize,
+    weights: *const i64,
+    weights_len: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
+    let inputs = &[
+        "points",
+        "points_len",
+        "dim",
+        "weights",
+        "weights_len",
+        "work",
+        "work_len",
+        "out",
+    ];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("weights", weights.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("weights", weights.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -106,7 +238,13 @@ pub unsafe extern "C" fn rm_qmc_weighted_centered_discrepancy_squared_i64(points
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
         let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| x.to_f64())?;
-        run(out, 7, inputs, || ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared(points_f64, dim, weights_f64))
+        run(out, 7, inputs, || {
+            ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared(
+                points_f64,
+                dim,
+                weights_f64,
+            )
+        })
     })();
     finish(result, detail)
 }
@@ -119,19 +257,37 @@ pub unsafe extern "C" fn rm_qmc_weighted_centered_discrepancy_squared_i64(points
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_symmetric_discrepancy_squared_ratio(points: *const RmRatio, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_symmetric_discrepancy_squared_ratio(
+    points: *const RmRatio,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy::symmetric_discrepancy_squared(points_f64, dim))
+        let (points_f64, _work) =
+            widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy::symmetric_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -144,19 +300,36 @@ pub unsafe extern "C" fn rm_qmc_symmetric_discrepancy_squared_ratio(points: *con
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_symmetric_discrepancy_squared_i64(points: *const i64, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_symmetric_discrepancy_squared_i64(
+    points: *const i64,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy::symmetric_discrepancy_squared(points_f64, dim))
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy::symmetric_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -169,19 +342,37 @@ pub unsafe extern "C" fn rm_qmc_symmetric_discrepancy_squared_i64(points: *const
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_unanchored_discrepancy_squared_ratio(points: *const RmRatio, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_unanchored_discrepancy_squared_ratio(
+    points: *const RmRatio,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy::unanchored_discrepancy_squared(points_f64, dim))
+        let (points_f64, _work) =
+            widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy::unanchored_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -194,19 +385,36 @@ pub unsafe extern "C" fn rm_qmc_unanchored_discrepancy_squared_ratio(points: *co
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_unanchored_discrepancy_squared_i64(points: *const i64, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_unanchored_discrepancy_squared_i64(
+    points: *const i64,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy::unanchored_discrepancy_squared(points_f64, dim))
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy::unanchored_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -219,19 +427,37 @@ pub unsafe extern "C" fn rm_qmc_unanchored_discrepancy_squared_i64(points: *cons
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_l2_star_discrepancy_squared_ratio(points: *const RmRatio, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_l2_star_discrepancy_squared_ratio(
+    points: *const RmRatio,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy::l2_star_discrepancy_squared(points_f64, dim))
+        let (points_f64, _work) =
+            widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy::l2_star_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -244,19 +470,36 @@ pub unsafe extern "C" fn rm_qmc_l2_star_discrepancy_squared_ratio(points: *const
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_l2_star_discrepancy_squared_i64(points: *const i64, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_l2_star_discrepancy_squared_i64(
+    points: *const i64,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy::l2_star_discrepancy_squared(points_f64, dim))
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy::l2_star_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -269,19 +512,37 @@ pub unsafe extern "C" fn rm_qmc_l2_star_discrepancy_squared_i64(points: *const i
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_centered_discrepancy_squared_ratio(points: *const RmRatio, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_centered_discrepancy_squared_ratio(
+    points: *const RmRatio,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy::centered_discrepancy_squared(points_f64, dim))
+        let (points_f64, _work) =
+            widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy::centered_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -294,19 +555,36 @@ pub unsafe extern "C" fn rm_qmc_centered_discrepancy_squared_ratio(points: *cons
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_centered_discrepancy_squared_i64(points: *const i64, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_centered_discrepancy_squared_i64(
+    points: *const i64,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy::centered_discrepancy_squared(points_f64, dim))
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy::centered_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -319,19 +597,37 @@ pub unsafe extern "C" fn rm_qmc_centered_discrepancy_squared_i64(points: *const 
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_wrap_around_discrepancy_squared_ratio(points: *const RmRatio, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_wrap_around_discrepancy_squared_ratio(
+    points: *const RmRatio,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared(points_f64, dim))
+        let (points_f64, _work) =
+            widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -344,19 +640,36 @@ pub unsafe extern "C" fn rm_qmc_wrap_around_discrepancy_squared_ratio(points: *c
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_wrap_around_discrepancy_squared_i64(points: *const i64, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_wrap_around_discrepancy_squared_i64(
+    points: *const i64,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared(points_f64, dim))
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -369,19 +682,37 @@ pub unsafe extern "C" fn rm_qmc_wrap_around_discrepancy_squared_i64(points: *con
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_mixture_discrepancy_squared_ratio(points: *const RmRatio, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_mixture_discrepancy_squared_ratio(
+    points: *const RmRatio,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared(points_f64, dim))
+        let (points_f64, _work) =
+            widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -394,19 +725,36 @@ pub unsafe extern "C" fn rm_qmc_mixture_discrepancy_squared_ratio(points: *const
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_mixture_discrepancy_squared_i64(points: *const i64, points_len: usize, dim: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_qmc_mixture_discrepancy_squared_i64(
+    points: *const i64,
+    points_len: usize,
+    dim: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
     let inputs = &["points", "points_len", "dim", "work", "work_len", "out"];
     let result = (|| {
-        for (name, null) in [("points", points.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("points", points.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
-        run(out, 5, inputs, || ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared(points_f64, dim))
+        run(out, 5, inputs, || {
+            ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared(points_f64, dim)
+        })
     })();
     finish(result, detail)
 }
@@ -419,20 +767,51 @@ pub unsafe extern "C" fn rm_qmc_mixture_discrepancy_squared_i64(points: *const i
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_lattice_criterion_ratio(n_points: u64, generator: *const u64, generator_len: usize, weights: *const RmRatio, weights_len: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
-    let inputs = &["n_points", "generator", "generator_len", "weights", "weights_len", "work", "work_len", "out"];
+pub unsafe extern "C" fn rm_qmc_lattice_criterion_ratio(
+    n_points: u64,
+    generator: *const u64,
+    generator_len: usize,
+    weights: *const RmRatio,
+    weights_len: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
+    let inputs = &[
+        "n_points",
+        "generator",
+        "generator_len",
+        "weights",
+        "weights_len",
+        "work",
+        "work_len",
+        "out",
+    ];
     let result = (|| {
-        for (name, null) in [("generator", generator.is_null()), ("weights", weights.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("generator", generator.is_null()),
+            ("weights", weights.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let weights = unsafe { core::slice::from_raw_parts(weights, weights_len) };
         let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| (x.num, x.den).to_f64())?;
-        run(out, 7, inputs, || ricemath_qmc::lattice::lattice_criterion(n_points, generator, weights_f64))
+        let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| {
+            (x.num, x.den).to_f64()
+        })?;
+        run(out, 7, inputs, || {
+            ricemath_qmc::lattice::lattice_criterion(n_points, generator, weights_f64)
+        })
     })();
     finish(result, detail)
 }
@@ -445,12 +824,39 @@ pub unsafe extern "C" fn rm_qmc_lattice_criterion_ratio(n_points: u64, generator
 /// Inputs are readable; `work` and `out` are exclusive and writable. `detail` is null or aligned
 /// exclusive writable storage for one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_qmc_lattice_criterion_i64(n_points: u64, generator: *const u64, generator_len: usize, weights: *const i64, weights_len: usize, work: *mut f64, work_len: usize, out: *mut f64, detail: *mut RmQmcErrorDetail) -> i32 {
-    let inputs = &["n_points", "generator", "generator_len", "weights", "weights_len", "work", "work_len", "out"];
+pub unsafe extern "C" fn rm_qmc_lattice_criterion_i64(
+    n_points: u64,
+    generator: *const u64,
+    generator_len: usize,
+    weights: *const i64,
+    weights_len: usize,
+    work: *mut f64,
+    work_len: usize,
+    out: *mut f64,
+    detail: *mut RmQmcErrorDetail,
+) -> i32 {
+    let inputs = &[
+        "n_points",
+        "generator",
+        "generator_len",
+        "weights",
+        "weights_len",
+        "work",
+        "work_len",
+        "out",
+    ];
     let result = (|| {
-        for (name, null) in [("generator", generator.is_null()), ("weights", weights.is_null()), ("work", work.is_null()), ("out", out.is_null())] {
+        for (name, null) in [
+            ("generator", generator.is_null()),
+            ("weights", weights.is_null()),
+            ("work", work.is_null()),
+            ("out", out.is_null()),
+        ] {
             if null {
-                return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
+                return Err(null_fault(
+                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
+                    inputs,
+                ));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -458,7 +864,9 @@ pub unsafe extern "C" fn rm_qmc_lattice_criterion_i64(n_points: u64, generator: 
         let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| x.to_f64())?;
-        run(out, 7, inputs, || ricemath_qmc::lattice::lattice_criterion(n_points, generator, weights_f64))
+        run(out, 7, inputs, || {
+            ricemath_qmc::lattice::lattice_criterion(n_points, generator, weights_f64)
+        })
     })();
     finish(result, detail)
 }
@@ -474,8 +882,24 @@ mod tests {
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
         let weights = [RmRatio { num: 2, den: 1 }];
-        let code = unsafe { rm_qmc_weighted_l2_star_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
-        let want = ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared(&[1.0_f64 / 2.0], 1, &[2.0_f64 / 1.0]);
+        let code = unsafe {
+            rm_qmc_weighted_l2_star_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        let want = ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared(
+            &[1.0_f64 / 2.0],
+            1,
+            &[2.0_f64 / 1.0],
+        );
         match want {
             Ok(v) => {
                 assert_eq!(code, 0);
@@ -485,7 +909,19 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
-        let code = unsafe { rm_qmc_weighted_l2_star_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_weighted_l2_star_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -496,8 +932,24 @@ mod tests {
         let mut out = 0.0_f64;
         let mut points = [0];
         let weights = [2];
-        let code = unsafe { rm_qmc_weighted_l2_star_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
-        let want = ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared(&[0.0_f64], 1, &[2.0_f64]);
+        let code = unsafe {
+            rm_qmc_weighted_l2_star_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        let want = ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared(
+            &[0.0_f64],
+            1,
+            &[2.0_f64],
+        );
         match want {
             Ok(v) => {
                 assert_eq!(code, 0);
@@ -507,7 +959,19 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
-        let code = unsafe { rm_qmc_weighted_l2_star_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_weighted_l2_star_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -518,8 +982,24 @@ mod tests {
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
         let weights = [RmRatio { num: 0, den: 1 }];
-        let code = unsafe { rm_qmc_weighted_centered_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
-        let want = ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared(&[1.0_f64 / 2.0], 1, &[0.0_f64 / 1.0]);
+        let code = unsafe {
+            rm_qmc_weighted_centered_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        let want = ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared(
+            &[1.0_f64 / 2.0],
+            1,
+            &[0.0_f64 / 1.0],
+        );
         match want {
             Ok(v) => {
                 assert_eq!(code, 0);
@@ -529,7 +1009,19 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
-        let code = unsafe { rm_qmc_weighted_centered_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_weighted_centered_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -540,8 +1032,24 @@ mod tests {
         let mut out = 0.0_f64;
         let mut points = [0];
         let weights = [0];
-        let code = unsafe { rm_qmc_weighted_centered_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
-        let want = ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared(&[0.0_f64], 1, &[0.0_f64]);
+        let code = unsafe {
+            rm_qmc_weighted_centered_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        let want = ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared(
+            &[0.0_f64],
+            1,
+            &[0.0_f64],
+        );
         match want {
             Ok(v) => {
                 assert_eq!(code, 0);
@@ -551,7 +1059,19 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
-        let code = unsafe { rm_qmc_weighted_centered_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_weighted_centered_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -561,7 +1081,17 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
-        let code = unsafe { rm_qmc_symmetric_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_symmetric_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         let want = ricemath_qmc::discrepancy::symmetric_discrepancy_squared(&[1.0_f64 / 2.0], 1);
         match want {
             Ok(v) => {
@@ -572,7 +1102,17 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
-        let code = unsafe { rm_qmc_symmetric_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_symmetric_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -582,7 +1122,17 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
-        let code = unsafe { rm_qmc_symmetric_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_symmetric_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         let want = ricemath_qmc::discrepancy::symmetric_discrepancy_squared(&[0.0_f64], 1);
         match want {
             Ok(v) => {
@@ -593,7 +1143,17 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
-        let code = unsafe { rm_qmc_symmetric_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_symmetric_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -603,7 +1163,17 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
-        let code = unsafe { rm_qmc_unanchored_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_unanchored_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         let want = ricemath_qmc::discrepancy::unanchored_discrepancy_squared(&[1.0_f64 / 2.0], 1);
         match want {
             Ok(v) => {
@@ -614,7 +1184,17 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
-        let code = unsafe { rm_qmc_unanchored_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_unanchored_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -624,7 +1204,17 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
-        let code = unsafe { rm_qmc_unanchored_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_unanchored_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         let want = ricemath_qmc::discrepancy::unanchored_discrepancy_squared(&[0.0_f64], 1);
         match want {
             Ok(v) => {
@@ -635,7 +1225,17 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
-        let code = unsafe { rm_qmc_unanchored_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_unanchored_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -645,7 +1245,17 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
-        let code = unsafe { rm_qmc_l2_star_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_l2_star_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         let want = ricemath_qmc::discrepancy::l2_star_discrepancy_squared(&[1.0_f64 / 2.0], 1);
         match want {
             Ok(v) => {
@@ -656,7 +1266,17 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
-        let code = unsafe { rm_qmc_l2_star_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_l2_star_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -666,7 +1286,17 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
-        let code = unsafe { rm_qmc_l2_star_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_l2_star_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         let want = ricemath_qmc::discrepancy::l2_star_discrepancy_squared(&[0.0_f64], 1);
         match want {
             Ok(v) => {
@@ -677,7 +1307,17 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
-        let code = unsafe { rm_qmc_l2_star_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_l2_star_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -687,7 +1327,17 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
-        let code = unsafe { rm_qmc_centered_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_centered_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         let want = ricemath_qmc::discrepancy::centered_discrepancy_squared(&[1.0_f64 / 2.0], 1);
         match want {
             Ok(v) => {
@@ -698,7 +1348,17 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
-        let code = unsafe { rm_qmc_centered_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_centered_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -708,7 +1368,17 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
-        let code = unsafe { rm_qmc_centered_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_centered_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         let want = ricemath_qmc::discrepancy::centered_discrepancy_squared(&[0.0_f64], 1);
         match want {
             Ok(v) => {
@@ -719,7 +1389,17 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
-        let code = unsafe { rm_qmc_centered_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_centered_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -729,8 +1409,21 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
-        let code = unsafe { rm_qmc_wrap_around_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
-        let want = ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared(&[1.0_f64 / 2.0], 1);
+        let code = unsafe {
+            rm_qmc_wrap_around_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        let want = ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared(
+            &[1.0_f64 / 2.0],
+            1,
+        );
         match want {
             Ok(v) => {
                 assert_eq!(code, 0);
@@ -740,7 +1433,17 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
-        let code = unsafe { rm_qmc_wrap_around_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_wrap_around_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -750,8 +1453,19 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
-        let code = unsafe { rm_qmc_wrap_around_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
-        let want = ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared(&[0.0_f64], 1);
+        let code = unsafe {
+            rm_qmc_wrap_around_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        let want =
+            ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared(&[0.0_f64], 1);
         match want {
             Ok(v) => {
                 assert_eq!(code, 0);
@@ -761,7 +1475,17 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
-        let code = unsafe { rm_qmc_wrap_around_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_wrap_around_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -771,8 +1495,19 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
-        let code = unsafe { rm_qmc_mixture_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
-        let want = ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared(&[1.0_f64 / 2.0], 1);
+        let code = unsafe {
+            rm_qmc_mixture_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        let want =
+            ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared(&[1.0_f64 / 2.0], 1);
         match want {
             Ok(v) => {
                 assert_eq!(code, 0);
@@ -782,7 +1517,17 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
-        let code = unsafe { rm_qmc_mixture_discrepancy_squared_ratio(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_mixture_discrepancy_squared_ratio(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -792,7 +1537,17 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
-        let code = unsafe { rm_qmc_mixture_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_mixture_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         let want = ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared(&[0.0_f64], 1);
         match want {
             Ok(v) => {
@@ -803,7 +1558,17 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
-        let code = unsafe { rm_qmc_mixture_discrepancy_squared_i64(points.as_ptr(), points.len(), 1, work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_mixture_discrepancy_squared_i64(
+                points.as_ptr(),
+                points.len(),
+                1,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -814,8 +1579,21 @@ mod tests {
         let mut out = 0.0_f64;
         let generator = [1, 3];
         let mut weights = [RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 4 }];
-        let code = unsafe { rm_qmc_lattice_criterion_ratio(4, generator.as_ptr(), generator.len(), weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
-        let want = ricemath_qmc::lattice::lattice_criterion(4, &[1, 3], &[1.0_f64 / 1.0, 1.0_f64 / 4.0]);
+        let code = unsafe {
+            rm_qmc_lattice_criterion_ratio(
+                4,
+                generator.as_ptr(),
+                generator.len(),
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        let want =
+            ricemath_qmc::lattice::lattice_criterion(4, &[1, 3], &[1.0_f64 / 1.0, 1.0_f64 / 4.0]);
         match want {
             Ok(v) => {
                 assert_eq!(code, 0);
@@ -825,7 +1603,19 @@ mod tests {
         }
         weights[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
-        let code = unsafe { rm_qmc_lattice_criterion_ratio(4, generator.as_ptr(), generator.len(), weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_lattice_criterion_ratio(
+                4,
+                generator.as_ptr(),
+                generator.len(),
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
@@ -836,7 +1626,19 @@ mod tests {
         let mut out = 0.0_f64;
         let generator = [1, 3];
         let mut weights = [1, 0];
-        let code = unsafe { rm_qmc_lattice_criterion_i64(4, generator.as_ptr(), generator.len(), weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_lattice_criterion_i64(
+                4,
+                generator.as_ptr(),
+                generator.len(),
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         let want = ricemath_qmc::lattice::lattice_criterion(4, &[1, 3], &[1.0_f64, 0.0_f64]);
         match want {
             Ok(v) => {
@@ -847,7 +1649,19 @@ mod tests {
         }
         weights[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
-        let code = unsafe { rm_qmc_lattice_criterion_i64(4, generator.as_ptr(), generator.len(), weights.as_ptr(), weights.len(), work.as_mut_ptr(), work.len(), &raw mut out, core::ptr::null_mut()) };
+        let code = unsafe {
+            rm_qmc_lattice_criterion_i64(
+                4,
+                generator.as_ptr(),
+                generator.len(),
+                weights.as_ptr(),
+                weights.len(),
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }
