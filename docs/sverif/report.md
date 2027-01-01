@@ -566,6 +566,7 @@ D3.1/D3.2 use the spec-specific valid ranges and ordered errors. D3.3 uses each 
 
 ### Final focused validation
 
+- `nice -n 10 mw-test --full tests/sverif.rs -- given_current_findings given_closed_findings given_plan_exclusions`: 3 passed, 0 failed, 0 ignored; verifies the last-line grade, closed repair evidence and the remaining exclusion finding after the report edits.
 - `nice -n 10 mw-test --full tests/sverif.rs tests/batch.rs tests/sobol_table.rs --no-default-features`: exit 0; SVERIF 54 passed, 0 failed, 0 ignored (16.88 seconds in the test binary); batch and Sobol-table binaries also pass.
 - `nice -n 10 mw-test --full tests/sverif.rs --features simd`: 54 passed, 0 failed, 0 ignored (11.12 seconds in the test binary).
 - `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif --features simd -- -D warnings`: exit 0.
