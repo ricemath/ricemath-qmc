@@ -1,0 +1,1 @@
+- Independently recheck the SVERIF repairs, close the nine coverage gaps, and retain grade B for the missing PoissonDisk scope exclusion; preserve current evidence in the report and rewrite the remaining follow-up.
