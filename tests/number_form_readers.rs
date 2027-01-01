@@ -117,3 +117,39 @@ print('generated file ownership: ok')
         .unwrap();
     assert!(output.status.success(), "{output:?}");
 }
+
+#[test]
+fn given_c_number_forms_when_mex_generated_then_only_existing_plain_forms_are_reserved() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/matlab/gen_mex.py").exists() {
+        return;
+    }
+    let script = r"
+import pathlib
+import re
+import runpy
+
+module = runpy.run_path('tools/matlab/gen_mex.py')
+files, names, skipped = module['generate']()
+header = pathlib.Path('capi/include/ricemath_qmc.h').read_text()
+exports = set(re.findall(r'int32_t rm_qmc_(\w+)\(', header))
+expected = {name for name in exports if re.sub(r'_(?:ratio|i64)$', '', name) != name}
+assert expected
+actual = set()
+for row in skipped:
+    name, reason = row.split('\t')
+    assert reason == 'the forms of this language come with its own task'
+    plain = re.sub(r'_(?:ratio|i64)$', '', name)
+    assert plain in exports and plain in names
+    assert name not in names
+    actual.add(name)
+assert actual == expected
+assert 'ricemath_qmc_mex_table.h' in files
+";
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+}
