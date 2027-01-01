@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import ast
 import re
-import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -231,10 +230,9 @@ def generate() -> str:
     test = ("\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::RM_QMC_INVALID_INPUT;\n"
             + "".join(cases) + "}\n")
     text = head + "\n".join(exports) + test
-    tool = shutil.which("rustfmt") or "rustfmt"
     done = subprocess.run(
-        [tool, "--edition", "2024", "--emit", "stdout"], input=text,
-                          capture_output=True, text=True, check=True, cwd=ROOT)
+        ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
+        input=text, capture_output=True, text=True, check=True, cwd=ROOT)
     return done.stdout
 
 
