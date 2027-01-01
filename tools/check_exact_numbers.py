@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NONCODE = re.compile(
-    r'(?P<block>/\*)|(?P<line>//[^\n]*)|'
+    r"(?P<block>/\*)|(?P<line>//[^\n]*)|"
     r'(?P<raw>(?:br|cr|r)(?P<hashes>\#*)")|'
     r'(?P<string>"(?:\\[\s\S]|[^"\\])*")|'
     r"(?P<char>'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])')"
@@ -146,7 +146,7 @@ def self_test() -> None:
         "3usize + 7isize + 0xff_f32 + 0b1_u64 + 0o7_u8",
         "1..=2; 1..2.5; 1.; 2.evil(); 1.0e-0; 0e-999; 1_250e-4",
         "'a'; '\\n'; '\\x30'; '\\u{30}'; b'0'; '\\''",
-        'br##"0.1 \" # 0.2"##; cr#"0.1"#; c"0.2"; b"0.3"',
+        'br##"0.1 " # 0.2"##; cr#"0.1"#; c"0.2"; b"0.3"',
         '"// cited-begin: x"; 0.5',
         "/* outer /* nested */ 0.1 */ 0.5",
         "// cited-begin: source\n0.1\n// cited-end\n0.5",
