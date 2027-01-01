@@ -9,7 +9,9 @@ import pytest
 
 def test_fraction_dispatch():
     """Given exact list inputs, when called, then the rounded ratio route agrees."""
-    assert q.centered_discrepancy_squared([Fraction(1, 2)], 1) == q.centered_discrepancy_squared([0.5], 1)
+    assert q.centered_discrepancy_squared([Fraction(1, 2)], 1) == q.centered_discrepancy_squared(
+        [0.5], 1
+    )
 
 
 def test_large_integer_refused():

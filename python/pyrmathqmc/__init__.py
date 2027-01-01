@@ -62,7 +62,7 @@ else:
 
 if TYPE_CHECKING:  # the stub of the pyo3 module types each public name
     # The compiled module exists only in a built wheel; its .pyi stub gives the types.
-    from . import _native_pyo3 as _impl  # pyright: ignore[reportMissingModuleSource]
+    from . import _number_forms as _impl
 else:
     _impl = _layer
 
@@ -241,3 +241,8 @@ __all__ = [
     "wrap_around_discrepancy_squared",
     "wrap_around_discrepancy_squared_f32",
 ]
+
+if not TYPE_CHECKING:
+    from . import _forms
+
+    _forms.install(globals(), _layer)
