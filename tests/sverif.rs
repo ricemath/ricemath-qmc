@@ -3168,6 +3168,10 @@ fn given_finite_f32_sets_when_kernel_overflows_then_points_error_replaces_nonfin
     for (single, double, dim) in functions {
         assert!(double(&vec![0.0; dim], dim).unwrap().is_finite());
         assert!(matches!(
+            double(&vec![0.0; 2048], 2048),
+            Err(Error::InvalidInput { name: "points", .. })
+        ));
+        assert!(matches!(
             single(&vec![0.0; dim], dim),
             Err(Error::InvalidInput { name: "points", .. })
         ));
