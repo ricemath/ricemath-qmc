@@ -80,8 +80,13 @@ fn given_plan_exclusions_when_d1_8_rechecked_then_missing_poisson_disk_stays_ope
         "/docs/sverif/followups.md"
     ))
     .unwrap();
-    assert!(followups.contains("D1.8") && followups.contains("PoissonDisk"));
-    assert!(!followups.contains("No follow-up rows: grade A."));
+    assert!(followups.contains("Finding F3 (B), D1.8 remains open."));
+    assert!(followups.contains("PoissonDisk"));
+    assert!(
+        !followups
+            .lines()
+            .any(|line| line == "No follow-up rows: grade A.")
+    );
 }
 
 fn edges<T: Float>() {

@@ -115,7 +115,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D7.6 | yes | R given_mutants_reports_when_counted_then_each_campaign_score_is_recorded: score per campaign in "D7.6 evidence"; PLAN.md states no mutation bar; the one live mutant (CBC boundary, 1-discrepancy-lattice.md) is listed with its reason. |
 | D7.7 | SKIPPED | The current session explicitly forbids the full gate (41–44 minutes exceeds its budget). Historical GATE GREEN evidence below applies to earlier heads only. The factory must run tools/gate.sh on the submitted head; no current-head gate success is claimed. |
 
-## Findings
+## Findings (original audit)
 
 F1 — **B**, all SKIPPED entries above: unavailable oracle/upstream packages and incomplete exhaustive audits.
 `python3 -c 'import mpmath'` returned `ModuleNotFoundError: No module named 'mpmath'`.
@@ -509,8 +509,8 @@ Grade: the lowest grade of the open findings is B. The follow-up rows are in doc
 
 ## Open-finding repair evidence
 
-The nine previously skipped statements now have executable checks, named in the table and
-docs/sverif/followups.md. Earlier recheck status paragraphs record their historical state.
+The nine previously skipped statements now have executable checks, named in the statement table and
+the final independent recheck repair table below. Earlier recheck status paragraphs record their historical state.
 The high-dimensional f32 regression failed before the repair: finite input could return
 Ok(infinity) or Ok(NaN). Scalar kernels and both SIMD kernels now return InvalidInput(points)
 for a nonfinite calculated result, preserving all finite results and operation order.
