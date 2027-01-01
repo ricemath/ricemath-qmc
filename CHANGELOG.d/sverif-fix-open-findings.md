@@ -1,0 +1,2 @@
+- Reject nonfinite unweighted discrepancy results with InvalidInput(points), including SIMD batch lanes. High-dimensional valid f32 inputs that previously returned Ok(infinity) or Ok(NaN) now return an error; finite arithmetic and validation order are unchanged. Add exact-fraction neighbor checks for 22 point functions at 1000 fresh calls per type and complete rejected-input verification evidence.
+- Preserve the exact-bound oracle's cache decorators instead of rewriting an AST attribute; the unused-attribute check now passes and all 52 SVERIF tests still pass.

@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-static unsigned registered[43];
+static unsigned registered[46];
 static unsigned failures;
 static unsigned freed;
 static unsigned unregistered;
@@ -32,7 +32,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn == xlfUnregister && count == 1) { ++unregistered; return xlretSuccess; }
     if (fn == xlFree) { ++freed; return xlretSuccess; }
     if (fn == xlCoerce && count == 2 && args[1]->val.integer == xltypeMulti) { *result = *args[0]; result->xltype |= xlbitXLFree; return xlretSuccess; }
-    if (fn != xlfRegister || count < 11 || reject_registration) { return 1; }
+    if (fn != xlfRegister || count < 10 || reject_registration) { return 1; }
     static const struct { const char *procedure; const char *type; const char *name; const char *help; } expected[] = {
 #define UDF(name, id, shape, help) {"xll_" #name, TYPE_##shape, "QMC." #id, help},
 #include "udf_list.h"
@@ -127,6 +127,19 @@ static XLOPER12 *replay_9(HMODULE dll, const uint64_t *a, size_t an, XLOPER12 *c
 static XLOPER12 *replay_10(HMODULE dll, const uint64_t *a, size_t an, XLOPER12 *cells, int *unavailable) { XLOPER12 p = {.val.array = {cells, 1, (int32_t)an}, .xltype = xltypeMulti}; XLOPER12 q = p; (void)q; (void)a; XLOPER12 *out = NULL; int wide = 0; union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_scrambled_halton_point")}; if (fn.address == NULL) { *unavailable = 2; return NULL; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call(9007199254740994.0, (double)a[1], floating(a[2])); check(out->xltype == xltypeErr && out->val.err == xlerrNum, "integer above 2^53"); out = fn.call((double)a[0], (double)a[1], floating(a[2])); if (wide) { *unavailable = 1; } return out; }
 static XLOPER12 *replay_11(HMODULE dll, const uint64_t *a, size_t an, XLOPER12 *cells, int *unavailable) { XLOPER12 p = {.val.array = {cells, 1, (int32_t)an}, .xltype = xltypeMulti}; XLOPER12 q = p; (void)q; (void)a; XLOPER12 *out = NULL; int wide = 0; union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_leaped_halton_point")}; if (fn.address == NULL) { *unavailable = 2; return NULL; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call(9007199254740994.0, (double)a[1], floating(a[2])); check(out->xltype == xltypeErr && out->val.err == xlerrNum, "integer above 2^53"); out = fn.call((double)a[0], (double)a[1], floating(a[2])); if (wide) { *unavailable = 1; } return out; }
 static XLOPER12 *replay_12(HMODULE dll, const uint64_t *a, size_t an, XLOPER12 *cells, int *unavailable) { XLOPER12 p = {.val.array = {cells, 1, (int32_t)an}, .xltype = xltypeMulti}; XLOPER12 q = p; (void)q; (void)a; XLOPER12 *out = NULL; int wide = 0; union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_owen_sobol_point")}; if (fn.address == NULL) { *unavailable = 2; return NULL; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call(9007199254740994.0, (double)a[1], floating(a[2])); check(out->xltype == xltypeErr && out->val.err == xlerrNum, "integer above 2^53"); out = fn.call((double)a[0], (double)a[1], floating(a[2])); if (wide) { *unavailable = 1; } return out; }
+static XLOPER12 *replay_13(HMODULE dll, const uint64_t *a, size_t an, XLOPER12 *cells, int *unavailable) { XLOPER12 p = {.val.array = {cells, 1, (int32_t)an}, .xltype = xltypeMulti}; XLOPER12 q = p; (void)q; (void)a; XLOPER12 *out = NULL; int wide = 0; union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_hammersley_point")}; if (fn.address == NULL) { *unavailable = 2; return NULL; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call(9007199254740994.0, (double)a[1], floating(a[2])); check(out->xltype == xltypeErr && out->val.err == xlerrNum, "integer above 2^53"); out = fn.call((double)a[0], (double)a[1], floating(a[2])); if (wide) { *unavailable = 1; } return out; }
+static XLOPER12 *replay_14(HMODULE dll, const uint64_t *a, size_t an, XLOPER12 *cells, int *unavailable) {
+    (void)an; (void)cells;
+    union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_halton_points")};
+    if (fn.address == NULL) { *unavailable = 2; return NULL; }
+    /* The wire stores start as integer bits, but dimension and length as f64 bits. */
+    double dim = floating(a[1]); double length = floating(a[2]);
+    XLOPER12 *out = fn.call(9007199254740994.0, dim, length);
+    check(out->xltype == xltypeErr && out->val.err == xlerrNum, "integer above 2^53");
+    out = fn.call((double)a[0], dim, length);
+    if (!exact_input(a[0])) { *unavailable = 1; }
+    return out;
+}
 static XLOPER12 *replay_15(HMODULE dll, const uint64_t *a, size_t an, XLOPER12 *cells, int *unavailable) { XLOPER12 p = {.val.array = {cells, 1, (int32_t)an}, .xltype = xltypeMulti}; XLOPER12 q = p; (void)q; (void)a; XLOPER12 *out = NULL; int wide = 0; union { FARPROC address; Call_bbb call; } fn = {.address = GetProcAddress(dll, "xll_korobov_generator")}; if (fn.address == NULL) { *unavailable = 2; return NULL; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call(9007199254740994.0, (double)a[1], floating(a[2])); check(out->xltype == xltypeErr && out->val.err == xlerrNum, "integer above 2^53"); out = fn.call((double)a[0], (double)a[1], floating(a[2])); if (wide) { *unavailable = 1; } return out; }
 static XLOPER12 *replay_16(HMODULE dll, const uint64_t *a, size_t an, XLOPER12 *cells, int *unavailable) { XLOPER12 p = {.val.array = {cells, 1, (int32_t)an}, .xltype = xltypeMulti}; XLOPER12 q = p; (void)q; (void)a; XLOPER12 *out = NULL; int wide = 0; union { FARPROC address; Call_bbqb call; } fn = {.address = GetProcAddress(dll, "xll_lattice_point")}; if (fn.address == NULL) { *unavailable = 2; return NULL; } size_t gn = an - 3; p.val.array.lparray += 3; p.val.array.columns = (int32_t)gn; for (size_t k = 0; k < gn; ++k) { if (!exact_input(a[3 + k])) { wide = 1; } p.val.array.lparray[k].val.num = (double)a[3 + k]; } if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call(9007199254740994.0, (double)a[1], &p, floating(a[2])); check(out->xltype == xltypeErr && out->val.err == xlerrNum, "integer above 2^53"); out = fn.call((double)a[0], (double)a[1], &p, floating(a[2])); if (wide) { *unavailable = 1; } return out; }
 static XLOPER12 *replay_17(HMODULE dll, const uint64_t *a, size_t an, XLOPER12 *cells, int *unavailable) { XLOPER12 p = {.val.array = {cells, 1, (int32_t)an}, .xltype = xltypeMulti}; XLOPER12 q = p; (void)q; (void)a; XLOPER12 *out = NULL; int wide = 0; union { FARPROC address; Call_bbqqb call; } fn = {.address = GetProcAddress(dll, "xll_shifted_lattice_point")}; if (fn.address == NULL) { *unavailable = 2; return NULL; } size_t gn = (size_t)floating(a[3]); p.val.array.lparray += 4; p.val.array.columns = (int32_t)gn; for (size_t k = 0; k < gn; ++k) { if (!exact_input(a[4 + k])) { wide = 1; } p.val.array.lparray[k].val.num = (double)a[4 + k]; } q.val.array.lparray += 4 + gn; q.val.array.columns = (int32_t)(an - 4 - gn); if (!exact_input(a[0]) || !exact_input(a[1])) { wide = 1; } out = fn.call(9007199254740994.0, (double)a[1], &p, &q, floating(a[2])); check(out->xltype == xltypeErr && out->val.err == xlerrNum, "integer above 2^53"); out = fn.call((double)a[0], (double)a[1], &p, &q, floating(a[2])); if (wide) { *unavailable = 1; } return out; }
@@ -160,7 +173,7 @@ static XLOPER12 *replay_44(HMODULE dll, const uint64_t *a, size_t an, XLOPER12 *
 typedef XLOPER12 *(*ReplayFunction)(HMODULE, const uint64_t *, size_t, XLOPER12 *, int *);
 static XLOPER12 *replay_call(HMODULE dll, unsigned id, const uint64_t *a, size_t an, int *unavailable) {
     static const ReplayFunction functions[45] = {
-replay_0, replay_1, replay_2, replay_3, replay_4, replay_5, replay_6, replay_7, replay_8, replay_9, replay_10, replay_11, replay_12, NULL, NULL, replay_15, replay_16, replay_17, replay_18, replay_19, replay_20, replay_21, replay_22, replay_23, replay_24, replay_25, replay_26, replay_27, replay_28, replay_29, replay_30, replay_31, replay_32, replay_33, replay_34, replay_35, replay_36, replay_37, replay_38, replay_39, replay_40, replay_41, replay_42, replay_43, replay_44};
+replay_0, replay_1, replay_2, replay_3, replay_4, replay_5, replay_6, replay_7, replay_8, replay_9, replay_10, replay_11, replay_12, replay_13, replay_14, replay_15, replay_16, replay_17, replay_18, replay_19, replay_20, replay_21, replay_22, replay_23, replay_24, replay_25, replay_26, replay_27, replay_28, replay_29, replay_30, replay_31, replay_32, replay_33, replay_34, replay_35, replay_36, replay_37, replay_38, replay_39, replay_40, replay_41, replay_42, replay_43, replay_44};
     if (functions[id] == NULL) { *unavailable = 2; return NULL; }
     XLOPER12 *cells = calloc(an + 1, sizeof(XLOPER12)); if (cells == NULL) { return NULL; }
     for (size_t i = 0; i < an; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = floating(a[i]); }
@@ -219,7 +232,7 @@ static void replay(HMODULE dll, const char *path) {
         replay_row(dll, line, args, expected, &c);
     }
     check(c.rows == end_rows && c.rows > 0, "replay END count"); check(c.differences == 0, "replay bits/errors");
-    for (size_t i = 0; i < 45; ++i) { if (i != 13 && i != 14) { check(c.seen[i] > 0, wire_names[i]); } }
+    for (size_t i = 0; i < 45; ++i) { check(c.seen[i] > 0, wire_names[i]); }
     (void)printf("XLL replay: %u rows, %u replayed, %u above 2^53, %u unregistered, %u differences\n", c.rows, c.replayed, c.skipped, c.absent, c.differences);
     free(expected); free(args); free(line); check(fclose(file) == 0, "close results file");
 }
@@ -298,11 +311,11 @@ int main(int argc, char **argv) {
     check(open.address != NULL && close.address != NULL, "lifecycle exports");
     if (open.address != NULL && close.address != NULL) {
         check(open.call() == 1, "xlAutoOpen");
-        for (size_t i = 0; i < 43; ++i) { check(registered[i] == 1, "registered once"); }
-        exercise(dll); test_batch_capacity(dll); docs_check(dll); replay(dll, argc > 2 ? argv[2] : "missing-results"); check(freed > 1, "Excel allocations released"); check(close.call() == 1 && unregistered == 43, "xlAutoClose unregisters all rows");
+        for (size_t i = 0; i < 46; ++i) { check(registered[i] == 1, "registered once"); }
+        exercise(dll); test_batch_capacity(dll); docs_check(dll); replay(dll, argc > 2 ? argv[2] : "missing-results"); check(freed > 1, "Excel allocations released"); check(close.call() == 1 && unregistered == 46, "xlAutoClose unregisters all rows");
         reject_registration = 1; check(open.call() == 0, "registration failure");
     }
     check(FreeLibrary(dll) != 0, "FreeLibrary");
-    (void)printf("XLL: 43 registrations and UDF bit/error checks; %u failures\n", failures);
+    (void)printf("XLL: 46 registrations and UDF bit/error checks; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

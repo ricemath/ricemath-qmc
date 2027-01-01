@@ -5,9 +5,7 @@ centered_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
 digital_shift_sobol_point_f32: ada excel excel-xll go matlab r wasm
 embedded_lattice_point_f32: ada excel excel-xll matlab wasm
 halton_point_f32: ada excel excel-xll matlab r wasm
-halton_points: excel-xll
 halton_points_f32: ada excel excel-xll matlab wasm
-hammersley_point: excel-xll
 hammersley_point_f32: ada excel excel-xll matlab r wasm
 interlaced_sobol_point_f32: ada excel excel-xll go matlab wasm
 l2_star_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
@@ -27,14 +25,12 @@ shifted_lattice_point_f32: ada excel excel-xll matlab wasm
 sobol_point_f32: ada excel excel-xll matlab wasm
 sobol_point_with_f32: ada excel excel-xll matlab wasm
 sobol_points_with_f32: ada excel excel-xll matlab wasm
-sobol_table_init: ada excel
 star_discrepancy_1d_f32: ada excel excel-xll matlab r wasm
 star_discrepancy_2d_f32: ada excel excel-xll matlab r wasm
 symmetric_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
 unanchored_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
 unit_from_u64_f32: ada excel excel-xll matlab r wasm
 van_der_corput_f32: ada excel excel-xll matlab wasm
-version: excel-xll
 weighted_centered_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
 weighted_l2_star_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
 wrap_around_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
