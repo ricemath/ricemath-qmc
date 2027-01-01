@@ -5,10 +5,13 @@ import ctypes
 import inspect
 import math
 import sys
+from collections.abc import Callable
 from fractions import Fraction
+from functools import cache
 from types import ModuleType
 from typing import Any
 
+from . import _errors, _native
 from ._number_forms import FORMS
 
 
@@ -39,11 +42,15 @@ def _checked_float(value: object) -> float:
     return result
 
 
+@cache
+def _library() -> ctypes.CDLL:
+    """Load the native library only when a ratio call needs it."""
+    return _native.load()
+
+
 def _ratio_call(name: str, args: list[Any], real: tuple[int, ...]) -> object:
     """Call the C rounded ratio export with Python-owned input and work buffers."""
-    from . import _functions, _native
-    from ._errors import check
-
+    library = _library()
     c_args = []
     buffers = []
     for index, arg in enumerate(args):
@@ -73,13 +80,15 @@ def _ratio_call(name: str, args: list[Any], real: tuple[int, ...]) -> object:
     work = (ctypes.c_double * sum(len(args[i]) for i in real))()
     output, detail = ctypes.c_double(), _native.Detail()
     c_args.extend((work, ctypes.c_size_t(len(work)), ctypes.byref(output), ctypes.byref(detail)))
-    function = getattr(_functions._LIB, "rm_qmc_" + name)
+    function = getattr(library, "rm_qmc_" + name)
     function.restype = ctypes.c_int32
-    check(function(*c_args), detail, _functions._LIB)
+    _errors.check(function(*c_args), detail, library)
     return output.value
 
 
-def _make(layer: ModuleType, name: str, spec: dict, *, single: bool = False):
+def _make(
+    layer: ModuleType, name: str, spec: dict, *, single: bool = False
+) -> Callable[..., object]:
     """Build one dispatcher from its generated description."""
     signature = inspect.Signature(
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in spec["params"]]
@@ -98,7 +107,17 @@ def _make(layer: ModuleType, name: str, spec: dict, *, single: bool = False):
         exact = any(isinstance(value, (int, Fraction)) for value in elements)
         mixed = any(isinstance(value, float) or _is_float32(value) for value in elements)
         if exact and not mixed and spec["ratio"] and not single:
-            return _ratio_call(spec["ratio"], values, real)
+            try:
+                return _ratio_call(spec["ratio"], values, real)
+            except _errors.QmcError as error:
+                # Each backend exposes its own exception classes with the same fields.
+                error_type = getattr(layer, type(error).__name__)
+                if isinstance(error, error_type):
+                    raise
+                translated = error_type.__new__(error_type)
+                Exception.__init__(translated, str(error))
+                translated.__dict__.update(error.__dict__)
+                raise translated from None
         for index in real:
             values[index] = [_checked_float(value) for value in values[index]]
         if single or all_f32:
