@@ -1,0 +1,1 @@
+- Added assistant descriptions, aliases, checked examples and search questions for the Python functions, with metadata included in wheels.

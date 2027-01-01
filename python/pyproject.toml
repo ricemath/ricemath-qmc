@@ -47,5 +47,8 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathqmc._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathqmc"]
-include = [{ path = "pyrmathqmc/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathqmc/_lib/*", format = "wheel" },
+    { path = "pyrmathqmc/assistant.json", format = "wheel" },
+]
 exclude = ["pyrmathqmc/__pycache__/**"]
