@@ -789,7 +789,7 @@ int_point!("Call core `lms_sobol_point_u64` with caller-owned output.", rm_qmc_l
 float_point!("Call core `lms_sobol_point` with caller-owned output.", rm_qmc_lms_sobol_point, rm_qmc_lms_sobol_point_f32, ricemath_qmc::owen_sobol::lms_sobol_point, (n: u64, seed: u64));
 int_point!("Call core `interlaced_sobol_point_u64` with caller-owned output.", rm_qmc_interlaced_sobol_point_u64, ricemath_qmc::sobol::interlaced_sobol_point_u64, (n: u64, alpha: u32));
 float_point!("Call core `interlaced_sobol_point` with caller-owned output.", rm_qmc_interlaced_sobol_point, rm_qmc_interlaced_sobol_point_f32, ricemath_qmc::sobol::interlaced_sobol_point, (n: u64, alpha: u32));
-mod number_forms;
+pub mod number_forms;
 #[cfg(test)]
 mod tests {
     use super::*;
