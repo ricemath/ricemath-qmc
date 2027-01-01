@@ -324,6 +324,8 @@ def check_python(root: Path) -> list[str]:
 
 def check(root: Path) -> list[str]:
     """Return every violation of the lint standard for a repository copy."""
+    if shutil.which("ruff") is None:
+        return ["check_lints: configuration: MISSING TOOL: ruff"]
     faults = []
     try:
         for validate in (check_cargo, check_configs, check_counts, check_python):
