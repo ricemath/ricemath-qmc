@@ -2,6 +2,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_qmc::Error;
+use ricemath_qmc::ExactNumber;
 // The core functions return errors and do not panic. A static library is the last Rust
 // artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -127,6 +128,21 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
         _ => {}
     }
     fault
+}
+/// Preserve integer-valued ratios exactly; round other ratios once.
+fn ratio_to_f64(value: RmRatio) -> Option<f64> {
+    let num = value.num.unsigned_abs();
+    let den = value.den.unsigned_abs();
+    if num.checked_rem(den) == Some(0) {
+        let magnitude = (num / den).to_f64()?;
+        Some(if (value.num < 0) != (value.den < 0) {
+            -magnitude
+        } else {
+            magnitude
+        })
+    } else {
+        (value.num, value.den).to_f64()
+    }
 }
 /// Round each number of `from` one time to `f64` into the front of `work`; give the rest of `work`.
 fn widen<'a, T: Copy>(
