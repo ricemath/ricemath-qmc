@@ -69,7 +69,8 @@ def parse(header: str) -> tuple[list[Func], list[tuple[str, str]]]:
         if d:
             consts.append((d.group(1), d.group(2)))
         m = FUNC_RE.match(line)
-        if m:
+        # The forms of this language come with its own task: see php/not-in-this-package.tsv.
+        if m and not m.group("name").endswith(("_ratio", "_i64")):
             args = [] if m.group("args") == "void" else m.group("args").split(", ")
             funcs.append(Func(m.group("name"), m.group("ret").strip(),
                               [parse_param(a) for a in args]))
