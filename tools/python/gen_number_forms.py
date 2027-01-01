@@ -20,8 +20,6 @@ def outputs() -> dict[Path, str]:
     tree = ast.parse(stub)
     header = (ROOT / "capi/include/ricemath_qmc.h").read_text()
     metadata = {}
-    lines = stub.splitlines(keepends=True)
-    replacements = []
     for node in tree.body:
         if not isinstance(node, ast.FunctionDef) or node.name not in rows:
             continue
@@ -55,17 +53,6 @@ def outputs() -> dict[Path, str]:
                 )
             },
         }
-        if ratio:
-            text = "".join(lines[node.lineno - 1 : node.end_lineno])
-            replacements.append(
-                (
-                    node.lineno - 1,
-                    node.end_lineno,
-                    text.replace("Sequence[float]", "Sequence[float | int | Fraction]"),
-                )
-            )
-    for start, end, text in reversed(replacements):
-        lines[start:end] = [text]
     typed = HEADER + "from fractions import Fraction\nfrom typing import Protocol\n"
     typed += "\nclass _Float32(Protocol):\n"
     typed += '    """A NumPy real scalar; recognized without importing NumPy at runtime."""\n'
