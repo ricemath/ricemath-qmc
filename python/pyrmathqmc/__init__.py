@@ -243,6 +243,6 @@ __all__ = [
 ]
 
 if not TYPE_CHECKING:
-    from . import _forms
+    from ._forms import _install
 
-    _forms.install(globals(), _layer)
+    _install(globals(), _layer)

@@ -152,7 +152,7 @@ def _make(
     return call
 
 
-def install(namespace: dict[str, Any], layer: ModuleType) -> None:
+def _install(namespace: dict[str, Any], layer: ModuleType) -> None:
     """Install generated dispatchers without adding public names."""
     for name, spec in FORMS.items():
         namespace[name] = _make(layer, name, spec)
