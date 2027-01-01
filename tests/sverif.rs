@@ -30,6 +30,65 @@ fn given_dod_when_report_read_then_every_statement_has_evidence() {
     assert_eq!(last[3].len(), 40);
 }
 
+#[test]
+fn given_current_findings_when_report_graded_then_lowest_open_grade_is_last() {
+    let report = read_report();
+    let current = report.split("## Current finding status").nth(1).unwrap();
+    let rows: Vec<_> = current
+        .lines()
+        .filter(|line| {
+            line.strip_prefix("| F")
+                .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
+        })
+        .collect();
+    assert_eq!(rows.len(), 4);
+    let grades = ["A", "B", "C", "D", "F"];
+    let worst = rows
+        .iter()
+        .map(|row| {
+            let cells: Vec<_> = row.split('|').map(str::trim).collect();
+            assert!(matches!(cells[2], "open" | "closed"), "{row}");
+            assert!(cells[4].len() > 20, "missing finding evidence: {row}");
+            if cells[2] == "closed" {
+                0
+            } else {
+                grades.iter().position(|grade| *grade == cells[3]).unwrap()
+            }
+        })
+        .max()
+        .unwrap();
+    assert_eq!(
+        report.lines().last().unwrap().split_whitespace().nth(1),
+        Some(grades[worst])
+    );
+    assert!(report.contains(&format!("Grade: **{}**", grades[worst])));
+}
+
+#[test]
+fn given_plan_exclusions_when_d1_8_rechecked_then_missing_poisson_disk_stays_open() {
+    let later = plan_later_list();
+    assert!(later.contains("Latin hypercube"));
+    assert!(!later.contains("PoissonDisk"));
+    let report = read_report();
+    let row = report
+        .lines()
+        .find(|line| line.starts_with("| D1.8 | no |"))
+        .unwrap();
+    assert!(row.contains("PoissonDisk") && row.contains("F3"));
+    let followups = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/sverif/followups.md"
+    ))
+    .unwrap();
+    assert!(followups.contains("Finding F3 (B), D1.8 remains open."));
+    assert!(followups.contains("PoissonDisk"));
+    assert!(
+        !followups
+            .lines()
+            .any(|line| line == "No follow-up rows: grade A.")
+    );
+}
+
 fn edges<T: Float>() {
     for b in [2, 3, u32::MAX] {
         for n in [0, 1, 1 << 32, 1 << 53, u64::MAX] {
@@ -103,7 +162,7 @@ fn given_followups_when_read_then_each_block_has_testable_criteria() {
     let blocks: Vec<_> = text.split("KEY_TAIL: ").skip(1).collect();
     assert!((1..=6).contains(&blocks.len()));
     for (index, block) in blocks.iter().enumerate() {
-        assert!(block.starts_with(&format!("SVERIF-FIX-R4-{}-", index + 1)));
+        assert!(block.starts_with(&format!("SVERIF-FIX-R5-{}-", index + 1)));
         for field in [
             "TITLE:",
             "SIZE: m",
@@ -3013,20 +3072,19 @@ fn d35_rows(kind: &str, rows: &[Vec<&str>]) {
 }
 
 #[test]
-fn given_open_findings_when_followups_read_then_repairs_have_evidence() {
-    let followups = fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/docs/sverif/followups.md"
-    ))
-    .unwrap();
+fn given_closed_findings_when_report_read_then_repairs_have_evidence() {
+    let report = read_report();
     for id in [
         "D2.22", "D3.1", "D3.2", "D3.3", "D3.9", "D3.10", "D3.12", "D3.13", "D3.14",
     ] {
-        let row = followups
+        let row = report
+            .split("### Independently rechecked repairs")
+            .nth(1)
+            .unwrap()
             .lines()
             .find(|line| line.starts_with(&format!("| {id} |")))
             .unwrap_or_else(|| panic!("missing repair {id}"));
-        assert!(row.contains("repaired") && row.contains("given_"), "{row}");
+        assert!(row.contains("closed") && row.contains("given_"), "{row}");
     }
 }
 
