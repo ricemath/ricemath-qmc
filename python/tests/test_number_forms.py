@@ -48,8 +48,8 @@ def test_table_examples(name: str) -> None:
     assert single == getattr(vars(q)["_impl"], spec["f32"])(*args)
     if spec["ratio"]:
         for convert in (Fraction, int):
-            exact = list(args)
-            rounded = list(args)
+            exact = args.copy()
+            rounded = args.copy()
             for index in spec["real"]:
                 exact[index] = [convert(value) for value in args[index]]
                 rounded[index] = [float(value) for value in exact[index]]
