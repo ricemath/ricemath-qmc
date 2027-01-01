@@ -12,3 +12,4 @@ C library.
 | ada | `sobol_table_init` | the name is `New_Table` in the generic package `Generic_Sobol`; it returns a `Table_Result` |
 | ada | `star_discrepancy_1d` | the name is `Star_1D` in the generic package `Generic_Discrepancy` |
 | excel | `sobol_table_init` | a `Sobol_Table` is a C struct that a cell cannot hold, and Office.js custom functions pass no handle between cells; each `SOBOL_*_WITH` function builds the table inside its own call |
+| wasm | `*_i64` | the form `nameRatio` takes a `bigint` or `{ num, den }` for each real number, so it holds the `_i64` form: a `bigint` that a 64-bit float cannot hold is refused |
