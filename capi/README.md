@@ -9,7 +9,7 @@ The C interface of ricemath-qmc. The header is `include/ricemath_qmc.h`; the ful
 `rm_qmc_NAME_ratio` takes each real number as `rm_ratio { int64_t num; int64_t den; }`.
 `rm_qmc_NAME_i64` takes each real number as `int64_t`: C changes an `int64_t` to `double` with
 no message, also above 2^53, so this form refuses an integer that `double` cannot hold. A
-denominator 0 is an error too. The nine functions that have these forms give a rounded `double`;
+denominator 0 is an error too. An integer-valued ratio also needs to fit exactly in `double`. The nine functions that have these forms give a rounded `double`;
 the caller gives a `work` buffer with a place for each number of the lists.
 
 ```c

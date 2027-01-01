@@ -950,7 +950,7 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        for invalid in [9_007_199_254_740_993_i64] {
+        for invalid in [9_007_199_254_740_993_i64, -9_007_199_254_740_993_i64] {
             points[0] = invalid;
             out = -1.0;
             // SAFETY: the pointers come from live arrays of the stated length.
@@ -1072,7 +1072,7 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        for invalid in [9_007_199_254_740_993_i64] {
+        for invalid in [9_007_199_254_740_993_i64, -9_007_199_254_740_993_i64] {
             points[0] = invalid;
             out = -1.0;
             // SAFETY: the pointers come from live arrays of the stated length.
@@ -1178,7 +1178,7 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        for invalid in [9_007_199_254_740_993_i64] {
+        for invalid in [9_007_199_254_740_993_i64, -9_007_199_254_740_993_i64] {
             points[0] = invalid;
             out = -1.0;
             // SAFETY: the pointers come from live arrays of the stated length.
@@ -1282,7 +1282,7 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        for invalid in [9_007_199_254_740_993_i64] {
+        for invalid in [9_007_199_254_740_993_i64, -9_007_199_254_740_993_i64] {
             points[0] = invalid;
             out = -1.0;
             // SAFETY: the pointers come from live arrays of the stated length.
@@ -1386,7 +1386,7 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        for invalid in [9_007_199_254_740_993_i64] {
+        for invalid in [9_007_199_254_740_993_i64, -9_007_199_254_740_993_i64] {
             points[0] = invalid;
             out = -1.0;
             // SAFETY: the pointers come from live arrays of the stated length.
@@ -1490,7 +1490,7 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        for invalid in [9_007_199_254_740_993_i64] {
+        for invalid in [9_007_199_254_740_993_i64, -9_007_199_254_740_993_i64] {
             points[0] = invalid;
             out = -1.0;
             // SAFETY: the pointers come from live arrays of the stated length.
@@ -1598,7 +1598,7 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        for invalid in [9_007_199_254_740_993_i64] {
+        for invalid in [9_007_199_254_740_993_i64, -9_007_199_254_740_993_i64] {
             points[0] = invalid;
             out = -1.0;
             // SAFETY: the pointers come from live arrays of the stated length.
@@ -1703,7 +1703,7 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        for invalid in [9_007_199_254_740_993_i64] {
+        for invalid in [9_007_199_254_740_993_i64, -9_007_199_254_740_993_i64] {
             points[0] = invalid;
             out = -1.0;
             // SAFETY: the pointers come from live arrays of the stated length.
@@ -1816,7 +1816,7 @@ mod tests {
             }
             Err(_) => assert_ne!(code, 0),
         }
-        for invalid in [9_007_199_254_740_993_i64] {
+        for invalid in [9_007_199_254_740_993_i64, -9_007_199_254_740_993_i64] {
             weights[0] = invalid;
             out = -1.0;
             // SAFETY: the pointers come from live arrays of the stated length.

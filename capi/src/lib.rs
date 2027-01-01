@@ -809,6 +809,22 @@ pub mod number_forms;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn given_integer_valued_ratios_when_converted_then_exact_values_survive() {
+        for (num, den, expected) in [
+            (9_007_199_254_740_994, 1, Some(9_007_199_254_740_994.0)),
+            (i64::MIN, -1, Some(9_223_372_036_854_775_808.0)),
+            (i64::MIN, 1, Some(-9_223_372_036_854_775_808.0)),
+            (0, -1, Some(0.0)),
+            (1, 3, Some(1.0 / 3.0)),
+            (1, 0, None),
+            (9_007_199_254_740_993, 1, None),
+            (27_021_597_764_222_979, 3, None),
+        ] {
+            assert_eq!(ratio_to_f64(RmRatio { num, den }), expected);
+        }
+    }
     use core::{ffi::CStr, mem::offset_of, ptr};
     #[test]
     fn copy_text_empty_and_short_zeroed_buffers() {
