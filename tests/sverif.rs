@@ -3073,3 +3073,22 @@ fn given_1000_fresh_points_when_exact_fractions_compared_then_both_float_neighbo
     assert_eq!(String::from_utf8(output.stdout).unwrap().trim(),
         "exact bounds: 22 point functions x 2 types x 1000 fresh calls passed");
 }
+
+#[test]
+fn given_finite_f32_sets_when_kernel_overflows_then_points_error_replaces_nonfinite() {
+    type D32 = fn(&[f32], usize) -> Result<f32, Error>;
+    type D64 = fn(&[f64], usize) -> Result<f64, Error>;
+    let functions: [(D32, D64, usize); 4] = [
+        (disc::centered_discrepancy_squared, disc::centered_discrepancy_squared, 256),
+        (periodic::wrap_around_discrepancy_squared, periodic::wrap_around_discrepancy_squared, 256),
+        (periodic::mixture_discrepancy_squared, periodic::mixture_discrepancy_squared, 256),
+        (disc::symmetric_discrepancy_squared, disc::symmetric_discrepancy_squared, 128),
+    ];
+    for (single, double, dim) in functions {
+        assert!(double(&vec![0.0; dim], dim).unwrap().is_finite());
+        assert!(matches!(single(&vec![0.0; dim], dim), Err(Error::InvalidInput { name: "points", .. })));
+    }
+    for function in [disc::weighted_l2_star_discrepancy_squared::<f32>, disc::weighted_centered_discrepancy_squared] {
+        assert!(matches!(function(&[0.0; 2], 2, &[f32::MAX; 2]), Err(Error::InvalidInput { name: "weights", .. })));
+    }
+}
