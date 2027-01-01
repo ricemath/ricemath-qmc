@@ -19,7 +19,8 @@ def definitions(name: str, env: dict[str, Any], *, prefix: bool = False) -> dict
     """Load definitions without importing optional numerical packages."""
     text = (ROOT / "tools/oracle" / name).read_text()
     if prefix:
-        text = text.split("# ---------------------------------------------------------------- Q9:")[0]
+        marker = "# ---------------------------------------------------------------- Q9:"
+        text = text.split(marker)[0]
     nodes = [n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef)
              or (prefix and isinstance(n, ast.Assign))]
     for node in nodes:
