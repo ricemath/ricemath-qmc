@@ -479,6 +479,7 @@ Absent cgo functions (in the header, not called by go/cgo/qmccgo.go), so outside
 are the eight extension functions in their f64/f32/u64 forms. The test fails if a new unwrapped header function is not named here.
 
 The following number forms are also absent from cgo; the forms of this language come with its own task:
+
 - `rm_qmc_centered_discrepancy_squared_i64`
 - `rm_qmc_centered_discrepancy_squared_ratio`
 - `rm_qmc_l2_star_discrepancy_squared_i64`
@@ -497,7 +498,6 @@ The following number forms are also absent from cgo; the forms of this language 
 - `rm_qmc_weighted_l2_star_discrepancy_squared_ratio`
 - `rm_qmc_wrap_around_discrepancy_squared_i64`
 - `rm_qmc_wrap_around_discrepancy_squared_ratio`
-
 
 Finding status:
 - F1 — **B**, open. Closed parts: missing mpmath and scipy (tools now present, routes replayed), the D2.x sample sizes and D1.7,
