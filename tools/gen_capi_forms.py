@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "capi/src/number_forms.rs"
 SIGNATURE = re.compile(r"pub fn (\w+)_ratio\(\s*(.*?)\s*\) -> Result<f64, Error> \{", re.DOTALL)
 SUFFIX = re.compile(r"_(?:f|i|u)(?:32|64)\b")
+SAFE = "all nulls were checked; the caller guarantees aligned storage of the stated length."
 REFUSED = "must be an integer that `f64` holds, or a ratio with a denominator other than 0"
 
 
@@ -70,26 +71,27 @@ def export(module: str, name: str, form: str, params: list[tuple[str, str]]) -> 
         elif kind == "&[u64]":
             args += [f"{pname}: *const u64", f"{pname}_len: usize"]
             checks.append(pname)
-            prep.append(f"let {pname} = unsafe {{ core::slice::from_raw_parts({pname}, {pname}_len) }};")
+            prep.append(f"// SAFETY: {SAFE}\nlet {pname} = unsafe {{ core::slice::from_raw_parts({pname}, {pname}_len) }};")
             call.append(pname)
         elif kind == "&mut [f64]":
             args += [f"{pname}: *mut f64", f"{pname}_len: usize"]
             checks.append(pname)
-            prep.append(f"let {pname} = unsafe {{ core::slice::from_raw_parts_mut({pname}, {pname}_len) }};")
+            prep.append(f"// SAFETY: {SAFE}\nlet {pname} = unsafe {{ core::slice::from_raw_parts_mut({pname}, {pname}_len) }};")
         else:
             msg = f"{name}: a parameter of type {kind} has no C form"
             raise SystemExit(msg)
     args.append("out: *mut f64")
     checks.append("out")
     names = [a.split(":")[0] for a in args]
-    convert = "|x| (x.num, x.den).to_f64()" if form == "ratio" else "|x| x.to_f64()"
+    convert = "|x| (x.num, x.den).to_f64()" if form == "ratio" else "ExactNumber::to_f64"
     for i, pname in enumerate(slices):
         last = i == len(slices) - 1
         rest = "_work" if last else "work"
         prep.append(f"let ({pname}_f64, {rest}) = widen({pname}, work, \"{pname}\", inputs, {convert})?;")
     null = ", ".join(f'("{c}", {c}.is_null())' for c in checks)
     slice_lines = "\n        ".join(
-        f"let {p} = unsafe {{ core::slice::from_raw_parts({p}, {p}_len) }};" for p in slices)
+        f"// SAFETY: {SAFE}\nlet {p} = unsafe {{ core::slice::from_raw_parts({p}, {p}_len) }};"
+        for p in slices)
     # Order: read slices, then the others, then the conversions (which need `work`).
     plain = ", ".join(call)
     first = [line for line in prep if not line.startswith("let (")]
@@ -111,7 +113,6 @@ pub unsafe extern "C" fn rm_qmc_{name}_{form}({", ".join(args)}, detail: *mut Rm
                 return Err(null_fault(inputs.iter().position(|n| *n == name).unwrap_or_default(), inputs));
             }}
         }}
-        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         {lines}
         run(out, {len(names) - 1}, inputs, || ricemath_qmc::{module}::{name}({plain}))
     }})();
@@ -174,6 +175,7 @@ def tests(module: str, name: str, form: str, params: list[tuple[str, str]], valu
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         {chr(10).join("        " + d for d in decl).lstrip()}
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {{ {fn}({call}) }};
         let want = ricemath_qmc::{module}::{name}({", ".join(plain)});
         match want {{
@@ -185,6 +187,7 @@ def tests(module: str, name: str, form: str, params: list[tuple[str, str]], valu
         }}
         {bad}[0] = {bad_lit};
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {{ {fn}({call}) }};
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());

@@ -18,14 +18,15 @@ fn rows(list: &str) -> Vec<(String, String, String, String)> {
     };
     let (function, f32_at, ratio, integer) =
         (at("function"), at("f32"), at("ratio"), at("integer"));
+    let cell = |cells: &[&str], k: usize| cells.get(k).copied().unwrap_or_default().to_string();
     lines
         .map(|line| line.split('\t').collect::<Vec<_>>())
         .map(|c| {
             (
-                c[function].into(),
-                c[f32_at].into(),
-                c[ratio].into(),
-                c[integer].into(),
+                cell(&c, function),
+                cell(&c, f32_at),
+                cell(&c, ratio),
+                cell(&c, integer),
             )
         })
         .collect()

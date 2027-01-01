@@ -48,7 +48,9 @@ pub unsafe extern "C" fn rm_qmc_weighted_l2_star_discrepancy_squared_ratio(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let weights = unsafe { core::slice::from_raw_parts(weights, weights_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, work) =
             widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
@@ -111,10 +113,12 @@ pub unsafe extern "C" fn rm_qmc_weighted_l2_star_discrepancy_squared_i64(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let weights = unsafe { core::slice::from_raw_parts(weights, weights_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
-        let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| x.to_f64())?;
+        let (points_f64, work) = widen(points, work, "points", inputs, ExactNumber::to_f64)?;
+        let (weights_f64, _work) = widen(weights, work, "weights", inputs, ExactNumber::to_f64)?;
         run(out, 7, inputs, || {
             ricemath_qmc::discrepancy::weighted_l2_star_discrepancy_squared(
                 points_f64,
@@ -171,7 +175,9 @@ pub unsafe extern "C" fn rm_qmc_weighted_centered_discrepancy_squared_ratio(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let weights = unsafe { core::slice::from_raw_parts(weights, weights_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, work) =
             widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
@@ -234,10 +240,12 @@ pub unsafe extern "C" fn rm_qmc_weighted_centered_discrepancy_squared_i64(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let weights = unsafe { core::slice::from_raw_parts(weights, weights_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
-        let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| x.to_f64())?;
+        let (points_f64, work) = widen(points, work, "points", inputs, ExactNumber::to_f64)?;
+        let (weights_f64, _work) = widen(weights, work, "weights", inputs, ExactNumber::to_f64)?;
         run(out, 7, inputs, || {
             ricemath_qmc::discrepancy::weighted_centered_discrepancy_squared(
                 points_f64,
@@ -282,6 +290,7 @@ pub unsafe extern "C" fn rm_qmc_symmetric_discrepancy_squared_ratio(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) =
             widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
@@ -325,8 +334,9 @@ pub unsafe extern "C" fn rm_qmc_symmetric_discrepancy_squared_i64(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
+        let (points_f64, _work) = widen(points, work, "points", inputs, ExactNumber::to_f64)?;
         run(out, 5, inputs, || {
             ricemath_qmc::discrepancy::symmetric_discrepancy_squared(points_f64, dim)
         })
@@ -367,6 +377,7 @@ pub unsafe extern "C" fn rm_qmc_unanchored_discrepancy_squared_ratio(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) =
             widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
@@ -410,8 +421,9 @@ pub unsafe extern "C" fn rm_qmc_unanchored_discrepancy_squared_i64(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
+        let (points_f64, _work) = widen(points, work, "points", inputs, ExactNumber::to_f64)?;
         run(out, 5, inputs, || {
             ricemath_qmc::discrepancy::unanchored_discrepancy_squared(points_f64, dim)
         })
@@ -452,6 +464,7 @@ pub unsafe extern "C" fn rm_qmc_l2_star_discrepancy_squared_ratio(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) =
             widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
@@ -495,8 +508,9 @@ pub unsafe extern "C" fn rm_qmc_l2_star_discrepancy_squared_i64(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
+        let (points_f64, _work) = widen(points, work, "points", inputs, ExactNumber::to_f64)?;
         run(out, 5, inputs, || {
             ricemath_qmc::discrepancy::l2_star_discrepancy_squared(points_f64, dim)
         })
@@ -537,6 +551,7 @@ pub unsafe extern "C" fn rm_qmc_centered_discrepancy_squared_ratio(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) =
             widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
@@ -580,8 +595,9 @@ pub unsafe extern "C" fn rm_qmc_centered_discrepancy_squared_i64(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
+        let (points_f64, _work) = widen(points, work, "points", inputs, ExactNumber::to_f64)?;
         run(out, 5, inputs, || {
             ricemath_qmc::discrepancy::centered_discrepancy_squared(points_f64, dim)
         })
@@ -622,6 +638,7 @@ pub unsafe extern "C" fn rm_qmc_wrap_around_discrepancy_squared_ratio(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) =
             widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
@@ -665,8 +682,9 @@ pub unsafe extern "C" fn rm_qmc_wrap_around_discrepancy_squared_i64(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
+        let (points_f64, _work) = widen(points, work, "points", inputs, ExactNumber::to_f64)?;
         run(out, 5, inputs, || {
             ricemath_qmc::discrepancy_periodic::wrap_around_discrepancy_squared(points_f64, dim)
         })
@@ -707,6 +725,7 @@ pub unsafe extern "C" fn rm_qmc_mixture_discrepancy_squared_ratio(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (points_f64, _work) =
             widen(points, work, "points", inputs, |x| (x.num, x.den).to_f64())?;
@@ -750,8 +769,9 @@ pub unsafe extern "C" fn rm_qmc_mixture_discrepancy_squared_i64(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let points = unsafe { core::slice::from_raw_parts(points, points_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (points_f64, _work) = widen(points, work, "points", inputs, |x| x.to_f64())?;
+        let (points_f64, _work) = widen(points, work, "points", inputs, ExactNumber::to_f64)?;
         run(out, 5, inputs, || {
             ricemath_qmc::discrepancy_periodic::mixture_discrepancy_squared(points_f64, dim)
         })
@@ -804,7 +824,9 @@ pub unsafe extern "C" fn rm_qmc_lattice_criterion_ratio(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let weights = unsafe { core::slice::from_raw_parts(weights, weights_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| {
             (x.num, x.den).to_f64()
@@ -861,9 +883,11 @@ pub unsafe extern "C" fn rm_qmc_lattice_criterion_i64(
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let weights = unsafe { core::slice::from_raw_parts(weights, weights_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let generator = unsafe { core::slice::from_raw_parts(generator, generator_len) };
+        // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
         let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
-        let (weights_f64, _work) = widen(weights, work, "weights", inputs, |x| x.to_f64())?;
+        let (weights_f64, _work) = widen(weights, work, "weights", inputs, ExactNumber::to_f64)?;
         run(out, 7, inputs, || {
             ricemath_qmc::lattice::lattice_criterion(n_points, generator, weights_f64)
         })
@@ -882,6 +906,7 @@ mod tests {
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
         let weights = [RmRatio { num: 2, den: 1 }];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_weighted_l2_star_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -909,6 +934,7 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_weighted_l2_star_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -932,6 +958,7 @@ mod tests {
         let mut out = 0.0_f64;
         let mut points = [0];
         let weights = [2];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_weighted_l2_star_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -959,6 +986,7 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_weighted_l2_star_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -982,6 +1010,7 @@ mod tests {
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
         let weights = [RmRatio { num: 0, den: 1 }];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_weighted_centered_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1009,6 +1038,7 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_weighted_centered_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1032,6 +1062,7 @@ mod tests {
         let mut out = 0.0_f64;
         let mut points = [0];
         let weights = [0];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_weighted_centered_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1059,6 +1090,7 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_weighted_centered_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1081,6 +1113,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_symmetric_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1102,6 +1135,7 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_symmetric_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1122,6 +1156,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_symmetric_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1143,6 +1178,7 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_symmetric_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1163,6 +1199,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_unanchored_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1184,6 +1221,7 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_unanchored_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1204,6 +1242,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_unanchored_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1225,6 +1264,7 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_unanchored_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1245,6 +1285,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_l2_star_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1266,6 +1307,7 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_l2_star_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1286,6 +1328,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_l2_star_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1307,6 +1350,7 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_l2_star_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1327,6 +1371,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_centered_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1348,6 +1393,7 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_centered_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1368,6 +1414,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_centered_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1389,6 +1436,7 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_centered_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1409,6 +1457,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_wrap_around_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1433,6 +1482,7 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_wrap_around_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1453,6 +1503,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_wrap_around_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1475,6 +1526,7 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_wrap_around_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1495,6 +1547,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [RmRatio { num: 1, den: 2 }];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_mixture_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1517,6 +1570,7 @@ mod tests {
         }
         points[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_mixture_discrepancy_squared_ratio(
                 points.as_ptr(),
@@ -1537,6 +1591,7 @@ mod tests {
         let mut work = [0.0_f64; 64];
         let mut out = 0.0_f64;
         let mut points = [0];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_mixture_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1558,6 +1613,7 @@ mod tests {
         }
         points[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_mixture_discrepancy_squared_i64(
                 points.as_ptr(),
@@ -1579,6 +1635,7 @@ mod tests {
         let mut out = 0.0_f64;
         let generator = [1, 3];
         let mut weights = [RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 4 }];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_lattice_criterion_ratio(
                 4,
@@ -1603,6 +1660,7 @@ mod tests {
         }
         weights[0] = RmRatio { num: 1, den: 0 };
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_lattice_criterion_ratio(
                 4,
@@ -1626,6 +1684,7 @@ mod tests {
         let mut out = 0.0_f64;
         let generator = [1, 3];
         let mut weights = [1, 0];
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_lattice_criterion_i64(
                 4,
@@ -1649,6 +1708,7 @@ mod tests {
         }
         weights[0] = 9_007_199_254_740_993_i64;
         out = -1.0;
+        // SAFETY: the pointers come from live arrays of the stated length.
         let code = unsafe {
             rm_qmc_lattice_criterion_i64(
                 4,
