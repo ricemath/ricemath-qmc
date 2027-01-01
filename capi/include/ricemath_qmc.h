@@ -30,6 +30,7 @@ extern "C" {
 #define RM_QMC_DETAIL_FOUND_VALUE 16
 #define RM_QMC_SOBOL_TABLE_CAPACITY 64
 typedef struct rm_qmc_fraction { uint64_t num_lo; uint64_t num_hi; uint64_t den_lo; uint64_t den_hi; } rm_qmc_fraction;
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 typedef struct rm_qmc_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_qmc_error_detail;
 typedef struct rm_qmc_sobol_table { uint64_t storage[4097]; } rm_qmc_sobol_table;
 /* codes */

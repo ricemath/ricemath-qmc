@@ -127,7 +127,7 @@ def generate(source: str) -> str:
                                        (ROOT / "src/halton.rs").read_text())[0]
                 value = re.findall(r"^-?\d+$", value)[0]
                 constants.append(f"#define {name} {value}")
-            elif line.startswith("pub struct RmQmc") and line.split()[2] in TYPES:
+            elif line.startswith(("pub struct RmQmc", "pub struct RmRatio")) and line.split()[2] in TYPES:
                 name = TYPES[line.split()[2]]
                 body = statement("{", lines, "}")[1:-1]
                 fields = [declaration(f.strip()) for f in body.split(",") if f.strip()]

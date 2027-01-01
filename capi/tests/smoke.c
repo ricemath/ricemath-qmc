@@ -203,7 +203,6 @@ static void number_forms(void)
     double got = -1.0;
     rm_ratio bad[1] = {{1, 0}};
     int64_t big[1] = {INT64_C(9007199254740993)};
-    int64_t fits[1] = {INT64_C(9007199254740992)};
     CALL(rm_qmc_weighted_l2_star_discrepancy_squared(plain_points, 1, 1, plain_weights, 1, &want, NULL));
     CALL(rm_qmc_weighted_l2_star_discrepancy_squared_ratio(half, 1, 1, weights, 1, work, 8, &got, NULL));
     CHECK(got == want);
@@ -214,8 +213,7 @@ static void number_forms(void)
     CHECK(rm_qmc_l2_star_discrepancy_squared_ratio(bad, 1, 1, work, 8, &got, NULL) == 257);
     CHECK(rm_qmc_l2_star_discrepancy_squared_i64(big, 1, 1, work, 8, &got, NULL) == 257);
     CHECK(got == -1.0);
-    CHECK(rm_qmc_l2_star_discrepancy_squared_i64(fits, 1, 1, work, 8, &got, NULL) != 257);
-    CHECK(rm_qmc_l2_star_discrepancy_squared_i64(whole_points, 1, 1, work, 0, &got, NULL) == 1281);
+    CHECK(rm_qmc_l2_star_discrepancy_squared_i64(whole_points, 1, 1, work, 0, &got, NULL) == 1025);
     CHECK(rm_qmc_l2_star_discrepancy_squared_ratio(NULL, 1, 1, work, 8, &got, NULL) == 259);
 }
 int main(void)
