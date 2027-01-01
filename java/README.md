@@ -126,6 +126,31 @@ must be at least 2
 Java null arrays cause `NullPointerException` before calling C.
 Array outputs stay unchanged on native failure. No method returns a status number.
 
+## Number forms not in this package
+
+The C ratio and integer forms below have no Java wrapper.
+
+| C function | Reason |
+| --- | --- |
+| `rm_qmc_centered_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_centered_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_l2_star_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_l2_star_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_lattice_criterion_i64` | the forms of this language come with its own task |
+| `rm_qmc_lattice_criterion_ratio` | the forms of this language come with its own task |
+| `rm_qmc_mixture_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_mixture_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_symmetric_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_symmetric_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_unanchored_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_unanchored_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_weighted_centered_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_weighted_centered_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_weighted_l2_star_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_weighted_l2_star_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_wrap_around_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_wrap_around_discrepancy_squared_ratio` | the forms of this language come with its own task |
+
 ## Types and memory
 
 C `uint64_t` values are Java `long` values with the same bits.
