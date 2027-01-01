@@ -179,8 +179,8 @@ def test_dispatch_calls_selected_backend(
 ) -> None:
     """Given input types, when dispatched, then the selected native entry is called."""
     plain, ratio = object(), object()
-    monkeypatch.setattr(vars(q)["_impl"], "centered_discrepancy_squared", lambda *args: plain)
-    monkeypatch.setattr(_forms, "_ratio_call", lambda *args: ratio)
+    monkeypatch.setattr(vars(q)["_impl"], "centered_discrepancy_squared", lambda *_args: plain)
+    monkeypatch.setattr(_forms, "_ratio_call", lambda *_args: ratio)
     assert q.centered_discrepancy_squared(values, 1) is (ratio if route == "ratio" else plain)
 
 
@@ -188,7 +188,7 @@ def test_numpy_dispatch_calls_native_f32(monkeypatch: pytest.MonkeyPatch) -> Non
     """Given NumPy float32 inputs, when dispatched, then the native f32 entry is called."""
     numpy = pytest.importorskip("numpy")
     single = object()
-    monkeypatch.setattr(vars(q)["_impl"], "centered_discrepancy_squared_f32", lambda *args: single)
+    monkeypatch.setattr(vars(q)["_impl"], "centered_discrepancy_squared_f32", lambda *_args: single)
     assert q.centered_discrepancy_squared([numpy.float32(0.5)], 1) is single
 
 
