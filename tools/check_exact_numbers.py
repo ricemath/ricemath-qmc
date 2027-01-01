@@ -86,6 +86,8 @@ def decimal_literals(code: str) -> list[str]:
         if prefix.endswith(".") and not prefix.endswith(".."):
             continue
         literal = match[0]
+        if re.search(r"[iu](?:8|16|32|64|128|size)$", literal):
+            continue
         if "." in literal or "e" in literal.lower() or literal.endswith(("f32", "f64")):
             literals.append(literal)
     return literals
@@ -141,6 +143,15 @@ def self_test() -> None:
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        "3usize + 7isize + 0xff_f32 + 0b1_u64 + 0o7_u8",
+        "1..=2; 1..2.5; 1.; 2.evil(); 1.0e-0; 0e-999; 1_250e-4",
+        "'a'; '\\n'; '\\x30'; '\\u{30}'; b'0'; '\\''",
+        'br##"0.1 \" # 0.2"##; cr#"0.1"#; c"0.2"; b"0.3"',
+        '"// cited-begin: x"; 0.5',
+        "/* outer /* nested */ 0.1 */ 0.5",
+        "// cited-begin: source\n0.1\n// cited-end\n0.5",
+        "// exact-ok-begin: formula\n0.1\n// exact-ok-end\n0.5",
+        "#[cfg(test)]\n// cited:",
     )
     failing = (
         "0.3333333333333333",
@@ -156,6 +167,17 @@ def self_test() -> None:
         "// cited-begin:",
         "// cited-begin: source\n0.2\n// cited-end\n0.1",
         "0.1; // note: cited: x",
+        "// exact-ok-begin:",
+        "// exact-ok-begin: formula\n0.1\n// exact-ok-end\n0.3",
+        '"// cited-begin: x"; 0.1',
+        'r#"// cited: x"#; 0.1',
+        "/* // cited-begin: x */ 0.1",
+        "/* #[cfg(test)] */\n0.1",
+        '"#[cfg(test)]";\n0.1',
+        "1..0.1",
+        "// cited-begin: \t",
+        "// exact-ok-begin: \t",
+        "0.1; // exact-ok: \t",
     )
     for text in passing:
         assert not check_text(text, "memory.rs"), text
