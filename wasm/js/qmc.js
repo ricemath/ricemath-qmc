@@ -1,5 +1,7 @@
 // JavaScript wrapper of the ricemath-qmc WebAssembly module. Computes nothing: every number comes from the module.
 
+import { F32_FORMS, RATIO_FORMS } from "./qmc.forms.js";
+
 /** Status codes: the C error kinds and the wrapper code for a malformed call. */
 export const STATUS = Object.freeze({
   OK: 0,
@@ -228,6 +230,117 @@ function precision(exports, functionNames, callExport) {
   return Object.freeze(object);
 }
 
+const INT64_MIN = -(2n ** 63n), INT64_MAX = 2n ** 63n - 1n;
+
+/**
+ * @param {string} input
+ * @param {string} reason
+ */
+const invalid = (input, reason) => new QmcError(STATUS.INVALID_INPUT, "invalid_input", input, reason);
+
+/**
+ * Round one number to single precision; a finite number above the range of f32 is an error.
+ * @param {unknown} x
+ * @param {string} input
+ */
+function single(x, input) {
+  const y = Math.fround(Number(x));
+  if (!Number.isFinite(y) && Number.isFinite(Number(x))) throw invalid(input, "it is outside the range of f32");
+  return y;
+}
+
+/** @param {bigint} x @param {string} input */
+function int64(x, input) {
+  if (x < INT64_MIN || x > INT64_MAX) throw invalid(input, "a bigint must be in the range of a 64-bit integer");
+  return x;
+}
+
+/** @param {bigint} x */
+const bits = (x) => x.toString(2).length;
+
+/**
+ * The nearest double of num / den, rounded one time.
+ * @param {bigint} num
+ * @param {bigint} den
+ */
+function nearest(num, den) {
+  if (num === 0n) return 0;
+  const negative = (num < 0n) !== (den < 0n);
+  const a = num < 0n ? -num : num, b = den < 0n ? -den : den;
+  const shift = Math.max(0, 70 - (bits(a) - bits(b)));
+  const q = (a << BigInt(shift)) / b, rest = (a << BigInt(shift)) % b;
+  // One sticky bit under the 70 bits of the quotient keeps a tie a tie only when the rest is 0.
+  const value = Number(q * 2n + (rest === 0n ? 0n : 1n)) * 2 ** -(shift + 1);
+  return negative ? -value : value;
+}
+
+/**
+ * A real input of a ratio form: a bigint that a double holds, or `{ num, den }` with bigint parts.
+ * @param {unknown} x
+ * @param {string} input
+ */
+function exact(x, input) {
+  if (typeof x === "bigint") {
+    int64(x, input);
+    const y = Number(x);
+    if (BigInt(y) !== x) throw invalid(input, "an integer that a double cannot hold is refused, not rounded");
+    return y;
+  }
+  const r = /** @type {{num?: unknown, den?: unknown} | null} */ (x);
+  if (typeof r !== "object" || r === null || typeof r.num !== "bigint" || typeof r.den !== "bigint") {
+    throw invalid(input, "must be a bigint or { num, den } with bigint parts");
+  }
+  int64(r.num, input);
+  int64(r.den, input);
+  if (r.den === 0n) throw invalid(input, "the denominator must not be 0");
+  return nearest(r.num, r.den);
+}
+
+/**
+ * Map the real arguments of a function; the other arguments stay.
+ * @param {Entry} entry
+ * @param {readonly unknown[]} args
+ * @param {(x: unknown, input: string) => number} convert
+ */
+function mapReal(entry, args, convert) {
+  const given = entry.args.filter((a) => a.kind !== "#");
+  if (!Array.isArray(args) || args.length !== given.length) throw bad("wrong argument count");
+  return given.map((a, k) => {
+    if (a.kind === "f") return convert(args[k], a.name);
+    if (a.kind === "F") {
+      if (!Array.isArray(args[k])) throw bad(`${a.name} must be a list`);
+      return args[k].map((x) => convert(x, a.name));
+    }
+    return args[k];
+  });
+}
+
+/**
+ * Add the f32 and ratio forms to the f64 members. The forms come from qmc.forms.js.
+ * @param {Record<string, any>} plain
+ * @param {Record<string, any>} singles
+ */
+function withForms(plain, singles) {
+  const byMember = new Map(TABLE.map((e) => [e.member, e]));
+  /** @type {Record<string, any>} */
+  const object = { ...plain };
+  for (const [form, member] of F32_FORMS) {
+    const entry = /** @type {Entry} */ (byMember.get(member));
+    object[form] = /** @param {...unknown} args */ (...args) => {
+      const result = singles[member](...mapReal(entry, args, single));
+      if (typeof result === "number") return Math.fround(result);
+      if (Array.isArray(result) && entry.result === "P") return Object.freeze(result.map(Math.fround));
+      if (entry.result === "C") return Object.freeze({ generator: result.generator, criterion: Math.fround(result.criterion) });
+      return result;
+    };
+  }
+  for (const [form, member] of RATIO_FORMS) {
+    const entry = /** @type {Entry} */ (byMember.get(member));
+    object[form] = /** @param {...unknown} args */ (...args) => plain[member](...mapReal(entry, args, exact));
+  }
+  return Object.freeze(object);
+}
+
 /** File name of the module that the npm package holds next to this file. */
 const PACKAGED = "qmc.wasm";
 
@@ -269,11 +382,13 @@ export async function load(source) {
     names.push(read(exports.rm_qmc_wasm_function_name(k)));
   }
   const functionNames = Object.freeze(names);
+  const plain = precision(exports, functionNames, (n) => exports.rm_qmc_wasm_call(n));
+  const singles = precision(exports, functionNames, (n) => exports.rm_qmc_wasm_call_f32(n));
   return Object.freeze({
     version: read(exports.rm_qmc_wasm_version()),
     exports,
     functionNames,
-    f64: precision(exports, functionNames, (n) => exports.rm_qmc_wasm_call(n)),
-    f32: precision(exports, functionNames, (n) => exports.rm_qmc_wasm_call_f32(n)),
+    f64: withForms(plain, singles),
+    f32: singles,
   });
 }
