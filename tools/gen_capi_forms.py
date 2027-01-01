@@ -95,7 +95,8 @@ def export(module: str, name: str, form: str, params: list[tuple[str, str]]) -> 
         last = i == len(slices) - 1
         rest = "_work" if last else "work"
         quoted = f'"{pname}"'
-        prep.append(f"let ({pname}_f64, {rest}) = widen({pname}, work, {quoted}, inputs, {convert})?;")
+        widened = f"widen({pname}, work, {quoted}, inputs, {convert})"
+        prep.append(f"let ({pname}_f64, {rest}) = {widened}?;")
     null = ", ".join(f'("{c}", {c}.is_null())' for c in checks)
     slice_lines = "\n        ".join(read_slice(p, mutable=False) for p in slices)
     # Order: read slices, then the others, then the conversions (which need `work`).
@@ -132,6 +133,15 @@ pub unsafe extern "C" fn rm_qmc_{name}_{form}({signature}) -> i32 {{
 """
 
 
+def literals(pairs: list[tuple[int, int]], *, whole: bool) -> tuple[str, str]:
+    """Give a C array literal of the numbers and the `f64` slice of the plain function."""
+    if whole:
+        lit = ", ".join(str(n) for n, _ in pairs)
+        return f"[{lit}]", "&[" + ", ".join(f"{n}.0_f64" for n, _ in pairs) + "]"
+    lit = ", ".join(f"RmRatio {{ num: {n}, den: {d} }}" for n, d in pairs)
+    return f"[{lit}]", "&[" + ", ".join(f"{n}.0_f64 / {d}.0" for n, d in pairs) + "]"
+
+
 def tests(module: str, name: str, form: str, params: list[tuple[str, str]], values: list) -> str:
     """One unit test of an export: the example, a denominator 0 and 2^53 + 1."""
     whole = form == "i64"
@@ -140,14 +150,9 @@ def tests(module: str, name: str, form: str, params: list[tuple[str, str]], valu
     first = None
     for (pname, kind), value in zip(todo, values, strict=True):
         if kind.startswith("&[impl"):
-            pairs = [ratio(v, whole=whole) for v in value]
-            first = first or (pname, len(pairs))
-            if whole:
-                lit = "[" + ", ".join(str(n) for n, _ in pairs) + "]"
-                plain.append("&[" + ", ".join(f"{n}.0_f64" for n, _ in pairs) + "]")
-            else:
-                lit = "[" + ", ".join(f"RmRatio {{ num: {n}, den: {d} }}" for n, d in pairs) + "]"
-                plain.append("&[" + ", ".join(f"{n}.0_f64 / {d}.0" for n, d in pairs) + "]")
+            first = first or (pname, len(value))
+            lit, as_plain = literals([ratio(v, whole=whole) for v in value], whole=whole)
+            plain.append(as_plain)
             shown.append((pname, lit, "slice"))
         elif kind == "&[u64]":
             lit = "[" + ", ".join(str(v) for v in value) + "]"
@@ -161,7 +166,8 @@ def tests(module: str, name: str, form: str, params: list[tuple[str, str]], valu
         if kind == "scalar":
             args.append(lit)
         else:
-            decl.append(f"let mut {pname} = {lit};" if pname == first[0] else f"let {pname} = {lit};")
+            mut = "mut " if pname == first[0] else ""
+            decl.append(f"let {mut}{pname} = {lit};")
             args += [f"{pname}.as_ptr()", f"{pname}.len()"]
     args += ["work.as_mut_ptr()", "work.len()", "&raw mut out", "core::ptr::null_mut()"]
     # The arguments of the C call follow the order of the Rust form, with the work buffer last.
@@ -180,7 +186,7 @@ def tests(module: str, name: str, form: str, params: list[tuple[str, str]], valu
     bad = first[0]
     bad_lit = "RmRatio { num: 1, den: 0 }" if form == "ratio" else "9_007_199_254_740_993_i64"
     fn = f"rm_qmc_{name}_{form}"
-    return f'''
+    return f"""
     #[test]
     fn {name}_{form}() {{
         let mut work = [0.0_f64; 64];
@@ -203,7 +209,7 @@ def tests(module: str, name: str, form: str, params: list[tuple[str, str]], valu
         assert_eq!(code & 255, RM_QMC_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-1.0_f64).to_bits());
     }}
-'''
+"""
 
 
 def generate() -> str:
@@ -225,7 +231,8 @@ def generate() -> str:
             + "".join(cases) + "}\n")
     text = head + "\n".join(exports) + test
     tool = shutil.which("rustfmt") or "rustfmt"
-    done = subprocess.run([tool, "--edition", "2024", "--emit", "stdout"], input=text,
+    done = subprocess.run(  # noqa: S603
+        [tool, "--edition", "2024", "--emit", "stdout"], input=text,
                           capture_output=True, text=True, check=True, cwd=ROOT)
     return done.stdout
 

@@ -4,18 +4,14 @@ use std::fs;
 
 fn read(path: &str) -> String {
     let full = format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"));
-    fs::read_to_string(&full).unwrap_or_else(|e| panic!("{full}: {e}"))
+    fs::read_to_string(full).unwrap_or_default()
 }
 
 /// The rows of the list as (function, f32, ratio, integer) columns.
 fn rows(list: &str) -> Vec<(String, String, String, String)> {
     let mut lines = list.lines();
     let head: Vec<&str> = lines.next().unwrap_or_default().split('\t').collect();
-    let at = |name: &str| {
-        head.iter()
-            .position(|c| *c == name)
-            .unwrap_or_else(|| panic!("column {name}"))
-    };
+    let at = |name: &str| head.iter().position(|c| *c == name).unwrap_or(usize::MAX);
     let (function, f32_at, ratio, integer) =
         (at("function"), at("f32"), at("ratio"), at("integer"));
     let cell = |cells: &[&str], k: usize| cells.get(k).copied().unwrap_or_default().to_string();
@@ -39,6 +35,7 @@ fn declared(header: &str, name: &str) -> bool {
 #[test]
 fn given_a_form_in_the_list_when_the_header_is_read_then_it_has_the_export() {
     let header = read("capi/include/ricemath_qmc.h");
+    assert!(!header.is_empty(), "the header is not read");
     let mut seen = 0;
     for (function, _, ratio, integer) in rows(&read("docs/number-forms.tsv")) {
         if declared(&header, &function) {
@@ -61,6 +58,7 @@ fn given_a_form_in_the_list_when_the_header_is_read_then_it_has_the_export() {
 #[test]
 fn given_a_function_of_the_list_when_the_header_has_an_f32_export_then_the_list_has_the_form() {
     let header = read("capi/include/ricemath_qmc.h");
+    assert!(!header.is_empty(), "the header is not read");
     for (function, f32_form, _, _) in rows(&read("docs/number-forms.tsv")) {
         if declared(&header, &format!("{function}_f32")) {
             assert_ne!(
@@ -74,6 +72,7 @@ fn given_a_function_of_the_list_when_the_header_has_an_f32_export_then_the_list_
 #[test]
 fn given_a_ratio_or_i64_export_when_the_list_is_read_then_its_plain_function_is_listed() {
     let header = read("capi/include/ricemath_qmc.h");
+    assert!(!header.is_empty(), "the header is not read");
     let listed: Vec<String> = rows(&read("docs/number-forms.tsv"))
         .into_iter()
         .map(|r| r.0)

@@ -40,10 +40,8 @@ pub unsafe extern "C" fn rm_qmc_weighted_l2_star_discrepancy_squared_ratio(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -105,10 +103,8 @@ pub unsafe extern "C" fn rm_qmc_weighted_l2_star_discrepancy_squared_i64(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -167,10 +163,8 @@ pub unsafe extern "C" fn rm_qmc_weighted_centered_discrepancy_squared_ratio(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -232,10 +226,8 @@ pub unsafe extern "C" fn rm_qmc_weighted_centered_discrepancy_squared_i64(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -282,10 +274,8 @@ pub unsafe extern "C" fn rm_qmc_symmetric_discrepancy_squared_ratio(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -326,10 +316,8 @@ pub unsafe extern "C" fn rm_qmc_symmetric_discrepancy_squared_i64(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -369,10 +357,8 @@ pub unsafe extern "C" fn rm_qmc_unanchored_discrepancy_squared_ratio(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -413,10 +399,8 @@ pub unsafe extern "C" fn rm_qmc_unanchored_discrepancy_squared_i64(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -456,10 +440,8 @@ pub unsafe extern "C" fn rm_qmc_l2_star_discrepancy_squared_ratio(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -500,10 +482,8 @@ pub unsafe extern "C" fn rm_qmc_l2_star_discrepancy_squared_i64(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -543,10 +523,8 @@ pub unsafe extern "C" fn rm_qmc_centered_discrepancy_squared_ratio(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -587,10 +565,8 @@ pub unsafe extern "C" fn rm_qmc_centered_discrepancy_squared_i64(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -630,10 +606,8 @@ pub unsafe extern "C" fn rm_qmc_wrap_around_discrepancy_squared_ratio(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -674,10 +648,8 @@ pub unsafe extern "C" fn rm_qmc_wrap_around_discrepancy_squared_i64(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -717,10 +689,8 @@ pub unsafe extern "C" fn rm_qmc_mixture_discrepancy_squared_ratio(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -761,10 +731,8 @@ pub unsafe extern "C" fn rm_qmc_mixture_discrepancy_squared_i64(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -816,10 +784,8 @@ pub unsafe extern "C" fn rm_qmc_lattice_criterion_ratio(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
@@ -875,10 +841,8 @@ pub unsafe extern "C" fn rm_qmc_lattice_criterion_i64(
             ("out", out.is_null()),
         ] {
             if null {
-                return Err(null_fault(
-                    inputs.iter().position(|n| *n == name).unwrap_or_default(),
-                    inputs,
-                ));
+                let at = inputs.iter().position(|n| *n == name).unwrap_or_default();
+                return Err(null_fault(at, inputs));
             }
         }
         // SAFETY: all nulls were checked; the caller guarantees aligned storage of the stated length.
