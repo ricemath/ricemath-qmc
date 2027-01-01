@@ -1,0 +1,1 @@
+- JavaScript package: add `nameF32` and `nameRatio` forms (single precision, and `bigint` or `{ num, den }` input), written by `tools/gen_wasm_forms.py` from `docs/number-forms.tsv`.
