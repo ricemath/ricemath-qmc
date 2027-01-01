@@ -135,10 +135,10 @@ fn ratio_to_f64(value: RmRatio) -> Option<f64> {
     let den = value.den.unsigned_abs();
     if num.checked_rem(den) == Some(0) {
         let magnitude = (num / den).to_f64()?;
-        Some(if (value.num < 0) != (value.den < 0) {
-            -magnitude
-        } else {
+        Some(if (value.num < 0) == (value.den < 0) {
             magnitude
+        } else {
+            -magnitude
         })
     } else {
         (value.num, value.den).to_f64()
@@ -814,8 +814,8 @@ mod tests {
     fn given_integer_valued_ratios_when_converted_then_exact_values_survive() {
         for (num, den, expected) in [
             (9_007_199_254_740_994, 1, Some(9_007_199_254_740_994.0)),
-            (i64::MIN, -1, Some(9_223_372_036_854_775_808.0)),
-            (i64::MIN, 1, Some(-9_223_372_036_854_775_808.0)),
+            (i64::MIN, -1, Some(f64::from_bits((1023 + 63) << 52))),
+            (i64::MIN, 1, Some(-f64::from_bits((1023 + 63) << 52))),
             (0, -1, Some(0.0)),
             (1, 3, Some(1.0 / 3.0)),
             (1, 0, None),
