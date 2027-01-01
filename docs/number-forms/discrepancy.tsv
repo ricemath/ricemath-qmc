@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-weighted_l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[2.0]	uncertain: to do
-weighted_centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[0.0]	uncertain: to do
-symmetric_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
-unanchored_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
-l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
-centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: to do
-star_discrepancy_1d	yes	native	-	-	-		&[0.25_f64, 0.75], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: to do
-star_discrepancy_2d	yes	native	-	-	-		&[0.5_f64, 0.5], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: to do
+weighted_l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[2.0]	uncertain: list input, use Monte Carlo of the caller
+weighted_centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[0.0]	uncertain: list input, use Monte Carlo of the caller
+symmetric_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+unanchored_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+star_discrepancy_1d	yes	native	-	-	-		&[0.25_f64, 0.75], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: list input, use Monte Carlo of the caller
+star_discrepancy_2d	yes	native	-	-	-		&[0.5_f64, 0.5], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: list input, use Monte Carlo of the caller
