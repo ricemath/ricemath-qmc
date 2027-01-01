@@ -15,7 +15,7 @@ formula: |
   f(x)=x*(1-x)/2, g(a,b)=min(a,b)-a*b.
   s1=sum_i prod_k f(x_ik); s2=sum_i sum_j prod_k g(x_ik,x_jk).
   All operations in T, in index order; powers by repeated multiplication from one.
-range_note: "Check dim >= 1, positive length multiple of dim, then finite coordinates in [0,1]. No allocation; O(n*n*dim) work; no size limit. Tiny negative results from roundoff are not clamped."
+range_note: "Check dim >= 1, positive length multiple of dim, then finite coordinates in [0,1]. No allocation; O(n*n*dim) work; no size limit. Tiny negative results from roundoff are not clamped.; nonfinite computed result returns InvalidInput points (arithmetic remains in T)."
 citations:
   - source: "Hickernell (1998)"
     work: hickernell1998
