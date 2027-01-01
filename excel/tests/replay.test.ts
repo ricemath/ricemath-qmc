@@ -217,7 +217,10 @@ function coverage(available: ReadonlyMap<number, Binding>, customIds = ids): voi
   const form = /(F32|Ratio)$/;
   const members = Object.keys(engine().f64).filter((key) => key !== "call");
   for (const member of members.filter((key) => form.test(key))) {
-    assert.ok(members.includes(member.replace(form, "")), `number form without its plain function: ${member}`);
+    assert.ok(
+      members.includes(member.replace(form, "")),
+      `number form without its plain function: ${member}`,
+    );
   }
   for (const member of members.filter((key) => !form.test(key))) {
     const id = engine().functionNames.findIndex(
