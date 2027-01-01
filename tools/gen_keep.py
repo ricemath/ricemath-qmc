@@ -30,7 +30,13 @@ def render() -> str:
             paths.append(f"capi::number_forms::{name}")
         else:
             sys.exit(f"gen_keep: {name} is in no source of capi/src")
-    items = ",\n".join(f"    AtomicPtr::new({path} as *mut ())" for path in paths)
+    pointers = []
+    for path in paths:
+        line = f"    AtomicPtr::new({path} as *mut ())"
+        if len(line) + 1 > 100:
+            line = f"    AtomicPtr::new(\n        {path} as *mut (),\n    )"
+        pointers.append(line)
+    items = ",\n".join(pointers)
     return f"""// Copyright (c) 2026 Kevin J. Rice
 //! Keeps every exported C function in the module file. Made by `tools/gen_keep.py`: do not edit.
 //!
