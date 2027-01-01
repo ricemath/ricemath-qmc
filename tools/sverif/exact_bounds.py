@@ -9,6 +9,7 @@ import struct
 import sys
 import types
 from fractions import Fraction
+from functools import cache
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -23,9 +24,6 @@ def definitions(name: str, env: dict[str, Any], *, prefix: bool = False) -> dict
         text = text.split(marker)[0]
     nodes = [n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef)
              or (prefix and isinstance(n, ast.Assign))]
-    for node in nodes:
-        if isinstance(node, ast.FunctionDef):
-            node.decorator_list = []
     future = ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0)
     tree = ast.fix_missing_locations(ast.Module(body=[future, *nodes], type_ignores=[]))
     types.FunctionType(compile(tree, name, "exec"), env)()
@@ -34,7 +32,7 @@ def definitions(name: str, env: dict[str, Any], *, prefix: bool = False) -> dict
 
 EXACT = definitions("oracle.py", {"math": math, "Fraction": Fraction}, prefix=True)
 oracle = types.SimpleNamespace(**EXACT)
-PERMUTED = definitions("gen_permuted_halton.py", {"oracle": oracle})
+PERMUTED = definitions("gen_permuted_halton.py", {"oracle": oracle, "cache": cache})
 LMS = definitions("gen_lms_sobol.py", {"oracle": oracle, "MASK": (1 << 64) - 1})
 INTERLACED = definitions("gen_interlaced.py", {"oracle": oracle})
 
