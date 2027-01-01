@@ -58,11 +58,7 @@ def outputs() -> dict[Path, str]:
     typed += '    """A NumPy real scalar; recognized without importing NumPy at runtime."""\n'
     typed += "    @property\n    def itemsize(self) -> int: ...\n"
     typed += "    def __float__(self) -> float: ...\n\n"
-    typed += (
-        "".join(lines)
-        .replace("Sequence[float]", "Sequence[float | int | Fraction | _Float32]")
-        .replace("Sequence[float | int | Fraction]", "Sequence[float | int | Fraction | _Float32]")
-    )
+    typed += stub.replace("Sequence[float]", "Sequence[float | int | Fraction | _Float32]")
     data = HEADER + '"""Number forms carried by the present Python binding."""\n\n'
     data += "FORMS = " + pprint.pformat(metadata, sort_dicts=False, width=95) + "\n"
     return {PACKAGE / "_number_forms.py": data, PACKAGE / "_number_forms.pyi": typed}
