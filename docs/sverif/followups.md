@@ -53,3 +53,11 @@ closed disposition in Recheck 3. No ignored SVERIF test exists to remove.
 The initial package-availability SKIPPED note in dod.md is historical: the
 report's Recheck 2 records the installed-package rerun; the exact-bound route
 added here requires only the Python standard library.
+
+Author post-check finding (`tools/sverif/exact_bounds.py`, unused
+`decorator_list` assignment): **repaired** by preserving the oracle decorators
+and providing `functools.cache` in the permutation oracle's environment.
+Proof: `vulture tools/sverif/exact_bounds.py` exits 0; the same command exited 3
+before the repair. `ruff check --config tools/lint/ruff-baseline.toml
+tools/sverif/exact_bounds.py` passes, and `mw-test --full tests/sverif.rs`
+passes all 52 tests, including the exact-bound campaign (zero ignored).
