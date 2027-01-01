@@ -36,7 +36,10 @@ fn given_current_findings_when_report_graded_then_lowest_open_grade_is_last() {
     let current = report.split("## Current finding status").nth(1).unwrap();
     let rows: Vec<_> = current
         .lines()
-        .filter(|line| line.starts_with("| F"))
+        .filter(|line| {
+            line.strip_prefix("| F")
+                .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
+        })
         .collect();
     assert_eq!(rows.len(), 4);
     let grades = ["A", "B", "C", "D", "F"];
