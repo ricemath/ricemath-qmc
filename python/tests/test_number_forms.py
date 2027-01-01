@@ -126,7 +126,7 @@ def test_float32_overflow() -> None:
 
 
 def test_ratio_errors_use_public_classes() -> None:
-    """Given an invalid ratio coordinate, when C reports failure, then public errors retain fields."""
+    """Given an invalid ratio, when C fails, then public errors retain their fields."""
     with pytest.raises(q.InvalidInputError) as caught:
         q.centered_discrepancy_squared([Fraction(-1, 2)], 1)
     assert caught.value.name == "points"
