@@ -6,7 +6,7 @@ fn given_no_ruff_when_lint_checked_then_no_repository_scan_runs() {
     if !root.join("tools/lint/check_lints.py").exists() {
         return;
     }
-    let script = r#"
+    let script = r"
 import importlib.util
 from pathlib import Path
 from unittest.mock import patch
@@ -17,7 +17,7 @@ spec.loader.exec_module(module)
 with patch.object(module.shutil, 'which', return_value=None):
     with patch.object(module, 'files', side_effect=AssertionError('repository scanned')):
         assert module.check(Path('.')) == ['check_lints: configuration: MISSING TOOL: ruff']
-"#;
+";
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(root)

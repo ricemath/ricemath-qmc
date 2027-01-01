@@ -124,6 +124,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     for name, signature in exports.items():
         if name.endswith("_f32") or name == "error_kind":
             continue
+        plain = re.sub(r"_(?:ratio|i64)$", "", name)
+        if plain != name and plain in exports:
+            skipped.append(name + "\tthe forms of this language come with its own task")
+            continue
         params = signature.split(", ")
         if not re.fullmatch(
             r"(?:(?:uint64_t|uint32_t|size_t) \w+, )+"
