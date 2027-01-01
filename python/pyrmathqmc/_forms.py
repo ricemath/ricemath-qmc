@@ -48,9 +48,10 @@ def _library() -> ctypes.CDLL:
     return _native.load()
 
 
-def _ratio_call(name: str, args: list[Any], real: tuple[int, ...]) -> object:
+def _ratio_call(name: str, args: list[Any], spec: dict) -> object:
     """Call the C rounded ratio export with Python-owned input and work buffers."""
     library = _library()
+    real = spec["real"]
     c_args = []
     buffers = []
     for index, arg in enumerate(args):
@@ -72,8 +73,22 @@ def _ratio_call(name: str, args: list[Any], real: tuple[int, ...]) -> object:
             if not 0 <= arg < 2**64:
                 msg = "integer argument is outside the C input range"
                 raise OverflowError(msg)
-            c_args.append(ctypes.c_uint64(arg))
+            scalar = (
+                ctypes.c_size_t
+                if spec["scalars"].get(spec["params"][index]) == "size_t"
+                else ctypes.c_uint64
+            )
+            if arg >= 2 ** (8 * ctypes.sizeof(scalar)):
+                msg = "integer argument is outside the C input range"
+                raise OverflowError(msg)
+            c_args.append(scalar(arg))
         else:
+            if any(
+                not isinstance(value, int) or isinstance(value, bool) or not 0 <= value < 2**64
+                for value in arg
+            ):
+                msg = "generator entries must be unsigned 64-bit integers"
+                raise ValueError(msg)
             buffer = (ctypes.c_uint64 * len(arg))(*arg)
             buffers.append(buffer)
             c_args.extend((buffer, ctypes.c_size_t(len(buffer))))
@@ -108,7 +123,7 @@ def _make(
         mixed = any(isinstance(value, float) or _is_float32(value) for value in elements)
         if exact and not mixed and spec["ratio"] and not single:
             try:
-                return _ratio_call(spec["ratio"], values, real)
+                return _ratio_call(spec["ratio"], values, spec)
             except _errors.QmcError as error:
                 # Each backend exposes its own exception classes with the same fields.
                 error_type = getattr(layer, type(error).__name__)

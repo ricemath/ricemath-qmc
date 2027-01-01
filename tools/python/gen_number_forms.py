@@ -4,6 +4,7 @@ import argparse
 import ast
 import csv
 import pprint
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,6 +18,7 @@ def outputs() -> dict[Path, str]:
         rows = {row["function"]: row for row in csv.DictReader(stream, delimiter="\t")}
     stub = (PACKAGE / "_native_pyo3.pyi").read_text()
     tree = ast.parse(stub)
+    header = (ROOT / "capi/include/ricemath_qmc.h").read_text()
     metadata = {}
     lines = stub.splitlines(keepends=True)
     replacements = []
@@ -38,6 +40,20 @@ def outputs() -> dict[Path, str]:
             "f32": node.name + "_f32" if row["f32"] != "-" else None,
             "ratio": node.name + "_ratio" if ratio else None,
             "integer": node.name + "_i64" if ratio else None,
+            "scalars": {
+                name: kind
+                for kind, name in re.findall(
+                    r"(uint64_t|size_t) (\w+)(?=[,)])",
+                    next(
+                        (
+                            line
+                            for line in header.splitlines()
+                            if "rm_qmc_" + node.name + "_ratio(" in line
+                        ),
+                        "",
+                    ),
+                )
+            },
         }
         if ratio:
             text = "".join(lines[node.lineno - 1 : node.end_lineno])
@@ -50,7 +66,16 @@ def outputs() -> dict[Path, str]:
             )
     for start, end, text in reversed(replacements):
         lines[start:end] = [text]
-    typed = HEADER + "from fractions import Fraction\n" + "".join(lines)
+    typed = HEADER + "from fractions import Fraction\nfrom typing import Protocol\n"
+    typed += "\nclass _Float32(Protocol):\n"
+    typed += '    """A NumPy real scalar; recognized without importing NumPy at runtime."""\n'
+    typed += "    @property\n    def itemsize(self) -> int: ...\n"
+    typed += "    def __float__(self) -> float: ...\n\n"
+    typed += (
+        "".join(lines)
+        .replace("Sequence[float]", "Sequence[float | int | Fraction | _Float32]")
+        .replace("Sequence[float | int | Fraction]", "Sequence[float | int | Fraction | _Float32]")
+    )
     data = HEADER + '"""Number forms carried by the present Python binding."""\n\n'
     data += "FORMS = " + pprint.pformat(metadata, sort_dicts=False, width=95) + "\n"
     return {PACKAGE / "_number_forms.py": data, PACKAGE / "_number_forms.pyi": typed}
