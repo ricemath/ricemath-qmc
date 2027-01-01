@@ -38,6 +38,15 @@ pub struct RmQmcFraction {
     /// High denominator half.
     pub den_hi: u64,
 }
+/// An exact ratio `num / den` of the `_ratio` forms. A denominator 0 is an error.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmRatio {
+    /// Numerator.
+    pub num: i64,
+    /// Denominator.
+    pub den: i64,
+}
 /// Caller-owned error details; numeric fields are valid only when their `set` bit is present.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -118,6 +127,34 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
         _ => {}
     }
     fault
+}
+/// Round each number of `from` one time to `f64` into the front of `work`; give the rest of `work`.
+fn widen<'a, T: Copy>(
+    from: &[T],
+    work: &'a mut [f64],
+    name: &'static str,
+    inputs: &[&str],
+    to_f64: impl Fn(T) -> Option<f64>,
+) -> Result<(&'a mut [f64], &'a mut [f64]), Fault> {
+    let refuse = |field: &'static str, reason: &'static str| Fault {
+        code: RM_QMC_INVALID_INPUT + inputs.iter().position(|n| *n == field).map_or(0, position),
+        field,
+        reason,
+        expected: None,
+        found: None,
+    };
+    let (to, rest) = work.split_at_mut_checked(from.len()).ok_or_else(|| {
+        refuse("work", "must have a place for each number of the lists")
+    })?;
+    for (y, x) in to.iter_mut().zip(from) {
+        *y = to_f64(*x).ok_or_else(|| {
+            refuse(
+                name,
+                "must be an integer that `f64` holds, or a ratio with a denominator other than 0",
+            )
+        })?;
+    }
+    Ok((to, rest))
 }
 fn copy_text(text: &str, out: &mut [c_char]) {
     let mut len = text.len().min(out.len().saturating_sub(1));
@@ -752,6 +789,7 @@ int_point!("Call core `lms_sobol_point_u64` with caller-owned output.", rm_qmc_l
 float_point!("Call core `lms_sobol_point` with caller-owned output.", rm_qmc_lms_sobol_point, rm_qmc_lms_sobol_point_f32, ricemath_qmc::owen_sobol::lms_sobol_point, (n: u64, seed: u64));
 int_point!("Call core `interlaced_sobol_point_u64` with caller-owned output.", rm_qmc_interlaced_sobol_point_u64, ricemath_qmc::sobol::interlaced_sobol_point_u64, (n: u64, alpha: u32));
 float_point!("Call core `interlaced_sobol_point` with caller-owned output.", rm_qmc_interlaced_sobol_point, rm_qmc_interlaced_sobol_point_f32, ricemath_qmc::sobol::interlaced_sobol_point, (n: u64, alpha: u32));
+mod number_forms;
 #[cfg(test)]
 mod tests {
     use super::*;
