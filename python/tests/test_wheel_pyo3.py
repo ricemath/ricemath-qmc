@@ -83,7 +83,15 @@ def test_native_module_in_use() -> None:
     assert origin.endswith((".so", ".pyd")), origin
     assert "site-packages" in origin, origin
     for name in vars(pyrmathqmc)["__all__"]:
-        assert getattr(pyrmathqmc, name) is getattr(native, name), name
+        public = getattr(pyrmathqmc, name)
+        compiled = getattr(native, name)
+        if not inspect.isfunction(public):
+            assert public is compiled, name
+        else:
+            assert _signature(public) == _signature(compiled), name
+    assert pyrmathqmc.centered_discrepancy_squared([0.5], 1).hex() == (
+        native.centered_discrepancy_squared([0.5], 1).hex()
+    )
     assert pyrmathqmc.sobol_point(3, 2) == native.sobol_point(3, 2)
 
 

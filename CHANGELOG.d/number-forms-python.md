@@ -1,0 +1,1 @@
+- Python keeps its public names and selects f64, f32 or rounded ratio calculations from real input types. Generated dispatch descriptions follow the number-form table; tests check coverage, bounds and backend agreement.
