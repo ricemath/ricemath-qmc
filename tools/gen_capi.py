@@ -9,7 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_qmc.h"
 TYPES: dict[str, str] = {
-    "f64": "double", "f32": "float", "i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t",
+    "f64": "double", "i64": "int64_t", "RmRatio": "rm_ratio",
+    "f32": "float", "i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t",
     "usize": "size_t", "c_char": "char", "RmQmcFraction": "rm_qmc_fraction",
     "RmQmcSobolTable": "rm_qmc_sobol_table", "RmQmcErrorDetail": "rm_qmc_error_detail"}
 FIXED = {"rm_qmc_error_kind", "rm_qmc_error_kind_name", "rm_qmc_version"}
@@ -99,7 +100,8 @@ def explicit(line: str) -> tuple[str, list[str]]:
     name, args, result = re.findall(
         r'^pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{$', line)[0]
     group = {"rm_qmc_radical_inverse_exact": "radical", "rm_qmc_sobol_table_init": "sobol_table"}
-    return group.get(name, "codes" if name in FIXED else "lattice"), [signature(name, args, result)]
+    default = "discrepancy" if "discrepancy" in name else "lattice"
+    return group.get(name, "codes" if name in FIXED else default), [signature(name, args, result)]
 
 
 def statement(first: str, lines: Iterator[tuple[int, str]], end: str) -> str:
@@ -126,7 +128,8 @@ def generate(source: str) -> str:
                                        (ROOT / "src/halton.rs").read_text())[0]
                 value = re.findall(r"^-?\d+$", value)[0]
                 constants.append(f"#define {name} {value}")
-            elif line.startswith("pub struct RmQmc") and line.split()[2] in TYPES:
+            elif (line.startswith(("pub struct RmQmc", "pub struct RmRatio"))
+                  and line.split()[2] in TYPES):
                 name = TYPES[line.split()[2]]
                 body = statement("{", lines, "}")[1:-1]
                 fields = [declaration(f.strip()) for f in body.split(",") if f.strip()]
@@ -156,7 +159,8 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     options = parser.parse_args()
     try:
-        text = generate((ROOT / "capi/src/lib.rs").read_text())
+        text = generate((ROOT / "capi/src/lib.rs").read_text()
+                        + (ROOT / "capi/src/number_forms.rs").read_text())
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2

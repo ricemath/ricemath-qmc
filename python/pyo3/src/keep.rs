@@ -9,11 +9,13 @@ use ricemath_qmc_capi as capi;
 
 /// One pointer to each exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 83] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 101] = [
     AtomicPtr::new(capi::rm_qmc_cbc_generator as *mut ()),
     AtomicPtr::new(capi::rm_qmc_cbc_generator_f32 as *mut ()),
     AtomicPtr::new(capi::rm_qmc_centered_discrepancy_squared as *mut ()),
     AtomicPtr::new(capi::rm_qmc_centered_discrepancy_squared_f32 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_centered_discrepancy_squared_i64 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_centered_discrepancy_squared_ratio as *mut ()),
     AtomicPtr::new(capi::rm_qmc_digital_shift_sobol_point as *mut ()),
     AtomicPtr::new(capi::rm_qmc_digital_shift_sobol_point_f32 as *mut ()),
     AtomicPtr::new(capi::rm_qmc_dimension_seed as *mut ()),
@@ -34,8 +36,12 @@ pub(crate) static KEEP: [AtomicPtr<()>; 83] = [
     AtomicPtr::new(capi::rm_qmc_korobov_generator as *mut ()),
     AtomicPtr::new(capi::rm_qmc_l2_star_discrepancy_squared as *mut ()),
     AtomicPtr::new(capi::rm_qmc_l2_star_discrepancy_squared_f32 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_l2_star_discrepancy_squared_i64 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_l2_star_discrepancy_squared_ratio as *mut ()),
     AtomicPtr::new(capi::rm_qmc_lattice_criterion as *mut ()),
     AtomicPtr::new(capi::rm_qmc_lattice_criterion_f32 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_lattice_criterion_i64 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_lattice_criterion_ratio as *mut ()),
     AtomicPtr::new(capi::rm_qmc_lattice_point as *mut ()),
     AtomicPtr::new(capi::rm_qmc_lattice_point_f32 as *mut ()),
     AtomicPtr::new(capi::rm_qmc_leaped_halton_point as *mut ()),
@@ -46,6 +52,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 83] = [
     AtomicPtr::new(capi::rm_qmc_mix64 as *mut ()),
     AtomicPtr::new(capi::rm_qmc_mixture_discrepancy_squared as *mut ()),
     AtomicPtr::new(capi::rm_qmc_mixture_discrepancy_squared_f32 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_mixture_discrepancy_squared_i64 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_mixture_discrepancy_squared_ratio as *mut ()),
     AtomicPtr::new(capi::rm_qmc_nth_prime as *mut ()),
     AtomicPtr::new(capi::rm_qmc_owen_scramble_u64 as *mut ()),
     AtomicPtr::new(capi::rm_qmc_owen_sobol_point as *mut ()),
@@ -80,8 +88,12 @@ pub(crate) static KEEP: [AtomicPtr<()>; 83] = [
     AtomicPtr::new(capi::rm_qmc_star_discrepancy_2d_f32 as *mut ()),
     AtomicPtr::new(capi::rm_qmc_symmetric_discrepancy_squared as *mut ()),
     AtomicPtr::new(capi::rm_qmc_symmetric_discrepancy_squared_f32 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_symmetric_discrepancy_squared_i64 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_symmetric_discrepancy_squared_ratio as *mut ()),
     AtomicPtr::new(capi::rm_qmc_unanchored_discrepancy_squared as *mut ()),
     AtomicPtr::new(capi::rm_qmc_unanchored_discrepancy_squared_f32 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_unanchored_discrepancy_squared_i64 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_unanchored_discrepancy_squared_ratio as *mut ()),
     AtomicPtr::new(capi::rm_qmc_unit_from_u64 as *mut ()),
     AtomicPtr::new(capi::rm_qmc_unit_from_u64_f32 as *mut ()),
     AtomicPtr::new(capi::rm_qmc_van_der_corput as *mut ()),
@@ -89,8 +101,18 @@ pub(crate) static KEEP: [AtomicPtr<()>; 83] = [
     AtomicPtr::new(capi::rm_qmc_version as *mut ()),
     AtomicPtr::new(capi::rm_qmc_weighted_centered_discrepancy_squared as *mut ()),
     AtomicPtr::new(capi::rm_qmc_weighted_centered_discrepancy_squared_f32 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_weighted_centered_discrepancy_squared_i64 as *mut ()),
+    AtomicPtr::new(
+        capi::number_forms::rm_qmc_weighted_centered_discrepancy_squared_ratio as *mut (),
+    ),
     AtomicPtr::new(capi::rm_qmc_weighted_l2_star_discrepancy_squared as *mut ()),
     AtomicPtr::new(capi::rm_qmc_weighted_l2_star_discrepancy_squared_f32 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_weighted_l2_star_discrepancy_squared_i64 as *mut ()),
+    AtomicPtr::new(
+        capi::number_forms::rm_qmc_weighted_l2_star_discrepancy_squared_ratio as *mut (),
+    ),
     AtomicPtr::new(capi::rm_qmc_wrap_around_discrepancy_squared as *mut ()),
     AtomicPtr::new(capi::rm_qmc_wrap_around_discrepancy_squared_f32 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_wrap_around_discrepancy_squared_i64 as *mut ()),
+    AtomicPtr::new(capi::number_forms::rm_qmc_wrap_around_discrepancy_squared_ratio as *mut ()),
 ];

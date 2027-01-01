@@ -117,3 +117,82 @@ print('generated file ownership: ok')
         .unwrap();
     assert!(output.status.success(), "{output:?}");
 }
+
+#[test]
+fn given_c_number_forms_when_mex_generated_then_only_existing_plain_forms_are_reserved() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/matlab/gen_mex.py").exists() {
+        return;
+    }
+    let script = r"
+import pathlib
+import re
+import runpy
+
+module = runpy.run_path('tools/matlab/gen_mex.py')
+files, names, skipped = module['generate']()
+header = pathlib.Path('capi/include/ricemath_qmc.h').read_text()
+exports = set(re.findall(r'int32_t rm_qmc_(\w+)\(', header))
+expected = {name for name in exports if re.sub(r'_(?:ratio|i64)$', '', name) != name}
+assert expected
+actual = set()
+for row in skipped:
+    name, reason = row.split('\t')
+    assert reason == 'the forms of this language come with its own task'
+    plain = re.sub(r'_(?:ratio|i64)$', '', name)
+    assert plain in exports and plain in names
+    assert name not in names
+    actual.add(name)
+assert actual == expected
+assert 'ricemath_qmc_mex_table.h' in files
+";
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn given_c_forms_in_a_module_when_keep_generated_then_each_pointer_uses_its_rust_path() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/gen_keep.py").exists() {
+        return;
+    }
+    let script = r#"
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+source = pathlib.Path('tools/gen_keep.py').read_text()
+with tempfile.TemporaryDirectory() as directory:
+    root = pathlib.Path(directory)
+    for folder in ('tools', 'capi/include', 'capi/src', 'python/pyo3/src'):
+        (root / folder).mkdir(parents=True)
+    generator = root / 'tools/gen_keep.py'
+    generator.write_text(source)
+    header = root / 'capi/include/ricemath_qmc.h'
+    header.write_text('int32_t rm_qmc_sample(void);\nint32_t rm_qmc_sample_ratio(void);\n')
+    (root / 'capi/src/lib.rs').write_text('float_fn!(rm_qmc_sample);\n')
+    (root / 'capi/src/number_forms.rs').write_text('pub extern "C" fn rm_qmc_sample_ratio() {}\n')
+    result = subprocess.run([sys.executable, '-I', str(generator)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    made = (root / 'python/pyo3/src/keep.rs').read_text()
+    assert 'capi::rm_qmc_sample as *mut ()' in made
+    assert 'capi::number_forms::rm_qmc_sample_ratio as *mut ()' in made
+    subprocess.run([sys.executable, '-I', str(generator), '--check'], check=True)
+    header.write_text(header.read_text() + 'int32_t rm_qmc_unknown(void);\n')
+    result = subprocess.run([sys.executable, '-I', str(generator)], capture_output=True, text=True)
+    assert result.returncode != 0
+    assert 'rm_qmc_unknown' in result.stderr
+    assert (root / 'python/pyo3/src/keep.rs').read_text() == made
+"#;
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+}

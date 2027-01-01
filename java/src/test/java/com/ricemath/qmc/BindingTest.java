@@ -3,13 +3,15 @@ package com.ricemath.qmc;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /** Executable acceptance checks for the Java binding. */
 public final class BindingTest {
     private BindingTest() {}
 
-    /** Check every export against the public methods, with no exclusion list.
+    /** Check every export against public methods or a documented number form exclusion.
      * @param args unused
      * @throws Exception if coverage fails
      */
@@ -19,8 +21,24 @@ public final class BindingTest {
         var exports = Pattern.compile("(?:int32_t|const char \\*)\\s*(rm_qmc_\\w+)\\(")
                 .matcher(Files.readString(Path.of("capi/include/ricemath_qmc.h")));
         String page = Files.readString(Path.of("java/README.md"));
+        Set<String> headerNames = new HashSet<>();
+        exports.results().forEach(match -> headerNames.add(match.group(1)));
+        exports.reset();
+        Set<String> excluded = new HashSet<>();
+        var exclusions = Pattern.compile(
+                "(?m)^\\| `(rm_qmc_\\w+)` \\| the forms of this language come with its own task \\|$")
+                .matcher(page);
+        while (exclusions.find()) {
+            String export = exclusions.group(1);
+            String plain = export.replaceFirst("_(?:f32|ratio|i64)$", "");
+            if (plain.equals(export) || !headerNames.contains(plain) || !headerNames.contains(export)) {
+                throw new AssertionError("Invalid number form exclusion: " + export);
+            }
+            if (!excluded.add(export)) throw new AssertionError("Duplicate exclusion: " + export);
+        }
         int count = 0;
         while (exports.find()) {
+            if (excluded.contains(exports.group(1))) continue;
             String c = exports.group(1).substring(7);
             StringBuilder name = new StringBuilder();
             boolean upper = false;
@@ -43,6 +61,7 @@ public final class BindingTest {
             count++;
         }
         if (count < 80) throw new AssertionError("Header parser missed exports: " + count);
-        System.out.println("Java coverage: " + count + " exports");
+        System.out.println("Java coverage: " + count + " exports, " + excluded.size()
+                + " documented number forms reserved for their own task");
     }
 }

@@ -1,0 +1,3 @@
+- Preserve documented C number form exclusions in the Swift missing-function regression, and verify that an unexcused form or its missing plain function still fails coverage.
+- Test rejection of 2^53 + 1 through every generated C ratio export as well as each integer export.
+- Reject integer-valued C ratio inputs that double cannot represent exactly, including signed and unreduced ratios.

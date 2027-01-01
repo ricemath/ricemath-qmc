@@ -1,0 +1,1 @@
+- Document the C ratio and integer forms reserved for the Java number forms task, and validate each exclusion against the C header without dropping coverage of existing Java methods.

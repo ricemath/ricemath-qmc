@@ -1,5 +1,6 @@
 /* DO NOT EDIT: made by tools/gen_php.py from capi/include/ricemath_qmc.h */
 typedef struct rm_qmc_fraction { uint64_t num_lo; uint64_t num_hi; uint64_t den_lo; uint64_t den_hi; } rm_qmc_fraction;
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 typedef struct rm_qmc_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_qmc_error_detail;
 typedef struct rm_qmc_sobol_table { uint64_t storage[4097]; } rm_qmc_sobol_table;
 int32_t rm_qmc_error_kind(int32_t code);
@@ -53,6 +54,8 @@ int32_t rm_qmc_lattice_criterion_f32(uint64_t n_points, const uint64_t *generato
 int32_t rm_qmc_embedded_lattice_point(uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, double *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_embedded_lattice_point_f32(uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, float *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_embedded_lattice_point_u64(uint64_t i, uint32_t m_max, const uint64_t *generator, size_t generator_len, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);
+int32_t rm_qmc_lattice_criterion_ratio(uint64_t n_points, const uint64_t *generator, size_t generator_len, const rm_ratio *weights, size_t weights_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_lattice_criterion_i64(uint64_t n_points, const uint64_t *generator, size_t generator_len, const int64_t *weights, size_t weights_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point(uint64_t n, double *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point_f32(uint64_t n, float *out, size_t out_len, rm_qmc_error_detail *detail);
 int32_t rm_qmc_sobol_point_u64(uint64_t n, uint64_t *out, size_t out_len, rm_qmc_error_detail *detail);
@@ -85,3 +88,19 @@ int32_t rm_qmc_star_discrepancy_1d(const double *points, size_t points_len, doub
 int32_t rm_qmc_star_discrepancy_1d_f32(const float *points, size_t points_len, float *work, size_t work_len, float *out, rm_qmc_error_detail *detail);
 int32_t rm_qmc_star_discrepancy_2d(const double *points, size_t points_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
 int32_t rm_qmc_star_discrepancy_2d_f32(const float *points, size_t points_len, float *work, size_t work_len, float *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_weighted_l2_star_discrepancy_squared_ratio(const rm_ratio *points, size_t points_len, size_t dim, const rm_ratio *weights, size_t weights_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_weighted_l2_star_discrepancy_squared_i64(const int64_t *points, size_t points_len, size_t dim, const int64_t *weights, size_t weights_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_weighted_centered_discrepancy_squared_ratio(const rm_ratio *points, size_t points_len, size_t dim, const rm_ratio *weights, size_t weights_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_weighted_centered_discrepancy_squared_i64(const int64_t *points, size_t points_len, size_t dim, const int64_t *weights, size_t weights_len, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_symmetric_discrepancy_squared_ratio(const rm_ratio *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_symmetric_discrepancy_squared_i64(const int64_t *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_unanchored_discrepancy_squared_ratio(const rm_ratio *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_unanchored_discrepancy_squared_i64(const int64_t *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_l2_star_discrepancy_squared_ratio(const rm_ratio *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_l2_star_discrepancy_squared_i64(const int64_t *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_centered_discrepancy_squared_ratio(const rm_ratio *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_centered_discrepancy_squared_i64(const int64_t *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_wrap_around_discrepancy_squared_ratio(const rm_ratio *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_wrap_around_discrepancy_squared_i64(const int64_t *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_mixture_discrepancy_squared_ratio(const rm_ratio *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);
+int32_t rm_qmc_mixture_discrepancy_squared_i64(const int64_t *points, size_t points_len, size_t dim, double *work, size_t work_len, double *out, rm_qmc_error_detail *detail);

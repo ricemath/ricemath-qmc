@@ -1,0 +1,1 @@
+- Document the 18 C ratio and integer exports deferred to the C# number forms task, so the C# export coverage check accepts the expanded C header.

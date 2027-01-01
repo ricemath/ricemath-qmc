@@ -1346,8 +1346,8 @@ fn given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset
 }
 
 #[test]
-fn given_c_header_when_names_counted_then_there_are_83_callables() {
-    // F3 / D5.1: the current header declares 83 distinct rm_qmc_ callable names, not 86.
+fn given_c_header_when_names_counted_then_there_are_101_callables() {
+    // F3 / D5.1: 83 existing callables plus 18 generated ratio and integer forms.
     let header = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/capi/include/ricemath_qmc.h"
@@ -1363,7 +1363,7 @@ fn given_c_header_when_names_counted_then_there_are_83_callables() {
             names.insert(&rest[..end]);
         }
     }
-    assert_eq!(names.len(), 83);
+    assert_eq!(names.len(), 101);
 }
 
 // Fresh calls are runtime evidence, never oracle fixtures. Inputs use a local LCG,
