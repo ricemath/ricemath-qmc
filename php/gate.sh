@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Gate of the PHP package: works alone in a new clone. A missing php is the only SKIPPED case.
+# Gate of the PHP package: works alone in a new clone. A missing prerequisite fails the gate.
 set -euo pipefail
 HERE="${BASH_SOURCE[0]%/*}"; [ "$HERE" != "${BASH_SOURCE[0]}" ] || HERE=.
 cd "$HERE/.."
 
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' \
   || { echo "PHP: version $(php -r 'echo PHP_VERSION;') is older than 8.2" >&2; exit 1; }

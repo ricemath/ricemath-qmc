@@ -1,0 +1,1 @@
+- C library: `_ratio` and `_i64` forms (with the struct `rm_ratio`) for the discrepancy functions and `lattice_criterion`, written by `tools/gen_capi_forms.py`.

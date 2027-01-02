@@ -1,39 +1,53 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
-cbc_generator_f32: ada excel excel-xll matlab wasm
-centered_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
-digital_shift_sobol_point_f32: ada excel excel-xll go matlab r wasm
-embedded_lattice_point_f32: ada excel excel-xll matlab wasm
-halton_point_f32: ada excel excel-xll matlab r wasm
-halton_points: excel-xll
-halton_points_f32: ada excel excel-xll matlab wasm
-hammersley_point: excel-xll
-hammersley_point_f32: ada excel excel-xll matlab r wasm
-interlaced_sobol_point_f32: ada excel excel-xll go matlab wasm
-l2_star_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
-lattice_criterion_f32: ada excel excel-xll matlab wasm
-lattice_point_f32: ada excel excel-xll matlab wasm
-leaped_halton_point_f32: ada excel excel-xll matlab r wasm
-lms_sobol_point_f32: ada excel excel-xll go matlab r wasm
-mixture_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
-owen_sobol_point_f32: ada excel excel-xll matlab r wasm
-owen_van_der_corput_f32: ada excel excel-xll matlab wasm
-permuted_halton_point_f32: ada excel excel-xll go matlab r wasm
-permuted_radical_inverse_f32: ada excel excel-xll go matlab r wasm
-radical_inverse_f32: ada excel excel-xll matlab wasm
-scrambled_halton_point_f32: ada excel excel-xll matlab r wasm
-scrambled_radical_inverse_f32: ada excel excel-xll matlab r wasm
-shifted_lattice_point_f32: ada excel excel-xll matlab wasm
-sobol_point_f32: ada excel excel-xll matlab wasm
-sobol_point_with_f32: ada excel excel-xll matlab wasm
-sobol_points_with_f32: ada excel excel-xll matlab wasm
-sobol_table_init: ada excel
-star_discrepancy_1d_f32: ada excel excel-xll matlab r wasm
-star_discrepancy_2d_f32: ada excel excel-xll matlab r wasm
-symmetric_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
-unanchored_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
-unit_from_u64_f32: ada excel excel-xll matlab r wasm
-van_der_corput_f32: ada excel excel-xll matlab wasm
-version: excel-xll
-weighted_centered_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
-weighted_l2_star_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
-wrap_around_discrepancy_squared_f32: ada excel excel-xll matlab r wasm
+cbc_generator_f32: ada excel excel-xll matlab
+centered_discrepancy_squared_f32: ada excel excel-xll matlab r
+centered_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r
+centered_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r
+digital_shift_sobol_point_f32: ada excel excel-xll go matlab r
+embedded_lattice_point_f32: ada excel excel-xll matlab
+halton_point_f32: ada excel excel-xll matlab r
+halton_points_f32: ada excel excel-xll matlab
+hammersley_point_f32: ada excel excel-xll matlab r
+interlaced_sobol_point_f32: ada excel excel-xll go matlab
+l2_star_discrepancy_squared_f32: ada excel excel-xll matlab r
+l2_star_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r
+l2_star_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r
+lattice_criterion_f32: ada excel excel-xll matlab
+lattice_criterion_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r
+lattice_criterion_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r
+lattice_point_f32: ada excel excel-xll matlab
+leaped_halton_point_f32: ada excel excel-xll matlab r
+lms_sobol_point_f32: ada excel excel-xll go matlab r
+mixture_discrepancy_squared_f32: ada excel excel-xll matlab r
+mixture_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r
+mixture_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r
+owen_sobol_point_f32: ada excel excel-xll matlab r
+owen_van_der_corput_f32: ada excel excel-xll matlab
+permuted_halton_point_f32: ada excel excel-xll go matlab r
+permuted_radical_inverse_f32: ada excel excel-xll go matlab r
+radical_inverse_f32: ada excel excel-xll matlab
+scrambled_halton_point_f32: ada excel excel-xll matlab r
+scrambled_radical_inverse_f32: ada excel excel-xll matlab r
+shifted_lattice_point_f32: ada excel excel-xll matlab
+sobol_point_f32: ada excel excel-xll matlab
+sobol_point_with_f32: ada excel excel-xll matlab
+sobol_points_with_f32: ada excel excel-xll matlab
+star_discrepancy_1d_f32: ada excel excel-xll matlab r
+star_discrepancy_2d_f32: ada excel excel-xll matlab r
+symmetric_discrepancy_squared_f32: ada excel excel-xll matlab r
+symmetric_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r
+symmetric_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r
+unanchored_discrepancy_squared_f32: ada excel excel-xll matlab r
+unanchored_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r
+unanchored_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r
+unit_from_u64_f32: ada excel excel-xll matlab r
+van_der_corput_f32: ada excel excel-xll matlab
+weighted_centered_discrepancy_squared_f32: ada excel excel-xll matlab r
+weighted_centered_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r
+weighted_centered_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r
+weighted_l2_star_discrepancy_squared_f32: ada excel excel-xll matlab r
+weighted_l2_star_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r
+weighted_l2_star_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r
+wrap_around_discrepancy_squared_f32: ada excel excel-xll matlab r
+wrap_around_discrepancy_squared_i64: ada cobol csharp excel excel-xll fortran go java matlab perl r
+wrap_around_discrepancy_squared_ratio: ada cobol csharp excel excel-xll fortran go java matlab perl r

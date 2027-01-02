@@ -1,0 +1,1 @@
+- Resolve the uncertainty marks for ten discrepancy functions and three lattice functions with the documented caller Monte Carlo reason for list inputs; add a regression test for all 13 entries.

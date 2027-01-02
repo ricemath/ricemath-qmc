@@ -1,0 +1,51 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	halton_points	-	native	-	-	-			no real number
+batch	hammersley_point	-	native	-	-	-			no real number
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	l2_star_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
+batch	centered_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
+batch	wrap_around_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
+batch	mixture_discrepancy_squared_batch	yes	native	-	-	-		&[&[0.5_f64]], &[1], &mut [Ok(0.0)]	no exact form: batch output is per-lane Result
+discrepancy	weighted_l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[2.0]	uncertain: list input, use Monte Carlo of the caller
+discrepancy	weighted_centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1, &[0.0]	uncertain: list input, use Monte Carlo of the caller
+discrepancy	symmetric_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+discrepancy	unanchored_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+discrepancy	l2_star_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+discrepancy	centered_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+discrepancy	star_discrepancy_1d	yes	native	-	-	-		&[0.25_f64, 0.75], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: list input, use Monte Carlo of the caller
+discrepancy	star_discrepancy_2d	yes	native	-	-	-		&[0.5_f64, 0.5], &mut [0.0; 2]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: list input, use Monte Carlo of the caller
+discrepancy_periodic	wrap_around_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+discrepancy_periodic	mixture_discrepancy_squared	yes	native	-	rounded	yes		&[0.5_f64], 1	uncertain: list input, use Monte Carlo of the caller
+halton	nth_prime	-	-	-	-	-			no real number
+halton	halton_point	-	native	-	-	-			no real number
+hash	mix64	-	-	-	-	-			no real number
+hash	dimension_seed	-	-	-	-	-			no real number
+lattice	lattice_point	-	native	-	-	-			no real number
+lattice	korobov_generator	-	-	-	-	-			no real number
+lattice	shifted_lattice_point	yes	native	-	-	-		1, 8, &[1], &[0.25], &mut [0.0; 1]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: list input, use Monte Carlo of the caller
+lattice	cbc_generator	yes	native	-	-	-		4, &[1.0, 0.25], &mut [0_u64; 2], &mut [0.0; 4]	ratio: generated tests declare unused f32 scratch and fail warnings-as-errors; uncertain: list input, use Monte Carlo of the caller
+lattice	lattice_criterion	yes	native	-	rounded	yes		4, &[1, 3], &[1.0_f64, 0.25]	uncertain: list input, use Monte Carlo of the caller
+lattice	embedded_lattice_point	-	native	-	-	-			no real number
+lattice	embedded_lattice_point_u64	-	-	-	-	-			no real number
+owen	owen_scramble_u64	-	-	-	-	-			no real number
+owen	owen_van_der_corput	yes	native	-	-	-			no real parameter
+owen_sobol	owen_sobol_point	-	native	-	-	-			no real number
+owen_sobol	digital_shift_sobol_point	-	native	-	-	-			no real number
+owen_sobol	lms_sobol_point_u64	-	-	-	-	-			no real number
+owen_sobol	lms_sobol_point	-	native	-	-	-			no real number
+permuted	scrambled_radical_inverse	yes	native	-	-	-			no real parameter
+permuted	scrambled_halton_point	-	native	-	-	-			no real number
+permuted	leaped_halton_point	-	native	-	-	-			no real number
+permuted	permuted_radical_inverse	yes	native	-	-	-			no real parameter
+permuted	permuted_halton_point	-	native	-	-	-			no real number
+radical	radical_inverse_exact	-	-	-	-	-			no real number
+radical	radical_inverse	yes	native	-	-	-			no real parameter
+radical	van_der_corput	yes	native	-	-	-			no real parameter
+radical	unit_from_u64	yes	native	-	-	-			no real parameter
+sobol	sobol_point_u64	-	-	-	-	-			no real number
+sobol	sobol_point	-	native	-	-	-			no real number
+sobol	interlaced_sobol_point_u64	-	-	-	-	-			no real number
+sobol	interlaced_sobol_point	-	native	-	-	-			no real number
+sobol	sobol_point_u64_with	-	-	-	-	-			no real number
+sobol	sobol_point_with	-	native	-	-	-			no real number
+sobol	sobol_points_with	-	native	-	-	-			no real number

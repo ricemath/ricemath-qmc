@@ -196,6 +196,9 @@ fn weighted_discrepancy<T: Float>(
 ///
 /// # Errors
 ///
+/// Returns [`Error::InvalidInput`] named `"points"` if the computed result
+/// is nonfinite. Products can overflow in high dimension even with valid coordinates.
+///
 /// Returns [`Error::InvalidInput`] named `"dim"` for zero dimension, then
 /// `"points"` for a length that is not a positive multiple of `dim`, then
 /// `"points"` for NaN or a coordinate outside `[0, 1]`.
@@ -232,7 +235,7 @@ pub fn symmetric_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Resu
         |x| T::ONE + two * x - two * x * x,
         |a, b| T::ONE - (a - b).abs(),
     );
-    Ok((t1 - (two / count) * s1) + (c2 / (count * count)) * s2)
+    finite_discrepancy((t1 - (two / count) * s1) + (c2 / (count * count)) * s2)
 }
 
 /// The square of the unanchored L2 discrepancy of row-major points in `[0, 1]`.
@@ -248,6 +251,9 @@ pub fn symmetric_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Resu
 /// roundoff. Work is `n * n * dim`, with no point-count limit or allocation.
 ///
 /// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"points"` if the computed result
+/// is nonfinite. Products can overflow in high dimension even with valid coordinates.
 ///
 /// Returns [`Error::InvalidInput`] named `"dim"` for zero dimension, then
 /// `"points"` for a length that is not a positive multiple of `dim`, then
@@ -284,7 +290,7 @@ pub fn unanchored_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Res
         |x| x * (T::ONE - x) / two,
         |a, b| (if a <= b { a } else { b }) - a * b,
     );
-    Ok((t1 - (two / count) * s1) + s2 / (count * count))
+    finite_discrepancy((t1 - (two / count) * s1) + s2 / (count * count))
 }
 
 /// Checks `dim`, then the length of `points`, then each coordinate. Returns `n`.
@@ -389,6 +395,9 @@ where
 ///
 /// # Errors
 ///
+/// Returns [`Error::InvalidInput`] named `"points"` if the computed result
+/// is nonfinite. Products can overflow in high dimension even with valid coordinates.
+///
 /// [`Error::InvalidInput`] `"dim"` when `dim` is 0, and `"points"` when the length is
 /// not a positive multiple of `dim` or a coordinate is NaN or outside `[0, 1]`.
 ///
@@ -437,7 +446,7 @@ pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
             T::ONE - m
         },
     );
-    Ok((t1 - c1 * s1 / count) + s2 / (count * count))
+    finite_discrepancy((t1 - c1 * s1 / count) + s2 / (count * count))
 }
 
 /// Tells you how uneven a set of points is, with the centered measure. Use it when the corners of
@@ -478,6 +487,9 @@ pub fn l2_star_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Result
 /// with no point-count limit; do not pass column-major coordinates.
 ///
 /// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"points"` if the computed result
+/// is nonfinite. Products can overflow in high dimension even with valid coordinates.
 ///
 /// [`Error::InvalidInput`] `"dim"` when `dim` is 0, and `"points"` when the length is
 /// not a positive multiple of `dim` or a coordinate is NaN or outside `[0, 1]`.
@@ -530,7 +542,7 @@ pub fn centered_discrepancy_squared<T: Float>(points: &[T], dim: usize) -> Resul
             T::ONE + (a - half).abs() * half + (b - half).abs() * half - d * half
         },
     );
-    Ok((t1 - c1 * s1 / count) + s2 / (count * count))
+    finite_discrepancy((t1 - c1 * s1 / count) + s2 / (count * count))
 }
 
 /// The star discrepancy of a nonempty one-dimensional point set in `[0, 1]`.
@@ -734,4 +746,21 @@ fn sort_coordinates<T: Float>(values: &mut [T]) {
             core::cmp::Ordering::Equal
         }
     });
+}
+
+#[rustfmt::skip]
+#[path = "generated/discrepancy.rs"]
+mod forms;
+pub use forms::*;
+
+/// Reject nonfinite kernel results after preserving the specified arithmetic order.
+pub(crate) fn finite_discrepancy<T: Float>(value: T) -> Result<T, Error> {
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(Error::InvalidInput {
+            name: "points",
+            reason: "the discrepancy calculation overflows",
+        })
+    }
 }

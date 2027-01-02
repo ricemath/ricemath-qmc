@@ -1,0 +1,1 @@
+- Fix the XLL Halton batch replay to decode the dimension as a numeric wire argument, so successful fixture rows are checked instead of skipped as large integers.

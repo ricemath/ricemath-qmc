@@ -151,6 +151,17 @@ end
 %!     end
 %! end
 %!test
-%! % Given the complete ABI, when skipped adapters are listed, then stdout is empty.
+%! % Given C number forms, when adapters are skipped, then each has a plain export and a reason.
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
-%! assert(status == 0 && isempty(skipped));
+%! assert(status == 0);
+%! header = fileread('capi/include/ricemath_qmc.h');
+%! rows = strsplit(strtrim(skipped), '\n');
+%! assert(numel(rows) == 18);
+%! for index = 1:numel(rows)
+%!     fields = strsplit(rows{index}, '\t');
+%!     assert(numel(fields) == 2);
+%!     assert(strcmp(fields{2}, 'the forms of this language come with its own task'));
+%!     plain = regexprep(fields{1}, '_(ratio|i64)$', '');
+%!     assert(~strcmp(plain, fields{1}));
+%!     assert(~isempty(strfind(header, ['rm_qmc_', plain, '('])));
+%! end

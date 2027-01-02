@@ -2089,6 +2089,35 @@ its scalar `criterion` output after `work, work_len`. Other functions append
 Every such export returns an `int32_t` code, including wrappers for infallible
 Rust functions. The three code/version helpers return values directly.
 
+### Exact numbers: `_ratio` and `_i64`
+
+Nine functions have two more forms for exact input: the discrepancies that take a list of
+points (and weights), and `lattice_criterion`. `rm_qmc_NAME_ratio` takes each real number as an
+`rm_ratio` (`int64_t num`, `int64_t den`). `rm_qmc_NAME_i64` takes each real number as an
+`int64_t`. This form is necessary: C changes an `int64_t` to `double` with no message, also above
+2^53, so a plain call can round a whole number with no sign. The `_i64` form refuses an integer
+that `double` cannot hold (for example 2^53 + 1) with code 1 (`invalid_input`). An `int32_t` goes
+into `_i64` with no loss. A ratio with the denominator 0 is also code 1. The result of these nine
+functions is not exact: the library rounds each number one time to `double` in the caller's `work`
+buffer (one place for each number of the lists, `work, work_len` before `out`) and gives the
+`double` of the plain function. The library allocates no memory.
+
+```c
+rm_ratio half[1] = {{1, 2}};
+int64_t zero[1] = {0}, big[1] = {INT64_C(9007199254740993)};
+double work[4], out;
+rm_qmc_l2_star_discrepancy_squared_ratio(half, 1, 1, work, 4, &out, NULL); /* 0, out 0.083333333333333315 */
+rm_qmc_l2_star_discrepancy_squared_i64(zero, 1, 1, work, 4, &out, NULL);   /* 0, out 0.33333333333333326 */
+rm_qmc_l2_star_discrepancy_squared_i64(big, 1, 1, work, 4, &out, NULL);    /* 257: invalid_input, out unchanged */
+```
+
+The `_f32` form takes and gives `float` and exists for each function of the list that has it.
+Functions with no `_ratio` and no `_i64` form: all the others, for the reason in
+`docs/number-forms.tsv` (a whole-number function, a function that takes or gives no real number,
+or a function whose output is a list of lanes). The list is the only source: the coverage test
+`capi/tests/number_forms_coverage.rs` fails when the header and the list differ, and
+`python3 -I tools/gen_capi_forms.py` writes the exports.
+
 `RM_QMC_MAX_DIMENSION` is 1000. Point coordinates are dimensionless and in
 `[0, 1)`, truncated from exact fractions. Fixed-point `uint64_t` coordinates
 represent the integer divided by `2^64`, except embedded lattice numerators,

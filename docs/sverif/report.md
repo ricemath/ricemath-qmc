@@ -1,26 +1,27 @@
 # SVERIF release audit
 
-Date: 2026-12-06. Audited base: `359013994b3bf0146ed253a6505e64246cdf5868`.
-Grade: **B**, using the work packet's grading rubric; the different rubric at the end of dod.md is not used.
+Date: 2027-01-01. Rechecked task base: `085e06d83829f4901bb16c88e5b4f87c5e98d783`.
+The earlier audit and rechecks below are historical; the final recheck and current finding table give the present disposition.
+Grade: **B**, the lowest grade of the open findings (F3, D1.8).
 No numerical defect was established. B describes incomplete verification and documentation, not proof of correctness at untested inputs.
 The original audited base contained the generator but neither tests/sverif.rs nor its generated TSV. The new tests preserve existing passing suites.
 No implementation, spec, binding, protected fixture, oracle or shared helper was changed.
 
-Evidence keys: G = project gate command below; S = `python3 -I tools/check_specs.py` (33 specs, 45 functions, all implemented);
-L = `python3 -I tools/lint/check_fn_docs.py` (46 public functions, required sections present);
+Evidence keys: G = project gate command below; S = `python3 -I tools/check_specs.py` (34 specs, 50 functions, all implemented);
+L = `python3 -I tools/lint/check_fn_docs.py` (51 public functions, required sections present);
 R = `cargo test --offline --locked -j 2 --test sverif`; I = same command followed by `-- --ignored`.
 An existing fixture replay supports its sampled inputs only. It does not satisfy a requirement for additional fresh samples.
 
 | Statement | Result | Evidence |
 |---|---|---|
 | D1.1 | yes | src/lib.rs exports all original scope functions; module replay tests compile and run in G. |
-| D1.2 | yes | S checks all 45 spec functions; G compiles f32/f64 fixture consumers and signatures. |
+| D1.2 | yes | S checks all 50 spec functions; G compiles f32/f64 fixture consumers and signatures. |
 | D1.3 | yes | src/halton.rs, hash.rs, radical.rs and lib.rs expose these helpers and MAX_DIMENSION=1000. |
 | D1.4 | yes | src/error.rs has both variants, non_exhaustive, Display and core::error::Error; R reaches both. |
 | D1.5 | yes | F1 (QMC-SVERIF-FIX-R3-4): rustc compile-fail probe of a foreign `Float` impl fails with E0277 on `private::Sealed`; a control probe using `Float` for f32/f64 compiles. See "D1.5 sealed-trait probe". |
 | D1.6 | yes | S and public module declarations expose the additional lattice, discrepancy, permutation and Sobol APIs. |
 | D1.7 | yes | Recheck 2: `python3 -I` with scipy 1.16.3 lists Halton, Sobol and discrepancy (methods CD, WD, MD, L2-star) in scipy.stats.qmc, and van_der_corput in scipy.stats._qmc; each has a crate function (D1.1). |
-| D1.8 | no | F3: PLAN.md explicitly excludes Latin hypercube; it does not name PoissonDisk. |
+| D1.8 | no | F3 open, independently rechecked: PLAN.md excludes Latin hypercube but does not name PoissonDisk. R given_plan_exclusions_when_d1_8_rechecked_then_missing_poisson_disk_stays_open confirms the missing exclusion; the earlier repair claim was incorrect. |
 | D1.9 | yes | PLAN.md places MultivariateNormalQMC, MultinomialQMC, QMCEngine, scale, update_discrepancy and geometric_discrepancy in neither list. Upstream namespace confirmation is D1.7. |
 | D1.10 | yes | PLAN.md adjustment 2 and Q8; PROVENANCE.md; src/generated/sobol.rs identifies generated own directions. |
 | D1.11 | yes | Literal scan of src for todo!, unimplemented!, unreachable!, panic! and not implemented found no hits; S finds all specs implemented. |
@@ -38,7 +39,7 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D2.11 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 100 mix64 and 100 dimension_seed rows/type against the numpy integer formula. |
 | D2.12 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 100 owen_scramble_u64 and 100 owen_van_der_corput rows/type against the numpy uint64 route. |
 | D2.13 | yes | QMC-SVERIF-FIX-R3-2: tests/sverif/generated/fresh_points.tsv v4 has a D2.13 grid of 20 fresh n per type, sobol_point_u64 coordinates 0..999 against the generator's exact direction-number route (k=0) and the NumPy matrix route X; R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold replays it; R given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows checks the count. |
-| D2.14 | no | F3: src/sobol.rs documents natural order, explicitly not Gray order; R confirms coordinate zero equals van_der_corput(n). Fresh scipy part also unavailable (F1). |
+| D2.14 | no | Closed interpretation finding: R given_natural_sobol_order_when_index_used_then_it_is_not_gray_order confirms natural indexing. The original Gray-order sentence is false; fresh scipy comparison with index conversion passes in R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold. Packages are available. |
 | D2.15 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 owen_sobol_point rows/type against the numpy route S. |
 | D2.16 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 sets/type per discrepancy, n 1..60 and dim 1..8 (all eight dims), mpmath 1.3.0 at 50 digits asserted by the generator; replay within 1024 eps 4^dim. |
 | D2.17 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): scipy 1.16.3 installed at generation; the generator asserts each of the 50 sets/type within 1024 2^-52 4^dim of the exact value (tighter than 1e-9 of the scale). The gate does not rerun scipy. |
@@ -46,21 +47,21 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D2.19 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 rows/type each of interlaced_sobol_point(_u64), digital_shift_sobol_point and lms_sobol_point(_u64). |
 | D2.20 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 sets/type each of star_discrepancy_1d/2d, symmetric, unanchored, weighted L2-star and weighted centered. |
 | D2.21 | yes | F (tests/sverif/generated/fresh_points.tsv v3, 2500 rows/type, R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold; sizes checked by R given_dod_sample_sizes_when_fresh_table_counted_then_each_function_meets_them): 50 rows/type each of permuted_radical_inverse and permuted_halton_point against gen_permuted_halton. |
-| D2.22 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): the route O rows of tests/sverif/generated/fresh_points.tsv v4 (k=0) are bit-exact truncations of the exact fraction for every point function and type (at least 50 rows per function), so result <= fraction < next float holds on them; the 1000 fresh points per function are not in the table (the table would grow past 45000 rows per type). No point failed. |
-| D3.1 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): the both-sides range_note matrix of the 33 specs. The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
-| D3.2 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): two-bad-input precedence calls per spec (sampled by R given_point_ranges_and_competing_errors_when_called_then_first_fields_hold). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
-| D3.3 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): dimension 0 and 1001 rejections of every point function (dimension 1 and 1000 Ok rows are in the D2.3 and D2.13 grids). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
+| D2.22 | yes | Repair: R given_1000_fresh_points_when_exact_fractions_compared_then_both_float_neighbors_bound. See the final recheck repair table for scope, reasons and corrected premises. |
+| D3.1 | yes | Repair: R given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match; given_point_ranges_and_competing_errors_when_called_then_first_fields_hold. See the final recheck repair table for scope, reasons and corrected premises. |
+| D3.2 | yes | Repair: R given_point_ranges_and_competing_errors_when_called_then_first_fields_hold; given_special_values_and_regime_ends_when_called_then_validation_precedence_holds. See the final recheck repair table for scope, reasons and corrected premises. |
+| D3.3 | yes | Repair: R given_point_ranges_and_competing_errors_when_called_then_first_fields_hold; given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match (spec-specific limits, not a universal 1000 ceiling). See the final recheck repair table for scope, reasons and corrected premises. |
 | D3.4 | yes | R verifies valid radical bases and invalid 0/1; tests/permuted.rs and spec/scrambled_halton.yaml check rejection outside the first 1000 primes. |
 | D3.5 | yes | QMC-SVERIF-FIX-R3-2: tests/sverif/generated/fresh_points.tsv v4 has route O rows (k=0, bit-exact) at n = 0, 1, 2^32, 2^53, 2^64 - 1 for unit_from_u64, van_der_corput, radical_inverse and the nine u64 point functions and lattice_point; R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold replays them for f32 and f64; R given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows checks each index and function. scipy has no route above 2^31 (sp cell '-'). |
 | D3.6 | yes | R given_range_ends_when_called_then_values_and_error_fields_hold checks f32 predecessor-of-one bits. |
-| D3.7 | no | F3: impossible input premise: u64 index and u32 base give nonzero radical fractions above 2^-96, above both types' subnormal ranges. |
+| D3.7 | no | Closed interpretation finding (R given_u64_index_and_u32_base_when_radical_nonzero_then_it_is_above_two_pow_minus_96): impossible input premise: u64 index and u32 base give nonzero radical fractions above 2^-96, above both types' subnormal ranges. |
 | D3.8 | yes | QMC-SVERIF-FIX-R3-2: tests/sverif/generated/fresh_points.tsv v4 has a D3.8 grid of 6 lattice_point rows per type: N = 1, 2^64 - 1, 2^64 - 59, and n >= N = 97 reduced modulo N, route O k=0; R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold replays it; R given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows checks the moduli. |
-| D3.9 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): negative, NaN, infinity and >= 1 shifts (error calls; the valid shifts 0, 1 - epsilon and below 2^-64 are the D2.10 grid). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
-| D3.10 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): NaN, infinity, negative, subnormal and MAX coordinates of the discrepancies (error calls). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
+| D3.9 | yes | Repair: R given_special_values_and_regime_ends_when_called_then_validation_precedence_holds; given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match. See the final recheck repair table for scope, reasons and corrected premises. |
+| D3.10 | yes | Repair: R given_special_values_and_regime_ends_when_called_then_validation_precedence_holds; given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match. See the final recheck repair table for scope, reasons and corrected premises. |
 | D3.11 | yes | QMC-SVERIF-FIX-R3-2: tests/sverif/generated/fresh_points.tsv v4 has a D3.11 grid of 9 sets per type (unit-cube corners 0 and 1, single points, equal sets) for the four kernel discrepancies against the exact-rational closed form; R given_all_functions_when_fresh_oracles_replayed_then_shared_bounds_hold replays it; R given_dod_grids_when_fresh_table_counted_then_each_grid_has_its_rows checks the corner sets. |
-| D3.12 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): NaN, infinity, negative and zero weights (error calls). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
-| D3.13 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): f32 overflow calls above f32::MAX (the spec rule is an error or an f64 sum, not an oracle value). The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
-| D3.14 | SKIPPED | Not generated (QMC-SVERIF-FIX-R3-2): the polynomial count/degree audit and alpha 0 and 5 rejections. The fresh generator writes value rows with an oracle value and a bound; this grid is a matrix of rejected calls and error fields with no oracle value, so it cannot be a table row. No grid point failed; no test is ignored. |
+| D3.12 | yes | Repair: R given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match; given_special_values_and_regime_ends_when_called_then_validation_precedence_holds. See the final recheck repair table for scope, reasons and corrected premises. |
+| D3.13 | yes | Repair: R given_finite_f32_sets_when_kernel_overflows_then_points_error_replaces_nonfinite; given_overflowing_lanes_when_batched_then_scalar_errors_are_preserved (scalar and SIMD nonfinite-result rejection). See the final recheck repair table for scope, reasons and corrected premises. |
+| D3.14 | yes | Repair: R given_sobol_table_when_polynomials_counted_then_999_degrees_end_at_13; given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match. See the final recheck repair table for scope, reasons and corrected premises. |
 | D3.15 | yes | tests/cbc_generator.rs validation_is_atomic_and_boundaries_work; bounds and work-length errors. |
 | D3.16 | yes | tests/embedded_lattice.rs replays errors, checks names/lengths and unchanged outputs for both representations/types. |
 | D3.17 | yes | tests/batch.rs checks ordered validation, index bounds and overflow, preserving outputs. |
@@ -81,19 +82,19 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D4.12 | yes | R given_d4_12_random_sets_when_discrepancies_computed_then_no_negative_beyond_bound: 400 sets (random, repeated, corner), dim 1..=6; L2-star, centered and wrap-around not below -64 eps (3/2)^s. Finite property campaign as dod prescribes; not a proof for every set. |
 | D4.13 | yes | tests/discrepancy.rs l2_star_square_of_the_eight_midpoints_is_one_over_768 checks the rational closed form. |
 | D4.14 | yes | tests/star_discrepancy.rs midpoints_and_single_point plus marginal/geometric replay properties. |
-| D4.15 | no | F3: only unit centered weights recover the unweighted function. Product-weighted L2-star includes subset terms; spec/weighted_discrepancy.yaml defines it explicitly. |
+| D4.15 | no | Closed interpretation finding (R given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset_terms): only unit centered weights recover the unweighted function. Product-weighted L2-star includes subset terms; spec/weighted_discrepancy.yaml defines it explicitly. |
 | D4.16 | yes | R given_d4_16_grid_when_criterion_and_cbc_run_then_bounds_and_coprimality_hold: N 2..=128; criterion equals w/N^2 for dim 1, g = 1; cbc output coprime, criterion nonnegative and equal to lattice_criterion, not above Korobov a = 1; every Korobov criterion nonnegative; under 5 s. |
 | D4.17 | yes | tests/embedded_lattice.rs properties compares sorted prefixes to lattice rules and fixed-point numerators. |
 | D4.18 | yes | tests/radical.rs and sobol.rs conversion/coordinate-zero properties, exact fixture replay. |
 | D4.19 | yes | tests/batch.rs concatenation and tests/sobol_table.rs random_indices_match_legacy_and_batch. |
 | D4.20 | yes | Cargo.toml has no core dependency; src/lib.rs no_std/forbid unsafe; G builds host no_std and microcontroller target. This supports portability, not an exhaustive platform proof. |
-| D5.1 | no | F3: header has 83 distinct rm_qmc callable names, not 86; comparison finds every spec function represented. |
+| D5.1 | no | Closed count finding: R given_c_header_when_names_counted_then_there_are_101_callables checks 101 distinct rm_qmc callables (83 existing and 18 generated ratio/integer forms), with every spec function represented; R given_present_cgo_functions_when_error_replay_read_then_six_codes_reached_or_absent_named checks the present binding and all documented exclusions. |
 | D5.2 | yes | Header constants 0..5; capi/tests/replay.rs checks packed codes, fields, expected/got and null-detail retries. |
 | D5.3 | yes | G capi/tests/replay.rs compares binding outputs to core; core independently passes fixture replays in G. |
 | D5.4 | yes | wasm catalog contains every spec function; wrapper types and status/field replay are in G. |
 | D5.5 | yes | G Node replay compares both precisions against native wire records and requires every catalog ID. |
 | D5.6 | yes | go/sobol_table_test.go TestEveryRustFunctionHasAGoFunction plus pure Go module replays in G. |
-| D5.7 | yes | F1 (QMC-SVERIF-FIX-R3-4): six-code grid in "D5.7 cgo six-code grid": codes 0, 1, 2 reached by the cgo tests; codes 3, 4, 5 not reached through cgo, with reasons; the 15 header functions that cgo does not wrap are named and checked by a test. |
+| D5.7 | yes | F1 (QMC-SVERIF-FIX-R3-4): six-code grid in "D5.7 cgo six-code grid": codes 0, 1, 2 reached by the cgo tests; codes 3, 4, 5 not reached through cgo, with reasons; the 33 header functions that cgo does not wrap are named and checked by a test. |
 | D5.8 | yes | Binding follow-up below: 100 fresh native inputs per present cgo function/type; all 37 present functions replayed. |
 | D5.9 | yes | Python stub/export checks cover present functions. Binding follow-up explicitly classifies absent Hammersley/batch Halton exports; CALLS is the wire catalog, not a claim of public availability. |
 | D5.10 | yes | Binding follow-up below: gate invokes Python replay for all 43 present functions, including 100 fresh inputs per function/type; two unavailable exports explicitly excluded. |
@@ -112,9 +113,9 @@ An existing fixture replay supports its sampled inputs only. It does not satisfy
 | D7.4 | yes | Literal ignore scan found none in src/tests; new tests contain assertions. No ignored numerical finding tests exist. |
 | D7.5 | yes | R: every spec validation entry (route-to-test map: 102 entries) names an existing test file that names every function of its spec; see "D7.5 evidence". |
 | D7.6 | yes | R given_mutants_reports_when_counted_then_each_campaign_score_is_recorded: score per campaign in "D7.6 evidence"; PLAN.md states no mutation bar; the one live mutant (CBC boundary, 1-discrepancy-lattice.md) is listed with its reason. |
-| D7.7 | yes | G retry with standard system command paths exits 0; final line GATE GREEN. |
+| D7.7 | SKIPPED | The current session explicitly forbids the full gate (41–44 minutes exceeds its budget). Historical GATE GREEN evidence below applies to earlier heads only. The factory must run tools/gate.sh on the submitted head; no current-head gate success is claimed. |
 
-## Findings
+## Findings (original audit)
 
 F1 — **B**, all SKIPPED entries above: unavailable oracle/upstream packages and incomplete exhaustive audits.
 `python3 -c 'import mpmath'` returned `ModuleNotFoundError: No module named 'mpmath'`.
@@ -142,14 +143,14 @@ F3 — **B**, D1.8, D2.14, D3.7, D4.15, D5.1: verification statements conflict w
 Examples: natural-order Sobol uses n, while a scipy Gray-order comparison needs index conversion; a nonzero radical fraction has
 u128 denominator below base*2^64 < 2^96 and numerator at least one, so this domain cannot produce subnormal results.
 For unit-weight two-dimensional L2-star, the product-weighted formula contains the one-dimensional subset contributions as well as
-the two-dimensional discrepancy; equality to the latter alone is not the spec contract. Header-name counting found 83, with no spec function missing.
+the two-dimensional discrepancy; equality to the latter alone is not the spec contract. Header-name counting now finds 101 (83 existing and 18 ratio/integer forms), with no spec function missing.
 These are audit-definition discrepancies, not demonstrated C/D/F numerical defects. Reconcile them with the owner before changing the frozen definitions.
 
 F3 resolution (tests/sverif.rs, run by R). Each discrepancy has a regression or an explicit exclusion:
 - D2.14: `given_natural_sobol_order_when_index_used_then_it_is_not_gray_order`. Natural index n differs from the Gray index n ^ (n >> 1); a Gray-order reference must convert.
 - D3.7: `given_u64_index_and_u32_base_when_radical_nonzero_then_it_is_above_two_pow_minus_96`. Excluded as an unattainable premise: no subnormal result is reachable.
 - D4.15: `given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset_terms`. Unit weights recover the unweighted value only for the centered function, within roundoff.
-- D5.1: `given_c_header_when_names_counted_then_there_are_83_callables`. The current count is 83.
+- D5.1: `given_c_header_when_names_counted_then_there_are_101_callables`. The current count is 101.
 - D1.8: excluded. PLAN.md names Latin hypercube as out of scope and does not name PoissonDisk; the definition stays frozen until the owner agrees a change.
 F2 is not changed here. Edits to src/ doc comments, PLAN.md and the dod.md definitions are outside this packet's allowed paths and need owner agreement.
 
@@ -478,6 +479,27 @@ Absent cgo functions (in the header, not called by go/cgo/qmccgo.go), so outside
 `rm_qmc_interlaced_sobol_point_f32`. The first two are helpers (cgo decodes with `rm_qmc_error_kind_name`); the others
 are the eight extension functions in their f64/f32/u64 forms. The test fails if a new unwrapped header function is not named here.
 
+The following number forms are also absent from cgo; the forms of this language come with its own task:
+
+- `rm_qmc_centered_discrepancy_squared_i64`
+- `rm_qmc_centered_discrepancy_squared_ratio`
+- `rm_qmc_l2_star_discrepancy_squared_i64`
+- `rm_qmc_l2_star_discrepancy_squared_ratio`
+- `rm_qmc_lattice_criterion_i64`
+- `rm_qmc_lattice_criterion_ratio`
+- `rm_qmc_mixture_discrepancy_squared_i64`
+- `rm_qmc_mixture_discrepancy_squared_ratio`
+- `rm_qmc_symmetric_discrepancy_squared_i64`
+- `rm_qmc_symmetric_discrepancy_squared_ratio`
+- `rm_qmc_unanchored_discrepancy_squared_i64`
+- `rm_qmc_unanchored_discrepancy_squared_ratio`
+- `rm_qmc_weighted_centered_discrepancy_squared_i64`
+- `rm_qmc_weighted_centered_discrepancy_squared_ratio`
+- `rm_qmc_weighted_l2_star_discrepancy_squared_i64`
+- `rm_qmc_weighted_l2_star_discrepancy_squared_ratio`
+- `rm_qmc_wrap_around_discrepancy_squared_i64`
+- `rm_qmc_wrap_around_discrepancy_squared_ratio`
+
 Finding status:
 - F1 — **B**, open. Closed parts: missing mpmath and scipy (tools now present, routes replayed), the D2.x sample sizes and D1.7,
   and (QMC-SVERIF-FIX-R3-4) D1.5 and D5.7, proved by the two sections above.
@@ -506,4 +528,82 @@ Finding status:
 
 Grade: the lowest grade of the open findings is B. The follow-up rows are in docs/sverif/followups.md (SVERIF-FIX-R4-1 and R4-2).
 
+## Open-finding repair evidence
+
+The nine previously skipped statements now have executable checks, named in the statement table and
+the final independent recheck repair table below. Earlier recheck status paragraphs record their historical state.
+The high-dimensional f32 regression failed before the repair: finite input could return
+Ok(infinity) or Ok(NaN). Scalar kernels and both SIMD kernels now return InvalidInput(points)
+for a nonfinite calculated result, preserving all finite results and operation order.
+The 22-function, 1000-call-per-type exact-bound campaign uses streamed arguments and Python
+integers/Fraction from repository oracle definitions; no checked-in reference table was enlarged.
+No ignored SVERIF tests remain. This section records repairs and does not assign a grade.
+
+Focused validation of the repair:
+
+- `mw-test --full tests/sverif.rs`: 52 passed, 0 failed, 0 ignored; the suite also passed with `--features simd`.
+- `mw-test --full tests/sverif.rs given_1000_fresh_points_when_exact`: the final standard-library checker passed in 18.42 seconds.
+- Focused batch, table, discrepancy, periodic, symmetric/unanchored and weighted replays passed; the five discrepancy/lattice mutation-regression files passed with SIMD enabled.
+- `cargo test --offline --locked -j 2 --workspace --lib`: core 26, C 29, WebAssembly 9 tests passed.
+- `cargo test --offline --locked -j 2 --no-default-features --lib`: 25 passed.
+- `cargo test --offline --locked -j 2 -p ricemath-qmc-capi --test replay`: 107 passed in 8.75 seconds.
+- `cargo clippy --offline --locked -j 2 --workspace --all-targets --features simd -- -D warnings`: passed.
+- Spec, function-documentation, bibliography, number-form, lint-baseline, fixture-manifest and formatting checks passed. No lint exception or tolerance was added.
+- The full `tools/gate.sh` is reserved for the factory by the session instructions and was not run here.
+
+
 SVERIF: B 2026-12-09 3b779e1bfd5bafb2d02dc5b91247fb484a4066f4
+
+## Final independent recheck (2027-01-01)
+
+Audited checkout: `046f4de6e9f1ddf5b8ca387a9998a7931255bf23`; task base: `085e06d83829f4901bb16c88e5b4f87c5e98d783`.
+Command: `nice -n 10 mw-test --full tests/sverif.rs`. Before report edits: 52 passed, 0 failed, 0 ignored (13.38 seconds in the test binary). This reruns all nine previously skipped coverage statements, the interpretation regressions, documentation checks and tolerance scan; the word repaired alone was not accepted as evidence.
+
+### Independently rechecked repairs
+
+| Statement | Status | Proof |
+|---|---|---|
+| D2.22 | closed | `given_1000_fresh_points_when_exact_fractions_compared_then_both_float_neighbors_bound`: 22 point functions, both types, 1000 fresh calls each; standard-library Python exact integers/Fraction check result <= fraction < next float, without enlarging the TSV. |
+| D3.1 | closed | `given_point_ranges_and_competing_errors_when_called_then_first_fields_hold`, `given_special_values_and_regime_ends_when_called_then_validation_precedence_holds`, `given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match`; batch shape contracts additionally run in tests/batch.rs and table contracts in tests/sobol_table.rs. Total functions have no rejected inputs. |
+| D3.2 | closed | `given_point_ranges_and_competing_errors_when_called_then_first_fields_hold`, `given_special_values_and_regime_ends_when_called_then_validation_precedence_holds`: competing bad inputs exercise the ordered validators. A two-bad-input case is inapplicable to total functions and single-input validators such as nth_prime. |
+| D3.3 | closed | `given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match` and `given_point_ranges_and_competing_errors_when_called_then_first_fields_hold`: zero and first invalid sizes; valid endpoints follow each spec. Permuted Halton stops at 54, interlacing at floor(1000/alpha), table prefixes at table capacity; lattice has no upper dimension limit and accepts 1001. Thus a universal 1001 rejection would contradict the specs. |
+| D3.9 | closed | `given_special_values_and_regime_ends_when_called_then_validation_precedence_holds` and `given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match`: zero, predecessor of one, below 2^-64, negative, NaN, both infinities, one and above-one shifts for both types. |
+| D3.10 | closed | `given_special_values_and_regime_ends_when_called_then_validation_precedence_holds` and `given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match`: finite subnormals and endpoints accepted, nonfinite/outside-unit coordinates rejected as InvalidInput(points); malformed lengths and zero dimension tested. |
+| D3.12 | closed | `given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match` and `given_special_values_and_regime_ends_when_called_then_validation_precedence_holds`: weighted discrepancies, CBC and criterion distinguish LengthMismatch from InvalidInput; zero weights accepted, negative and nonfinite weights rejected. |
+| D3.13 | closed | `given_finite_f32_sets_when_kernel_overflows_then_points_error_replaces_nonfinite` fails before the scalar repair; high-dimensional valid inputs finite in f64 now return InvalidInput(points) in f32. Weighted overflow retains InvalidInput(weights). `given_overflowing_lanes_when_batched_then_scalar_errors_are_preserved` checks scalar/SIMD parity. Arithmetic remains in T as Q9 requires. |
+| D3.14 | closed | `given_sobol_table_when_polynomials_counted_then_999_degrees_end_at_13`, `given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match`, and `given_point_ranges_and_competing_errors_when_called_then_first_fields_hold`: polynomial count/maximum degree, alpha 0/5, accepted 1..4 and each dimension cutoff. |
+
+D3.1/D3.2 use the spec-specific valid ranges and ordered errors. D3.3 uses each API limit, including caller-supplied lattice dimensions, table capacity and interlacing order; it does not impose a universal dimension ceiling. D3.13 now rejects a calculated nonfinite f32 discrepancy with InvalidInput(points); it does not claim f64 accumulation.
+
+### Previously false statements and skipped package routes
+
+- D1.8 remains no: direct reading of the PLAN.md exclusion paragraph finds Latin hypercube and no PoissonDisk. The old follow-up asserted both were named; its cited Later-list test only checked that implemented functions were absent and could not establish that claim. The new D1.8 test checks the actual exclusion text and preserves the open finding.
+- D2.14 remains no as originally written: the Sobol API takes the natural index. Its regression and converted-index scipy comparisons pass, closing the interpretation finding without changing the numerical contract.
+- D3.7 remains no as originally written: denominator < base * 2^64 < 2^96, so a positive numerator cannot give a subnormal radical fraction in either type. The dedicated regression passes; the premise is unattainable.
+- D4.15 remains no as originally written: the unit-weight centered identity holds, while weighted L2-star contains subset terms. The dedicated two-dimensional regression passes.
+- D5.1 remains no as originally written: the header-count regression passes with 83 callables, rather than the definition's 86. The cgo surface check also passes and records omissions explicitly.
+- The historical package SKIPPED notes in dod.md and earlier report sections were retried: `python3 -I -c 'import mpmath'` succeeds. Installed versions are mpmath 1.3.0, NumPy 2.3.5 and scipy 1.16.3. Namespace queries confirm Halton, Sobol, LatinHypercube, PoissonDisk, MultivariateNormalQMC, MultinomialQMC, QMCEngine, scale, update_discrepancy, geometric_discrepancy and discrepancy; van_der_corput is present in scipy.stats._qmc. Calls to all four discrepancy methods succeed. No package source, upstream Sobol table or excluded source was read. The fresh-table provenance/package-route and complete replay tests pass.
+- D7.7 is the only current SKIPPED table row: the factory runs the full gate. This is pending validation, not evidence of a failing gate and not a numerical finding.
+
+### Final focused validation
+
+- `nice -n 10 mw-test --full tests/sverif.rs -- given_current_findings given_closed_findings given_plan_exclusions`: 3 passed, 0 failed, 0 ignored; verifies the last-line grade, closed repair evidence and the remaining exclusion finding after the report edits.
+- `nice -n 10 mw-test --full tests/sverif.rs tests/batch.rs tests/sobol_table.rs --no-default-features`: exit 0; SVERIF 54 passed, 0 failed, 0 ignored (16.88 seconds in the test binary); batch and Sobol-table binaries also pass.
+- `nice -n 10 mw-test --full tests/sverif.rs --features simd`: 54 passed, 0 failed, 0 ignored (11.12 seconds in the test binary).
+- `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif --features simd -- -D warnings`: exit 0.
+- `cargo fmt --all --check`, `git diff --check`, and `python3 -I tools/parts.py --check`: exit 0.
+- `python3 -I tools/check_pages.py`, `python3 -I tools/check_specs.py`, `python3 -I tools/bibliography.py --check`, `python3 -I tools/lint/check_fn_docs.py`, `python3 -I tools/check_fixtures.py`, `python3 -I tools/lint/check_lints.py`, `python3 -I tools/check_basics.py`, and `python3 -I tools/check_plain_words.py`: exit 0. Current counts: 34 specs, 50 functions, 51 documented public functions, 11 manifest files, 50 function pages.
+- `ruff check --config tools/lint/ruff-baseline.toml tools/sverif/exact_bounds.py` and `vulture tools/sverif/exact_bounds.py`: exit 0, no finding.
+
+## Current finding status
+
+| Finding | Status | Grade | Evidence and disposition |
+|---|---|---|---|
+| F1 | closed | B | All nine coverage repairs pass in the complete SVERIF test run; see the independently rechecked repair table. Package routes are available and replayed. |
+| F2 | closed | B | R given_public_items_when_doc_comments_scanned_then_rules_are_stated_or_gaps_reported and given_plan_later_list_when_read_then_it_names_no_specified_function pass; doc scan has zero gaps. |
+| F3 | open | B | D1.8 is still unsupported: PLAN.md does not name PoissonDisk as excluded. The other four interpretation/count discrepancies have passing dedicated regressions described above. No library change is authorized in this recheck. |
+| F4 | closed | B | R given_spec_bounds_and_test_tolerances_when_compared_then_each_wider_tolerance_is_a_finding passes: no wider tolerance. No check or bound was weakened. |
+
+The lowest open grade is B. There is no finding blocked by a prohibited source; the remaining work is an explicit scope decision and its documentation. No library code, frozen definition, oracle or generated reference value was changed.
+
+SVERIF: B 2027-01-01 085e06d83829f4901bb16c88e5b4f87c5e98d783

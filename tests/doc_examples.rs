@@ -1,5 +1,8 @@
 //! Executable README and guide examples, with public function index coverage.
 
+#[path = "generated_forms/mod.rs"]
+mod generated_forms;
+
 // BEGIN GENERATED EXAMPLES
 fn example_quick_start_result() -> String {
     use core::fmt::Write as _;
@@ -733,7 +736,10 @@ fn readme_function_index_covers_root_exports() {
             continue;
         };
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
-            if name.starts_with(|c: char| c.is_ascii_lowercase()) {
+            // Generated forms inherit the plain function's documentation.
+            if name.starts_with(|c: char| c.is_ascii_lowercase())
+                && !generated_forms::names().contains(name)
+            {
                 assert!(
                     readme.contains(&format!("- [`{name}`](#{name}):")),
                     "missing public function in README index: {name}"

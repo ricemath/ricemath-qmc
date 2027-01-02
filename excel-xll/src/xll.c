@@ -12,7 +12,7 @@ static _Thread_local XLOPER12 result;
 #define UDF(name, id, shape, help)
 #include "udf_list.h"
 #undef UDF
-static XLOPER12 registrations[43];
+static XLOPER12 registrations[46];
 static size_t registration_count;
 static XLOPER12 *error_result(int error) {
     result.xltype = xltypeErr; result.val.err = error; return &result;
@@ -114,6 +114,18 @@ static int32_t core_lms_sobol_point_u64(const Request *r, Output *out) { out->n 
 static int32_t core_lms_sobol_point(const Request *r, Output *out) { out->kind = 3; out->n = (size_t)r->c; if (out->n > 1000) { return RM_QMC_INVALID_INPUT; } return rm_qmc_lms_sobol_point(r->a, r->b, out->f, out->n, NULL); }
 static int32_t core_interlaced_sobol_point_u64(const Request *r, Output *out) { out->n = (size_t)r->c; if (out->n > 1000) { return RM_QMC_INVALID_INPUT; } out->kind = 4; if (r->b > UINT32_MAX) { return RM_QMC_INVALID_INPUT; } return rm_qmc_interlaced_sobol_point_u64(r->a, (uint32_t)r->b, out->u, out->n, NULL); }
 static int32_t core_interlaced_sobol_point(const Request *r, Output *out) { out->kind = 3; out->n = (size_t)r->c; if (out->n > 1000) { return RM_QMC_INVALID_INPUT; } if (r->b > UINT32_MAX) { return RM_QMC_INVALID_INPUT; } return rm_qmc_interlaced_sobol_point(r->a, (uint32_t)r->b, out->f, out->n, NULL); }
+static XLOPER12 *version_result(void) {
+    static _Thread_local XCHAR text[64];
+    const char *s = rm_qmc_version(); size_t n = s == NULL ? 0 : strlen(s);
+    if (n > 63) { return error_result(xlerrValue); }
+    text[0] = (XCHAR)n; for (size_t i = 0; i < n; ++i) { text[i + 1] = (unsigned char)s[i]; }
+    result.xltype = xltypeStr; result.val.str = text; return &result;
+}
+static int32_t core_halton_points(const Request *r, Output *out) { out->kind = 3; out->n = (size_t)r->c; if (out->n > 16384) { return RM_QMC_INVALID_INPUT; } return rm_qmc_halton_points(r->a, (size_t)r->b, out->f, out->n, NULL); }
+static int32_t core_hammersley_point(const Request *r, Output *out) { out->kind = 3; out->n = (size_t)r->c; if (out->n > 1000) { return RM_QMC_INVALID_INPUT; } return rm_qmc_hammersley_point(r->a, r->b, out->f, out->n, NULL); }
+#define DEFINE_none(name) \
+    XLL_EXPORT XLOPER12 *WINAPI xll_##name(void); \
+    XLOPER12 *WINAPI xll_##name(void) { return version_result(); }
 #define DEFINE_b(name) \
     XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a); \
     XLOPER12 *WINAPI xll_##name(double a) { return invoke(core_##name, a, 0, 0, 0, NULL, NULL); }
@@ -165,7 +177,7 @@ static int register_one(XLOPER12 *module, const char *procedure, const char *typ
         values[i].xltype = xltypeStr; values[i].val.str = storage[i]; args[i + 1] = &values[i];
     }
     args[5]->xltype = xltypeNum; args[5]->val.num = 1;
-    if (registration_count >= 43) { return 0; }
+    if (registration_count >= 46) { return 0; }
     XLOPER12 *id = &registrations[registration_count];
     if (callback(xlfRegister, (int)strlen(type) + 8, args, id) != xlretSuccess || id->xltype != xltypeNum) { return 0; }
     ++registration_count; return 1;

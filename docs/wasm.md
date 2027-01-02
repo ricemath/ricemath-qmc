@@ -158,9 +158,9 @@ Exact fractions return four u64 bit slots: num_lo, num_hi, den_lo, den_hi.
 
 ## JavaScript wrapper
 
-`wasm/js/qmc.js` is an ES module for Node 22 and browsers. It has no import, no `require` and no network
+`wasm/js/qmc.js` is an ES module for Node 22 and browsers. It imports only the generated table `wasm/js/qmc.forms.js` next to it, and has no `require` and no network
 access, and it computes nothing: every number comes from the module. `wasm/js/qmc.d.ts` holds the
-declarations and `wasm/js/package.json` names the package `@ricemath/qmc`.
+declarations (`wasm/js/qmc.forms.d.ts` has the types of the f32 and ratio forms) and `wasm/js/package.json` names the package `@ricemath/qmc`.
 
 Exports:
 

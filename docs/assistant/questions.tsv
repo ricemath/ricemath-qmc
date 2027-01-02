@@ -1,0 +1,43 @@
+How do I choose a good lattice vector for weighted dimensions?	cbc_generator
+How evenly do these points cover boxes around the center?	centered_discrepancy_squared
+Can I get a sample with a seeded exclusive or digital shift?	digital_shift_sobol_point
+How do I get a separate scramble key for each coordinate?	dimension_seed
+I need nested power of two point sets that I can extend	embedded_lattice_point
+Can I get exact integer numerators for a nested lattice?	embedded_lattice_point_u64
+Give me an even simulation sample using different prime bases	halton_point
+How do I weave bits from several coordinates for higher order integration?	interlaced_sobol_point
+I need interlaced fixed point bits instead of floats	interlaced_sobol_point_u64
+How do I make a lattice vector from powers of one number?	korobov_generator
+What is the average squared error over anchored boxes?	l2_star_discrepancy_squared
+How good is my weighted lattice vector without listing all points?	lattice_criterion
+Give me a point on a repeating periodic grid from an integer vector	lattice_point
+How can I skip every few points in a prime base sequence?	leaped_halton_point
+I need a sample with linear matrix scrambling and a digital shift	lms_sobol_point
+Can I get matrix scrambled sample bits as integers?	lms_sobol_point_u64
+How can I mix an integer into an unrelated scrambling key?	mix64
+How uneven are my samples with a mixture of centered and periodic behavior?	mixture_discrepancy_squared
+Which prime is at position zero in the table?	nth_prime
+How do I scramble integer bits depending on the preceding input bits?	owen_scramble_u64
+I want a multivariate sample with nested bit scrambling	owen_sobol_point
+I want a one dimensional sample with nested bit scrambling	owen_van_der_corput
+How can I sample prime bases with full Fisher Yates digit permutations?	permuted_halton_point
+Can I reverse digits with full permutations in a small prime base?	permuted_radical_inverse
+How do I mirror the digits of an integer across the decimal point?	radical_inverse
+I need a multivariate sample with affine prime base digit scrambling	scrambled_halton_point
+Can I reverse digits in one prime base using an affine scramble?	scrambled_radical_inverse
+How can I translate a periodic lattice point modulo one?	shifted_lattice_point
+Give me a base two simulation sample with no scramble	sobol_point
+Give me a base two sample as fixed point integers	sobol_point_u64
+How do I get fixed point bits using a reusable direction table?	sobol_point_u64_with
+How do I get a sample using cached direction numbers?	sobol_point_with
+I need many consecutive base two samples at once using cached directions	sobol_points_with
+How do I prepare a reusable direction number table?	sobol_table_init
+What is the worst interval count error in one dimension?	star_discrepancy_1d
+What is the worst rectangle count error in two dimensions?	star_discrepancy_2d
+How uneven are samples under a reflection symmetric measure?	symmetric_discrepancy_squared
+How uneven are samples over boxes without a fixed corner?	unanchored_discrepancy_squared
+How do I turn a fixed point integer into a float below one?	unit_from_u64
+Give me a one dimensional sequence by reversing binary digits	van_der_corput
+How do I score centered uniformity with dimension weights?	weighted_centered_discrepancy_squared
+How do I score anchored box uniformity with dimension weights?	weighted_l2_star_discrepancy_squared
+How uniform are samples when opposite faces wrap around?	wrap_around_discrepancy_squared

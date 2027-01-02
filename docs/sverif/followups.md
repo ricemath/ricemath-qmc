@@ -1,22 +1,11 @@
-KEY_TAIL: SVERIF-FIX-R4-1-REJECTED-CALL-GRIDS
-TITLE: Run the rejected-call grids D3.1 to D3.3, D3.9, D3.10, D3.12 to D3.14
+KEY_TAIL: SVERIF-FIX-R5-1-SCOPE-EXCLUSION
+TITLE: Resolve the missing PoissonDisk exclusion in the scope definition
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Finding F1 (D3.1, D3.2, D3.3, D3.9, D3.10, D3.12, D3.13, D3.14). No ignored test exists. Write the rejected-call matrices as direct Rust tests (error kind and field per call), not as table rows; a point that fails gets an ignored test with its finding id, and no fix. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+Finding F3 (B), D1.8 remains open. PLAN.md excludes Latin hypercube sampling but does not name PoissonDisk. The preceding repair note claimed both were excluded; direct reading disproves that claim. The Later-list regression checks implemented functions, not PoissonDisk. No numerical defect was demonstrated. The owner must confirm whether PoissonDisk is excluded, then authorize the corresponding scope documentation and audit updates. The recheck does not change library code or frozen audit definitions. All nine F1 repair checks passed independently; their evidence is now in docs/sverif/report.md.
+Pass when: the focused Rust scope/audit tests pass and tools/gate.sh exits 0 with last line GATE GREEN in the factory.
 CRITERIA:
-1. Given the range_note of each of the 33 specs, When tests/sverif.rs calls each side of each range, Then the error kind and field match the spec.
-2. Given dimension 0 and 1001, negative, NaN, infinite and >= 1 shifts, and bad weights, When tests/sverif.rs calls the functions, Then each returns the specified error.
-3. Given the f32 overflow and the polynomial count, degree and alpha 0 and 5 cases, When tests/sverif.rs runs them, Then each gives the specified error or an f64 sum.
-
-KEY_TAIL: SVERIF-FIX-R4-2-FRESH-1000-POINT-BOUNDS
-TITLE: Check result <= fraction < next float on 1000 fresh points
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Finding F1 (D2.22). No ignored test exists. Check the bound in a Rust test on 1000 fresh points per point function with exact integer arithmetic, without growing the table. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given 1000 fresh points per point function and type, When tests/sverif.rs compares each with its exact fraction, Then result <= fraction < next float.
-2. Given the report, When tests/sverif.rs reads D2.22, Then it is yes with the test name.
+1. Given the owner-confirmed PoissonDisk scope decision, When tests/sverif.rs checks the scope paragraph, Then the paragraph states that decision explicitly and the test checks PoissonDisk by name.
+2. Given that explicit scope decision, When tests/sverif.rs checks D1.8 and the current finding table in docs/sverif/report.md, Then D1.8 records the supported result and F3 is closed only with its matching evidence.
+3. Given no other open findings, When tests/sverif.rs checks the report and docs/sverif/followups.md, Then the last report line has grade A and the follow-ups contain only No follow-up rows: grade A.

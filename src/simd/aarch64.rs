@@ -162,13 +162,13 @@ pub(super) unsafe fn run<T: Float>(
                 // SAFETY: this function requires NEON, and all lanes have validated equal shapes.
                 let result = unsafe { f64_lanes(p, dim, method) };
                 for (o, value) in o.iter_mut().zip(result) {
-                    *o = Ok(value);
+                    *o = crate::discrepancy::finite_discrepancy(value);
                 }
             } else {
                 // SAFETY: this function requires NEON, and all lanes have validated equal shapes.
                 let result = unsafe { f32_lanes(p, dim, method) };
                 for (o, value) in o.iter_mut().zip(result) {
-                    *o = Ok(value);
+                    *o = crate::discrepancy::finite_discrepancy(value);
                 }
             }
         } else {

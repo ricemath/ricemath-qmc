@@ -188,12 +188,40 @@ static void detail_checks(void)
         }
     }
 }
+static void number_forms(void)
+{
+    /* rm_ratio and int64_t forms: same result as the plain function, errors for 2^53 + 1 and den 0 */
+    const rm_ratio half[1] = {{1, 2}};
+    const rm_ratio weights[1] = {{2, 1}};
+    const double plain_points[1] = {0.5};
+    const double plain_weights[1] = {2.0};
+    const int64_t whole_points[1] = {0};
+    const int64_t whole_weights[1] = {2};
+    const double zero_points[1] = {0.0};
+    double work[8];
+    double want = 0.0;
+    double got = -1.0;
+    const rm_ratio bad[1] = {{1, 0}};
+    const int64_t big[1] = {INT64_C(9007199254740993)};
+    CALL(rm_qmc_weighted_l2_star_discrepancy_squared(plain_points, 1, 1, plain_weights, 1, &want, NULL));
+    CALL(rm_qmc_weighted_l2_star_discrepancy_squared_ratio(half, 1, 1, weights, 1, work, 8, &got, NULL));
+    CHECK(got == want);
+    CALL(rm_qmc_weighted_l2_star_discrepancy_squared(zero_points, 1, 1, plain_weights, 1, &want, NULL));
+    CALL(rm_qmc_weighted_l2_star_discrepancy_squared_i64(whole_points, 1, 1, whole_weights, 1, work, 8, &got, NULL));
+    CHECK(got == want);
+    got = -1.0;
+    CHECK(rm_qmc_l2_star_discrepancy_squared_ratio(bad, 1, 1, work, 8, &got, NULL) == 257);
+    CHECK(rm_qmc_l2_star_discrepancy_squared_i64(big, 1, 1, work, 8, &got, NULL) == 257);
+    CHECK(got == -1.0);
+    CHECK(rm_qmc_l2_star_discrepancy_squared_i64(whole_points, 1, 1, work, 0, &got, NULL) == 1025);
+    CHECK(rm_qmc_l2_star_discrepancy_squared_ratio(NULL, 1, 1, work, 8, &got, NULL) == 259);
+}
 int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "length_mismatch",
                                        "null_pointer", "panic", "unknown_error"};
     CALL(rm_qmc_sobol_table_init(8, &table, NULL));
-    test(); test_f32(); integer_checks(); detail_checks();
+    test(); test_f32(); integer_checks(); detail_checks(); number_forms();
     CHECK(rm_qmc_error_kind(513) == 1); CHECK(strcmp(rm_qmc_error_kind_name(513), "invalid_input") == 0);
     CHECK(strcmp(rm_qmc_error_kind_name(770), "length_mismatch") == 0);
     for (int32_t i = 0; i < 6; ++i) { CHECK(strcmp(rm_qmc_error_kind_name(i), names[i]) == 0); }

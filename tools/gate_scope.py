@@ -55,22 +55,48 @@ CORE = re.compile(
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Files that no language step reads: a change only in them keeps the steps of no language.
+# Each check that reads them stays in the gate, because the steps of no language stay.
+TESTS = "tests/"
+PAGES = ("AGENTS.md", "README.md", "docs/")
+# Files of the lint folder that belong to one language.
+LINT = {"golangci": "go", "ruff": "python", "ruff-baseline": "python", "tsconfig": None}
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
+def part_owner(name: str) -> str | None:
+    """Return the language in the name of a gate part, of a gap file or of a lint file."""
+    base = Path(name).name
+    words = re.split(r"[-_.]", re.sub(r"^\d+-", "", base))
+    if name.startswith("tools/lint/") and not name.startswith("tools/lint/baseline.d/"):
+        return LINT.get(base.split(".")[0])
+    found = {lang for lang, (_, _, stems) in LANGUAGES.items() if set(stems) & set(words)}
+    return found.pop() if len(found) == 1 else None
+
+
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file."""
+    """Return the language of a changed file, "" for a neutral file and None for each other file.
+
+    "-" is a file that no language step reads (a test or a page); it forces no whole gate.
+    """
     if name.startswith(NEUTRAL):
         return ""
+    if name.startswith(("tools/gate.d/", "tools/lint/", "tools/language_gaps")):
+        return part_owner(name)
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
         for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            own = (
+                rf"(docs/{stem}\.md|docs/{stem}-[\w.-]+|docs/{stem}/.+"
+                rf"|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            )
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith((TESTS, "docs/")) or name in PAGES:
+        return "-"
     return None
 
 
@@ -79,7 +105,7 @@ def kept(changed: list[str]) -> set[str] | None:
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
-    langs = {str(x) for x in owners if x}
+    langs = {str(x) for x in owners if x and x != "-"}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
@@ -211,6 +237,20 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], set()),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["tests/a.rs", "capi/x.rs"], None),
+            (["AGENTS.md", "README.md", "docs/guide/x.md"], set()),
+            (["docs/python-install.md"], {"python"}),
+            (["README.md", "perl/a.pm"], {"perl"}),
+            (["tools/gate.d/65-python-number-forms.sh"], {"python"}),
+            (["tools/gate.d/30-plain-api-arm64.sh"], None),
+            (["tools/language_gaps.txt"], None),
+            (["tools/lint/golangci.yml"], {"go"}),
+            (["tools/lint/clippy.toml"], None),
+            (["tools/unknown.py"], None),
+            (["unknown.txt", "tests/a.rs"], None),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
         )
         if kept(files) != want
     ]

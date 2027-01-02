@@ -1,0 +1,1 @@
+- Update install texts in `csharp/README.md`, `docs/excel.md`, `java/README.md`, and `kotlin/README.md` so they remain true before and after package publication, and add a registry-absence check to `tools/check_basics.py`.

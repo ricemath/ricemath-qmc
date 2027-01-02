@@ -11,7 +11,15 @@ Sobol uses this library's own direction numbers; their quality in high dimension
 
 ## Install
 
-Use .NET 10 or later. The package is not on NuGet yet. Until then, build it from the source.
+Use .NET 10 or later.
+
+```sh
+dotnet add package RiceMath.Qmc --version 0.1.2
+```
+
+The package has no package dependency and holds the native library, so you install no C library.
+
+If the registry does not have this version, build it from the source:
 
 From a clone of this repository, build the C library:
 
@@ -33,14 +41,6 @@ dotnet add reference csharp/src/RiceMath.Qmc.csproj
 
 Set the environment variable `RICEMATH_QMC_LIB` to the full path of the C library file
 from `target/release/` (the file names are below).
-
-When the package is on NuGet, this command installs it:
-
-```text
-dotnet add package RiceMath.Qmc
-```
-
-The package, when it is on NuGet, has no package dependency and holds the native library, so you install no C library.
 The assembly is `RiceMath.Qmc`. The package has the library `ricemath_qmc_capi` in
 `runtimes/<platform>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
 The platform win-arm64 is not built, so the package has no library for it. On win-arm64, build the C library
@@ -153,6 +153,24 @@ Every function of the C header is a method, except these:
 
 - `rm_qmc_error_kind`: not needed; the exception holds the kind as `QmcErrorKind`.
 - `rm_qmc_error_kind_name`: not needed; `QmcErrorKind` is an enum, and `ToString()` gives its name.
+- `rm_qmc_centered_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_centered_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_l2_star_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_l2_star_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_lattice_criterion_i64`: the forms of this language come with its own task.
+- `rm_qmc_lattice_criterion_ratio`: the forms of this language come with its own task.
+- `rm_qmc_mixture_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_mixture_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_symmetric_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_symmetric_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_unanchored_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_unanchored_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_weighted_centered_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_weighted_centered_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_weighted_l2_star_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_weighted_l2_star_discrepancy_squared_ratio`: the forms of this language come with its own task.
+- `rm_qmc_wrap_around_discrepancy_squared_i64`: the forms of this language come with its own task.
+- `rm_qmc_wrap_around_discrepancy_squared_ratio`: the forms of this language come with its own task.
 
 Not in this language: batch_kernel, centered_discrepancy_squared_batch, l2_star_discrepancy_squared_batch, mixture_discrepancy_squared_batch, wrap_around_discrepancy_squared_batch (the C library has no export for them; call the single-set methods in a loop).
 

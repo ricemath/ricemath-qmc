@@ -12,7 +12,24 @@ Sobol uses this library's own direction numbers; their quality in high dimension
 ## Install
 
 Use Java 22 or later and a 64-bit runtime. No Java dependency or JNI is needed.
-The package is not on Maven Central yet. Until then, build it from the source.
+The jar includes the native library:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-qmc</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+For Gradle:
+
+```groovy
+repositories { mavenCentral() }
+dependencies { implementation 'com.ricemath:ricemath-qmc:0.1.2' }
+```
+
+If the registry does not have this version, build it from the source:
 
 From a clone of this repository, build the C library:
 
@@ -34,23 +51,6 @@ and run Java with `--enable-native-access=ALL-UNNAMED`:
 
 ```sh
 java --enable-native-access=ALL-UNNAMED -Dricemath.qmc.lib=/absolute/path/to/library -cp build/ricemath-qmc.jar:. Example
-```
-
-When the package is on Maven Central, this command installs it. The jar includes the native library:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-qmc</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-For Gradle:
-
-```groovy
-repositories { mavenCentral() }
-dependencies { implementation 'com.ricemath:ricemath-qmc:0.1.2' }
 ```
 
 Bundled platforms are Linux (glibc) x86_64 and aarch64, macOS x86_64 and aarch64,
@@ -125,6 +125,31 @@ must be at least 2
 `expectedValue()` (8), and `foundValue()` (16). Integer detail values retain unsigned bits.
 Java null arrays cause `NullPointerException` before calling C.
 Array outputs stay unchanged on native failure. No method returns a status number.
+
+## Number forms not in this package
+
+The C ratio and integer forms below have no Java wrapper.
+
+| C function | Reason |
+| --- | --- |
+| `rm_qmc_centered_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_centered_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_l2_star_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_l2_star_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_lattice_criterion_i64` | the forms of this language come with its own task |
+| `rm_qmc_lattice_criterion_ratio` | the forms of this language come with its own task |
+| `rm_qmc_mixture_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_mixture_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_symmetric_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_symmetric_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_unanchored_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_unanchored_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_weighted_centered_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_weighted_centered_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_weighted_l2_star_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_weighted_l2_star_discrepancy_squared_ratio` | the forms of this language come with its own task |
+| `rm_qmc_wrap_around_discrepancy_squared_i64` | the forms of this language come with its own task |
+| `rm_qmc_wrap_around_discrepancy_squared_ratio` | the forms of this language come with its own task |
 
 ## Types and memory
 

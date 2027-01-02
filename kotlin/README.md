@@ -14,8 +14,26 @@ It runs on the desktop and server JVM with Java 22 or later. It does not run on 
 
 ## Install
 
-Use Java 22 or later and a 64-bit runtime. The package is not on a package index.
-Build it from the source folder with `javac` and `kotlinc`.
+Use Java 22 or later and a 64-bit runtime. Add the Java library used by this Kotlin layer.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-qmc</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+repositories { mavenCentral() }
+dependencies { implementation 'com.ricemath:ricemath-qmc:0.1.2' }
+```
+
+If the registry does not have this version, build it from the source:
 
 From a clone of this repository, build the C library:
 
@@ -477,7 +495,7 @@ Not in this language: `batch_kernel`, `centered_discrepancy_squared_batch`, `l2_
 
 ## Release notes
 
-No release yet.
+Kotlin sources are included in this repository.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

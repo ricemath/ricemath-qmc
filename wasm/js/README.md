@@ -1400,6 +1400,28 @@ It has the members `status` (full status code), `code` (name of the status kind)
 - A u64 result is a `BigInt`.
 - A point is a list of numbers. A list result is a frozen array.
 - `f64` calls use 64-bit floats. `f32` calls round float inputs to f32 and return f32 results as JavaScript numbers.
+- **Single-precision form, `nameF32`.** Each function that has an `f32` form in `docs/number-forms.tsv` also has a member `nameF32` on `qmc.f64`. It rounds each real input with `Math.fround` and gives a single-precision number. A finite input that is above the range of `f32` is a `QmcError` with code `invalid_input`.
+- **Exact form, `nameRatio`.** The discrepancy functions and `latticeCriterion` also have `nameRatio`. Each real input is a `bigint` or `{ num, den }` with `bigint` parts, also mixed. The library rounds each ratio one time to a `number` and gives the result of the plain function. A `bigint` outside the range of a 64-bit integer is an error. A `bigint` that a 64-bit float cannot hold (2^53 + 1, for example) is an error too: it is refused, not rounded. A denominator of 0 is an error.
+
+  ```js
+  console.log(qmc.f64.radicalInverseF32(5n, 3));
+  console.log(qmc.f64.l2StarDiscrepancySquaredRatio(1, [{ num: 1n, den: 2n }]));
+  console.log(qmc.f64.l2StarDiscrepancySquaredRatio(1, [0n]));
+  try {
+    qmc.f64.l2StarDiscrepancySquaredRatio(1, [2n ** 53n + 1n]);
+  } catch (error) {
+    console.log(error.code, error.input);
+  }
+  ```
+
+  ```text
+  0.7777777314186096
+  0.08333333333333331
+  0.33333333333333326
+  invalid_input points
+  ```
+
+- Functions with no `Ratio` form: the functions that take no real number (the whole-number and index functions, and the exact `radicalInverseExact`), and the functions with a list, a structure or scratch space for input that the list `docs/number-forms.tsv` marks with no exact form (`starDiscrepancy1d`, `starDiscrepancy2d`, `shiftedLatticePoint`, `cbcGenerator`). These have no such form here. Whole-number and index functions have no `F32` form either: they give whole numbers.
 - Point coordinates truncate exact fractions in the chosen precision, so they stay below 1.
 - A list and the argument buffer hold at most 16,777,216 values.
 - Use one module instance for each thread or worker. Calls on one instance must be sequential.

@@ -103,7 +103,8 @@ def parse_header(text: str) -> list[Func]:
         if sec:
             section = sec.group(1)
         m = re.fullmatch(r"(?:int32_t|const char \*) ?\*?(rm_qmc_\w+)\((.*)\);", line)
-        if not m:
+        # The forms of this language come with its own task: see swift/not-in-this-package.tsv.
+        if not m or m.group(1).endswith(("_ratio", "_i64")):
             continue
         raw = [] if m.group(2) == "void" else m.group(2).split(", ")
         params = [parse_param(p) for p in raw]

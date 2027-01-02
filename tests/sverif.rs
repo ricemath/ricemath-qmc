@@ -30,6 +30,65 @@ fn given_dod_when_report_read_then_every_statement_has_evidence() {
     assert_eq!(last[3].len(), 40);
 }
 
+#[test]
+fn given_current_findings_when_report_graded_then_lowest_open_grade_is_last() {
+    let report = read_report();
+    let current = report.split("## Current finding status").nth(1).unwrap();
+    let rows: Vec<_> = current
+        .lines()
+        .filter(|line| {
+            line.strip_prefix("| F")
+                .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
+        })
+        .collect();
+    assert_eq!(rows.len(), 4);
+    let grades = ["A", "B", "C", "D", "F"];
+    let worst = rows
+        .iter()
+        .map(|row| {
+            let cells: Vec<_> = row.split('|').map(str::trim).collect();
+            assert!(matches!(cells[2], "open" | "closed"), "{row}");
+            assert!(cells[4].len() > 20, "missing finding evidence: {row}");
+            if cells[2] == "closed" {
+                0
+            } else {
+                grades.iter().position(|grade| *grade == cells[3]).unwrap()
+            }
+        })
+        .max()
+        .unwrap();
+    assert_eq!(
+        report.lines().last().unwrap().split_whitespace().nth(1),
+        Some(grades[worst])
+    );
+    assert!(report.contains(&format!("Grade: **{}**", grades[worst])));
+}
+
+#[test]
+fn given_plan_exclusions_when_d1_8_rechecked_then_missing_poisson_disk_stays_open() {
+    let later = plan_later_list();
+    assert!(later.contains("Latin hypercube"));
+    assert!(!later.contains("PoissonDisk"));
+    let report = read_report();
+    let row = report
+        .lines()
+        .find(|line| line.starts_with("| D1.8 | no |"))
+        .unwrap();
+    assert!(row.contains("PoissonDisk") && row.contains("F3"));
+    let followups = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/sverif/followups.md"
+    ))
+    .unwrap();
+    assert!(followups.contains("Finding F3 (B), D1.8 remains open."));
+    assert!(followups.contains("PoissonDisk"));
+    assert!(
+        !followups
+            .lines()
+            .any(|line| line == "No follow-up rows: grade A.")
+    );
+}
+
 fn edges<T: Float>() {
     for b in [2, 3, u32::MAX] {
         for n in [0, 1, 1 << 32, 1 << 53, u64::MAX] {
@@ -103,7 +162,7 @@ fn given_followups_when_read_then_each_block_has_testable_criteria() {
     let blocks: Vec<_> = text.split("KEY_TAIL: ").skip(1).collect();
     assert!((1..=6).contains(&blocks.len()));
     for (index, block) in blocks.iter().enumerate() {
-        assert!(block.starts_with(&format!("SVERIF-FIX-R4-{}-", index + 1)));
+        assert!(block.starts_with(&format!("SVERIF-FIX-R5-{}-", index + 1)));
         for field in [
             "TITLE:",
             "SIZE: m",
@@ -918,8 +977,16 @@ fn given_prior_tables_when_inputs_rounded_then_fresh_keys_do_not_overlap() {
 
 fn first_error<V: core::fmt::Debug>(result: Result<V, Error>, field: &str) {
     match result.unwrap_err() {
-        Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => {
+        Error::InvalidInput { name, .. } => {
             assert_eq!(name, field);
+        }
+        Error::LengthMismatch {
+            name,
+            expected,
+            got,
+        } => {
+            assert_eq!(name, field);
+            assert_ne!(expected, got);
         }
         other => panic!("unexpected {other:?}"),
     }
@@ -1279,8 +1346,8 @@ fn given_unit_weights_when_two_dimensional_then_weighted_l2_star_includes_subset
 }
 
 #[test]
-fn given_c_header_when_names_counted_then_there_are_83_callables() {
-    // F3 / D5.1: the current header declares 83 distinct rm_qmc_ callable names, not 86.
+fn given_c_header_when_names_counted_then_there_are_101_callables() {
+    // F3 / D5.1: 83 existing callables plus 18 generated ratio and integer forms.
     let header = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/capi/include/ricemath_qmc.h"
@@ -1296,7 +1363,7 @@ fn given_c_header_when_names_counted_then_there_are_83_callables() {
             names.insert(&rest[..end]);
         }
     }
-    assert_eq!(names.len(), 83);
+    assert_eq!(names.len(), 101);
 }
 
 // Fresh calls are runtime evidence, never oracle fixtures. Inputs use a local LCG,
@@ -3001,5 +3068,346 @@ fn d35_rows(kind: &str, rows: &[Vec<&str>]) {
                 "{kind} D3.5 {index} {function}"
             );
         }
+    }
+}
+
+#[test]
+fn given_closed_findings_when_report_read_then_repairs_have_evidence() {
+    let report = read_report();
+    for id in [
+        "D2.22", "D3.1", "D3.2", "D3.3", "D3.9", "D3.10", "D3.12", "D3.13", "D3.14",
+    ] {
+        let row = report
+            .split("### Independently rechecked repairs")
+            .nth(1)
+            .unwrap()
+            .lines()
+            .find(|line| line.starts_with(&format!("| {id} |")))
+            .unwrap_or_else(|| panic!("missing repair {id}"));
+        assert!(row.contains("closed") && row.contains("given_"), "{row}");
+    }
+}
+
+const BOUND_FUNCTIONS: [&str; 22] = [
+    "unit_from_u64",
+    "van_der_corput",
+    "radical_inverse",
+    "scrambled_radical_inverse",
+    "permuted_radical_inverse",
+    "owen_van_der_corput",
+    "halton_point",
+    "scrambled_halton_point",
+    "permuted_halton_point",
+    "leaped_halton_point",
+    "hammersley_point",
+    "sobol_point",
+    "sobol_point_with",
+    "owen_sobol_point",
+    "digital_shift_sobol_point",
+    "lms_sobol_point",
+    "interlaced_sobol_point",
+    "lattice_point",
+    "shifted_lattice_point",
+    "embedded_lattice_point",
+    "halton_points",
+    "sobol_points_with",
+];
+
+fn exact_bound_calls<T: Float>(stream: &mut impl std::io::Write, kind: &str) {
+    for i in 0..1000 {
+        let index = fresh_index(i + 90_000);
+        let seed = fresh_index(i + 95_000);
+        for function in BOUND_FUNCTIONS {
+            let (n, a, b, dim, input, weights) = match function {
+                "radical_inverse" => (
+                    index,
+                    [2, 3, 7, 7919, 65521, 4_294_967_291][usize::try_from(i % 6).unwrap()],
+                    0,
+                    1,
+                    "-".to_owned(),
+                    "-",
+                ),
+                "scrambled_radical_inverse" | "permuted_radical_inverse" => {
+                    (index, 7, seed, 1, "-".to_owned(), "-")
+                }
+                "unit_from_u64" | "van_der_corput" | "owen_van_der_corput" => {
+                    (index, seed, 0, 1, "-".to_owned(), "-")
+                }
+                "leaped_halton_point" => (index >> 3, 7, 0, 3, "-".to_owned(), "-"),
+                "hammersley_point" => (index % u64::MAX, u64::MAX, 0, 3, "-".to_owned(), "-"),
+                "halton_points" | "sobol_points_with" => (index >> 1, 2, 0, 3, "-".to_owned(), "-"),
+                "interlaced_sobol_point" => (index, 2 + i % 3, 0, 3, "-".to_owned(), "-"),
+                "lattice_point" | "shifted_lattice_point" | "embedded_lattice_point" => (
+                    index,
+                    if function == "embedded_lattice_point" {
+                        63
+                    } else {
+                        u64::MAX - 58
+                    },
+                    0,
+                    3,
+                    format!("1,{},{}", fresh_index(i + 99_000), u64::MAX - 1),
+                    if function == "shifted_lattice_point" {
+                        "0.5,0.75,0"
+                    } else {
+                        "-"
+                    },
+                ),
+                _ => (index, seed, 0, 3, "-".to_owned(), "-"),
+            };
+            let line = format!("{function}\t{kind}\t{n}\t{a}\t{b}\t{dim}\t{input}\t{weights}");
+            let columns: Vec<_> = line.split('\t').collect();
+            let call = FreshCall::<T>::new(&columns, &line).call0();
+            let values = call
+                .out
+                .iter()
+                .map(|v| v.to_f64().to_string())
+                .collect::<Vec<_>>()
+                .join(",");
+            writeln!(stream, "{line}\t{values}").unwrap();
+        }
+    }
+}
+
+#[test]
+fn given_1000_fresh_points_when_exact_fractions_compared_then_both_float_neighbors_bound() {
+    use std::process::{Command, Stdio};
+    let mut child = Command::new("python3")
+        .args(["-I", "tools/sverif/exact_bounds.py"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    {
+        let mut stream = std::io::BufWriter::new(child.stdin.take().unwrap());
+        exact_bound_calls::<f32>(&mut stream, "f32");
+        exact_bound_calls::<f64>(&mut stream, "f64");
+    }
+    let output = child.wait_with_output().unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap().trim(),
+        "exact bounds: 22 point functions x 2 types x 1000 fresh calls passed"
+    );
+}
+
+#[test]
+fn given_finite_f32_sets_when_kernel_overflows_then_points_error_replaces_nonfinite() {
+    type D32 = fn(&[f32], usize) -> Result<f32, Error>;
+    type D64 = fn(&[f64], usize) -> Result<f64, Error>;
+    let functions: [(D32, D64, usize); 4] = [
+        (
+            disc::centered_discrepancy_squared,
+            disc::centered_discrepancy_squared,
+            256,
+        ),
+        (
+            periodic::wrap_around_discrepancy_squared,
+            periodic::wrap_around_discrepancy_squared,
+            256,
+        ),
+        (
+            periodic::mixture_discrepancy_squared,
+            periodic::mixture_discrepancy_squared,
+            256,
+        ),
+        (
+            disc::symmetric_discrepancy_squared,
+            disc::symmetric_discrepancy_squared,
+            128,
+        ),
+    ];
+    for (single, double, dim) in functions {
+        assert!(double(&vec![0.0; dim], dim).unwrap().is_finite());
+        assert!(matches!(
+            double(&vec![0.0; 2048], 2048),
+            Err(Error::InvalidInput { name: "points", .. })
+        ));
+        assert!(matches!(
+            single(&vec![0.0; dim], dim),
+            Err(Error::InvalidInput { name: "points", .. })
+        ));
+    }
+    for function in [
+        disc::weighted_l2_star_discrepancy_squared::<f32>,
+        disc::weighted_centered_discrepancy_squared,
+    ] {
+        assert!(matches!(
+            function(&[0.0; 2], 2, &[f32::MAX; 2]),
+            Err(Error::InvalidInput {
+                name: "weights",
+                ..
+            })
+        ));
+    }
+}
+
+fn rejected_kind<V: core::fmt::Debug>(result: Result<V, Error>, field: &str, length: bool) {
+    let error = result.unwrap_err();
+    assert_eq!(
+        matches!(error, Error::LengthMismatch { .. }),
+        length,
+        "{error:?}"
+    );
+    first_error::<()>(Err(error), field);
+}
+
+fn rejected_grids<T: Float>() {
+    // These complement the both-sides and precedence calls in the existing boundary helpers.
+    for dim in [0, 1001] {
+        rejected_kind(halton_point(0, &mut vec![T::HALF; dim]), "out", false);
+        rejected_kind(
+            sobol::interlaced_sobol_point(0, 1, &mut vec![T::HALF; dim]),
+            "out",
+            false,
+        );
+    }
+    for alpha in 1..=4 {
+        let max = 1000 / usize::try_from(alpha).unwrap();
+        sobol::interlaced_sobol_point(0, alpha, &mut vec![T::ZERO; max]).unwrap();
+        rejected_kind(
+            sobol::interlaced_sobol_point(0, alpha, &mut vec![T::ZERO; max + 1]),
+            "out",
+            false,
+        );
+    }
+    rejected_kind(lattice_point(0, 1, &[], &mut [T::ZERO]), "generator", true);
+    rejected_kind(
+        lattice::shifted_lattice_point(0, 1, &[1], &[], &mut [T::ZERO]),
+        "shift",
+        true,
+    );
+    rejected_kind(
+        lattice::embedded_lattice_point(0, 1, &[], &mut [T::ZERO]),
+        "generator",
+        true,
+    );
+    rejected_kind(
+        lattice::lattice_criterion::<T>(2, &[1], &[]),
+        "weights",
+        true,
+    );
+    rejected_kind(
+        lattice::cbc_generator(2, &[T::ONE], &mut [], &mut []),
+        "out",
+        true,
+    );
+    rejected_kind(
+        lattice::cbc_generator(2, &[T::ONE], &mut [0], &mut []),
+        "work",
+        true,
+    );
+    rejected_numerical_grids::<T>();
+}
+
+fn rejected_numerical_grids<T: Float>() {
+    type D<T> = fn(&[T], usize) -> Result<T, Error>;
+    for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0] {
+        for function in [
+            disc::weighted_l2_star_discrepancy_squared::<T>,
+            disc::weighted_centered_discrepancy_squared,
+        ] {
+            rejected_kind(function(&[T::HALF], 1, &[]), "weights", true);
+            rejected_kind(
+                function(&[T::HALF], 1, &[T::from_f64(value)]),
+                "weights",
+                false,
+            );
+            rejected_kind(
+                function(&[T::from_f64(value)], 1, &[T::ONE]),
+                "points",
+                false,
+            );
+        }
+        rejected_kind(
+            lattice::lattice_criterion(2, &[1], &[T::from_f64(value)]),
+            "weights",
+            false,
+        );
+        rejected_kind(
+            lattice::cbc_generator(2, &[T::from_f64(value)], &mut [0], &mut [T::ZERO; 2]),
+            "weights",
+            false,
+        );
+        rejected_kind(
+            lattice::shifted_lattice_point(0, 1, &[1], &[T::from_f64(value)], &mut [T::ZERO]),
+            "shift",
+            false,
+        );
+    }
+    // Lattice has no 1000-coordinate ceiling: its contract requires only a nonempty output.
+    lattice_point(0, 1, &vec![1; 1001], &mut [T::ZERO; 1001]).unwrap();
+    rejected_kind(
+        lattice::cbc_generator(2, &[T::ZERO; 1001], &mut [], &mut []),
+        "weights",
+        false,
+    );
+    rejected_kind(
+        lattice::lattice_criterion(2, &vec![1; 1001], &[T::ZERO; 1001]),
+        "generator",
+        false,
+    );
+    let functions: [D<T>; 6] = [
+        disc::l2_star_discrepancy_squared,
+        disc::centered_discrepancy_squared,
+        periodic::wrap_around_discrepancy_squared,
+        periodic::mixture_discrepancy_squared,
+        disc::symmetric_discrepancy_squared,
+        disc::unanchored_discrepancy_squared,
+    ];
+    for function in functions {
+        for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, f64::MAX] {
+            rejected_kind(function(&[T::from_f64(value)], 1), "points", false);
+        }
+        rejected_kind(function(&[T::HALF; 3], 2), "points", false);
+        rejected_kind(function(&[], 0), "dim", false);
+    }
+}
+
+#[test]
+fn given_rejected_call_grids_when_both_types_run_then_error_kinds_and_fields_match() {
+    rejected_grids::<f32>();
+    rejected_grids::<f64>();
+}
+
+#[test]
+fn given_sobol_table_when_polynomials_counted_then_999_degrees_end_at_13() {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/src/generated/sobol.rs"
+    ))
+    .unwrap();
+    let degrees: Vec<u32> = text
+        .lines()
+        .map(str::trim)
+        .filter(|s| s.starts_with('(') && s.ends_with("]),"))
+        .map(|s| s[1..].split(',').next().unwrap().trim().parse().unwrap())
+        .collect();
+    assert_eq!(degrees.len(), 999);
+    assert_eq!(degrees.iter().max(), Some(&13));
+    assert!(degrees.windows(2).all(|pair| pair[0] <= pair[1]));
+}
+
+#[test]
+fn given_overflowing_lanes_when_batched_then_scalar_errors_are_preserved() {
+    let points = vec![0.0_f32; 256];
+    let lanes = vec![points.as_slice(); 8];
+    for function in [
+        batch::centered_discrepancy_squared_batch::<f32>,
+        batch::wrap_around_discrepancy_squared_batch,
+        batch::mixture_discrepancy_squared_batch,
+    ] {
+        let mut out = vec![Ok(0.0); 8];
+        function(&lanes, &[256; 8], &mut out).unwrap();
+        assert!(
+            out.iter()
+                .all(|r| matches!(r, Err(Error::InvalidInput { name: "points", .. })))
+        );
     }
 }

@@ -212,7 +212,17 @@ setEngine(await load(await readFile(wasm)));
 const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
 const ids = [...source.matchAll(/@customfunction (\w+)/g)].map((m) => m[1]);
 function coverage(available: ReadonlyMap<number, Binding>, customIds = ids): void {
-  for (const member of Object.keys(engine().f64).filter((key) => key !== "call")) {
+  // A number form (`nameF32`, `nameRatio`) only rounds the inputs or the result of the plain function `name`.
+  // A cell holds one plain number, so the form has no custom function; the plain function must have all three.
+  const form = /(F32|Ratio)$/;
+  const members = Object.keys(engine().f64).filter((key) => key !== "call");
+  for (const member of members.filter((key) => form.test(key))) {
+    assert.ok(
+      members.includes(member.replace(form, "")),
+      `number form without its plain function: ${member}`,
+    );
+  }
+  for (const member of members.filter((key) => !form.test(key))) {
     const id = engine().functionNames.findIndex(
       (name) => name.replaceAll("_", "") === member.toLowerCase(),
     );
